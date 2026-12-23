@@ -160,7 +160,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
-        {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
+        {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
         {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
       </View>
       {banner}

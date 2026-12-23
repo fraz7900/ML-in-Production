@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 
 import { RegisterResponse } from "@yaarian/shared";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -58,27 +58,38 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy guards H-122 and H-123 (requires 
   const mutualPushes = (account: string) => pushes.filter((push) => push.account === account && push.kind === "consent.mutual").length;
   const on = (id: string, who: RegisterResponse) => send("PUT", `/v1/friendships/${id}/call-consent`, who, { friendshipId: id, enabled: true });
 
-  // Two sessions of this database waiting on an advisory key that is not the pair's, for as long as the returned stop() is not called.
-  async function unrelatedWaiters() {
+  // Two sessions of this database waiting on a per-suite advisory key (derived from a leased account lock_seq, so concurrent suites
+  // never collide: F-T-029-2542), for as long as the returned stop() is not called.
+  async function unrelatedWaiters(key: string) {
     const pool = new Pool({ connectionString: suite.config.DATABASE_URL, max: 3 });
-    const [gate, ...waiters] = await Promise.all([pool.connect(), pool.connect(), pool.connect()]);
-    const lock = "SELECT pg_advisory_xact_lock($1::bigint)";
-    await gate!.query("BEGIN");
-    await gate!.query(lock, [1]);
-    const { pid } = (await gate!.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
-    const waiting = waiters.map((waiter) => waiter.query(lock, [1]));
-    await until(async () => (await suite.pool.query<{ n: number }>(WAITERS_BEHIND, [pid])).rows[0]!.n === 2);
-    return async () => {
-      await gate!.query("ROLLBACK");
+    let gate: PoolClient | undefined;
+    let waiters: PoolClient[] = [];
+    let waiting: Array<Promise<unknown>> = [];
+    const stop = async () => {
+      if (gate) await gate.query("ROLLBACK").catch(() => undefined);
       await Promise.allSettled(waiting);
-      for (const client of [gate!, ...waiters]) client.release();
+      for (const client of [gate, ...waiters]) client?.release();
       await pool.end();
     };
+    try {
+      [gate, ...waiters] = await Promise.all([pool.connect(), pool.connect(), pool.connect()]);
+      const lock = "SELECT pg_advisory_xact_lock($1::bigint)";
+      await gate!.query("BEGIN");
+      await gate!.query(lock, [key]);
+      const { pid } = (await gate!.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+      waiting = waiters.map((waiter) => waiter.query(lock, [key]));
+      await until(async () => (await suite.pool.query<{ n: number }>(WAITERS_BEHIND, [pid])).rows[0]!.n === 2);
+      return stop;
+    } catch (error) {
+      await stop();
+      throw error;
+    }
   }
 
   it("H-123 (legacy): both OFF, both ON PUTs parked at the pair key and released together: both commit, exactly one mutual rise", async () => {
     const f = await friends(true);
-    const stop = await unrelatedWaiters();
+    const dummyKey = (await suite.pool.query<{ k: string }>("SELECT lock_seq::text AS k FROM accounts WHERE id = $1", [f.a.accountId])).rows[0]!.k;
+    const stop = await unrelatedWaiters(dummyKey);
     const holder = await suite.pool.connect();
     const requests: Array<ReturnType<typeof on>> = [];
     try {

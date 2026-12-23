@@ -16,8 +16,9 @@ import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
 import { readServingEra } from "./era.js";
 import { pairFacts } from "./facts.js";
+import { noticeAuthorize } from "./notice.js";
 import { lockLiveCalls, offFriendship } from "./off.js";
-import { consentValue, issueOffer } from "./receipts.js";
+import { issueOffer } from "./receipts.js";
 import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
@@ -195,28 +196,17 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
         // The in-request rise below announces this stamp pair, so the notice job does not repeat it.
-        await db.query(`
+        const stamps = (await one<{ a: string; b: string }>(db, `
           UPDATE pair_notice SET announced_a = oa.write_stamp, announced_b = ob.write_stamp
           FROM friendships f, consent_owners oa, consent_owners ob
           WHERE pair_notice.friendship_id = $1 AND f.id = $1 AND oa.friendship_id = $1 AND oa.account_id = f.account_a
             AND ob.friendship_id = $1 AND ob.account_id = f.account_b
-        `, [id]);
+          RETURNING announced_a::text AS a, announced_b::text AS b
+        `, [id]))!;
         const friendState = projectConsentState(id, true, true, warmed);
-        const authorize = keyedAuthorize([me, friend], async (fresh, protocol) => {
-          await keyedActiveFriendship(fresh, id, friend);
-          // One read: a confirm of the recipient that commits before it is in the offer's generation (F-T-029-2401).
-          const facts = await pairFacts(fresh, id, friend, config.warmup);
-          if (protocol === EVENT_PROTOCOL) return facts.mine && facts.theirs;
-          const currentState = projectConsentState(id, facts.mine, facts.theirs, facts.warmed);
-          const stamp = `consent_write_stamp_${theirs}` as const;
-          if (consentValue(currentState) !== consentValue(friendState) || facts.friendship[stamp] !== friendship[stamp]) return false;
-          // D-116: still current, so mint on the generation read in this transaction. A generation change alone
-          // (the recipient confirmed meanwhile) then confirms directly instead of stalling on a stale base.
-          return { offer: offerFor(facts.friendship, friend, friendState) };
-        });
-        queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
+        queueConsent(deliver, delivery, friendship, friend, friendState, noticeAuthorize(friendship, theirs, stamps));
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
-          () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
+          () => friendshipPushEligible(pool, id, me, friend, true, config.warmup, stamps)));
       }
       deliver.required(async () => { services.notice?.enqueue(id); }); // after COMMIT: the job decides the rise of v3 writes
       return v2 ? ownOffer : state;

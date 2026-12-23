@@ -178,30 +178,9 @@ export async function lockNoticeKey(db: PoolClient, ids: string[]): Promise<void
   await db.query("SELECT pg_advisory_xact_lock(-$1::int, $2::int)", seqs);
 }
 
-// The pair helper: A shared and P shared first (a block, unfriend or request transition excludes every pair path of
-// its pair), then the transitional account FOR UPDATE that legacy paths keep until their slice.
-export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Map<string, Account>> {
-  await lockPairKeys(db, ids, "shared");
-  const result = await db.query<Account>(
-    'SELECT * FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [ids],
-  );
-  return new Map(result.rows.map((row) => [row.id, row]));
-}
-
-// Membership transitions (block, request create, request respond): A shared and P exclusive, then KEY SHARE on the two
-// account rows in ID order, the order every legacy path locks them in. The foreign-key checks of the later INSERTs
-// take that same lock in the blocker's or sender's order, which crosses a legacy chat in a three-account cycle when
-// that account has the higher ID (F-T-029-401, 402). KEY SHARE is not FOR UPDATE: S5 removes it with the account locks.
+// Membership transitions (block, request create, request respond): A shared and P exclusive, with no account row lock (S5d-2).
 export async function lockMembership(db: PoolClient, a: string, b: string): Promise<void> {
   await lockPairKeys(db, [a, b], "exclusive");
-  await shareAccountRows(db, [a, b]);
-}
-
-// The transitional level-6 account lock of the keyed classes: FOR KEY SHARE in ID order (the order of every legacy account FOR
-// UPDATE), so a later foreign-key check on these rows is already held by this transaction and never a new wait edge (F-T-029-1641).
-// It conflicts only with a legacy account FOR UPDATE. S5 removes it together with those locks.
-export async function shareAccountRows(db: PoolClient, ids: readonly string[]): Promise<void> {
-  await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR KEY SHARE', [ids]);
 }
 
 // Runs plain reads in one REPEATABLE READ snapshot, so a precheck's reply is decided by a state that existed, never by
