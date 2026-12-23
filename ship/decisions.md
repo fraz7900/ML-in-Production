@@ -4970,3 +4970,20 @@ six are the recommended options"). The operator's message, quoted:
 
 - The Astra review of #200 (T-033 S3, the app renews its sign-in and signs out; agent 93e0f860, seat codex-academic, head fbe8d67b) ended with "This content was flagged for possible cybersecurity risk". It gave no verdict, so it counts as not run.
 - As the human decided for the same case in D-240: ONE fresh run with an accurate, plainly worded brief. If it is flagged again, there are no more runs and the question goes to the human. This is not a waiver: #200 still needs an Astra PASS at its head.
+
+## D-292 (2026-12-23, after 00:47 EST): orchestrator, applying D-269: T-041 S3, one live call per person
+
+- Basis: the design check `ship/reports/review-artifacts/T-041/t041-s3-calls.md`, and my own test of its main claim on the project's Postgres (`one-live-call-probe.test.ts` in the same folder): every mix of roles is refused, both races are right, 40 rounds of three people calling in a circle gave one call and no deadlock.
+- 1. "One live call per person" is held by ONE exclusion constraint on `calls` instead of the design's table `live_slots`. It follows from the call's state, so no path can forget to give a place back. Known limit: creating a call took 9 to 21 ms with 5,000 calls live at once, and that grows with their number; look at it again before a large launch.
+- 2. When the migration finds a person with two live calls, an accepted call stays before a ringing one, then the newest. The other one ends with its room clean-up.
+- 3. If a friend is in another call, the caller gets the existing answer for "cannot take calls now" (`receiving_off`), never `conflict`, which would nearly say "in a call with somebody else". Nobody learns with whom. What remains: someone who keeps asking two friends could see both become free at the same moment and guess. The human can choose otherwise before friend calls are switched on.
+- 4. Two pull requests: S3a (the limit) and S3b (the kind). The S3 line of `tasks/T-041.md` names the old design; this entry and the brief win.
+- 5. Before either kind of call is switched on, the server must end a call whose room stays empty (S4), because an abandoned call would block both people for up to 120 minutes.
+
+## D-293 (2026-12-23, after 00:47 EST): orchestrator, applying D-269: T-039 S4, the harness for the two phones
+
+- Basis: `ship/reports/review-artifacts/T-039/t039-s4-harness.md`. Accepted as written: a development-only second start screen that Metro leaves out of a release bundle, one command on the computer, one Start tap for each phone, the person's own tap accepts, proof A (one phone) before proof B (two phones), four slices.
+- The test server uses its own settings: one message each to warm up, a 60-second ring, room tokens of 30 seconds. The rules themselves are not bypassed.
+- The script may drop the database that this same run created, as `test:e2e` does today. Nothing else is deleted.
+- S4 does not prove the server's check of each join (D-004): this LiveKit sends no webhook. No report may claim it.
+- Backlog, before real users: the app refuses a room token that lives more than 60 seconds by the PHONE's clock while the server gives it 60 by its own, so a phone a few seconds behind refuses every call.
