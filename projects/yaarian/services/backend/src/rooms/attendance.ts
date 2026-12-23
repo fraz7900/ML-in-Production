@@ -1,19 +1,25 @@
 import type { Pool, PoolClient } from "pg";
 
-import { transact, type Db } from "../db.js";
+import { transact } from "../db.js";
 
 // T-041 S4c (design t041-s4-rooms.md, section 3): who was in a practice call, and for how long. Only practice calls have
 // rows. A row is one connection to one room: an allowed join opens it, LiveKit's leave event closes it, and a row nobody
 // closed ends as "unknown", which never counts.
 
-// The record may cost only a short moment (F-T-041-901, 904). A join's own limits let a statement wait for as long as the
-// whole join may take, so an allowed person would be removed; and leaves that wait hold the connections the joins need.
+// The record may cost only a short moment (F-T-041-901, 904, 943). A join's own limits let a statement wait for as long as
+// the whole join may take, so an allowed person would be removed; leaves that wait hold the connections the joins need;
+// and while the closing pass waits, no maintenance pass runs, so friends' rings end late.
 const RECORD_LOCK_TIMEOUT_MS = 250;
 const RECORD_STATEMENT_TIMEOUT_MS = 500;
 const SET_LIMITS = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)";
 const RECORD_LIMITS = [String(RECORD_LOCK_TIMEOUT_MS), String(RECORD_STATEMENT_TIMEOUT_MS)];
+// A join with less of its own time left than this writes no row (F-T-041-941): the person comes first. The row may wait up
+// to the statement limit and then has to be rolled back, and what is left after that must still commit the decision.
+export const RECORD_NEEDS_JOIN_TIME_MS = 1_000;
 // A leave can still arrive this long after the call's end.
 const LEAVE_WAIT_SECONDS = 60;
+// How many left-open rows one maintenance pass closes (about 0.1 s of work; 2,000 took over a second).
+const CLOSING_PASS_ROWS = 200;
 
 export interface Connection { callId: string; roomSid: string; participantSid: string }
 
@@ -54,10 +60,18 @@ export async function closeAttendance(pool: Pool, left: Connection): Promise<voi
   }, { statementTimeoutMs: RECORD_STATEMENT_TIMEOUT_MS });
 }
 
-/** The maintenance step for leaves that never came. */
-export async function closeUnknownAttendance(db: Db): Promise<void> {
-  await db.query(`UPDATE call_attendance a SET left_source = 'unknown', left_at = GREATEST(a.joined_at, c.ended_at)
-    FROM calls c
-    WHERE c.id = a.call_id AND a.left_at IS NULL AND c.ended_at < clock_timestamp() - $1 * interval '1 second'`,
-  [LEAVE_WAIT_SECONDS]);
+/**
+ * The maintenance step for leaves that never came. A bounded number of rows per pass: one statement for a large backlog
+ * would not fit into the short limit, and then no pass would ever close anything. A row a leave closes meanwhile stays.
+ */
+export async function closeUnknownAttendance(pool: Pool): Promise<void> {
+  await transact(pool, async (db) => {
+    await db.query(SET_LIMITS, RECORD_LIMITS);
+    await db.query(`UPDATE call_attendance a SET left_source = 'unknown', left_at = GREATEST(a.joined_at, c.ended_at)
+      FROM calls c
+      WHERE c.id = a.call_id AND a.left_at IS NULL AND (a.call_id, a.participant_sid) IN (
+        SELECT o.call_id, o.participant_sid FROM call_attendance o JOIN calls e ON e.id = o.call_id
+        WHERE o.left_at IS NULL AND e.ended_at < clock_timestamp() - $1 * interval '1 second' LIMIT $2)`,
+    [LEAVE_WAIT_SECONDS, CLOSING_PASS_ROWS]);
+  }, { statementTimeoutMs: RECORD_STATEMENT_TIMEOUT_MS });
 }

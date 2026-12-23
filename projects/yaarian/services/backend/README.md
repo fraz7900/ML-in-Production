@@ -127,7 +127,7 @@ Migration 006's carried-forward `legacy:` nonces cannot match a live room marker
 
 ### Practice calls: `attendance_unwritten` and `join_refused`
 
-`attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
+`attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down or refuses the row, or the join had under a second of its time left): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
 
 `join_refused` with a `reason` means that somebody's join of a practice call was refused by the rule and they are being removed. Nothing needs to be done unless one reason keeps repeating, for example `room_outdated` (apps arrive with an old room) or `kind_disabled` (the practice switch is off).
 
