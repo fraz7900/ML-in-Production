@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import type { RegisterResponse } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
@@ -6,6 +6,7 @@ import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
+import * as sessionLookup from "./auth/session-lookup.js";
 import { RateLimiter } from "./limits.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -14,17 +15,27 @@ const TERMS = "2026-12-16";
 describe.skipIf(skipDbTests)("read rate limits (T-034 S2; requires compose; YAARIAN_DB_TESTS=0 skips)", () => {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let redis: Redis;
+  let redisPrefix: string;
   let counter = 0;
 
   beforeAll(async () => {
     db = await isolatedDatabase();
-    app = buildApp({ ...db, redisPrefix: `${db.redisPrefix}:read-limits` });
+    redisPrefix = `${db.redisPrefix}:read-limits`;
+    redis = new Redis(db.config.REDIS_URL);
+    app = buildApp({ ...db, redisPrefix });
   }, 15_000);
 
   afterAll(async () => {
     await app?.close();
+    await redis?.quit();
     await db?.close();
   }, 15_000);
+
+  function limitKey(operation: "discovery" | "profileReads", accountId: string): string {
+    const digest = createHash("sha256").update(accountId).digest("hex");
+    return `${redisPrefix}:limit:${operation}:${digest}`;
+  }
 
   function send(method: HTTPMethods, url: string, user?: RegisterResponse, payload?: object) {
     return app.inject({
@@ -118,21 +129,72 @@ describe.skipIf(skipDbTests)("read rate limits (T-034 S2; requires compose; YAAR
     }
   });
 
-  it("rejects rate-limited reads before querying other accounts", async () => {
+  it("counts discovery and profile reads separately", async () => {
+    const viewer = await registerUser("sep_v");
+    const target = await registerUser("sep_t");
+
+    for (let i = 0; i < 30; i += 1) {
+      expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(200);
+    }
+    expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(429);
+    expect((await send("GET", `/v1/profiles/${target.accountId}`, viewer)).statusCode).toBe(200);
+  });
+
+  it("sets a 60-second expiry on limit keys and does not extend it on refused requests", async () => {
+    const viewer = await registerUser("ttl_v");
+    const target = await registerUser("ttl_t");
+    const discoveryKey = limitKey("discovery", viewer.accountId);
+    const profileKey = limitKey("profileReads", viewer.accountId);
+
+    expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(200);
+    const discoveryTtl = await redis.ttl(discoveryKey);
+    expect(discoveryTtl).toBeGreaterThan(0);
+    expect(discoveryTtl).toBeLessThanOrEqual(60);
+    expect(await redis.expire(discoveryKey, 30)).toBe(1);
+    for (let i = 1; i < 30; i += 1) {
+      expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(200);
+    }
+    expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(429);
+    const discoveryTtlAfter = await redis.ttl(discoveryKey);
+    expect(discoveryTtlAfter).toBeGreaterThan(0);
+    expect(discoveryTtlAfter).toBeLessThanOrEqual(30);
+
+    expect((await send("GET", `/v1/profiles/${target.accountId}`, viewer)).statusCode).toBe(200);
+    const profileTtl = await redis.ttl(profileKey);
+    expect(profileTtl).toBeGreaterThan(0);
+    expect(profileTtl).toBeLessThanOrEqual(60);
+    expect(await redis.expire(profileKey, 30)).toBe(1);
+    for (let i = 1; i < 120; i += 1) {
+      expect((await send("GET", `/v1/profiles/${target.accountId}`, viewer)).statusCode).toBe(200);
+    }
+    expect((await send("GET", `/v1/profiles/${target.accountId}`, viewer)).statusCode).toBe(429);
+    const profileTtlAfter = await redis.ttl(profileKey);
+    expect(profileTtlAfter).toBeGreaterThan(0);
+    expect(profileTtlAfter).toBeLessThanOrEqual(30);
+  });
+
+  it("rejects rate-limited reads before issuing any database query after the session check", async () => {
     const viewer = await registerUser("pre_v");
     const target = await registerUser("pre_t");
     const querySpy = vi.spyOn(db.pool, "query");
+    const originalLookup = sessionLookup.lookupSession;
+    const lookupSpy = vi.spyOn(sessionLookup, "lookupSession").mockImplementation(async (...args) => {
+      const session = await originalLookup(...args);
+      querySpy.mockClear();
+      return session;
+    });
     const evalSpy = vi.spyOn(Redis.prototype, "eval").mockResolvedValue(999);
     try {
       const discoveryRes = await send("GET", "/v1/discovery?languages=en", viewer);
       expect(discoveryRes.statusCode).toBe(429);
+      expect(querySpy).not.toHaveBeenCalled();
+
       const profileRes = await send("GET", `/v1/profiles/${target.accountId}`, viewer);
       expect(profileRes.statusCode).toBe(429);
-
-      const sqls = querySpy.mock.calls.map(([sql]) => String(sql));
-      expect(sqls.some((sql) => sql.includes("FROM accounts") && sql.includes("declared_adult"))).toBe(false);
+      expect(querySpy).not.toHaveBeenCalled();
     } finally {
       evalSpy.mockRestore();
+      lookupSpy.mockRestore();
       querySpy.mockRestore();
     }
   });
