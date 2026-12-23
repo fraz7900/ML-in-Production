@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "128515d07928cfcb4f25cfb04314178fecf4341a",
+  "base": "c7c03b5dbdb3581d8f515594e475737bf79bad1b",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "7ec43486-23c1-43c8-86f2-bf63c4932006"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T20:15:57.054645+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 128515d07928cfcb4f25cfb04314178fecf4341a (object c7c03b5d..128515d0): no BLOCKER, no MAJOR, 5 MINOR (F-T-041-1341 to 1345). 1105, 1221, 1222, 1223 and 1225 are fixed. Every holder of a live call's row that works without the pair key was tried in a forced order: room repair (real client, slow fake LiveKit), clean-up of a ringing call, ring sweep that commits and one that rolls back. The block was stored and answered 204 in 9 to 30 ms, and the call always ended afterwards: as call.ended/hangup, cancelled, declined or, for a ring whose time was over, expired. A repeated end holds only ended calls (read). Consent, token, join, accept and the loops hold the pair key, so the block waits for the key and never skips their row (read). In the real app with all timers the call ended 5.0 and 7.0 s after the block with LiveKit answers of 1.6 s, and 8.0 and 7.0 s with 1.9 s. The longest hold of a live call's row was 4.5 to 6.0 s with answers of 0.9 to 1.99 s, with and without a pending record; the hang-up and the block waiting behind it got through at once after that. Mixed races: 303 rounds of a block beside a repair and up to six other writers, 58 left to the loop and 245 ended in the round, one end and one event per person each time, no database error, no deadlock. List query: same rows in 1,219 comparisons (926 rows) on random data; with 530 live and 40,000 ended calls 14 to 18 ms before and 5 to 7 ms after. Breakages: 20 tried, 16 turn a test red. The four that stay green in the files where I ran them: ringFree, clockBeforeWait, listNotThisOne (F-T-041-1343) and pauseWarnsByAttempts, which cannot happen as long as the configured limit stays the same.",
+    "findings": [
+      {
+        "id": "F-T-041-1341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "The README says a block never waits for a held call; it does wait when somebody else's request already waits for that row",
+        "evidence": "[missing context] 'A block never waits for such a call: it is stored at once' holds only while nobody else waits for the row. A token request, a hang-up or a join check that waits for the row holds the pair key, and the block needs that key. Design section 5 accepts this, up to about 6 s, but the README and the sentence 'It is stored at once and answers 204' in the PR text do not say it. It fits the very case of the slice: with a stale room the other person's app asks for a token. Measured in the real app with a token request waiting: with answers of 1.6 s the block is stored and call.ended is sent after about 4.8 s, and the reply 204 comes after 9.6 s, because the block then ends the call itself and waits for the clean-up; with answers of 1.9 s the reply comes after 11.5 s. I found no time limit on this request in the app, so there is no false 'Couldn't block this person', only a slow one. Suggestion: 'A block does not wait for the repair itself; if another request for the same call is already waiting, it can take about 6 seconds to be stored, and longer to be answered.'",
+        "test": "data/t041-s5c2-opus-r1/own-app.test.ts with SCENE=token, MS=1600 and MS=1900.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s5c2-body.md",
+        "line": 69,
+        "title": "In between, the other person does get an event if a friend request is open, and it now comes before the call ends",
+        "evidence": "[missing context] The text says 'No event and no push goes to the other person.' With an open friend request between the two (practice call), the other person gets friend.request.updated (cancelled if the blocker had asked, declined if the other had) at the block, while GET still says accepted; call.ended/hangup comes later with the loop. Design row 23 accepts this difference because it happens 'at the same moment as the end of the call'; with a held row there are seconds between them (5 to 8 s measured for the end). In the same time a friend's chat answers 404 and a new call 404 while GET says accepted. None of this names a block: declining a request and then hanging up are ordinary acts, and a missing friend is row 17. So it is a correction of the text and of design row 23, not a leak I would stop the slice for. The rule for the screens slice (no notice about a friend request while a call screen is open) covers it. The builder's test uses friend calls without an open request and so cannot see it.",
+        "test": "data/t041-s5c2-opus-r1/own-holders.test.ts, 'in between, practice call with an open friend request' (two cases, red at this head); own-app.test.ts for the 404s.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 274,
+        "title": "Three breakages stay green: no limit for a ringing call, the 4 seconds counted from before the wait, and the second look not bound to its call",
+        "evidence": "[ordinary mistake] The code is right in all three places. (1) media.ts lockCleanup with state = 'accepted' instead of IN ('ringing','accepted'): the clean-up of a ringing call is then never cut off. (2) takenAt read before the row is granted: a pass that waited more than 4 s would ask nothing and pause; the brief says 'the time counts from taking the row'. Both stay green in calls-held-row.test.ts (13 passed) and in stale-room, cleanup-call-lock-mode, cleanup-lock-mode and room-generation (31 passed). (3) must-end.ts, in the changed line: '$2 IS NULL OR id = $2' weakened to always true; calls-must-end.test.ts stays green (32 passed). The second look would then take the cause of another call, and a call whose cause has gone would end because of somebody else's. This third gap is probably older than the slice; I did not run it on the base. Suggestion: a fourth case 'a ringing call' in 'no time left'; a pass that first waits for the row; and a second call that must end beside the call whose cause disappears.",
+        "test": "data/t041-s5c2-opus-r1/run-mutants.mjs with ringFree, clockBeforeWait, listNotThisOne.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1344",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 368,
+        "title": "Test A4c still ends a call by deleting the consent, which A4 now says ends nothing",
+        "evidence": "[missing context] The corrected A4 says a consent delete alone ends nothing (D-147). A4c, eight lines further down, still lets the call A-B end after 'delete A's consent on A-B by SQL'. Whoever builds from section 6 gets two answers. A block or a suspension as the cause would do. A1 to A2c (withdrawal ends the call) also belong to the time before D-147; I did not check whether another note replaces them.",
+        "test": "Read: lines 358 to 370.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1345",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 66,
+        "title": "After a block that skipped the call, the blocker cannot call anybody else until the loop has ended it",
+        "evidence": "[missing context] A person has at most one live call, and the skipped one still counts. Right after the 204 the blocker's call to a third friend answered 409 conflict; in my runs the old call ended 5 to 8 s after the block, and the design expects up to about 20 s. By the code a third person who rings the blocker would read receiving_off in that time (not run). When the row is free, the same call answers 201 after the block. It follows from the design and heals by itself, but neither the PR text ('In between') nor design row 22 names it. Suggestion: one sentence in the text; no change of code.",
+        "test": "data/t041-s5c2-opus-r1/own-app.test.ts, SCENE=free (409) against SCENE=token (201 after the end).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 69,
+        "title": "The forced order of the block beside the ring sweep is now a test",
+        "evidence": "[ordinary mistake] Red without the row lock and red with a lock that waits, as asked. The test beside a waiting hang-up is a guard only, and the text says so.",
+        "test": "run-mutants.mjs with blockNoLock and blockWaits (5 red each).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 19,
+        "title": "The list query reads the live calls first",
+        "evidence": "[missing context] Same rows in 1,219 comparisons (926 rows): every page of the list and every single call, switch on and off. With 40,000 ended and 530 live calls: 46,781 buffers and 14 to 18 ms before, 5,876 buffers and 5 to 7 ms after, through the index of live calls.",
+        "test": "data/t041-s5c2-opus-r1/own-query.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "The README names 25 calls a pass and the time for a held row",
+        "evidence": "[missing context] 500 calls in 20 passes of 3 s is about a minute; 'about 20 seconds' for a repair fits the design's estimate and my shorter measurements. The new sentence about the block is F-T-041-1341.",
+        "test": "Read; own-app.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-must-end.test.ts",
+        "line": 243,
+        "title": "The four breakages now turn a test red",
+        "evidence": "[ordinary mistake] twoPasses, closeDoesNotWait, switchMissingRowIsOn and closeNotAwaited: one red test each.",
+        "test": "run-mutants.mjs with these four names.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 345,
+        "title": "A3 and A4 ask for the new end",
+        "evidence": "[ordinary mistake] Both agree with D-379, D-147 and the loop. The leftover in A4c is F-T-041-1344.",
+        "test": "Read.",
+        "decision": null
+      }
+    ]
+  }
+}
