@@ -3,12 +3,12 @@
 import { randomUUID } from "node:crypto";
 
 import { newOpaqueId } from "@yaarian/shared";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp, createAppPool } from "./app.js";
 import { createWorld, joinedEvent, postSigned } from "./join-fixtures.js";
-import { closeUnknownAttendance, openAttendance } from "./rooms/attendance.js";
+import { closeAttendance, closeUnknownAttendance, openAttendance } from "./rooms/attendance.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { seedPracticeCall } from "./test-practice-call.js";
@@ -298,6 +298,95 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     } finally {
       await maintained.close();
       await sql("ALTER TABLE reports_away RENAME TO reports");
+    }
+  });
+
+  // Another session holds the call row until only `left` ms of the join's own time remain; then the record's turn comes.
+  async function joinsLate(left: number, call: Practice, who: Seat) {
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.callId]);
+      const sent = send("participant_joined", call, who);
+      await new Promise((resolve) => setTimeout(resolve, suite.config.JOIN_CHECK_LOCK_WAIT_MS - left));
+      await holder.query("ROLLBACK");
+      return await sent;
+    } finally {
+      holder.release();
+    }
+  }
+  const tableLock = "LOCK TABLE call_attendance IN SHARE MODE";
+  async function slowly(run: () => Promise<void>) {
+    await sql("CREATE OR REPLACE FUNCTION slow_late() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(3); RETURN NEW; END $$");
+    await sql("CREATE TRIGGER slow_late BEFORE INSERT ON call_attendance FOR EACH ROW EXECUTE FUNCTION slow_late()");
+    try {
+      await run();
+    } finally {
+      await sql("DROP TRIGGER slow_late ON call_attendance");
+    }
+  }
+  const records: Record<string, (run: () => Promise<void>) => Promise<void>> = {
+    "a locked table": (run) => holding(tableLock, [], run),
+    "a slow record": slowly,
+    "a free table": (run) => run(),
+  };
+
+  it.each([[200, "a locked table"], [400, "a slow record"], [900, "a locked table"], [600, "a free table"]] as const)(
+    "S4c-8: a join with %i ms left and %s skips the record: the person stays, one log line, no row", async (left, table) => {
+      const call = await practice();
+      const who = await seat(call, "callee");
+      await records[table]!(async () => expect(await verdict(await joinsLate(left, call, who))).toEqual({ work: "check", state: "done" }));
+      expect(logged()).toEqual([{ error: "attendance_unwritten" }]);
+      expect(removed).toEqual([]);
+      expect(await rows(call)).toEqual([]);
+    });
+
+  it("S4c-8: a join with plenty of time left still writes its row", async () => {
+    const call = await practice();
+    const who = await seat(call, "callee");
+    expect(await verdict(await joinsLate(2_000, call, who))).toEqual({ work: "check", state: "done" });
+    expect(logged()).toEqual([]);
+    expect(await rows(call)).toEqual([open(who, call)]);
+  });
+
+  // A wait for the table must end by the lock limit (55P03), not only by the longer statement limit (57014).
+  it("S4c-8: the record, the leave and the closing pass give up a locked table by the lock limit", async () => {
+    const call = await practice();
+    const connection = { callId: call.callId, roomSid: call.sid, participantSid: "PA_x" };
+    const refused: unknown[] = [];
+    await holding(tableLock, [], async () => {
+      const client = await suite.pool.connect();
+      const watched = { query: (text: string, values?: unknown[]) => client.query(text, values)
+        .catch((error: { code?: string }) => { refused.push(error.code); throw error; }) } as unknown as PoolClient;
+      try {
+        await client.query("BEGIN");
+        expect(await openAttendance(watched, { ...connection, accountId: call.caller })).toBe(false);
+        await client.query("ROLLBACK");
+      } finally {
+        client.release();
+      }
+      await expect(closeAttendance(suite.pool, connection)).rejects.toMatchObject({ code: "55P03" });
+      await expect(closeUnknownAttendance(suite.pool)).rejects.toMatchObject({ code: "55P03" });
+    });
+    expect(refused).toEqual(["55P03"]);
+  });
+
+  // The next maintenance pass starts only when this one is over, and that pass ends friends' rings.
+  it("S4c-8: a locked attendance table does not delay the end of a friend's ring", async () => {
+    const maintained = buildApp({ ...options(), maintenance: true });
+    try {
+      await maintained.ready();
+      await holding(tableLock, [], async () => {
+        // A pass is under way, so the ring below waits for whatever that pass waits for.
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        const world = await createWorld(suite.pool);
+        await sql(`UPDATE calls SET state = 'ringing', accepted_at = NULL, created_at = clock_timestamp() - interval '2 minutes',
+          ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1`, [world.id]);
+        await expect.poll(async () => (await sql("SELECT state FROM calls WHERE id = $1", [world.id]))[0]!.state,
+          { timeout: 4_000, interval: 50 }).not.toBe("ringing");
+      });
+    } finally {
+      await maintained.close();
     }
   });
 
