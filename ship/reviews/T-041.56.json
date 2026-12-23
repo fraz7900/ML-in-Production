@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "base": "c5b186d6e1fa5ad7a72b6d00773a62a9647c12a8",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1d29c97f-a0e7-4d9e-ba12-ecf60510b9d5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T15:54:46.882472+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at dfe0e94d for S5a and the b04c2728 comments. Four MINOR findings. No additional difference in the reviewed call outcomes, duplicate ending or deadlock observed. The three existing assertions match the design. Deferred cleanup records the room without scheduling a close, including late expiry. On isolated Postgres schemas 6 race tests, 10 paired comparisons and 6 scratch checks passed. Scratch checks queued competing writers behind a pair lock, covered opposite blocks, decline and occupancy, and checked repeated endings, a report, blocking back and late expiry. A single in-memory mutation survived the 19 committed helper tests and failed the scratch late-expiry check. No full suite, real LiveKit, future account closure or future loop integration run. Friend token equality and held-row changes remain in their assigned slices.",
+    "findings": [
+      {
+        "id": "F-T-041-1121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end.test.ts",
+        "line": 85,
+        "title": "The second ring-expiry path is untested with deferred cleanup",
+        "evidence": "[ordinary mistake] The expired fixture at lines 74–81 expires on the first read. Only the test at line 85 forces the guarded update to miss, and it uses now. Omitting closeRoom at calls/end.ts:27 made the fallback queue a post-commit close for later. All 19 tests in this file still passed. The actual implementation forwards the option correctly.",
+        "test": "data/t041-s5a-astra-r1/extra.test.ts (late guarded UPDATE) passed at head and failed with one required job instead of zero under data/t041-s5a-astra-r1/late.mjs. Run this case for both modes and assert the record and job count.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 306,
+        "title": "The changed block test no longer exercises the default lost cause",
+        "evidence": "[ordinary mistake] Before this change the practice block reached finishCall without a cause. The new blocked assertion is correct, but now all successful practice endings tested with lost pass it explicitly, including expireCall at calls/routes.ts:211. The no-cause test at calls-kind.test.ts:339 uses a failed friend update. Design §8 test 2 calls for preserving the default.",
+        "test": "Static check. On a locked practice row call finishCall with just the reason ended and assert a persisted end_kind of lost. Changing only the default at calls/routes.ts:192 should fail that test.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 3,
+        "title": "The supersession note leaves contradictory block and staff instructions in section 1",
+        "evidence": "[ordinary mistake] The new note supersedes sections 1.1, 1.2 and 4. The table outside those sections at lines 35–37 still directs readers to use ended for blocks and suspensions even while ringing. D-345 and D-379 require hangup for an accepted call and cancellation or decline by role for a live ring. Mark these rows superseded too and cite D-379.",
+        "test": "Compare the table with calls/end.ts:18–30 and the S5 design section 2.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 280,
+        "title": "The test name still describes a block as lost",
+        "evidence": "[ordinary mistake] The title says by block (lost), while the changed assertion correctly requires blocked. Rename the case so test reports describe the current behavior.",
+        "test": "Compare the test name at line 280 with the assertion at line 306.",
+        "decision": null
+      }
+    ]
+  }
+}

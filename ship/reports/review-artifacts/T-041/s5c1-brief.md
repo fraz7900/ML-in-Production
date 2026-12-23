@@ -15,10 +15,12 @@ Today nobody ends a live call when the operator suspends or bans an account, set
 4. One failing call does not stop the others; one fixed log code without ids if a pass fails.
 5. `lock-sites.ts` gets the new file.
 
-## From the review of S5a
-- 1101: the note in `docs/finish-on-ineligibility.md` names D-379, and its tables say how a suspension and a block end a call now.
-- 1103: a test for `later` with a ring that runs out between the look and the write.
+## From the two reviews of S5a (the second: `data/reviews/t041-s5a-astra-r1.json`, scripts in `s5a-astra-r1/`)
+- 1101 and 1123: the note in `docs/finish-on-ineligibility.md` names D-379, and the rows of its table in section 1 (lines 35 to 37) and section 8 say how a suspension and a block end a call now.
+- 1103 and 1121: a test for `later` with a ring that runs out between the look and the write; it must turn red when `closeRoom` is left out in the second `expireCall` (`calls/end.ts:27`).
 - 1104: the test of talk requests also covers the blocker's own request, requests with third people, and a request that is already closed.
+- 1122: one test holds the default cause `lost` of `finishCall` again.
+- 1124: the test name in `calls-kind.test.ts:280` says "blocked", not "lost".
 
 ## Tests
 - 6, 7, 8 as in the table, each with its breakages turned red once and undone. For 8: LiveKit silent, also for a call whose time is over; 25 calls that fail do not keep a 26th out.
