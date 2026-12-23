@@ -5074,3 +5074,12 @@ six are the recommended options"). The operator's message, quoted:
 
 - #201 (T-039 S3, Android bridges, 1,009 added lines) and #206 (T-041 S3b, calls know their kind, 511 added lines) are above the target of about 400 lines. Most of it is tests: in #206 about 180 lines are production code.
 - They stay one pull request each, because a split would separate the code from its proof. No review rule changes: each gets its fresh Opus and fresh Astra review.
+
+## D-305 (2026-12-23, 02:06 EST): orchestrator: the 30 seconds of D-302 are in the design; by the code they can end the slowest healthy calls
+
+- Basis: `t041-s4-rooms.md` at f6080485 (by Opus a37ab60c), read by me. The 30 seconds are NOT changed.
+- What the server can deliver: a person who is alone waits 30 to 36 seconds (39 at worst) with a look every 3 seconds. A new token, a returning person or one LiveKit error no longer restarts the wait; the first arrival of each person does, once.
+- Risk, worked out from the app's own time limits, not measured: a slow but healthy phone can need up to 32 s (the person who accepts) or 37 s (the caller) from the accept until LiveKit lists it, or 15 s more if LiveKit lists it only when the audio connection stands. If the other person was in after 2 s, such a call ends at about 32 s. If every step takes about a second, both are in after about 5 s.
+- To be measured before calls are switched on: 20 calls each on Wi-Fi, mobile data, one of each and a weak signal, and 10 more each with the accept message lost. The numbers go to the human in any case; as a decision if a healthy second person arrives more than 20 s after the first, or if one healthy call is ended.
+- The planned phone test runs over the USB cable, so it cannot measure Wi-Fi or mobile data. That needs a test server that phones reach over wss://, which is not planned yet.
+- Words in the app: "Waiting for X…", "X is not connected. Waiting…", "X is not connected. The call ended." (slice S4e, after #200 and #201).
