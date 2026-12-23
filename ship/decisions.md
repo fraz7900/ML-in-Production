@@ -4831,3 +4831,12 @@ six are the recommended options"). The operator's message, quoted:
 - Options under review protocol 4.4: (a) RECOMMENDED: put in the reviewer's exact text for 2123 and the seven MINORs, then the same reviewer checks only those lines; (b) accept 2123 as an acceptance test of the first code slice; (c) park the document until practice calls work.
 - Answer: (a), under the standing instruction of D-269. It adds a check and waives none.
 - Limit: this is the last pass. If a MAJOR is still open after it, the document is parked (c) and the user is told.
+
+## D-272 (2026-12-22 22:34 EST): orchestrator (spec owner), partly applying D-269: T-039, audio on two Android phones
+
+- Based on the audio plan (Neon) and its check against the installed SDK (Opus), both saved with T-039.
+- No Kotlin and no new Android permission for the first proof. The library's own calls are enough in development builds.
+- The rule in audioQueue.ts that an acknowledgement comes "from inside the native operation" is relaxed for development builds only: the state read back from the native side counts, with a 2-second limit, and an empty device list counts as "stopped" only after a filled one was seen. It must be measured on a phone before capture is enabled in anything that ships.
+- The test harness gets no session token from outside: it signs in and accepts through the normal API client. The plan's hand-over on port 8089 is dropped.
+- Under D-269: shipped capture stays off until iOS is measured too; Bluetooth waits; the placeholder Android package id stays for local builds. The permanent id needs the human, because it follows the brand and cannot change after release.
+- Not decided, needs the human: which phones, Android versions and headsets.
