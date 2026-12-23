@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "c7e2ce5bdfe5c56497c2a360fc011b9c901558b5",
+  "base": "ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "6048c6ea-4033-46a0-90d7-8f06e35160e5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T16:03:15.129396+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at c7e2ce5b (object ef354c3e..c7e2ce5b): no BLOCKER, no MAJOR, 7 MINOR (4 new, 1 regression, 2 pre-existing). 561, 562, 601, 602 and 683 are fixed.\nPoint 1: in the whole app with real React, 2,400 random orders of taps, answers, block.applied, Back, opening again and Try again on the chat (two seeds, 12 steps each): no failed block was hidden, and no block was called failed without a failed attempt after the last acceptance. The same model finds hidden blocks at once at the base. Answers between two drawings keep both lines on chat and profile; a successful block still closes the screen.\nPoint 3: an ignored refusal cannot hide a report that was never accepted: person, place, reason, message and call must all be equal, and the acceptance must come after the refused attempt began. It can leave the person without any word about a report that did arrive (701). block.applied is as before.\nTests: 18 breakages; 15 turn the tests of the slice red, 2 more turn older tests red, 1 stays green (706). The tests of the first S3e reviewer for 601 and 602 are green; of the last S3e reviewer's only the three cases accepted as 681 and 682 are red. A sample of 49 existing mobile test files (one of them only runs in place, not from a copy), typecheck, and lint of the changed files are green.\nThe text is true except for two sentences: 701 (an equal, later one) and 704 (the call).\nNot verified: what TalkBack and VoiceOver say; focus and height of the empty lines on a phone; the whole mobile suite and scripts/check.sh (not run, as ordered).",
+    "findings": [
+      {
+        "id": "F-T-033-701",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 146,
+        "title": "An ignored refusal can leave the person with no word at all about their report",
+        "evidence": "[ordinary mistake] The report HAS arrived, so nothing unsafe is hidden, but the person who stayed on the screen sees and hears nothing: no Thanks, no failure, and the form stays open. (a) A report for Harassment gets no answer for 30 seconds and the line says the failure; Send report again; the first one turns out to have arrived (the late success clears the line); the second is refused: ignored, both lines empty. (b) Send, Back, open the chat again, send the same; the first works, the second is refused: both lines empty. The base showed Thanks and closed the form in both. CAUSE: line 146 returns without a word. The sentence that an equal, LATER one got through (code comment and PR text) is not the whole truth: in both cases it was the EARLIER one. REPAIR tried in a copy: before the return, if the report line is empty, say(request, done), without outbox.sent(). Both cases turn green, and the 601 tests of the first reviewer, the tests of S3e and S3f and 300 random orders stay green.",
+        "test": "data/t033-s3f-opus-r1/facts.test.ts. From projects/yaarian: node_modules/.bin/jest --maxWorkers=1 -c <worktree>/data/t033-s3f-opus-r1/jest.cjs t033-s3f-opus-r1/facts -t 701 (2 red; with COPY=base green). Repair, from the worktree root: node data/t033-s3f-opus-r1/try.cjs repair701 t033-s3f-opus-r1/facts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 97,
+        "title": "QUESTION: the same failure a second time is neither announced nor visible as new",
+        "evidence": "[missing context] Not decided yet; facts asked for by the orchestrator. TODAY: Block fails, the person taps Block again, it fails again. The old sentence stays on the screen the whole time and does not change. iOS: one announcement for two failures, by design (changed is false). Android: the text of the live region does not change, so no new event is to be expected (from the code, not from a device). The author's own iOS test shows the same for two failed reports. Nobody is told that the second try worked: a block that works closes the chat, and the visible sentence still says that we do not know. So MINOR. But somebody who only listens hears nothing after the second tap. RECOMMENDATION: yes, it should be heard again. Empty the line of its own kind when a new attempt of that kind starts; then the same text is new again, and an old Thanks no longer stands there while a second report is still under way. Tried in a copy: two announcements on iOS. Two tests of the author hold the present behaviour and would change with the decision ('starting a report or a block leaves the other line...' and 'iOS: each new text is announced once...'). Take it together with the repair of 701, because an emptied line makes that silence more frequent; both together are green in all 13 of my single questions.",
+        "test": "facts.test.ts -t again (red shows the fact). Both repairs: node data/t033-s3f-opus-r1/try.cjs repairBoth t033-s3f-opus-r1/facts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 100,
+        "title": "iOS: Thanks for a report may cut off the announcement that a block failed",
+        "evidence": "[ordinary mistake] When both answers arrive close together, block first, the app makes two announcements at once: the failed block, then Thanks. The React Native source in this folder says that an announcement of default priority interrupts ongoing speech and can be interrupted, and that the option queue puts one behind the other, on iOS only (AccessibilityInfo.js, about line 469). announceForAccessibility passes no option. So the more important sentence may be the one that is not heard. The line on the screen is right, and before this slice nothing was announced, so MINOR. The two calls in one turn are reproduced; what VoiceOver says is not verified. SUGGESTION, not tried: announceForAccessibilityWithOptions(text, { queue: true }).",
+        "test": "facts.test.ts -t 'answers between two drawings' (green; shows both calls in one turn)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-704",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 24,
+        "title": "On a call the first failed block is not read out on either system",
+        "evidence": "[missing context] The brief asks that a screen reader is told of each message on the call screen too, and the PR text says so for chat, profile and call. In the whole app a Block on a call ends the call and takes the panel away; when it fails, the sentence is the note of the call (a Notice without live), and a NEW panel appears with empty lines. Result: the sentence is visible, the live regions are empty, and there is no announcement. Only a second failure is said by the panel and announced. The slice's call test uses the panel alone and so does not show this. MINOR: nobody can start or accept a call in this version, and the base is the same. ASKED: add it to 'Open before calls are switched on' and correct the sentence in the PR text.",
+        "test": "facts.test.ts -t 'call: a failed block' (green; prints the live lines and the announcements)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-705",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 55,
+        "title": "Two empty lines now always take room below Report and Block",
+        "evidence": "[missing context] Answer to the question of the brief. The chat and the profile now have two empty Text elements where there was nothing. React Native measures an empty text on iOS with a placeholder letter: the height of one line, width 0 (TextLayoutManager.mm, ensurePlaceholderIfEmpty). On Android an empty line is likely too, not checked. With the gap of 8 that is roughly 50 points (estimate), at the end of the scrolled page on chat and profile. On the call screen, which does not scroll, it pushes the box down by as much. No words changed. Whether an empty line gets the focus is not verified. It can stay with a line under 'Try on a phone'; or the empty line gets a style without height, but only after a try on a phone that Android still reads the first text.",
+        "test": "facts.test.ts -t look (green; prints all texts, compare with COPY=base)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-706",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t033-s3f-two-lines.test.ts",
+        "line": 195,
+        "title": "No committed test holds that a success clears only the failure of the same report",
+        "evidence": "[ordinary mistake] The test is named 'each success clears only its own failure', but it tries only block against report. Breakage: the line is cleared by the success of ANY report. All 225 tests of the T-033 S3 files and callLayer.test.ts stay green. With it: Harassment fails, Hate fails, the first turns out to have arrived, and the failure of Hate vanishes from the screen. The code is right today. My test is short and turns red with the breakage.",
+        "test": "facts.test.ts -t 'own failure only' (green at the head); node data/t033-s3f-opus-r1/try.cjs clearsAnyOfKind t033-s3f-opus-r1/facts (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-707",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 98,
+        "title": "Thanks for one report still covers the failure of another while the person stays",
+        "evidence": "[missing context] What 561 was for block and report remains between two reports, because they share one line: the report about message 1 fails, the one about message 2 works, and the screen says only Thanks. After Back the box says that a report may not have been sent, so it is not lost. Same at the base. It is the only thing left in the 2,400 random orders (24 hits). For the list of known edges.",
+        "test": "facts.test.ts -t 'two reports' (green; prints both states); orders.test.ts prints REPORT BEHIND THANKS",
+        "decision": null
+      }
+    ]
+  }
+}

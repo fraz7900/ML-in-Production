@@ -5721,3 +5721,9 @@ six are the recommended options"). The operator's message, quoted:
 - The app opens its connections with jit off (one line in createAppPool). All app queries are short; JIT costs them more than it gives. The form with IN is not used: every look at one profile would read all sign-ins.
 - BACKLOG: an index on accounts by id in the order of the list, so that the list can stop after one page; measure it before more than about 20,000 accounts.
 - S6 also closes F-T-048-201, 202, 51, 52, 221 and 222. 203 is done in S3a. Next: full run, push, fresh Opus and fresh Astra.
+
+## D-401 (2026-12-23, 11:03 EST): orchestrator (spec owner): T-033 S3f after its first Opus review
+
+- Fresh Opus 6048c6ea (claude4): PASS at c7e2ce5b, 7 MINOR (F-T-033-701 to 707); 561, 562, 601, 602 and 683 are fixed. Because Astra cannot start before 14:11, one small pass is done first (author 09dc037a, claude3, thinking medium): 701, 702, 705, 706. Then a short fresh Opus (741 to 760) and a fresh Astra (721 to 740).
+- 702: the same failure IS heard again: the line is emptied when a new attempt of its kind starts. The author's two tests that say otherwise change for this reason.
+- 703 (iOS, "Thanks" may cut off another announcement) goes to the iOS list; 704 (the first failed block in a call is not read out) becomes a condition before calls are switched on; 707 is older, backlog.
