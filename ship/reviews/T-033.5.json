@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "ebbcc868a30c1940e308e3c839051059cba52f64",
+  "base": "5487c5f2f6b47b9f9af682605b40e23baef2dd8e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "caa7075f-b853-429e-ac23-fa166d054a7c"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts"
+  ],
+  "written_at": "2026-12-23T04:15:37.979274+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ebbcc868a30c1940e308e3c839051059cba52f64. The strict response requires only expiresAt using UtcTimestamp. The planned S2 server and S3 app need no shape change. All 335 shared tests passed. Two minor findings concern timestamp coverage and comment precision.",
+    "findings": [
+      {
+        "id": "F-T-033-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 225,
+        "title": "Renewal tests miss a relaxation that accepts non-UTC offsets",
+        "evidence": "An optional extra field, z.object and z.string() cause 1, 3 and 1 failures respectively. Widening expiresAt to z.union([UtcTimestamp, z.iso.datetime({ offset: true })]) leaves all 335 tests green. Adding 2026-12-25T12:00:00+02:00 to the rejection cases passes on the head and fails on that wider schema. Include this case in the loop.",
+        "test": "data/pr179-astra-mutations.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 76,
+        "title": "The comment can imply ordinary use keeps a session renewable",
+        "evidence": "T-033 requires an explicit renewal before expiry. A session used daily for ordinary requests can still expire and then receive 401 on renewal. Replace 'for as long as it is used' with 'if renewed before each expiry' to distinguish use from renewal.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
