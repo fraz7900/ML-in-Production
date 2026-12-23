@@ -42,6 +42,14 @@ describe("nothing under src/ names email_confirmed_at", () => {
       "elsewhere.ts": "SELECT a.email_confirmed_at IS NOT NULL",
     })).toEqual(["plain.ts", "auth/template.ts", "rooms/eligibility.ts", "elsewhere.ts"]);
   });
+
+  it("passes the one combined read, once, and no other form of it", () => {
+    const read = "a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed";
+    const found = (text: string) => naming({ "rooms/eligibility.ts": text });
+    expect(found(`SELECT ${read}`)).toEqual([]);
+    expect(found(`SELECT ${read}; SELECT ${read}`)).toEqual(["rooms/eligibility.ts"]);
+    expect(found(`SELECT ${read}; SELECT a.id, a.email_confirmed_at IS NOT NULL`)).toEqual(["rooms/eligibility.ts"]);
+  });
 });
 
 describe.skipIf(skipDbTests)("migration 028 upgrade", () => {
