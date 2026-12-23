@@ -128,9 +128,10 @@ function hearing(call: Call, start: number, end: Span): Fact[] {
   const down = call.readings.map(({ line }) => line).filter((r) => r.t <= end.from && r.bytesDown !== null);
   const heard = known.filter((r) => r.t <= end.from);
   const fell = known.some((r, k) => k > 0 && r.energy! < known[k - 1]!.energy!);
-  // The energy starts at nothing with the call: still nothing at its end means that no sound ever came.
+  // No growth at all from the first reading of the call to its end, while bytes arrived.
+  const first = call.readings[0]?.line.energy ?? null;
   const last = heard.at(-1);
-  const silent = last?.energy === 0 && last.t >= end.to - 10_000 && (down.at(-1)?.bytesDown ?? 0) > (down[0]?.bytesDown ?? 0);
+  const silent = first !== null && last?.energy === first && last.t >= end.to - 10_000 && (down.at(-1)?.bytesDown ?? 0) > (down[0]?.bytesDown ?? 0);
   if (!fell && silent) return [taps, fail("sound data arrived, but silence")];
   const grew = late !== undefined && judged(late)!.energy! > (before(late - MINUTE_MS) ?? known[0]!).energy!;
   return [taps, !fell && grew ? pass("sound was received") : unknown("the received sound is not known to have grown in the last minute", AGAIN)];

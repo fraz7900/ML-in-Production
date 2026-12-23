@@ -66,6 +66,10 @@ export function evidence({ phones, server, error, skew }: World): Evidence {
   };
 }
 
-export const readings = (p: Phone, c = 1) => p.lines.filter((l) => l.k === "reading" && l.c === c);
+/** Changes what the dumps starting in [from, to) say; null takes them away. */
+export const dumpsIn = (p: Phone, from: number, to: number, audio: Partial<AudioAnswers> | null) => {
+  p.dumps = p.dumps.flatMap((d) => (d.from < CLOCK + from || d.from >= CLOCK + to ? [d] : audio ? [{ ...d, audio: { ...d.audio, ...audio } }] : []));
+};
+export const readings =(p: Phone, c = 1) => p.lines.filter((l) => l.k === "reading" && l.c === c);
 export const drop = (p: Phone, match: (l: Line) => boolean) => { p.lines = p.lines.filter((l) => !match(l)); };
 export const find = (p: Phone, name: string, c = 1) => p.lines.find((l) => (l.p === name || l.b === name) && l.c === c)!;
