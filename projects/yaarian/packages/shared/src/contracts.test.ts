@@ -222,6 +222,9 @@ describe("registration", () => {
     expect(Object.keys(RenewSessionResponse.shape)).toEqual(["expiresAt"]);
     expect(RenewSessionResponse.safeParse({ expiresAt: later, sessionToken }).success).toBe(false);
     expect(RenewSessionResponse.safeParse({}).success).toBe(false);
+    for (const expiresAt of [sessionToken, "", 0, null, { sessionToken }]) {
+      expect(RenewSessionResponse.safeParse({ expiresAt }).success).toBe(false);
+    }
   });
 
   it.each(["a@b.co", "+15555550100", "x15555550100", "203.0.113.7", "fe80::1", "ab", "1abc", "Ali Khan"])(
