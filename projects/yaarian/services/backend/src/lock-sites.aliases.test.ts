@@ -110,10 +110,17 @@ describe("S0-10 and S5d-1: the new forms still allow a plain account read and a 
     "a plain read in a comma list": COMMA,
     "a plain read joined to a table without an alias": JOINED,
     "a lock FROM ONLY calls": "SELECT 1 FROM ONLY calls WHERE id = $1 FOR UPDATE",
-    "a comma list locking OF calls only": `${COMMA} FOR UPDATE OF c`,
-    "a JOIN locking OF calls only": `${JOINED} FOR UPDATE OF calls`,
   }))("allows %s", (_name, sql) => {
     expect(rulesOf({ line: query(sql) })).toEqual([]);
+  });
+
+  // F-T-029-2721: S5d-2 refuses any lock that mentions accounts. S0-10 and S5d-1 read the OF list and stay quiet. S5d-2 reports
+  // once per file that reaches the line, so the distinct rule names are compared.
+  it.each(Object.entries({
+    "a comma list locking OF calls only": `${COMMA} FOR UPDATE OF c`,
+    "a JOIN locking OF calls only": `${JOINED} FOR UPDATE OF calls`,
+  }))("leaves to S5d-2 alone %s", (_name, sql) => {
+    expect([...new Set(rulesOf({ line: query(sql) }))]).toEqual(["S5d-2"]);
   });
 });
 

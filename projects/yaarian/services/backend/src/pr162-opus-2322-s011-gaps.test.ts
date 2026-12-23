@@ -14,19 +14,19 @@ const SRC = fileURLToPath(new URL(".", import.meta.url));
 const production = () => new Map(readdirSync(SRC, { recursive: true, encoding: "utf8" })
   .filter((entry) => entry.endsWith(".ts") && !/\.test\.ts$|test-|pair-lock-harness|lock-sites\.ts$/.test(entry))
   .map((entry) => [entry, readFileSync(`${SRC}${entry}`, "utf8")] as const));
-const SHARE = "await shareAccountRows(db, [me, target]);";
+const KEYS = 'await lockPairKeys(db, [me, target], "shared");';
 
 const mutants: Record<string, string> = {
-  "an extra P exclusive after the share": `${SHARE}\n      await lockPairKeys(db, [me, target], "exclusive");`,
-  "lockMembership (A S, P X) after the share": `${SHARE}\n      await lockMembership(db, me, target);`,
-  "a call row FOR UPDATE after the share": `${SHARE}\n      await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [body.callId]);`,
+  "an extra P exclusive after the keys": `${KEYS}\n      await lockPairKeys(db, [me, target], "exclusive");`,
+  "lockMembership (A S, P X) after the keys": `${KEYS}\n      await lockMembership(db, me, target);`,
+  "a call row FOR UPDATE after the keys": `${KEYS}\n      await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [body.callId]);`,
 };
 
 for (const [name, replacement] of Object.entries(mutants)) {
   it(`S0-11 rejects ${name}`, () => {
     const sources = production();
     const original = sources.get("safety/routes.ts")!;
-    const changed = original.replace(SHARE, replacement);
+    const changed = original.replace(KEYS, replacement);
     expect(changed).not.toBe(original);
     expect(s0Violations(new Map(sources).set("safety/routes.ts", changed)).filter(({ rule }) => rule.startsWith("S0-11"))).not.toEqual([]);
   });

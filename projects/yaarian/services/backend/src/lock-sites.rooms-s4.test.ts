@@ -33,6 +33,8 @@ const ACCOUNT_LOCKS: Record<string, string> = {
   "lockMembership (account key share)": "await lockMembership(db, parties.caller, parties.callee);",
   "a raw FOR UPDATE": accounts("UPDATE"),
   "a raw FOR UPDATE split over lines": accounts("\n UPDATE"),
+  "a FOR UPDATE split over two string literals (F-T-029-2561)": 'await db.query("SELECT 1 FROM accounts WHERE id = $1 " + "FOR UPDATE", [parties.caller]);',
+  "a FOR NO KEY UPDATE split over two string literals (F-T-029-2561)": 'await db.query("SELECT 1 FROM accounts WHERE id = $1 " + "FOR NO KEY UPDATE", [parties.caller]);',
   "a raw FOR NO KEY UPDATE": accounts("NO KEY UPDATE"),
   "a raw FOR SHARE": accounts("SHARE"),
   "a raw FOR KEY SHARE": accounts("KEY SHARE"),
@@ -132,6 +134,11 @@ describe("S5d-1 (P-static): no account row lock anywhere in rooms/**", () => {
   it("rejects an aliased import of an account-lock helper", () => {
     const top = 'import { shareAccountRows as holdRows } from "../db.js";\nexport const hold = (db: never) => holdRows(db, []);';
     expect(pStatic(append("rooms/sweep.ts", top))).not.toEqual([]);
+  });
+
+  it("rejects merely naming an account-lock helper passed as a value (F-T-029-2563)", () => {
+    const mutated = mutate("rooms/join-check.ts", KEYS, `${KEYS}\n    await [db].map(shareAccountRows as never)[0];`);
+    expect(pStatic(mutated)).not.toEqual([]);
   });
 
   it("rejects a lock reached through a callee outside rooms/**", () => {

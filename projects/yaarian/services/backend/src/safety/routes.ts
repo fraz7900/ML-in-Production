@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import { viewer } from "../auth/routes.js";
 import { finishCall, expireCall, type CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
-import { dbNow, lockMembership, lockPairKeys, one, readAccounts, shareAccountRows, snapshot, type Db } from "../db.js";
+import { dbNow, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Db } from "../db.js";
 import { change } from "../delivery.js";
 import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
@@ -81,11 +81,9 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     }
     await rate.check("reports", me);
     await change(pool, async (db) => {
-      // Pair request class (design section 3): A S and P S, then the transitional account KEY SHARE in ID order (D-215; S5d removes
-      // it with the other account locks). No account FOR UPDATE: a report's own writes are its INSERT, and reports.call_id
-      // references call_refs, which no transaction row-locks (S5a).
+      // Pair request class (design section 3): A S and P S only (no account row lock, S5d-2). A report's own writes are its INSERT,
+      // and reports.call_id references call_refs, which no transaction row-locks (S5a).
       await lockPairKeys(db, [me, target], "shared");
-      await shareAccountRows(db, [me, target]);
       const accounts = await readAccounts(db, me, target);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       if (!accounts.has(target)) throw new HttpError(404, "not_found");

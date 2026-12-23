@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
-import { blocked, dbNow, lockAccounts, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Account, type Db } from "./db.js";
+import { blocked, dbNow, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Account, type Db } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -62,26 +62,6 @@ export function orderedPair(a: string, b: string): [string, string] {
 
 export function otherFriend(friendship: FriendRow, id: string): string {
   return friendship.account_a === id ? friendship.account_b : friendship.account_a;
-}
-
-export async function lockFriendship(db: PoolClient, id: string, me: string) {
-  const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
-  if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
-  const accounts = await lockAccounts(db, initial.account_a, initial.account_b);
-  const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]))!;
-  if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
-  return { friendship, accounts };
-}
-
-export async function lockActiveFriendship(db: PoolClient, id: string, me: string) {
-  const { friendship, accounts } = await lockFriendship(db, id, me);
-  if (friendship.removed_at || await blocked(db, friendship.account_a, friendship.account_b) ||
-    accounts.get(otherFriend(friendship, me))?.status !== "active") throw new HttpError(404, "not_found");
-  return { friendship, accounts };
-}
-
-export async function activeFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
-  return (await lockActiveFriendship(db, id, me)).friendship;
 }
 
 // The keyed pair request of design section 3: A shared and P shared (taken again, at once, if the caller already holds
