@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-032",
+  "verdict": "PASS",
+  "reviewed_head": "ead56b26bc07df11c5ee95fc3b45941468b5b47f",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "78ff3f00-03e7-4a93-b81d-a1a4eb92e4ed"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:29:08.540199+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ead56b26bc07df11c5ee95fc3b45941468b5b47f. Discovery emits ordered, individually encoded values that match GET /v1/discovery. Scalar cursor and limit, empty queries and other client requests retain their previous serialization. With a scratch Jest resolver for shared sources, apiClient passed 23/23 at head and 22/23 with the base client. Only the repeated-key assertion failed on base, which emitted %2C. Backend reviewed by inspection only. One non-gating coverage gap.",
+    "findings": [
+      {
+        "id": "F-T-032-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 458,
+        "title": "The first discovery page can hide an ignored filter",
+        "evidence": "The test seeds 32 English profiles but checks only the first 20 rows ordered by account ID. If language filtering is skipped, spanishOnly can sort after that page and still pass the exclusion assertion. The test also requires no Urdu-only match and supplies no explicit English profile outside both interests. Keep the literal URL check and add a full-page query with limit=50, checking IDs for eligible controls that match only one dimension each and a positive chess/ur profile.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
