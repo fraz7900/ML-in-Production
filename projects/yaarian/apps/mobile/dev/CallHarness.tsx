@@ -7,6 +7,7 @@ import { Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppRoot, type AppScreens } from "../App";
+import { SESSION_ENDED_TEXT } from "../src/session/authController";
 import { errorText } from "../src/viewmodel/errorText";
 import { type BackendOrigins, DEV_BACKEND_ORIGIN, loadBackendOrigins, resolveAppEnvironment } from "../src/config";
 import type { RegisterScreen } from "../src/screens/RegisterScreen";
@@ -56,9 +57,20 @@ export function randomHandle(random: () => number = Math.random): string {
 function ReportedFailure({ error }: { error: string | null }) {
   useEffect(() => {
     if (error === null) return;
-    report.phase("stopped", error === errorText("conflict") ? "existing_account" : error === errorText("network") ? "no_connection" : "refused");
+    report.phase(
+      "stopped",
+      error.startsWith(SESSION_ENDED_TEXT) ? "signed_out" : error === errorText("conflict") ? "existing_account" : error === errorText("network") ? "no_connection" : "refused",
+    );
   }, [error]);
   return null;
+}
+
+/** F-T-039-1061: restarting the command makes a new database, so it is advised only where that is the cure. */
+function startAdvice(error: string): string {
+  if (error.startsWith(SESSION_ENDED_TEXT)) return "This is a new run. Tap Start."; // a sign-in of an earlier run
+  if (error === errorText("network")) return `${error} Check the cable and that the command is still running on the computer.`;
+  // A phone that already has an account (409) gets the app's general sentence.
+  return error === errorText("conflict") ? `${error} ${NEW_RUN_TEXT}` : error;
 }
 
 export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof RegisterScreen>) {
@@ -74,7 +86,7 @@ export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof Re
           onSubmit({ handle: randomHandle(), declaredAdult: true, acceptedTerms: true });
         }}
       />
-      <Notice text={error === null ? null : `${error} ${NEW_RUN_TEXT}`} tone="error" />
+      <Notice text={error === null ? null : startAdvice(error)} tone="error" />
       <ReportedFailure error={error} />
     </Screen>
   );
@@ -110,16 +122,22 @@ export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environ
 
   // Once ready, the words under the screen (Ready, Call) are the call part's.
   const text = result === null ? STEP_TEXT[step] : result.ok ? null : STOP_TEXT[result.reason];
+  const words = (
+    <>
+      <Notice text={notice} tone={noticeTone} />
+      <Notice text={text} tone={result?.ok === false ? "error" : "info"} />
+      {result?.ok === false ? <Button label="Try again" onPress={() => setAttempt(attempt + 1)} /> : null}
+    </>
+  );
+  // The call part is there from the start, not from Ready: the other phone may call before this one is done.
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Phone test">
-        <Notice text={notice} tone={noticeTone} />
-        <Notice text={text} tone={result?.ok === false ? "error" : "info"} />
-        {result?.ok === false ? <Button label="Try again" onPress={() => setAttempt(attempt + 1)} /> : null}
-      </Screen>
-      {/* From the start, not from Ready: the other phone may call before this one is done. */}
-      {scope === undefined ? null : (
-        <HarnessCall {...{ api, session, scope, wsOrigin, environment, native }} {...(onOnline === undefined ? {} : { onOnline })} friendship={result?.ok === true ? result.friendship : null} />
+      {scope === undefined ? (
+        <Screen title="Phone test">{words}</Screen>
+      ) : (
+        <HarnessCall {...{ api, session, scope, wsOrigin, environment, native }} {...(onOnline === undefined ? {} : { onOnline })} friendship={result?.ok === true ? result.friendship : null}>
+          {words}
+        </HarnessCall>
       )}
     </View>
   );

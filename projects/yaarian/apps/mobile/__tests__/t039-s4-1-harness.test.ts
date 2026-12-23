@@ -4,7 +4,9 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import path from "node:path";
 import * as React from "react";
 
-import { HarnessStart, randomHandle, START_TEXT, STEP_TEXT, STOP_TEXT } from "../dev/CallHarness";
+import { HarnessStart, NEW_RUN_TEXT, randomHandle, START_TEXT, STEP_TEXT, STOP_TEXT } from "../dev/CallHarness";
+import { SESSION_ENDED_TEXT } from "../src/session/authController";
+import { errorText } from "../src/viewmodel/errorText";
 import { canonicalLiveKitOrigin } from "@yaarian/shared";
 import { resolveBackendOrigins } from "../src/config";
 import { registerBlockers } from "../src/viewmodel/register";
@@ -54,10 +56,18 @@ test("Start says what it covers, declares the age and the terms once, and sends 
   expect(randomHandle(() => 0)).toBe("Testeraaaaaaaaaa");
 });
 
+const startSays = (error: string) =>
+  find(HarnessStart({ busy: false, error, onSubmit: jest.fn() }), (element) => typeof element.props.text === "string").map((element) => element.props.text);
+
 test("a refused registration says what to do next", () => {
-  const tree = HarnessStart({ busy: false, error: "That is already taken.", onSubmit: jest.fn() });
-  const texts = find(tree, (element) => typeof element.props.text === "string").map((element) => element.props.text);
-  expect(texts).toEqual([expect.stringMatching(/^That is already taken\. .*start it again/)]);
+  // A phone that already has an account (409) gets the app's general sentence: only a new database cures it.
+  expect(startSays(errorText("conflict"))).toEqual([`${errorText("conflict")} ${NEW_RUN_TEXT}`]);
+});
+
+test("F-T-039-1061: the restart is advised only where it helps", () => {
+  expect(startSays(SESSION_ENDED_TEXT)).toEqual(["This is a new run. Tap Start."]);
+  expect(startSays(errorText("network"))).toEqual([`${errorText("network")} Check the cable and that the command is still running on the computer.`]);
+  expect(startSays(errorText("rate_limited"))).toEqual([errorText("rate_limited")]);
 });
 
 test("every step and every stop has words of its own", () => {

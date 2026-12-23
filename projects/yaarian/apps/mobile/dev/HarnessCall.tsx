@@ -1,6 +1,6 @@
 /** T-039 S4.2a: the call on the test screen. Ringing, Accept, End, Block and Report are the app's own `CallLayer`. */
 import type { Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useMemo, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 
 import { PATHS } from "../src/api/endpoints";
@@ -13,7 +13,7 @@ import { eventsUrl } from "../src/events/serverEvents";
 import type { SignedInAppProps } from "../src/SignedInApp";
 import type { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
-import { Button, Notice, Row } from "../src/ui/kit";
+import { Button, Notice, Row, Screen } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { type CallPanelView, createCallPanel } from "./callPanel";
@@ -26,6 +26,8 @@ export const CHECKING_TEXT = "Checking that both phones may call…";
 export const STILL_CHECKING_TEXT = "Still checking. Check the cable and that the command is still running on the computer.";
 export const REFUSED_TEXT =
   "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database.";
+/** F-T-039-1123: a sound session that started too slowly refuses every later call until the app is closed. */
+export const LOST_TEXT = "If this happens twice, close the app and open it again.";
 export const HEAR_LABEL = "I hear the other side";
 /** Without friends the app's call screen says "Your friend": no handle is shown. */
 const NO_FRIENDS: readonly never[] = [];
@@ -34,6 +36,8 @@ export interface HarnessCallProps extends Pick<SignedInAppProps, "api" | "sessio
   scope: SessionScope;
   native: NativeCallDeps & { probed?: () => Probed };
   friendship: Friendship | null;
+  /** What the screen says above Call. */
+  children?: ReactNode;
 }
 
 export const clockText = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -56,7 +60,7 @@ function endWhenGone(runtime: CallRuntime): () => void {
   };
 }
 
-export function HarnessCall({ api, session, scope, wsOrigin, environment = null, onOnline, native, friendship }: HarnessCallProps) {
+export function HarnessCall({ api, session, scope, wsOrigin, environment = null, onOnline, native, friendship, children }: HarnessCallProps) {
   const options = { selfId: session.accountId, environment, native, acceptEnabled: true, captureEnabled: true };
   // Made first, under the session's one key: the app's `CallLayer` below then finds this runtime.
   const runtime = callRuntimeFor(scope, options);
@@ -87,10 +91,14 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
   const panel = useMemo(() => (runtime === null ? null : createCallPanel({ api, runtime, friendship })), [api, runtime, friendship]);
   useEffect(() => panel?.start(), [panel]);
 
-  if (runtime === null || panel === null) return null;
+  if (runtime === null || panel === null) return <Screen title="Phone test">{children}</Screen>;
   return (
     <>
-      <CallControls panel={panel} friendship={friendship} />
+      {/* F-T-039-1124: Call directly under the words, not at the bottom edge with Android's buttons. */}
+      <Screen title="Phone test">
+        {children}
+        <CallControls panel={panel} friendship={friendship} />
+      </Screen>
       <CallLayer scope={scope} api={api} friends={NO_FRIENDS} notices={<CallNotices panel={panel} runtime={runtime} scope={scope} />} {...options} />
     </>
   );
@@ -106,7 +114,7 @@ export function CallControls({ panel, friendship }: { panel: Panel; friendship: 
   const view = useSyncExternalStore(panel.subscribe, panel.getSnapshot);
   if (friendship === null) return null;
   return (
-    <View style={{ padding: 24, gap: 12 }}>
+    <View style={{ gap: 12 }}>
       <Notice text={statusText(view)} tone={view.refused ? "error" : "info"} />
       {view.canCall ? (
         <Button
@@ -117,6 +125,7 @@ export function CallControls({ panel, friendship }: { panel: Panel; friendship: 
           }}
         />
       ) : null}
+      <Notice text={view.lost ? LOST_TEXT : null} />
     </View>
   );
 }

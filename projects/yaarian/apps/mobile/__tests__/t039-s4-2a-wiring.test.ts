@@ -4,9 +4,9 @@ import { AppState } from "react-native";
 
 import { AppRoot } from "../App";
 import CallHarness from "../dev/CallHarness";
-import { CallControls, HarnessCall } from "../dev/HarnessCall";
+import { CallControls, HarnessCall, LOST_TEXT } from "../dev/HarnessCall";
 import { CallOverlay } from "../src/ui/CallOverlay";
-import { Notice } from "../src/ui/kit";
+import { Notice, Screen } from "../src/ui/kit";
 import { CallController } from "../src/calls/CallController";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
@@ -92,6 +92,13 @@ test("F-T-039-1086: a ringing test screen sends no accept by itself; the tap on 
   jest.useRealTimers();
 });
 
+test("F-T-039-1123: after a lost call one line under Call says what to do if it happens twice", () => {
+  const view = { canCall: true, calledBefore: true, refused: false, seconds: null, heard: false, checking: null, lost: true };
+  const panel = (lost: boolean) => ({ subscribe: () => () => undefined, getSnapshot: () => ({ ...view, lost }) }) as never;
+  const said = (lost: boolean) => JSON.stringify(mountShimmed(CallControls, { panel: panel(lost), friendship: {} as never }).render());
+  expect([said(true).includes(LOST_TEXT), said(false).includes(LOST_TEXT)]).toEqual([true, false]);
+});
+
 test("one runtime for the screen and CallLayer, with capture on; the socket and the foreground refresh it", () => {
   const foreground: ((state: string) => void)[] = [];
   jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
@@ -116,6 +123,8 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   // F-T-039-1144: the part under the call screen and the part in it read the same panel.
   const panelOf = (element: unknown) => (element as Found).props.panel;
   expect(panelOf(layer.props.notices)).toBe(panelOf(find(tree, CallControls)));
+  // F-T-039-1124: Call sits in the screen's body under its words, not at the bottom edge.
+  expect(find(find(tree, Screen)!.props.children, CallControls)).toBeDefined();
 
   const refresh = jest.spyOn(runtimes[0].controller, "refresh");
   const socket = jest.mocked(connectEvents).mock.lastCall![0];
