@@ -5555,3 +5555,9 @@ six are the recommended options"). The operator's message, quoted:
   - (a) Recommended: accept it as a known limit. Whoever can load changed code into the running app could just as well change the lock itself, so the extra lock would protect nothing. The code stays as it is; the text says so; a fresh, short Astra review then judges this same version with this decision. The two test repairs go into the next audio slice.
   - (b) One more small correction (the first value is kept outside the part that is loaded again), then a fresh Opus and a fresh Astra review.
   - (c) Stop the phone audio work here.
+
+## D-374 (2026-12-23, 09:17 EST): orchestrator (spec owner): T-048 S4 and S4b after their first review
+
+- Fresh Opus 6e736545 (claude2): PASS for both, S4 at bba7ef9c (F-T-048-201, 202 MINOR), S4b at ad974aec (203 MINOR). Neither changes any more; Astra reviews both commits (221 to 240).
+- 201: the list of people gets slower for everybody, and one phone with many replaced accounts could keep the database busy. MINOR only because no rule names a speed. The repair (the set of blocked people is read once; tried, 705 ms to 12 ms at 20,000 people) goes into S6, which rewrites the same piece of SQL. **S4 must not reach testers without S6.** From now on the T-048 slices state the speed of the list of people with 20,000 accounts, with and without the change; more than twice as slow is a finding.
+- 202 (stop the newer server before the rollback statement) and 203 (the scan) go into S6 too.

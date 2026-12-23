@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "bba7ef9c50e507c363e30e544053e1c0f8b90fd2",
+  "base": "fa1db22e75d5765653bee8290e6ccdaa5900c7f9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6e736545-9cb7-4e46-835a-f11994f1b713"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-23T14:17:58.433476+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for S4 (fa1db22e..bba7ef9c), 2 MINOR. I found no way for S to reach X or see anything of X after the late block, none for X to tell that O and S belong together, and none for S to notice X's block or X's held request. Checked by running, with my own probes on a copy of ad974aec: both lines replaced again and again (S to S3, X to X3); everything S can read before and after a held request, a real socket and pushes; S's replies about X equal to those about a person who blocked S directly (profile, request, call, report); the four ways in which the exception 'connected' ends (S is hidden each time and cannot renew it); X's second request beside a visible one; X blocks O while S asks X, while X asks S, and between the two checks; X asks S while S is being closed; 12 rounds of all at once: no 5xx, no deadlock, no new wait. X's clock time for a request: held median 8.71 ms, ordinary 8.64 ms (280 each); cancel 5.46 and 5.59 ms. Migration 030: old rows, two servers at once, beside an open transaction and a waiting request of the fa1db22e server, which goes on working afterwards. 11 deliberate breakages of my own choice each turn line-block.test.ts red. No existing test changed. F-T-048-201 is MINOR only because no rule, boundary or criterion names a speed; it meets both of the orchestrator's yardsticks (slower for everybody; one person can make it slow for others), and I recommend the repair, one SQL fragment, before this merges. Not verified: phones, production-sized hardware, the 8 breakages of the text that I did not repeat. Left behind: one test schema of mine, suite_fheipfdyv_hmto2avx_9aptq, in yaarian_t009_test (a probe did not give its connection back); I did not drop it.",
+    "findings": [
+      {
+        "id": "F-T-048-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 235,
+        "title": "The line rule runs again for every candidate of discovery: slower for everybody, and one phone with many closed accounts can keep the database busy",
+        "evidence": "[missing context] lineBlockedSql depends on the candidate (accounts.id), so PostgreSQL runs it once for each person before it sorts and cuts the page, also for a viewer without any closed account. Its estimated cost also makes PostgreSQL compile the query (JIT, on by default). First page, median of 5, viewer without a line, without the rule -> with it: 1,000 people 1.1 -> 1.8 ms; 5,000 people 2.5 -> 23 ms; 20,000 people 13 -> 705 ms (JIT off: 12 -> 61 ms). With 2 closed accounts, JIT off, 20,000 people: 8 -> 163 ms. The cost grows with the number of closed accounts, and that number has no limit: a never-used account is replaced without a question and does not count for the limit of three; only 5 registrations a minute hold it back. Through the real routes, 60 closed accounts of one phone (about 12 minutes; I reset the rate limit), 20,000 people, no block on any of them: one page takes 2.5 s, two at once 10 s each; with 1,200 blocks on them, in SQL, the statement ends at the 12 s limit. DB_VIEWER_SLOTS holds one account to 2 of the 10 foreground connections, so about five such phones could fill the pool (calculated, not tried); an uninvolved person's request list still took only 19 ms beside one phone. No harm at the numbers of a first test. Repair, one fragment: ask whether the candidate is IN the set of people with a block towards a closed account of the viewer's line, and the same for friends and visible requests. The set does not depend on the candidate, so it is read once. Measured with the same pages returned: 20,000 people 12 ms without a line, 9 ms with 2 closed, 33 ms with 60 closed and 1,200 blocks; through the routes 11 ms alone and at most 143 ms for ten at once. line-block.test.ts (18) and my probes pass on that copy. MINOR and not MAJOR because no written rule or criterion names a speed.",
+        "test": "data/t048-s4-opus/probes/s4-speed2.test.ts (table and comparison), s4-dos.test.ts (real routes); repaired copy: add-repaired.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "The rollback text does not say to stop the newer server first; a request held after the statement can be accepted on the older one",
+        "evidence": "[ordinary mistake] The README says to run the UPDATE 'before a rollback past migration 030'. Whoever runs it while the newer server still serves leaves a gap: a request that X sends to S between the statement and the change of servers is held and pending. Tried with the server of fa1db22e on the same database: S's list shows it as 'pending', and accepting it answers 200, so S becomes a friend of the person who blocked them. With the statement run after the last request, the older server shows 'expired' and accepting answers 409, as the text says. Repair: 'Stop the newer server, then run ..., then start the older one', in the README and in the pull request text.",
+        "test": "data/t048-s4-opus/probes/s4-migrate.test.ts, 'the rollback text'",
+        "decision": null
+      }
+    ]
+  }
+}

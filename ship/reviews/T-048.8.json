@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ad974aec69c3835a1709e1f2c2bfbad188d491c9",
+  "base": "bba7ef9c50e507c363e30e544053e1c0f8b90fd2",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6e736545-9cb7-4e46-835a-f11994f1b713"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts"
+  ],
+  "written_at": "2026-12-23T14:17:58.503276+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for S4b (bba7ef9c..ad974aec), 1 MINOR. 161, 162, 163, 164 and 166 are closed. 161: with a fresh 60 s deadline for the slot, the new test turns red. 162: without FOR UPDATE in endRequestsOf the sweep test turns red. 163: all eight parked replacements name the holder; replace.test.ts passes 31 of 31 while another connection takes (0, 0) 223 times beside it. 164: a closing tells only the other person; telling the closed account again turns the sweep test red; for the other person nothing changes. 166: the three spellings named in the finding are refused now, and so are constants, sub-selects, negative values, casts and template values. The scan refuses nothing that is in the code today and still allows one-value keys (a number, hashtext, hashtextextended with a comma inside, casts). The changed tests are stricter than before, none is weaker. Not verified: the scan of the repository's test files, which it leaves out on purpose.",
+    "findings": [
+      {
+        "id": "F-T-048-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 582,
+        "title": "The scan no longer refuses a two-value key inside lockAccountForStatus, and 'however they are written' has two gaps",
+        "evidence": "[ordinary mistake] (1) Before this commit pg_advisory_xact_lock($1, $2) inside lockAccountForStatus was refused; now that helper is on the list of allowed places, although its only right key is (0, lock_seq). Changing it to ($1, $2) or ($1::int, lock_seq) gives no violation (the second form was not seen before either). The call and notice helpers stay protected by their own rules S0-6 and S0-7. Repair: take lockAccountForStatus off the list; its (0, lock_seq) does not match this pattern anyway. (2) Not seen: a first value with more than three levels of brackets, such as abs(least(greatest($1, (2)), 3)), and the quoted name \"pg_advisory_xact_lock\"(...). Both are unlikely; the comment and the pull request text say 'however they are written', so name the gaps there, or let the scan use topLevel(), which already counts brackets. No production code has any of these forms.",
+        "test": "data/t048-s4-opus/probes/s4-scan.test.ts (needs --testTimeout=30000). I ran the same table with the scan of bba7ef9c and with the repair of (1): the repair refuses both forms and the production code still passes. copies/base/services/backend/src/old-scan.ts now holds the repaired one; for the older one take lock-sites.ts from bba7ef9c",
+        "decision": null
+      }
+    ]
+  }
+}
