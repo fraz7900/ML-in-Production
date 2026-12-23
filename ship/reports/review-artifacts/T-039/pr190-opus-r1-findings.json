@@ -1,0 +1,65 @@
+{
+  "summary": "PASS at ccfe098d8429520ac723edd8000dc1c5ee4008bd, no BLOCKER or MAJOR. The claim is true: on LiveKit 1.14.1 with force_tcp, audio went both ways over TCP only through 127.0.0.1:17881. Three unmodified runs passed, and the wrong-port control failed as it should. Independent full statistics showed one connection per peer carrying both inbound and outbound audio, one selected pair (tcp, 127.0.0.1:17881), selectedCandidatePairChanges=1 before and after the tones, bytes on that pair rising during the tones, and no connected UDP socket. Making either peer unable to receive made the unmodified media script exit 1. The CI path is unchanged: e2e-consent-call.ts passes only TMPDIR to the child, and with the new variables unset the origin is the same and both new branches are skipped. The five MINOR findings are hardening; F-T-039-1 is worth fixing before others use the compose file. The check says nothing about adb reverse.",
+  "findings": [
+    {
+      "id": "F-T-039-1",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/docker-compose.tcp-probe.yml",
+      "line": 16,
+      "title": "Forgetting -p makes the probe replace the shared LiveKit container",
+      "evidence": "The file sets no project name, so without -p it inherits `name: yaarian` from docker-compose.yml. `docker compose --dry-run -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml -f infra/docker-compose.tcp-probe.yml --profile media up -d --no-deps livekit` prints `Container yaarian-livekit-1 Recreate`. The header gives the right command but does not warn about this. Fix: add top-level `name: yaarian-tcp-probe`; the last file wins, checked with `docker compose config`. With the documented command, isolation is correct: own container and network, no mounted volume, two TCP ports on 127.0.0.1, no UDP port.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-039-2",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media.ts",
+      "line": 173,
+      "title": "The transport check would not notice a path change, another remote address, or a connection that is missing from the statistics",
+      "evidence": "Statistics are read once, after the tones, and only protocol and port are checked. On made-up statistics the check accepts selectedCandidatePairChanges=2, remote address 172.23.0.2, and a peer with no inbound audio on any checked connection. An empty publisher or subscriber side is skipped without a message (lines 176-190). None of this happened in the real runs, and force_tcp plus the published ports exclude UDP here, so the result stands. It matters if S2 or S4 reuse this check on a phone. Fix: require exactly one path selection, a loopback remote address, and inbound and outbound audio on a checked connection; print which side was empty.",
+      "test": "projects/yaarian/data/pr190/oracle.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-039-3",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media-tcp.ts",
+      "line": 104,
+      "title": "The parent reads the child's output at 'exit' instead of 'close'",
+      "evidence": "Node can emit 'exit' while the output pipes still hold data, so the TCP_CHECK lines could be missing and a good run could be reported as failed. It cannot cause a false pass. Not reproduced: 0 of 200 small child processes lost output. Fix: wait for 'close'.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-039-4",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media-tcp.ts",
+      "line": 127,
+      "title": "A failed room deletion is swallowed without a message",
+      "evidence": "`deleteRoom(callId).catch(() => undefined)` hides every clean-up error, so a run can print PASS while its room remains. The effect is small: the room is on the probe server only and has emptyTimeout 60. Fix: print one fixed warning line, without changing the exit code.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-039-5",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media.ts",
+      "line": 4,
+      "title": "Type import from a package that is not a declared dependency",
+      "evidence": "`@livekit/rtc-ffi-bindings` is installed only through @livekit/rtc-node and is not in package.json. The import is type-only, so nothing changes at run time and tsc passes today, but CI type-checks this file in test:e2e and would break if the package were no longer hoisted. Fix: derive the type from @livekit/rtc-node, for example `Awaited<ReturnType<Room[\"getRtcStats\"]>>[\"publisherStats\"]`.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
