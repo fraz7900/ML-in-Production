@@ -37,6 +37,7 @@ export interface RunNote {
   stopped?: boolean;
   runner?: ProcessRecord;
   livekitStarted?: boolean;
+  livekitOwner?: string;
   database?: string;
   backend?: ProcessRecord;
   metro?: ProcessRecord;
@@ -182,6 +183,9 @@ function validateRunNote(raw: unknown): ReadRunNoteResult {
   if (raw.livekitStarted !== undefined && typeof raw.livekitStarted !== "boolean") {
     return { status: "unreadable", reason: "livekitStarted" };
   }
+  if (raw.livekitOwner !== undefined && (typeof raw.livekitOwner !== "string" || !/^[0-9a-f]{32}$/.test(raw.livekitOwner))) {
+    return { status: "unreadable", reason: "livekitOwner" };
+  }
   if (raw.database !== undefined && (typeof raw.database !== "string" || !DB_NAME_RE.test(raw.database))) {
     return { status: "unreadable", reason: "database" };
   }
@@ -264,6 +268,19 @@ export function writeRunNote(notePath: string, note: RunNote): void {
     }
     throw error;
   }
+}
+
+/** Writes the closed note; one failed write is tried once more. */
+export function writeStoppedNote(notePath: string, startedAt: string): boolean {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      writeRunNote(notePath, { version: 1, startedAt, stopped: true });
+      return true;
+    } catch {
+      // Tried again once, then reported by the caller.
+    }
+  }
+  return false;
 }
 
 export function readProcessStartTime(

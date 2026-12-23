@@ -82,5 +82,14 @@ export function formatMetroStepFailure(error: unknown, logPath: string): string 
   if (message.includes("did not become ready")) {
     return `Metro did not become ready on 127.0.0.1:8081. Check ${logPath} and try again.`;
   }
-  return `Metro failed to start. Check ${logPath} and try again.`;
+  return "Metro step failed for a cause that was not recognised. Run again; if it repeats, run --stop.";
+}
+
+export function formatStepFailure(step: number, error: unknown, logPath: string): string {
+  if (step === 4) return formatMetroStepFailure(error, logPath);
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  if (step === 6 && (code === "EISDIR" || code === "EACCES")) {
+    return "could not read the APK file. Check that --apk names a readable file.";
+  }
+  return "the cause was not recognised. Replug the phones and run again; if it repeats, run --stop.";
 }

@@ -5,15 +5,16 @@ import {
   isSameProcess,
   readRunNote,
   sanitizeText,
-  writeRunNote,
+  writeStoppedNote,
   type PhoneNoteRecord,
   type ProcessRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
+import { liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
 import {
   APP_PACKAGE,
   hasReverseMapping,
-  listConnectedPhoneSerials,
+  parseAdbDevices,
   phoneFingerprint,
   readReverseMappings,
   type ExecAdb,
@@ -25,14 +26,19 @@ export const STOP_SIGKILL_WAIT_MS = 5_000;
 export const STOP_POLL_INTERVAL_MS = 100;
 export const STOP_CMD = "npx tsx scripts/phone-call-test.ts --stop";
 export const UNREADABLE_NOTE_HINT =
-  "Cannot read the phone-test run note. Check running processes (ps aux | grep e2e-server), Docker (docker ps), and adb devices, then remove data/phone-call-test.json manually once nothing of the test is left.";
+  "Cannot read the phone-test run note. Check running processes (ps aux | grep e2e-server), Metro on port 8081 (ss -ltnp | grep 8081), test databases named yaarian_e2e_*, Docker (docker ps), and adb devices, then remove data/phone-call-test.json manually once nothing of the test is left.";
+export const PHONE_WAY_OUT = `${STOP_CMD} (or unplug that phone, which ends its port mappings, close the app on it, and then run it)`;
+export function endItThere(pid: number): string {
+  return `End it there with Ctrl-C. If its window is gone or it is suspended: kill -INT ${pid}; kill -CONT ${pid}`;
+}
 
 export interface StopDeps {
   notePath: string;
   print: (line: string) => void;
   resolveAdb?: () => string | null;
   execAdb?: ExecAdb;
-  execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
+  execLiveKit: LiveKitStopDeps["execLiveKit"];
+  onSigint?: LiveKitStopDeps["onSigint"];
   readProcessStartTime: (pid: number) => string | null;
   processExists: (pid: number) => boolean;
   killProcess: (pid: number, signal?: NodeJS.Signals) => boolean;
@@ -98,14 +104,16 @@ async function cleanPhonesFromNote(
     leftovers.push(`Phones: adb not available to clean phones. Install or add platform-tools to PATH, then run: ${STOP_CMD}`);
     return;
   }
-  const serials = await listConnectedPhoneSerials(adb, deps.execAdb);
-  if (serials === null) {
-    leftovers.push(`Phones: could not list connected phones. Replug them and run: ${STOP_CMD}`);
+  const listed = await deps.execAdb(adb, ["devices"]);
+  if (!listed.ok) {
+    leftovers.push(`Phones: could not list connected phones. Replug them and run: ${PHONE_WAY_OUT}`);
     return;
   }
   const byFingerprint = new Map<string, string>();
-  for (const serial of serials) {
+  const notReady = new Set<string>();
+  for (const { serial, state } of parseAdbDevices(listed.stdout)) {
     byFingerprint.set(phoneFingerprint(note.phoneSalt, serial), serial);
+    if (state !== "device") notReady.add(serial);
   }
   for (const phone of phones) {
     const serial = byFingerprint.get(phone.fingerprint);
@@ -113,26 +121,32 @@ async function cleanPhonesFromNote(
       deps.print("A recorded phone is not connected; its port mappings ended with the connection. Close the Yaarian app on it manually if still open.");
       continue;
     }
+    if (notReady.has(serial)) {
+      leftovers.push(`Phone: connected but not ready. Accept 'Allow USB debugging?' on it or replug it, then run: ${PHONE_WAY_OUT}`);
+      continue;
+    }
+    const before = leftovers.length;
     if (phone.appOpened) {
       const stopRes = await deps.execAdb(adb, ["-s", serial, "shell", "am", "force-stop", APP_PACKAGE]);
       if (!stopRes.ok) {
-        leftovers.push(`Phone app: could not force-stop ${APP_PACKAGE}. Run: ${STOP_CMD}`);
+        leftovers.push(`Phone app: could not force-stop ${APP_PACKAGE}. Run: ${PHONE_WAY_OUT}`);
       }
     }
     if (phone.reversePorts.length > 0) {
       const mappings = await readReverseMappings(adb, serial, deps.execAdb);
       if (mappings === null) {
-        leftovers.push(`Phone ports: could not read mappings. Run: ${STOP_CMD}`);
+        leftovers.push(`Phone ports: could not read mappings. Run: ${PHONE_WAY_OUT}`);
         continue;
       }
       for (const port of phone.reversePorts) {
         if (!hasReverseMapping(mappings, port.phonePort, port.hostPort)) continue;
         const rmRes = await deps.execAdb(adb, ["-s", serial, "reverse", "--remove", `tcp:${port.phonePort}`]);
         if (!rmRes.ok) {
-          leftovers.push(`Phone port ${port.phonePort}: could not remove mapping. Run: ${STOP_CMD}`);
+          leftovers.push(`Phone port ${port.phonePort}: could not remove mapping. Run: ${PHONE_WAY_OUT}`);
         }
       }
     }
+    if (leftovers.length === before) deps.print("Clean up a phone ... done");
   }
 }
 
@@ -152,7 +166,7 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
     return 0;
   }
   if (note.runner && isSameProcess(note.runner, deps.readProcessStartTime)) {
-    deps.print(`A phone-test run (pid ${note.runner.pid}) is still running in another window. End it there with Ctrl-C.`);
+    deps.print(`A phone-test run (pid ${note.runner.pid}) is still running in another window. ${endItThere(note.runner.pid)}`);
     return 1;
   }
 
@@ -204,22 +218,20 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
   }
 
   if (note.livekitStarted) {
-    const res = await deps.execLiveKit("stop");
+    const res = await stopOwnLiveKit(deps, note.livekitOwner);
     if (res.ok) {
       const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
       if (warned) deps.print(sanitizeText(warned[0]));
-      deps.print("Stop LiveKit ... done");
+      deps.print(`S${liveKitStoppedLine(res).slice(1)}`);
     } else {
-      leftovers.push("LiveKit: start Docker if it is stopped, then run: bash scripts/phone-test-livekit.sh stop");
+      leftovers.push(`LiveKit: start Docker if it is stopped, then run: ${STOP_CMD}`);
     }
   }
 
   await cleanPhonesFromNote(note, deps, leftovers);
 
   if (leftovers.length === 0) {
-    try {
-      writeRunNote(deps.notePath, { version: 1, startedAt: note.startedAt, stopped: true });
-    } catch {
+    if (!writeStoppedNote(deps.notePath, note.startedAt)) {
       deps.print("Could not update the phone-test run note. Check permissions on data/ and try --stop again.");
       return 1;
     }

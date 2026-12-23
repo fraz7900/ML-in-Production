@@ -6,6 +6,7 @@ set -euo pipefail
 # Exit 3 from start means another run is running or starting; every other refusal/error exits 1.
 # Docker is the source of truth; no container-ID file is kept.
 # Callers that interrupt start must signal the whole process group and wait for it to exit before calling stop.
+# With an owner token (the phone test tool), `stop <token>` waits for a running start and stops only what that start began.
 # Never removes a container and never names, starts, or stops the shared `yaarian` project.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +14,9 @@ YAARIAN_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 COMPOSE_FILE="${YAARIAN_DIR}/infra/docker-compose.phone-test.yml"
 DATA_DIR="${YAARIAN_DIR}/data"
 LOCK_FILE="${PHONE_TEST_LOCK_FILE:-/tmp/yaarian-phone-test-livekit.lock}"
+
+OWNER_FILE="${PHONE_TEST_OWNER_FILE:-${DATA_DIR}/phone-test-livekit.owner}"
+LOCK_WAIT_SECONDS="${PHONE_TEST_LOCK_WAIT_SECONDS:-100}"
 
 PROJECT_NAME="yaarian-phone-test"
 SERVICE_NAME="livekit"
@@ -150,6 +154,14 @@ cmd_start() {
     fi
   done
 
+  # Note who begins this LiveKit, just before it begins. A start by hand clears the note.
+  if [[ -n "${1:-}" ]]; then
+    (umask 077 && mkdir -p "${DATA_DIR}" && rm -f "${OWNER_FILE}" && printf '%s' "$1" > "${OWNER_FILE}") \
+      || fail "Could not write ${OWNER_FILE}; nothing was changed."
+  else
+    rm -f "${OWNER_FILE}" 2>/dev/null || true
+  fi
+
   docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}" \
     || fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
 
@@ -170,6 +182,17 @@ cmd_check() {
 
 cmd_stop() {
   local cid started_at log_file count rc
+  if [[ -n "${1:-}" ]]; then
+    exec 9>>"${LOCK_FILE}" || fail "Could not open lock file ${LOCK_FILE}; nothing was changed."
+    if ! flock -n 9; then
+      echo "LiveKit is still starting; waiting for it to finish ..." >&2
+      flock -w "${LOCK_WAIT_SECONDS}" 9 || fail "LiveKit was still starting after ${LOCK_WAIT_SECONDS} s; nothing was changed."
+    fi
+    if [[ "$(cat "${OWNER_FILE}" 2>/dev/null)" != "$1" ]]; then
+      echo "Nothing of this run is running; nothing was changed."
+      return 0
+    fi
+  fi
   cid="$(find_running)"
   if [[ -z "${cid}" ]]; then
     echo "Nothing runs."
@@ -206,15 +229,15 @@ cmd_stop() {
   echo "Stopped container ${cid}"
 }
 
-if [[ "$#" -ne 1 ]]; then
+if [[ "$#" -ne 1 ]] && ! [[ "$#" -eq 2 && "$1" != check && "$2" =~ ^[0-9a-f]{32}$ ]]; then
   echo "Usage: $0 start | check | stop" >&2
   exit 1
 fi
 
 case "$1" in
-  start) cmd_start ;;
+  start) cmd_start "${2:-}" ;;
   check) cmd_check ;;
-  stop) cmd_stop ;;
+  stop) cmd_stop "${2:-}" ;;
   *)
     echo "Usage: $0 start | check | stop" >&2
     exit 1

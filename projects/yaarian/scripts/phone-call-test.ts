@@ -11,7 +11,7 @@ import {
 import {
   backendLeftoversFromError,
   formatBackendStepFailure,
-  formatMetroStepFailure,
+  formatStepFailure,
   runSteps,
   type StepDef,
 } from "./phone-call-test-messages.js";
@@ -21,10 +21,12 @@ import {
   readRunNote,
   sanitizeText,
   writeRunNote,
+  writeStoppedNote,
   type Leftover,
   type PhoneNoteRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
+import { acquireRunGuard, liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
 import {
   PHONE_PORTS,
   addReverseMapping,
@@ -46,7 +48,7 @@ import {
   type MetroHandle,
   type StartMetroOptions,
 } from "./phone-test-servers.js";
-import { STOP_CMD, UNREADABLE_NOTE_HINT, stopFromNote } from "./phone-test-stop.js";
+import { PHONE_WAY_OUT, STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
 
@@ -54,7 +56,7 @@ const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
 export const DEFAULT_NOTE_PATH = join(yaarianDir, "data", "phone-call-test.json");
 export const DEFAULT_APK_PATH = join(yaarianDir, "data", "yaarian-debug.apk");
-export const LIVEKIT_STOP_SCRIPT_TIMEOUT_MS = 90_000;
+export const LIVEKIT_STOP_SCRIPT_TIMEOUT_MS = 180_000;
 export const ADB_CALL_TIMEOUT_MS = 60_000;
 export const LIVEKIT_CLEANUP_TIMEOUT_MS = LIVEKIT_STOP_SCRIPT_TIMEOUT_MS + 15_000;
 export const ADB_CLEANUP_TIMEOUT_MS = ADB_CALL_TIMEOUT_MS + 15_000;
@@ -87,7 +89,7 @@ export interface PhoneCallTestDeps {
   print: (line: string) => void;
   resolveAdb: () => string | null;
   execAdb: ExecAdb;
-  execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
+  execLiveKit: LiveKitStopDeps["execLiveKit"];
   checkPort: (port: number) => Promise<boolean>;
   runWithBackend: (run: (base: URL) => Promise<void>, opts?: WithBackendOptions) => Promise<void>;
   startMetro: (opts?: StartMetroOptions) => Promise<MetroHandle>;
@@ -119,6 +121,19 @@ export async function runPhoneCallTest(
   deps: PhoneCallTestDeps = createDefaultDeps(),
 ): Promise<number> {
   if (options.mode === "stop") return stopFromNote(deps);
+  const release = await acquireRunGuard(deps.notePath);
+  try {
+    return await runGuarded(options, deps, release !== null);
+  } finally {
+    await release?.();
+  }
+}
+
+async function runGuarded(
+  options: Extract<PhoneCallTestOptions, { mode: "run" }>,
+  deps: PhoneCallTestDeps,
+  guarded: boolean,
+): Promise<number> {
   if (deps.env.YAARIAN_E2E_BASE_URL !== undefined) {
     deps.print("Refused: unset YAARIAN_E2E_BASE_URL before running phone-call-test.");
     return 1;
@@ -131,10 +146,14 @@ export async function runPhoneCallTest(
   }
   if (existing.status === "ok" && existing.note.stopped !== true) {
     if (existing.note.runner && isSameProcess(existing.note.runner, deps.readProcessStartTime)) {
-      deps.print(`Refused: a phone-test run (pid ${existing.note.runner.pid}) is still running in another window. End it there with Ctrl-C.`);
+      deps.print(`Refused: a phone-test run (pid ${existing.note.runner.pid}) is still running in another window. ${endItThere(existing.note.runner.pid)}`);
     } else {
       deps.print(`Refused: a previous phone-test run has not finished stopping. Run: ${STOP_CMD}`);
     }
+    return 1;
+  }
+  if (!guarded) {
+    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.");
     return 1;
   }
 
@@ -153,6 +172,7 @@ export async function runPhoneCallTest(
   let backendPid: number | undefined;
   let noteWritten = false;
   let noteWriteFailed = false;
+  let backendReady = false;
   let innerCleaned = false;
   let interrupted = false;
 
@@ -194,7 +214,7 @@ export async function runPhoneCallTest(
   let exitCode = 1;
   const allLeftovers: Leftover[] = [];
   const logPath = deps.metroLogPath ?? METRO_LOG_PATH;
-  const stepErrorText = (_step: StepDef, err: unknown) => formatMetroStepFailure(err, logPath);
+  const stepErrorText = (step: StepDef, err: unknown) => formatStepFailure(step.num, err, logPath);
   try {
     const adb = deps.resolveAdb();
     if (!adb) {
@@ -221,17 +241,24 @@ export async function runPhoneCallTest(
         name: "start LiveKit",
         run: async () => {
           let alreadyActive = false;
+          const owner = randomBytes(16).toString("hex");
+          note.livekitStarted = true;
+          note.livekitOwner = owner;
+          // Nothing is registered or started unless the note holds the owner.
+          if (!saveNote()) {
+            delete note.livekitStarted;
+            delete note.livekitOwner;
+            return "could not write the run note before starting LiveKit.";
+          }
           outerCleanup.push("Stop LiveKit", async () => {
             if (alreadyActive) return;
-            const res = await deps.execLiveKit("stop");
+            const res = await stopOwnLiveKit({ ...deps, print: say }, owner);
             if (!res.ok) throw new Error("LiveKit stop failed");
             const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
             if (warned) say(warned[0]);
-            say("Step 8: stop LiveKit ... done");
-          }, "Start Docker if it is stopped, then run: bash scripts/phone-test-livekit.sh stop", LIVEKIT_CLEANUP_TIMEOUT_MS);
-          note.livekitStarted = true;
-          if (!saveNote()) return "could not write the run note before starting LiveKit.";
-          const lk = await deps.execLiveKit("start", abortController.signal);
+            say(`Step 8: ${liveKitStoppedLine(res)}`);
+          }, `Start Docker if it is stopped, then run: ${STOP_CMD}`, LIVEKIT_CLEANUP_TIMEOUT_MS);
+          const lk = await deps.execLiveKit("start", abortController.signal, owner);
           if (lk.code === 3) {
             alreadyActive = true;
             note.livekitStarted = false;
@@ -245,24 +272,25 @@ export async function runPhoneCallTest(
     if (!preBackendOk) return 1;
 
     if (!(await deps.checkPort(5432))) {
-      say("Step 3: start backend ... failed: shared Postgres is not listening on 127.0.0.1:5432.");
+      say("Step 3: start backend ... failed: shared Postgres is not listening on 127.0.0.1:5432. Run: docker compose -f infra/docker-compose.yml up -d postgres");
       return 1;
     }
     if (!(await deps.checkPort(6379))) {
-      say("Step 3: start backend ... failed: shared Redis is not listening on 127.0.0.1:6379.");
+      say("Step 3: start backend ... failed: shared Redis is not listening on 127.0.0.1:6379. Run: docker compose -f infra/docker-compose.yml up -d redis");
       return 1;
     }
 
     await deps.runWithBackend(
       async (backendBase) => {
         try {
+          backendReady = true;
           say("Step 3: start backend ... done");
           const ok = await runSteps([
             {
               num: 4,
               name: "start Metro",
               run: async () => {
-                if (await deps.checkPort(8081)) return "port 8081 is already in use.";
+                if (await deps.checkPort(8081)) return "port 8081 is already in use. Close the other Metro or program on it (find it: ss -ltnp | grep 8081), then run again.";
                 let metro: MetroHandle | null = null;
                 innerCleanup.push("Stop Metro", async () => {
                   if (!metro) return;
@@ -309,7 +337,7 @@ export async function runPhoneCallTest(
                           await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
                         }
                       }
-                    }, STOP_CMD, ADB_CLEANUP_TIMEOUT_MS);
+                    }, PHONE_WAY_OUT, ADB_CLEANUP_TIMEOUT_MS);
                     record.reversePorts.push({ phonePort, hostPort });
                     note.phones = [...phoneRecords.values()];
                     saveNote();
@@ -343,7 +371,7 @@ export async function runPhoneCallTest(
                   }
                   innerCleanup.push(`Force-stop app on phone ${phone.index}`, async () => {
                     await forceStopAppOnPhone(adb, phone, deps.execAdb);
-                  }, STOP_CMD, ADB_CLEANUP_TIMEOUT_MS);
+                  }, PHONE_WAY_OUT, ADB_CLEANUP_TIMEOUT_MS);
                   const err = await prepareAppOnPhone(adb, phone, options.apkPath, deps.execAdb);
                   if (err) return err;
                 }
@@ -376,7 +404,7 @@ export async function runPhoneCallTest(
   } catch (error) {
     const backendLeftovers = backendLeftoversFromError(error, plannedDb, backendPid);
     allLeftovers.push(...backendLeftovers);
-    if (backendLeftovers.length === 0 && !interrupted) {
+    if (!backendReady && !interrupted) {
       say(`Step 3: start backend ... failed: ${formatBackendStepFailure(error)}`);
     }
     exitCode = 1;
@@ -387,18 +415,14 @@ export async function runPhoneCallTest(
     allLeftovers.push(...(await outerCleanup.runAll()));
     if (allLeftovers.length > 0) {
       for (const item of allLeftovers) say(`Leftover: ${item.label}. Run: ${item.command}`);
-      if (noteWritten && !noteWriteFailed) {
+      if (noteWritten) {
         delete note.runner;
-        saveNote();
+        if (!saveNote()) saveNote();
       }
       exitCode = 1;
-    } else if (noteWritten && !noteWriteFailed) {
-      try {
-        writeRunNote(deps.notePath, { version: 1, startedAt: note.startedAt, stopped: true });
-      } catch {
-        say("Could not update the phone-test run note. Check permissions on data/ and run --stop.");
-        exitCode = 1;
-      }
+    } else if (noteWritten && !writeStoppedNote(deps.notePath, note.startedAt)) {
+      say("Could not update the phone-test run note. Check permissions on data/ and run --stop.");
+      exitCode = 1;
     }
     unsubscribeSigint();
   }
