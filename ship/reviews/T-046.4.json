@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-046",
+  "verdict": "FAIL",
+  "reviewed_head": "4702a3cc8f3d16d044e88976f9d6a7f16b3ed57a",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "b1f9837e-cf9d-4ade-94ab-e9c0a48624c5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T12:02:35.651925+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 4702a3cc: 2 MAJOR, 9 MINOR. Both MAJOR findings are folders called cold with class 'cold' and no reason, although they hold work that exists nowhere else: (101) work parked by an unfinished git operation (rebase --autostash, git am), (102) files on disk that `git status` does not name, which the program's own walk sees and passes over. Neither case exists in the real repository today (checked read only), so the author's list of 83 is not shown to be wrong. Everything else held: partial, old, missing, odd or cut facts, blocked, failing and hanging commands, force-pushed and deleted branches, sparse checkout, excludes, bisect refs, odd names, fsmonitor, a sandboxed process, a process that forbids reading; index, dates and folders stay equal. The author's 185 tests pass. All severities follow the agreed rule: a reproduced wrong 'cold' is MAJOR, except where someone must first set an unusual setting by hand (103) or nothing is lost because everything is on GitHub (104).",
+    "findings": [
+      {
+        "id": "F-T-046-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 422,
+        "title": "Work parked by an unfinished rebase or git am is not seen: the folder is cold",
+        "evidence": "[missing context] Breaks tasks/T-046.md guarantee 5 (uncommitted changes, unpublished commits: refused) and guarantee 8. The commits looked at are HEAD, logs/HEAD, refs/worktree and refs/bisect; the design names only these. Reproduced with ordinary commands: a finished folder (pull request merged, pushed) with an uncommitted change; `git rebase -i --autostash HEAD~1` with 'edit'. Git puts the change into a commit that is named only in .git/worktrees/<entry>/rebase-merge/autostash: not in the stash list, not in logs/HEAD. `git status --porcelain` is empty, HEAD is detached but equal to the pull request's head, result: class cold, reasons []. The same through the real `classify` in bwrap. Also cold: `git am` stopped at a patch that does not apply (the patch is only in rebase-apply/), and a stopped rebase without autostash. Deleting the folder keeps the git entry, but no ref holds the autostash commit, so git's normal cleaning may remove it. Real repository today: no entry has rebase-merge, rebase-apply, sequencer, MERGE_HEAD, MERGE_AUTOSTASH, CHERRY_PICK_HEAD, REVERT_HEAD or BISECT_LOG. Fix: any of these names in the git entry gives a reason (for example `changed`, or a new code `in_progress`), one test each.",
+        "test": "data/s1a-opus-r1/test_wrongly_cold.py::test_uncommitted_work_in_the_autostash_of_a_stopped_rebase, ::test_patches_of_a_stopped_git_am, ::test_a_rebase_in_progress_without_an_autostash; data/s1a-opus-r1/test_more.py::test_autostash_in_the_sandboxed_program_too",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 295,
+        "title": "The walk finds untracked files that git status does not name, and gives no reason",
+        "evidence": "[ordinary mistake] Design section 3: classify 'walks the folder itself: every entry on disk that git ls-files does not name is untracked or ignored'. The walk uses this only for protected names; `changed` and `unknown_ignored` come from `git status` alone. Where git status is silent, the file has no reason. This breaks guarantee 5 (uncommitted changes, unknown ignored file). Reproduced: (a) a commit holds a gitlink (mode 160000, what `git add` makes of a nested clone by accident); in a worktree that folder is empty and has no .git; a file written into it, experiments/results.csv, is named neither by git status nor by the tool: cold, reasons []. The control without the file is cold too, so the tool cannot tell them apart. (b) core.ignoreCase=true and Code.txt beside the tracked code.txt: cold. Real repository today: no local or remote-tracking branch has a gitlink and ignoreCase is not set. Fix for the whole class, not only the two cases: every non-folder that the walk finds and `ls-files` does not name must lie at or below a path that git status printed with ?? or !!; otherwise a reason. A gitlink among the tracked names can simply be `nested`.",
+        "test": "data/s1a-opus-r1/test_wrongly_cold.py::test_new_files_inside_a_gitlink_folder (control: ::test_control_an_empty_gitlink_folder_is_cold), ::test_a_second_file_that_differs_in_capitals_with_ignorecase",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 42,
+        "title": "Git settings and replace refs of the repository can hide changes and commits",
+        "evidence": "[missing context] Global and system configuration are switched off, the repository's own is not. Each of these gave cold with no reason: core.worktree in the folder's config.worktree that points at a clean copy (a changed and a new file unseen); core.trustctime=false with core.checkStat=minimal and an old file date; a clean filter as nbstripout works (the output exists only on disk); a `git replace` on a pushed commit that makes an unpushed one look reachable. MINOR although the result is a wrong 'cold', because someone must first set an unusual setting by hand, and none is there: the shared configuration has only core.bare, core.filemode, core.logallrefupdates, core.repositoryformatversion, extensions.worktreeconfig and branch/remote entries; the 528 config.worktree files hold only core.hooksPath; there are no replace refs or grafts. Cheap fix: add --no-replace-objects, -c core.trustCtime=true, -c core.checkStat=default, -c core.ignoreCase=false, and refuse (or stop) when core.worktree or a filter.*.clean/process is set.",
+        "test": "data/s1a-opus-r1/test_wrongly_cold.py::test_core_worktree_of_the_folder_points_at_a_clean_copy, ::test_a_changed_file_of_equal_size_with_its_old_date, ::test_an_unpushed_commit_behind_a_graft; data/s1a-opus-r1/test_third.py::test_a_clean_filter_hides_what_only_the_folder_holds",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 428,
+        "title": "Unfinished but pushed work is called finished because of an older pull request or a detached HEAD",
+        "evidence": "[missing context] The code follows the design's words. (a) A merged pull request with the same branch name finishes the folder even if HEAD has newer pushed commits and no new pull request: cold. (b) Folder t-019-x, detached on a commit of task 46 while T-046 has an open pull request: cold, because task_mismatch looks only at a branch and open_pr only at the folder's own number. Nothing is lost, everything is on GitHub, so MINOR. In the author's real run 7 of the 83 cold folders have their pull request by branch name only; all 7 are behind it, none is ahead. Proposal: a pull request found by branch name counts as finished only if HEAD is its headRefOid or an ancestor of it.",
+        "test": "data/s1a-opus-r1/test_wrongly_cold.py::test_new_commits_after_the_merge_on_the_same_branch, ::test_a_detached_folder_of_task_19_on_a_commit_of_task_46; data/s1a-opus-r1/ahead.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 297,
+        "title": "A bare repository in data/ with a commit that exists only there is not `nested`",
+        "evidence": "[missing context] `nested` is only an entry named .git, as in the design. data/backup.git made with `git clone --bare --no-hardlinks`, plus one commit of its own: cold, reasons []. (Without --no-hardlinks it is refused by luck, through hard_link.) MINOR because the design accepts that data/ holds things that exist only here and shows its top entries in S1b. Cheap: a folder that has HEAD, objects and refs side by side is `nested`.",
+        "test": "data/s1a-opus-r1/test_third.py::test_an_unpushed_commit_in_a_bare_repository_in_data",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 438,
+        "title": "Two signs of use are not used: fresh files in data/ and a locked worktree",
+        "evidence": "[missing context] (a) `idle` reads only the git log. A folder whose last git command is 30 days old and whose data/result.csv is one hour old is cold; an agent that only writes results and is between two turns looks like that, and hold.txt does not exist yet. The design rejects file dates as proof of quiet, which is right, but a fresh untracked or ignored file can still be a reason to refuse. (b) `git worktree lock --reason 'do not remove'`: `git worktree list --porcelain`, which the program already reads, prints `locked`; it is ignored and the folder is cold. No real worktree is locked today.",
+        "test": "data/s1a-opus-r1/test_third.py::test_a_result_written_an_hour_ago; data/s1a-opus-r1/test_wrongly_cold.py::test_a_locked_worktree",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 412,
+        "title": "One folder on a new, empty branch stops the list for all folders",
+        "evidence": "[missing context] `git checkout --orphan fresh` in one worktree: `rev-parse --verify HEAD` ends with 128, the run stops with exit 3 and there is no class file, so no folder is judged. That is the safe direction and the design's words ('any other exit code stops the run'), but a branch without a commit is a normal state and not a broken command, and one such folder would block every daily run. Proposal: the design allows this one exit code and the item gets `unpublished`.",
+        "test": "data/s1a-opus-r1/test_more.py::test_one_broken_folder_does_not_stop_the_list_of_the_others",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/classify",
+        "line": 18,
+        "title": "`git status` runs a filter program from the repository's configuration, inside the sandbox",
+        "evidence": "[missing context] fsmonitor is off and was not run in my test. A filter.<x>.clean from .git/config together with an attribute was run by `classify`; it wrote a file into D/class, the one writable place, where it could also put a class file with a chosen name. The sandbox keeps the real folders read only and has no network, but a program in it can still connect to a unix socket below /tmp that another program opened (tested); /run is covered. Only somebody who can already write .git/config can use this, so it is hardening. No filter is configured today. Proposal: refuse to run when a filter.*.clean or filter.*.process is set (same fix as in 103), and add --tmpfs /tmp where root, repo and state do not lie below it, --unshare-pid and --new-session.",
+        "test": "data/s1a-opus-r1/test_more.py::test_a_filter_from_the_git_configuration_is_not_run; data/s1a-opus-r1/test_third.py::test_the_sandbox_cannot_talk_to_a_socket_of_another_program",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/tests/test_offload_no_delete.py",
+        "line": 90,
+        "title": "Test 19 misses writing over a file, a second way to a shell, and files that are not Python",
+        "evidence": "[ordinary mistake] I found no deleting, renaming or overwriting code in the four programs by reading them. But the scan that shall keep it so finds none of these 14 forms: open(p, 'r+b'); os.open(p, os.O_WRONLY); os.link/os.symlink; subprocess.run('rm -rf x'.split()) (the programs themselves use .split() for lists); ['find', p, '-delete']; git restore; git gc --prune=now; git stash; ['python3', '-c', code]; asyncio.create_subprocess_shell; vars(os)[...]; operator.methodcaller('unlink'); p.replace(target=q); tempfile.TemporaryDirectory. A file with a #!/bin/sh line and no .py ending in the tool folder is not read at all; S5 adds a shell program. The test's own text names only names built from parts as its limit. Stronger than a longer list of forbidden words: a list of what is allowed (the imported modules, the os functions, the first words of each command) and a failure for any file of an unknown kind.",
+        "test": "data/s1a-opus-r1/test_more.py::test_19_finds, ::test_19_reads_a_shell_file_too",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-110",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/tests/test_offload_classify.py",
+        "line": 90,
+        "title": "17 of 23 sampled guards can be taken out and all tests stay green",
+        "evidence": "[ordinary mistake] I took out 26 guards one at a time in a copy; 3 make no difference to a class and are not counted. Of the other 23, 6 were noticed. Not noticed in rules.py: core.fsmonitor=false; dropping GIT_* from the environment (with GIT_DIR set, git would look at another repository); GIT_CONFIG_GLOBAL and NOSYSTEM; only a commit counts as present; a commit missing in the local copy means `unpublished`; refs/bisect; an unreadable logs/HEAD gives read_error; the pointer must lead into this repository's .git/worktrees; extra attributes on the folder itself; a cut heads.txt; the time limit of git; the warning about our unreadable processes. In classify: an unknown exit code becomes 3. In collect: the time limit; the resolved form of a path of a process or container; the check of a pull request's state; a run folder is never used twice. I tried hanging, bisect, a cut heads.txt and fsmonitor myself: the guards work, only their tests are missing. The author's '39 mutations, none survived' covers other guards.",
+        "test": "data/s1a-opus-r1/mutate.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-111",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "tools/yaarian-offload/rules.py",
+        "line": 529,
+        "title": "Of the known limits only the named volumes are said in the output",
+        "evidence": "[missing context] Judged as asked. Named volumes: right, and said plainly in every class file. A process above the item does not count: right, with 71 of 214 processes in / or the home folder everything would always be refused; but no warning says it. A secret under an ordinary name in data/ or in an archive cannot be recognised: right, but the class file does not say it; S1b must (the design says so for its report). Unreadable processes of this user: shown only as numbers, [251, 275] in the real run; a reader cannot see that these are systemd and (sd-pam) and would not notice an agent among them. Show the program name from /proc/<pid>/comm. `--dev /dev`: right and harmless, it is a new empty /dev, not the machine's. The header fields on three of the six JSON files: fine, classify compares those of meta.json.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}
