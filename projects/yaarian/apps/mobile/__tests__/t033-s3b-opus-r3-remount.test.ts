@@ -211,7 +211,10 @@ test("R5 a sign-out pressed just before the unmount: the new copy shows registra
   expect(storage.data.has(KEY)).toBe(false);
 });
 
-test("R6 a late 401 to an ordinary request of the old copy leaves the new copy signed in", async () => {
+// S3c: there is one owner, so this is the same sign-in and the server has said its token is dead: it ends, on whichever
+// screen is there (it expected "stays signed in" while each screen had its own copy). A late 401 for an EARLIER account
+// still changes nothing (sessionBinding.test.ts).
+test("R6 a late 401 to a request sent from an earlier screen ends the sign-in, as it would without a rebuild", async () => {
   const storage = seeded();
   const store = stores(storage);
   const late = deferred<Response>();
@@ -226,8 +229,8 @@ test("R6 a late 401 to an ordinary request of the old copy leaves the new copy s
   late.resolve(jsonResponse({ error: "unauthorized" }, 401));
   await pending;
   await flush();
-  expect(screenOf(fresh.render())).toBe("signedIn");
-  expect(storage.data.has(KEY)).toBe(true);
+  expect(screenOf(fresh.render())).toBe("register");
+  expect(storage.data.has(KEY)).toBe(false);
 });
 
 test("R7 two renewals under way at once after an unmount and a new mount", async () => {

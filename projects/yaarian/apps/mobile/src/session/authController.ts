@@ -67,6 +67,10 @@ const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 
+/** A 401 with our server's own body: a proxy's page, or any other body, is not the server's word. */
+const isServerUnauthorized = (failure: unknown): boolean =>
+  failure instanceof ApiError && failure.status === 401 && failure.code === "unauthorized";
+
 /**
  * Runs a server call with a hard deadline covering the whole operation, body included.
  * At the deadline it aborts the signal and resolves to `TIMEOUT` immediately; any late
@@ -139,10 +143,6 @@ export class AuthController {
   private sessionEpoch = 0;
   /** Kept across failed-erase retries until `signedOut` is published (F-T-033-202). */
   private signOutUnconfirmed = false;
-  /** Between `stop()` and the next `load()`: no trigger does anything. */
-  private stopped = false;
-  /** Counts the calls of `stop()`: what was under way before the last one changes nothing, also after a new `load()`. */
-  private stops = 0;
   private readonly sessionApi: SessionApi | undefined;
   private readonly schedule: (run: () => void, delayMs: number) => () => void;
   private readonly monotonicNow: () => number;
@@ -179,21 +179,7 @@ export class AuthController {
     for (const listener of [...this.listeners]) listener();
   }
 
-  /**
-   * This copy of the app is going away while the app keeps running (Android "back", D-338). No check is left waiting,
-   * no trigger does anything, and whatever is under way (a restore, a renewal, a registration) changes nothing in
-   * memory or storage when it ends. A sign-out under way goes on. A later `load()` makes the controller usable again.
-   */
-  stop(): void {
-    this.stopped = true;
-    this.stops += 1;
-    this.sessionEpoch += 1; // a restore under way is superseded
-    this.loading = null; // so the next `load()` starts a new read
-    this.resetRenewal();
-  }
-
   load(): Promise<void> {
-    this.stopped = false;
     if (this.loading !== null) return this.loading;
     let resolveDone!: () => void;
     let rejectDone!: (error: unknown) => void;
@@ -294,7 +280,7 @@ export class AuthController {
   }
 
   private async maybeRenew(force: boolean): Promise<void> {
-    if (this.stopped || this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
+    if (this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
     if (this.renewAttempt !== null) {
       this.returnedDuringAttempt = true;
       return;
@@ -312,10 +298,9 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
-    const stops = this.stops;
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
-      if (this.stops !== stops || result === TIMEOUT) return;
+      if (result === TIMEOUT) return;
       this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
@@ -337,11 +322,10 @@ export class AuthController {
           .catch(() => undefined),
       );
     } catch (failure) {
-      if (this.stops !== stops) return;
       // Only our own server's word ends the session here (D-339): a 401 from a proxy or a captive portal, or one whose
       // body never ends, is no useful answer. A dead session that lives on a little does no harm; a live one that is
       // erased is lost. Every other request still ends the session on any 401.
-      if (failure instanceof ApiError && failure.status === 401 && failure.code === "unauthorized") {
+      if (isServerUnauthorized(failure)) {
         await this.sessionRejected(token);
       }
     } finally {
@@ -357,12 +341,10 @@ export class AuthController {
   async register(form: RegisterForm): Promise<void> {
     if (this.view.state.kind === "signingOut") return; // never start a session while the old one is being erased
     this.update({ busy: true, error: null });
-    const stops = this.stops;
     try {
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
-      if (request === null || this.stops !== stops) return;
+      if (request === null) return;
       const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
-      if (this.stops !== stops) return; // a copy of the app that is gone saves nothing
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -379,7 +361,6 @@ export class AuthController {
         ),
       );
     } catch (failure) {
-      if (this.stops !== stops) return;
       this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
     } finally {
       this.update({ busy: false });
@@ -431,7 +412,7 @@ export class AuthController {
 
   /**
    * Drains the scope first (so any call hang-up settles before the token is revoked), then sends
-   * `DELETE /v1/session` with a 5-second timeout. Returns true for every outcome except 204 or 401
+   * `DELETE /v1/session` with a 5-second timeout. Returns true for every outcome except 204 or our server's 401
    * (and false when no session API is configured).
    */
   private async drainAndDeleteOnServer(session: StoredSession): Promise<boolean> {
@@ -443,7 +424,7 @@ export class AuthController {
       );
       return result === TIMEOUT;
     } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) return false;
+      if (isServerUnauthorized(failure)) return false;
       return true;
     }
   }
@@ -463,7 +444,7 @@ export class AuthController {
    * after the session already ended, is a no-op and never clears a newer session.
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
-    if (this.stopped || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
