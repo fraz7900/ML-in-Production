@@ -5005,3 +5005,14 @@ six are the recommended options"). The operator's message, quoted:
 - #194 (T-039 S2, call room) at 1ea078a8: fresh Opus PASS (F-T-039-181 to 185, all MINOR), fresh Astra FAIL (F-T-039-101 not fixed and 201, both MAJOR; 202, 203 MINOR). The two reviewers saw the same gap (101 = 181) and rated it differently; the stricter rating counts.
 - As in D-294: ONE narrow pass on exactly these points, then a fresh Opus and a fresh Astra review. If a BLOCKER or MAJOR is open after that, there is no further pass and the question goes to the human.
 - The mute check moves to the place where the microphone track is really switched on. F-T-039-185 (is 8 seconds enough on a slow network, and what the person then reads) is not changed here: it is measured in the phone test and put to the human before the microphone is switched on for users.
+
+## D-297 (PENDING) (2026-12-23, 01:09 EST): question to the human: how to go on with #202
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. By D-294 there is no further fix pass on #202 without the human.
+- State: PR #202 (T-039 S0: the test LiveKit server for the phone test, and the check that call audio really goes over TCP) at 0ba0cdbb: fresh Opus PASS (F-T-039-241, 242 MINOR), fresh Astra FAIL (F-T-039-221 to 224 MAJOR, 225 to 229 MINOR).
+- Question: how should #202 go on?
+  1. (recommended) Allow one more narrow pass on exactly the open points, then a fresh Opus and a fresh Astra review.
+  2. Accept the open points as known limits of a tool that only runs on the test computer, and merge #202 as it is.
+  3. Drop #202; the phone test then has no automatic check that the audio goes over TCP.
+- Answer: (open)
+- It holds back: #202, #203, #204 and the computer side of the phone test. It does not hold back #194, #197, #200, #201.
