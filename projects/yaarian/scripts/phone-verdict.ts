@@ -1,6 +1,6 @@
 /**
  * The verdict of T-039 S4: the harness design, section 4, for one long call, its End and a second call with Block,
- * on two phones. The proof with one phone and the tone peer is judged by ear, not here. Never PASS by mistake.
+ * on two phones. The proof with one phone and the tone peer is judged by ear, not here. A HINT only (D-450).
  *
  * What the phone's audio did is only SAMPLED, one dump after another: rules 4, 5, 6 and 7 say in how many dumps
  * and how far apart, not what was so at every moment.
@@ -51,7 +51,7 @@ function duringCall(phone: PhoneEvidence, tap: Span | undefined): Fact {
   const release = (d: Dump) => d.to > to.from && d.audio.speakerOff !== "no" && seen.some((l) => l.from > d.from) && seen.every((l) => l.from <= d.from || off(l));
   const edge = seen.filter((d) => mayLie(d, from, to) && !surelyLies(d, from, to));
   if (edge.some((d) => (wrong(d) || unread(d)) && !release(d))) return unknown("a dump at the start or the end of the talking does not fit", CABLE);
-  const unclear = during.filter(unread).length + during.filter(({ audio }) => audio.speakerOff === "unknown").length;
+  const unclear = during.filter((d) => unread(d) || d.audio.speakerOff === "unknown").length;
   if (unclear > 0) return unknown(`${unclear} of ${during.length} dumps were not understood`, "note the phone's Android version and report it");
   const apart = hole(during, from.to, to.to);
   if (during.length === 0 || apart > MAX_DUMP_GAP_MS) return unknown(`no dump for ${Math.round(apart / 1000)} s of the call`, CABLE);

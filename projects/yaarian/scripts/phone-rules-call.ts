@@ -131,7 +131,7 @@ function growth(readings: Reading[], field: "bytesUp" | "bytesDown", start: numb
 function hearing(call: Call, start: number, end: Span): Fact[] {
   const all = readingsOf(call);
   const after = call.readings.find(({ place }) => call.ended && place > call.ended.place)?.line;
-  const next = (t: number) => all.find((r) => r.t >= t) ?? (after && after.t >= t && end.from - t <= LAST_TAP_MS ? after : undefined);
+  const next = (t: number) => all.find((r) => r.t >= t) ?? (after && after.energy !== null && after.t >= t && end.from - t <= LAST_TAP_MS ? after : undefined);
   const near = (r: Reading | undefined, t: number) => r !== undefined && r.energy !== null && Math.abs(r.t - t) <= NEAR_MS;
   /** Grown within the 60 s before the tap, with no unknown value on the way. */
   const grew = (t: number) => {
