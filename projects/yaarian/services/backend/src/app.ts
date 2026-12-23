@@ -223,8 +223,10 @@ export function buildApp(options: Options = {}) {
           await change(maintenancePool, (db, deliver) => expireRequests(db, deliver, services.delivery));
           await warmEligibleFriendships(maintenanceServices);
           await deleteExpiredReports(maintenancePool);
-          await closeUnknownAttendance(maintenancePool);
-        })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
+        })().catch(() => logging.logger.error("maintenance"))
+          // Last, and also after an earlier step that failed (F-T-041-905).
+          .then(() => closeUnknownAttendance(maintenancePool)).catch(() => logging.logger.error("maintenance"))
+          .finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
       noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.warnNotice("notice_sweep_failed")); }, NOTICE_SWEEP_INTERVAL_MS);

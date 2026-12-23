@@ -166,7 +166,7 @@ export function firstTime(seen: Set<string>, key: string, limit: number): boolea
   return true;
 }
 
-function firstRefusal(services: Services, { roomSid, participantSid }: RemovalTarget): boolean {
+export function firstRefusal(services: Pick<Services, "delivery">, { roomSid, participantSid }: RemovalTarget): boolean {
   const seen = loggedRefusals.get(services.delivery) ?? new Set<string>();
   loggedRefusals.set(services.delivery, seen);
   return firstTime(seen, JSON.stringify([roomSid, participantSid]), MAX_LOGGED_REFUSALS);

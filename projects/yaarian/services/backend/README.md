@@ -125,6 +125,12 @@ Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
 
+### Practice calls: `attendance_unwritten` and `join_refused`
+
+`attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
+
+`join_refused` with a `reason` means that somebody's join of a practice call was refused by the rule and they are being removed. Nothing needs to be done unless one reason keeps repeating, for example `room_outdated` (apps arrive with an old room) or `kind_disabled` (the practice switch is off).
+
 ## Restoring from a backup (consent era)
 
 The server serves an ordered-consent **era** (design #106 section 11, W4). The durable authority is `CONSENT_ERA` in the deployment configuration, which lives outside the database backup. It is required in staging and production and defaults to 1 in development and test. The database keeps the era it last served in the one-row table `consent_era`. At startup, after the migrations:

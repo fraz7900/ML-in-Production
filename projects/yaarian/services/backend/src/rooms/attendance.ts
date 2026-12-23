@@ -6,7 +6,12 @@ import { transact, type Db } from "../db.js";
 // rows. A row is one connection to one room: an allowed join opens it, LiveKit's leave event closes it, and a row nobody
 // closed ends as "unknown", which never counts.
 
-const LEAVE_STATEMENT_TIMEOUT_MS = 2_000;
+// The record may cost only a short moment (F-T-041-901, 904). A join's own limits let a statement wait for as long as the
+// whole join may take, so an allowed person would be removed; and leaves that wait hold the connections the joins need.
+const RECORD_LOCK_TIMEOUT_MS = 250;
+const RECORD_STATEMENT_TIMEOUT_MS = 500;
+const SET_LIMITS = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)";
+const RECORD_LIMITS = [String(RECORD_LOCK_TIMEOUT_MS), String(RECORD_STATEMENT_TIMEOUT_MS)];
 // A leave can still arrive this long after the call's end.
 const LEAVE_WAIT_SECONDS = 60;
 
@@ -14,14 +19,19 @@ export interface Connection { callId: string; roomSid: string; participantSid: s
 
 /**
  * Inside the join decision's transaction. A row that cannot be written must not undo an allowed join, so it has its own
- * savepoint and the answer is only whether it was written.
+ * savepoint and its own short limits, and the answer is only whether it was written. The decision has its own limits back
+ * afterwards: rolling back to the savepoint restores them, a release keeps what was set inside, so they are put back.
  */
 export async function openAttendance(db: PoolClient, join: Connection & { accountId: string }): Promise<boolean> {
+  const before = (await db.query<{ lock: string; statement: string }>(
+    "SELECT current_setting('lock_timeout') AS lock, current_setting('statement_timeout') AS statement")).rows[0]!;
   await db.query("SAVEPOINT attendance");
   try {
+    await db.query(SET_LIMITS, RECORD_LIMITS);
     await db.query(`INSERT INTO call_attendance (call_id, account_id, room_sid, participant_sid, joined_at)
       VALUES ($1, $2, $3, $4, clock_timestamp()) ON CONFLICT (call_id, participant_sid) DO NOTHING`,
     [join.callId, join.accountId, join.roomSid, join.participantSid]);
+    await db.query(SET_LIMITS, [before.lock, before.statement]);
     await db.query("RELEASE SAVEPOINT attendance");
     return true;
   } catch {
@@ -35,12 +45,13 @@ export async function openAttendance(db: PoolClient, join: Connection & { accoun
 // whether somebody took part. Whoever reads these times later must cap them at `calls.ended_at` (S6).
 export async function closeAttendance(pool: Pool, left: Connection): Promise<void> {
   await transact(pool, async (db) => {
+    await db.query(SET_LIMITS, RECORD_LIMITS);
     await db.query(`UPDATE call_attendance a SET left_source = 'event',
         left_at = GREATEST(a.joined_at, LEAST(clock_timestamp(), COALESCE(c.ended_at, 'infinity')))
       FROM calls c
       WHERE c.id = a.call_id AND a.call_id = $1 AND a.room_sid = $2 AND a.participant_sid = $3 AND a.left_at IS NULL`,
     [left.callId, left.roomSid, left.participantSid]);
-  }, { statementTimeoutMs: LEAVE_STATEMENT_TIMEOUT_MS });
+  }, { statementTimeoutMs: RECORD_STATEMENT_TIMEOUT_MS });
 }
 
 /** The maintenance step for leaves that never came. */
