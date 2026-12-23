@@ -36,10 +36,10 @@ for call-consent sync, and what happens to `#94`, `#95`, and `#106`?
   `orderedDelivery(services)` into `registerEvents` (`delivery.ts:63-69,356-373`, requiring `[protocol, sessionToken]`) and mounts
   `registerConsentV3`. Legacy routes are always mounted (`app.ts:156`).
 - **W5 `2 s` release (`auth/deadline.ts`, `consent/v3.ts`, `delivery.ts`):** `markIngress` stamps `REQUEST_BUDGET_MS = 2_000` before body read
-  (`deadline.ts:6,25-29`). `v3.ts` caps transactions at `statementCapMs: 1_500`, `lockCapMs: 1_000` (`503 internal` on budget expiry; a
-  cut-off `COMMIT` has unknown outcome per `backend/README.md:151`), and holds `GET`, `PUT`, `POST /confirm`, and pre-handler errors
-  (`onSend`) until `t + 2,000 ms`—except when the client's own upload exceeds `2 s` (`D-195`, `F-T-030-1242`; `backend/README.md:155`).
-  `changeWithin` (`delivery.ts:328-335`) queues the writer's v3 echo after `COMMIT` and release.
+  (`deadline.ts:6,25-29`). `v3.ts:41,49-60,212-259` caps transactions at `statementCapMs: 1_500`, `lockCapMs: 1_000` (`503 internal` on budget
+  expiry; a cut-off `COMMIT` has unknown outcome per `backend/README.md:151`), and holds `GET`, `PUT`, `POST /confirm`, and pre-handler errors
+  (`onSend`, `v3.ts:218-222`) until `t + 2,000 ms`—except when the client's own upload exceeds `2 s` (`D-195`, `F-T-030-1242`;
+  `backend/README.md:155`). `changeWithin` (`delivery.ts:328-335`, `v3.ts:243-244`) queues the writer's v3 echo after `COMMIT` and release.
 - **Write ordering (`consent/ordering.ts:88-128`, `v3.ts`, `off.ts:32-34`):** Every v3 route fences `consent_era` `FOR SHARE`
   (`era.ts:132-137`), takes shared `A`/`P` keys (plus shared `C` and live calls `FOR KEY SHARE` on `OFF`), and locks only the viewer's
   `consent_owners` and `consent_writers` rows `FOR UPDATE`—never the friend's rows. `decideOrderedConsent` checks `era` (`93`), `consent_ops`
@@ -49,10 +49,10 @@ for call-consent sync, and what happens to `#94`, `#95`, and `#106`?
   (`121-124`). M1 has no login route: `POST /v1/accounts` is the only `INSERT INTO sessions`, with 30-day expiry (`auth/routes.ts:38-58`, line `46`).
 - **Receipts, watermark, rises, restore (`receipts.ts`, `v3.ts`, `notice.ts`, `era.ts`, `limits.ts`):** `receipts.ts:6-43` seals 256-byte
   padded AES-GCM records (`CONSENT_RECEIPT_TTL_SECONDS = 60`, `consent.ts:69`) under an HKDF per-era key (`arrivedAt` on REST/echo; dispatch
-  time in `orderedDelivery.mint`). `POST /v3/.../confirm` rate-limits at `60/min` per account (`limits.ts:6`), rejects
-  invalid/wrong-era/superseded receipts with `409 conflict`, rejects `expiresAt <= arrivedAt + 2_000` with `410 receipt_expired`, advances
-  `confirmed_revision` only when the 3-bit projection changes, and rotates `generation + 1`. `NoticeQueue` (`notice.ts:170-171,186-207`)
-  emits mutual rises after `COMMIT` and is silent on `OFF`. `enforceEraBarrier` (`era.ts:71-90,114-124`; `D-180`) wipes `consents`,
+  time in `orderedDelivery.mint`, `v3.ts:158-173`). `POST /v3/.../confirm` rate-limits at `60/min` per account (`limits.ts:6`, `v3.ts:255`),
+  rejects invalid/wrong-era/superseded receipts with `409 conflict` (`199,203`), rejects `expiresAt <= arrivedAt + 2_000` with
+  `410 receipt_expired` (`202`), advances `confirmed_revision` only when the 3-bit projection changes (`204`), and rotates `generation + 1`
+  (`206`). `NoticeQueue` (`notice.ts:170-171,186-207`) emits mutual rises after `COMMIT` and is silent on `OFF`. `enforceEraBarrier` (`era.ts:71-90,114-124`; `D-180`) wipes `consents`,
   `consent_ops`, and `consent_writers`, zeroes `consent_owners` counters, and bumps `generation`.
 - **T-029 complete & v3 bugs fixed on `main` (`D-265`):** Every slice of T-029 is merged on `main`: S5b (`#164`), S5c (`#170`), S5d-1 (`#171`,
   `a93c4fe0`), and S5d-2 (`#184`, `e2b7bcb2`); `lockAccounts` and `shareAccountRows` are removed. `#172` (`F-T-030-1901`, `F-T-029-2461`) and
@@ -88,9 +88,10 @@ write **before** dispatching `fetch`. Receipts never touch disk. Keys: `yaarian.
 - **Measured JSON sizes:** `152 B` idle (`nextSeq: 1, knownVersion: 0`) and `239 B` pending (`nextSeq: 2, knownVersion: 1, enabled: false`),
   ~`154 B`/`243 B` with 2-digit counters. An index of 50 IDs is `1,501 B` (22-char random IDs), `1,601 B` (24-char), or **`3,601 B` at the
   schema max of 64 chars** (`common.ts:19`), exceeding a 2 KB per-item ceiling.
-- **Limits, failures & uninstall (`F-T-028-2127`, `2134`):** Cap at 50 **settled** IDs (evict oldest settled only). A 51st friendship when all
-  50 entries are unsettled must **never** refuse or drop an `OFF`. If the index is unreadable or exceeds the item limit, look up entries
-  directly using the server's friend list IDs (no index sharding required). Sign-out, `401`, and local expiry all go through `SessionStore`
+- **Limits, failures & uninstall (`F-T-028-2127`, `2134`, `2142`):** Cap at 50 **settled** IDs (evict oldest settled only). A 51st friendship when all
+  50 entries are unsettled must **never** refuse or drop an `OFF`. Look up entries using the server's friend list IDs **as well as** the index
+  at every start (no index sharding required). An unreadable index leaves entries that sign-out cannot enumerate; `SessionStore.clear` must
+  still delete all keys known in RAM and report cleanup failure. Sign-out, `401`, and local expiry all go through `SessionStore`
   cleanup (`sessionStore.ts:175-190,223-256`; `authController.ts:184-193`), which deletes known journal keys once `M2b` adds them. **Uninstall
   limit (unverified on a device):** iOS Keychain items are commonly reported to survive app deletion, so the list of friendships the user
   changed may remain on a phone after uninstall unless cleared on first launch.
@@ -121,8 +122,8 @@ memory; exposes `unresolved`, `foreign`), `activePut` (`{ tuple, attemptId, inFl
     Never collapse and never wait for `confirmQueue.foreign`. **Abort any in-flight `ON` and send the `OFF` at once** (one rule inside and
     outside sign-out; the server refuses the older `ON` whichever arrives first via `ordering.ts:96` or `106-109`, `F-T-028-2124`, `2132`).
     Wait for the journal write at most a fixed timeout (~`1 s`, `F-T-028-2126`): if it times out or fails, send immediately in RAM using a
-    **fresh `writer`** (avoids reusing a sequence number after restart; `ordering.ts:106-109` still fences any late old-`writer` `ON`,
-    `F-T-028-2124`), set `notice` (`"turn-off could not be saved on this device"`), and keep `checking: true` via `activePut`. After **every**
+    **fresh `writer`** while **keeping the same `op`** (avoids reusing a sequence number after restart and lets the reply clear the late disk
+    copy, `F-T-028-2147`; `ordering.ts:106-109` still fences any late old-`writer` `ON`, `F-T-028-2124`), set `notice` (`"turn-off could not be saved on this device"`), and keep `checking: true` via `activePut`. After **every**
     `await` before `fetch`, re-check `closed`, `retired`, `era`, and whether a **newer tap** arrived (so an `ON` is never sent after `OFF`).
   - On `flip(true)` (`ON`): wait while `confirmQueue.foreign > 0`; collapse iff `replyRecord?.mine === true && doubtAt === null && !activePut &&
     !settledWrite && seenSincePut` holds only `replyRecord.receipt`. If an `OFF` is unsettled (offline or in flight), **keep the `OFF` stored
@@ -142,9 +143,9 @@ answers**, checked inside the same storage-queue task (`F-T-028-2121`). A reply 
 | `409 unseen` (`ON` only) | Server recorded `high`/`op` and refused `ON` (`ordering.ts:106-109`). Clear `pending` **iff `pending.op === req.op`**, retire `activePut` (no auto-rebase), set `doubtAt = readSeq`, run fresh confirmed `GET`. |
 | `409 warmup` (`ON` only) | Server recorded `high`/`op` and refused `ON` (`ordering.ts:110`). Clear `pending` **iff `pending.op === req.op`**, retire `activePut`, set `doubtAt`, show `notice`. |
 | `409 era` (or `200`/WS event with `era !== currentEra`) | If `era <= currentEra` (`409 era` from a stale old-era `PUT` returning after a read already moved the client on, `F-T-028-2129`): ignore as stale; clear `pending` **iff `pending.op === req.op && pending.era < currentEra`**. If `era > currentEra`, run W4 era reset: clear `C`, counters, receipts, timers; rotate `writer` (`nextSeq = 1`); drop pending/queued `ON`; carry unsettled `OFF` at `{ writer, op: new, writeSeq: 1, base: 0, era }` (**without** waiting for any old-era `PUT` still in flight; `ordering.ts:93` refuses the old era first, `F-T-028-2129`); mark `doubtAt`; read fresh (`F-T-028-2115`). |
-| `400` | Unrecoverable refusal. Retire `activePut` (if matching), clear `pending` **iff `pending.op === req.op`**, keep prior `doubtAt`, show `notice` (if `OFF`, state turn-off could not be applied and keep `checking: true`; never show settled `OFF`). |
+| `400` | Unrecoverable refusal. Retire `activePut` (if matching), clear `pending` **iff `pending.op === req.op`**, keep prior `doubtAt` (for an `OFF`, set `doubtAt = readSeq`, run a covering `GET`, and show the server's value with the notice, `F-T-028-2141`), show `notice` (if `OFF`, state turn-off could not be applied; never show settled `OFF`). |
 | `401` | Session ended. Call `scope.close()` synchronously with **no** drain (`F-T-028-1804`); report possible undelivered `OFF` to user without naming the friend (`F-T-028-2134`). |
-| `404` | **Not proof the friendship is gone** (`F-T-028-2123`): the server sends identical `404 { error: "not_found" }` when `CONSENT_V3_ENABLED` is `false` (unmounted routes, `app.ts:122-125,157`) or the friend's account is inactive (`friends.ts:90`). Stop showing the switch (`canCall: false`), **but keep any pending `OFF` on disk and retry it on the next app start or resync.** Delete the journal entry **only** when the server's friend list no longer contains the friendship, or on `block.applied`. |
+| `404` | **Not proof the friendship is gone** (`F-T-028-2123`): the server sends identical `404 { error: "not_found" }` when `CONSENT_V3_ENABLED` is `false` (unmounted routes, `app.ts:122-125,157`) or the friend's account is inactive (`friends.ts:90`). Set `retired = true` (hidden state cleared by a later `GET 200`, `F-T-028-2147`), drop any pending or held `ON`, and stop showing the switch (`canCall: false`, `F-T-028-1805`), **but keep any pending `OFF` on disk and retry it on the next app start or resync.** Absence from the friend list never deletes an entry with a pending `OFF`. It is deleted only when it settles, on `block.applied` for that friend, or by sign-out or session end. An entry without a pending `OFF` may be evicted. |
 | `429`, `503`, other `5xx`, other `4xx` (e.g. `403`, `408`, `413` from a proxy, `F-T-028-2129`), `network` / `10 s` abort, malformed reply or malformed `409` | **Unknown outcome.** Keep `pending` on disk (do not overwrite a newer tap), mark `doubtAt = readSeq`, keep `checking: true`, retry the **identical** tuple (`1..30 s` backoff + wake on reconnect/foreground), even detached. |
 
 **`GET` and `POST /confirm` outcomes:** `GET` with no offer sets no `doubtAt`, sets `loadError` only if `C === null`, and backs off `1..30 s`
@@ -153,20 +154,27 @@ when `seq > doubtAt`; `GET` `200` enqueues confirm synchronously (`F-T-028-1822`
 `401` behaves as above; `404` stops showing the switch while keeping any pending `OFF` (`F-T-028-2123`).
 
 **Other lifecycle rules:**
-- **App start replay (`F-T-028-2104`, `2127`):** When `SessionScope` opens (not when chat opens), read `yaarian.consentIndex.<accountId>` (and,
-  if the index is unreadable, look up entries directly by the server's friend list IDs) and start a detached `OrderedConsentSync` for every
-  entry with a pending `OFF` (and pending `ON` only under §10 Q3(b)). On `installId` mismatch, **do not drop** a readable `OFF`: under `D-142`
-  an `OFF` is always safe to send, so send it with a fresh `writer`. Only an unparseable/corrupt entry drops stale `pending`.
+- **App start replay (`F-T-028-2104`, `2127`, `2142`, `2147`):** When `SessionScope` opens (not when chat opens), read `yaarian.consentIndex.<accountId>`
+  **and** look up entries directly by the server's friend list IDs at every start, and start a detached `OrderedConsentSync` for every entry
+  with a pending `OFF` (and pending `ON` only under §10 Q3(b)). Allow the one `era` read for an `OFF` stored with `era: null` even while
+  detached or draining (`F-T-028-2147`). On `installId` mismatch, **do not drop** a readable `OFF`: under `D-142` an `OFF` is always safe to
+  send, so send it with a fresh `writer`. Only an unparseable/corrupt entry creates a fresh `writer` (`nextSeq = 1`) and drops stale `pending`.
+  **Known limit (`F-T-028-2143`):** when the journal holds a pending `ON` at start under Q3(a), an in-flight `ON` left from before the kill
+  can commit after a `GET` + `confirm` shows `OFF` (echo corrects it if the socket is open); mention this when Q3 is sent.
 - **Reconnect & foreground:** Every socket `open` (including the first, `F-T-028-1810`) and `AppState` `"active"` calls `scope.resync()`:
   rechecks monotonic deadlines, wakes `PUT` retries (including `404`-parked `OFF`s), marks `doubtAt = max(doubtAt, readSeq)`, and runs `<= 1`
   active + `1` coalesced `GET`.
-- **Sign-out drain (`F-T-028-2105`, `2128`):** Stop confirms, reads, and non-`OFF` journal writes. `authController.ts:159-162` must erase
-  `SessionStore` **after** the drain settles, not in parallel beforehand. At drain start: (1) cancel retry backoff on any unsettled `OFF` and
-  abort any in-flight `ON` behind it; (2) **retry each unsettled `OFF` until the `5 s` drain ends** (a `GET` + `confirm` sent just before
-  sign-out hold both server slots until `2 s`, `admission.ts:74-92`, so a single attempt can hit `503` with `~3 s` left); (3) with 3 or more
-  unfinished `OFF`s, 2 slots, and `2 s` per request, not all can finish in `5 s` — remaining ones are reported as undelivered; (4) erase
+- **Sign-out drain (`F-T-028-2105`, `2128`, `2145`, `2147`):** Stop confirms, non-`era` reads (allow the one `era` read for an `OFF` stored with
+  `era: null`), and non-`OFF` journal writes. At sign-out, write `yaarian.cleanup` and erase the **session** first (so a kill during the `5 s`
+  drain never brings a signed-out session back via `authController.ts:93-103`, `F-T-028-2145`); only the **journal** outlives the drain,
+  which uses a client with its own copy of the token (`forSession`). In `M5`, `authController.ts:159-162` orders journal erasure **after** the
+  drain settles (not in parallel beforehand). At drain start: (1) cancel retry backoff on any unsettled `OFF` and abort any in-flight `ON`
+  behind it; (2) **retry each unsettled `OFF` until the `5 s` drain ends** (a `GET` + `confirm` sent just before sign-out hold both server
+  slots until `2 s`, `admission.ts:74-92`, so a single attempt can hit `503` with `~3 s` left); (3) with 3 or more unfinished `OFF`s, 2 slots,
+  and `2 s` per request, not all can finish in `5 s` — remaining ones are reported as undelivered; (4) erase
   `yaarian.consent.<accountId>.*` then `yaarian.consentIndex.<accountId>` **after** the drain finishes; (5) if any `OFF` did not settle
-  (`200`/`409 duplicate`), **tell the user** explicitly **without naming the friend** (`F-T-028-2134`).
+  (`200`/`409 duplicate`), **tell the user** explicitly **without naming the friend** (`F-T-028-2134`). A kill during the drain counts as
+  loss case 1 (no notice survives after restart once the session is erased).
 - **Dedup, late replies, clock, re-entrancy:** `ConfirmQueue` deduplicates for `62 s` monotonic (`F-T-028-1802`), promotes a matching WS echo
   keeping `at` (`F-T-028-1806`), and keeps `"reply"` out of recovery discard. `replyRecord` clears on its own confirm, a confirmed `GET` with
   `seq > replyRecord.at`, or next `PUT` dispatch (`F-T-028-1821`). Client never compares `Date.now()` to server time. Transitions update
@@ -178,11 +186,15 @@ when `seq > doubtAt`; `GET` `200` enqueues confirm synchronously (`F-T-028-1822`
    erasure): user sees a post-sign-out notice (without naming the friend) that a turn-off could not be delivered (M1 has no login route,
    `auth/routes.ts:38-58`, so the friend may still call until the session expires or is blocked).
 2. **Session end (`401`) or 30-day session expiry (`auth/routes.ts:46`):** synchronous `scope.close()`, no drain; same notice to the user.
-3. **SecureStore write failure/timeout followed by app kill/restart before settlement:** user sees `"turn-off could not be saved on this device"`
+3. **App killed after the tap before the first disk write lands (`F-T-028-2142`):** unavoidable; a slow store widens the window to `~1 s`,
+   and a new friendship needs two writes.
+4. **SecureStore write failure/timeout followed by app kill/restart before settlement:** user sees `"turn-off could not be saved on this device"`
    and `checking: true` while running. (A late old-`writer` `ON` is still refused by `ordering.ts:106-109`; `F-T-028-2124`.)
-4. **Unparseable/corrupt entry on restart** (or an unreadable index when the friend list is also unavailable): entry cannot be restored; user
-   sees unknown state (`C === null`), never a false settled `OFF`.
-5. **Unrecoverable `400`:** cannot succeed on retry; user sees an error notice and `checking: true`, never a settled `OFF`.
+5. **Unparseable/corrupt entry on restart, unreadable index with friend missing from list (inactive or beyond 200), or readable index missing
+   an entry whose index write failed (e.g. over item limit) (`F-T-028-2142`):** entry cannot be restored; user sees unknown state (`C === null`),
+   never a false settled `OFF`.
+6. **Unrecoverable `400`:** cannot succeed on retry; user sees an error notice and runs a covering `GET` to show the server's value, never a
+   settled `OFF` (`F-T-028-2141`).
 
 ## 4. Schedule walk (corrected rule)
 
@@ -200,7 +212,7 @@ when `seq > doubtAt`; `GET` `200` enqueues confirm synchronously (`F-T-028-1822`
 | `OFF` tapped, then `ON` tapped offline or while `OFF` is in flight, then app is killed (`2133`) | `OFF` after restart online (`OFF` stays stored until settled; later `ON` is held in RAM only) | `OFF` (`checking: true` -> settled); user re-taps `ON` if still wanted | **No.** |
 | Device's storage write fails or times out (`~1 s`, `2126`) | On `OFF`: `OFF` if app stays alive & request settles (fresh `writer` in RAM; old-`writer` `ON` fenced by `ordering.ts:106-109`, `2124`); `ON` if killed before reply. On `ON`: unchanged (not sent). | On `OFF`: `OFF` (`checking: true`) + `"could not be saved"` notice. On `ON`: previous state + notice. | **Yes** on `OFF`, if killed before reply settles. |
 | Server answers `503` (or proxy `403`/`408`/`413`) | Unchanged while error persists (or committed if `COMMIT` cut off); tapped value once identical retry settles | Tapped value with `checking: true` until `200`/`409 duplicate` + covering confirmed `GET` | **No** (stays stored and retries; only lost in the universal cases above). |
-| Server answers `404` (rollback with v3 off, or inactive friend, `2123`) | Unchanged (`ON` survives until block, `OFF`, or era barrier); `OFF` applied once v3 or friend account returns | Switch hidden (`canCall: false`), **never** settled `OFF` | **No** (stored `OFF` is kept and retried on start/resync; deleted only on friend-list absence or `block.applied`). |
+| Server answers `404` (rollback with v3 off, or inactive friend, `2123`) | Unchanged (`ON` survives until block, `OFF`, or era barrier); `OFF` applied once v3 or friend account returns | Switch hidden (`canCall: false`), **never** settled `OFF` | **No.** Absence from the friend list never deletes an entry with a pending `OFF`. It is deleted only when it settles, on `block.applied` for that friend, or by sign-out or session end. |
 
 ## 5. Options and recommendation
 
@@ -225,19 +237,20 @@ per account and dispatch `OFF` ahead of reads, confirms, and `ON` (§10 open que
 | Receipt dedup memory | Receipt leaves queue | `62_000 ms` (`60 s` TTL + `2 s` release margin; never count-evicted) | Duplicate within `62 s` dropped (or promoted if `PUT` reply matches pending echo); after `62 s` server returns `410`. |
 | Superseded read repeat + backoff | Covering `GET` (`seq > doubtAt`) fails | `3` immediate repeats (`0 ms`) on `confirm` `409`/`410`, then `1_000..30_000 ms` doubling | Cleared **only** by same-era `GET` (`seq > doubtAt`) whose `POST /confirm` succeeds. Late `GET` (`seq <= doubtAt`) may advance `C`, never clears `doubtAt`. Paused detached. |
 | Ambiguous `PUT` retry backoff | `PUT` gets `network`, abort, `invalid_response`, `429`, `503`, `5xx`, or proxy `4xx` | `1_000..30_000 ms` doubling (woken on reconnect/foreground; runs detached) | Re-sends identical tuple until `200`, valid `409`, `400`, `401`, era reset, or superseding tap (on `OFF`, kept until settled, `2133`). `404` stops showing switch and keeps `OFF` for next start/resync (`2123`). |
-| Sign-out drain (`SessionScope.drain`) | `AuthController.signOut()` (`authController.ts:159-162`) | `5_000 ms` (`SIGN_OUT_DRAIN_MS`) | Cancels retry backoff on unsettled `OFF` and aborts hung `ON` behind it; **retries** unsettled `OFF`s until `5_000 ms` (`0 ms` on `401`); erases `SessionStore` **after** drain settles; notifies user (without friend name) if any `OFF` did not settle. |
+| Sign-out drain (`SessionScope.drain`) | `AuthController.signOut()` (`authController.ts:159-162`) | `5_000 ms` (`SIGN_OUT_DRAIN_MS`) | Write `yaarian.cleanup` and erase session first; drain with token copy (`forSession`), retrying unsettled `OFF`s until `5_000 ms` (`0 ms` on `401`); erase **only the journal** **after** drain settles; notify user (without friend name) if any `OFF` did not settle. |
 
 ## 7. Two-run privacy argument
 
 Compare two runs differing only in friend F's private toggle when viewer V is not entitled to see mutual consent: **(I)** `V.mine = false` while
 F stays `false` vs toggles `false -> true -> false`; **(II)** `V.mine = true` while F stays `false` vs silently revokes `true -> false`.
-1. **Wire inputs:** When `V.mine = false`, `v3.ts` projects `mutual: false`, `NoticeQueue` emits nothing (`notice.ts:170-171,194`),
-   `ownVersion`/`high` count only V's writes (`ordering.ts:88-124`), `revision` moves only when V's 3-bit projection changes, and receipts are
-   256-byte random-nonce AES-GCM ciphertexts (`receipts.ts:27-43`). Delayed mutual rises still current mint fresh receipts at dispatch (`D-116`,
-   `F-T-028-1501`), with `F-T-030-1901`, `F-T-029-2461` (`#172`), and `F-T-030-1941` (`#183`) fixed on `main` (`D-265`).
-2. **Timing:** `v3.ts` releases every `GET`, `PUT`, `POST /confirm`, and error at `t + 2,000 ms` (except V's own slow upload, `D-195`), seals
-   REST receipts at `arrivedAt + 60 s`, checks expiry at `arrivedAt + 2 s`, and locks zero friend consent rows. T-029 is complete on `main`
-   (`D-265`), removing account-row lock coupling.
+1. **Wire inputs:** When `V.mine = false`, `v3.ts:142` projects `mutual: false`, `NoticeQueue` emits nothing (`notice.ts:170-171,194`),
+   `ownVersion`/`high` count only V's writes (`ordering.ts:88-124`), `revision` moves only when V's 3-bit projection changes (`v3.ts:204`), and
+   receipts are 256-byte random-nonce AES-GCM ciphertexts (`receipts.ts:27-43`). Delayed mutual rises still current mint fresh receipts at
+   dispatch (`v3.ts:158-173`, `D-116`, `F-T-028-1501`), with `F-T-030-1901`, `F-T-029-2461` (`#172`), and `F-T-030-1941` (`#183`) fixed on
+   `main` (`D-265`).
+2. **Timing:** `v3.ts:49-60,202,218-222` releases every `GET`, `PUT`, `POST /confirm`, and error at `t + 2,000 ms` (except V's own slow upload,
+   `D-195`), seals REST receipts at `arrivedAt + 60 s`, checks expiry at `arrivedAt + 2 s`, and locks zero friend consent rows. T-029 is complete
+   on `main` (`D-265`), removing account-row lock coupling.
 3. **Requests, UI, logs, disk:** Write dispatch never reads unconfirmed `mutual`. UI shows `"you can both call"` and `canCall` only when
    confirmed `mine && mutual && warmedUp && !checking && !ownPending`. Zero client logs; receipts stay in RAM; SecureStore stores only V's
    counters, random UUIDv4 nonces (`consent-ordered.ts:18-20`), and V's own `pending` write.
@@ -249,7 +262,7 @@ F stays `false` vs toggles `false -> true -> false`; **(II)** `V.mine = true` wh
 | `src/sync/confirmQueue.ts` (`#95` `164` lines at `7ee7f88`; `178` at `8a20bf1`) | **KEEP (adapt)** | Sound FIFO confirm queue with `60 s+` receipt memory (`1802`), `promote` (`1806`), `releaseQueued` (`1701`). Add `AbortSignal`, `at`, `hasSettled`, `resetForEra`; keep `"reply"` out of recovery discard. |
 | `src/sync/resource.ts` diff (`#95`), `src/sync/revisionResource.ts` (`190` on `#95`; `257` at `8a20bf1`) | **DROP** | Keep `main`'s `resource.ts` (378 lines) untouched for v1 `ConsentSync` until M6. Avoids the split-owner bugs (`1821`, `1822`, `1901`–`1908`). |
 | `src/viewmodel/consentSyncV2.ts` (`#94`, 262 lines) | **REWRITE** | Replace with flat v3 `src/viewmodel/orderedConsentSync.ts` + `src/sync/consentJournal.ts`. |
-| `src/viewmodel/consentSync.ts`, `src/sync/sessionScope.ts` (`#94`), `src/session/authController.ts` (`main`) | **KEEP (adapt)** | Route protocol `3` -> `OrderedConsentSync`, `1` -> `ConsentSync`; add `resync()`, `accountId`, app-start pending-`OFF` replay. Change `authController.ts:159-162` to erase `SessionStore` **after** the drain settles (`F-T-028-2128`). |
+| `src/viewmodel/consentSync.ts`, `src/sync/sessionScope.ts` (`#94`), `src/session/authController.ts` (`main`) | **KEEP (adapt in M5)** | Route protocol `3` -> `OrderedConsentSync`, `1` -> `ConsentSync`; add `resync()`, `accountId`, app-start pending-`OFF` replay. Change `authController.ts:159-162` in **M5** to erase the **journal** **after** the drain settles (`F-T-028-2128`, `2144`, `2145`). |
 | `src/SignedInApp.tsx`, `App.tsx` (`#94`) | **REWRITE** | Re-wire on `main`'s `calls/` runtime (`SignedInApp.tsx:73-99,132`) in M5. |
 | `confirmQueue.test.ts` (209), `s3-astra-95.test.ts` (36) | **KEEP (adapt)** | Direct `ConfirmQueue` tests (`1801`, `1802`). |
 | `test-support/receiptHarness.ts` (193), `consentReceipts.test.ts` (531), `delta.test.ts` (193), `consentFixPass.test.ts` (139), `s3-astra-94.test.ts` (136), `consentV2Wiring.test.ts` (134), `readSettlement.test.ts` (75), `s3-astra-open.test.ts` (49), `s3-r2-astra-95.test.ts` (34), `s3-r2-astra-94.test.ts` (20), `s3-r2-astra-ui.test.ts` (14) | **PORT to v3 (split across stacked PRs)** | Measured line counts at `8a20bf1` total **`1,518` lines** (`F-T-028-2130`); harness moves **before** `M3a` so `M3a`/`M3b` tests can use it. |
@@ -260,17 +273,19 @@ F stays `false` vs toggles `false -> true -> false`; **(II)** `V.mine = true` wh
 Mobile slices touch `apps/mobile/**` (no `ship/critical_paths.txt` globs; reviewed per `D-126`). Measured baseline line counts come from `#94`
 (`8a20bf1`) and `#95` (`7ee7f88`); remaining counts are estimates (`F-T-028-2130`). `M1`–`M4c` keep `ConsentToggle` parked and **add each
 new module to `PARKED` (`parkedModules.test.ts:7`)** so no screen can import them under `D-239 Q2 (a)` (`F-T-028-2131`).
-1. **M1 (~320 lines, est.): v3 REST & WS transport.** `/v3/...` paths, `Consent-Writer`, typed `200`/`409 OrderedConsentConflict` (`errors.ts:17`
-   unchanged for other routes), `AbortSignal`, `parseServerFrameV3`, `connectEventsV3` (`yaarian.v3`). Add new files to `PARKED`. *Tests:*
-   `orderedConsentContract.test.ts` (round-trip `orderedConsentFixtures`, all five `409` reasons, `10 s` body abort, `v: 1|2` rejection,
-   `misc.test.ts` green).
+1. **M1 (~320 lines, est.): v3 REST & WS transport (`F-T-028-2146`).** New unscreened files `api/orderedConsentApi.ts` (on top of
+   `ApiClient.send`) and `events/orderedEventSocket.ts` (do not touch live `client.ts`/`eventSocket.ts`). `/v3/...` paths, `Consent-Writer`,
+   `PUT` returns `{ kind: "reply", ... }` or `{ kind: "conflict", ... }` and throws `ApiError` for everything else (malformed `409` as
+   `invalid_response`), transport owns the `10 s` `AbortSignal`, `parseServerFrameV3`, `connectEventsV3` (`yaarian.v3`). Add both new files to
+   `PARKED`. *Tests:* `orderedConsentContract.test.ts` (round-trip `orderedConsentFixtures`, all five `409` reasons, `10 s` body abort,
+   `v: 1|2` rejection, `misc.test.ts` green).
 2. **M2a (~387 raw on `#94`; `178 + 209`): `ConfirmQueue`.** Adapted `confirmQueue.ts` (178 at `8a20bf1`, 164 on `#95`) +
    `confirmQueue.test.ts` (209). Add to `PARKED`. *Tests:* `1801`, `1802` (64-offer burst), `1806`, `10 s` abort.
-3. **M2b (~296 lines, est.): `ConsentJournal` + logout erasure + `s3-astra-95`.** `sync/consentJournal.ts` (index-first writes, `~1 s` write
-   timeout, `installId` mismatch keeps readable `OFF`, friend-list fallback for unreadable index, `F-T-028-2126`, `2127`),
-   `SessionStore.deleteKeys` cleanup under `yaarian.cleanup` (`sessionStore.ts:241,332`), and `s3-astra-95.test.ts` (36). Add to `PARKED`.
-   *Tests:* `installId` mismatch keeping `OFF`, index-first crash order, 50-settled cap + 51st unsettled `OFF`, unreadable index fallback,
-   crash-safe logout preserving a new session (`A5e`), post-sign-out save no-op.
+3. **M2b (~296 lines, est.): `ConsentJournal` + additive `SessionStore` helpers + `s3-astra-95` (`F-T-028-2144`).** `sync/consentJournal.ts`
+   (index-first writes, `~1 s` write timeout, `installId` mismatch keeps readable `OFF`, friend-list lookup alongside index, `F-T-028-2126`,
+   `2127`, `2142`), additive `SessionStore.deleteKeys` / journal cleanup helper that nothing live calls yet (wiring into live sign-out waits
+   for `M5`), and `s3-astra-95.test.ts` (36). Add to `PARKED`. *Tests:* `installId` mismatch keeping `OFF`, index-first crash order, 50-settled
+   cap + 51st unsettled `OFF`, unreadable index fallback, crash-safe logout preserving a new session (`A5e`), post-sign-out save no-op.
 4. **M2c (193 raw at `8a20bf1`): v3 `test-support/receiptHarness.ts`.** Ported test harness placed **before** `M3a` so `M3a`–`M3c` tests can
    import it (`F-T-028-2130`).
 5. **M3a (~380 lines, est.): `OrderedConsentSync` reads, confirms, display, re-entrancy.** Unknown `C === null` state (`2103`), `checking`
@@ -280,11 +295,12 @@ new module to `PARKED` (`parkedModules.test.ts:7`)** so no screen can import the
    `ON` on `OFF` (`2132`), `op`-matched `pending` clearing (`2121`), `409 duplicate` (`2102`, `2125`), `404` keeps `OFF` (`2123`), proxy `4xx`
    (`2129`), `503`/storage failure (`2126`), WS + REST era reset (`2115`, `2129`), `OFF` with `C === null` / `era: null` and `ON` held in RAM
    (`2133`), `consentSyncFor` protocol `3`. *Tests:* `1803`, `1821`, `1902`/`1921`, `1903`–`1905`, `1908`, `1941`–`1943`/`1961`, `2041`–`2043`,
-   `2101` (including kill between `ON`'s `200` and `OFF`'s send), `2102`, `2121`, `2123`, `2125`, `2132`, `503`.
-7. **M3c (~280 lines, est.): Sign-out drain, `authController.ts` ordering & per-account request cap (`F-T-028-2128`, `2130`).** Retry
-   unsettled `OFF`s until `5 s` drain ends, order `store.clear` **after** `hooks.ending` drain (`authController.ts:159-162`), per-account
-   request cap with `OFF` priority (`2106`), undelivered-`OFF` notice without friend name (`2134`). *Tests:* `2105`, `2106`, `2128` (`503`
-   retry inside `5 s`, 3+ `OFF`s report remainder), `authController` erase-after-drain order.
+   `2101` (including kill between `ON`'s `200` and `OFF`'s send), `2102`, `2121`, `2123` (both inactive-friend and rollback-beyond-200 traces),
+   `2125`, `2132`, `503`.
+7. **M3c (~280 lines, est.): Unwired sign-out drain helper & per-account request cap (`F-T-028-2128`, `2130`, `2144`).** Retry unsettled `OFF`s
+   until `5 s` drain ends (using `forSession` token copy), per-account request cap with `OFF` priority (`2106`), undelivered-`OFF` notice
+   without friend name (`2134`). Live `authController.ts` / `SessionStore` sign-out ordering changes move to **M5** (`D-239 Q2 (a)`). Add new
+   files to `PARKED`. *Tests:* `2105`, `2106`, `2128` (`503` retry inside `5 s`, 3+ `OFF`s report remainder).
 8. **M3d (~341 raw; `266 + 75`): Ported `consentReceipts` part 1 + `readSettlement.test.ts`.** Core receipt/confirmation/lost-reply schedules.
 9. **M3e (~333 raw; `265 + 34 + 14 + 20`): Ported `consentReceipts` part 2 + `r2` Astra probes.** `s3-r2-astra-{95,ui,94}.test.ts` on v3.
 10. **M3f (332 raw; `193 + 139`): Ported `delta.test.ts` + `consentFixPass.test.ts`.** Delta and fix-pass schedules on v3.
@@ -292,17 +308,18 @@ new module to `PARKED` (`parkedModules.test.ts:7`)** so no screen can import the
 12. **M4a (~350 lines, est.): v3 model server (`orderedReceiptServer.ts`, W1–W5) + `S1` tests.**
 13. **M4b (~350 lines, est.): Finite schedule explorer + `#106` seeds `a`–`k`.** Serial phase-B drain (50 rounds / 1,000-step guard, `1944`/`1945`/`1962`).
 14. **M4c (~300 lines, est.): Paired silent-revoke equivalence (`R12`, `R13`).** Split further if seed groups exceed `400` lines.
-15. **M5 (~360 lines, est.): Production `yaarian.v3` wiring, app-start replay & unparking.** Wire `SessionScope` (`consentProtocol: 3`,
-    `resync()`, **app-start index replay for pending `OFF`**, `2104`, friend-list fallback `2127`), post-sign-out undelivered-`OFF` notice,
-    `App.tsx`, `SignedInApp.tsx` (`connectEventsV3`, `watchForeground`, `block.applied`, `ConsentToggle`, gated `startCallHandler` at
-    `SignedInApp.tsx:132`), and unpark (`parkedModules.test.ts:7`). *Hard gates before M5:*
-    - **(a) MET (`D-265`):** T-029 complete on `main` (S5b `#164`, S5c `#170`, S5d-1 `#171`, S5d-2 `#184`).
+15. **M5 (~360 lines, est.): Production `yaarian.v3` wiring, app-start replay, live sign-out order & unparking.** Wire `SessionScope`
+    (`consentProtocol: 3`, `resync()`, **app-start index + friend-list replay for pending `OFF`**, `2104`, `2127`, `2142`), live sign-out
+    order (`authController.ts:159-162` & `SessionStore` cleanup: erase session first, drain with token copy, erase journal afterwards,
+    `F-T-028-2144`, `2145`), post-sign-out undelivered-`OFF` notice, `App.tsx`, `SignedInApp.tsx` (`connectEventsV3`, `watchForeground`,
+    `block.applied`, `ConsentToggle`, gated `startCallHandler` at `SignedInApp.tsx:132`), and unpark (`parkedModules.test.ts:7`). *Hard gates before M5:*
+    - **(a) MET (`D-265`):** T-029 complete on `main` (S5b `#164`, S5c `#170`, S5d-1 `#171`, S5d-2 `#184`; real-Postgres `2044`/`2081` paired tests green).
     - **(b) MET (`D-265`):** `F-T-030-1901` fixed on `main` (`#172`).
     - **(c) MET (`D-265`):** `F-T-029-2461` fixed on `main` (`#172`); `F-T-030-1941` is also fixed on `main` (`#183`).
     - **(d) NOT MET:** `F-T-030-1981` to `1984` open before v3 is enabled (`D-246`, `D-265`), plus a separate backend CRITICAL PR disabling
-      legacy v1/v2 consent routes and enabling `CONSENT_V3_ENABLED` outside dev/test (`config.ts:67,97`).
+      legacy v1/v2 consent routes and enabling `CONSENT_V3_ENABLED` outside dev/test (`config.ts:67,97`; `#106` §11.5 item 4).
     - **(e) NOT MET:** separate human unpark go (`D-143`, `D-053`, `D-117`, `D-239 Q2 (a)`).
-    *Tests:* `1810`, foreground resync, `block.applied`, app-start `OFF` replay without opening chat (`2104`), sign-out notice (`2105`).
+    *Tests:* `1810`, foreground resync, `block.applied`, app-start `OFF` replay without opening chat (`2104`), sign-out erase-journal-after-drain order (`2105`, `2145`).
 16. **M6 (cleanup, after gate (d) AND its own human decision under `D-111`, `F-T-028-2131`): Remove dead v1 consent code (`F-T-028-2115`).**
     Move `defaultSchedule` (`sync/resource.ts:56`) to a small shared helper; delete unreachable v1 `ConsentSync`, `sync/resource.ts`, and v1
     consent tests **only** after a separate human decision approving their deletion (`D-111` keeps every assertion not on its list).
