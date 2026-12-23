@@ -8,33 +8,36 @@
     "agent_id": "99abed24-b452-4e1b-974f-1ef87c63879f"
   },
   "branch": "agent/T-039-s0-tcp-probe",
-  "head_commit": "ccfe098d8429520ac723edd8000dc1c5ee4008bd",
+  "head_commit": "db794d86198309017951ca8f77e8d7c8f0dbdc58",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s0-tcp-probe",
   "files_changed": [
+    "projects/yaarian/infra/docker-compose.tcp-probe.yml",
     "projects/yaarian/scripts/e2e-media.ts",
-    "projects/yaarian/scripts/e2e-media-tcp.ts",
-    "projects/yaarian/infra/docker-compose.tcp-probe.yml"
+    "projects/yaarian/scripts/e2e-media-tcp.ts"
   ],
   "commands_run": [
+    "docker compose config/up --dry-run with and without -p (both project yaarian-tcp-probe)",
+    "synthetic assertTcpTransportStable negative checks (7/7 rejected, valid PASS)",
     "npx tsx scripts/e2e-media-tcp.ts (3x PASS)",
     "E2E_EXPECT_TCP_PORT=7881 npx tsx scripts/e2e-media-tcp.ts (expected FAIL exit=1)",
-    "default e2e-media.ts vs ws://localhost:7880 (PASS exit=0)",
     "npm run typecheck (PASS)",
     "npx tsc -p scripts/tsconfig.json (PASS)",
     "npm run lint (PASS)"
   ],
-  "test_output_tail": "S0 PASS: LiveKit v1.14.1 carries two-way audio over TCP only (transport=tcp, remotePort=17881, room verified on http://127.0.0.1:17880). Negative control E2E_EXPECT_TCP_PORT=7881 failed as expected. Probe container stopped (not removed); shared containers untouched. Full local suite and Gradle not run (WSL backup running).",
+  "test_output_tail": "Closed all 5 MINOR findings (F-T-039-1 to 5) on PR #190. Compose file now pins name: yaarian-tcp-probe (verified with and without -p). Real probe passed 3/3 (tcp:127.0.0.1:17881, subscriber=empty), wrong-port control failed exit 1, synthetic negative checks passed 7/7. Probe container stopped with stop livekit; shared containers untouched.",
   "metrics_files": [
     "slice=S0",
-    "head=ccfe098d8429520ac723edd8000dc1c5ee4008bd",
+    "head=db794d86198309017951ca8f77e8d7c8f0dbdc58",
     "pr=https://github.com/fraz7900/ML-in-Production/pull/190",
+    "closed_findings=F-T-039-1,F-T-039-2,F-T-039-3,F-T-039-4,F-T-039-5",
     "audio_both_ways_tcp=yes",
     "transport=tcp",
+    "remote_address=127.0.0.1",
     "remote_port=17881",
     "probe_runs_passed=3/3",
     "negative_control=failed_as_expected"
   ],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-23T03:38:37.766967+00:00"
+  "written_at": "2026-12-23T03:45:31.419961+00:00"
 }
