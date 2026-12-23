@@ -239,6 +239,72 @@ describe("phone-test-delay (T-039 S4.6)", () => {
     for (const time of await Promise.all([arrival(near, far), arrival(far, near)])) between(time, 495, 1100);
   });
 
+  // F-T-039-581: a hold that is shorter than a booked piece of the rate limit must still cost its time.
+  // At 16,000 bytes/s, 800 bytes are one piece that is booked for 50 ms.
+  const slowLink = { bytesPerSecondPerDirection: 16_000, handshakeDelay: false };
+
+  it("starts a booked piece again when a short hold ends", LIMIT, async () => {
+    const { running, near, far } = await pair(slowLink);
+    const last = received(far, 800);
+    near.write(Buffer.alloc(800));
+    await sleep(10);
+    const end = performance.now() + 20;
+    running.hold(0.02);
+    between((await last) - end, 50, 250);
+  });
+
+  it("books the pieces of two connections again after a short hold, one after the other", LIMIT, async () => {
+    const accepted: Socket[] = [];
+    const running = await delay(await target((socket) => void accepted.push(socket)), slowLink);
+    const nears = [client(running.port), client(running.port)];
+    while (accepted.length < 2) await sleep(2);
+    const last = accepted.map((socket) => received(socket, 800));
+    for (const near of nears) near.write(Buffer.alloc(800));
+    await sleep(10);
+    const end = performance.now() + 20;
+    running.hold(0.02);
+    const [first, second] = (await Promise.all(last)).sort((a, b) => a - b);
+    between(first! - end, 50, 250);
+    between(second! - end, 100, 300);
+  });
+
+  it("starts a booked piece again after the delay, too", LIMIT, async () => {
+    const { running, near, far } = await pair({ ...slowLink, delayMsPerDirection: 10 });
+    const last = received(near, 800);
+    far.write(Buffer.alloc(800)); // booked from 10 to 60 ms
+    await sleep(25);
+    const end = performance.now() + 20;
+    running.hold(0.02);
+    between((await last) - end, 60, 260);
+  });
+
+  it("forgets the booking of a connection that is gone", LIMIT, async () => {
+    const accepted: Socket[] = [];
+    const running = await delay(await target((socket) => void accepted.push(socket)), slowLink);
+    const gone = client(running.port);
+    while (accepted.length < 1) await sleep(2);
+    gone.write(Buffer.alloc(800));
+    await sleep(10);
+    gone.resetAndDestroy();
+    await sleep(10);
+    const near = client(running.port);
+    while (accepted.length < 2) await sleep(2);
+    const end = performance.now() + 200;
+    running.hold(0.2);
+    const last = received(accepted[1]!, 800);
+    near.write(Buffer.alloc(800));
+    between((await last) - end, 50, 95);
+  });
+
+  it("opens the ports it checked, whatever the caller changes meanwhile", LIMIT, async () => {
+    const ports = [{ listenPort: 0, targetPort: 9 }, { listenPort: 0, targetPort: 9 }];
+    const starting = startDelay({ ports });
+    ports[1]!.listenPort = -1;
+    const running = await starting;
+    cleanups.push(() => running.close());
+    assert.equal(running.ports.length, 2);
+  });
+
   it("passes on a half close and still delivers the answer", LIMIT, async () => {
     const port = await target(async (socket) => void socket.end(`got ${await text(socket)}`));
     const socket = client((await delay(port, fromRoundTrip(100))).port);
