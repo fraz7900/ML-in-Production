@@ -2,6 +2,7 @@ import { Redis } from "ioredis";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
+import { Revocations } from "./auth/revocations.js";
 import { readConfig } from "./config.js";
 import { createWorld } from "./join-fixtures.js";
 import { idleMedia } from "./pair-lock-harness.js";
@@ -66,11 +67,31 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   };
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  // The loop's own read of the calls, counted; the rest of the app uses the same pool.
+  const loopReads = () => {
+    const spy = vi.spyOn(db.pool, "query");
+    return () => spy.mock.calls.filter(([sql]) => String(sql) === "SELECT id, room_sid FROM calls WHERE state = 'accepted'").length;
+  };
+
+  it("an ordinary start: the first look comes 3 s after it, not at it", async () => {
+    const reads = loopReads();
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true });
+    try {
+      vi.advanceTimersByTime(2_999);
+      expect({ reads: reads(), asked }).toEqual({ reads: 0, asked: [] });
+      vi.advanceTimersByTime(1);
+      expect(reads()).toBe(1);
+      await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
+    } finally {
+      await app.close();
+    }
+  }, 15_000);
 
   it("the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed", async () => {
     const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true });
     try {
+      vi.advanceTimersByTime(3_000);
       await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
     } finally {
       await app.close();
@@ -94,6 +115,7 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
     const sweeps = gate();
     const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true, LIVEKIT_SWEEP_ENABLED: true },
       { sweeps: sweeps.passed });
+    vi.advanceTimersByTime(3_000);
     await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
     const closing = app.close();
     try {
@@ -113,6 +135,7 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
     const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true }, { ready: false });
     app.get("/busy", async () => { entered.open(); await answer.passed; return { ok: true }; });
     const url = await app.listen({ host: "127.0.0.1", port: 0 });
+    vi.advanceTimersByTime(3_000);
     await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
     const response = fetch(`${url}/busy`, { headers: { connection: "close" } });
     await entered.passed;
@@ -128,6 +151,53 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
       await closing;
     }
   }, 15_000);
+
+  // F-T-041-862: the preClose of the events waits for a database connection that is still on its way.
+  it("closing stops the loop although an older preClose hook is still waiting", async () => {
+    const [entered, release] = [gate(), gate()];
+    const close = Revocations.prototype.close;
+    vi.spyOn(Revocations.prototype, "close").mockImplementation(async function (this: Revocations) {
+      entered.open();
+      await release.passed;
+      await close.call(this);
+    });
+    const reads = loopReads();
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true });
+    vi.advanceTimersByTime(3_000);
+    await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
+    const closing = app.close();
+    try {
+      await entered.passed;
+      const before = reads();
+      vi.advanceTimersByTime(9_000);
+      expect(reads()).toBe(before);
+    } finally {
+      release.open();
+      await closing;
+    }
+  }, 15_000);
+
+  // F-T-041-1082: close() waits for a normal onReady hook, so the loop is started and preClose stops it right after.
+  it.each(["while onReady waits for Redis", "before the onReady hook has run"])("a close called %s: the loop asks nothing",
+    async (when) => {
+      const [pinged, pong] = [gate(), gate()];
+      vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(async () => {
+        pinged.open();
+        await pong.passed;
+        return "PONG";
+      });
+      const reads = loopReads();
+      const { asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true }, { ready: false });
+      const ready = app.ready();
+      if (when === "while onReady waits for Redis") await pinged.passed;
+      const closing = app.close();
+      await new Promise((resolve) => setImmediate(resolve));
+      pong.open();
+      await ready;
+      await closing;
+      vi.advanceTimersByTime(9_000);
+      expect({ reads: reads(), asked }).toEqual({ reads: 0, asked: [] });
+    }, 15_000);
 
   // close() waits for the onReady hooks, except for one that Fastify gave up on: that one runs on beside the close.
   it("a loop that a late onReady hook reaches after the close does not start", async () => {
