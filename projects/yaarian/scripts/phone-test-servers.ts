@@ -70,10 +70,14 @@ export async function execLiveKitScript(
   cmd: "start" | "stop",
   signal?: AbortSignal,
   scriptPath: string = livekitScript,
-  timeoutMs: number = 90_000,
+  timeoutMs?: number,
+  owner?: string,
+  onNotice?: (line: string) => void,
 ): Promise<ExecResult> {
+  // A stop with an owner may first wait for a running start.
+  const limitMs = timeoutMs ?? (cmd === "stop" && owner ? 180_000 : 90_000);
   return new Promise<ExecResult>((resolve) => {
-    const child = spawn("/bin/bash", [scriptPath, cmd], {
+    const child = spawn("/bin/bash", [scriptPath, cmd, ...(owner ? [owner] : [])], {
       cwd: yaarianDir,
       detached: true,
       stdio: ["ignore", "pipe", "pipe"],
@@ -81,7 +85,12 @@ export async function execLiveKitScript(
     let stdout = "";
     let stderr = "";
     child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
-    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      const text = chunk.toString("utf8");
+      stderr += text;
+      const waiting = /^LiveKit is still starting.*$/m.exec(text);
+      if (waiting) onNotice?.(waiting[0]);
+    });
 
     let killTimer: NodeJS.Timeout | undefined;
     const stopGroup = (sig: NodeJS.Signals) => {
@@ -96,7 +105,7 @@ export async function execLiveKitScript(
     if (signal?.aborted) onAbort();
     signal?.addEventListener("abort", onAbort, { once: true });
 
-    const timer = setTimeout(() => stopGroup("SIGTERM"), timeoutMs);
+    const timer = setTimeout(() => stopGroup("SIGTERM"), limitMs);
     timer.unref();
 
     const finish = (code: number | null) => {

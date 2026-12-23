@@ -84,7 +84,7 @@ export function createDefaultDeps(defaults: {
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
     execAdb: (adb, args) => defaultExecAdb(adb, args, defaults.adbCallTimeoutMs),
-    execLiveKit: execLiveKitScript,
+    execLiveKit: (cmd, signal, owner, onNotice) => execLiveKitScript(cmd, signal, undefined, undefined, owner, onNotice),
     checkPort: isPortInUse,
     runWithBackend: withBackend,
     startMetro: (opts) => startMetroProcess(8081, opts),
