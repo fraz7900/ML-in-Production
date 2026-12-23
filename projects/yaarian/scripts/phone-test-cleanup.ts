@@ -271,10 +271,10 @@ export function writeRunNote(notePath: string, note: RunNote): void {
 }
 
 /** Writes the closed note; one failed write is tried once more. */
-export function writeStoppedNote(notePath: string, startedAt: string): boolean {
+export function writeStoppedNote(notePath: string, startedAt: string, write = writeRunNote): boolean {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      writeRunNote(notePath, { version: 1, startedAt, stopped: true });
+      write(notePath, { version: 1, startedAt, stopped: true });
       return true;
     } catch {
       // Tried again once, then reported by the caller.
