@@ -5830,3 +5830,5 @@ six are the recommended options"). The operator's message, quoted:
 
 - S4.4a: fresh Opus 142f739c (claude4): PASS at 7c92fdad, 921 to 926 fixed, 7 MINOR (F-T-039-961 to 967). S4.4a does not change now; a fresh Astra reviews it (981 to 1000). All seven go into S4.4b together with the text filter (726, 746); a person uses the command with real phones only after S4.4b.
 - T-047 S3: fresh Opus 70e10583 (claude2): PASS at 3dd5dbea, 161 to 167 fixed, 2 MINOR (F-T-047-201, 202: two tests that stay a little time-dependent), into the next T-047 slice. A fresh Astra reviews S3 (181 to 200).
+
+- Correction to D-417 (same day, 12:38 EST): the scripts of the S4.4a review (folder s4-4a-opus-r1) were deleted before my copy was checked; the copy was empty, by a mistake in my search pattern. The result file with all evidence texts is safe, and all seven findings are MINOR. The reviewer writes the main cases once more (s4-4a-opus-r1b). Rule for me from now on: look at the copy in a step of its own BEFORE anybody is told to clean.
