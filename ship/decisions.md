@@ -4958,3 +4958,10 @@ six are the recommended options"). The operator's message, quoted:
 - 1. After sign-out the app shows a line for every answer of the server except 204 and 401, not only when it could not be reached (F-T-033-201). Text: "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires."
 - 2. The app tries one renewal at every start, whatever the stored expiry says (F-T-033-204). A phone clock that is 20 to 31 days behind could otherwise hide that a sign-in runs out, and there is no account recovery. The server's limit is 10 renewals a minute.
 - Put off, with their reasons in the review record: F-T-033-207 (a suspended account is told 401, and the app then erases its token; needs a different server answer), 208 (a call that is still being created at sign-out; calls are off for users), 209 (a warning on "Sign in again" after a storage error).
+
+## D-290 (2026-12-23, after 00:32 EST): human, relayed: #199 merged (project map, read-back, cause tags)
+
+- Channel: the Claude session on claude2. Question: "Want me to merge #199?" The human, verbatim: "yes". That session merged it (squash) at head 20615d72. Do not merge it again.
+- In force from now: `docs/project-map.md` is linked in every new brief; every new build, fix or review agent does the five-line read-back; every finding carries a cause tag (`docs/review-protocol.md` sections 3 and 8).
+- Still open for a later docs change, both MINOR: F-T-000-21 (line 4 gives later decisions blanket precedence) and F-T-000-22 (the parts that share `budget.ts` have different time budgets).
+- Correction of times: D-286 was written at 00:01 (not 00:05) and D-289 at 00:32 (not 00:45). Their content stands.
