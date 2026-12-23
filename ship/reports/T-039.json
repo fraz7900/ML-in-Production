@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "status": "done",
+  "agent": {
+    "role": "impl-helium-agy",
+    "provider": "antigravity/gemini-helium",
+    "agent_id": "99abed24-b452-4e1b-974f-1ef87c63879f"
+  },
+  "branch": "agent/T-039-s0-tcp-probe",
+  "head_commit": "ccfe098d8429520ac723edd8000dc1c5ee4008bd",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s0-tcp-probe",
+  "files_changed": [
+    "projects/yaarian/scripts/e2e-media.ts",
+    "projects/yaarian/scripts/e2e-media-tcp.ts",
+    "projects/yaarian/infra/docker-compose.tcp-probe.yml"
+  ],
+  "commands_run": [
+    "npx tsx scripts/e2e-media-tcp.ts (3x PASS)",
+    "E2E_EXPECT_TCP_PORT=7881 npx tsx scripts/e2e-media-tcp.ts (expected FAIL exit=1)",
+    "default e2e-media.ts vs ws://localhost:7880 (PASS exit=0)",
+    "npm run typecheck (PASS)",
+    "npx tsc -p scripts/tsconfig.json (PASS)",
+    "npm run lint (PASS)"
+  ],
+  "test_output_tail": "S0 PASS: LiveKit v1.14.1 carries two-way audio over TCP only (transport=tcp, remotePort=17881, room verified on http://127.0.0.1:17880). Negative control E2E_EXPECT_TCP_PORT=7881 failed as expected. Probe container stopped (not removed); shared containers untouched. Full local suite and Gradle not run (WSL backup running).",
+  "metrics_files": [
+    "slice=S0",
+    "head=ccfe098d8429520ac723edd8000dc1c5ee4008bd",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/190",
+    "audio_both_ways_tcp=yes",
+    "transport=tcp",
+    "remote_port=17881",
+    "probe_runs_passed=3/3",
+    "negative_control=failed_as_expected"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-23T03:38:37.766967+00:00"
+}
