@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3849048e9aa32cbb1c868f45d522752ff34be237",
+  "base": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7311281-6fc6-47a3-a17d-7bf85b9df334"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-23T10:01:34.343975+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3849048e against 7ddd1a9f. Four MINOR findings. No friend behavior regression observed. Friend SQL now returns rows and checks old state, with no extra round trip or language query. Production mutations hold the row lock. Concurrent ends succeeded and a stale real UPDATE threw without overwriting the committed hangup. Missing request yielded 404 and end persisted. The mixed sweep continued. 228 selected file tests and 9 targeted backend tests passed. Six of eight mutations caught. No full suite, CI, exhaustive timing or live device verification. Reproductions are in worktree data/ per the review brief.",
+    "findings": [
+      {
+        "id": "F-T-041-661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "S0-12b misses a state assignment after escaped whitespace",
+        "evidence": "[ordinary mistake] In rooms/media.ts, a single TypeScript literal \"UPDATE calls SET room_ready_at=NULL,\\t state='ended' WHERE id=$1\" is a state write outside calls/. The #205 scanner reports one S0-12b violation and 3849048e reports zero. The same happens with a backslash line continuation and indentation. Line 178 converts escaped newlines but leaves the other source escapes between the comma and state, so the new assignment check skips the UPDATE. This is an uncommon spelling in the test-only scan. I found no affected production write. Normalize these whitespace forms before matching and keep the CASE comparison control.",
+        "test": "data/pr206-checks.py (scanner comparison, base/head counts 1/0)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 73,
+        "title": "Missing planned end produces a 500 for either participant",
+        "evidence": "[ordinary mistake] readCall and the sweep treat a null planned_end_at as due, but callView calls toISOString on null when the request still exists. In an isolated copy with only the planned_end_at presence check relaxed, both GETs returned 500. The sweep persisted ended/lost and provisioned the next call, then repeated end also returned 500. Migration 026 excludes this row in normal use. Return a controlled no-view response as for a missing request.",
+        "test": "data/pr206-probe.py (open, incomplete practice and normal room provisioning in one sweep)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 233,
+        "title": "The unknown-kind test bypasses the sweep’s selection query",
+        "evidence": "[ordinary mistake] The S3b brief asks for a maintenance pass with an unknown kind. The test calls expireCall directly with an open stub. The batch at line 286 contains two overdue practice calls. All 11 tests stayed green separately when I made the sweep ELSE return positive infinity and when I removed its missing-time fallback. A room-ready open call is legal under 026 and exercises ELSE without stubbing. Put it before a second due item and check both. The unmodified sweep passed my mixed batch.",
+        "test": "data/pr206-checks.py (unknownSweep and missingSweep), data/pr206-probe.py (mixed batch)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-664",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 254,
+        "title": "Friend parity test omits expiry and checks only selected fields",
+        "evidence": "[ordinary mistake] The S3b brief calls for byte comparisons and row checks at ring, acceptance, end and expiry. The added test parses three replies, checks two states and the marker, and reads only the two end fields after hangup. It never expires a ring. A valid but different caller, callee or timestamp could pass these assertions. My independent wire checks against persisted values passed on both versions, including expiry and concurrent end.",
+        "test": "data/pr206-probe.py (friend response bytes, overlapping end and ring expiry)",
+        "decision": null
+      }
+    ]
+  }
+}
