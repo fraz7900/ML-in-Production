@@ -5875,3 +5875,9 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus e7621af5 (claude2): PASS for S4.4e at 70880f50 and for S4.4c at b0c9cdb2; 1001 to 1006, 894, 927 fixed; 5 MINOR (F-T-039-1041 to 1045). They go into S4.4d; 1042 (Compose itself may remove a second, stopped container of this test project) is checked in the run and closed in S4.4d by refusing to start when two exist.
 - The run with the real Docker is done now by the reviewer, by its own corrected list, with the project yaarian-phone-test only; no container is removed, the ordinary stack is only looked at.
 - After it: one fresh Astra review of the whole command (901 to 920). Then the user may use the command with their phones.
+
+## D-424 (2026-12-23, 13:55 EST): orchestrator (spec owner): the three first groups are green by themselves
+
+- Local rehearsal, full tests at each cut point: P1 2e68b772 (backend 1791, mobile 1611, end-to-end), P2 a784310e (1888, 1630), P3 51d3849c (only apps/mobile; mobile 2093). P4 935a706c: green except the three tests of R1, whose patch is tried on that file (ci/restack-rehearsal-r1.patch).
+- For the real groups: if no slice head changes, the group branches are made from exactly these commits. The recipe (how a group follows after the one before was squashed) is in ci/restack-rehearsal.md; it was tried with a simulated squash.
+- Before P1 may be opened: Astra PASS for S4c, S4d (new heads 19377682 and caa0299e) and T-047 S3; the confirmation of the Opus review of S4d; then a fresh Opus and a fresh Astra for the group head (how the slices were joined: conflict C1).

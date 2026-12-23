@@ -1,8 +1,26 @@
 # Restack rehearsal, 2026-12-23 (local branch `rehearsal/2026-12-23` at `935a706c`, from `50b8f35e`; nothing pushed)
 
 ## Result
-All slices merge. 8 conflicts, all solved. **One clash between slices is red: 3 tests in the backend suite** (R1 below).
-`check.sh`, the shared tests, `test:e2e` and the mobile suite pass.
+All slices merge. 8 conflicts, all solved. **P1, P2 and P3 are each green by themselves. P4 is red in 3 backend tests**, one
+clash between slices with a tested patch (R1). The user chose Version B (D-421); no merge or push is approved yet.
+
+## The cut points, each checked out detached and run alone
+| | P1 `2e68b772` (after S4d) | P2 `a784310e` (after S5d) | P3 `51d3849c` (after T-033 S3f) |
+|---|---|---|---|
+| **Result** | **green** | **green** | **green** |
+| Backend suite | 1791 passed, 10 skipped, 7 min 30 s | 1888 passed, 10 skipped, 7 min 57 s | left out (see below) |
+| Shared tests | 364 | 364 | 364 |
+| typecheck, lint | pass | pass | pass |
+| `check.sh` (offline) | 152 passed, 1 skipped | same | same |
+| `test:e2e` | 8 tests, 23 checks | 8 tests, 23 checks | 8 tests, 23 checks |
+| Mobile suite | 1611 passed, 10 todo | 1630 passed, 10 todo | 2093 passed, 10 todo |
+| All steps together | 8 min 32 s | 9 min 6 s | 1 min |
+
+- P3 changes only `apps/mobile` (nothing in `services`, `packages`, `scripts`, `infra`), and no backend source or test reads
+  it, so its backend is byte for byte P2's. Its other steps ran.
+- `e2e-consent-call.ts`: at P1 a block's token refusal reads `not_friends`, as S4d's server answers; at P2 and P3 it reads
+  `not_accepted`, with `4ac1c91e` in them (it is not in P1). No test timed out; no lockfile differs, so no `npm ci`.
+- The mobile warning "a worker process has failed to exit gracefully" first appears at P3 (not at P1 or P2; one run each).
 
 ## Full runs on the final state (one after the other)
 | Run | Took | Result |
@@ -20,10 +38,24 @@ none was repeated. Two other agents ran single-file tests beside the backend sui
 `calls-must-end.test.ts` writes `status = 'closed'` with a bare `UPDATE`. S5c1 was written before 029 and drops only
 `accounts_status_check`; 029 adds `accounts_closed_check` (closed needs `closed_at` and `line_id`, and no install id).
 - Smallest reproduction, from `services/backend`: `npx vitest run src/calls-must-end.test.ts -t "closed"` gives 3 failed.
-- Product code is fine: with the helper patched for one run (then put back), all 30 tests of the file passed. The patch:
-  `closed_at = clock_timestamp()`, `line_id = gen_random_uuid()`, `install_hash = NULL` when the word is `closed`.
-- **Repair in the PR that brings 029** (T-048 S1+S2, or P4): the columns do not exist when S5c1 lands. Not a critical path.
+- Product code is fine: with the patch below, all 30 tests of the file pass (then put back; full suite not rerun with it).
+- **Repair in P4**, which brings 029: the columns do not exist when S5c1 lands. Not a critical path.
 - The group checks missed it: group 5 ran only the files T-048 touched.
+
+The patch (also in `data/restack-rehearsal-r1.patch`; `git apply --check` passes on `935a706c`). In
+`services/backend/src/calls-must-end.test.ts`, delete these two lines of `beforeAll`:
+```ts
+    // `closed` comes with T-048 (S3a). Until then this test's own database drops the check, so that the word can be stored.
+    await suite.pool.query("ALTER TABLE accounts DROP CONSTRAINT accounts_status_check");
+```
+and replace the one-line helper `const status = ...` with:
+```ts
+  // A closed account also has its time and line, and no install id (migration 029).
+  const status = (who: Person, word: string) => suite.pool.query(`UPDATE accounts SET status = $2::text,
+    closed_at = CASE WHEN $2::text = 'closed' THEN clock_timestamp() END,
+    line_id = CASE WHEN $2::text = 'closed' THEN gen_random_uuid() ELSE line_id END,
+    install_hash = CASE WHEN $2::text = 'closed' THEN NULL ELSE install_hash END WHERE id = $1`, [who.accountId, word]);
+```
 
 ## Slices (all merged in this order)
 | Slices | Merge commits | Conflicts | Group check (typecheck and lint each time) |
@@ -98,23 +130,52 @@ S4b, S4b2, S4e, S4c, S4d; S5a (with `4ac1c91e`), S5b, S5c1, S5d; #200, S3b, S3c,
 S4b, S6, S7; #201, #203, S4.3c, #204, S4.4a, S4.6. Nine need a repaired head and a new short review (S4d, S5a, S5c1, S3d,
 S3e, T-048 S1+S2, S3b, S4b, S7); repair before pushing, or each repair costs another round.
 
-**Version B, grouped: 4 PRs, 8 CI rounds (24 jobs).** Cut at points I checked.
-| PR | Slices | Critical areas | Review only | Checked green here |
+**Version B, grouped, CHOSEN (D-421): 4 PRs, 8 CI rounds (24 jobs).**
+| PR | Slices | Critical areas | Review only | Checked here |
 |---|---|---|---|---|
-| P1 | T-047 (3) + #197 to S4d (10) | calls, rooms | C1 | typecheck, lint, touched tests |
-| P2 | S5a, S5b, S5c1, S5d (4) | shared, calls, safety, rooms | C2, C3 | typecheck, lint, touched tests |
-| P3 | T-033 (6) | none | C4, C5 | typecheck, lint, mobile tests |
-| P4 | T-048 (7) + phone test (6) | auth (small: shared, consent) | C6, C7, C8, R1 | full runs, green except R1 |
+| P1 | T-047 (3) + #197 to S4d (10) | calls, rooms | C1 | all runs, green |
+| P2 | S5a, S5b, S5c1, S5d (4) | shared, calls, safety, rooms | C2, C3 | all runs, green |
+| P3 | T-033 (6) | none | C4, C5 | all runs, green (backend: P2's) |
+| P4 | T-048 (7) + phone test (6) | auth (small: shared, consent) | C6, C7, C8, R1 | all runs, red only R1 |
 
 - Each head is new and needs records at exactly that head: Astra on all four, Opus on P1, P2, P4 (7 reviews). They can be
   short if the reviewer gets the slice heads with their PASS records and only the listed resolutions to read.
 - One critical area per PR is not possible: `#205`, S5a and T-048 S1+S2 already mix areas by themselves.
-- **Needs a human decision first:** `PROJECT.md` "Reviews" says one slice per PR, about 400 changed lines, at most one
-  critical area. These four are about 6,500, 2,000, 7,800 and 9,900 changed lines, tests included.
-- Risk: full suites and e2e ran only on the final state, so P1, P2 or P3 could still go red on GitHub.
+- One-time exception to "one slice, about 400 lines, one critical area" (D-421): about 6,500, 2,000, 7,800 and 9,900
+  changed lines, tests included.
+
+## Recipe for the real branches
+**1. If no slice head changed, do not merge again: the branches already exist as commits.** P1 `2e68b772`, P2 `a784310e`,
+P3 `51d3849c`, P4 `935a706c` (each contains the one before). `git branch agent/T-NNN-<slug> <commit>`.
+**2. If a slice head changed after review:** on its group branch, `git merge --no-ff <new head>`. Only the new commits can
+conflict. A fix in an earlier group reaches the later ones in step 4.
+**3. Only if rebuilding from scratch:** `git merge --no-ff <head>` for each head, in the order of the "Slices" table, and on
+a conflict make the edit from `data/restack-rehearsal-hand-edits.diff` (same as `git show --remerge-diff <merge commit>`):
+| Group | Hand edits, at the merge of | Files |
+|---|---|---|
+| P1 | S4d `19377682` (C1) | `logging.ts` |
+| P2 | S5a (C2), S5c1 (C3) | `app.ts`, `logging.ts` both times |
+| P3 | S3d (C4), S3e (C5) | `call-lifecycle.md`; `SignedInApp.tsx`, `CallLayer.tsx` |
+| P4 | T-048 S3b (C6), S4b (C7), S7 (C8), then R1 as one commit | `lock-sites.ts` (+ test); `lock-sites.ts`; `README.md` |
+
+**4. Put P2 (then P3, P4) onto `main` after the group before it was squashed.** `H` = the exact head that was squashed.
+```sh
+git switch <P2 branch>
+git merge --no-ff H                 # brings late fixes of the earlier group; "Already up to date" if none
+git fetch origin
+git merge-tree --write-tree --merge-base=H HEAD origin/main          # prints TREE; go on only if it exits 0
+git commit-tree TREE -p HEAD -p origin/main -m "merge main after the earlier group"      # prints C
+git merge --ff-only C
+```
+- A plain `git merge origin/main` would raise 9 conflicted files in P2 again. Simulated here with a squashed P1: the recipe
+  gave exactly P2's tree, and also kept one other change that had landed on `main` before the squash.
+- A non-zero exit means `main` changed lines this group changes too: stop; do not commit that TREE (it holds markers).
+- **Do step 4 before asking for that group's reviews:** it makes a new head, and records count only at the exact head.
+  The push is a fast-forward of the own branch; no force push is needed.
+- `data/` is untracked: copy the report, the diff and the patch to `ship/reports/` before this worktree goes.
 
 ## Not checked
-- Any slice on its own on `main`; the full suites or e2e at the P1, P2, P3 cut points.
+- Any slice on its own on `main`; P4's full backend suite with the R1 patch; the recipe against GitHub's real squash.
 - My resolutions have had no review. No contradiction above was reproduced, and the pool was not load-tested.
 - No Android build and no phone: the native-bridge changes were typechecked and unit-tested only.
 - Python 3.11 and 3.12 (CI), a fresh `npm ci` (installed packages came from a very similar lockfile), `npm audit`.
