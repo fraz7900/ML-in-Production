@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "689ddc11066852c319ceb8b2b6cfc64ef336e3f8",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b55dcc67-bc73-4977-9e5a-3e7a382e01d2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:56:33.682644+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 689ddc11066852c319ceb8b2b6cfc64ef336e3f8. Eight round-one IDs fixed. MAJOR 245 remains and MAJOR 281 is open. Four new MINOR findings. Serial Jest selection passed 41 suites, 587 tests and 10 todo. Typecheck, lint and diff checking passed. Nine of 14 mutations detected by the selected tests. Run bash data/run3/repro.sh from the repo root for 12 passing and 7 failing checks. One failing registration-publication probe also failed on the baseline and is excluded from new findings. Simulated clock, storage and transport only. No live server, native device, full CI or exhaustive schedule proof. Round-two protocol section 4 calls for human disposition of remaining gating findings.",
+    "findings": [
+      {
+        "id": "F-T-033-241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 197,
+        "title": "Only HTTP 200 advances expiry",
+        "evidence": "[ordinary mistake] Renewal now requests expectedStatus 200 and the client checks it before parsing a successful reply. The 202 test passed and failed when the requirement was removed.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-242",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 225,
+        "title": "Delayed successful bodies no longer hold renewal open",
+        "evidence": "[ordinary mistake] The deadline covers reading the body. Test 242 freed the attempt at 10 seconds and ignored the old 200. Removing the race failed 242 and both unresponsive fetch tests. A separate early callback is covered by 281.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-243",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 151,
+        "title": "DELETE completes from the status alone",
+        "evidence": "[ordinary mistake] The 401 and 503 held-body tests passed. A separate sweep through 200–599 found zero body reads and the exact D-289 notice except on 204 and 401. At five seconds a pending DELETE showed the notice, unchanged by later 204, 401 or 503 replies.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-244",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 165,
+        "title": "Overlapping retries no longer renew and recreate the erased record",
+        "evidence": "[ordinary mistake] The original retry reproduction, 244b and 244c passed. The shared load, controller epoch and store liveEpoch prevent the old read from publishing or queuing an expiry write after clear. Removing coalescing or the clear increment failed selected tests. No rewrite after successful erase was observed.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-245",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 213,
+        "title": "Repeated hour-sized clock adjustments still defeat the hourly limit",
+        "evidence": "[ordinary mistake] The original one-second rollback case passes. Math.abs still measures wall time. In bash data/run3/repro.sh -t 245, four foreground events alternating between the original time and one hour earlier caused five attempts without elapsed timer time. The S3 brief limits attempts to one per hour. D-289 changes startup eligibility only. The existing S3 clock-jump test expects immediate recovery after a large rollback, so reconcile that expectation with the elapsed-time rule.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-246",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 240,
+        "title": "A successful current renewal clears the failed-save notice",
+        "evidence": "[ordinary mistake] Test 246 failed the registration write and then confirmed a successful renewal saved a restorable record and removed the notice. The callback checks the write result, generation and current session.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-247",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "line": 210,
+        "title": "The in-flight check and exact renewal deadline have independent tests",
+        "evidence": "[ordinary mistake] Removing the in-flight check failed 247. Raising the timeout to 60 seconds failed four checks including the 9,999 and 10,000 ms assertions.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-248",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "line": 222,
+        "title": "The unconfirmed sign-out copy is checked independently",
+        "evidence": "[ordinary mistake] Deleting the second sentence failed the literal D-289 comparison in 248.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-249",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 132,
+        "title": "Documentation limits the ten seconds to drain and DELETE",
+        "evidence": "[ordinary mistake] The document now explicitly excludes phone storage. The controller awaits local cleanup alongside the server sequence.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-281",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 89,
+        "title": "A timed-out renewal can still sign the user out through the 401 callback",
+        "evidence": "[ordinary mistake] The new deadline promises to ignore late settlements. Promise.race releases the attempt but cannot suppress the callback in client.ts:158 wired by App.tsx:38. In bash data/run3/repro.sh -t 281 the first request ignored abort at 10 seconds. An hour later a second renewal succeeded and the test confirmed the updated expiry on disk and in memory. Delivering the first 401 then changed signedIn to signedOut and removed the saved record. The newly allowed second attempt distinguishes this case from the earlier unbounded wait. Ignore callbacks for timed-out renewals while preserving timely 401 handling.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-282",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 166,
+        "title": "A synchronous retry can be dropped or start a second read",
+        "evidence": "[ordinary mistake] performLoad publishes loading before this.loading is assigned and publishes storageError before finally clears it. A subscriber retrying on loading caused two reads. Retrying synchronously on storageError joined the failed operation and left a valid record hidden behind storageError with just one read. The latter test passed on fbe8d67b. This requires a synchronous subscriber. No equivalent ordinary button timing was established.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-283",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 265,
+        "title": "A failed registration hook can leave a completed restore on loading",
+        "evidence": "[ordinary mistake] With a saved session read paused, register increments sessionEpoch before hooks.opened. If that hook throws, the catch and finally update only error and busy. Releasing the valid read then hits the stale return at line 178. All promises finished with loading and a valid record on disk. The same probe restored the session on fbe8d67b. This requires overlapping controller calls and an injected hook exception, without a demonstrated normal screen path.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-284",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+        "line": 231,
+        "title": "The tests miss four ways of invalidating a pending restore",
+        "evidence": "[ordinary mistake] All 41 suites passed independently without the registration epoch increment, the save liveEpoch increment, the post-open epoch check or the failed-load epoch check. The extra tests at lines 83, 94 and 118 detect these mutations by holding a read across registration, signing out inside opened or rejecting a read during erase. See data/run3/mutate.sh with registered liveSave afterhook loaderror and repeat with SCRATCH=yes.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-285",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r2-opus.test.ts",
+        "line": 88,
+        "title": "Revised P4 loses its older-reply ordering check",
+        "evidence": "[ordinary mistake] No test file present at fbe8d67b was edited. P4 added in c9854ac6 correctly changed to expect one request, but stopped resolving two replies in reverse order. Running bash data/run3/p4.sh showed the original P4 passed on the earlier implementation and failed without the renewal generation check. All 41 current suites passed that mutation. The supplemental ordering test at line 132 caught it with a second load after the first load finished while its renewal remained pending.",
+        "test": "data/run3/tests/delta.test.js",
+        "decision": null
+      }
+    ]
+  }
+}
