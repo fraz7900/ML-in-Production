@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "dafdbb0450567ef89e8b16888bfa3280cc8cdf2c",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "1bd7cdc0-e0ad-49fc-857c-64edc64e6e8b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T11:49:31.319409+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at dafdbb04 (aa65f224..dafdbb04), because of one MAJOR, F-T-041-841: a call is ended with both people in the room and both joins allowed by the server. The mark for a new arrival is compared with the last RECORDED look, while the deciding answer is still on its way. It is rare: the two people must swap places between two looks after about 30 s alone, and the return must be allowed while the answer travels (at most 2 s). A three-line trial change turned the reproduction green and kept all 38 tests of the slice green. Everything else is MINOR. TIME (D-346): never under 29.75 s of answers, counted from the arrival of the first short answer to the asking of the last question; the mutants of both ends and of the tolerance turn a test red. Ordinary: 30 to 33 s, one look more (to 36 s) as the text says. NOT ENDING: one hanging room does not hold back the others (due after 32 s); 16 and 32 hanging rooms delay an empty call to 34 and 44 s; with 48 hanging rooms (2 s each, eight at a time) every pass is over 10 s and nothing is ended until the deadline, with the slow warning. M1 expects fewer than 50 calls. LOCKS, by reading and by the lock scans (330 tests passed): keys shared, call row, then room_cleanup, as a hang-up; no LiveKit request under a lock or with a connection held; 2 s lock_timeout per statement; no cycle found with accept, end, block, join check, clean-up or ring expiry. WRITES: finishCall once, guarded by the state; practice 'lost' with ended_at, friend end_kind NULL; past the deadline left to expireCall. SHORT RETURNS, asked for by the orchestrator: see F-T-041-843. Mutants of the loop and the hook: 21, of which 15 red; 3 survivors are equivalent by reading (state check behind lockCall live, missing count, the break after 10 s), 3 are test gaps (F-T-041-845). No existing test was changed. Neighbouring suites at 5f9d2136 passed: lock scans 330, config/join/calls-kind/occupancy/accept-marker 414, sweep/webhook/rooms/admission without failures; backend typecheck and lint passed. Not verified: a real LiveKit, scripts/check.sh, the whole backend suite, the merge with S4b and S3c.",
+    "findings": [
+      {
+        "id": "F-T-041-841",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 132,
+        "title": "A return that the server allows while the deciding answer is on its way is not marked, and the call is ended with both people in it",
+        "evidence": "[ordinary mistake] Broken: the rule of the brief as the orchestrator confirmed it (never end a call while two people are in it or while a second person's allowed join is known to the server) and design section 5 (the join check marks an allowed join of somebody whom the last look did not show; a marked call is not ended). arrived() compares with watch.shown. During a look that is still the answer of the look BEFORE; look() has already cleared the mark and record() has not yet run. Reproduced with the real join check: A and B talked; B dropped; A was alone from 3 s to 30 s. Then A dropped and B came back (allowed). The look at 33 s asks, and LiveKit answers 'B'. Before the answer is noted, A is back and the join check allows it. A is in the old 'shown', so there is no mark. B was seen before, so the wait does not start again. record() says 33 - 3 = 30 s, end() finds no mark and ends the call. LiveKit had both people, and the server had allowed both. A control shows that the same return just after the answer was noted is kept by the mark. How likely: rare. It needs both people to change places between two looks after about 30 s of fewer than two, and an answer slower than the webhook plus the join check (the limit is 2 s). A bad connection on both sides, or LiveKit dropping both, is how it would happen. Direction for the fix: while a look is on its way, mark every allowed join, for example by emptying 'shown' of the call when the look starts. That trial change (fix_841 in mutants.mjs) made this reproduction green, and all 38 tests of occupancy.test.ts stayed green.",
+        "test": "data/s4d-opus-r1/races.test.ts, 'F-T-041-841' (red) and 'control for 841' (green). From the worktree root: projects/yaarian/node_modules/.bin/vitest run --config data/s4d-opus-r1/vitest.config.mjs data/s4d-opus-r1/races.test.ts -t 841. With MUTANT=fix_841 in front: green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 99,
+        "title": "The age of the last look is counted from the arrival of the answer, so the picture can be up to about 5 s old, not 3",
+        "evidence": "[ordinary mistake] Design 4.4 accepts that a second person whose join event is lost or waiting can be missed for 'normally milliseconds, at most 3 s', and section 5 says the last look is at most 3 s old. The code takes alone.last = the arrival. LiveKit may have read the room right after the question, up to 2 s earlier (RPC_TIMEOUT_MS). In the reproduction LiveKit reads the room at 30.0 s, B is in just after, the answer takes 1.9 s, another room's answer 2.9 s more: the call is ended 4.8 s after LiveKit looked. MINOR, because it needs a slow answer AND a lost or waiting join event; the accepted gap is only longer than written. Either measure the age from the question, or write 5 s into the design.",
+        "test": "data/s4d-opus-r1/races.test.ts, 'F-T-041-842' (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-843",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 67,
+        "title": "For information, follows the design: a call whose second person keeps coming back for less than 3 s is ended",
+        "evidence": "[missing context] Asked for by the orchestrator. Only a look that shows two people starts the wait again; an allowed join in between does not. With the real join check: B came back 10 times in 30 s, was allowed 10 times and was gone at every look; the call ended at 33 s. How often that happens depends on how long each return lasts. Simulation of the real loop with 200 calls per line, A always there, the pauses between returns varying by half: back 1 s in about every 5 s: 55% ended within 2 minutes, 99% within 10; 1 s in 10: 85% and 100%; 2 s in 5: 2% and 12%; 2 s in 7: 9% and 43%; 2 s in 10: 27% and 79%; 3 s in 10: none in 10 minutes. So a return of at least 3 s is always seen and saves the call; returns of 1 s nearly always lose it sooner or later; 2 s lies in between. The simulation assumes LiveKit answers every look and drops a person from the list at once. How long LiveKit still lists a phone that was cut off is not measured (design 4.3) and would make such calls safer. By design 4.5 the app ends the call itself on a full drop (D-280), so today such a series of returns should hardly happen; it matters when the app learns to rejoin. Nothing to repair unless the human wants it; the design's table 4.5 should name the case.",
+        "test": "data/s4d-opus-r1/races.test.ts, 'F-T-041-843'; data/s4d-opus-r1/no-db.test.ts, 'a connection that comes and goes' (both print the numbers; --reporter=verbose).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-844",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 163,
+        "title": "Closing the server waits for the whole pass, not for the answers that are already on their way",
+        "evidence": "[ordinary mistake] close() stops the timer and waits for the running pass, which goes on asking about every remaining call and ending due ones. With 48 rooms whose list hangs until the 2 s limit, close() took 12.0 s; with 8 rooms 2.0 s. The onClose steps after it (webhook, removals, pools) wait too, and a process manager that kills after 10 s would cut them off. It needs LiveKit to answer ListRooms and hang on ListParticipants. A 'closing' check before each question and each end would bound it to one answer.",
+        "test": "data/s4d-opus-r1/no-db.test.ts, 'F-T-041-844' (48 rooms red, 8 rooms green).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-845",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/occupancy.test.ts",
+        "line": 283,
+        "title": "Three lines of the loop can be taken out without a red test",
+        "evidence": "[ordinary mistake] (1) 'rooms === 0 && participants.length > 0' (somebody in a room that ListRooms did not show). The test 'an hour of errors, of any kind, ends nothing' was meant to cover it, but it looks every 30 s, and the 10 s gap rule already prevents any end at that pace. The same test proves little for the failing room for the same reason; a step of 9 s would make both real. (2) forgetAllBut(rows): without it the memory grows by one entry per call for as long as the server runs. (3) 'await running' in close(). All three lines are right as written; only the proof is missing.",
+        "test": "data/s4d-opus-r1/mutants.log: unlisted_people_ok, memory_never_forgotten, close_does_not_wait SURVIVED. Runner: node data/s4d-opus-r1/run-mutants.mjs 0 40.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-846",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 113,
+        "title": "call_occupancy_recovered is logged while LiveKit is still down, when the last call ends",
+        "evidence": "[ordinary mistake] The author names this in the text, and yes, it is misleading. LiveKit is unreachable, 'failed' is logged, the two people hang up, the next pass has no accepted call and returns without asking: 'recovered' appears 3 s later with LiveKit still down. An operator reads that as the end of the outage. Simplest repair: a pass without calls changes neither state. Related: a call row that stays locked for 2 s (55P03) also counts as a failed pass, so 'failed' can appear when LiveKit is healthy; the interface comment says so only in part ('LiveKit or the database gave no answer').",
+        "test": "data/s4d-opus-r1/no-db.test.ts, 'F-T-041-846' (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-847",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 99,
+        "title": "The text describes the slow clean-up wrongly: normally the calls end one per pass, and the waits do not start again",
+        "evidence": "[ordinary mistake] pr-s4d-body.md says that with many due calls and slow deletes 'the pass passes 10 s and every wait starts again'. Measured with five calls due together and a clean-up of 4 s each: they end at 30, 36, 42, 48 and 54 s, with no slow warning. After the first end the other looks are more than 3 s old, so end() leaves those calls to the next pass, and the 10 s are normally not reached. The restart remains possible when slow questions and a slow clean-up come together. The truth is better than the text, but the cost is a different one: about one clean-up more per call in the queue.",
+        "test": "data/s4d-opus-r1/races.test.ts, 'one slow clean-up a pass' (prints the times).",
+        "decision": null
+      }
+    ]
+  }
+}

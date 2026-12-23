@@ -1,0 +1,423 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > ok [ 'ADV(D)', 'FIRE(D)', 'I' ] 71ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > ok [ 'ADV(D)', 'I' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > ok [ 'I' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > fail [ 'ADV(D)', 'FIRE(D)', 'I' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > fail [ 'ADV(D)', 'I' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > fail [ 'I' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A0 intake > silent [ 'ADV(D)', 'FIRE(D)' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ] 12ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ] 6ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'C', 'X' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'C', 'X' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ] 6ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'C', 'X' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'C', 'X' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'C' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'C' ] 7ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 6ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'ADV(D)', 'G' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'C', 'X' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'C', 'X' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'C' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'C' ] 9ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'C' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'C' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'ADV(D)', 'G' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'C' ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'C' ] 14ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 4ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'C' ] 5ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'ADV(D)', 'G' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms ok [ 'ADV', 'FIRE', 'reply' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms ok [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms ok [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms fail [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms fail [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms fail [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > rooms silent [ 'ADV', 'FIRE' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants ok [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants ok [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants ok [ 'reply' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants fail [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants fail [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants fail [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > participants silent [ 'ADV', 'FIRE' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove ok [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove ok [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove ok [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove fail [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove fail [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove fail [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > B removal > remove silent [ 'ADV', 'FIRE' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U- [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U- [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U- [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U~ [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U~ [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > U~ [ 'reply' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S- [ 'ADV', 'FIRE', 'reply' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S- [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S- [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K+ [ 'ADV', 'FIRE', 'reply' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K+ [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K+ [ 'reply' ] 7ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K- [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K- [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K- [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K~ [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K~ [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > K~ [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S0 [ 'ADV', 'FIRE', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S0 [ 'ADV', 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C record chain and D claims > S0 [ 'reply' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > AT-r10-alerts: admission, overflow and close emit aggregate counts 138ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > U [ 'ADV', 'FIRE', 'expiry' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > U [ 'ADV', 'expiry' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > S [ 'ADV', 'FIRE', 'expiry' ] 9ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > S [ 'ADV', 'expiry' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > K [ 'ADV', 'FIRE', 'expiry' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > C silent calls > K [ 'ADV', 'expiry' ] 1ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > D retained claims advance across a silent retry and save the alert clock 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'ADV(L)', 'FIRE(L)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'ADV(L)', 'C', 'X' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'C', 'ADV(L)', 'X' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'C', 'X', 'ADV(L)' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'ADV(L)', 'FIRE(L)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'ADV(L)', 'C' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'C', 'ADV(L)' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'ADV(L)', 'FIRE(L)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'ADV(L)', 'C', 'X' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'C', 'ADV(L)', 'X' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'C', 'X', 'ADV(L)' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'ADV(L)', 'FIRE(L)', 'C' ] 3ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'ADV(L)', 'C' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'C', 'ADV(L)' ] 2ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > postcommit cleanup cannot hold up a committed denial indefinitely 539ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > AT-late-commit (c): a late allowed COMMIT stands and the webhook removes fail closed 2514ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > AT-late-commit (a: rooms() fails and P5 waits behind a call-lock holder): the late denial stands and the fail-closed chain waits for its row 2494ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > AT-late-commit (b: an absent room): the late denial stands and the fail-closed chain waits for its row 2492ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > removes a denied participant right after the decision commits and completes the item, tagged path join 71ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > never removes an allowed participant 46ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > 4.2 step 1: a room that is absent or has another SID completes the item without listing or removing 105ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > 4.2 step 2: an absent participant or a replacement is never removed; a replacement gets a fresh check keyed by its SID 57ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > a lost RemoveParticipant reply completes on the next list; one that has no effect stops after two removals and backs off 67ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > a failed list never completes an item and never removes (F-T-019-4) 38ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > raises the fixed-code alert once per item at the configured attempts and no clock settles the record (D-001) 59ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > retries only due pending items and processes a due room_started row (T-019.1e) 69ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > prunes completed rows after 1 h and never prunes pending ones 11ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > fail closed (design 1) > removes the verified targets with no database at all, tagged fail_closed, and never throws 10ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > fail closed (design 1) > persists an unfinished removal as a removal item when the database is up, and completes a finished one 19ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > webhook with the join checker > answers 204 and removes a denied participant before answering 35ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > webhook with the join checker > on a check error (lock budget exhausted) removes the participant fail closed, answers 503 and counts 328ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > webhook with the join checker > on a database failure at intake removes the participant fail closed and answers 503, never touching the call 22ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > webhook with the join checker > test control: a dropped webhook is acknowledged and stores nothing 16ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > timeout with an uncertain listing retains removal work despite a late decision 920ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate 4089ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1203 an ambiguous participant list cannot settle removal 50ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow fallback cannot permanently consume an alert without warning 2949ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1204 overlapping attempts claim the warning only once 285ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1205 a transient intake failure leaves retryable work if removal fails 38ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1206 production rejects the test webhook drop control 16ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1207 retry checks fail closed with targets already read when the DB disappears 33ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1208 a failed read after denial cannot skip immediate removal 65ms
+ ✓ projects/yaarian/services/backend/src/join-removal.test.ts > join removal (requires compose; YAARIAN_DB_TESTS=0 skips) > the app's maintenance loop retries due removal items 1322ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > storage > adds one nullable server-only text column and constrains it to accepted calls 376ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > storage > stores a call-scoped digest, not the token, the token hash or a reusable session hash, set by the accepting UPDATE 361ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > storage > clears the digest on every exit from accepted, also for alternate writers 730ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > storage > leaves no winner when the accepting UPDATE does not commit 81ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > Call-View negotiation > never marks a reply unless the request sends exactly Call-View: 2 141ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > Call-View negotiation > marks accepted replies for the requested view: true for the winner, false for the caller and a second session 108ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > Call-View negotiation > omits the marker in every non-accepted state and for non-participants 187ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > Call-View negotiation > sends private, no-store on call creation, GET and action replies 115ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A2 lost reply > lets the accepting session re-read and learn it accepted, and a second session learn it did not 124ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A2 lost reply > keeps the winner through an ambiguous 5xx, a restart and a retry 143ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > answers a same-session retry like the first, with no second event, room or timestamp 112ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > answers a same-session retry after the original ring deadline 95ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > refuses a different session's accept with 409 conflict before any room work 98ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > serializes simultaneous accepts from two sessions into one winner and one 409 92ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > never assigns a winner to an accepted call that has none, and a caller cannot accept 103ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A3 retry > lets a terminal state win over a retry and never reopens the call 96ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller 126ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller 117ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too 146ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > answers the loser like any other refusal and issues nothing for a call that is not accepted 113ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered 281ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs 130ms
+ ✓ projects/yaarian/services/backend/src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > keeps the digest and the marker out of every module except calls 2ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > friend call, nobody there: alive at 29 s, ended at 30 s, both free 75ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > practice call, nobody there: alive at 29 s, ended at 30 s, both free 75ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > answers of 20 ms: ended with the 11th look, not the 10th 79ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the limit has 250 ms of tolerance and no more 73ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an answer that takes 2 s does not count its own delay: the next look ends the call 86ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow first answer is counted from its arrival 74ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > friend call past its deadline is left to the deadline's own rule 88ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > practice call past its deadline is left to the deadline's own rule 80ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a failed pass is logged at most once a minute while it lasts, and once when it is over 100ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > failing and working in turn logs no more than one failure a minute 73ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > slow passes are logged at most once a minute while they last, and once when they are over 72ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the log keeps the four fixed codes 63ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two people for an hour are never ended; one identity listed twice is one person 283ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the first arrival starts the 30 s again: A at 20 s is alive at 49 s and ended at 50 s 95ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a person who leaves and returns starts no new 30 s 74ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two people delete the count: after one drops, 30 s more 78ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > one failed look changes nothing 79ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > 10 s between two looks keeps the wait; 11 s starts it again 96ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an hour of errors, of any kind, ends nothing 138ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two rooms of one name are no answer 80ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a new room and a new loop object each start the wait again 83ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit down until the deadline: ended by the deadline, the clean-up record kept 86ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an uncertain create is ended and its provisioning record kept 103ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > holds at most one connection, none while asking, and asks eight calls at a time 347ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass of more than 10 s ends nothing, warns once, and every wait starts again 96ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow pass breaks the count also of a call that answered late in it 90ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > ends the call when nothing changed (also 3 s later) 239ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > ends the call when only a token was issued 144ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it after a hang-up 122ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it after a new room 130ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the last look is more than 3 s old 125ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > leaves the call to the next look when the row stays locked for 2 s 2105ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the other person's join was just allowed 182ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > the hook is what delays it: without it, or for somebody the look showed, the call ends 260ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > keeps a join that was allowed while LiveKit was being asked 76ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > with real calls and tokens > A alone from second 2, B asks for a token at 5, 12, 20 and 29 s: ended by second 38 418ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > with real calls and tokens > after the loop ended it, a valid token's join is denied and removed and a new token is 403 338ms
+ ✓ projects/yaarian/services/backend/src/occupancy.test.ts > occupancy timer > asks every 3 s and never runs two passes at once 2ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > postcommit cleanup cannot hold up a committed denial indefinitely 859ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > adds the work, retry and alert columns in migration 015 without touching the 1c rows 22ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > defaults the lock budget to 2 x the RPC timeout + 1 s and bounds it 3ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > allows an eligible join of the current generation and completes the row, dropping its targets 46ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > ignores a room that is not a call in this database (own_calls scope) and completes the row 21ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > completes a room_started row on the current generation: its handler is T-019.1e (stale-room.test.ts) 34ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an identity that is no party of the call: commits a removal item bound to the joined generation and keeps the call 49ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a room SID of an older generation while the current room matches: commits a removal item bound to the joined generation and keeps the call 52ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a call with no retained room SID (legacy): commits a removal item bound to the joined generation and keeps the call 57ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a call whose room is not ready: commits a removal item bound to the joined generation and keeps the call 65ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a pending provisioning row: commits a removal item bound to the joined generation and keeps the call 57ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a pending cleanup row on a live call: commits a removal item bound to the joined generation and keeps the call 41ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a probed room with another SID: commits a removal item bound to the joined generation and keeps the call 44ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a probed room with another nonce: commits a removal item bound to the joined generation and keeps the call 43ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an absent room: commits a removal item bound to the joined generation and keeps the call 53ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a block in either direction: commits a removal item bound to the joined generation and keeps the call 61ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a suspended account: commits a removal item bound to the joined generation and keeps the call 33ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an account no longer declared 18+: commits a removal item bound to the joined generation and keeps the call 30ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies withdrawn consent: commits a removal item bound to the joined generation and keeps the call 28ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a removed friendship: commits a removal item bound to the joined generation and keeps the call 28ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a friendship that is not warmed up: commits a removal item bound to the joined generation and keeps the call 27ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a ended call and makes its room cleanup due now 29ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a expired call and makes its room cleanup due now 29ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a declined call and makes its room cleanup due now 30ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a cancelled call and makes its room cleanup due now 30ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a ringing call and makes its room cleanup due now 34ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > queues cleanup for an ended call that has no cleanup row yet 30ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > expires an accepted call past its deadline with fresh DB time, queues cleanup and denies 46ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > treats a probe error, or two rooms with one name, as a check error: nothing decided, row still a pending check 21ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > runs no RPC under the call lock (F-T-019-108) 28ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > retries from the probe when the retained generation changed under the snapshot, and never denies on the outdated probe (F-T-019-203) 37ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > fails as a check error, deciding nothing, when the generation keeps changing past the budget 319ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1201 no late completion after two waits exhaust the budget 923ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget 1420ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1201 successive pair-key and call waits share one budget 4033ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1202 a blocked initial inbox read is bounded 267ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > waits for a lock holder within the budget (a token mint holding lockCall across a 1.9 s probe, F-T-019-107) 1951ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an exhausted lock budget as a check error, deciding nothing 1523ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes duplicate processing of one event id: one decision, the other acknowledges 44ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > webhook intake runs the join check when given one > answers 204 after the decision commits, counting an ignored room under a fixed code 27ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > webhook intake runs the join check when given one > answers 503 with a fixed-code count when the check fails, and keeps the stored event 5ms
+ ✓ projects/yaarian/services/backend/src/join-check.test.ts > F-T-019-1209 migration 015 on a database that already has inbox rows > keeps every pre-existing pending and completed row field for field, adds defaults, and a second migrate() is a no-op 1188ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > callDeadline (unit) > computes friend deadline, practice planned end, and 0 for open/unknown/missing time 1ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > end_kind types (unit) > lets a stored row say legacy, which finishCall does not accept as a cause (F-T-041-645) 0ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > withMarker (unit) > adds acceptedByThisSession on TalkCallView only when requested and accepted 1ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > answers 404, never 500, for a practice call without a planned end, and a stored end stays (F-T-041-641, 662) 139ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reads an open call and a call without a planned end as ended (F-T-041-642, 663) 26ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663) 1205ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > serves TalkCallView with D-112 marker rules and 404 for strangers 87ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > refuses accept, decline, cancel on practice calls with 409 conflict 82ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > provisions and settles a room for a practice row with valid 027 SID and nonce shapes 32ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > ends practice calls by planned end (time_up) and by block (lost), freeing both people 258ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > expireCall passes lost for open/unknown/missing time and throws if UPDATE hits no row 12ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL) 178ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > ringing the same friend while a practice call is live leaves the practice call alone 84ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reconcileAcceptedCalls keeps running later items after an overdue practice call 77ms
+ ✓ projects/yaarian/services/backend/src/calls-kind.test.ts > T-041 S3b: practice and friend calls > deliverRing sends no ring event, missed push, or VoIP push for a practice call 22ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > defaults to the compose origins and milestone policies 5ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a ring timeout of 0 4ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a ring timeout of 121 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a ring timeout of 1.5 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a ring timeout of invalid 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a LiveKit token TTL of 0 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a LiveKit token TTL of 61 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > rejects a LiveKit token TTL of 600 4ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > accepts loopback LiveKit signaling in development 3ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > accepts loopback LiveKit signaling in test 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > requires production configuration and a canonical secure LiveKit origin 4ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > requires secure DNS LiveKit signaling with DEPLOY_ENV=staging 3ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > requires secure DNS LiveKit signaling with DEPLOY_ENV=production 3ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > defaults to era 1 in development 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > defaults to era 1 in test 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > is required in staging and never defaulted 4ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > is required in production and never defaulted 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "0" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "-1" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "1.5" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "abc" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_ERA (T-030 slice 5b, D-180) > rejects an era of "9007199254740992" 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is off by default in development 4ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is off by default in test 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is off by default in staging 3ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is off by default in production 2ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > can be switched on in development 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > can be switched on in test 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is refused when on in staging until the cutover (D-182) 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > is refused when on in production until the cutover (D-182) 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > rejects the value "1" 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > rejects the value "yes" 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > rejects the value "TRUE" 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > server configuration > CONSENT_V3_ENABLED (T-030 slice 6, D-182) > rejects the value "" 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > accepts the smallest foreground pool that keeps a margin of 2: {"viewerSlots":2,"preAuth":3,"foreground":8} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > accepts the smallest foreground pool that keeps a margin of 2: {"viewerSlots":4,"preAuth":3,"foreground":10} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > accepts the smallest foreground pool that keeps a margin of 2: {"viewerSlots":1,"preAuth":2,"foreground":6} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > rejects a foreground pool that is within the margin of K + 1 + pre-auth: {"viewerSlots":2,"preAuth":3,"foreground":7} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > rejects a foreground pool that is within the margin of K + 1 + pre-auth: {"viewerSlots":2,"preAuth":3,"foreground":6} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > rejects a foreground pool that is within the margin of K + 1 + pre-auth: {"viewerSlots":4,"preAuth":3,"foreground":9} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > rejects a foreground pool that is within the margin of K + 1 + pre-auth: {"viewerSlots":1,"preAuth":2,"foreground":5} 1ms
+ ✓ projects/yaarian/services/backend/src/config.test.ts > foreground capacity check (F-T-030-921, D-181) > keeps the defaults clearly below the foreground size 1ms
+ ✓ projects/yaarian/services/backend/src/join-db-expiry.test.ts > join database expiry and retention > AT-silent-call: ten silent U calls expire, discard their clients and retain the targets 2592ms
+ ✓ projects/yaarian/services/backend/src/join-db-expiry.test.ts > join database expiry and retention > AT-silent-call: the server ends a held idle intake and lets the next U commit 30032ms
+ ✓ projects/yaarian/services/backend/src/join-db-expiry.test.ts > join database expiry and retention > AT-r10-alerts: saving at four attempts and 59 seconds preserves the alert clock 232ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1523 a failed upsert is never dropped without an entry or an alert > joinChecker().failClosed raises livekit_removal_unpersisted when it has no retention set 4ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1523 a failed upsert is never dropped without an entry or an alert > retryInbox without a retention set raises it for a failed check and a failed upsert 2ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1522 > retryInbox passes a failed fail-closed upsert to the retention set 3ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1522 > the fresh check and the completion commit or roll back together 28ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1501 an entry stays while the replacement's write keeps failing 1013ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1581/1591 a first pass that finds a replacement and cannot write its fresh check retains the target 4ms
+ ✓ projects/yaarian/services/backend/src/join-retention.test.ts > F-T-019-1592 a failed replacement write in the retry counts an attempt 5ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=undefined sweep=undefined 9ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=undefined sweep=false 3ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=undefined sweep=true 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=own_calls sweep=undefined 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=own_calls sweep=false 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=own_calls sweep=true 4ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=exclusive sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=undefined scope=exclusive sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=undefined sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=undefined sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=undefined sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=own_calls sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=own_calls sweep=false 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=own_calls sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=exclusive sweep=undefined 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=false scope=exclusive sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=undefined sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=undefined sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=undefined sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=own_calls sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=own_calls sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=own_calls sweep=true 3ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=exclusive sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > webhook=true scope=exclusive sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > fails the default configuration (no LiveKit flags at all) 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > names the failing rule with a fixed code 3ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=staging > refuses an unknown scope value 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=undefined sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=undefined sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=undefined sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=own_calls sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=own_calls sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=own_calls sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=exclusive sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=undefined scope=exclusive sweep=true 3ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=undefined sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=undefined sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=undefined sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=own_calls sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=own_calls sweep=false 3ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=own_calls sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=exclusive sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=false scope=exclusive sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=undefined sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=undefined sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=undefined sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=own_calls sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=own_calls sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=own_calls sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=exclusive sweep=undefined 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=exclusive sweep=false 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > webhook=true scope=exclusive sweep=true 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > fails the default configuration (no LiveKit flags at all) 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > names the failing rule with a fixed code 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=production > refuses an unknown scope value 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=development > defaults the webhook off and the scope to own_calls 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=development > lets the sweep, the webhook and the exclusive scope be enabled 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=test > defaults the webhook off and the scope to own_calls 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit startup rule outside development and test (D-188) > DEPLOY_ENV=test > lets the sweep, the webhook and the exclusive scope be enabled 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > defaults to 3001 and accepts 0 for an ephemeral port in tests 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > rejects a port of -1 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > rejects a port of 65536 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > rejects a port of abc 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > rejects a port of 1.5 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > refuses the webhook port and the API port being the same nonzero port while the webhook is enabled 1ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > development: lets the API use PORT=3001 and any shared port while the webhook is disabled 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > test: lets the API use PORT=3001 and any shared port while the webhook is disabled 2ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > refuses an ephemeral webhook port in staging (LiveKit needs a fixed callback URL) 4ms
+ ✓ projects/yaarian/services/backend/src/config-livekit.test.ts > LiveKit webhook listener port > refuses an ephemeral webhook port in production (LiveKit needs a fixed callback URL) 2ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > staging: refused while unproven, required once proven 9ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > production: refused while unproven, required once proven 6ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > development: off by default and free to switch on 3ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > test: off by default and free to switch on 2ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > the app asks LiveKit about accepted calls when the flag is on 162ms
+ ✓ projects/yaarian/services/backend/src/join-check-doc.test.ts > join-check.md under D-188 > does not call the sweep required outside development and test (section 4.5) 1ms
+ ✓ projects/yaarian/services/backend/src/join-check-doc.test.ts > join-check.md under D-188 > says exclusive is a deployment assertion that behaves like own_calls for rooms that are not calls (section 1) 0ms
+
+ Test Files  12 passed (12)
+      Tests  414 passed (414)
+   Start at  06:46:39
+   Duration  89.71s (tests 97%, import 2%)
+

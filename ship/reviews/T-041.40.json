@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5f9d2136e7c3a5e19cc5af99af2b8284c5f4a01a",
+  "base": "dafdbb0450567ef89e8b16888bfa3280cc8cdf2c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "1bd7cdc0-e0ad-49fc-857c-64edc64e6e8b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:49:31.376911+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5f9d2136 for the config part (dafdbb04..5f9d2136) alone: no BLOCKER, no MAJOR. It must not be merged before the loop's F-T-041-841 is closed, since it is what can start the loop. Flag: default off; staging and production refuse it while OCCUPANCY_PROVEN is false and refuse its absence once it is true; development and test may use it. Mutants of the constant and of the rule turn both deployment tests red. By reading, the loop can start in one place only (app.ts, onReady, with maintenance on and the flag on); index.ts passes the checked config, and the second argument of readConfig is used by tests only. The loop and the join check's hook share one object, also through maintenanceServices, which the webhook and the inbox retries use. Close order: timers, maintenance, sweep, loop, webhook, removals, pools; how long the loop can hold it up is F-T-041-844 in the loop's file. README: true as far as checked, except the 'recovered' line, see F-T-041-846. It does not yet say that the flag becomes compulsory after the logged test; that belongs into the change that flips the constant. Mutants of this part: 5, of which 3 red and 2 test gaps (F-T-041-848). Typecheck, lint and the config suites passed. Not verified: a start of the real executable with the flag, the merge with S3c in app.ts.",
+    "findings": [
+      {
+        "id": "F-T-041-848",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/occupancy-start.test.ts",
+        "line": 39,
+        "title": "No test proves that the flag off means no loop, or that the server stops the loop",
+        "evidence": "[ordinary mistake] The wiring test covers only the flag on. (1) With 'config.CALL_OCCUPANCY_ENABLED ?' replaced by 'true ?' in app.ts the loop runs everywhere, and occupancy-start.test.ts stays green. Staging and production are forced to have the flag off now, so this condition is the only thing that keeps an unproven loop away from real calls. (2) Without 'await occupancyLoop?.close()' the test stays green too. The code is right today; one test with the flag off (LiveKit is not asked) and one that sees no question after close() would keep it so.",
+        "test": "data/s4d-opus-r1/mutants.log: wired_always and loop_not_closed SURVIVED (run against occupancy-start.test.ts).",
+        "decision": null
+      }
+    ]
+  }
+}

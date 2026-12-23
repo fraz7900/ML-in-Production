@@ -1,0 +1,26 @@
+asked_to_answered: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an answer that takes 2 s does not count its own delay: the next look ends the call
+since_from_asked: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow first answer is counted from its arrival
+tolerance_500: red (2)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the limit has 250 ms of tolerance and no more | occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow first answer is counted from its arrival
+gap_off: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > 10 s between two looks keeps the wait; 11 s starts it again
+no_first_arrival: red (2)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the first arrival starts the 30 s again: A at 20 s is alive at 49 s and ended at 50 s | occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > with real calls and tokens > A alone from second 2, B asks for a token at 5, 12, 20 and 29 s: ended by second 38
+shown_as_seen: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a person who leaves and returns starts no new 30 s
+sid_ignored: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a new room and a new loop object each start the wait again
+unlisted_people_ok: SURVIVED   Duration  7.73s (tests 94%, transform 3%, import 2%)
+deadline_ignored: red (2)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > friend call past its deadline is left to the deadline's own rule | occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > practice call past its deadline is left to the deadline's own rule
+mark_ignored: red (2)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the other person's join was just allowed | occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > keeps a join that was allowed while LiveKit was being asked
+age_ignored: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the last look is more than 3 s old
+state_ignored: SURVIVED   Duration  8.77s (tests 92%, transform 4%, import 3%)
+alone_ignored: SURVIVED   Duration  7.95s (tests 94%, transform 3%, import 3%)
+no_lock_timeout: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > leaves the call to the next look when the row stays locked for 2 s
+delete_after_ask: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > keeps a join that was allowed while LiveKit was being asked
+mark_never_cleared: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the other person's join was just allowed
+no_overran_break: SURVIVED   Duration  9.38s (tests 94%, transform 3%, import 2%)
+slow_keeps_counts: red (2)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass of more than 10 s ends nothing, warns once, and every wait starts again | occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow pass breaks the count also of a call that answered late in it
+memory_never_forgotten: SURVIVED   Duration  8.98s (tests 93%, transform 4%, import 3%)
+close_does_not_wait: SURVIVED   Duration  8.96s (tests 93%, transform 4%, import 3%)
+hook_removed: red (1)occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the other person's join was just allowed
+wired_always: SURVIVED   Duration  1.48s (tests 69%, transform 17%, import 14%)
+loop_not_started: red (1)occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > the app asks LiveKit about accepted calls when the flag is on
+loop_not_closed: SURVIVED   Duration  1.53s (tests 61%, transform 23%, import 16%)
+proven_true: red (2)occupancy start rule > staging: refused while unproven, required once proven | occupancy start rule > production: refused while unproven, required once proven
+not_required_later: red (2)occupancy start rule > staging: refused while unproven, required once proven | occupancy start rule > production: refused while unproven, required once proven
