@@ -18,6 +18,7 @@ function setup(overrides: Partial<ConnectDeps> = {}) {
       },
     },
     serverUrl: URL_OK,
+    environment: "production",
     token: ROOM_CREDENTIAL,
     expiresAtMs: START_MS + 30_000,
     signal: abort.signal,

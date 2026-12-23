@@ -27,6 +27,7 @@ function setup(options: { acceptEnabled?: boolean; native?: "fake" | "unavailabl
     api,
     bus,
     selfId: ME,
+    environment: "production",
     blockPeer: async (peerId) => void blocks.push(peerId),
     native: options.native === "unavailable" ? createUnavailableNative({ guard: fake.guard, sdk: fake.sdk, createRoom: () => room }) : fake,
     now: clock.now,

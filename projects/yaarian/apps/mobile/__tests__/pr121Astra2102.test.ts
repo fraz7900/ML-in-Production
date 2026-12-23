@@ -13,7 +13,7 @@ function markerDevice() {
   const room = new FakeRoom(log);
   const capture = new FakeCapture(log);
   const runtime = createCallRuntime({
-    api, bus, selfId: runtimeFakes.ME, now: clock.now, setTimer: clock.setTimer,
+    api, bus, selfId: runtimeFakes.ME, environment: "production", now: clock.now, setTimer: clock.setTimer,
     blockPeer: async () => undefined, acceptEnabled: true, captureEnabled: true,
     native: {
       audio: createAudioQueue(new FakeAudioBridge(log)), capture, createRoom: () => room,

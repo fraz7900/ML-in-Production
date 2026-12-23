@@ -15,6 +15,7 @@ async function capturing() {
   const room = new FakeRoom(log);
   const media = createLiveKitMedia({
     sessionId: "S1",
+    environment: "production",
     createRoom: () => room,
     audio: createAudioQueue(new FakeAudioBridge(log)),
     capture: new FakeCapture(log),

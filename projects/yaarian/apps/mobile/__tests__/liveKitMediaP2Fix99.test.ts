@@ -15,6 +15,7 @@ function fixture(options: { captureEnabled?: boolean; transfer?: "real" | "refus
   const audio = options.transfer === "refuse" ? { ...realAudio, transfer: () => null } : realAudio;
   const media = createLiveKitMedia({
     sessionId: "S",
+    environment: "production",
     createRoom: () => room,
     audio,
     capture,

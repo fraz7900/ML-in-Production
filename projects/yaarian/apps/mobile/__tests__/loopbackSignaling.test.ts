@@ -146,7 +146,8 @@ describe("the environment reaches the signaling gate", () => {
     const clock = new FakeClock();
     const call = incoming(clock);
     const paths: string[] = [];
-    const reply = { token: "aaa.bbb.ccc", serverUrl: SERVER, expiresAt: iso(clock.now() + 30_000) };
+    // The call API checks the lifetime against the real clock. In staging its token schema already refuses `ws://`.
+    const reply = { token: "aaa.bbb.ccc", serverUrl: SERVER, expiresAt: iso(Date.now() + 30_000) };
     const send = async ({ path, response }: { path: string; response: { parse(value: unknown): unknown } }) => {
       paths.push(path);
       return path.endsWith("/token") ? response.parse(reply) : view({ ...call, state: "accepted" }, true);
