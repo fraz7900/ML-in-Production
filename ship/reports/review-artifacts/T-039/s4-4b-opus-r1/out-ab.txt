@@ -1,0 +1,187 @@
+
+### a1_note_lost_during_the_run
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Step 6: prepare app ... done
+     | Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)
+     | Stopping on Ctrl-C ...
+     | Step 7: not measured yet (exiting non-zero so it is not read as PASS).
+     | Step 8: stop Metro ... done
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 2
+   metro gone; backend gone; database none; LiveKit UP; phones []; note stopped=true
+   --stop (0.2 s):
+     | No previous phone-test run to stop.
+     | exit code 0
+   the next run:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: another LiveKit run is active (another window or manual start). Stop it there with Ctrl-C or run: bash scripts/phone-test-livekit.sh stop
+     | exit code 1
+
+### a2_note_lost_after_a_crash
+   --stop (0.6 s):
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop
+     | Stop LiveKit ... nothing of this run was running
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   metro gone; backend gone; database none; LiveKit UP; phones []; note stopped=true
+
+### a3_note_broken_or_of_another
+   empty: LiveKit UP; A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop / Stop LiveKit ... nothing of this run was running
+   binary: LiveKit UP; A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop / Stop LiveKit ... nothing of this run was running
+   other owner, our container: LiveKit UP; A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop / Stop LiveKit ... nothing of this run was running
+   our owner, no id: LiveKit UP; A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop / Stop LiveKit ... nothing of this run was running
+   our owner, id and more: LiveKit UP; A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop / Stop LiveKit ... nothing of this run was running
+   our owner, id, no line end: LiveKit down; Stop LiveKit ... done
+
+### a4_note_or_lock_cannot_be_written
+   the note is a folder:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: the owner record could not be written. Check who owns the record next to the lock file in /tmp.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true; 
+   the lock cannot be opened:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: the lock file in /tmp could not be used. Check who owns it.
+     | Step 8: stop LiveKit ... failed: the lock file in /tmp could not be used. Check who owns it.
+     | Leftover: Stop LiveKit. Run: npx tsx scripts/phone-call-test.ts --stop (first do what the line about LiveKit above says)
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=false
+
+### a5_same_container_started_again_directly
+   computer restarts, docker compose up directly, same container f1945af1
+   --stop (0.7 s):
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   LiveKit none
+
+### a6_same_container_started_again_by_the_script_in_B
+     | OK: yaarian-phone-test container 6db81f616ac8 is running, healthy, and matches image, TCP-only config, and loopback ports.
+   --stop (0.6 s):
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop
+     | Stop LiveKit ... nothing of this run was running
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   LiveKit 6db81f61; compose create, compose up, compose up
+
+### a7_docker_stop_fails
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Step 6: prepare app ... done
+     | Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)
+     | Stopping on Ctrl-C ...
+     | Step 7: not measured yet (exiting non-zero so it is not read as PASS).
+     | Step 8: stop Metro ... done
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... failed: docker stop did not finish for container 6b52e1a54271. Check Docker.
+     | Leftover: Stop LiveKit. Run: npx tsx scripts/phone-call-test.ts --stop (first do what the line about LiveKit above says)
+     | exit code 1
+   --stop (0.5 s):
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | Leftover: LiveKit: docker stop did not finish for container 6b52e1a54271. Check Docker, then run: npx tsx scripts/phone-call-test.ts --stop
+     | exit code 1
+   --stop (0.3 s):
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### b1_unexpected_image
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+   the script by hand says:
+     | ERROR: Container b15f9127c28c runs an unexpected image (expected 'livekit/livekit-server:v1.14.1'); a person decides about the old container.
+   the next run:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+
+### b2_unexpected_config
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+   the script by hand says:
+     | ERROR: Container 09f5a1aa1a8e has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container.
+   the next run:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+
+### b3_not_healthy
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: docker compose did not finish. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+   the script by hand says:
+     | container is unhealthy
+     | ERROR: docker compose up did not finish; a yaarian-phone-test container may be starting or running. Wait for it to end, then run stop.
+   the next run:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: docker compose did not finish. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+
+### b4_a_second_stopped_container
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: more than one phone-test container runs. Look with docker ps and settle that container by hand.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+   the script by hand says:
+     | OK: yaarian-phone-test container dddddddddddd is running, healthy, and matches image, TCP-only config, and loopback ports.
+   the next run:
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: more than one phone-test container runs. Look with docker ps and settle that container by hand.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+
+### b5_docker_off
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: Docker could not list the containers. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... failed: Docker could not list the containers. Start Docker if it is stopped.
+     | Leftover: Stop LiveKit. Run: npx tsx scripts/phone-call-test.ts --stop (first do what the line about LiveKit above says)
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=false
+   the script by hand says:
+     | Cannot connect to the Docker daemon
+     | ERROR: Could not list running containers for yaarian-phone-test; nothing was changed.
+   the next run:
+     | Refused: a previous phone-test run has not finished stopping. Run: npx tsx scripts/phone-call-test.ts --stop
+     | exit code 1

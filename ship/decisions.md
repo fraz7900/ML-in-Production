@@ -5843,3 +5843,9 @@ six are the recommended options"). The operator's message, quoted:
 - My proposal (a label on the container) does not work: compose starts an existing stopped container again, and its label was fixed when it was made. The author's way is accepted: "compose create", then the owner token and the container id are noted, then "compose up"; the note lies beside the lock file in /tmp, so that a start from any folder clears it.
 - Before the first test with real phones the script's start and stop with a token are run once with the real Docker on this computer (after the reviews, by an agent, with the phone-test container only).
 - S4.4b is at cf805727. Fresh Opus (F-T-039-1001 to 1020), then a fresh Astra (1021 to 1040).
+
+## D-420 (2026-12-23, 13:14 EST): orchestrator (spec owner): T-039 S4.4b after its review; what still comes before the real phones
+
+- Fresh Opus d7a9fa85 (claude2; the first reviewer was cut off by a usage limit): PASS at cf805727: 961 to 967, 726, 746 fixed; 6 MINOR (F-T-039-1001 to 1006). The reviewer would let a person use the command after one run with the real Docker.
+- Before that run a small slice S4.4e closes 1001 to 1005 (a refused start that goes in a circle; forms that the Metro file still lets through). 1006 goes into S4.4c (tests), which comes after it.
+- Order until a person uses it: S4.4e, a short fresh Opus (1041 to 1060), a fresh Astra for #204, S4.4a, S4.4b and S4.4e together (one review of the whole command, 901 to 920), one run with the real Docker, then the phones. The separate Astra reviews planned for each of these slices (981 to 1000, 1021 to 1040) are replaced by this one review of the whole, which gives one record for each head on top of the others.

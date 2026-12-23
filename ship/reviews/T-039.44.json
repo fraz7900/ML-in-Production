@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "cf805727ee3bc9e4d8f940d90707bcbe08b500f1",
+  "base": "7c92fdad618cbfffa905181a2914b9c8925a2dbd",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7a9fa85-7ba4-4945-96e0-3560b54137dd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T18:14:24.432254+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at cf805727 (object 7c92fdad..cf805727). No BLOCKER, no MAJOR, 6 MINOR (F-T-039-1001 to 1006). 961 to 967, 726 and 746 are fixed. No foreign text reached the screen in any case. No foreign LiveKit was stopped, except in the gap that the text names and with a run note of an older version (1005). Every order of dying (tool, script or both; in create, between create and note, in up, while waiting for health) ended with LiveKit down and a true sentence. ff1e7fc0 only moves types. By hand the LiveKit script behaves as before. A person may use the command with two phones after the one run with the real Docker (D-419). Before that I would fix 1001 (small: the start refusals get their sentence) and the short part of 1002 (colour codes, full IPv6 with a port, escaped quotes); until 1002 is closed nobody should pass on the Metro file. All runs used stand-ins; no phone, adb, Docker, Metro or LiveKit was started.",
+    "findings": [
+      {
+        "id": "F-T-039-1001",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 50,
+        "title": "When the start is refused because of the container itself, the screen names the wrong cause and leads in a circle",
+        "evidence": "[ordinary mistake] KNOWN holds the refusals of stop, but not those of check_container, which runs at the end of every start. b1 (old image) and b2 (old LIVEKIT_CONFIG): 'Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.', although Docker and the ports are fine; each further run says the same. The script by hand says it clearly: 'runs an unexpected image ...; a person decides about the old container'. Also without a sentence: 'is not running and healthy', the two about published ports, 'Could not check whether host port'. b3 (container unhealthy): 'docker compose did not finish. Start Docker if it is stopped', but Docker runs. b4 (a second, stopped container of the project): 'more than one phone-test container runs. Look with docker ps', but nothing runs and docker ps shows nothing; it needs docker ps -a. By hand the start works in the b4 state; at 7c92fdad the tool did not look at stopped containers (by reading), so that refusal is new. The brief (point 4) asks for the script's own cause and its way out. MINOR because the compose file has one version in git, so an old container is only possible from the time before it was committed; the text for b1 and b2 was the same at 7c92fdad. The container is never removed, so once the image is raised EVERY computer that has run the test gets b1. Direction: add these sentences with 'the old container must go; a person decides: docker ps -a', and the same for the 'more than one' line.",
+        "test": "data/s4-4b-opus-r1x/new.mts b1, b2, b3, b4; the list of all ERROR sentences at the end of filter2.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1002",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 8,
+        "title": "The Metro file still lets some addresses, token values, handles and home paths through, and the text does not list these forms",
+        "evidence": "[ordinary mistake] 23 of my 51 lines let something through; many are named in the text, these are not. (1) A full IPv6 address with a port, as Node itself prints it: 'listen EADDRNOTAVAIL: address not available 2001:db8:1:2:1c2d:3eff:fe4a:5b6c:8081' goes through unchanged (nine groups are no valid address); the same after a word that ends in a hex letter ('remote:2a02:...'). (2) Colour codes: the code ends in the letter m, so \\b and the look-behind fail: a MAC address, '@handle', 'Bearer value' and 'Galaxy S23' stay; with Node's coloured objects the code is redacted and the value stays: access_token: [redacted]'abc123def'. Programs seldom colour into a pipe unless FORCE_COLOR is set. (3) Escaped JSON inside a text: {\\\"access_token\\\":\\\"abc123def\\\"} and handle likewise. (4) Long random words with '/' or '.' in them (base64, the tail of a JWT on the next line) are counted in parts and stay. (5) Home paths as %2Fhome%2Fname, C:\\\\Users\\\\name (escaped) and \\\\wsl$\\...\\home\\name. (6) A password in postgres://user:password@localhost. MINOR like 726 and 746: the file is written only when Metro does not start, is readable for the owner only, git-ignored, and none of these lines was seen from a real Metro. But the screen sends the person to that file, and people pass such files on. Direction: remove colour codes first; accept an optional :port and any prefix around IPv6; allow a backslash before the quote; count '/' and '.' as part of a long word when it holds digits and both cases; name the rest in the text.",
+        "test": "data/s4-4b-opus-r1x/filter2.mts; extra2.mts y3",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1003",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 228,
+        "title": "If the note in /tmp is gone or damaged at the end of a normal run, LiveKit stays up and the screen does not say so",
+        "evidence": "[ordinary mistake] a1: the note is lost during a run; Ctrl-C: 'Step 8: stop LiveKit ... nothing of this run was running', no leftover, the run note is closed, LiveKit is UP. --stop then says 'No previous phone-test run to stop.' Only the next run names the command that ends it. stopFromNote prints 'A LiveKit that this run did not start is running ... by hand: ...' in the same state; the clean-up of a run does not. The brief (point 2) asks: say so and name the way by hand. In that state --stop also claims 'that this run did not start', which is not known (a2 and five of six damaged notes in a3); 'was not recognised as ours' would be true. MINOR: the note must vanish while the container runs. The likelier way is a restart of the Linux side only, if Docker runs outside it (by reasoning, not tested). Direction: print the same line in both places.",
+        "test": "data/s4-4b-opus-r1x/new.mts a1, a2, a3",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1004",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 120,
+        "title": "Two sentences are not exact: which number to end, and the cause after Ctrl-C during the wait",
+        "evidence": "[ordinary mistake] (a) 'pgrep -af phone-call-test, then kill -INT and kill -CONT on its number': one run started with npx shows FOUR lines (npm exec, sh -c, node .../tsx, node --require ...). Only the last one works. With the first two nothing happens; with the third the helpers go and the suspended run stays, without clean-up. Runs of other folders match too and look the same. Trying all numbers leads out, so it is no circle. Direction: 'the line with --require', or print the exact command. (b) d2: Ctrl-C while --stop waits for a running start: 'LiveKit: it was not stopped. Start Docker if it is stopped', but the person broke off the wait. The next --stop leads out.",
+        "test": "data/s4-4b-opus-r1x/pgrep.mts; new.mts d2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1005",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 221,
+        "title": "An unfinished run note without an owner still stops any LiveKit",
+        "evidence": "[missing context] y2: a note with livekitStarted but without livekitOwner (as versions before S4.4a wrote it) makes --stop call the script without a token, which is the stop by hand: the LiveKit that somebody started in folder B is gone, and the screen says 'done'. The present code always writes the owner together with livekitStarted, so only an unfinished run of an older version can do this. Direction: without an owner stop nothing and name the command by hand.",
+        "test": "data/s4-4b-opus-r1x/extra2.mts y2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1006",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 206,
+        "title": "The owner comparison and the wiring of the new sentences can be removed without a red test",
+        "evidence": "[ordinary mistake] 17 breakages: 11 turn a test red, 6 stay green in all three test files. Green: (1) the owner in the note is not compared, only the container id. This is the one that matters: the container is never removed, so every run on a computer has the SAME id, and only the owner protects the run of another folder (x1; the code is right). (2) The note is cleared before the script looks for a running LiveKit, so a refused start makes the LiveKit of a crashed run unknown. (3) The end of the wait is not noticed, so Ctrl-C breaks off a stop that has begun (y1; the code is right). (4) The token warning of the script is shown as it is, with its path. (5) and (6) The clean-up of a run and --stop do not show the cause of a refusal. They fit into S4.4c.",
+        "test": "data/s4-4b-opus-r1x/breaks.mts, breaks2.mts; extra.mts x1; extra2.mts y1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-961",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 202,
+        "title": "--stop stops only the container that this run started",
+        "evidence": "[ordinary mistake] f1, f3, a6 and x1 (another folder's run starts the same container again): the other LiveKit stays up. c1 to c8: ours is always down afterwards and the sentence is true. The gap that the author names (a5: the same container started again with docker compose directly, or by an older copy of the script) is real: --stop then stops it and says 'done'. It needs a crashed run that nobody finished, a container that ended, and a start past the script; what is lost is a LiveKit of this same test project, never the ordinary one. Acceptable, and the text says it. The note is mode 0600 and holds a random word and a container id, nothing private.",
+        "test": "data/s4-4b-opus-r1x/endings.mts f1, f3; new.mts a5, a6, c1 to c8; extra.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-962",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 115,
+        "title": "Ctrl-C no longer breaks off a stop that has begun",
+        "evidence": "[ordinary mistake] g1, g2, d1 and y1: LiveKit down, 'done'. While waiting for a start, Ctrl-C still ends it at once (d2).",
+        "test": "data/s4-4b-opus-r1x/endings.mts g1, g2; new.mts d1, d2; extra2.mts y1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-963",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 50,
+        "title": "A refused stop shows its cause and way out",
+        "evidence": "[ordinary mistake] h1, a7, b5 and e4 show the right cause. The same is missing for refusals of the start: 1001.",
+        "test": "data/s4-4b-opus-r1x/endings.mts h1, e4; new.mts a7, b5",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-964",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 120,
+        "title": "Both states have a way out",
+        "evidence": "[ordinary mistake] i3 names the search, the adb sentence says that adb must answer first (its test is green). The search shows four numbers: 1004.",
+        "test": "data/s4-4b-opus-r1x/endings.mts i3",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-965",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 223,
+        "title": "The three breakages now turn a test red",
+        "evidence": "[ordinary mistake] compose without the lock, a claim before the look, a guard that counts for one process only: each red.",
+        "test": "data/s4-4b-opus-r1x/breaks.mts, breaks2.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-966",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 42,
+        "title": "The tests no longer need the free ports",
+        "evidence": "[ordinary mistake] 19 of 19 green while a listener of mine held 127.0.0.1:17880.",
+        "test": "phone-test-gaps.test.ts with port 17880 taken",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-967",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "data/pr-t039-s4-4b-body.md",
+        "line": 14,
+        "title": "The text names the known gaps",
+        "evidence": "[missing context] Three gaps are named and agree with the code (a2, a5; the first by reading). Only the list of what the filter does not catch is incomplete: 1002.",
+        "test": "data/s4-4b-opus-r1x/new.mts a2, a5",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-726",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 8,
+        "title": "Every example of the finding is removed, package names and 0.0.0.0 survive",
+        "evidence": "[ordinary mistake] All forms of the finding are gone from the output. 14.0.0.1 as a version still goes, which the text says. The screen takes no foreign text at all. Other forms: 1002.",
+        "test": "data/s4-4b-opus-r1x/filter2.mts; phone-test-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-746",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 31,
+        "title": "The screen shows fixed sentences and checked fields only; the Metro file has its own stronger filter",
+        "evidence": "[ordinary mistake] Every ERROR sentence of the script, with foreign text added, gives a fixed sentence or nothing. Serials of phones outside this run stay in the Metro file, which the text says.",
+        "test": "data/s4-4b-opus-r1x/filter2.mts, last part",
+        "decision": null
+      }
+    ]
+  }
+}
