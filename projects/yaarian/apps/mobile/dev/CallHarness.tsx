@@ -8,7 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppRoot, type AppScreens } from "../App";
 import { errorText } from "../src/viewmodel/errorText";
-import { loadBackendOrigins, resolveAppEnvironment } from "../src/config";
+import { type BackendOrigins, DEV_BACKEND_ORIGIN, loadBackendOrigins, resolveAppEnvironment } from "../src/config";
 import type { RegisterScreen } from "../src/screens/RegisterScreen";
 import { deviceSessionStore } from "../src/session/appOwner";
 import type { SignedInAppProps } from "../src/SignedInApp";
@@ -127,8 +127,15 @@ export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environ
 
 const SCREENS: AppScreens = { signedOut: HarnessStart, signedIn: HarnessPairing };
 
+/** F-T-039-1081: it registers and pairs by itself, so only against the backend that the phone command started. */
+function harnessOrigins(): BackendOrigins {
+  const loaded = loadBackendOrigins();
+  if (!loaded.ok || loaded.http === DEV_BACKEND_ORIGIN) return loaded;
+  return { ok: false, reason: `the test screen only talks to ${DEV_BACKEND_ORIGIN}` };
+}
+
 export default function CallHarness() {
-  const origins = useMemo(loadBackendOrigins, []);
+  const origins = useMemo(harnessOrigins, []);
   const environment = useMemo(() => resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__), []);
   return (
     <SafeAreaProvider>

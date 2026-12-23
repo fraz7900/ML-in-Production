@@ -2,7 +2,10 @@
 import * as React from "react";
 import { AppState } from "react-native";
 
+import { AppRoot } from "../App";
+import CallHarness from "../dev/CallHarness";
 import { HarnessCall } from "../dev/HarnessCall";
+import { Notice } from "../src/ui/kit";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
@@ -25,6 +28,19 @@ const find = (node: unknown, type: unknown): Found | undefined => {
   const element = node as Found;
   return element.type === type ? element : find(element.props.children, type);
 };
+
+test("F-T-039-1081: the test screen starts only against the backend on the same computer", () => {
+  const before = { ...process.env };
+  process.env.EXPO_PUBLIC_APP_ENV = "development";
+  for (const [url, starts] of [[undefined, true], ["http://127.0.0.1:3000", true], ["https://staging.example.org", false], ["http://127.0.0.1:3999", false]] as const) {
+    if (url === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+    else process.env.EXPO_PUBLIC_API_URL = url;
+    const tree = mountShimmed(CallHarness, {}).render();
+    expect([url, find(tree, AppRoot) !== undefined]).toEqual([url, starts]);
+    if (!starts) expect(find(tree, Notice)!.props.text).toMatch(/only talks to http:\/\/127\.0\.0\.1:3000/);
+  }
+  process.env = before;
+});
 
 test("one runtime for the screen and CallLayer, with capture on; the socket and the foreground refresh it", () => {
   const foreground: ((state: string) => void)[] = [];
