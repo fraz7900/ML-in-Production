@@ -48,6 +48,8 @@ export interface SessionApi {
 export interface AuthControllerOptions {
   api?: SessionApi;
   schedule?: (run: () => void, delayMs: number) => () => void;
+  /** Elapsed time clock (ms) for the hourly renewal cooldown; defaults to `performance.now()`. */
+  monotonicNow?: () => number;
 }
 
 const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.resolve() };
@@ -119,7 +121,7 @@ export class AuthController {
   private pending: Promise<unknown> = Promise.resolve();
   /** Tracks the in-flight renewal attempt identity (single-flight per controller). */
   private renewAttempt: object | null = null;
-  /** Timestamp (ms) of the last renewal attempt for the current session. */
+  /** Monotonic elapsed timestamp (ms) of the last renewal attempt for the current session. */
   private lastRenewAttemptMs: number | null = null;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
@@ -129,6 +131,7 @@ export class AuthController {
   private signOutUnconfirmed = false;
   private readonly sessionApi: SessionApi | undefined;
   private readonly schedule: (run: () => void, delayMs: number) => () => void;
+  private readonly monotonicNow: () => number;
 
   constructor(
     private readonly store: SessionStore,
@@ -139,6 +142,7 @@ export class AuthController {
   ) {
     this.sessionApi = options.api;
     this.schedule = options.schedule ?? defaultSchedule;
+    this.monotonicNow = options.monotonicNow ?? (() => performance.now());
   }
 
   getView = (): AuthView => this.view;
@@ -163,20 +167,24 @@ export class AuthController {
 
   load(): Promise<void> {
     if (this.loading !== null) return this.loading;
-    const run = this.performLoad().finally(() => {
-      if (this.loading === run) this.loading = null;
+    let resolveDone!: () => void;
+    const run = new Promise<void>((resolve) => {
+      resolveDone = resolve;
     });
+    // Set before `performLoad` publishes `loading` so a synchronous retry joins this load (F-T-033-282).
     this.loading = run;
+    void this.performLoad(run).finally(resolveDone);
     return run;
   }
 
-  private async performLoad(): Promise<void> {
+  private async performLoad(run: Promise<void>): Promise<void> {
     const epoch = (this.sessionEpoch += 1);
     this.update({ state: { kind: "loading" } });
     try {
       const session = await this.store.load(this.now());
       if (this.sessionEpoch !== epoch) return;
       if (session === null) {
+        if (this.loading === run) this.loading = null;
         this.update({ state: { kind: "signedOut" } });
         return;
       }
@@ -186,11 +194,16 @@ export class AuthController {
       this.renewAttempt = null;
       this.lastRenewAttemptMs = null;
       this.signOutUnconfirmed = false;
+      if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "signedIn", session }, saveStatus: "saved" }); // restored from disk: it is saved
       void this.maybeRenew(true); // always try once at app start regardless of stored expiry (F-T-033-204)
     } catch {
       if (this.sessionEpoch !== epoch) return;
+      // Clear before publishing `storageError` so a synchronous retry starts one new load (F-T-033-282).
+      if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "storageError" } });
+    } finally {
+      if (this.loading === run) this.loading = null;
     }
   }
 
@@ -208,9 +221,10 @@ export class AuthController {
     if (this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
     if (this.renewAttempt !== null) return;
     const nowMs = this.now().getTime();
-    // Compare absolute wall-clock delta so small backward clock corrections cannot bypass the hourly limit;
-    // a jump of an hour or more in either direction may allow one extra attempt (the server rate-limits renewals).
-    if (this.lastRenewAttemptMs !== null && Math.abs(nowMs - this.lastRenewAttemptMs) < RENEW_COOLDOWN_MS) {
+    const elapsedMs = this.monotonicNow();
+    // Measure the hourly limit by elapsed time, not the phone's wall clock (F-T-033-245, D-294).
+    // This clock may stand still while the phone sleeps; then a renewal comes later, and the margin is 20 days.
+    if (this.lastRenewAttemptMs !== null && elapsedMs - this.lastRenewAttemptMs < RENEW_COOLDOWN_MS) {
       return;
     }
     const { session } = this.view.state;
@@ -218,7 +232,7 @@ export class AuthController {
 
     const attempt = {};
     this.renewAttempt = attempt;
-    this.lastRenewAttemptMs = nowMs;
+    this.lastRenewAttemptMs = elapsedMs;
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     try {
