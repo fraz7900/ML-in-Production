@@ -44,20 +44,21 @@ describe.skipIf(skipDbTests)("consent receipts migration", () => {
       await migrate(pool); // Re-run tracked migrations without reserving any future filename.
 
       const accounts = await pool.query(`
-        SELECT id, install_id, handle, client_version, terms_version::text, declared_adult, age_assurance,
+        SELECT id, install_id, install_hash, handle, client_version, terms_version::text, declared_adult, age_assurance,
           status, interests, languages, receive_calls, quiet_hours, profile_set, call_settings_revision
         FROM accounts ORDER BY id
       `);
+      // 029 keeps each id only as the SHA-256 of its text.
       expect(accounts.rows).toEqual([
-        { id: "acct_a", install_id: "00000000-0000-4000-8000-000000000001", handle: "migration_a",
-          client_version: "1.2.3", terms_version: "2026-12-16", declared_adult: true, age_assurance: "estimated",
-          status: "active", interests: ["music"], languages: ["en", "es"], receive_calls: true, quiet_hours: null,
-          profile_set: true, call_settings_revision: "1" },
-        { id: "acct_b", install_id: "00000000-0000-4000-8000-000000000002", handle: "migration_b",
-          client_version: "1.2.4", terms_version: "2026-12-17", declared_adult: true, age_assurance: "verified",
-          status: "active", interests: ["reading"], languages: ["fr"], receive_calls: false,
+        { id: "acct_a", install_id: null, install_hash: "11e594f481958c10e3015d0bf0447a22f068a8a647f475df15ce2c7ab4b8f3f1", // pragma: allowlist secret
+          handle: "migration_a", client_version: "1.2.3", terms_version: "2026-12-16", declared_adult: true,
+          age_assurance: "estimated", status: "active", interests: ["music"], languages: ["en", "es"],
+          receive_calls: true, quiet_hours: null, profile_set: true, call_settings_revision: "1" },
+        { id: "acct_b", install_id: null, install_hash: "e79acd97ac88086665d85a762f43d533a45195b6bac5961a993e6ed362471439", // pragma: allowlist secret
+          handle: "migration_b", client_version: "1.2.4", terms_version: "2026-12-17", declared_adult: true,
+          age_assurance: "verified", status: "active", interests: ["reading"], languages: ["fr"], receive_calls: false,
           quiet_hours: { startUtcMinute: 1, endUtcMinute: 2 }, profile_set: true, call_settings_revision: "1" },
-        { id: "acct_c", install_id: null, handle: "migration_c", client_version: null, terms_version: "2026-12-18",
+        { id: "acct_c", install_id: null, install_hash: null, handle: "migration_c", client_version: null, terms_version: "2026-12-18",
           declared_adult: false, age_assurance: "declared", status: "suspended", interests: [], languages: ["en"],
           receive_calls: true, quiet_hours: null, profile_set: false, call_settings_revision: "1" },
       ]);

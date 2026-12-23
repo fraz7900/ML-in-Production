@@ -141,7 +141,7 @@ export interface Account {
   id: string;
   handle: string;
   declared_adult: boolean;
-  status: "active" | "suspended" | "banned";
+  status: "active" | "suspended" | "banned" | "closed";
   interests: string[];
   languages: string[];
   profile_set: boolean;

@@ -104,7 +104,7 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     });
   }
 
-  it("1. renews a session close to expiry to 30 days from database now and keeps the same token usable", async () => {
+  it("1. renews a session close to expiry to 365 days from database now and keeps the same token usable", async () => {
     const user = await registerUser("renew_ok");
     const tokenHash = sha256(user.sessionToken);
     await db.pool.query(
@@ -124,8 +124,8 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     const body = RenewSessionResponse.parse(raw);
 
     const renewedAt = new Date(body.expiresAt).getTime();
-    expect(renewedAt).toBeGreaterThanOrEqual(before.getTime() + 30 * DAY_MS - 1_000);
-    expect(renewedAt).toBeLessThanOrEqual(after.getTime() + 30 * DAY_MS + 1_000);
+    expect(renewedAt).toBeGreaterThanOrEqual(before.getTime() + 365 * DAY_MS - 1_000);
+    expect(renewedAt).toBeLessThanOrEqual(after.getTime() + 365 * DAY_MS + 1_000);
     expect(renewedAt).toBeGreaterThan(oldExpiry.getTime() + 28 * DAY_MS);
 
     const stored = await sessionExpiry(tokenHash);
