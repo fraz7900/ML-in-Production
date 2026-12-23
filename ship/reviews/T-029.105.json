@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "e8ecc2ba48625fae9deca0488316002dfd39435d",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6e40c360-fd81-4e11-aac1-93a1f9584a43"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-23T00:01:58.508236+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at e8ecc2ba (round 2, delta 17903127..e8ecc2ba). F-T-029-2641 and F-T-029-2642 are fixed for S0-10 and S5d-1, in the author's cases and in my own variants. The real sources give 0 violations and all 12 lock-sites*.test.ts files pass; the 11 existing ones are unchanged in the delta. Six new MINOR findings, none gating. Two are regressions: the new alias map can make S0-10 and S5d-1 (2661) and S0-6 and S0-2 (2662) accept something they rejected at 17903127. Every form the author suspected is still missed (2663 to 2666). No production code hides an account lock this way. One missed form, a const chosen by a condition, is used today by the real join check, where S5d-1 covers it. rooms-s4.test.ts turned red for a scan-invisible account lock placed in the prelock. D-207 (via D-205, finding 1261) accepts comma joins, schema-qualified names and FROM ONLY; no decision I read accepts the function-naming forms in 2663 or the regressions, so they need a backlog entry.",
+    "findings": [
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 36,
+        "title": "A helper imported under another name was not followed",
+        "evidence": "Old scan against new scan on the real join check: an aliased import (also with comments inside, or beside a type import), a chain of three aliases, a re-export through another file and `const hold = rows.holdAccount;` gave no violation at 17903127 and give S0-10 and S5d-1 at e8ecc2ba. Forms still not followed are in F-T-029-2663.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 33,
+        "title": "FROM ONLY accounts, a comma list, and a JOIN after a table without an alias were not read",
+        "evidence": "ONLY (also lower case with AS and OF), JOIN ONLY and a comma list of three tables gave no violation at 17903127 and give S0-10 and S5d-1 at e8ecc2ba. An unaliased calls table followed by LEFT JOIN or CROSS JOIN accounts is rejected by both versions, and the author's case with a plain JOIN after an unaliased table passes. Forms still not read are in F-T-029-2664.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 175,
+        "title": "An alias reused inside a subquery now hides an account row lock from S0-10 and S5d-1",
+        "evidence": "`SELECT 1 FROM accounts a WHERE a.id = $1 AND EXISTS (SELECT 1 FROM friendships f, blocks a) FOR KEY SHARE OF a` is rejected at 17903127 and accepted at e8ecc2ba; the same holds for `FROM ONLY blocks a` and `friendships JOIN blocks a`. The alias map keeps one table per alias, and the new reading adds the inner table, which overwrites accounts. An inner plain `FROM x a` already had this effect before the delta. MINOR because no production row-lock statement uses one alias for two tables. Fix: keep a set of tables per alias and let OF return all of them.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2662",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 214,
+        "title": "An alias in any other file can satisfy S0-6 and S0-2, which require the keys to be taken",
+        "evidence": "Replace the pair keys in POST /v1/calls (or lockMembership in POST /v1/blocks) with a local prepare() that takes no key: both versions reject it. Add `import { lockPairKeys as prepare }` (or lockMembership) in chat.ts: 17903127 still rejects it, e8ecc2ba accepts it. The comment at line 202, 'resolving only adds matches', is true, but for a rule that requires a match an added match means acceptance. MINOR because it needs a dropped key and a name collision, no production file aliases a lock helper, and a duplicate declared name already had the same effect (the documented 'callee name declared twice' limit). Fix: in the rules that require a match, resolve aliases only within the calling file.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 36,
+        "title": "Several ways to name or call a helper are still not followed, one of them used by the real join check",
+        "evidence": "No violation for a cross-file helper that locks an account row when it is reached through: a destructuring rename, let, a typed const, a const with a cast, a const chosen by a condition, a const over two lines, a two-level member, .bind, .call, a function passed as a value, an object member with another name, a call with a type argument, or a default export. The six helpers in ACCOUNT_LOCKERS are still caught by S5d-1 when their own name appears in the file (run for shareAccountRows with four of these forms). Real use: rooms/join-check.ts:213 is `const decide = ... ? decideRoomStarted : decideUnderLock`, so S0-10 does not follow either function; an account lock added to decideUnderLock gives S5d-1 but not S0-10. I found no other real use that hides a lock helper. MINOR because no production code hides an account lock this way, S5d-1 covers the one real use, and rooms-s4.test.ts turned red for a scan-invisible account lock in the prelock (a lock taken after that test's park point was not tried). Not covered by D-161, D-170 or D-207: D-170 accepts .bind only for deliver() arguments. The comments at lines 35 and 202 read as if the list were complete. Suggested: state the limit in the comment and add these forms to the syntax-tree scan backlog item.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2664",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 32,
+        "title": "Some table forms are still not read: public.accounts, ONLY (accounts), a comma after a subquery, function or JOIN ... ON",
+        "evidence": "No violation before or after the delta for: FROM public.accounts, FROM ONLY (accounts), `(SELECT 1) s, accounts a`, `unnest(...) u, accounts a`, `calls c JOIN friendships f ON ..., accounts a`, a parenthesised join, DELETE FROM accounts, LOCK TABLE calls, accounts, and UPDATE public.accounts. No production statement uses any of them on accounts. D-207 accepts finding 1261, which D-205 describes as 'comma joins, schema-qualified names, FROM ONLY'; that names public.accounts and, by family, the comma and ONLY forms. It does not name DELETE FROM accounts, the LOCK TABLE list or the parenthesised join, so add those to the same backlog item.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2665",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 257,
+        "title": "S0-2 finds an account FOR UPDATE with its own older pattern, not the new table reading",
+        "evidence": "In POST /v1/blocks, FROM ONLY accounts, `FROM calls c, accounts a` and `FROM calls c JOIN accounts a` with FOR UPDATE do not trigger S0-2. S0-1 judges every function and rejects all three, so the scan as a whole still fails. public.accounts escapes both rules (F-T-029-2664). No production membership route uses these forms. Fix: use segmentLocks in S0-2, as S0-1 does.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2666",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 280,
+        "title": "S0-6 and S0-7 find lockCallKey and lockNoticeKey only by their own names",
+        "evidence": "With `import { lockCallKey as callKey }` and the pair keys removed from POST /v1/calls, S0-6 is silent before and after the delta. With `import { lockNoticeKey as noticeKey }` and a pair key added to the notice job, S0-7 (line 302) is silent too. Both are rejected under the own name. Every production call uses the own name. Fix: find the call through the resolved names. No decision I read covers it.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
