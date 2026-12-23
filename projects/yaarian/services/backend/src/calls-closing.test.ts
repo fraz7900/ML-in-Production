@@ -10,7 +10,7 @@ import { Delivery } from "./delivery.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
 import type { Services } from "./services.js";
-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 interface Frame { type: string; callId?: string; reason?: string }
@@ -66,7 +66,8 @@ describe.skipIf(skipDbTests)("T-041 S5c3 the closing of an account ends its call
     [id])).rows[0]!;
   const told = (id: string) => events.mock.calls.filter(([, body]) => "callId" in body && body.callId === id)
     .flatMap(([accounts]) => accounts).sort();
-  const close = async (who: Person, handle?: string) => (await (await people.closing(who, handle))()).statusCode;
+  // A 503 is asked again: see againOn503.
+  const close = async (who: Person, handle?: string) => (await againOn503(await people.closing(who, handle))).statusCode;
 
   // Both sockets are open when the closing commits.
   async function closes(call: TestCall, side: "caller" | "callee") {
