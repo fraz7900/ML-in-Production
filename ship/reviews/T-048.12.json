@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "dbceb1b354046a937e3e602f85312087e29da638",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f7fb3f80-d51e-48b5-ae72-91e1aadb39e9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T14:48:39.206450+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at dbceb1b354046a937e3e602f85312087e29da638 (object 8b8ba26e..dbceb1b3). No BLOCKER or MAJOR; 3 MINOR (2 new, 1 pre-existing). The real index.ts survived a whole restart (all 7 own connections ended with pg_terminate_backend, new ones refused for 5 s, 12 callers) and, in a second run, 40 losses in a row (236 connections cut: FATAL, reset, plain end). It recovered by itself: first good answer 28 ms after the database was back, the timer expired a due request again, exit 0 on SIGTERM, no database detail in the output. The listener for revoked sign-ins does not come back by itself: it comes back with the next socket that connects. Live sockets are closed (1008) within 15 ms of the loss, a new socket is refused while the database is away, and after one reconnect a sign-out closed the socket in 3 ms; one narrow gap is F-T-048-283. A lost COMMIT reply is rejected to the caller in transact, transactWithin and change, although the row was stored, and no event goes out. A start without a database still ends with startup_failed (exit 1) and a programming error with runtime_failed (exit 1). One error listener of ours per connection after 500 uses. No production connection is opened outside the pools except in the seed command. join-check.test.ts never calls buildApp, so the changed code does not run in it; the only possible influence is the CPU load of the new test file beside it.",
+    "findings": [
+      {
+        "id": "F-T-048-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 110,
+        "title": "One lost connection gives two log lines, or none, although the README says one",
+        "evidence": "[missing context] The README (line 25) says the server logs one fixed line for a closed connection, idle or in use. Measured: 2 identical lines when the connection dies between two statements of a transaction (terminate, FATAL and reset; transact, transactWithin and snapshot) and in the forced case where the listener dies in the packet that confirms LISTEN; 0 lines from the handler when a plain pool.query is ended by the server, or while a connection is being opened (the caller still gets the error). Cause of the two: pg emits two different error objects for one loss (the FATAL message or ECONNRESET, then 'Connection terminated unexpectedly'), and the WeakSet remembers the error object, not the connection. MINOR: the line carries no detail, nothing depends on the count, and the brief asked for no second line only if simple. It is simple: remember the client instead (the pool's error event passes it as second argument). Tried in a copy: 1 line in every case that gave 2, nothing uncaught. The cases with 0 stay 0, so the README should say 'at most one line'.",
+        "test": "data/t048-s7-opus/services/head/src/opus-modes.ts; output data/t048-s7-opus/modes-head.txt, with the variant data/t048-s7-opus/modes-fix.txt (services/fix/src/app.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-282",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lost-connection.test.ts",
+        "line": 179,
+        "title": "The second test stays green when the repair is taken out",
+        "evidence": "[ordinary mistake] With the pool.on('connect') listener removed in a copy, test 1 fails as it should (exit code 1, runtime_failed) and test 2 passes. In its 'in-use' part the server's FATAL message rejects the running statement, the test releases the client at once, and the end of the socket then reaches the pool's own idle listener, which existed before. So it does not test an in-use loss, and its 'exactly one line' misses the case with two lines (F-T-048-281). Test 1 does protect the repair. Suggestion: end the connection between two statements, while the client is still checked out, wait, and only then release it.",
+        "test": "data/t048-s7-opus/services/mutant (src/app.ts without the listener): vitest run src/lost-connection.test.ts gives 1 failed, 1 passed",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-283",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 371,
+        "title": "A socket that connects at the moment the revocation listener is lost stays without it",
+        "evidence": "[missing context] The order is: listen(), then the upgrade, then subscribe(). If the listener's connection is lost between listen() and subscribe(), the failure handler closes only sockets already subscribed. The new one opens, its session check passes if the database answers, and no listener runs until another socket connects. Forced schedule: 0 LISTEN connections, and the socket was still open 2 s after its session was deleted (normal case: closed with 1008). The result is the same without the repair, so it is older. MINOR: the window is very short, every event re-checks the session before it is sent, so no event reaches a signed-out person, and the expiry timer still runs. Possible repair: call listen() again after subscribe() and close the socket if that fails.",
+        "test": "data/t048-s7-opus/services/head/src/opus-listener-gap.ts; output data/t048-s7-opus/gap-head.txt and, without the repair, gap-base.txt",
+        "decision": null
+      }
+    ]
+  }
+}

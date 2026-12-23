@@ -1,0 +1,40 @@
+timer expires a due request before the restart (ms): undefined
+sockets open: [true,true]
+LISTEN connections before: 1
+connections ended: 7
+the request that was in a statement: 500
+live sockets after the loss: {"states":["closed","closed"],"codes":[1008,1008],"ms":12}
+a new socket while the database is away opens: false
+liveness while away: 200
+first good answer after the database is back (ms): 18
+answers under load over the whole restart: {"200":303,"500":2776}
+log lines during the restart: {"{\"error\":\"internal\"}":12,"{\"method\":\"POST\",\"route\":\"/v1/session/renew\",\"status\":500,\"duration\":N,\"error\":\"internal\"}":1,"{\"method\":\"GET\",\"route\":\"/v1/me/profile\",\"status\":500,\"duration\":N,\"error\":\"internal\"}":2776,"{\"method\":\"GET\",\"route\":\"/v1/events\",\"status\":500,\"duration\":N,\"error\":\"internal\"}":1,"{\"method\":\"GET\",\"route\":\"/v1/me/profile\",\"status\":200,\"duration\":N}":148}
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+error: duplicate key value violates unique constraint "pending_request_pair"
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async timersWork (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/t048-s7-opus/services/head/src/opus-restart.ts:75:3)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/t048-s7-opus/services/head/src/opus-restart.ts:121:59) {
+  length: 344,
+  severity: 'ERROR',
+  code: '23505',
+  detail: 'Key (LEAST(sender, recipient), GREATEST(sender, recipient))=(acct_O_KJ_L3TM0R0KhLiouowNjbu, acct_pO_U_WSic-gXZq4V1sc-MGL-) already exists.',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'suite_nemtnv2jytft9guw65cex5hj',
+  table: 'friend_requests',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'pending_request_pair',
+  file: 'nbtinsert.c',
+  line: '666',
+  routine: '_bt_check_unique'
+}
+
+Node.js v24.21.0

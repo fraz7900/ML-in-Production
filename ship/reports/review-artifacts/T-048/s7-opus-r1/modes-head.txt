@@ -1,0 +1,36 @@
+{"label":"idle in pool / terminate","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"-","next":"ok","uncaught":[]}
+{"label":"during a statement, transact / terminate","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly","next":"ok","uncaught":[]}
+{"label":"during a statement, pool.query / terminate","lines":0,"distinct":[],"seen":"rejected  57P01 terminating connection due to administrator command","next":"ok","uncaught":[]}
+{"label":"between two statements, transact / terminate","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, transactWithin / terminate","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, snapshot / terminate","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"idle in pool / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"-","next":"ok","uncaught":[]}
+{"label":"during a statement, transact / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"during a statement, pool.query / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly","next":"ok","uncaught":[]}
+{"label":"between two statements, transact / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, transactWithin / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, snapshot / fin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"idle in pool / rst","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"-","next":"ok","uncaught":[]}
+{"label":"during a statement, transact / rst","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"during a statement, pool.query / rst","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected  ECONNRESET read ECONNRESET","next":"ok","uncaught":[]}
+{"label":"between two statements, transact / rst","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, transactWithin / rst","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, snapshot / rst","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"idle in pool / fatal","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"-","next":"ok","uncaught":[]}
+{"label":"during a statement, transact / fatal","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly","next":"ok","uncaught":[]}
+{"label":"during a statement, pool.query / fatal","lines":0,"distinct":[],"seen":"rejected  57P01 terminating connection due to administrator command","next":"ok","uncaught":[]}
+{"label":"between two statements, transact / fatal","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, transactWithin / fatal","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"between two statements, snapshot / fatal","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Client has encountered a connection error and is not queryable","next":"ok","uncaught":[]}
+{"label":"COMMIT reply lost, transact","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly; stored=1; success announced=false","next":"ok","uncaught":[]}
+{"label":"COMMIT reply lost, transactWithin","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly; stored=1; success announced=false","next":"ok","uncaught":[]}
+{"label":"COMMIT reply lost, change","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"rejected   Connection terminated unexpectedly; stored=1; success announced=false","next":"ok","uncaught":[]}
+{"label":"being opened, cut at accept","lines":0,"distinct":[],"seen":"rejected  ECONNRESET connect ECONNRESET 127.0.0.1:43155","next":"ok","uncaught":[]}
+{"label":"being opened, cut during sign-in","lines":0,"distinct":[],"seen":"rejected  ECONNRESET read ECONNRESET","next":"ok","uncaught":[]}
+{"label":"being opened, FATAL instead of sign-in","lines":0,"distinct":[],"seen":"rejected  57P01 terminating connection due to administrator command","next":"ok","uncaught":[]}
+{"label":"being opened, no answer at all (2.5 s limit)","lines":0,"distinct":[],"seen":"rejected   Connection terminated due to connection timeout after 2501 ms","next":"ok","uncaught":[]}
+{"label":"FATAL in the same packet as the end of sign-in","lines":0,"distinct":[],"seen":"rejected  57P01 terminating connection due to administrator command","next":"ok","uncaught":[]}
+{"label":"listener lost in the packet that confirms LISTEN","lines":2,"distinct":["{\"error\":\"internal\"}"],"seen":"first listen resolved undefined; closed by loss=2; second listen resolved undefined; notified afterwards=1","next":"ok","uncaught":[]}
+{"label":"500 uses of one connection","lines":0,"distinct":[],"seen":"error listeners while checked out=1, pool connections=1","next":"ok","uncaught":[]}
+{"label":"terminated in a statement with 5 waiters on one connection","lines":1,"distinct":["{\"error\":\"internal\"}"],"seen":"[\"rejected   Connection terminated unexpectedly\",\"resolved 1\",\"resolved 1\",\"resolved 1\",\"resolved 1\",\"resolved 1\"]","next":"ok","uncaught":[]}
+done

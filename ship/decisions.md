@@ -5581,3 +5581,10 @@ six are the recommended options"). The operator's message, quoted:
 - Astra 363e5a00 (codex-personal): FAIL at ed995c0c, F-T-048-141 MAJOR (the scan that allows the two special database keys only in one place misses four ways of writing them), 142 MINOR (somebody who reads their own profile at the very moment in which their phone replaces the account gets a server error). In the ordinary orders of events it found no account closed by mistake. The fresh Opus had passed it. The production code itself is right; the guard for later code is not.
 - This is the first fix pass of S3a: by its author, right after S6, on the branch of S3a. The rule for the keys gets its final form there (with 124, 166 and 203), so that the later branches only take it over. Then a fresh Opus (241 to 260) and a fresh Astra (261 to 280) for S3a.
 - The branches on top (S3b, S4, S4b, S6) take the pass in when the whole stack is put on main anyway; after that each head gets its short fresh reviews, as decided for #205. Nothing on top is reviewed again before that.
+
+## D-378 (2026-12-23, 09:48 EST): orchestrator (spec owner): T-048 S7 (the server survives a lost database connection) after its first review
+
+- Fresh Opus f7fb3f80 (claude2): PASS at dbceb1b3, 3 MINOR (F-T-048-281 to 283). A whole restart was tried with the real start file: the first good answer came 28 ms after the database was back. S7 does not change now; Astra reviews this commit (301 to 320).
+- 281 (one or two or no log line for one loss; the README says one) and 282 (the second test does not guard the repair): with the next change of app.ts, the reviewer's shorter repair is saved in s7-opus-r1/ (modes-fix.txt) and in the finding.
+- 283, older than this change: if the listener for ended sign-ins is lost in the few milliseconds between the check of a new connection and its subscription, that connection stays open without a listener. No event reaches a signed-out person, because each event is checked again. Backlog, before the beta.
+- The reviewer broke D-331 (heredoc, variable in a redirect; dcg code 936253, not allowed, the edit was made with the edit tool) and said so.
