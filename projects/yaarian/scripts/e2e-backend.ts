@@ -52,6 +52,7 @@ export interface AdminDbClient {
   connect(): Promise<unknown>;
   query(sql: string): Promise<unknown>;
   end(): Promise<void>;
+  on?(event: "error", listener: (error: Error) => void): unknown;
 }
 
 export interface WithBackendOptions {
@@ -79,8 +80,16 @@ export async function withBackend(
   let base: URL;
   let child: ChildProcess | undefined;
   let admin: AdminDbClient | undefined;
+  let adminUrl: string | undefined;
+  let adminLost = false;
   let database: string | undefined;
   let spawnFailed = false;
+  let runError: unknown;
+  let hasRunError = false;
+  let stopError: unknown;
+  let hasStopError = false;
+  let dropError: unknown;
+  let hasDropError = false;
   try {
     if (external !== undefined) {
       // The caller provisions isolated storage and test settings for an existing backend.
@@ -93,7 +102,9 @@ export async function withBackend(
       const namespace = `yaarian_e2e_${randomBytes(12).toString("hex")}`;
       const storage = isolatedStorage(namespace);
       await options.onDatabasePlanned?.(namespace);
-      admin = createAdmin(new URL("/postgres", storage.DATABASE_URL).href);
+      adminUrl = new URL("/postgres", storage.DATABASE_URL).href;
+      admin = createAdmin(adminUrl);
+      admin.on?.("error", () => { adminLost = true; });
       try {
         await admin.connect();
         await admin.query(`CREATE DATABASE "${namespace}"`);
@@ -129,29 +140,85 @@ export async function withBackend(
 
     const client = new HttpClient(base);
     const deadline = performance.now() + startupTimeoutMs;
+    let ready = false;
     do {
       if (spawnFailed || (child && (child.exitCode !== null || child.signalCode !== null))) break;
-      const ready = await client.healthy().catch((error: unknown) => {
+      ready = await client.healthy().catch((error: unknown) => {
         if (error instanceof TypeError || (error instanceof DOMException && error.name === "TimeoutError")) return false;
         throw new Error("backend not available: /health response failed validation");
       });
       if (ready) {
         await run(base);
-        return;
+        break;
       }
       await delay(100);
     } while (performance.now() < deadline);
-    throw new Error("backend not available: /health never became ready");
+    if (!ready) {
+      throw new Error("backend not available: /health never became ready");
+    }
+  } catch (error) {
+    runError = error;
+    hasRunError = true;
   } finally {
     try {
-      if (child) await stop(child);
+      if (child) {
+        try {
+          await stop(child);
+        } catch (error) {
+          stopError = error;
+          hasStopError = true;
+        }
+      }
       if (database) {
-        await admin!.query(`DROP DATABASE "${database}"`).catch(() => {
-          throw new Error(`could not drop run-owned test database ${database}`);
-        });
+        const dropSql = `DROP DATABASE "${database}"`;
+        try {
+          if (adminLost && adminUrl !== undefined) {
+            const freshAdmin = createAdmin(adminUrl);
+            freshAdmin.on?.("error", () => {});
+            try {
+              await freshAdmin.connect();
+              await freshAdmin.query(dropSql);
+            } finally {
+              await freshAdmin.end();
+            }
+          } else {
+            await admin!.query(dropSql);
+          }
+        } catch {
+          dropError = new Error(`could not drop run-owned test database ${database}`);
+          hasDropError = true;
+        }
       }
     } finally {
-      await admin?.end();
+      await admin?.end().catch(() => {});
     }
   }
+  const cleanupErrors: unknown[] = [];
+  const leftoverNotes: string[] = [];
+  if (hasStopError) {
+    cleanupErrors.push(stopError);
+    leftoverNotes.push("child process could not be stopped");
+  }
+  if (hasDropError) {
+    cleanupErrors.push(dropError);
+    leftoverNotes.push(
+      dropError instanceof Error ? dropError.message : `could not drop run-owned test database ${database}`,
+    );
+  }
+  if (hasRunError) {
+    if (cleanupErrors.length === 0) throw runError;
+    const runMessage = runError instanceof Error ? runError.message : String(runError);
+    throw new AggregateError(
+      [runError, ...cleanupErrors],
+      `${runMessage}; cleanup failed: ${leftoverNotes.join("; ")}`,
+    );
+  }
+  if (hasStopError && hasDropError) {
+    throw new AggregateError(
+      [stopError, dropError],
+      `backend cleanup failed (database ${database} may remain)`,
+    );
+  }
+  if (hasStopError) throw stopError;
+  if (hasDropError) throw dropError;
 }
