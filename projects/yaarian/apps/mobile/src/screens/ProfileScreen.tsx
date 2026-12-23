@@ -37,13 +37,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   };
 
   return (
-    <Screen
-      title={profile.handle}
-      onBack={() => {
-        outbox?.read("profile"); // leaving by one's own hand: what this screen said has been had
-        onBack();
-      }}
-    >
+    <Screen title={profile.handle} onBack={onBack}>
       <Text>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.chooseIntro}</Text>
       <Row>

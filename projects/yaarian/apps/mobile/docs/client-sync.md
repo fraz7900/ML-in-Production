@@ -21,16 +21,17 @@ entries, in-flight requests and owed reads still complete, and failed reads keep
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
 The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
-one rule (F-T-033-621): a failure that a screen says counts as read only once the person does something with it (tries
-again, leaves that screen by Back or another tab, or closes the ended call). A screen that goes away without that (built
-again, say) hands it to the box; so does a screen that is already gone when the request fails. A failed block on a call
+one rule (F-T-033-621, 641): a failure that a screen says counts as read only once the person does something with it
+(tries again, sends a new report about the same person there, or closes the ended call). Going back is not reading
+(D-360): a screen that goes away, by Back, another tab or being built again, hands it to the box; so does a screen that
+is already gone when the request fails. A failed block on a call
 is held by the scope: the ended call says it, also after the screen is built again, and the box takes over if another
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
 
 `ApiClient.block` and `ApiClient.report`, and no other request, are waited for `SAFETY_ANSWER_LIMIT_MS` (30 s); then
 they fail like a lost connection, the request runs on, and a later success is told through `ApiClient.lateSuccess`
-(F-T-033-623). A lost answer does not show that nothing was stored, so the words say "may not" (F-T-033-581). The box is
+(F-T-033-623). A lost answer does not show that nothing was stored, so the words claim neither (F-T-033-581). The box is
 memory only, is emptied when a sign-out drain starts or the scope closes, and sends nothing by itself. "Calls off"
 (`SettingsScreen`) and the consent toggle are not mounted today; their failed writes need the same before they are
 switched on.

@@ -97,7 +97,7 @@ export function SafetyPanel({
   );
 
   const screen = target.context;
-  // This screen goes away, whoever took it away. Where the person did, the screen has said so first (`read`).
+  // This screen goes away, whoever took it away: what it was saying goes to the box (D-360).
   useEffect(() => () => outbox?.gone(screen), [outbox, screen]);
 
   /** A request failed: this panel says it while it can, else the session's box does. A call holds its own Block. */

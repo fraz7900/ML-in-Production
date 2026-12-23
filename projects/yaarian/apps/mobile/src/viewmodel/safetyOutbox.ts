@@ -4,11 +4,11 @@
  * phone's storage and never in a log. Nothing is sent again by itself.
  *
  * A failure here does not mean that the server did nothing: the answer may be lost after the request was stored, so the
- * words say "may not" (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
+ * words claim neither (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
  *
- * The one rule for a failure that a screen says (F-T-033-621): it counts as read only once the person does something
- * with it (tries again, or leaves that screen or closes the ended call themselves). A screen that goes away without
- * that hands it to the box.
+ * The one rule for a failure that a screen says (F-T-033-621, 641): it counts as read only once the person does
+ * something with it (tries again, sends a new report about the same person there, or closes the ended call). Going back
+ * is not reading (D-360): a screen that goes away, whoever took it away, hands it to the box.
  */
 import type { AccountId, ReportContext } from "@yaarian/shared";
 
@@ -54,7 +54,7 @@ export const keyOf = (request: SafetyRequest): string =>
 /** One line for each kind of request that is still unsent. */
 export function unsentText({ name, requests }: UnsentPerson): string {
   const lines = [
-    requests.some((request) => request.kind === "block") ? `${name ?? "This person"} may not be blocked. Try again.` : null,
+    requests.some((request) => request.kind === "block") ? `We don't know if ${name ?? "this person"} is blocked. Try again.` : null,
     requests.some((request) => request.kind === "report") ? `Your report about ${name ?? "this person"} may not have been sent. Try again.` : null,
   ];
   return lines.filter((line) => line !== null).join("\n");
@@ -82,7 +82,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopEvents = events.subscribe((event) => {
       if (event.type === "block.applied") this.sent({ kind: "block", accountId: event.accountId });
     });
-    const late = (request: SafetyRequest) => this.sent(request);
+    const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
     api.lateSuccess?.add(late);
     this.stopLate = () => void api.lateSuccess?.delete(late);
   }
@@ -103,11 +103,17 @@ export class SafetyOutbox implements ScopeOwned {
     return () => void this.sentListeners.delete(listener);
   };
 
-  /** Call when a request starts; give the number back if it fails. Trying again reads the older failure. */
+  /**
+   * Call when a request starts; give the number back if it fails. Trying again reads the older failure, and so does a
+   * new report from the same screen about the same person (642).
+   */
   started(request: SafetyRequest): number {
     const key = keyOf(request);
+    const replaces = (item: Said) =>
+      keyOf(item.request) === key ||
+      (request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
-    this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
+    this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
     return ++this.clock;
   }
 
@@ -129,7 +135,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.said = [...this.said.filter((item) => keyOf(item.request) !== key), { request, name, since, screen }];
   }
 
-  /** The person left `screen` or closed it: they have had what it said. */
+  /** The person closed `screen`: they have had what it said. */
   read(screen: ReportContext): void {
     this.said = this.said.filter((item) => item.screen !== screen);
     this.publish(this.people);

@@ -107,7 +107,7 @@ function call() {
 
 const CLAIMS_NOT_BLOCKED = /couldn.t block/i;
 /** The words of 581 and 587, which the call's screen now shows. */
-const SAYS_IT = /may not be blocked/i;
+const SAYS_IT = /don't know if this person is blocked/i;
 
 describe("581 a block that worked, whose answer was lost", () => {
   test("RED the box does not say outright that the block failed when nobody knows", async () => {
