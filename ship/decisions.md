@@ -5052,3 +5052,11 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by a Claude session on claude2. Its message, verbatim: "I asked the user 'Should I send the orchestrator "1" for #202?' and they answered 'yes'. D-297 answer: 1, one more narrow pass on exactly the open points (F-T-039-221 to 229, 241, 242), then a fresh Opus and a fresh Astra review. No gate is waived; Astra credits stay as before (no paid credits or extra usage)."
 - Answer: 1, human ("yes", relayed).
 - What it changes: F-T-039-221 to 229, 241 and 242 are fixed in one pass (brief `ship/reports/review-artifacts/T-039/pr202-fix4-brief.md`), then a fresh Opus and a fresh Astra review at the new head. If a BLOCKER or MAJOR is open after that, the question goes to the human again. #203 and #204 follow after #202.
+
+## D-302 (2026-12-23, 01:59 EST): answer to D-300: end a call after 30 seconds with only one person; the check may run on the real servers
+
+- Channel: relayed by a Claude session on claude2. The user's words, verbatim: "take both recommendations on the one-person call questions, although on (a) end it in the first 30 seconds". The session's reading: "30 seconds alone, whenever that happens, including right after accept", and: "If 30 s would end healthy calls (slow join on a real phone or network), say so with the measurement rather than changing it."
+- Answer, human: question 1 = (a) with 30 SECONDS instead of 2 minutes. Question 2 = (a): yes, for this check only, after both reviews and one test against a real LiveKit. The sweep stays off (D-188).
+- What it changes: the 120 seconds in D-299 point 2 become 30. The design (t041-s4-rooms.md) and the words in the app are updated to match.
+- Orchestrator's choice, changeable: a call with nobody in it follows the same 30 seconds, so that there is one rule.
+- Not known yet: how long a real phone needs from the accept until LiveKit lists it. Nothing has measured that. The phone test (T-039 S4) measures it on Wi-Fi and on mobile data; if healthy calls come near 30 seconds, the human gets the numbers before calls are switched on. The 30 seconds are not changed without the human.
