@@ -1,0 +1,358 @@
+diff --git a/projects/yaarian/apps/mobile/__tests__/callMedia.test.ts b/projects/yaarian/apps/mobile/__tests__/callMedia.test.ts
+new file mode 100644
+index 00000000..6ec7ce2e
+--- /dev/null
++++ b/projects/yaarian/apps/mobile/__tests__/callMedia.test.ts
+@@ -0,0 +1,273 @@
++import { ApiError } from "../src/api/errors";
++import { AudioQueue } from "../src/calls/audioQueue";
++import { createMediaSession, type CaptureTrack, type LocalPublication } from "../src/calls/callMedia";
++import { makeCall } from "../test-support/fixtures";
++
++function deferred<T>() {
++  let resolve!: (value: T) => void;
++  let reject!: (error: unknown) => void;
++  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
++  return { promise, resolve, reject };
++}
++
++const tick = () => jest.advanceTimersByTimeAsync(0);
++const track = () => ({
++  stop: jest.fn(),
++  mute: jest.fn<Promise<void>, [boolean]>().mockResolvedValue(undefined),
++  live: true,
++  enabled: true,
++  muted: false,
++});
++
++function credentials(ms: number, url = `wss://${["media", "example", "test"].join(".")}`) {
++  return { token: "synthetic.room.fixture", serverUrl: url, expiresAt: new Date(Date.now() + ms).toISOString() };
++}
++
++function harness() {
++  let onChange: () => void = () => undefined;
++  let connected = true;
++  let publication: LocalPublication | undefined;
++  const mic = track();
++  const audio = { start: jest.fn().mockResolvedValue(undefined), stop: jest.fn().mockResolvedValue(undefined), route: jest.fn().mockResolvedValue(undefined) };
++  const token = jest.fn(async (_signal: AbortSignal) => credentials(60_000));
++  const room = {
++    connect: jest.fn().mockResolvedValue(undefined),
++    disconnect: jest.fn().mockResolvedValue(undefined),
++    listen: jest.fn((listener: () => void) => { onChange = listener; return jest.fn(); }),
++    connected: () => connected,
++    publication: () => publication,
++    speaking: () => false,
++    publish: jest.fn(async (published: CaptureTrack) => { publication = { track: published, local: true, audio: true, muted: false }; }),
++    unpublish: jest.fn().mockResolvedValue(undefined),
++  };
++  const capture = { permission: jest.fn().mockResolvedValue(true), acquire: jest.fn().mockResolvedValue(mic), revoke: jest.fn() };
++  const callbacks = { activate: jest.fn(() => true), update: jest.fn(), failed: jest.fn() };
++  const media = createMediaSession(makeCall(), { token, room, capture: () => capture, audio: new AudioQueue(audio) });
++  return {
++    media, room, token, capture, callbacks, mic, audio,
++    run: () => media.start(callbacks),
++    setPublication: (next: LocalPublication | undefined) => { publication = next; onChange(); },
++    connection: (value: boolean) => { connected = value; onChange(); },
++  };
++}
++
++beforeEach(() => { jest.useFakeTimers({ now: Date.parse(makeCall().createdAt) }); });
++afterEach(() => { jest.useRealTimers(); });
++
++it.each([0, -1, 60_000, 60_001])("checks TTL at receipt (%i ms)", async (ttl) => {
++  const h = harness();
++  h.token.mockResolvedValueOnce(credentials(ttl));
++  h.run();
++  await tick();
++  expect(h.room.connect).toHaveBeenCalledTimes(ttl === 60_000 ? 1 : 0);
++});
++
++it("rechecks token staleness behind audio setup and never connects on a late token", async () => {
++  const h = harness();
++  const pending = deferred<void>();
++  h.audio.start.mockReturnValueOnce(pending.promise);
++  h.token.mockResolvedValueOnce(credentials(1_000));
++  h.run();
++  await jest.advanceTimersByTimeAsync(1_000);
++  pending.resolve(undefined);
++  await tick();
++  expect(h.room.connect).not.toHaveBeenCalled();
++
++  const other = harness();
++  const token = deferred<ReturnType<typeof credentials>>();
++  other.token.mockReturnValueOnce(token.promise);
++  other.run();
++  other.media.stop();
++  token.resolve(credentials(60_000));
++  await tick();
++  expect(other.room.connect).not.toHaveBeenCalled();
++  expect(other.token.mock.calls[0]?.[0].aborted).toBe(true);
++});
++
++it("retries transient provisioning once ready, and exhausts at four attempts", async () => {
++  const h = harness();
++  h.token.mockRejectedValueOnce(new ApiError("internal", 503));
++  h.run();
++  await tick();
++  expect(h.token).toHaveBeenCalledTimes(1);
++  await jest.advanceTimersByTimeAsync(999);
++  expect(h.token).toHaveBeenCalledTimes(1);
++  await jest.advanceTimersByTimeAsync(1);
++  expect(h.token).toHaveBeenCalledTimes(2);
++  expect(h.room.connect).toHaveBeenCalledTimes(1);
++
++  const exhausted = harness();
++  exhausted.token.mockRejectedValue(new ApiError("internal", 503));
++  exhausted.run();
++  await jest.advanceTimersByTimeAsync(10_000);
++  expect(exhausted.token).toHaveBeenCalledTimes(4);
++  expect(exhausted.callbacks.failed).toHaveBeenCalledTimes(1);
++  expect(exhausted.room.connect).not.toHaveBeenCalled();
++});
++
++it.each([null, 1_500, 10_001])("honors a bounded Retry-After (%s)", async (ms) => {
++  const h = harness();
++  h.token.mockRejectedValueOnce(new ApiError("rate_limited", 429, ms));
++  h.run();
++  await jest.advanceTimersByTimeAsync(1_499);
++  expect(h.token).toHaveBeenCalledTimes(1);
++  await jest.advanceTimersByTimeAsync(1);
++  expect(h.token).toHaveBeenCalledTimes(ms === 1_500 ? 2 : 1);
++});
++
++it("blocks retries for definitive refusal and after retirement", async () => {
++  const terminal = harness();
++  terminal.token.mockRejectedValueOnce(new ApiError("not_accepted", 403));
++  terminal.run();
++  const retired = harness();
++  retired.token.mockRejectedValueOnce(new ApiError("internal", 503));
++  retired.run();
++  await tick();
++  retired.media.stop();
++  await jest.advanceTimersByTimeAsync(12_000);
++  expect(terminal.token).toHaveBeenCalledTimes(1);
++  expect(retired.token).toHaveBeenCalledTimes(1);
++  expect(retired.room.connect).not.toHaveBeenCalled();
++});
++
++it("never requests a microphone before connected activation admits it", async () => {
++  const h = harness();
++  h.callbacks.activate.mockReturnValue(false);
++  h.run();
++  await tick();
++  expect(h.capture.permission).not.toHaveBeenCalled();
++  expect(h.capture.acquire).not.toHaveBeenCalled();
++});
++
++it("does not acquire after delayed permission grants or permission denial", async () => {
++  const h = harness();
++  const permission = deferred<boolean>();
++  h.capture.permission.mockReturnValueOnce(permission.promise);
++  h.run();
++  await tick();
++  expect(h.callbacks.activate).toHaveBeenCalledTimes(1);
++  h.media.stop();
++  permission.resolve(true);
++  await tick();
++  expect(h.capture.revoke).toHaveBeenCalledTimes(1);
++  expect(h.capture.acquire).not.toHaveBeenCalled();
++
++  const denied = harness();
++  denied.capture.permission.mockResolvedValueOnce(false);
++  denied.run();
++  await tick();
++  expect(denied.capture.acquire).not.toHaveBeenCalled();
++  expect(denied.callbacks.failed).toHaveBeenCalledWith("permission_denied");
++});
++
++it("stops the exact late acquisition without publication", async () => {
++  const h = harness();
++  const returned = deferred<CaptureTrack>();
++  h.capture.acquire.mockReturnValueOnce(returned.promise);
++  h.run();
++  await tick();
++  h.media.stop();
++  const lateTrack = track();
++  returned.resolve(lateTrack);
++  await tick();
++  expect(lateTrack.stop).toHaveBeenCalledTimes(1);
++  expect(h.room.publish).not.toHaveBeenCalled();
++});
++
++it.each(["publish", "unmute", "partial rejection"])("stops again and unpublishes a retired %s", async (point) => {
++  const h = harness();
++  const pending = deferred<void>();
++  if (point !== "unmute") h.room.publish.mockReturnValueOnce(pending.promise);
++  h.run();
++  await tick();
++  if (point === "unmute") {
++    h.mic.mute.mockReturnValueOnce(pending.promise);
++    h.media.mute(false);
++    await tick();
++  }
++  h.media.stop();
++  const stops = h.mic.stop.mock.calls.length;
++  const unpublishes = h.room.unpublish.mock.calls.length;
++  if (point === "partial rejection") pending.reject(new Error("synthetic"));
++  else pending.resolve(undefined);
++  await tick();
++  expect(h.mic.stop.mock.calls.length).toBeGreaterThan(stops);
++  expect(h.room.unpublish.mock.calls.slice(unpublishes)).toEqual([[h.mic]]);
++});
++
++it.each([false, true])("explicitly stops again on disconnect failure (sync=%s)", async (sync) => {
++  const h = harness();
++  h.run();
++  await tick();
++  h.room.disconnect.mockImplementationOnce(() => {
++    expect(h.mic.stop).toHaveBeenCalledTimes(1);
++    if (sync) throw new Error("synthetic");
++    return Promise.reject(new Error("synthetic"));
++  });
++  h.media.stop();
++  await tick();
++  expect(h.mic.stop.mock.calls.length).toBeGreaterThan(1);
++});
++
++it("a disconnect before connect settles invalidates joining and disconnects late success", async () => {
++  const h = harness();
++  const pending = deferred<void>();
++  h.room.connect.mockReturnValueOnce(pending.promise);
++  h.run();
++  await tick();
++  h.connection(false);
++  pending.resolve(undefined);
++  await tick();
++  expect(h.callbacks.failed).toHaveBeenCalledWith("connection_lost");
++  expect(h.callbacks.activate).not.toHaveBeenCalled();
++  expect(h.capture.acquire).not.toHaveBeenCalled();
++  expect(h.room.disconnect).toHaveBeenCalledTimes(2);
++});
++
++it.each(["no publication", "foreign", "video", "no track", "ended", "disabled", "track mute", "publication mute", "room"])(
++  "connected requires every predicate independently (%s)",
++  async (which) => {
++    const h = harness();
++    h.run();
++    await tick();
++    expect(h.callbacks.update).toHaveBeenLastCalledWith(expect.objectContaining({ connected: true }));
++    const publication = { track: h.mic as CaptureTrack | undefined, local: true, audio: true, muted: false };
++    switch (which) {
++      case "no publication": break;
++      case "foreign": publication.local = false; break;
++      case "video": publication.audio = false; break;
++      case "no track": publication.track = undefined; break;
++      case "ended": h.mic.live = false; break;
++      case "disabled": h.mic.enabled = false; break;
++      case "track mute": h.mic.muted = true; break;
++      case "publication mute": publication.muted = true; break;
++      case "room": h.connection(false); break;
++    }
++    if (which !== "room") h.setPublication(which === "no publication" ? undefined : publication);
++    expect(h.callbacks.update).toHaveBeenLastCalledWith(expect.objectContaining({ connected: false }));
++  },
++);
++
++it("waits behind native stop, and a stale stop or route cannot touch a replacement", async () => {
++  const stop = deferred<void>();
++  const driver = { start: jest.fn().mockResolvedValue(undefined), stop: jest.fn().mockReturnValueOnce(stop.promise), route: jest.fn() };
++  const queue = new AudioQueue(driver);
++  const a = queue.lease();
++  const b = queue.lease();
++  await a.start();
++  a.stop();
++  const started = b.start();
++  await tick();
++  expect(driver.start).toHaveBeenCalledTimes(1);
++  stop.resolve(undefined);
++  await expect(started).resolves.toBe(true);
++  a.stop();
++  await a.route(true);
++  expect(driver.stop).toHaveBeenCalledTimes(1);
++  expect(driver.route).not.toHaveBeenCalled();
++  const current = b.transfer();
++  b.stop();
++  await current?.route(false);
++  expect(driver.route).toHaveBeenCalledWith(false);
++  expect(driver.stop).toHaveBeenCalledTimes(1);
++});
+diff --git a/projects/yaarian/apps/mobile/__tests__/liveKitSignaling.test.ts b/projects/yaarian/apps/mobile/__tests__/liveKitSignaling.test.ts
+new file mode 100644
+index 00000000..ccdbfa28
+--- /dev/null
++++ b/projects/yaarian/apps/mobile/__tests__/liveKitSignaling.test.ts
+@@ -0,0 +1,73 @@
++/** @jest-environment node */
++
++import { Room } from "livekit-client";
++
++import { connectCallRoom } from "../src/calls/liveKitSignaling";
++
++const origin = `wss://${["media", "example", "test"].join(".")}`;
++const roomToken = ["synthetic", "credential", "fixture"].join(".");
++
++class FailedSocket extends EventTarget {
++  onerror?: (event: Event) => void;
++  static urls: string[] = [];
++
++  constructor(url: string) {
++    super();
++    FailedSocket.urls.push(url);
++    queueMicrotask(() => {
++      const event = new Event("error");
++      this.onerror?.(event);
++      this.dispatchEvent(event);
++    });
++  }
++
++  close() {}
++}
++
++const originalFetch = globalThis.fetch;
++const originalSocket = globalThis.WebSocket;
++const globals = globalThis as typeof globalThis & { LiveKitReactNativeGlobal?: { platform: string } };
++
++afterEach(() => {
++  globalThis.fetch = originalFetch;
++  globalThis.WebSocket = originalSocket;
++  delete globals.LiveKitReactNativeGlobal;
++  FailedSocket.urls = [];
++  jest.restoreAllMocks();
++});
++
++it("F-T-015-106 refuses the pinned SDK's HTTP validation fallback after a failed upgrade", async () => {
++  globalThis.WebSocket = FailedSocket as unknown as typeof WebSocket;
++  globals.LiveKitReactNativeGlobal = { platform: "android" };
++  const underlying = jest.fn(async () => new Response(null, { status: 401 }));
++  globalThis.fetch = underlying;
++  const sinks = ["debug", "info", "log", "warn", "error"] as const;
++  const logs = sinks.map((name) => jest.spyOn(console, name).mockImplementation(() => undefined));
++  const room = new Room();
++  try {
++    await expect(connectCallRoom(room, origin, roomToken)).rejects.toThrow("connection_lost");
++    expect(FailedSocket.urls).toHaveLength(1);
++    const signaling = new URL(FailedSocket.urls[0]!);
++    expect(signaling.protocol).toBe("wss:");
++    expect(signaling.searchParams.get("access_token")).toBe(roomToken);
++    expect(underlying).not.toHaveBeenCalled();
++    await expect(globalThis.fetch(new Request(new URL("/regions", origin.replace("wss:", "https:")), {
++      headers: { Authorization: `Bearer ${roomToken}` },
++    }))).rejects.toThrow("connection_lost");
++    expect(underlying).not.toHaveBeenCalled();
++    await globalThis.fetch(new URL("/v1/calls", origin.replace("wss:", "https:")), {
++      headers: { Authorization: "Bearer other-fixture" },
++    });
++    expect(underlying).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(logs.flatMap((log) => log.mock.calls))).not.toContain(roomToken);
++  } finally {
++    await room.disconnect();
++  }
++});
++
++it("never gives the SDK credentials for a loopback development WS origin", async () => {
++  const room = { connect: jest.fn() };
++  const localOrigin = `ws://${[127, 0, 0, 1].join(".")}`;
++  await expect(connectCallRoom(room, localOrigin, roomToken)).rejects.toThrow("connection_lost");
++  expect(room.connect).not.toHaveBeenCalled();
++});

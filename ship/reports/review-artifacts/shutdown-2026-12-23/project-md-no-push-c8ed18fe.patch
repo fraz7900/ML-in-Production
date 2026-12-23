@@ -1,0 +1,21 @@
+commit c8ed18fe0ea5d42d5dea835760828cd254e22f71
+Author: fraz7900 <frazahmed79@gmail.com>
+Date:   Wed Dec 23 12:38:53 2026 -0500
+
+    docs(yaarian): the first version of practice-call requests sends no push (D-409)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --git a/PROJECT.md b/PROJECT.md
+index f9cb2c2d..5a7d1aef 100644
+--- a/PROJECT.md
++++ b/PROJECT.md
+@@ -127,7 +127,7 @@ Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
+ - For `practice` and `open` calls:
+   - Only the signed-in recipient can accept, and only a pending, unexpired, uncancelled request.
+   - Accepting uses up the request for exactly one call, in one transaction that rechecks eligibility. The request's id, kind, caller and recipient are bound to that call and never change. A retry returns the same call only.
+-  - Nothing rings and no room token exists before acceptance. Requests use ordinary push.
++  - Nothing rings and no room token exists before acceptance. The first version of practice-call requests sends no push (human, D-409, 2026-12-23); any later push for a request is an ordinary one, never VoIP.
+   - A block in either direction, a suspension, or switching the feature off refuses new requests and ends live calls of that kind.
+   - Requests are limited in number and easy to decline or leave. A person has at most one live call of any kind.
+   - Ending a call permanently ends its authorization. Neither a request nor a call gives any right to chat.

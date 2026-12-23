@@ -1,0 +1,192 @@
+diff --git a/projects/yaarian/services/backend/src/delivery.ts b/projects/yaarian/services/backend/src/delivery.ts
+index 2dd9bbf7..8b75f56e 100644
+--- a/projects/yaarian/services/backend/src/delivery.ts
++++ b/projects/yaarian/services/backend/src/delivery.ts
+@@ -73,7 +73,6 @@ export class Delivery {
+   private readonly listeners = new Map<string, Set<Send>>();
+   private readonly pushes: DeliveryQueue;
+   private readonly activePushes = new Set<string>();
+-  private readonly inFlight = { standard: 0, voip: 0 };
+ 
+   constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined) {
+     this.pushes = new DeliveryQueue(warnDropped);
+@@ -94,12 +93,14 @@ export class Delivery {
+       ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
+     }));
+     const ring = body.type === "call.ringing" ? body.call : undefined;
+-    await Promise.all(accounts.flatMap((account) =>
+-      [...(this.listeners.get(account) ?? [])].map((send) => send(frame, authorize, ring))));
++    // Each of the four event workers authorizes at most one socket at a time.
++    for (const account of accounts) {
++      for (const send of [...(this.listeners.get(account) ?? [])]) await send(frame, authorize, ring);
++    }
+   }
+ 
+   standard(account: string, payload: StandardPushPayload, eligible: CanSend = async () => true): void {
+-    this.enqueuePush(account, "standard", async (push, signal) => {
++    this.enqueuePush(account, async (push, signal) => {
+       const canSend = async () => !signal.aborted && await eligible().catch(() => {
+         this.warnDropped();
+         return false;
+@@ -109,30 +110,30 @@ export class Delivery {
+   }
+ 
+   voip(account: string, eligiblePayload: () => Promise<VoipPushPayload | undefined>): void {
+-    this.enqueuePush(account, "voip", async (push, signal) => {
++    this.enqueuePush(account, async (push, signal) => {
+       const payload = await eligiblePayload();
+       if (payload && !signal.aborted) await push.voip(account, VoipPushPayload.parse(payload), signal);
+     });
+   }
+ 
+-  private enqueuePush(account: string, kind: keyof Push,
+-    send: (push: Push, signal: AbortSignal) => Promise<void>): void {
++  private enqueuePush(account: string, send: (push: Push, signal: AbortSignal) => Promise<void>): void {
+     const push = this.push;
+     if (!push) return;
+     this.pushes.enqueue({ account, run: async () => {
+-      if (this.activePushes.has(account) || this.inFlight[kind] >= WORKERS) {
++      if (this.activePushes.has(account) || this.activePushes.size >= WORKERS) {
+         this.warnDropped();
+         return;
+       }
+       this.activePushes.add(account);
+-      this.inFlight[kind]++;
+       const controller = new AbortController();
+       let timer: NodeJS.Timeout | undefined;
+       const timeout = new Promise<void>((resolve) => {
+         timer = setTimeout(() => {
+           controller.abort();
+           this.warnDropped();
+-          resolve();
++          // Let an abort-aware adapter finish before advancing this recipient's queue.
++          timer = setTimeout(resolve, 50);
++          timer.unref();
+         }, PUSH_TIMEOUT_MS);
+         timer.unref();
+       });
+@@ -140,7 +141,6 @@ export class Delivery {
+         if (!controller.signal.aborted) this.warnDropped();
+       }).finally(() => {
+         this.activePushes.delete(account);
+-        this.inFlight[kind]--;
+       });
+       try {
+         await Promise.race([pending, timeout]);
+diff --git a/projects/yaarian/services/backend/src/index.ts b/projects/yaarian/services/backend/src/index.ts
+index d6e1f245..0889ca70 100644
+--- a/projects/yaarian/services/backend/src/index.ts
++++ b/projects/yaarian/services/backend/src/index.ts
+@@ -23,6 +23,7 @@ try {
+   const { DeployEnvRequired, readConfig } = await import("./config.js");
+   let config;
+   try {
++    if (process.env.DEPLOY_ENV === undefined) throw new DeployEnvRequired();
+     config = readConfig();
+   } catch (error) {
+     configMissing = error instanceof DeployEnvRequired;
+diff --git a/projects/yaarian/services/backend/src/rooms/media.ts b/projects/yaarian/services/backend/src/rooms/media.ts
+index b3aa8e31..afc5eb42 100644
+--- a/projects/yaarian/services/backend/src/rooms/media.ts
++++ b/projects/yaarian/services/backend/src/rooms/media.ts
+@@ -1,6 +1,7 @@
+ import { newOpaqueId } from "@yaarian/shared";
+-import { RoomServiceClient, ServerError } from "livekit-server-sdk";
++import { RoomServiceClient, ServerError, type VideoGrant } from "livekit-server-sdk";
+ import type { PoolClient } from "pg";
++import { z } from "zod";
+ 
+ import type { Config } from "../config.js";
+ import { one, transact } from "../db.js";
+@@ -9,6 +10,11 @@ import { HttpError } from "../http.js";
+ import type { Services } from "../services.js";
+ 
+ export class RoomCreateNotSent extends Error {}
++export const LIVEKIT_JWT_LEEWAY_SECONDS = 60;
++const CLEANUP_MARGIN_SECONDS = 5;
++const roomInfo = z.object({ name: z.string(), metadata: z.string().optional() });
++const roomList = z.object({ rooms: z.array(roomInfo).optional() });
++const participantList = z.object({ participants: z.array(z.object({})).optional() });
+ 
+ function failedBeforeSend(error: unknown): boolean {
+   if (error instanceof AggregateError) {
+@@ -27,11 +33,30 @@ export interface Media {
+ }
+ 
+ export function liveKitMedia(config: Config): Media {
+-  const client = new RoomServiceClient(config.LIVEKIT_URL, config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET,
+-    { requestTimeout: 2, failover: false });
++  const client = new RoomServiceClient(config.LIVEKIT_URL, config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
++  const origin = config.LIVEKIT_URL.replace(/^ws/, "http");
++  // The SDK's HTTP transport follows redirects. Reuse its grant signing and send one request directly.
++  async function roomRpc(method: string, body: object, grant: VideoGrant): Promise<unknown> {
++    const headers = await client.authHeader(grant);
++    const response = await fetch(new URL(`/twirp/livekit.RoomService/${method}`, origin), {
++      method: "POST", body: JSON.stringify(body), headers: { ...headers, "Content-Type": "application/json" },
++      redirect: "manual", signal: AbortSignal.timeout(2_000),
++    }).catch((error: unknown) => {
++      if (method === "CreateRoom" && failedBeforeSend(error)) throw new RoomCreateNotSent();
++      throw error;
++    });
++    if (!response.ok) {
++      const body = await response.text().catch(() => "");
++      const code = response.headers.get("content-type") === "application/json"
++        ? z.object({ code: z.string() }).safeParse(JSON.parse(body || "{}")).data?.code : undefined;
++      throw new ServerError("room_rpc_failed", "room_rpc_failed", response.status, code);
++    }
++    return response.json();
++  }
+   async function probe(callId: string) {
+-    const room = (await client.listRooms([callId])).find((room) => room.name === callId);
+-    return room ? { nonce: room.metadata } : null;
++    const result = roomList.parse(await roomRpc("ListRooms", { names: [callId] }, { roomList: true }));
++    const room = (result.rooms ?? []).find((room) => room.name === callId);
++    return room ? { nonce: room.metadata ?? "" } : null;
+   }
+   async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
+     if (!(error instanceof ServerError) || error.status !== 404 || error.code !== "not_found") return false;
+@@ -44,25 +69,25 @@ export function liveKitMedia(config: Config): Media {
+   return {
+     probe,
+     async open(callId, nonce) {
+-      const room = await client.createRoom({ name: callId, maxParticipants: 2, emptyTimeout: 60, metadata: nonce })
+-        .catch((error: unknown) => {
+-          if (failedBeforeSend(error)) throw new RoomCreateNotSent();
+-          throw error;
+-        });
++      const room = roomInfo.parse(await roomRpc("CreateRoom",
++        { name: callId, maxParticipants: 2, emptyTimeout: 60, metadata: nonce }, { roomCreate: true }));
+       if (room.name !== callId || room.metadata !== nonce) throw new HttpError(503, "internal");
+     },
+     async occupied(callId) {
+       try {
+-        return (await client.listParticipants(callId)).length > 0;
++        const result = participantList.parse(await roomRpc("ListParticipants",
++          { room: callId }, { roomAdmin: true, room: callId }));
++        return (result.participants ?? []).length > 0;
+       } catch (error) {
+         if (await confirmedAbsent(callId, error)) return false;
+         throw new HttpError(503, "internal");
+       }
+     },
+     async close(callId, identities) {
+-      await Promise.allSettled(identities.map((identity) => client.removeParticipant(callId, identity)));
++      await Promise.allSettled(identities.map((identity) => roomRpc("RemoveParticipant",
++        { room: callId, identity }, { roomAdmin: true, room: callId })));
+       try {
+-        await client.deleteRoom(callId);
++        await roomRpc("DeleteRoom", { room: callId }, { roomCreate: true });
+       } catch (error) {
+         if (!await confirmedAbsent(callId, error)) throw error;
+       }
+@@ -125,8 +150,8 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
+           SELECT 1 FROM calls c JOIN room_cleanup r ON r.call_id = c.id
+           WHERE c.id = $1 AND c.state NOT IN ('ringing', 'accepted')
+             AND clock_timestamp() >= COALESCE(c.latest_token_exp_at, r.created_at + interval '60 seconds')
+-              + interval '5 seconds'
+-        `, [callId]);
++              + $2 * interval '1 second'
++        `, [callId, LIVEKIT_JWT_LEEWAY_SECONDS + CLEANUP_MARGIN_SECONDS]);
+         if (expired) {
+           await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [callId]);
+           await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
