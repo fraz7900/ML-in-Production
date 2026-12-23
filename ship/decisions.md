@@ -5448,3 +5448,11 @@ six are the recommended options"). The operator's message, quoted:
 
 - The second short review of T-048 S1+S2 measured that neither the update nor VACUUM takes the old install ids out of the database files (only VACUUM FULL does, and not from the statistics). There is no real database yet, so the simple way is a condition: the first database with real people is made new, after 029. It never holds a plain id and needs no clean-up. This becomes a condition of the first outside tester.
 - F-T-048-71 and 72 (the README and a comment in 029 promise too much) are corrected in S3a, which changes the same README; the text of the pull request is corrected now. So the reviewed version 47455062 stays as it is.
+
+## D-359 (PENDING) (2026-12-23, 07:39 EST): the user has the first list; are the uploading and deleting parts of T-046 built?
+
+- Asked by: orchestrator, as agreed in D-349 ("build the list first, then decide"). The list: ship/reports/review-artifacts/T-046/first-list-2026-12-23.txt (read-only run of 378fc0d2 on 2026-12-23, 12:28 UTC; the first page is shown in the chat word for word).
+- Facts: 556 folders, 169.81 GB. 158.92 GB of it are installed packages, which are deleted and never moved. 83 folders could be moved today: 521.40 MB, of which 285.77 MB are on GitHub already. In the next 30 days 33 more folders with 164.93 MB would follow by themselves.
+- The rules of the list had one review (Opus, FAIL, 2 MAJOR); all findings are repaired, a second review has not run. The repaired rules gave the same 83 folders.
+- Question: (a) build the rest (upload, check, delete after your approval): about ten more slices with reviews. (b) (recommended) stop here: the space is in installed packages, not in work; keep the design and the code of the list in their branches, without further reviews and without merging, so that they can be taken up again. (c) Only finish and merge the list tool, so that it can be run now and then.
+- Answer: (open). Until then no agent works on T-046, and no review of it starts.
