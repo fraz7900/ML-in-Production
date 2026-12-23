@@ -5782,3 +5782,8 @@ six are the recommended options"). The operator's message, quoted:
 - Opus bbad20f0 (claude5): sound, 2 MAJOR and 10 MINOR points in the text (F-T-041-1261 to 1272). Storing instead of refusing is right; no deadlock in 120 mixed rounds with friend calls, the loops and the real closing order.
 - Rulings: 1261 first everything the asker can see, then the hidden reasons; 1262 the server says "closed" only for a stored end and the app waits for the server's word; 1266 a read of the own state; 1268 an own setting "practice requests" and a daily number for each recipient, as a slice before the switch; 1269 the words day_limit and person_limit; 1272 S6a is split. The others as proposed.
 - Revision 2 by 91c3cd25 (claude2); the same checker looks at the changed sentences; a fresh Astra after that. Then S6-0 (contract, by me).
+
+## D-411 (2026-12-23, 11:56 EST): orchestrator (spec owner): T-041 S5c1 after its first Opus review
+
+- Fresh Opus d8dd9a3f (claude4): PASS at c7c03b5d; 1101, 1103, 1104, 1121 to 1124 are fixed; 5 MINOR (F-T-041-1221 to 1225). S5c1 does not change now; a fresh Astra reviews this version (1241 to 1260) after 14:11.
+- 1221 (the list query reads ended calls too), 1222, 1223, 1225 go into S5c2, which has started (8aed57db, brief T-041/s5c2-brief.md); 1224 is a sentence of the text, corrected now.

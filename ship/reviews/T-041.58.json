@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c7c03b5dbdb3581d8f515594e475737bf79bad1b",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "d8dd9a3f-c12e-4502-b34a-e6b1e5aba41f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts"
+  ],
+  "written_at": "2026-12-23T16:56:00.129212+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS (round 1, dfe0e94d..c7c03b5d). No BLOCKER, no MAJOR, 5 MINOR (F-T-041-1221 to 1225). The loop ends every call that must end and no other call that I tried: friend and practice, ringing and accepted, caller and callee, block, suspended, banned, closed, not adult, restriction, switch off, switch row missing; a past restriction, a restriction of another kind, no consent, no friendship, unconfirmed email and causes of third people leave a call alone. State, event, reason and end_kind follow section 2 of the design; the usual expiry comes first. In forced orders beside hang-up, accept, block and ring sweep, each side first, there was one end and one event for each person, and no deadlock. A held row costs one wait of about 250 ms and is skipped. The loop never touches the row or the keys of a call without a cause. It uses one connection at a time. Status of the earlier points: 1101 fixed, 1103 fixed, 1104 fixed, 1121 fixed, 1122 fixed, 1123 fixed, 1124 fixed (1103/1121, 1104 and 1122 checked with their original breakages, each red now). Test 13 was not repeated; its numbers fit the script (5 held rows x 16 passes = 80 waits of 250 ms; 4 passes of the 30-second loop x 5 = 20 waits of 2 s; 50 s / 6 s = 9 long closes; one join every 700 ms = about 70).",
+    "findings": [
+      {
+        "id": "F-T-041-1221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 18,
+        "title": "The list query reads every ended call on each pass, so its cost grows with the history and not only with the live calls",
+        "evidence": "[missing context] ORDER BY c.id LIMIT 25 makes PostgreSQL expect 25 hits soon, so it walks calls_pkey and filters on the state. Normally nothing must end, so it walks to the end. Measured in my own schema: 100 live and 40,000 ended calls: 'Index Scan using calls_pkey, Rows Removed by Filter: 40000', 41,516 buffers, 9 to 14 ms; 4,000 live and 40,000 ended: 42 to 67 ms, 86,479 buffers. This is harmless today. Nothing in src or the migrations deletes calls, and the query runs every 3 s. By the planner's estimates (not measured) it leaves this plan only when the history is very large compared with the live calls. Suggestion, tried: read the live calls first (WITH live AS MATERIALIZED (SELECT id, caller, callee, kind, state FROM calls WHERE state IN ('ringing','accepted'))) and join the causes to that. Same rows; it reads the 4,000 live calls through the partial index in 0.6 ms, 28 ms in all, whatever the history. The query for one call is fine (0.14 ms).",
+        "test": "data/t041-s5c1-opus-r1/own-cost.test.ts (prints the plans and compares the rows of both forms).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "The README promises an end within about 3 seconds, which does not hold for more than 25 calls or for a held row",
+        "evidence": "[missing context] A pass ends at most 25 calls and the next one starts at the next tick of 3 s. I switched practice calls off with 80 live calls: 4 passes (56, 31, 6 and 0 of them still live after each; one place in the first list went to a call of an earlier test; passes of 58 to 389 ms), so about 12 s; 500 calls would take about a minute. The design accepts 25 per pass, but the operator who turns the switch off in an emergency reads 'So within about 3 seconds after an operator writes such a change by SQL, the calls end'. The PR text says the same. The design also expects up to about 20 s for a row held by a repair (row 22). Suggestion: say '25 calls every 3 seconds' in the README, or start the next pass at once after a full list.",
+        "test": "data/t041-s5c1-opus-r1/own-table.test.ts, 'many calls when the switch goes off'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-must-end-app.test.ts",
+        "line": 63,
+        "title": "Four breakages of stated promises stay green: two passes at once, a close that does not wait (in the loop and in the app), a missing switch row read as on",
+        "evidence": "[ordinary mistake] Both new loop test files stay green (33 of 33) with: 'running = pass()' instead of 'running ??= pass()' (must-end.ts, never two passes at once); 'await running' left out of close(); 'await mustEndClosed' left out of onClose in app.ts. calls-must-end.test.ts also stays green (30 of 30) when a kind without a switch row counts as on. The code is right in all four places. My tests cover the first two and the missing row, and turn red with those breakages; I have no test for the line in app.ts. The list of breakages in the PR text does not name these. Suggestion: take over my two short tests ('a pass that hangs is never joined by a second one, and the close waits for it' and 'a kind whose switch row is missing counts as off').",
+        "test": "data/t041-s5c1-opus-r1/run-mutants.mjs with twoPasses, closeDoesNotWait, closeNotAwaited, switchMissingRowIsOn; own-table.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1224",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s5c1-body.md",
+        "line": 52,
+        "title": "The text gives a wrong reason for leaving out the case 'missing email'",
+        "evidence": "[ordinary mistake] The text says 'the accounts table has no email'. Migration 028 adds accounts.email_confirmed_at, and 'missing email' in the design means that this is NULL; rooms/eligibility.ts refuses a join for it. The behaviour is right: the loop does not read the column, and a practice call with both times NULL goes on (my test checks that they are NULL). The author's healthy practice calls have NULL there too, so the case is covered without being named. Suggestion: correct the sentence, for example 'every practice call in these tests has an unconfirmed email'.",
+        "test": "migrations/028_email_confirmed_at.sql; data/t041-s5c1-opus-r1/own-table.test.ts, 'a practice call with neither email confirmed'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 345,
+        "title": "The acceptance tests in section 6 of the doc still ask for the old end of a suspended call",
+        "evidence": "[ordinary mistake] The note at the top and the changed rows of sections 1 and 8 are right (1101 and 1123 are fixed). Section 6 is not named as replaced: A3 still says that for a suspension or a ban both calls, one of them a ring, 'end with ended', and A4 lets the scan end a call with 'ended' after a consent delete or removed_at, which the loop leaves alone on purpose (D-147, design section 2). Whoever builds T-025 takes the tests from there. One more half sentence in the note is enough: 'and tests A3, A4 and A4b of section 6 where they name the end or the consent row'.",
+        "test": "Read: lines 345 to 362 against lines 3 to 10, 38 to 40 and design section 2.",
+        "decision": null
+      }
+    ]
+  }
+}
