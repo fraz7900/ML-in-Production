@@ -10,8 +10,8 @@ export const MAX_ROOM_TOKEN_LIFETIME_MS = ROOM_TOKEN_TTL_SECONDS * MS_PER_SECOND
 /**
  * The strict room-token response schema for a build, or null when the environment is unknown (fail closed).
  * Staging and production accept only a canonical `wss://` DNS origin; loopback `ws://` is accepted only where
- * `allowsLoopback` says so (development and test). The room JWT itself is limited to `wss://` separately, by the
- * signaling adapter (D-113): an origin that passes here can still be refused there.
+ * `allowsLoopback` says so (development and test). The signaling adapter checks the address again before the room JWT
+ * enters the SDK, and also requires `__DEV__` for loopback (D-113, D-241 Q2(a)).
  */
 export function roomTokenSchemaFor(environment: AppEnvironment | null) {
   return environment === null ? null : roomTokenResponseSchema({ allowLocalDev: allowsLoopback(environment) });

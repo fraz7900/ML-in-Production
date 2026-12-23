@@ -1,5 +1,4 @@
-import { Call, CallId, CallRequest, FriendshipId, utcMillis, type CallAction } from "@yaarian/shared";
-import { z } from "zod";
+import { CallId, CallRequest, CallView as CallViewContract, FriendshipId, utcMillis, type Call, type CallAction } from "@yaarian/shared";
 
 import type { ApiClient } from "../api/client";
 import { ApiError, RetryAfterApiError, type ApiErrorCode } from "../api/errors";
@@ -11,7 +10,6 @@ export const CALL_VIEW_HEADER = "Call-View";
 export const CALL_VIEW_VERSION = "2";
 const CALL_VIEW_HEADERS = { [CALL_VIEW_HEADER]: CALL_VIEW_VERSION } as const;
 
-const MARKER_KEY = "acceptedByThisSession";
 const MAX_RETRY_AFTER_SECONDS = 3600;
 const RETRY_AFTER_SECONDS = /^\d{1,4}$/;
 
@@ -26,23 +24,11 @@ export interface CallView {
   acceptedByThisSession: boolean | undefined;
 }
 
-function parseCallView(raw: unknown): CallView | null {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
-  const { [MARKER_KEY]: marker, ...rest } = raw as Record<string, unknown>;
-  if (MARKER_KEY in raw && typeof marker !== "boolean") return null;
-  const call = Call.safeParse(rest);
-  if (!call.success) return null;
-  if (!(MARKER_KEY in raw)) return { call: call.data, acceptedByThisSession: undefined };
-  // PR #77: the marker exists only on an accepted call; on any other state it is a malformed reply.
-  return call.data.state === "accepted" ? { call: call.data, acceptedByThisSession: marker as boolean } : null;
-}
-
-const CallViewResponse = z.unknown().transform((raw, ctx): CallView => {
-  const view = parseCallView(raw);
-  if (view !== null) return view;
-  ctx.addIssue({ code: "custom", message: "invalid call view" });
-  return z.NEVER;
-});
+/**
+ * The shared strict REST view (the marker is a boolean, and only on an accepted call), split into call and
+ * marker. The client drops unknown keys from the transform's input before this checks it (D-260).
+ */
+const CallViewResponse = CallViewContract.transform(({ acceptedByThisSession, ...call }): CallView => ({ call, acceptedByThisSession }));
 
 export type RoomTokenErrorKind = "http" | "network" | "invalid_response" | "invalid_input" | "lifetime" | "policy";
 
