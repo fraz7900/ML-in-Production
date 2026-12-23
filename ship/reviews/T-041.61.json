@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "caa0299eb20333d9dcaba1f969f3adc68e7d06e9",
+  "base": "19377682d92edad1849cd93645bf816712becf3a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cca9508c-1f1d-488e-ae37-c3ee9f1c473c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts"
+  ],
+  "written_at": "2026-12-23T19:24:34.952292+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at caa0299e for 34f9a1d9..caa0299e excluding A. 862 and 1082 fixed. All 13 occupancy-start tests and nine selected occupancy tests passed on the combined head. The four existing test edits are accurately listed and preserve assertions. Three advance to the first tick before checking real activity, the fourth closes 10 ms into that tick and still requires eight in-flight requests and a wait. The new boundary test checks zero reads through 2999 ms and one at 3000. The first poll is up to one interval later. Startup has no prior count to resume, and the join hook is already connected. The timing and shutdown text matches the current app, subject to A's 1081 exception to the README and PR return rule. The stop boundary is the first preClose hook, not synchronous entry to app.close(). When joining S5c1, signal both stops before registerEvents or any await, guard both late starts and await both completions before closing shared resources. No full suite, real LiveKit, independent replay of historical checks or merged S5c1 run.",
+    "findings": [
+      {
+        "id": "F-T-041-862",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 161,
+        "title": "Occupancy now stops before the events hook can wait for the database",
+        "evidence": "[ordinary mistake] The first preClose sets closing and calls occupancyLoop.close() before registerEvents registers its own hook. Abort and clearInterval happen before the first await. The pass checks cancellation before further requests and again after locking before finishCall. onClose awaits the outstanding pass. The test enters a held Revocations.close after observing a live poll and sees no additional reads over three intervals. The request-drain and sweep cases also pass. This stops occupancy while the other hook waits, without bounding that hook's own duration.",
+        "test": "occupancy-start.test.ts, single file with Vitest --maxWorkers=1 --no-cache. All 13 passed, including the held preClose, open request and sweep cases.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1082",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 222,
+        "title": "Closing while readiness waits for Redis leaves no startup pass",
+        "evidence": "[ordinary mistake] A normal ready completion can still install an interval before preClose. The immediate run was removed and the current app has one onReady hook with no wait after interval creation. Fastify can therefore stop it before the first tick. If readiness times out and preClose runs first, the closing guard at app.ts:244 prevents a late start. Tests cover close before the hook, during ping with a normal reply and after timeout with a late reply. No occupancy read means no end from those starts. A future waiting hook after interval creation would require revisiting this ordering.",
+        "test": "occupancy-start.test.ts, single file with Vitest --maxWorkers=1 --no-cache. Both startup-close orders, late ping and first-tick boundary passed.",
+        "decision": null
+      }
+    ]
+  }
+}

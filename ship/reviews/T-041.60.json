@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "19377682d92edad1849cd93645bf816712becf3a",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cca9508c-1f1d-488e-ae37-c3ee9f1c473c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T19:24:34.845096+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 19377682 (79f53639..19377682). F-T-041-1081 is not-fixed across initial provisioning. The same-room control ends at 30 s and 2,000 stable-SID virtual schedules matched the expected first end attempt, including failed polls. No new early end observed. The author's replaced-room example is acceptable under D-305 and design 4.2. The room change gets its own fresh count and the person already arrived in this call. That example does not cover the failure below. Successful accepted-call reads prune departed calls, even when the later LiveKit list fails. Nine selected tests passed at the combined head, including timer shutdown. The independent database test failed in two orders. I did not run the lower branch separately, the full suite or real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-1081",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 103,
+        "title": "A first visit can still be forgotten when the first room becomes ready across a poll",
+        "evidence": "[ordinary mistake] D-385(a), fix3 item 1 and design 4.2 require a return to leave the count running. Acceptance commits before provisioning (calls/routes.ts:596–616). The first SELECT sees room_sid NULL. During rooms(), the first room becomes ready and a brief visit is allowed before the first participants question. At lines 100–106 look consumes unwatched into a watch tagged NULL. At 3 s the first populated SID discards that watch and its seen set. The same person visits again between 27 and 30 s. Both visits were allowed by the real inbox handler in the same SID, every participant answer was empty, and the row ended at 60 s instead of 33. The same happens if the first visit comes just after the NULL look. Ready before SELECT ends at 30 s as expected. No replacement or restart occurred. Preserve call-level first arrivals separately from the room-specific count when the SID changes. The PR's unconditional pre-look return claim and README's return rule overstate what the loop delivers.",
+        "test": "From the worktree root run projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache --globals data/s4d-astra-r3/arrival.test.ts. The first test compares committed states in an isolated schema with simulated provisioning and LiveKit. The second measures attempts before the final lock guard.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 177,
+        "title": "An app with webhooks enabled and maintenance omitted retains pre-poll identities indefinitely",
+        "evidence": "[ordinary mistake] buildApp creates occupancy when the flag is on (app.ts:150) and can bind the webhook even without maintenance (app.ts:201–209). Only the maintenance branch starts passes (app.ts:223–245). For such a long-lived caller each allowed call now adds identities to unwatched and neither look nor forgetAllBut runs. The older arrival mark already retained call IDs. The executable sets maintenance:true, so this concerns custom buildApp callers. Construct the tracker only when a loop will consume it, or disable its input when no loop runs.",
+        "test": "Static trace of buildApp with CALL_OCCUPANCY_ENABLED and LIVEKIT_WEBHOOK_ENABLED true, maintenance omitted, through join-check.ts:136 and occupancy.ts:133–145,177. No heap measurement.",
+        "decision": null
+      }
+    ]
+  }
+}
