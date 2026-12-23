@@ -8,36 +8,33 @@
     "agent_id": "99abed24-b452-4e1b-974f-1ef87c63879f"
   },
   "branch": "agent/T-039-s0-tcp-probe",
-  "head_commit": "db794d86198309017951ca8f77e8d7c8f0dbdc58",
+  "head_commit": "cad7230d5ebc91c89f9b38574fd18c8270830cf0",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s0-tcp-probe",
   "files_changed": [
     "projects/yaarian/infra/docker-compose.tcp-probe.yml",
     "projects/yaarian/scripts/e2e-media.ts",
-    "projects/yaarian/scripts/e2e-media-tcp.ts"
+    "projects/yaarian/scripts/e2e-media-tcp.test.ts"
   ],
   "commands_run": [
-    "docker compose config/up --dry-run with and without -p (both project yaarian-tcp-probe)",
-    "synthetic assertTcpTransportStable negative checks (7/7 rejected, valid PASS)",
-    "npx tsx scripts/e2e-media-tcp.ts (3x PASS)",
+    "node --import tsx --test scripts/e2e-media-tcp.test.ts (12/12 PASS)",
+    "20x e2e-media-tcp.ts at 4x concurrency (20/20 PASS, 0 FAIL)",
     "E2E_EXPECT_TCP_PORT=7881 npx tsx scripts/e2e-media-tcp.ts (expected FAIL exit=1)",
     "npm run typecheck (PASS)",
     "npx tsc -p scripts/tsconfig.json (PASS)",
     "npm run lint (PASS)"
   ],
-  "test_output_tail": "Closed all 5 MINOR findings (F-T-039-1 to 5) on PR #190. Compose file now pins name: yaarian-tcp-probe (verified with and without -p). Real probe passed 3/3 (tcp:127.0.0.1:17881, subscriber=empty), wrong-port control failed exit 1, synthetic negative checks passed 7/7. Probe container stopped with stop livekit; shared containers untouched.",
+  "test_output_tail": "Fixed F-T-039-6 and remaining F-T-039-2 gap: dropped selectedCandidatePairChanges=1 and same-pair rules; every nominated, selected, or traffic-carrying pair must be tcp/loopback/expected port, and total bytes plus audio RTP packet counts must grow in both directions per peer. Committed Opus R2 test as scripts/e2e-media-tcp.test.ts (RED 8/12 -> GREEN 12/12). Real probe: 20/20 PASS at 4x concurrency; wrong-port control failed exit 1. Probe container stopped (not removed); shared containers untouched.",
   "metrics_files": [
     "slice=S0",
-    "head=db794d86198309017951ca8f77e8d7c8f0dbdc58",
+    "head=cad7230d5ebc91c89f9b38574fd18c8270830cf0",
     "pr=https://github.com/fraz7900/ML-in-Production/pull/190",
-    "closed_findings=F-T-039-1,F-T-039-2,F-T-039-3,F-T-039-4,F-T-039-5",
-    "audio_both_ways_tcp=yes",
-    "transport=tcp",
-    "remote_address=127.0.0.1",
-    "remote_port=17881",
-    "probe_runs_passed=3/3",
+    "closed_findings=F-T-039-6,F-T-039-2",
+    "oracle_tests=12/12",
+    "runs_20_4x=20/20",
+    "runs_20_4x_fail=0",
     "negative_control=failed_as_expected"
   ],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-23T03:45:31.419961+00:00"
+  "written_at": "2026-12-23T03:51:46.393928+00:00"
 }
