@@ -1,5 +1,6 @@
 import {
   AUDIO_CONFIRM_TIMEOUT_MS,
+  AUDIO_FINAL_READ_TIMEOUT_MS,
   AUDIO_POLL_INTERVAL_MS,
   EARPIECE_FIRST_OUTPUTS,
   createAndroidAudioBridge,
@@ -9,7 +10,11 @@ import { createAudioQueue } from "../src/calls/audioQueue";
 import { FakeClock } from "../test-support/callFakes";
 
 /** Drives a `FakeClock` forward in poll steps while `promise` is pending, with no real timers or sleeps. */
-async function settleWithClock<T>(clock: FakeClock, promise: Promise<T>, maxMs = AUDIO_CONFIRM_TIMEOUT_MS + 100): Promise<T> {
+async function settleWithClock<T>(
+  clock: FakeClock,
+  promise: Promise<T>,
+  maxMs = AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS + 100,
+): Promise<T> {
   let done = false;
   void promise.finally(() => {
     done = true;
@@ -485,5 +490,68 @@ describe("androidAudioBridge", () => {
     expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
     expect(await settleWithClock(clock, bridge.stop())).toEqual({ applied: true, sessionActive: false, route: "default" });
     expect(stopReads).toBe(2);
+  });
+
+  test("F-T-039-441: start does one final read when an in-flight read times out after a pause", async () => {
+    const clock = new FakeClock();
+    let reads = 0;
+    const s = makeSession({
+      getAudioOutputs: () => {
+        reads += 1;
+        if (reads === 1) return new Promise<readonly string[]>(() => undefined); // in-flight when deadline timer fires
+        return Promise.resolve(["earpiece"]);
+      },
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }), AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS + 100)).toEqual({
+      applied: true,
+      sessionActive: true,
+      route: "default",
+    });
+    expect(reads).toBe(2);
+  });
+
+  test("F-T-039-441: stop does one final read when an in-flight read times out after a pause", async () => {
+    const clock = new FakeClock();
+    let active = false;
+    let stopReads = 0;
+    const s = makeSession({
+      startAudioSession: async () => {
+        active = true;
+      },
+      stopAudioSession: async () => {
+        active = false;
+      },
+      getAudioOutputs: () => {
+        if (active) return Promise.resolve(["earpiece"]);
+        stopReads += 1;
+        if (stopReads === 1) return new Promise<readonly string[]>(() => undefined);
+        return Promise.resolve([]);
+      },
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
+    expect(await settleWithClock(clock, bridge.stop(), AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS + 100)).toEqual({
+      applied: true,
+      sessionActive: false,
+      route: "default",
+    });
+    expect(stopReads).toBe(2);
+  });
+
+  test("F-T-039-441: a getAudioOutputs that never answers still ends after 2 s plus 250 ms", async () => {
+    const clock = new FakeClock();
+    const startMs = clock.now();
+    const s = makeSession({ getAudioOutputs: () => new Promise<readonly string[]>(() => undefined) });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }), AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS + 200)).toEqual({
+      applied: false,
+      sessionActive: false,
+      route: "default",
+    });
+    expect(clock.now() - startMs).toBe(AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS);
   });
 });

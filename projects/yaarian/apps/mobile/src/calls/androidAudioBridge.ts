@@ -126,7 +126,7 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
       const remaining = deadline - now();
       if (remaining <= 0) return finalRead(predicate); // F-T-039-441: one final read after JS pause / deadline
       const read = await bounded(() => session.getAudioOutputs(), remaining, schedule);
-      if (!read.ok) return false; // timed out or threw; never log device names or library error text
+      if (!read.ok) return deadline - now() <= 0 ? finalRead(predicate) : false; // final read on deadline timeout; immediate false on throw
       if (predicate(read.value)) return true;
       const waitLeft = deadline - now();
       if (waitLeft <= 0) return finalRead(predicate);
