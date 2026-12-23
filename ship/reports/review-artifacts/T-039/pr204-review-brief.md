@@ -1,0 +1,24 @@
+# #204 (T-039 S4.3b, the one command that starts and stops everything for the phone test): first review
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- The head named in your prompt is checked out in your folder (branch `agent/T-039-s4-3-computer`); packages installed, shared code built. **Your object is `15400159..<head>`**, without the merge itself: six files under `projects/yaarian/scripts/` and one jest file, about 1,450 lines, more than a third of them tests. `15400159` is #203 (the helpers), reviewed separately; of its files this pull request changes only the messages in `e2e-backend.ts`, one field of the note in `phone-test-cleanup.ts`, and tests. Development tooling only: not the app, not the server. The size is accepted. GitHub checks are stopped for a billing reason; not a finding.
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only; tracked files with `git show origin/main:<path>`), folder `ship/reports/review-artifacts/T-039/`: **what the command must do: `s4-3-brief.md`** and the design `t039-s4-harness.md`, sections 3 (steps, table, ports) and 6 (privacy); the last pass `s4-3b-fix1-brief.md`; the text (path in your prompt); findings that it closes: 728, 804, 861, 862 in `data/reviews/pr203-opus-r1.json` to `-r3.json`. D-293, D-399 in `ship/decisions.md`; `docs/review-protocol.md`.
+- **Settled, not findings:** step 7 (watching and measuring) comes with S4.4 and ends with an exit code other than 0 until then; 726 and 746 (what the text filter lets through) are closed before S4.4; 841, 842, 863, 864.
+
+## Judge
+1. **Nothing foreign is ever touched:** another process with a reused number, a container or database of the ordinary development stack, a port mapping or app data of the phone that this run did not make. Go through every command that the tool can run and every signal that it can send.
+2. **Nothing is left behind silently:** a failure at each step, Ctrl-C at each step and twice, a hanging adb, a slow LiveKit stop, a backend that does not stop, a database that cannot be dropped. Is each leftover named with a command that really ends it, and does that command work when a person types it?
+3. **The note and `--stop`:** after a crash at each step; unreadable; written by a run that has not ended; two runs started at the same moment; a process that could not be noted. Is there a state from which a person cannot get out with what the screen says?
+4. **Order of the clean-up:** Metro, port mappings and the app before the backend and the database, LiveKit last. Two lists run this: can an entry be lost or run twice?
+5. **Privacy:** no serial, token, development key, handle or foreign address on the screen or in the note, also not inside an error text of adb, docker or the backend.
+6. **Is it usable** for a person who only reads the screen: one line for each step, plain words, what to do next, the right exit code?
+7. Tests: samples of deliberate breakages; do the doubles behave like the real tools where it matters (exit code 3 of the LiveKit script, adb's outputs, a process that ignores the first signal)? Is the text true?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- **Start no phone, `adb`, Docker, Metro or LiveKit.** Use doubles, or small processes of your own. The one run without a phone (it must stop at step 1 and leave nothing behind) is allowed only if no `adb` server is started by it: read first, and leave it out if you are not sure.
+- Change no file in place; changed copies only in `data/<name>` at the root of your folder, test cache off or inside it. At most 2 workers, about a minute per run. On the shared local Postgres only databases whose name you made yourself; end no process that you did not start.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.
