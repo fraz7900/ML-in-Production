@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "34f9a1d9adc8658d5023d1f855e919288ff9d824",
+  "base": "79f536395acf2877981053c0ae93d35b605bdda7",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b8cd706d-01a6-42d2-bac4-b59473b2cf6c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:07:30.670265+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 34f9a1d9 (79f53639..34f9a1d9, changes since 8a3c91e3). The old HTTP drain reproduction passes. 862 remains not-fixed before an earlier preClose completes. The same late stop signal also permits startup after a close request (1082). No new hang or rejected close observed. The older late timers are a separate pre-existing MINOR. The README and PR text now cover the resets and slow warning. Their absolute shutdown promise is still false and the return rule has the loop exception 1081.\nFlag off by default, unproven enabled refused in staging and production, proven enabled required there. The executable reads the config and uses maintenance. The join handler and loop share one occupancy object. 8/9 occupancy-start tests passed initially. A startup plugin timeout on the HTTP drain test passed on one solo retry. The real Fastify lifecycle harness with simulated DB, Redis ping and media passed close before ready, a later blocked preClose, timed-out readiness and an in-flight list. Two orders failed. Moving the stop back to onClose in a copy broke the later-hook control. The in-flight list control alone remained green on that mutant. The occupancy tests cover closing during a row wait and while questions are pending. No full suite, executable deployment, CI, S3c integration or real LiveKit. Keep the switch off pending the logged D-302 measurements described in the loop review.",
+    "findings": [
+      {
+        "id": "F-T-041-862",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 218,
+        "title": "An earlier preClose can still let occupancy poll during shutdown",
+        "evidence": "[ordinary mistake] D-375, fix2 item 4 and README line 67 require no new question or end when close begins. The HTTP drain now stops polling, but registerEvents at app.ts:155 registers its preClose first (delivery.ts:352). Revocations.close awaits a pending connection at auth/revocations.ts:57. The saved test starts the real listener on the app's instance with its database LISTEN pending, calls close just before a tick, waits for entry into that earlier hook and advances 30 ms. Requests rise from 2 to 4 before LISTEN is released. Close then resolves. This demonstrates new questions, without claiming a committed end. Signal occupancy before any waiting hook.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/lifecycle.test.ts --globals -t \"first preClose\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-863",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 67,
+        "title": "The slow warning can follow a valid end",
+        "evidence": "[ordinary mistake] Both texts describe checking before each further end. The test adds 10,001 ms during cleanup and sees both an ended row and a warning.",
+        "test": "src/occupancy.test.ts -t 'an end that was right'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-883",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 65,
+        "title": "Reset causes are listed",
+        "evidence": "[ordinary mistake] The README and PR body now include first arrival, two people, new room, answer gap over 10 s and restart. See loop 1081 for a deviation from the stated return rule.",
+        "test": "README.md lines 63–67 and pr-s4d-body.md, What starts the 30 s again",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1082",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 243,
+        "title": "Closing during a pending onReady ping can still start the loop",
+        "evidence": "[ordinary mistake] Fix2 item 4 explicitly forbids a starting loop from starting after close begins. Fastify can wait for normal readiness before running preClose. With the app in redis.ping(), invoke app.close(), yield an event-loop turn and allow ping to succeed before its timeout. The guard still sees closing=false and starts the loop. With immediate simulated pool replies both rooms and participants are requested before close resolves. The shipped timeout case runs in a different order. Signal the stop at close invocation and check that signal before starting. The executable installs signal handlers after startup, so this ordering is directly relevant to buildApp callers.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/lifecycle.test.ts --globals -t \"close called before Redis\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1083",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 225,
+        "title": "An abandoned onReady hook can start three older timers after teardown",
+        "evidence": "[ordinary mistake] After a simulated readiness timeout and completed close, resolving the ping registered intervals of 1, 60 and 15 s with sweep enabled and made a sweep room request. These unref timers can work against closed resources in a still-running process. The same unguarded starts precede this slice. Occupancy did stay off. No shutdown hang observed.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/lifecycle.test.ts --globals -t \"late ping after timeout\"",
+        "decision": null
+      }
+    ]
+  }
+}

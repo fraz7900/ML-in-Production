@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "79f536395acf2877981053c0ae93d35b605bdda7",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "f35f6870-9642-472d-a9f8-d97e0d2de45c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T15:07:30.488136+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 79f53639 (aa65f224..79f53639, above all d6e9ed55..79f53639): no BLOCKER, no MAJOR, one MINOR (a test gap). 861 IS CLOSED. By reading: an allowed join of somebody whom the call has not seen in this room clears the wait by itself and is remembered; without a watch there is no wait to clear; an answer that was asked before the arrival and lacks the newcomer starts none; a new room drops everything at the next question, and an end compares the room again under the lock. By simulation of the REAL loop in virtual time (round 2's random schedules, extended by outages of 2 to 9.5 s and by a check of each person's first arrival): 7,500 schedules, 71,435 ends, 0 within 29.75 s of a first arrival the server knew (soonest 29.750 s), 0 with two known people present, 0 early, never more than one connection, no question under a lock. The same check with the repair taken out: 67 wrong ends in 900 schedules, so it sees the fault. Also 15,360 systematic orders (before the first question, between looks, during the question, while the end waits for the row; one or two newcomers; staying 0 to 4 looks, 0 being allowed but never listed; every subset of five failed looks; with and without a new room): soonest end 30 s after the arrival, and every lone call ended. THE OTHER WAY ROUND: the rule cannot keep a lone call alive again and again. In the random runs without errors or slowness a lone call ended at most 33.2 s after the last thing that may start the wait by the design. Two people allowed as late as possible and never listed: ended at 84 s (design: under two minutes). The same person allowed again before every look: 30 s if listed, 33 s if never listed. Each new room or restart allows one more wait, as designed. Only a RETURN that falls between the question and the end delays the end, one look each time; it would have to hit that window (normally milliseconds) in every look to keep a call open for good. This is not new and belongs to 843. 881 IS CLOSED: 15, 16, 24 and 32 rooms that had one person and then hang: the empty call ends at 34, 34, 63 and 65 s (before: never within 10 minutes). In no case I ran does the new order end the call later than the old one, also not with 8 to 40 rooms that answer only every second or third time. With 40 such rooms of one person each it is still never ended within 5 minutes, as before; it fails toward 'not ended' and logs call_occupancy_failed. 882 IS CLOSED: passes of 9.1, 9.5 and 9.9 s now warn; the limit that starts waits again is still 10 s, so nothing is ended or reset differently. THE TWO CHANGED TESTS still test what they are named for: with the mark ignored both turn red; the new setup (the newcomer was there before) is what isolates the mark. MUTANTS of the loop against the author's tests: 17, 16 red for the right reason, 1 survivor (1062). ACCEPTED GAP (design 4.5, second join lost or still waiting): at most 2.45 s together in the simulation. SUITES at 34f9a1d9, which contains this loop unchanged: occupancy 73 passed; join and webhook intake 278 passed; start, orders, config, sweep and webhook 163 passed; typecheck passed; lint of the changed files passed. NOT VERIFIED: a real LiveKit, scripts/check.sh, the whole backend suite, the lock scans, the merge with S3c. THE LOGGED TEST WITH A REAL LIVEKIT MUST MEASURE: (1) the time from the allowed join to the first list that shows the person, above all whether a list asked AFTER the allowed join can still lack them; (2) the time between LiveKit reading the room and our answer, and from question to commit; (3) how long a phone whose network is cut stays listed; (4) whether an absent room answers 200 with an empty list; (5) whether a reconnect of the SDK sends a new participant_joined, and how often, because such joins are returns (843); (6) webhook delay and order; (7) from the accept to the first listing of each person and the gap between the two (D-305).",
+    "findings": [
+      {
+        "id": "F-T-041-1062",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 174,
+        "title": "No test holds the rule that somebody allowed again and again, but never listed, starts the wait only once",
+        "evidence": "[ordinary mistake] The code is right; the test is missing. `arrived` adds the identity to `seen`, and only this makes the second allowed join of a person whom no answer ever showed a return. Mutant arrival_not_seen (seen: watch.seen) leaves all of occupancy.test.ts and occupancy-orders.test.ts green. With it, a person who is allowed before each look and never listed keeps the call open for good (no end within 10 minutes; the real code ends it at 33 s). The author's test of a return uses somebody whom a look had shown. This is the one line that bounds the new rule (design 4.2: 'Each arrival counts once'), so a later change could take it away unseen. Suggestion: take over the test named below.",
+        "test": "data/s4d-opus-r3/lone.test.ts, 'the same phantom allowed again before every look changes nothing'. From the worktree root: SIM=1 MUTANT=arrival_not_seen projects/yaarian/node_modules/.bin/vitest run --reporter=verbose --config data/s4d-opus-r3/vitest.config.mjs data/s4d-opus-r3/lone.test.ts -t phantom (red; green without MUTANT).",
+        "decision": null
+      }
+    ]
+  }
+}

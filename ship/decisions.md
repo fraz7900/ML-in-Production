@@ -5622,3 +5622,16 @@ six are the recommended options"). The operator's message, quoted:
 
 - Astra a9156dbe (codex-academic): FAIL at dbceb1b3: F-T-048-301 (when a COMMIT is cut off, the dying connection can be handed to the next waiting request, which then fails too) and 302 (one loss gives two log lines or none, the README says one) MAJOR; 303 and 304 MINOR. The server survives a whole restart, as the fresh Opus had found.
 - Fix pass 1 by the author (Helium a7376707, brief T-048/s7-fix1-brief.md): a connection that is gone is thrown away by the transaction helper. Then a fresh Opus (321 to 340) and a fresh Astra (341 to 360).
+
+## D-385 (2026-12-23, 10:08 EST) PENDING: one more small correction on the 30-second rule (T-041 S4d)?
+
+- Asked by: the orchestrator. The last pass of D-375 is used. Fresh Opus f35f6870: PASS for both parts. Fresh Astra b8cd706d: FAIL for both, F-T-041-1081, 862 and 1082 MAJOR.
+- Facts: no call ends too early any more; both reviewers tried thousands of orders. What is left: (1) if somebody visits a call for a moment before the server's first look and comes back later, the empty call ends after 60 instead of 30 seconds. (2) When the server is being stopped, the loop can go on asking for some seconds in two rare cases (an older stop step waits for a silent database; the stop comes while the server is still starting). Calls are switched off, and the loop has its own switch, which is off.
+- Question: (a) recommended: one more small correction of a few lines (the reviewers have tried or described each), then a fresh Opus and a fresh Astra review. (b) Accept these three as known limits, with a short Astra review of the same version; they must then be closed before the loop's switch may go on.
+- Meanwhile S5a, which stands on this version, goes on; nothing in it depends on the answer.
+
+## D-386 (2026-12-23, 10:08 EST) PENDING: one more small correction on the program that slows down the USB connection (T-039 S4.6)?
+
+- Asked by: the orchestrator. The last pass of D-376 is used. Fresh Opus c3cb6102: FAIL at f855b866, F-T-039-661 MAJOR (new, came in with the last pass), 662 and 663 MINOR.
+- Facts: with fixed settings every measurement is right, and the planned measurement keeps its settings fixed. The error appears only if somebody lowers the speed limit during an interruption or just before it: then some data travel too fast, so the connection looks better than it is.
+- Question: (a) recommended: one more small correction (a few lines, already tried by the reviewer) with two tests, then a fresh Opus and a fresh Astra review. (b) Forbid it instead: the program refuses to change the settings during an interruption; also a few lines and two reviews. (c) Accept it and write into the instructions that settings are only changed between two measurements; then a short fresh review of the same version.

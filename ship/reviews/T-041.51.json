@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "34f9a1d9adc8658d5023d1f855e919288ff9d824",
+  "base": "79f536395acf2877981053c0ae93d35b605bdda7",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "f35f6870-9642-472d-a9f8-d97e0d2de45c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:07:30.547165+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 34f9a1d9 for the config part (79f53639..34f9a1d9, above all what is new since 8a3c91e3): no BLOCKER, no MAJOR, three MINOR of this change and one MINOR that is older. 862 is closed for what it described: with an open HTTP request no question starts after close() (the author's test, red without the hook). One narrow order is left (1063): another preClose hook runs before this one and can delay it, or make Fastify skip it. ORDERS TRIED with the real app and Postgres: close() without ready(), together with ready(), right after ready(), twice at once and again later; a start that fails because Redis does not answer; a pass under way that waits for LiveKit (close() waits for it, then nothing is asked); an onReady hook that Fastify gave up on and that goes on after the close (the loop does not start). None hangs. The hook itself only stops the loop and does not wait, so it adds no time and cannot fail by itself. 883 IS CLOSED: the README names all four things that start the wait again. 863 IS CLOSED: the check before each further end is described as it is. One sentence of the 843 text is too narrow (1061). The line counts in the text are right (1383/1148 and 204/167). Start rule and flag are unchanged since the last review. MUTANTS of app.ts against occupancy-start.test.ts: 4; no_preclose and start_during_close red; not_awaited survives (1064); preclose_not_closing survives and is as good as equivalent, because onClose sets the same flag and a start that failed has no open requests. ITEM 8 is 1065. Suites: start, orders, config, sweep and webhook 163 passed; join and webhook intake 278 passed; typecheck passed; lint of the changed files passed. NOT VERIFIED: the real executable with the flag on, a real LiveKit, scripts/check.sh, the whole backend suite, the merge with S3c (app.ts).",
+    "findings": [
+      {
+        "id": "F-T-041-1063",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 218,
+        "title": "An older preClose hook runs first: it can delay the stop of the loop by up to 10 s, or make Fastify skip it",
+        "evidence": "[missing context] Fastify runs preClose hooks one after another in the order they were added, gives each 10 s, and when one fails or takes longer it SKIPS the next one (fastify/lib/hooks.js, `wrap`: `if (err) { done(err); return }`). registerEvents (app.ts:155, delivery.ts:352) adds `revocations.close()` first, and that waits for a LISTEN still on its way when a WebSocket is just connecting. Measured with the real app: LISTEN silent for 5 s: the loop asked again 3.0 s after close() was called, close() took 5.0 s. LISTEN silent for 11 s: close() rejected with AVV_ERR_READY_TIMEOUT after 10.0 s, this hook never ran, and the loop went on asking after close() had settled (at 11.9 and 14.9 s), because onClose now only awaits `occupancyClosed`, which is undefined. When the loop is also closed in onClose, as at 8a3c91e3, the questions stop with the close. The README says that the loop starts no new question when the server closes. MINOR, an unlikely edge case: it needs a database connection that is silent for seconds, a WebSocket that is connecting, and a shutdown, all at once; an end in that time still follows every rule of the loop; and in the real executable a rejected close() exits at once (index.ts), so only the first 10 s count there. The rejection itself comes from the older hook, not from this change. Repair, tried and green for 5 s and 11 s: add this hook before registerEvents. As a safety net also `await (occupancyClosed ?? occupancyLoop?.close())` in onClose.",
+        "test": "data/s4d-opus-r3/close.test.ts, 'a WebSocket whose LISTEN takes 5 s' and '... 11 s' (both red; the control is green). From the worktree root: projects/yaarian/node_modules/.bin/vitest run --reporter=verbose --config data/s4d-opus-r3/vitest.config.mjs data/s4d-opus-r3/close.test.ts -t LISTEN. With MUTANT=trial_hook_first in front both are green; with MUTANT=trial_onclose the 11 s test is green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1061",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 65,
+        "title": "The text on returns says 'less than 3 seconds'; when looks fail, a return of almost 9 s does not save the call either",
+        "evidence": "[ordinary mistake] 'Somebody who comes back again and again for less than 3 seconds may therefore not save the call' is true only while LiveKit answers every look. A wait bears up to 10 s without an answer, so one single return can last nearly that long unseen. Reproduced: both had talked, B was away from 0 s, is allowed back at 21.1 s and stays until 29.9 s, the looks at 24 and 27 s fail: the call ends at 30 s, 0.1 s after the two were together for 8.8 s. In the random runs the longest such return was 9.0 s, and 7.4 s without any error, only with slow answers. This is the same picture as 861, for somebody who was there before. The behaviour follows the design (4.2, 'A return does not'; 4.5) and the author's own test 'a return of somebody seen before does not start the wait again', so only the text is the finding. But 843 is to be decided before the app learns to rejoin, and whoever decides should know that the limit is about 10 s and one return, not 3 s and many. Suggestion: '... for less than 3 seconds, or for up to about 10 seconds while LiveKit does not answer, may therefore not save the call.' The same sentence is in pr-s4d-body.md and in design 4.5.",
+        "test": "data/s4d-opus-r3/lone.test.ts, 'OBSERVED: a RETURN of 8.9 s together, two failed looks in it, saves nothing' (green, it records the behaviour): SIM=1 projects/yaarian/node_modules/.bin/vitest run --reporter=verbose --config data/s4d-opus-r3/vitest.config.mjs data/s4d-opus-r3/lone.test.ts -t RETURN. The random numbers: `returnsLongest` and `returnsLongestQuiet` in sim3.test.ts, seeds 11, 12 and 13.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1064",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 256,
+        "title": "No test holds that app.close() waits for the pass that is under way",
+        "evidence": "[ordinary mistake] The code is right; the test is missing. Without the line `await occupancyClosed` (mutant not_awaited) occupancy-start.test.ts stays green. close() then settles while a question or an end is still on its way, and the pools are closed under it. The loop's own close() is tested for this (occupancy.test.ts, 'closing with 48 hanging rooms ...'), the wiring in the app is not. Suggestion: take over the test named below.",
+        "test": "data/s4d-opus-r3/close.test.ts, 'a pass under way is awaited, and closing twice at once works': MUTANT=not_awaited projects/yaarian/node_modules/.bin/vitest run --reporter=verbose --config data/s4d-opus-r3/vitest.config.mjs data/s4d-opus-r3/close.test.ts -t 'under way' (red; green without MUTANT).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1065",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 225,
+        "title": "An onReady hook that goes on after the close still starts the maintenance, notice and sweep timers",
+        "evidence": "[ordinary mistake] Named by the author, on main before this change. Reproduced: Redis' ping held for longer than Fastify's 10 s, ready() given up, app closed, then the ping answers: the maintenance timer runs on a closed app (18 queries in 3.5 s on the test's shared pool). Not serious in the real server: when ready() fails, index.ts exits the process at once; the ping is limited to 1.5 s for the connection and 1.5 s for the command, so it should not reach 10 s; the app's own pools are closed by then, so the queries would fail and be logged as 'maintenance'. It can disturb tests that share a pool. Repair when somebody is there anyway: `if (closing) return;` right after `await redis.ping()`, which would also cover the loop's own check.",
+        "test": "data/s4d-opus-r3/close.test.ts, 'OBSERVED (item 8)' (green, it prints the number of queries).",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "f855b866c2a411ec111af34719b9a6f6b2f3bf9f",
+  "base": "93c1fc027576bdadacb7c56b46fb2f39c84831b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "c3cb6102-2c0e-4851-b842-8dd89009b751"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:07:39.952757+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at f855b866c2a411ec111af34719b9a6f6b2f3bf9f: one new MAJOR (661), two new MINOR (662, 663). 581, 582 and 583 are fixed as reported. 581: at a constant rate and delay a hold costs its time in every order tried and is not counted twice. The whole program ran on a virtual clock in 1,500 random schedules (1 to 5 connections, both directions, up to 4 holds), once with exact and once with late timers: no byte sooner than the model after a hold, against 477 and 472 bad schedules at 45ba7e6d. 661: if the rate is lowered shortly before or during a hold, booked pieces keep the time of the old rate, so the link looks better than it is; 45ba7e6d had this right. As planned (fixed settings for each block of 20 calls) the measurement does not meet 661. Plain delay, delay with rate, five-second hold and WebSocket opening are right: measured twice (load 6.8 and 4.6 on 16 cores), never early; at round trips of 100 to 1,000 ms at most 5 ms late, 8 ms with 8,000 bytes at a rate limit; with no delay up to 18 ms. The remaining errors there make the link look slightly worse, the safe direction. Bytes: 24 real streams of 1.5 MB with 3 to 58 holds for each pair and changing rates arrived equal. Only 127.0.0.1: both listeners seen there, the address is fixed in the code. The author's tests: 7 of 7 runs green, 3 of them on one core shared with a busy loop; 8 of 9 changed copies are caught. Earlier MINOR 604 (a delay of null is taken as 0) is still in the code, and the text still says nothing about 601 and 603; none of them was in the last fix brief. Not verified: typecheck, lint, check.sh, a phone, a quiet computer (load never below 4.5).",
+    "findings": [
+      {
+        "id": "F-T-039-581",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 96,
+        "title": "A short hold can count as transmission time on a rate-limited link",
+        "evidence": "[ordinary mistake] Fixed for a constant rate and delay. Virtual clock, 16,000 bytes/s, 800 bytes at 0 ms: hold 10 to 30 arrives at 80 (model 80, before 50); holds 10 to 30 and 30 to 50 at 100 (100, before 50); holds 10 to 30 and 60 to 80 at 130 (130, before 50); with 10 ms delay and a hold 25 to 45 at 105 (105, before 60); hold longer than the piece 560 (560). Three connections up and two down with 100 ms delay: all five at the model's time. A handshake that is over or not over: right. Random schedules: see the summary. The changed rate is a separate case, 661.",
+        "test": "data/s4-6-opus-r3/cases.mts, random.mts (first run make.mjs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-582",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 6,
+        "title": "Large bodies pay the one-way delay again when the queue fills",
+        "evidence": "[ordinary mistake] The limit is said truly in the file and in the text. Measured one way at 150 ms: 500,000 bytes 152 to 153 ms, 1,000,000 bytes 154 to 155, 1,500,000 bytes 304 to 307, 5,000,000 bytes 760 to 763 (the text says about 760).",
+        "test": "data/s4-6-opus-r3/bulk.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-583",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 231,
+        "title": "Later port pairs are read again after asynchronous startup begins",
+        "evidence": "[ordinary mistake] Fixed: the pairs are copied before the checks, and the listeners open from the copy. In a changed copy that reads the caller's list again the new test turns red. Both listeners of a running instance were seen on 127.0.0.1 only.",
+        "test": "data/s4-6-opus-r3/mutate.mjs, '583: caller's ports read again'; bulk.mts (addresses)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-661",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 99,
+        "title": "After a hold, booked pieces still travel at the old rate when the rate was lowered",
+        "evidence": "[ordinary mistake] rebook() books turn.ms again, which was worked out from the rate at the first booking, and set() leaves the bookings alone. So bytes that set out after the hold, when the lower rate has long been valid, arrive as if the old rate still held. Real sockets, a hold of 1 s, the rate lowered at its start, two runs each, time after the end of the hold: 800 bytes, 16,000 to 1,000 bytes/s: 51 and 51 ms, least possible 800; 50,000 bytes, 1,000,000 to 16,000 bytes/s: 50 and 51 ms, least possible 3,125. At 45ba7e6d the same runs give 809, 806 and 3,150, 3,147, so the last pass brought this in. It adds up over connections: six of them end 300 ms after the hold instead of 18,750 (virtual clock). It breaks two documented sentences: 'A message of n bytes never arrives sooner than n / rate' (text), and what had not arrived 'sets out when it ends' (file and text). Direction: the link looks better than it is, the dangerous one. Reach, said plainly: it needs a rate limit, a hold, and a rate lowered while a piece is booked, that is within 1/20 s before the hold or during it. The plan of S4.4 keeps the settings fixed for a block of 20 calls, so the planned measurement does not meet it. Size: at most 1/20 s of bytes at the old rate for each connection and direction. Possible repair, tried in a copy (fix.mjs): in rebook() work the time out from turn.bytes and the rate valid now, and call it from set() too while a hold is running. All rate cases with a hold are then right within 1 ms, and 500 random schedules stay free of early arrivals.",
+        "test": "data/s4-6-opus-r3/real.mts rate (real sockets); cases.mts, the lines 'rate falls'; fix.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 184,
+        "title": "Two cases in which a hold costs others too much: connections cut off during it, and a delay lowered before it",
+        "evidence": "[ordinary mistake] Virtual clock, 16,000 bytes/s. (a) release() takes a gone connection's booking out of the list but leaves its time in freeAt and in the bookings behind it. One connection cut off during a hold: the other arrives 100 ms after the hold instead of 50. Twenty cut off: 1,050 ms instead of 50 (at 45ba7e6d 540). (b) A piece booked with 1,000 ms delay, the delay then set to 0, a hold of 20 ms: 800 bytes that another connection sends after the hold arrive at 2,130 ms instead of 1,090 (at 45ba7e6d 1,100), because rebook() moves freeAt past the old delay and the link stands empty meanwhile. Both make the link look worse, the safe direction, and need a rate limit. (a) costs at most 1/20 s for each connection that is lost (more only below 20 bytes/s). Also, the comment in line 100 ('later than before') is not true after (a): the new time can be earlier than the timer.",
+        "test": "data/s4-6-opus-r3/cases.mts, the lines 'cut off' and 'delay 1,000 -> 0'",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.test.ts",
+        "line": 246,
+        "title": "No test notices when a hold costs too much, or when the rate changes around a hold",
+        "evidence": "[ordinary mistake] A changed copy in which the old bookings stay in front of the new ones (freeAt = max(freeAt, holdUntil)) passes all tests: the hold is then counted twice, but the upper limits of the new tests are 200 ms above the model. No test changes the rate while a piece is booked, which is why 661 was not seen. The other 8 changed copies turn red: no rebooking, only one direction (two copies), without the delay, all pieces at the same time, a gone connection stays booked, a sent piece stays booked, 583. The tests are steady: 4 runs at load 5.7 to 6.6 and 3 on one core shared with a busy loop, all green. Suggestion: one test with several booked pieces, where a double count exceeds the limit, and one with a rate lowered during a hold.",
+        "test": "data/s4-6-opus-r3/mutate.mjs, 'old bookings stay in front'; stable.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "79f536395acf2877981053c0ae93d35b605bdda7",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b8cd706d-01a6-42d2-bac4-b59473b2cf6c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T15:07:30.605796+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 79f53639 (aa65f224..79f53639, delta d6e9ed55..79f53639). One new MAJOR 1081. Tested the identical loop in the 34f9a1d9 stack. 861's early end is fixed. The opposite error adds up to a full wait for an identity forgotten before the first question. I found no ordinary repeated reset with stable SID and process. An approval between every pair of polls ended at 33 s. Two never-listed identities first allowed before the 27 and 54 s polls ended at 84 s. An allowance during every deciding question kept an empty call alive through 180 s on both heads compared, since the mark vetoes each end. That requires repeated coincident events. The deadline remains independent. No change to 843 assumed.\n73 occupancy and 2 order tests passed. Extended the 4,896 shipped orders by 10,368 cases in schedules.test.ts (--globals) covering first overlap, two newcomers, failures, lock, restart and room replacement. No early end after a first overlap with accurate lists and timely joins. With increased errors in the earlier simulation (sim.test.ts, seed 1081, 300 runs, 2,695 ends), zero ends with two known people and zero short runs below D-346. There were 60 ends with an unknown participant, up to 1.67 s together in this sample. The design 4.5 gap for missing or pending events remains. No hard commit bound. The changed setups in both mark tests first show the returning identity so the mark alone matters. Both failed on the combined mutant, as did the original 861 case, the younger-wait order and 9,001 ms warning tests. Both 861 controls still passed. See mutate.config.mjs.\nThe previous load harness had 3 red assertions out of 23, detailed under 881 and 882. No new starvation observed. No full suite, CI, integration with other slices, phones or real LiveKit. D-302 should log first list visibility versus acceptance, webhook allowance and actual connection, false empty or short lists with a real pair, absent room and no-show peer, disconnect persistence, rejoin, room replacement, LiveKit restart, webhook delay, order and leaves after deletion, gaps between answers and last question to commit. D-305 needs 20 calls per Wi-Fi, mobile, mixed and weak network condition plus 10 each with lost acceptance, swapping roles. Record both phone timelines and escalate a healthy end or first-to-second listing gap over 20 s.",
+    "findings": [
+      {
+        "id": "F-T-041-861",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 171,
+        "title": "A first allowed arrival during an existing count survives failed polls",
+        "evidence": "[ordinary mistake] The allowance immediately clears alone and records the identity. A pending answer missing the newcomer cannot start a count. In the 21.1 s case with failed polls at 24 and 27 s the row stayed accepted at 30 and ended at 60 after B left. The two original controls passed.",
+        "test": "src/occupancy.test.ts -t 'allowed at 21' and data/s4d-astra-r2-proof/schedules.test.ts --globals",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-881",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 150,
+        "title": "Hanging rooms with stale counts no longer indefinitely delay the prior examples",
+        "evidence": "[ordinary mistake] The 15, 16, 24 and 32 hanging-room cases ended at 34, 34, 63 and 65 s as in trial_881. The latter two exceed the prior harness's 60 s cutoff. In 88 paired 240 s runs against d6e9ed55 with hanging, mixed, slow or intermittent replies, 12 newly ended, 32 timed out on both and none newly timed out. This is a sample, not a fairness guarantee.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/order.test.ts --config data/s4d-astra-r2-proof/sim.config.mjs -t 881 and compare.test.ts with the same config",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-882",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 196,
+        "title": "The warning now includes passes over 9 seconds",
+        "evidence": "[ordinary mistake] 9,000 ms stayed quiet and 9,001 ms warned. Passes of 9.1, 9.5 and 9.9 s warned even though no end occurred in 10 simulated minutes. The former all-end assertion for 40 rooms taking 1.9 s each still fails as expected with 12 s between starts. The overrun and count reset thresholds remain strictly over 10 s.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/order.test.ts --config data/s4d-astra-r2-proof/sim.config.mjs -t 882 and src/occupancy.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1081",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 171,
+        "title": "An allowed first visit before the first poll is forgotten and a return doubles the empty wait",
+        "evidence": "[ordinary mistake] D-305, design 4.2 and fix2 item 1 allow each person's first arrival once and exclude a return. With real Postgres and the real inbox handler, A joins and leaves before the first participant question. Both A's first join and a separate visit at 28 s are allowed in the same room. Every 3 s list from zero is successfully empty. The row ends at 60 s instead of 30. With the first allowance during or just after the first poll it ends at 33 s. Without a watch, arrived stores only a call mark. The first look creates an empty seen set and drops the mark at lines 98–103. The next visit is therefore a newcomer and clears the running count. No lost webhook, timeout, SID change, restart or overlap is involved. This is a bounded extra wait, distinct from 843. Preserve knowledge of the first identity across initial watch creation.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache data/s4d-astra-r2-proof/first.test.ts --reporter=verbose (before fails, during and after pass). compare.test.ts with sim.config.mjs also gives 30 s before the delta and 60 s now.",
+        "decision": null
+      }
+    ]
+  }
+}

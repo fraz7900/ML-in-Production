@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "4e2f7cb0-9ddf-4ad5-8491-84d8cc870af1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:07:39.842482+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Opus second review, round 1, of T-047 S2 (8b8ba26e..097613cf, test code only). No BLOCKER or MAJOR; one MINOR about the PR text. (1) Each changed test still catches its fault: the old and the new version of both files ran side by side against scratch copies of join-check.ts. detach removed (F-T-029-1121): both postcommit tests red on their own assertion (['waiting', 1] and ['waiting', 1, 1, 0]), old and new alike. Record steps capped at 100 ms, and denial stored without its cleanup row: AT-late-commit (a) and (b) red, old and new, with the same assertions. Outdated-probe check removed: 'generation keeps changing' red ('denied' instead of a rejection), old and new. The F-T-029-1161 positive control passes on correct code, so the lock filter is not empty. (2) Longer budgets: no fault that the old tests were written for hides in them. After the decision's gate the reply is bounded by COMMIT_WAIT_MS (2 s), not by the budget, and the 1,350 ms window is unchanged. Only a decision that is merely slower passes now; that was an accidental check. The new lower bound adds strength: a check that gives up after two probes passes the old test and turns the new one red (297.9 ms). (3) The 1.4 s bound is safe on slow and fast computers: the test and joinClock both use performance.now() (monotonic, same process); Date.now() and the database clock play no part. The budget starts after the test's start mark, and the check can end early only by the whole-millisecond rounding in limitWaits (left < 1), so at least about 1,499 ms pass. Measured 25 times: 1,499.5 to 1,501.9 ms, 79 to 152 probes. A slow computer only makes it longer. (4) The wait for the held COMMIT looks only at this suite's own sessions and at the one statement that the one-shot trigger can hold; the call row is locked by then, and about 2.4 s remain for the holder to queue. With a condition that never matches both tests end red after 5.1 to 5.2 s, without an unhandled error. (5) The 20 loaded runs are fair: at the author's 1 red in 5, twenty greens by chance have a probability of about 1%. A deterministic slowdown is the stronger proof: with every decision 600 ms slower all five old tests go red and all five new ones pass. Own load: 4 green runs of each whole file (42 and 29 tests), one worker each side by side, load average 4.6 to 6.1. The old join-check postcommit test failed once by itself during the fault runs (load 6 to 9), with the assertion of the log.",
+    "findings": [
+      {
+        "id": "F-T-047-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 121,
+        "title": "The list of tight spots in the PR text leaves out the 1 s poll in the removal file's postcommit test",
+        "evidence": "[ordinary mistake] The brief (Build 4) asks for a list of the places that stay tight, and the PR text lists places with up to about 1.2 s to spare. The expect.poll at join-removal.test.ts:121 (cleanup waits on the call lock) has no timeout, so vitest's default of 1,000 ms applies (vitest/dist/chunks/index.D5jWOaqm.js:7369). It is in one of the tests this change makes steadier and has about 1 s to spare. The line is older than this change and did not fail in any run on correct code; only the text is incomplete. Fix: one more row in the table, no code change needed.",
+        "test": "Read from the code. In the scratch copy data/t047-s2-opus/m-noclean, where the cleanup never comes, the test ends red on this poll (1.9 s in all).",
+        "decision": null
+      }
+    ]
+  }
+}
