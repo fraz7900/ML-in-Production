@@ -178,8 +178,18 @@ describe("S5d-2 (P-static): a lock that mentions accounts is refused", () => {
     ["LOCK after a block comment", "/* x */ LOCK TABLE accounts"],
     ["LOCK after a line comment", "-- x\nLOCK TABLE accounts"],
     ["LOCK in a DO block", "DO $$ BEGIN LOCK TABLE ACCOUNTS; END $$"],
+    ["LOCK after a statement and a comment", "SELECT 1; -- x\nLOCK TABLE accounts"],
+    ["LOCK after a placeholder", "${x} LOCK TABLE accounts"],
+    ["LOCK in a function body", "CREATE FUNCTION f() RETURNS void AS $$ BEGIN LOCK TABLE accounts; END $$ LANGUAGE plpgsql"],
+    ["quotes as the only separators", 'SELECT 1 FROM"accounts"FOR UPDATE'],
   ])("refuses %s", (_name, sql) => {
     expect(caught(sql)).toEqual(["chat.ts"]);
+  });
+
+  it("refuses a second LOCK beside the own-row statement in the same literal", () => {
+    const mutated = mutate("consent/routes.ts", "WHERE id = $1 FOR NO KEY UPDATE",
+      "WHERE id = $1 FOR NO KEY UPDATE; -- x\\nLOCK TABLE accounts");
+    expect(pStatic(mutated).map(({ file }) => file)).toEqual(["consent/routes.ts"]);
   });
 
   it.each([
