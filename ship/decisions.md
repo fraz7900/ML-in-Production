@@ -5759,3 +5759,14 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus d1b9c7a5 (claude4): PASS at 75fe23e8: 881 to 893 and 895 are fixed, 894 partly; 8 MINOR (F-T-039-921 to 928). In 22 of 24 deliberate endings of the real tool nothing was left; the other two are 921.
 - The code of #204 does not change now; Astra reviews this version (901 to 920) after 14:11. 928: four sentences of the text are corrected now (no code).
 - 921 to 927 and the rest of 894 are the first commit of S4.4, which builds on these files. 921 and 923 must be closed before a person uses the command with real phones. Until then: after closing the window during the start of LiveKit, wait a few seconds before --stop.
+
+## D-407 (PENDING, 2026-12-23, 11:45 EST): question to the user: do we tell somebody that our staff have barred them from practice calls?
+
+- Asked by the orchestrator, from the design of T-041 S6 (Opus 91c3cd25, claude2), section 14. Nothing waits for the answer; it changes one line, and the feature is off.
+- Options: (a, recommended) yes, in neutral words: "Practice calls are not available to you right now." They stop asking in vain, and nobody else learns of it. (b) No: every request looks as if nobody had time; that hides the bar for a while, but misleads the person.
+
+## D-408 (2026-12-23, 11:45 EST): orchestrator (spec owner): T-041 S6, the first version of the design
+
+- Design: T-041/t041-s6-design.md (revision 1). Rulings so far: no push in the first version, a request lives 60 seconds; the server never joins two people by itself; if the other person cannot or does not want to be asked for a reason that the asker cannot see (busy, receiving off, quiet hours, barred, no confirmed email), the request is stored, never shown to them, and runs out like an unanswered one, instead of a refusal that could be used to find out when somebody is on the phone or asleep. This changes the comment at talk.ts:59.
+- An independent Opus (claude5) checks the design now (F-T-041-1261 to 1280), a fresh Astra after it. S6-0 (contract) and S6a start only after that.
+- To be settled before the switch is turned on: how long talk requests are kept (they say who asked whom; proposal 30 days), and talk/** joins ship/critical_paths.txt.
