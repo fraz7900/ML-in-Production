@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "d823bc461cee213e72800f14a87585418f0f58af",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b1ed6beb-f5d2-4515-8127-77efb914ffb0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T05:05:47.653806+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS on d823bc461cee213e72800f14a87585418f0f58af for the four-file delta from 19638312. F-T-033-81, 82 and 84 fixed. F-T-033-83 not-fixed in part and open as MINOR. No regressions or new findings. All 68 tests across the five authorized files passed, with 46 lock sites and zero S0 violations. Two targeted tests in changed copies passed, including a demonstration of the remaining privacy coverage gap. All 86 prior session test assertions and four reproduction assertions remain in order. The three original response checks still exercise renewal, sign-out and refused renewal with the same token. No existing assertion was weakened. The run used bash data/astra185fresh/run.sh. Scope excludes full CI and execution of the mobile app.",
+    "findings": [
+      {
+        "id": "F-T-033-81",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 66,
+        "title": "Both session handlers refuse bodies before authentication or side effects",
+        "evidence": "[ordinary mistake] Fixed. Commit 2ce2eaa9 matches the saved reproduction byte for byte. Lines 66 and 89 reject every defined parsed body before requestSession, the renewal limit, transaction, UPDATE or DELETE. Twelve real HTTP requests with valid credentials and JSON bodies returned 400 invalid_request. Spies counted zero session lookups, rate checks, pool connections or queries, and the row stayed identical. With no body or content type, the same client got 200 then 204, two lookups and one sessionRenew check. The row was gone and the protected read returned 401. The committed budget test also passed.",
+        "test": "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 77,
+        "title": "The specified 30-day expiry applies even to a later existing expiry",
+        "evidence": "[missing context] Fixed by specification clarification. T-033 sets expiry to the database clock plus 30 days. No implementation change was required. A 31-day fixture renewed over HTTP returned and persisted the same timestamp within the database time bounds plus 30 days.",
+        "test": "data/astra185fresh/F-T-033-81.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 388,
+        "title": "The privacy test misses WebSocket upgrade headers and the close reason",
+        "evidence": "[ordinary mistake] Not-fixed in part. Test 7 now detects the token and hash in serialized REST headers and captured messages and checks the selected subprotocol. The close listener keeps only the code. In the changed copy, a one-time server headers listener added the fixture hash to X-Review-Canary on upgrade and the server socket sent the hash as the reason for close code 1008. The probe verified the header was added and the client received that exact reason. All existing privacy assertions still passed. The same assertions detected both values when inserted into a REST header or message. Capture all upgrade response headers and the close reason and check both for the fixture secrets. This is a test gap. No actual disclosure was observed on the unchanged server.",
+        "test": "data/astra185fresh/session-routes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 138,
+        "title": "REST now exercises the same token after the original expiry",
+        "evidence": "[ordinary mistake] Fixed. Test 1b saves the original expiry returned by PostgreSQL, renews with the same token, waits for the database clock to exceed the saved timestamp and then requires 200 from the protected profile route using that token. Both 1 and 1b passed.",
+        "test": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
