@@ -23,6 +23,7 @@ function fakeRoom() {
     },
     on: (event, handler) => void handlers.set(event, [...(handlers.get(event) ?? []), handler]),
     off: (event, handler) => void handlers.set(event, (handlers.get(event) ?? []).filter((item) => item !== handler)),
+    localParticipant: { publishTrack: async () => ({}), unpublishTrack: async () => undefined, trackPublications: new Map() },
   };
   return { room, calls, fire: (event: string) => (handlers.get(event) ?? []).forEach((handler) => handler()), count: (event: string) => (handlers.get(event) ?? []).length };
 }

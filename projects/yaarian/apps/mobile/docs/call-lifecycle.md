@@ -342,9 +342,14 @@ Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the c
 scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
 and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
 await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
-audio-only SDK `Room` (`connected` mirrors the SDK state, connect options pass through with `autoSubscribe`, the
-disconnect event is surfaced) and its `publishAudio` rejects with `capture_unavailable` while `NATIVE_CAPTURE_ENABLED` is
-false. `nativeBridges.createUnavailableNative` is the shipped native stack for that state: audio start fails (the join
+audio-only SDK `Room` for one call (`connected` mirrors the SDK state, connect options pass through with
+`autoSubscribe`). `publishAudio` publishes the raw audio track the capture bridge owns (`PublishableCaptureTrack`) as the
+microphone and never asks the SDK to open one. The microphone can open while a publish is still negotiating and stays open
+until the connection closes, so a disconnect, a failed publish, a late publish, and a lost or reconnecting room all stop
+the track and disconnect. An SDK reconnect therefore ends the call (to be revisited before beta).
+`readPublishTransport` returns only the transport and remote port of the publishing connection, never an address.
+`nativeBridges.createUnavailableNative` is still the shipped native stack while `NATIVE_CAPTURE_ENABLED` is
+false: audio start fails (the join
 fails closed with `connection_error` and one `end`), capture permission is denied, no track is acquired. Callee Accept
 ships off through `rollout.CALL_ACCEPT_ENABLED = false` (D-112). The flag-on native bridges are the D-004 device
 follow-up.
