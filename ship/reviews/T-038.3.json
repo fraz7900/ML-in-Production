@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-038",
+  "verdict": "PASS",
+  "reviewed_head": "80cb83c7a1dfee560407de28119c8c4e498a977f",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "98ac8359-efd2-4298-956e-66df4e420a73"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:21:48.323278+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR 187 at 80cb83c7a1dfee560407de28119c8c4e498a977f against 01562026. Six MINOR findings. The directory defect is confined to the optional test argument. Neither production caller supplies it. No existing file requires earlier transaction-local state. All 23 prefixes resumed across alternating pools on an initially empty schema. At READ COMMITTED each contender takes the transaction lock before a fresh filename lookup, skips committed files and can apply a pending file after another server rolls back. Two pools produced exactly one row per file. Ordinary SQL failure restored DDL and data, returned the sole client, left file three unattempted and resumed after repair. Typecheck, lint and 360 tests in 25 files passed with --no-fsModuleCache. The loader tests detected 12 of 15 mutations. Two of six additional probes failed as detailed in F-T-038-21 and F-T-038-22. No full CI, live old-server traffic, CLI startup/seed logging or notification delivery verification.",
+    "findings": [
+      {
+        "id": "F-T-038-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 134,
+        "title": "A directory URL without a trailing slash can execute SQL from its parent",
+        "evidence": "readdir(directory) enumerates the requested directory, but new URL(file, directory) replaces its final path component when pathToFileURL(dir) has no trailing slash. With 001_one.sql both inside and above the directory, migrate succeeded, recorded 001_one.sql, created the parent file’s unrelated table and left the intended table absent. With no parent copy even a valid folder fails. Both production callers use the slash-terminated default. Resolve files with join(fileURLToPath(directory), file) or normalize the directory URL before use and test both forms.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-21.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-22",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 134,
+        "title": "The whole-file rollback promise assumes the SQL leaves transaction control to the loader",
+        "evidence": "A synthetic file containing CREATE TABLE committed(n int), COMMIT and SELECT 1/0 in sequence raised 22012 but the table survived without a tracking row. Base runs the same raw SQL inside transact. No current migration issues a top-level COMMIT or ROLLBACK. Document this restriction for authors and consider a check for top-level transaction control that distinguishes function bodies.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-22.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 19,
+        "title": "Line-based diagnostics can hide a refused name and report a spurious duplicate",
+        "evidence": "On GNU ls, a single filename containing 001_first.sql, LF, then 002_second.sql alongside 002_duplicate.sql makes the line-based grep print nothing (exit 1) and the duplicate pipeline print 002. The loader rejects the first name. Use a Node readdirSync diagnostic with the loader’s regex, JSON.stringify for display, and a count of valid prefixes.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-23.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/migration-loader.test.ts",
+        "line": 84,
+        "title": "The refusal tests miss database access before validation",
+        "evidence": "All 13 loader tests still passed with await pool.query(\"SELECT 1\") inserted before migrationFiles. Empty tables only show that no DDL persisted. Use an unconnected pool with a spy on connect and query for both malformed and duplicate names and assert zero calls.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-24.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/migration-loader.test.ts",
+        "line": 131,
+        "title": "Concurrent new loaders do not establish compatibility with the original lock key",
+        "evidence": "Removing the lock made the concurrent-start test fail on pg_type_typname_nsp_index, but replacing 786195022 with 786195023 left all 13 tests green. T-038 requires the same lock. Hold 786195022 on the owner connection and verify the new loader waits for that lock before applying a pending file, then release it and check completion.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-25.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-26",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/migration-loader.test.ts",
+        "line": 117,
+        "title": "The failure test cannot distinguish never attempting file three from rolling it back",
+        "evidence": "All 13 tests passed when a mutation rolled back file two, started another transaction, executed later files and rethrew the original error so their DDL rolled back too. Acceptance test 3 requires no attempt. Have file one create a sequence and file three call nextval. Assert is_called is false immediately after failure and true after repair. A separate max-one pool probe verified this and idleCount=1 on the reviewed head.",
+        "test": "ship/reports/review-artifacts/T-038/F-T-038-26.sh",
+        "decision": null
+      }
+    ]
+  }
+}
