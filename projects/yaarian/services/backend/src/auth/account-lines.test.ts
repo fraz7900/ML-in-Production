@@ -112,12 +112,15 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
     expect(stored.rows).toEqual([{ install_id: null, install_hash: hashOf(fromOldServer) }]);
   });
 
-  it("answers the ordinary 409 to every phone already there, in either letter case", async () => {
+  // S3a: a phone that has an account may replace it, so the accounts here are used ones, which are asked about.
+  it("finds every phone already there in either letter case: 409 if its account was used (S3a asks), 403 if banned", async () => {
+    await old.pool.query("UPDATE accounts SET profile_set = true WHERE status = 'active'");
     const before = (await old.pool.query("SELECT count(*) FROM accounts")).rows[0]!.count;
     for (const [index, installId] of [known, banned, fromOldServer].entries()) {
+      const expected = installId === banned ? [403, { error: "suspended" }] : [409, { error: "conflict" }];
       for (const [spelling, value] of [installId.toLowerCase(), installId.toUpperCase()].entries()) {
         const response = await register(value, `taken_${index}_${spelling}`);
-        expect([response.statusCode, response.json()]).toEqual([409, { error: "conflict" }]);
+        expect([response.statusCode, response.json()]).toEqual(expected);
       }
     }
     expect((await old.pool.query("SELECT count(*) FROM accounts")).rows[0]!.count).toBe(before);
@@ -150,7 +153,8 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
   it("keeps the id and its hash out of every other column, log line, reply, error and limiter key", async () => {
     const response = await register(fresh.toUpperCase(), "quiet_owl");
     expect(response.statusCode).toBe(201);
-    expect((await register(fresh, "quiet_twin")).statusCode).toBe(409);
+    // Since S3a the same phone replaces its unused account: that path must not show the id either.
+    expect((await register(fresh, "quiet_twin")).statusCode).toBe(201);
     // A database error during a registration: the driver's error object carries the refused row.
     await old.pool.query("ALTER TABLE accounts ADD CONSTRAINT refuse_boom CHECK (handle NOT LIKE '%boom%') NOT VALID");
     const failing = randomUUID();

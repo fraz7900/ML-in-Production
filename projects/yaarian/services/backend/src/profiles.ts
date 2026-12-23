@@ -27,9 +27,14 @@ export function registerProfiles(app: FastifyInstance, { pool, config, rate }: S
 
   app.get("/v1/me/profile", async (request) => {
     const id = await viewer(pool, request);
-    const row = await one(pool, `SELECT ${PROFILE} FROM accounts WHERE id = $1 AND profile_set`, [id]);
-    if (!row) throw new HttpError(404, "not_found");
-    return ProfileCard.parse(row);
+    // F-T-048-142: the account may have stopped being active since its sign-in was checked. A closed one can already
+    // carry its internal handle, so only an active row is turned into a reply; the others end as their sign-in does.
+    const row = await one<{ profileSet: boolean }>(pool, `
+      SELECT ${PROFILE}, profile_set AS "profileSet" FROM accounts WHERE id = $1 AND status = 'active'`, [id]);
+    if (!row) throw new HttpError(401, "unauthorized");
+    const { profileSet, ...card } = row;
+    if (!profileSet) throw new HttpError(404, "not_found");
+    return ProfileCard.parse(card);
   });
 
   app.put("/v1/me/profile", async (request) => {

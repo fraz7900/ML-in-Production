@@ -180,7 +180,7 @@ export function buildApp(options: Options = {}) {
     mustEndClosed = mustEnd?.close();
   });
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
-  registerAuth(app, pool, services.rate);
+  registerAuth(app, services);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);

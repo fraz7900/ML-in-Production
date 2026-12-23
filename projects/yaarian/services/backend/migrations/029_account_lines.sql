@@ -5,7 +5,8 @@ UPDATE accounts SET install_hash = encode(sha256(convert_to(install_id::text, 'U
   WHERE install_id IS NOT NULL;
 -- No table rewrite here, or in any migration of a table that snapshot() in db.ts reads: a rewrite (ALTER COLUMN ...
 -- TYPE) is not MVCC-safe, so a running server can find no account and answer 401 (F-T-048-31). ANALYZE takes the old
--- ids out of the planner statistics. Old row versions keep them until VACUUM, which cannot run here (README).
+-- ids out of the planner statistics. Their bytes stay in the data files, also after a plain VACUUM (README): the first
+-- database with real people is made new, after this file (D-358).
 UPDATE accounts SET install_id = NULL WHERE install_id IS NOT NULL;
 ANALYZE accounts;
 -- A plain id is never stored again, by any statement, also with triggers off.

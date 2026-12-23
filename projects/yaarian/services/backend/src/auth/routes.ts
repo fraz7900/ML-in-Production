@@ -1,24 +1,20 @@
-import { createHash, randomBytes } from "node:crypto";
-
 import {
-  RegisterRequest, RegisterResponse, RenewSessionResponse, SessionToken, newOpaqueId,
+  CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, RegisterRequest, RenewSessionResponse,
+  SessionToken,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
 import { admitAuthenticated } from "../admission.js";
 import { containsObviousNameOrPlace } from "../catalog.js";
-import { DAY_MS } from "../config.js";
-import { dbNow, one, transact, type Db } from "../db.js";
+import { one, transact, type Db } from "../db.js";
 import { HttpError, parse } from "../http.js";
-import type { RateLimiter } from "../limits.js";
+import type { Services } from "../services.js";
 import { requestDeadline, type Deadline } from "./deadline.js";
+import { SESSION_TTL_SECONDS, digest, registerAccount } from "./replace.js";
 import { lookupSession, type Session } from "./session-lookup.js";
 
 export type { Session };
-
-const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
@@ -39,30 +35,26 @@ export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
   return requestSession(pool, request).then((session) => session.accountId);
 }
 
-export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter): void {
+export function registerAuth(app: FastifyInstance, { pool, config, rate }: Services): void {
   app.post("/v1/accounts", async (request, reply) => {
     const body = parse(RegisterRequest, request.body);
+    // Its form is checked before the database is read; the value is never logged.
+    const closeAccount = parse(ExistingAccountValue.optional(), request.headers[CLOSE_ACCOUNT_HEADER.toLowerCase()]);
     if (containsObviousNameOrPlace(body.handle)) throw new HttpError(400, "invalid_request");
     await rate.check("registerGlobal", "all");
     const installId = body.installId.toLowerCase();
     await rate.check("register", installId);
     // Only the hash goes to the database, so no statement, error or log of it can show the id.
-    const installHash = digest(installId);
-    const result = await transact(pool, async (db) => {
-      const accountId = newOpaqueId("acct");
-      const sessionToken = `yr1_${randomBytes(32).toString("base64url")}`;
-      const expiresAt = new Date((await dbNow(db)).getTime() + SESSION_TTL_SECONDS * 1000);
-      const inserted = await one(db, `
-        INSERT INTO accounts (id, install_hash, handle, client_version, terms_version, declared_adult)
-        VALUES ($1, $2, $3, $4, $5, true) ON CONFLICT DO NOTHING RETURNING id
-      `, [accountId, installHash, body.handle, body.clientVersion, body.acceptedTermsVersion]);
-      if (!inserted) throw new HttpError(409, "conflict");
-      await db.query("INSERT INTO sessions VALUES ($1, $2, $3)", [digest(sessionToken), accountId, expiresAt]);
-      return RegisterResponse.parse({
-        accountId, handle: body.handle, sessionToken, expiresAt: expiresAt.toISOString(), ageAssurance: "declared",
-      });
-    });
-    return reply.header("cache-control", "no-store").code(201).send(result);
+    const outcome = await registerAccount(pool, { installHash: digest(installId), handle: body.handle,
+      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount },
+    config.DISCOVERY_CURSOR_SECRET);
+    reply.header("cache-control", "no-store");
+    if (outcome.kind === "confirm") {
+      // The one reply that carries the value. Nothing was written.
+      reply.header(EXISTING_ACCOUNT_HEADER, outcome.value);
+      throw new HttpError(409, "conflict");
+    }
+    return reply.code(201).send(outcome.response);
   });
 
   app.post("/v1/session/renew", async (request, reply) => {

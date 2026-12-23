@@ -68,6 +68,33 @@ export const RegisterResponse = z.strictObject({
 export type RegisterResponse = z.infer<typeof RegisterResponse>;
 
 /**
+ * One phone has one living account (T-048). If the phone that registers already has an account that other people have met,
+ * the server closes nothing by itself: it answers 409 `conflict` and names that account in `Existing-Account`. The app asks
+ * the person, and only after a yes sends the same registration again with that value in `Close-Account`; the server then
+ * closes the old account for good and makes the new one. A 409 without the header means that the handle is taken.
+ *
+ * An account that nobody has met and that has no profile (for example after a lost reply) is replaced without a question, and
+ * its sign-in ends. So after every 201 the app keeps the sign-in of that reply and forgets any earlier one. A registration
+ * that arrives late names an older account, or none: it can end only an account that was never used, never one in use.
+ *
+ * A registration that is well formed and within the ordinary request limits is then judged in this order: a suspended or
+ * banned account on this phone, 403 `suspended`; too many used accounts made on this phone lately, 429 `rate_limited`, before
+ * the question, so that nobody is asked to give an account up and then refused; then the question or the new account.
+ */
+export const EXISTING_ACCOUNT_HEADER = "Existing-Account";
+export const CLOSE_ACCOUNT_HEADER = "Close-Account";
+
+/**
+ * Names one account to the phone it lives on: a keyed hash (HMAC-SHA256, base64url) that only the server can make. It is not
+ * the account id, says nothing about the account, and is neither shown nor logged. The app holds it in memory only, until the
+ * registration has succeeded or the person leaves the screen: a taken handle must not lead to the same question again.
+ */
+export const ExistingAccountValue = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{43}$/, "must be the value of an Existing-Account header");
+export type ExistingAccountValue = z.infer<typeof ExistingAccountValue>;
+
+/**
  * `POST /v1/session/renew` (no request body): moves the expiry of the session that made the request.
  * The token does not change and is not repeated here: a lost reply must never lock a person out while there is
  * no account recovery, and an accepted call is bound to the session that accepted it. `DELETE /v1/session` ends

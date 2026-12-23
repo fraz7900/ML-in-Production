@@ -11,7 +11,7 @@ interface Segment { file: string; name: string; line: number; text: string }
 const OLD_HELPERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "lockCall"];
 const PATTERNS: Array<[LockKind, RegExp]> = [
   ["row-lock", /\bFOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)\b/],
-  ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/],
+  ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/i],
   ["advisory-xact", /\bpg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(/],
   ["helper-call", new RegExp(`\\b(?:${OLD_HELPERS.join("|")})\\s*\\(`)],
   ["implicit-update", /\bUPDATE (?:friendships|accounts)\b/],
@@ -57,6 +57,21 @@ const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
 const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+// T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
+const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
+// Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
+// replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
+const EXCLUSIVE_ZERO = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock\s*\(${ZERO},\s*([^),:]+)`, "gi");
+// The replacement key in the shared mode, which conflicts with it all the same (F-T-048-141).
+const SHARED_REPLACEMENT = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock_shared\s*\(${ZERO},${ZERO}\)`, "i");
+// Every other exclusive transaction key with two ints (F-T-048-124, 166): a first int not written as 0, then a comma.
+// Such a key may still be (0, x), so it belongs to one of the helpers of db.ts below.
+// Unseen (F-T-048-203): a first int with brackets three deep, such as f(g(h(1))), or deeper; a quoted function name; a
+// name or statement put together from several pieces; a comment between the name and its bracket; a lock taken by a
+// function or migration in SQL; in the shared mode a 0 passed as a value or written some other way, such as (0); and a
+// session lock on the line of a function declaration, which S0-5 passes over.
+const EXCLUSIVE_TWO_INTS = new RegExp(
+  String.raw`pg_(?:try_)?advisory_xact_lock\s*\((?!${ZERO},)(?:[^(),]|\((?:[^()]|\([^()]*\))*\))*,`, "gi");
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -565,14 +580,37 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       }
     }
   }
+  // T-048 S3a: the replacement key only in auth/replace.ts, an exclusive account key only in db.ts lockAccountForStatus.
+  const zeroKeys = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_ZERO)].map((found) => found[1]!.trim());
+  const statusHelper = all.find((segment) => segment.file === "db.ts" && segment.name === "lockAccountForStatus");
+  for (const [file, source] of sources) {
+    const taken = zeroKeys(source);
+    const inHelper = file === "db.ts" && statusHelper ? zeroKeys(statusHelper.text).filter((key) => key !== "0").length : 0;
+    if (taken.filter((key) => key !== "0").length > inHelper) {
+      out.push({ rule: "T-048 exclusive account key outside lockAccountForStatus", file, line: 0, text: file });
+    }
+    if ((taken.includes("0") || SHARED_REPLACEMENT.test(stripComments(source))) && file !== "auth/replace.ts") {
+      out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
+    }
+  }
+  const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
+  // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
+  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY];
+  const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
+  for (const [file, source] of sources) {
+    const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
+    if (twoInts(source) > inHelpers) {
+      out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
   const fence = { lock: 0, unlock: 0 };
   for (const site of sites.filter((candidate) => candidate.kind === "advisory-session")) {
-    const unlock = /unlock/.test(site.text);
+    const unlock = /unlock/i.test(site.text);
     const used = unlock ? ++fence.unlock : ++fence.lock;
-    if (site.file !== "rooms/media.ts" || used > 1 || /_all|_shared|try_/.test(site.text)) {
+    if (site.file !== "rooms/media.ts" || used > 1 || /_all|_shared|try_/i.test(site.text)) {
       out.push({ rule: "S0-5 session-level advisory lock beyond the one media send fence", ...site });
     }
   }

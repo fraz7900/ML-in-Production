@@ -191,6 +191,12 @@ export async function lockNoticeKey(db: PoolClient, ids: string[]): Promise<void
   await db.query("SELECT pg_advisory_xact_lock(-$1::int, $2::int)", seqs);
 }
 
+// The account key A(x), exclusive, for a change of the account's status: every pair action of the account holds it shared,
+// so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else.
+export async function lockAccountForStatus(db: PoolClient, id: string): Promise<void> {
+  await db.query("SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [id]);
+}
+
 // Membership transitions (block, request create, request respond): A shared and P exclusive, with no account row lock (S5d-2).
 export async function lockMembership(db: PoolClient, a: string, b: string): Promise<void> {
   await lockPairKeys(db, [a, b], "exclusive");
