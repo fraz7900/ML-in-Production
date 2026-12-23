@@ -62,7 +62,7 @@ const SECOND_GAP_MS = 1_500;
 export async function holdTwoWaits(first: PoolClient, second: PoolClient, going: () => boolean) {
   const one = await holdWait(first, 2_600, going);
   const two = await holdWait(second, 3_500, going, one.letGo);
-  const firstHeldMs = one.letGo - one.began;
+  const firstHeldMs = Math.round(one.letGo - one.began);
   const late = !one.seen
     ? (one.gapMs > FIRST_GAP_MS ? `${one.gapMs} ms without a look for the first wait` : undefined)
     : two.seen ? undefined
