@@ -263,7 +263,9 @@ export async function prepareAppOnPhone(
   execAdb: ExecAdb,
   { before = () => undefined, say }: PrepareHooks = {},
 ): Promise<string | null> {
-  const listed = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "list", "packages", "--user", "current", APP_PACKAGE]);
+  // Android 10 hands "current" on untranslated (runListPackages in its source), so up to there the plain list.
+  const user = Number(phone.apiLevel) < 30 ? [] : ["--user", "current"];
+  const listed = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "list", "packages", ...user, APP_PACKAGE]);
   // The name matches parts of names too, so a whole line has to be ours.
   const rows = listed.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   if (!listed.ok || !rows.every((row) => row.startsWith("package:"))) {
@@ -306,7 +308,7 @@ export async function prepareAppOnPhone(
   }
   // Android 14 exits 0 also when nothing was opened, and only says so.
   if (/^Error/m.test(`${launched.stdout}\n${launched.stderr}`)) {
-    return `Android did not open the app on phone ${phone.index}. Another build of ${APP_PACKAGE} may be installed: uninstall it on the phone and run again.`;
+    return `Android did not open the app on phone ${phone.index}. Another build of ${APP_PACKAGE} may be installed. Look at the app on that phone first: uninstalling it deletes its data on the phone (the sign-in among it). If that is all right, uninstall it there and run again.`;
   }
   return null;
 }

@@ -118,6 +118,7 @@ async function cleanPhonesFromNote(
   note: RunNote,
   deps: StopDeps,
   leftovers: string[],
+  byHand: string[],
 ): Promise<boolean> {
   const hasWork = (phone: PhoneNoteRecord) => phone.appOpened || phone.reversePorts.length > 0;
   const phones: PhoneNoteRecord[] = (note.phones ?? []).filter(hasWork);
@@ -156,6 +157,7 @@ async function cleanPhonesFromNote(
     const serial = byFingerprint.get(phone.fingerprint);
     if (!serial) {
       deps.print("A recorded phone is not connected; its port mappings ended with the connection. Close the Yaarian app on it manually if still open.");
+      if (phone.appOpened) byHand.push("close the app by hand on the phone that is not connected");
       phone.appOpened = false;
       phone.reversePorts = [];
       if (!keep()) return halt(false);
@@ -240,6 +242,8 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
   }
 
   const leftovers: string[] = [];
+  /** Nothing keeps these in the note; the last line names them again. */
+  const byHand: string[] = [];
   let backendStillRunning = false;
   let unsureBackend: number | undefined;
 
@@ -297,6 +301,7 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
 
   if (note.livekitStarted && !note.livekitOwner) {
     deps.print(`This unfinished run is from an older version: it cannot be known whose LiveKit runs, so none was stopped. If it is yours, stop it by hand: ${BY_HAND_STOP}`);
+    byHand.push("stop LiveKit, if it is yours, as said above");
   } else if (note.livekitStarted) {
     const res = await stopOwnLiveKit(deps, note.livekitOwner);
     // Also when the stop failed: the log may be saved already.
@@ -314,17 +319,21 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
 
   // Ending here would free the computer for a new run while a command is still on its way to a phone.
   const off = deps.onSigint?.(() => deps.print("--stop is cleaning up the phones and ends by itself; each command has a time limit."));
-  const noted = await cleanPhonesFromNote(note, deps, leftovers).finally(() => off?.());
+  const noted = await cleanPhonesFromNote(note, deps, leftovers, byHand).finally(() => off?.());
 
   if (noted && leftovers.length === 0) {
     if (!writeStoppedNote(deps.notePath, note.startedAt)) {
       deps.print("Could not update the phone-test run note. Check permissions on data/ and try --stop again.");
       return 1;
     }
+    deps.print(byHand.length === 0
+      ? "Everything of that run is stopped."
+      : `Everything of that run that this computer can stop is stopped. Still to do: ${byHand.join("; ")}.`);
     return 0;
   }
   for (const item of leftovers) {
     deps.print(`Leftover: ${sanitizeText(item)}`);
   }
+  deps.print("Not everything is stopped: what is left is named above.");
   return 1;
 }

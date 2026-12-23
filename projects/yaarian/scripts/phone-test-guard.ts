@@ -7,13 +7,13 @@ import type { ExecAdb, ExecResult } from "./phone-test-phones.js";
 /**
  * One run per lock name; the real program uses one name for the whole computer. A Linux abstract socket is
  * exclusive and vanishes with its process, so there is never a stale lock. Returns the release function,
- * or null if another run holds it.
+ * or null if another run holds it. Any other failure is thrown: waiting would not end it.
  */
 export function acquireRunGuard(notePath: string, lockName?: string): Promise<(() => Promise<void>) | null> {
   const name = lockName ?? createHash("sha256").update(resolve(dirname(notePath))).digest("hex").slice(0, 32);
   const server = createServer();
-  return new Promise((done) => {
-    server.once("error", () => done(null));
+  return new Promise((done, fail) => {
+    server.once("error", (error: NodeJS.ErrnoException) => (error.code === "EADDRINUSE" ? done(null) : fail(error)));
     server.listen(`\0yaarian-phone-test-${name}`, () => {
       server.unref();
       done(() => new Promise<void>((closed) => server.close(() => closed())));

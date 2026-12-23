@@ -147,6 +147,8 @@ export async function startMetroProcess(
     env: {
       ...process.env,
       EXPO_PUBLIC_CALL_HARNESS: "1",
+      // Else Expo announces the app's name and the signed-in account by mDNS on every network.
+      EXPO_UNSTABLE_BONJOUR: "0",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -175,6 +177,8 @@ export async function startMetroProcess(
   };
 
   const stop = async (): Promise<void> => {
+    // Kept at every end, also a good one: an app that fails while running leaves its reason only here.
+    flushLog();
     if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
     const exited = once(child, "exit");
     child.kill("SIGTERM");
@@ -197,7 +201,6 @@ export async function startMetroProcess(
     }
     if (await isPortInUse(port)) {
       if (child.pid === undefined) {
-        flushLog();
         await stop();
         throw new Error("Metro started without a process id.");
       }
@@ -205,7 +208,6 @@ export async function startMetroProcess(
     }
     await delay(150);
   }
-  flushLog();
   await stop();
   throw new Error("Metro did not become ready on 127.0.0.1:8081.");
 }

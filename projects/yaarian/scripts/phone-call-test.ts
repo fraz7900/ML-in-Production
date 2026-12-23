@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test-types.js";
@@ -29,6 +29,7 @@ import {
 import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
 import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit, trackAdb, waitForAdb } from "./phone-test-guard.js";
 import {
+  ADB_INSTALL_TIMEOUT_MS,
   checkPhones,
   type PhoneInfo,
 } from "./phone-test-phones.js";
@@ -77,7 +78,13 @@ export async function runPhoneCallTest(
   options: PhoneCallTestOptions,
   deps: PhoneCallTestDeps = createDefaultDeps(),
 ): Promise<number> {
-  const release = await acquireRunGuard(deps.notePath, deps.lockName);
+  let release: (() => Promise<void>) | null;
+  try {
+    release = await acquireRunGuard(deps.notePath, deps.lockName);
+  } catch (error) {
+    deps.print(`Refused: the lock that keeps two runs apart could not be taken (${(error as NodeJS.ErrnoException).code ?? "no code"}). Nothing was changed. Report this code.`);
+    return 1;
+  }
   if (options.mode === "stop") {
     if (!release) return refuseStop(deps);
     try {
@@ -181,15 +188,22 @@ async function runGuarded(
     return phone ? `phone ${phone.index}` : "a phone";
   };
 
+  const installWait = () => {
+    const install = adbCalls.open().find((args) => args[2] === "install");
+    return install && `The install on ${phoneName(install)} cannot be broken off; waiting for it, at most ${ADB_INSTALL_TIMEOUT_MS / 60_000} minutes. Answering the phone's question or unplugging the phone ends the wait.`;
+  };
+
   const unsubscribeSigint = deps.onSigint(() => {
     if (waitingForAdb) {
       say("Still waiting for a command to a phone; it has a limit and ends by itself.");
     } else if (!interrupted) {
       interrupted = true;
       say("Stopping on Ctrl-C ...");
+      const wait = installWait();
+      if (wait) say(wait);
       abortController.abort();
     } else {
-      say("Already stopping; please wait for clean-up to finish.");
+      say(installWait() ?? "Already stopping; please wait for clean-up to finish.");
     }
   });
 
@@ -247,6 +261,7 @@ async function runGuarded(
             if (notOurs) say(notOurs);
             say(`Step 8: ${liveKitStoppedLine(res)}`);
           }, `${STOP_CMD} (first do what the line about LiveKit above says)`, LIVEKIT_CLEANUP_TIMEOUT_MS);
+          say("Starting LiveKit in Docker; this can take a while ...");
           const lk = await deps.execLiveKit("start", abortController.signal, owner);
           if (lk.code === 3) {
             alreadyActive = true;
@@ -298,7 +313,7 @@ async function runGuarded(
                 innerCleanup.push("Stop Metro", async () => {
                   if (!metro) return;
                   await metro.stop();
-                  say("Step 8: stop Metro ... done");
+                  say(`Step 8: stop Metro ... done (its last lines, for you only: data/${basename(logPath)})`);
                 }, STOP_CMD, METRO_CLEANUP_TIMEOUT_MS);
                 metro = await deps.startMetro({
                   onProcessStarted: (pid) => recordProcess("metro", "Metro", pid, 8081),
@@ -320,7 +335,8 @@ async function runGuarded(
           ], say, abortController.signal, stepErrorText);
           if (!ok) return;
 
-          say("Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)");
+          say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
+          say("Step 7: watch and measure ... (not measured yet). Press Ctrl-C to stop everything.");
           const result = await deps.measureStep({ proof: options.proof, phones, backendBase, signal: abortController.signal });
           if (result === "not_measured") {
             say("Step 7: not measured yet (exiting non-zero so it is not read as PASS).");
@@ -370,6 +386,13 @@ async function runGuarded(
     } else if (noteWritten && !writeStoppedNote(deps.notePath, note.startedAt)) {
       say("Could not update the phone-test run note. Check permissions on data/ and run --stop.");
       exitCode = 1;
+    } else if (noteWritten && adbCalls.open().length === 0) {
+      say("Everything this run started is stopped.");
+    } else if (interrupted && !noteWritten) {
+      say("Nothing was started, so nothing is left.");
+    }
+    if (allLeftovers.length > 0 || adbCalls.open().length > 0) {
+      say("Not everything is stopped: what is left is named above.");
     }
     unsubscribeSigint();
   }

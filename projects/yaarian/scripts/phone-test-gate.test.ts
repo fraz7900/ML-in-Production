@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { withBackend } from "./e2e-backend.js";
 import { likeAdb } from "./phone-adb-double.js";
@@ -10,6 +13,7 @@ import { createDefaultDeps } from "./phone-call-test-deps.js";
 import { ADB_CLEANUP_TIMEOUT_MS, defaultExecAdb, runPhoneCallTest, type PhoneCallTestDeps } from "./phone-call-test.js";
 import { readRunNote, writeRunNote, type RunNote } from "./phone-test-cleanup.js";
 import { APP_PACKAGE, phoneFingerprint, prepareAppOnPhone, type ExecResult } from "./phone-test-phones.js";
+import { startMetroProcess } from "./phone-test-servers.js";
 
 const scratch = mkdtempSync(join(tmpdir(), "phone-gate-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -388,6 +392,105 @@ describe("the warning about a token (F-T-039-1346)", () => {
     r.deps.readProcessStartTime = () => null;
     assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 1);
     assert.equal(warned(), 1);
+  });
+});
+
+describe("what a person sees", () => {
+  const where = (lines: string[], text: RegExp) => lines.findIndex((line) => text.test(line));
+
+  it("says that LiveKit is starting, when to tap Start, and at the end that everything is stopped", async () => {
+    const r = rig((what) => {
+      if (what === "livekit") assert.match(r.lines.at(-1)!, /^Starting LiveKit/);
+      if (what === "measure") r.interrupt();
+    });
+    assert.equal(await runPhoneCallTest(START, r.deps), 2);
+    const ready = where(r.lines, /^Ready\. Now tap Start on both phones\.$/);
+    assert.ok(ready >= 0 && ready < where(r.lines, /^Step 7: .*not measured yet/), r.lines.join("\n"));
+    assert.equal(r.lines.at(-1), "Everything this run started is stopped.");
+  });
+
+  it("ends with what is left when something could not be stopped, for the run and for --stop", async () => {
+    let cleaning = false;
+    const r = rig((what) => {
+      if (what === "measure") cleaning = true;
+      return cleaning && what.includes("force-stop") ? bad() : undefined;
+    });
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    assert.match(r.lines.at(-1)!, /^Not everything is stopped/);
+    r.deps.readProcessStartTime = () => null;
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 1);
+    assert.match(r.lines.at(-1)!, /^Not everything is stopped/);
+    cleaning = false;
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 0);
+    assert.equal(r.lines.at(-1), "Everything of that run is stopped.");
+  });
+
+  it("--stop ends with the app to close by hand on a phone that is not connected", async () => {
+    const r = rig((what) => (what === "devices" ? ok("") : undefined));
+    leftBehind(r);
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 0);
+    assert.match(r.lines.at(-1)!, /close the app by hand on the phone that is not connected/);
+  });
+
+  it("1323: Ctrl-C during an install says that it waits for it, and how long at most", async () => {
+    const r = rig((what) => {
+      // As a real Ctrl-C: it arrives while the command is out, not inside the call that sends it.
+      if (what.includes(" install ")) {
+        return new Promise<ExecResult>((done) => setImmediate(() => (r.interrupt(), r.interrupt(), done(ok()))));
+      }
+      return what.includes("pm list") ? ok() : undefined;
+    });
+    await runPhoneCallTest(START, r.deps);
+    const said = r.lines.filter((line) => /install on phone 1 cannot be broken off; waiting for it, at most 5 minutes/.test(line));
+    assert.equal(said.length, 2, r.lines.join("\n"));
+  });
+
+  it("1347: a lock that cannot be taken for another cause than a second run says the cause", async () => {
+    for (const mode of [START, { mode: "stop" }] as const) {
+      const r = rig();
+      // Longer than a socket name may be.
+      r.deps.lockName = "x".repeat(200);
+      assert.equal(await runPhoneCallTest(mode, r.deps), 1);
+      assert.match(r.lines.join("\n"), /lock .* could not be taken \(E[A-Z]+\)/);
+      assert.doesNotMatch(r.lines.join("\n"), /another/);
+      assert.deepEqual(r.ops, []);
+    }
+  });
+
+  it("1348: before the advice to uninstall, says that the app's data is lost and to look first", async () => {
+    const adb = async (_adb: string, args: string[]) => ok(args.includes("list") ? INSTALLED : "", args.includes("start") ? "Error: no" : "");
+    const said = (await prepareAppOnPhone("adb", { index: 1, serial: "FAKE_ONE", androidVersion: "14", apiLevel: "34", abi: "x" }, "a.apk", adb))!;
+    assert.ok(said.indexOf("deletes its data") > 0 && said.indexOf("deletes its data") < said.indexOf("uninstall it there"), said);
+    assert.match(said, /Look at the app on that phone first/);
+  });
+
+  it("1324: on Android 10 and older the list is asked without --user", async () => {
+    for (const [apiLevel, user] of [["29", false], ["30", true]] as const) {
+      const sent: string[] = [];
+      const adb = async (_adb: string, args: string[]) => (sent.push(args.join(" ")), ok(INSTALLED));
+      await prepareAppOnPhone("adb", { index: 1, serial: "FAKE_ONE", androidVersion: "x", apiLevel, abi: "x" }, "a.apk", adb);
+      assert.equal(sent[0]!.includes("--user current"), user, apiLevel);
+    }
+  });
+
+  it("9: Metro does not announce itself, and its last lines are kept also after a good start", async () => {
+    const free = createServer().listen(0, "127.0.0.1");
+    await once(free, "listening");
+    const { port } = free.address() as AddressInfo;
+    await new Promise((done) => free.close(done));
+    const metro = join(scratch, "metro-bin");
+    writeFileSync(metro, `#!${process.execPath}
+console.log("announce " + process.env.EXPO_UNSTABLE_BONJOUR + " harness " + process.env.EXPO_PUBLIC_CALL_HARNESS);
+require("node:net").createServer().listen(${port}, "127.0.0.1", () => console.error("ERROR  red screen of serialABC"));
+`);
+    chmodSync(metro, 0o700);
+    const logPath = join(scratch, "metro.log");
+    const handle = await startMetroProcess(port, { metroBin: metro, logPath, secrets: ["serialABC"] });
+    await delay(100);
+    await handle.stop();
+    const log = readFileSync(logPath, "utf8");
+    assert.match(log, /^announce 0 harness 1$/m);
+    assert.match(log, /^ERROR {2}red screen of \[redacted\]$/m);
   });
 });
 
