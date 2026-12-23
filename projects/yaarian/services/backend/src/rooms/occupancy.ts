@@ -20,6 +20,9 @@ const MAX_LOOK_GAP_MS = 10_000;
 // Counted from the question of the last look: LiveKit may have read the room right after it was asked.
 const MAX_LOOK_AGE_MS = 3_000;
 const SLOW_PASS_MS = 10_000;
+// Passes start every 3 s, never two at once: after one of more than 9 s the next starts 12 s after it, which is past
+// MAX_LOOK_GAP_MS, so from then on no wait lasts. The slow warning starts here.
+const WARN_PASS_MS = 9_000;
 const END_LOCK_TIMEOUT_MS = 2_000;
 const ASK_CONCURRENCY = 8;
 const LOCK_NOT_AVAILABLE = "55P03";
@@ -37,7 +40,15 @@ interface Accepted { id: string; room_sid: string | null }
 // The run of looks, without a break, that showed fewer than two people. `since` and `last` are when the first and the last
 // answer of the run arrived, `asked` is when the last question was put.
 interface Alone { since: number; asked: number; last: number }
-interface Watch { sid: string | null; seen: ReadonlySet<string>; shown: ReadonlySet<string>; alone?: Alone | undefined }
+// One call in one room. `seen` is everybody an answer or an allowed join ever named, `shown` is who the last answer had,
+// `newcomers` were first named by a join since the last question.
+interface Watch {
+  sid: string | null;
+  seen: ReadonlySet<string>;
+  shown: ReadonlySet<string>;
+  newcomers: ReadonlySet<string>;
+  alone?: Alone | undefined;
+}
 
 // A state that lasts is logged at most once a minute, and once when a logged state is over. Fixed codes, no ids.
 function lastingState(on: OccupancyCode, over: OccupancyCode) {
@@ -67,24 +78,28 @@ export function createOccupancy(): Occupancy {
 
   // Notes one answer and returns whether the call has now been alone long enough.
   function record(call: Accepted, people: ReadonlySet<string>, asked: number, answered: number): boolean {
-    const before = watches.get(call.id);
-    const watch = before?.sid === call.room_sid ? before : undefined;
-    const seen = watch?.seen ?? new Set<string>();
+    const watch = watches.get(call.id) as Watch; // look() set it down before the question
     // Being alone begins anew with each person's first arrival, never with a return.
-    const firstArrival = [...people].some((identity) => !seen.has(identity));
-    const running = watch?.alone && !firstArrival && answered - watch.alone.last <= MAX_LOOK_GAP_MS
+    const firstArrival = [...people].some((identity) => !watch.seen.has(identity));
+    // An answer without a newcomer was read before they came: no wait starts with it.
+    const tooOld = [...watch.newcomers].some((identity) => !people.has(identity));
+    const running = watch.alone && !firstArrival && answered - watch.alone.last <= MAX_LOOK_GAP_MS
       ? watch.alone : undefined;
-    const alone = people.size >= 2 ? undefined : { since: running?.since ?? answered, asked, last: answered };
-    watches.set(call.id, { sid: call.room_sid, seen: new Set([...seen, ...people]), shown: people, alone });
+    const alone = people.size >= 2 || tooOld ? undefined : { since: running?.since ?? answered, asked, last: answered };
+    watches.set(call.id, { ...watch, seen: new Set([...watch.seen, ...people]), shown: people, alone });
     return alone !== undefined && asked - alone.since >= ALONE_LIMIT_MS - ALONE_TOLERANCE_MS;
   }
 
   // Holds no database connection while it asks.
   async function look(services: Services, call: Accepted, listed: RoomInfo[], clock: () => number): Promise<boolean> {
-    // Until the answer is noted it may miss anybody, also somebody whom the look before showed: nobody counts as shown,
-    // so every allowed join marks the call. Only a mark from before this question is dropped.
+    // Set down before the question, so that a join while it is on its way has somewhere to go. Until the answer is noted
+    // it may miss anybody, also somebody whom the look before showed: nobody counts as shown, so every allowed join marks
+    // the call. Only a mark from before this question is dropped.
     const before = watches.get(call.id);
-    if (before) watches.set(call.id, { ...before, shown: new Set() });
+    const kept = before?.sid === call.room_sid ? before : undefined;
+    watches.set(call.id, {
+      sid: call.room_sid, seen: kept?.seen ?? new Set(), alone: kept?.alone, shown: new Set(), newcomers: new Set(),
+    });
     arrivals.delete(call.id);
     const rooms = listed.filter((room) => room.name === call.id).length;
     const asked = clock();
@@ -127,9 +142,14 @@ export function createOccupancy(): Occupancy {
     const failures: unknown[] = [];
     const due: Accepted[] = [];
     const failed = (error: unknown) => { failures.push(error); };
-    // Calls that may be due are asked last, so that the slow answers of others do not make their picture too old.
-    const counting = (call: Accepted) => Number(watches.get(call.id)?.alone !== undefined);
-    await Promise.all([...rows].sort((a, b) => counting(a) - counting(b)).map((call) => limit(async () => {
+    // Calls that may be due are asked last, the longest wait at the very end, so that the slow answers of others do not
+    // make their picture too old. A wait that no answer has carried for MAX_LOOK_GAP_MS is over: its room may hang.
+    const sorted = clock();
+    const waited = (call: Accepted) => {
+      const alone = watches.get(call.id)?.alone;
+      return alone && sorted - alone.last <= MAX_LOOK_GAP_MS ? alone.last - alone.since + 1 : 0;
+    };
+    await Promise.all([...rows].sort((a, b) => waited(a) - waited(b)).map((call) => limit(async () => {
       if (!stopped() && await look(services, call, listed, clock)) due.push(call);
     }).catch(failed)));
     // One at a time, so the loop holds at most one connection.
@@ -144,7 +164,16 @@ export function createOccupancy(): Occupancy {
 
   return {
     arrived(callId, identity) {
-      if (!watches.get(callId)?.shown.has(identity)) arrivals.add(callId);
+      const watch = watches.get(callId);
+      if (!watch?.shown.has(identity)) arrivals.add(callId);
+      // Somebody new to the call: being alone begins anew now, also when no answer ever shows them (F-T-041-861).
+      // Before the first question there is no wait to begin anew: it starts with a later answer.
+      if (watch && !watch.seen.has(identity)) {
+        watches.set(callId, {
+          ...watch, alone: undefined,
+          seen: new Set([...watch.seen, identity]), newcomers: new Set([...watch.newcomers, identity]),
+        });
+      }
     },
     async pass(services, clock = () => performance.now(), closing) {
       const started = clock();
@@ -164,7 +193,7 @@ export function createOccupancy(): Occupancy {
         // A pass that asked nothing changes neither state.
         if (asked) {
           failing(services, failed, clock());
-          slowness(services, slow, clock());
+          slowness(services, clock() - started > WARN_PASS_MS, clock());
         }
       }
     },

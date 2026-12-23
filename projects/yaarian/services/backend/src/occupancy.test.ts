@@ -99,6 +99,27 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     return { id: seeded.callId, caller: people.caller, callee: people.callee };
   };
 
+  const enters = (w: World, identity: string) =>
+    lk.present.set(w.id, [...(lk.present.get(w.id) ?? []).filter((other) => other !== identity), identity]);
+  // LiveKit lets the person in, and the join check allows it.
+  const allowed = async (w: World, identity: string, on = services()) => {
+    const event = await insertJoin(db.pool, w, { identity });
+    expect(await processInboxEvent(on, event.id)).toBe("allowed");
+    await drainDetached(on);
+  };
+  const onceAnswering = (id: string, action: () => Promise<void>) => {
+    lk.state.onAnswer = async (asked) => {
+      if (asked !== id) return;
+      lk.state.onAnswer = async () => undefined;
+      await action();
+    };
+  };
+  const failedLooks = async (id: string, ...seconds: number[]) => {
+    lk.failing.add(id);
+    for (const second of seconds) await expect(at(second)).rejects.toThrow();
+    lk.failing.delete(id);
+  };
+
   it.each(["friend", "practice"] as const)("%s call, nobody there: alive at 29 s, ended at 30 s, both free", async (kind) => {
     const call = kind === "friend" ? await world() : await practice();
     lk.state.closeFails = true;
@@ -471,29 +492,132 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(states.sort()).toEqual(["accepted", "ended"]);
   });
 
+  // F-T-041-861: being alone begins anew with each person's first arrival, also when no answer ever shows them.
+  describe("somebody new to the call, whom no answer shows", () => {
+    it.each(["B has left", "B stays", "one look shows B"] as const)("allowed at 21.1 s, two looks after it, %s: lives at 30", async (mode) => {
+      const w = await world();
+      const [a, b] = [w.identity.caller, w.identity.callee];
+      lk.present.set(w.id, [a]);
+      await passes(0, 3, 6, 9, 12, 15, 18, 21);
+      now = 21_100;
+      enters(w, b);
+      await allowed(w, b);
+      if (mode === "one look shows B") { await failedLooks(w.id, 24); await at(27); }
+      else await failedLooks(w.id, 24, 27);
+      if (mode !== "B stays") lk.present.set(w.id, [a]);
+      await at(30);
+      expect(await stateOf(w.id)).toBe("accepted");
+      if (mode === "B stays") return;
+      await passes(39, 48, 57); // a new wait, from the answer at 30
+      expect(await stateOf(w.id)).toBe("accepted");
+      await at(60);
+      expect(await stateOf(w.id)).toBe("ended");
+    });
+
+    // LiveKit read the room just before B was in: that answer is older than the arrival, and no wait starts with it.
+    it.each(["a later question", "the call's very first question", "the first question about a new room"] as const)(
+      "allowed while %s is on its way: the wait starts with a later answer", async (question) => {
+        const w = await world();
+        const [a, b] = [w.identity.caller, w.identity.callee];
+        let room = w;
+        lk.present.set(w.id, [a]);
+        if (question === "a later question") await passes(-18, -9);
+        if (question === "the first question about a new room") {
+          lk.present.set(w.id, [a, b]);
+          await passes(-9);
+          lk.present.set(w.id, [a]);
+          room = { ...w, sid: "RM_next" };
+          await db.pool.query("UPDATE calls SET room_sid = 'RM_next' WHERE id = $1", [w.id]);
+          lk.rooms.set(w.id, { sid: "RM_next", nonce: w.nonce });
+        }
+        onceAnswering(w.id, async () => { enters(room, b); await allowed(room, b); });
+        await at(0);
+        await failedLooks(w.id, 3, 6);
+        lk.present.set(w.id, [a]);
+        await passes(9, 18, 27, 36);
+        expect(await stateOf(w.id)).toBe("accepted");
+        await at(39);
+        expect(await stateOf(w.id)).toBe("ended");
+      });
+
+    // 843 stays as it is: a return is no new arrival, however long it was.
+    it("a return of somebody seen before does not start the wait again", async () => {
+      const w = await world();
+      const [a, b] = [w.identity.caller, w.identity.callee];
+      lk.present.set(w.id, [a, b]);
+      await passes(-3);
+      lk.present.set(w.id, [a]);
+      await passes(0, 9, 18, 21);
+      now = 21_100;
+      enters(w, b);
+      await allowed(w, b);
+      await failedLooks(w.id, 24, 27);
+      lk.present.set(w.id, [a]);
+      await at(30);
+      expect(await stateOf(w.id)).toBe("ended");
+    });
+  });
+
+  // F-T-041-881: a count that no answer has carried for 10 s is none, and the longest wait is asked last.
+  const hangsAfterwards = (spared: string) => {
+    lk.state.onAsk = async (id) => {
+      if (id === spared) return;
+      now += 1_900;
+      throw new Error("timeout");
+    };
+  };
+
+  it("rooms that had one person and then hang do not keep an empty call open", async () => {
+    const w = await world();
+    for (const stuck of [await world(), await world()]) lk.present.set(stuck.id, ["x"]);
+    await passes(0, 3);
+    hangsAfterwards(w.id);
+    for (const second of [6, 15, 24, 33]) await expect(at(second)).rejects.toThrow();
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  // Their frozen waits (29 s) are longer than the live one; only their age (12 s at second 39) puts them first.
+  it("a wait that no answer has carried for 10 s is none, however long it was", async () => {
+    const stuck = [await world(), await world()];
+    stuck.forEach((room) => lk.present.set(room.id, ["x"]));
+    const w = await world();
+    lk.present.set(w.id, ["a", "b"]);
+    await passes(-2, 7);
+    lk.present.set(w.id, ["a"]);
+    await passes(9, 18, 27);
+    hangsAfterwards(w.id);
+    for (const second of [33, 39]) await expect(at(second)).rejects.toThrow();
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  it("a younger wait is asked before an older one, so a young room that hangs does not keep the older one open", async () => {
+    const w = await world();
+    const young = [await world(), await world()];
+    young.forEach((room) => lk.present.set(room.id, ["x", "y"]));
+    await passes(0, 9, 18);
+    young.forEach((room) => lk.present.set(room.id, ["x"]));
+    await passes(27);
+    hangsAfterwards(w.id);
+    await expect(at(30)).rejects.toThrow();
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  // F-T-041-882: after a pass of more than 9 s the next starts 12 s after it, so no wait can last.
+  it.each([[9_001, ["call_occupancy_slow"]], [9_000, []]])("a pass of %i ms: the warning is %j", async (took, warned) => {
+    lk.present.set((await world()).id, ["a", "b"]);
+    answering(took);
+    await at(0);
+    expect(codes).toEqual(warned);
+  });
+
   // F-T-041-841: the answer on its way may miss anybody, also somebody the look before it showed.
   describe("people who are back while the deciding look is on its way", () => {
     let scenario: PairLockScenario;
 
     beforeEach(() => { scenario = new PairLockScenario(db, {}, lk.media); });
 
-    const enters = (w: World, identity: string) =>
-      lk.present.set(w.id, [...(lk.present.get(w.id) ?? []).filter((other) => other !== identity), identity]);
-    // LiveKit lets the person in, and the join check allows it.
-    const allowed = async (w: World, identity: string, on = services()) => {
-      const event = await insertJoin(db.pool, w, { identity });
-      expect(await processInboxEvent(on, event.id)).toBe("allowed");
-      await drainDetached(on);
-    };
     const joins = async (w: World, identities: string[]) => {
       for (const identity of identities) { enters(w, identity); await allowed(w, identity); }
-    };
-    const onceAnswering = (id: string, action: () => Promise<void>) => {
-      lk.state.onAnswer = async (asked) => {
-        if (asked !== id) return;
-        lk.state.onAnswer = async () => undefined;
-        await action();
-      };
     };
 
     // A and B talked; from second 3 on fewer than two are there, so the look at second 33 decides.
@@ -665,6 +789,9 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     // The join holds the call row and waits for the consents; the pass queues behind the join.
     const joinWhileDue = async (identity: (w: World) => string, hooked: boolean) => {
       const w = await world();
+      // The callee was there before, so this join is a return: only the mark can delay the end.
+      lk.present.set(w.id, [w.identity.caller, w.identity.callee]);
+      await passes(-3);
       lk.present.set(w.id, [w.identity.caller]);
       await passes(0, 9, 18, 27);
       const [join, loop, holder] = [scenario.role("join"), scenario.role("loop"), scenario.role("holder")];
@@ -699,6 +826,8 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
 
     it("keeps a join that was allowed while LiveKit was being asked", async () => {
       const w = await world();
+      lk.present.set(w.id, ["a", "b"]); // "b" was there before, so only the mark can delay the end
+      await passes(-3);
       lk.present.set(w.id, ["a"]);
       await passes(0, 9, 18, 27);
       lk.state.onAsk = async (id) => { occupancy.arrived(id, "b"); };
