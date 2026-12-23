@@ -5355,3 +5355,8 @@ six are the recommended options"). The operator's message, quoted:
 - T-041 S4d (the server ends a call after 30 seconds with one person in it, D-302): it needs only #206. A Sonnet on claude5. Its flag stays off, and staging and production refuse it until the logged test with a real LiveKit.
 - T-039 S4.6 (a small program that slows down the USB connection for the measurement of D-324): a Sonnet on claude3, on top of #204.
 - Exceptions to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28.
+
+## D-344 (2026-12-23, 05:56 EST): orchestrator: T-041 S4e (the words when the other person is not there) starts now, on claude4
+
+- D-302 planned it after #200 and #201, because of shared files. Checked: #200 and its follow-ups touch none of them, #201 one small place in sdkMediaRoom.ts. So it starts from main; whoever is merged second takes the other in.
+- Exception to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28. A Sonnet on claude4, which has a fresh window.
