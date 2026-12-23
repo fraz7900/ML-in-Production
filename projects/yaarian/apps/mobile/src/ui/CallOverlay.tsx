@@ -9,7 +9,7 @@ export interface CallOverlayProps {
   onAction: (key: CallActionKey) => void;
   /** The Report and Block panel (null when the call is over because of a block). */
   safety: ReactNode;
-  /** The box for failed blocks and reports, after the call's buttons so that it cannot cover them. */
+  /** The box for failed blocks and reports, last, so that it pushes neither the call's buttons nor "Send report" away. */
   notices?: ReactNode;
 }
 
@@ -27,8 +27,8 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
           <Button key={action.key} label={action.label} kind={action.kind} onPress={() => onAction(action.key)} />
         ))}
       </Row>
-      {notices}
       {safety}
+      {notices}
     </View>
   );
 }

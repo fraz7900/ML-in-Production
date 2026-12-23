@@ -142,7 +142,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     screen.leave();
     await w.fail(0);
     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
-    expect(said(box(w.outbox)())).toBe("Couldn't block Sam. Try again.");
+    expect(said(box(w.outbox)())).toBe("Sam may not be blocked. Try again.");
     expect(screen.onBlocked).not.toHaveBeenCalled();
   });
 
@@ -164,7 +164,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     screen.leave();
     await w.fail(0);
     const draw = box(w.outbox);
-    expect(said(draw())).toBe("Couldn't send your report about Sam. Try again.");
+    expect(said(draw())).toBe("Your report about Sam may not have been sent. Try again.");
     press(draw(), "Try again");
     expect(byLabel(draw(), "Try again").props.disabled).toBe(true);
     press(draw(), "Try again");
@@ -191,7 +191,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     w.outbox.keep(report(SAM, "hate"), "Sam");
     w.outbox.keep(report(SAM), "Sam");
     expect(w.outbox.getSnapshot()).toHaveLength(1);
-    expect(unsentText(w.outbox.getSnapshot()[0]!)).toBe("Couldn't block Sam. Try again.\nCouldn't send your report about Sam. Try again.");
+    expect(unsentText(w.outbox.getSnapshot()[0]!)).toBe("Sam may not be blocked. Try again.\nYour report about Sam may not have been sent. Try again.");
     const retry = w.outbox.retry(SAM);
     expect(w.sent.map((item) => item.kind).sort()).toEqual(["block", "report", "report"]);
     const [first, second] = w.sent.flatMap((item, index) => (item.kind === "report" ? [index] : []));
@@ -208,11 +208,11 @@ describe("541 the result belongs to the session, not to the screen", () => {
     w.outbox.keep(block(SAM), "Sam");
     w.outbox.keep(block(KIM), null);
     const draw = box(w.outbox);
-    expect(said(draw())).toBe("Couldn't block this person. Try again.");
+    expect(said(draw())).toBe("This person may not be blocked. Try again.");
     expect(texts(draw())).toContain("and 1 more");
     expect(texts(draw())).not.toContain("acct_");
     press(draw(), "Close");
-    expect(said(draw())).toBe("Couldn't block Sam. Try again.");
+    expect(said(draw())).toBe("Sam may not be blocked. Try again.");
     expect(texts(draw())).not.toContain("more");
     expect(w.sent).toEqual([]);
   });
@@ -344,7 +344,7 @@ describe("541 a block on a call", () => {
     t.dismiss();
     await t.fail(0);
     await result;
-    expect(unsentText(t.outbox.getSnapshot()[0]!)).toBe("Couldn't block this person. Try again.");
+    expect(unsentText(t.outbox.getSnapshot()[0]!)).toBe("This person may not be blocked. Try again.");
   });
 
   test("it fails while the ended call is shown: the call says so, and there is no second message", async () => {
@@ -353,7 +353,7 @@ describe("541 a block on a call", () => {
     await t.fail(0);
     await result;
     const panelElement = t.render().props.safety as React.ReactElement<PanelProps>;
-    expect((t.render().props.model as { note: string }).note).toBe("Couldn't block this person. Please try again.");
+    expect((t.render().props.model as { note: string }).note).toBe("This person may not be blocked. Please try again.");
     expect([held(t.outbox), panelElement.type]).toEqual([[], SafetyPanel]);
   });
 

@@ -85,7 +85,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
-  useEffect(() => outbox?.onRetriedBlock(() => reloadFriends()), [outbox, reloadFriends]);
+  useEffect(
+    () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
+    [outbox, reloadFriends],
+  );
   const callLayer =
     scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
 

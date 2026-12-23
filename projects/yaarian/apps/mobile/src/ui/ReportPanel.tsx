@@ -6,7 +6,7 @@ import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
-import { personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
+import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -77,40 +77,62 @@ export function SafetyPanel({
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);
   onBlockedRef.current = onBlocked;
-  // A block sent again from the box does here what a successful Block does here.
+  /** The request whose failure the notice below is about. */
+  const failed = useRef<string | null>(null);
+  const say = (text: string, failure: SafetyRequest | null = null) => {
+    failed.current = failure === null ? null : keyOf(failure);
+    setNotice(text);
+  };
   useEffect(
-    () => outbox?.onRetriedBlock((accountId) => (accountId === target.accountId ? onBlockedRef.current() : undefined)),
+    () =>
+      outbox?.onSent((request, unseen) => {
+        if (failed.current === keyOf(request)) {
+          failed.current = null;
+          setNotice(null); // it has worked since: the old failure is not true any more
+        }
+        // A success nobody else acts on does here what a successful Block does here.
+        if (unseen && request.kind === "block" && request.accountId === target.accountId) onBlockedRef.current();
+      }),
     [outbox, target.accountId],
   );
 
   /** A request that failed where this panel can no longer say so goes to the session's box. */
-  const keepUnseen = (request: SafetyRequest, seen = shownFor(personOf(request))) => {
-    if (!seen) outbox?.keep(request, name);
+  const keepUnseen = (request: SafetyRequest, since: number, seen = shownFor(personOf(request))) => {
+    if (!seen) outbox?.keep(request, name, since);
+  };
+
+  /**
+   * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
+   * now is told; a call (`blockFailureSeen`) has nothing to leave.
+   */
+  const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
+    const seen = shownFor(personOf(request));
+    outbox?.sent(request, !seen && blockFailureSeen === undefined);
+    say(done);
+    if (seen) after?.();
   };
 
   const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
+    const since = outbox?.started() ?? 0;
     try {
       await action();
-      outbox?.sent(request);
-      setNotice(done);
-      after?.();
+      succeeded(request, done, after);
     } catch (error) {
-      setNotice(error instanceof ApiError ? errorText(error.code) : errorText("internal"));
-      keepUnseen(request, request.kind === "block" ? blockFailureSeen?.() : undefined);
+      say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
+      keepUnseen(request, since, request.kind === "block" ? blockFailureSeen?.() : undefined);
     }
   };
 
   const blockThroughController = async (block: BlockPeer) => {
     const request = { kind: "block", accountId: target.accountId } as const;
+    const since = outbox?.started() ?? 0;
     if ((await block(request.accountId)) === "failed") {
       onBlockFailed?.();
-      setNotice(BLOCK_FAILED_TEXT);
-      keepUnseen(request, blockFailureSeen?.());
+      say(BLOCK_FAILED_TEXT, request);
+      keepUnseen(request, since, blockFailureSeen?.());
       return;
     }
-    outbox?.sent(request);
-    setNotice("Blocked.");
-    onBlocked();
+    succeeded(request, "Blocked.", onBlocked);
   };
 
   const submitReport = () => {
@@ -140,8 +162,9 @@ export function SafetyPanel({
               () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
                   onBlockFailed?.();
                   throw failure;
-                }), onBlocked }),
+                }), onBlocked: () => undefined }),
               onBlockStart === undefined ? "Blocked." : "Blocked. The call was ended.",
+              onBlocked,
             )
           }
         />

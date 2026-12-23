@@ -1,8 +1,7 @@
 import type { AccountId, CallId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { AppState } from "react-native";
 
-import type { CallRuntime } from "../calls/callRuntime";
 import { callRuntimeFor, type CallScopeOptions } from "../calls/callScope";
 import { watchForeground, type AppStateLike } from "../calls/refreshTriggers";
 import { createSnapshotStore } from "../calls/snapshotStore";
@@ -34,33 +33,33 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
   useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
-  /** F-T-015-710: a failed Block ends the call locally and unmounts the panel, so its notice lives here, fenced to that ended slot. */
-  const [blockFailure, setBlockFailure] = useState<{ runtime: CallRuntime; gen: number } | null>(null);
+  /**
+   * F-T-015-710: a failed Block ends the call locally and unmounts the panel, so the ended call says it. It is kept with
+   * the session, fenced to that ended slot, so that a screen built again still says it (F-T-033-582).
+   */
+  const outbox = safetyOutboxFor(scope);
+  const saidOnCall = useSyncExternalStore(outbox?.subscribe ?? (() => noop), outbox?.getSaidOnCall ?? (() => null));
   if (runtime === null || snapshot === null) return null;
 
   const peerHandle = friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle ?? null;
   const peerLabel = peerHandle ?? UNKNOWN_FRIEND;
-  const blockFailed = blockFailure !== null && blockFailure.runtime === runtime && blockFailure.gen === snapshot.gen && snapshot.phase === "ended";
+  const blockFailed = saidOnCall !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
   const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
   if (model === null) return notices;
-  const outbox = safetyOutboxFor(scope);
 
   /** The Block control belongs to the displayed call: once another call replaced it, a retained press touches nothing (F-T-015-711). */
   const blockFromView = async (peerId: string): Promise<"ok" | "failed"> => {
     const { controller } = runtime;
     const shown = controller.snapshot();
     if (shown.gen !== model.gen || shown.callId !== model.callId) return "failed";
+    const request = { kind: "block", accountId: peerId as AccountId } as const;
+    const since = outbox?.started() ?? 0; // the request belongs to the session from here, whatever becomes of the screen
     const pending = controller.blockPeer(peerId);
     const endedGen = controller.snapshot().gen; // the local teardown already ran synchronously
     const result = await pending;
-    // F-T-015-723: a late result only touches the state of the view that issued it (same runtime, same ended generation)
-    const stillShown = controller.snapshot().gen === endedGen;
-    // The ended call was closed or replaced meanwhile: nothing on screen would say that the person is not blocked.
-    if (result === "failed" && !stillShown) outbox?.keep({ kind: "block", accountId: peerId as AccountId }, peerHandle);
-    setBlockFailure((current) => {
-      if (result === "failed") return stillShown ? { runtime, gen: endedGen } : current;
-      return current !== null && current.runtime === runtime && current.gen === endedGen ? null : current;
-    });
+    // F-T-015-723: a late failure is said by the call that issued it only while that ended call is there; else by the box.
+    if (result === "failed") outbox?.failedOnCall(request, peerHandle, since, endedGen, controller);
+    else outbox?.sent(request);
     return result;
   };
 
@@ -76,6 +75,9 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         blockFailureSeen={alwaysSeen}
       />
     ) : null;
-  const onAction = (key: Parameters<typeof runCallAction>[2]) => runCallAction(runtime.controller, snapshot, key);
+  const onAction = (key: Parameters<typeof runCallAction>[2]) => {
+    if (key === "dismiss") outbox?.readOnCall(snapshot.gen);
+    runCallAction(runtime.controller, snapshot, key);
+  };
   return <CallOverlay model={model} onAction={onAction} safety={safety} notices={notices} />;
 }

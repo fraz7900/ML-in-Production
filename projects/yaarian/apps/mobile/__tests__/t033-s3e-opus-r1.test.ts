@@ -106,6 +106,8 @@ function call() {
 }
 
 const CLAIMS_NOT_BLOCKED = /couldn.t block/i;
+/** The words of 581 and 587, which the call's screen now shows. */
+const SAYS_IT = /may not be blocked/i;
 
 describe("581 a block that worked, whose answer was lost", () => {
   test("RED the box does not say outright that the block failed when nobody knows", async () => {
@@ -158,7 +160,7 @@ describe("582 a block on a call, and the screen is taken down and built again (S
     const result = t.pressBlock(first);
     await t.fail(0);
     await result;
-    expect(t.note(first)).toMatch(CLAIMS_NOT_BLOCKED);
+    expect(t.note(first)).toMatch(SAYS_IT);
   });
 });
 
@@ -198,7 +200,7 @@ describe("585 a success from the box and an older message on the screen", () => 
     const result = t.pressBlock(layer);
     await t.fail(0);
     await result;
-    expect(t.note(layer)).toMatch(CLAIMS_NOT_BLOCKED);
+    expect(t.note(layer)).toMatch(SAYS_IT);
     void t.outbox.retry(SAM, (id) => t.runtime.controller.blockPeer(id));
     await t.succeed(1);
     expect(t.outbox.getSnapshot()).toEqual([]);
@@ -214,7 +216,7 @@ describe("585 a success from the box and an older message on the screen", () => 
     void w.outbox.retry(SAM);
     await w.succeed(1);
     expect(w.outbox.getSnapshot()).toEqual([]);
-    expect(notice(screen.render())).not.toMatch(/Can't reach/);
+    expect(notice(screen.render()) ?? "").not.toMatch(/Can't reach/); // a cleared message is null, which toMatch refuses
   });
 });
 
