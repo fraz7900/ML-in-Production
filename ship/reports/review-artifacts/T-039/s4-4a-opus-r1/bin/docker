@@ -1,0 +1,35 @@
+#!/bin/bash
+# Written again from memory, not run.
+# Stand-in for docker. All state is in $FAKE_DOCKER. Never talks to a real Docker.
+D="$FAKE_DOCKER"
+echo "$1 ${2:-}" >> "$D/docker.log"
+if [[ -e "$D/docker-off" ]]; then echo "Cannot connect to the Docker daemon" >&2; exit 1; fi
+case "$1" in
+  ps)
+    if [[ -n "${FAKE_PS_DELAY:-}" && ! -e "$D/at-ps" ]]; then echo x > "$D/at-ps"; sleep "$FAKE_PS_DELAY"; fi
+    if [[ -e "$D/up" ]]; then cat "$D/up"; fi ;;
+  compose)
+    echo x > "$D/at-compose"
+    sleep "${FAKE_COMPOSE_DELAY:-0}"
+    if [[ ! -e "$D/up" ]]; then
+      node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex")+"\n")' > "$D/new-id"
+      cp "$D/new-id" "$D/up"
+    fi
+    sleep "${FAKE_HEALTH_DELAY:-0}" ;;
+  inspect)
+    case "$3" in
+      *compose.project*) echo '"yaarian-phone-test"' ;;
+      *compose.service*) echo '"livekit"' ;;
+      *Config.Image*) echo '"livekit/livekit-server:v1.14.1"' ;;
+      *Config.Env*) echo '["LIVEKIT_CONFIG={\"rtc\":{\"tcp_port\":17881,\"force_tcp\":true,\"use_external_ip\":false,\"node_ip\":\"127.0.0.1\"},\"room\":{\"auto_create\":false}}"]' ;;
+      *StartedAt*) echo '"2026-12-23T00:00:00Z"' ;;
+      *) echo '"true healthy"' ;;
+    esac ;;
+  port) printf '7880/tcp -> 127.0.0.1:17880\n17881/tcp -> 127.0.0.1:17881\n' ;;
+  logs) if [[ -e "$D/logs-fail" ]]; then echo "logs broken" >&2; exit 1; fi; echo "a log line" ;;
+  stop)
+    echo x > "$D/at-stop"
+    sleep "${FAKE_STOP_DELAY:-0}"
+    unlink "$D/up" ;;
+esac
+exit 0
