@@ -1,0 +1,36 @@
+percent PASS by rule                             0    1    2    3    4    5    6    7  run
+line known to +-0 ms                           100  100  100  100  100  100  100  100  100
+line known to +-200 ms                         100  100  100  100  100  100  100  100  100
+line known to +-500 ms                         100  100  100  100  100  100  100  100  100
+line known to +-750 ms                         100  100  100  100  100  100  100  100  100
+line known to +-1000 ms                        100  100  100  100  100   92   95  100   88
+line known to +-1250 ms                        100  100  100  100  100   73   77  100   58
+line known to +-1500 ms                        100  100  100  100  100   33   33  100   12
+line known to +-1750 ms                        100  100  100  100  100   10   10   75    0
+line known to +-2000 ms                        100   97  100   93  100    0    2   20    0
+line known to +-2250 ms                        100   97  100   87  100    0    0    2    0
+line known to +-2500 ms                        100   97  100   75  100    0    0    0    0
+line known to +-3000 ms                        100   93  100   63  100    0    0    0    0
+line known to +-5000 ms                        100   77  100   23  100    0    0    0    0
+line known to +-20000 ms                       100   17  100    0  100    0    0    0    0
+dumps 0.4 to 1.5 s, 0.5 s pause, lines +-200 ms 100  100  100  100  100  100  100  100  100
+dumps 0.4 to 2 s, 0.5 s pause, lines +-200 ms  100  100  100  100  100  100   98  100   98
+dumps 0.4 to 2.25 s, 0.5 s pause, lines +-200 ms 100  100  100  100  100   28   30  100   10
+dumps 0.4 to 2.5 s, 0.5 s pause, lines +-200 ms 100  100  100  100  100    8    5  100    0
+dumps 0.4 to 3 s, 0.5 s pause, lines +-200 ms  100  100  100  100   85    5    2  100    0
+dumps 0.4 to 4 s, 0.5 s pause, lines +-200 ms  100  100  100  100   57    0    0  100    0
+pause 0.5 s, dumps 0.4 to 1.5 s, +-200 ms      100  100  100  100  100  100  100  100  100
+pause 1 s, dumps 0.4 to 1.5 s, +-200 ms        100  100  100  100  100  100  100  100  100
+pause 1.5 s, dumps 0.4 to 1.5 s, +-200 ms      100  100  100  100  100    5    0  100    0
+pause 2 s, dumps 0.4 to 1.5 s, +-200 ms        100  100  100  100  100    0    0  100    0
+pause 3 s, dumps 0.4 to 1.5 s, +-200 ms        100  100  100  100   93    0    0  100    0
+readings up to 0.3 s late, +-200 ms            100  100  100  100  100  100  100  100  100
+readings up to 1 s late, +-200 ms              100  100  100  100  100  100  100  100  100
+readings up to 2 s late, +-200 ms              100  100  100  100  100  100  100  100  100
+readings up to 4 s late, +-200 ms              100  100  100  100  100  100  100  100  100
+released 1.5 s after the tap, +-200 ms         100  100  100  100  100  100  100  100  100
+released 2.5 s after the tap, +-200 ms         100  100  100  100  100   87   93  100   80
+released 3 s after the tap, +-200 ms           100  100  100  100  100   48   67  100   33
+released 3.5 s after the tap, +-200 ms         100  100  100  100  100   18   25  100    2
+released 4 s after the tap, +-200 ms           100  100  100  100  100    3    7  100    0
+released 4.5 s after the tap, +-200 ms         100  100  100  100  100    0    0  100    0

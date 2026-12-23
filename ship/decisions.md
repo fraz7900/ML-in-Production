@@ -6030,3 +6030,12 @@ six are the recommended options"). The operator's message, quoted:
 - S5c3a (8c4819a1): fresh Opus 3adf4af6 PASS, 4 MINOR (F-T-041-1421 to 1424). S5c3b (5a9c83ef): fresh Opus 19e73545 PASS, 3 MINOR (1441 to 1443); its part of the condition of D-431 is met, the Astra round is still needed before CALL_OCCUPANCY_ENABLED may go on. S4d: the last Opus round (c8367ee7) is confirmed as final, PASS for the loop (19377682) and the wiring (caa0299e).
 - 1443 (a race test failed once): both orders are right when forced; the likeliest cause is the test, which accepts no 503 although the key (0, 0) is shared by every suite of the test database. Repaired in the follow-up.
 - Follow-up slice S5c3d (author 8aed57db): 1421 to 1424, 1441, 1442, 1064. Reviews: Opus F-T-041-1541 to 1560, Astra 1561 to 1580. S5c3c: Opus 1501 to 1520, Astra 1521 to 1540.
+
+## D-448 (PENDING, asked 2026-12-23, 16:05 EST): is the automatic verdict of the phone test worth more work?
+
+- Fresh Opus 757f6e66 (claude-default) on the new verdict: FAIL at 8db3a56e: 27 of 29 old points closed, all 3,200 healthy random runs PASS, but three MAJOR of the two old roots: F-T-039-1401 (a missing record is read as "nobody tapped End"), 1402 (evidence at the edge of the talking is dropped silently, so a run that was not good can PASS), 1403 (an unknown sound value is skipped without limit); 8 MINOR (1404 to 1411). By D-443 this goes to the user.
+- What it is for: before calls may be switched on, a five-minute call between two real phones is measured. That will be a handful of runs, not hundreds.
+- Question 5: "Who judges the measured phone call?" a (recommended): people-like judgement: the computer only records and shows the numbers in a plain table; the program's own verdict is a hint; an Opus and an Astra reviewer read the recorded numbers of each measured run against the rules and both must say yes. The three faults are still repaired once, without further rounds to make the program perfect. b: the program decides by itself: one narrow repair, two fresh reviews, more rounds if they find something.
+- Why a: few runs, two independent readers are safer than a program that has been wrong in three rounds, and it saves reviews. What stays the same in both: the rules of the design (section 4), the recording (part 2, S4.4d2), and that no switch goes on without a passed measured run.
+- Nothing waits for it today: the first try is by ear.
+- Answer: (open)

@@ -1,0 +1,418 @@
+A1 rule 1: exact UNKNOWN (run UNKNOWN), less known FAIL (run FAIL)
+    exact: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both pho
+    less:  phone 1: connected for 251 s of 300, and nobody tapped End. phone 2: connected for 251 s of 300, and nobody tapped End. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+A2 rule 1: exact UNKNOWN (run UNKNOWN), less known FAIL (run FAIL)
+    exact: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both pho
+    less:  phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: connected for 251 s of 300, and nobody tapped End. neither phone was surely connected for 300 s; next time wait until both phones 
+A3 rule 1: exact UNKNOWN (run UNKNOWN), less known FAIL (run FAIL)
+    exact: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both pho
+    less:  phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: connected for 251 s of 300, and nobody tapped End. neither phone was surely connected for 300 s; next time wait until both phones 
+B1 rule 4: exact FAIL (run FAIL), less known PASS (run PASS)
+    exact: phone 1: 2 of 604 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+    less:  phone 1: in 600 dumps, at most 0.5 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 600 dumps, at most 0.5 s apart: recording, communication mode, speaker off (mode and speaker are t
+B2 rule 4: exact UNKNOWN (run UNKNOWN), less known PASS (run PASS)
+    exact: phone 1: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings
+    less:  phone 1: in 591 dumps, at most 4.6 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 600 dumps, at most 0.5 s apart: recording, communication mode, speaker off (mode and speaker are t
+B3 rule 5: exact FAIL (run FAIL), less known PASS (run PASS)
+    exact: phone 1: microphone or call mode on 9.0 s after the End tap. Send this result; do not repeat yet
+    less:  phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.4 s after the End tap, off in 16 dumps at most 0.5 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 2.4 s after the 
+B4 rule 3: exact FAIL (run FAIL), less known PASS (run PASS)
+    exact: phone 2: the app said its microphone was off during a call. Send this result; do not repeat yet
+    less:  phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 read
+B5 rule 2: exact UNKNOWN (run UNKNOWN), less known PASS (run PASS)
+    exact: phone 2: 47 of 60 readings up are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen
+    less:  phone 1: 60 readings up, all tcp 17881. phone 1: 60 readings down, all tcp 17881. phone 2: 48 readings up, all tcp 17881. phone 2: 61 readings down, all tcp 17881
+C1 rule 4: exact UNKNOWN (run UNKNOWN), less known PASS (run PASS)
+    exact: phone 1: no dump for 7 s of the call; next time leave the cable in and do not touch the sound settings
+    less:  phone 1: in 592 dumps, at most 5.0 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 604 dumps, at most 0.5 s apart: recording, communication mode, speaker off (mode and speaker are t
+C2 PASS phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.5 s after the End tap, off in 4 dumps at most 2.5 s apart. phone 2: recording just before the tap. phone 2:
+D1 rule 3: exact UNKNOWN (run UNKNOWN), less known PASS (run PASS)
+    exact: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute
+    less:  phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 read
+D2 rule 3: exact UNKNOWN (run UNKNOWN), less known PASS (run PASS)
+    exact: phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+    less:  phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 read
+D3 PASS phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings. phone 2: the received bytes grew in every 15 s, by 60 readings. phone 2: a good "I hear" tap i
+E1 phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+E2 FAIL PASS phone 1: connected for 298 s of 300. phone 2: connected for 300 s of 300
+E3 UNKNOWN UNKNOWN phone 1: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen. phone 1: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen
+F1 FAIL FAIL phone 2: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+F2 PASS PASS phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: s
+✖ A1 the End line itself is lost: "nobody tapped End" is not known (22.244897ms)
+✖ A2 the cable of the phone that later taps End comes out at 200 s (6.291913ms)
+✖ A3 the phone that tapped End has no record at all (5.705112ms)
+✖ B1 the speaker on in the last second before End; then the lines are known to 1 s (3.843085ms)
+✖ B2 no dump in the last 5.5 s before End; then the lines are known to 1 s (3.212997ms)
+✖ B3 on again 9 to 10 s after End; then the lines are known to 1 s (3.707866ms)
+✖ B4 the app says the microphone is off just before End on the other phone; then the lines are known to 1 s (3.737284ms)
+✖ B5 47 known readings and one after End; then the lines are known to 1 s (3.139937ms)
+✖ C1 a hole of 6 s between dumps is not closed by a dump whose moment is less known (4.915364ms)
+✖ C2 the microphone on again for 3.9 s after End, unseen: the sentence may not say "at most 2.5 s apart" (2.709674ms)
+✖ D1 no sound yet at the first tap; then those readings are not known (3.685818ms)
+✖ D2 no sound in the whole minute before the last tap; then one reading is not known (3.7894ms)
+✖ D3 the energy is known only at the start and after five minutes: a tap at 10 s is not judged by a reading at 300 s (2.37685ms)
+✖ E1 the sentence: phone 2 was connected for 305 s, so "neither phone" is not true (1.925604ms)
+✖ E2 both phones tap End, at 298.6 s and 300.5 s: nobody talked for 300 s (1.89049ms)
+✖ E3 the known failure of a phone whose cable comes out later survives (1313) (2.519674ms)
+✖ F1 the other phone hears of the end through its closed connection first: ended "lost" 0.5 s after the End tap (1.511718ms)
+✖ F2 the sound stops 64 s before the last tap, nothing is null: it did not grow in the 60 s before it (1.443132ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 0
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.073389
+
+✖ failing tests:
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:1073
+✖ A1 the End line itself is lost: "nobody tapped End" is not known (22.244897ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became FAIL
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:44:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:1233
+✖ A2 the cable of the phone that later taps End comes out at 200 s (6.291913ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became FAIL
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:46:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:1420
+✖ A3 the phone that tapped End has no record at all (5.705112ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became FAIL
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:48:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:1561
+✖ B1 the speaker on in the last second before End; then the lines are known to 1 s (3.843085ms)
+  AssertionError [ERR_ASSERTION]: FAIL became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:52:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:1802
+✖ B2 no dump in the last 5.5 s before End; then the lines are known to 1 s (3.212997ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:56:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:2024
+✖ B3 on again 9 to 10 s after End; then the lines are known to 1 s (3.707866ms)
+  AssertionError [ERR_ASSERTION]: FAIL became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:60:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:2254
+✖ B4 the app says the microphone is off just before End on the other phone; then the lines are known to 1 s (3.737284ms)
+  AssertionError [ERR_ASSERTION]: FAIL became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:64:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:2590
+✖ B5 47 known readings and one after End; then the lines are known to 1 s (3.139937ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:68:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:2912
+✖ C1 a hole of 6 s between dumps is not closed by a dump whose moment is less known (4.915364ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:73:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:3288
+✖ C2 the microphone on again for 3.9 s after End, unseen: the sentence may not say "at most 2.5 s apart" (2.709674ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /phone 1: released[^.]*\.\d s after the End tap, off in \d+ dumps at most 2\.5 s apart/. Input:
+  
+  'phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.5 s after the End tap, off in 4 dumps at most 2.5 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 1.4 s after the End tap, off in 18 dumps at most 0.5 s apart. ended by the one phone that tapped. the server ended the call'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:84:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.5 s after the End tap, off in 4 dumps at most 2.5 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 1.4 s after the End tap, off in 18 dumps at most 0.5 s apart. ended by the one phone that tapped. the server ended the call',
+    expected: /phone 1: released[^.]*\.\d s after the End tap, off in \d+ dumps at most 2\.5 s apart/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:4055
+✖ D1 no sound yet at the first tap; then those readings are not known (3.685818ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:89:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:4306
+✖ D2 no sound in the whole minute before the last tap; then one reading is not known (3.7894ms)
+  AssertionError [ERR_ASSERTION]: UNKNOWN became PASS
+      at never (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:22:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:94:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:4655
+✖ D3 the energy is known only at the start and after five minutes: a tap at 10 s is not judged by a reading at 300 s (2.37685ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'PASS'
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:100:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'PASS',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:5049
+✖ E1 the sentence: phone 2 was connected for 305 s, so "neither phone" is not true (1.925604ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /neither phone/. Input:
+  
+  'phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet',
+    expected: /neither phone/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:5353
+✖ E2 both phones tap End, at 298.6 s and 300.5 s: nobody talked for 300 s (1.89049ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'PASS'
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:111:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'PASS',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:5716
+✖ E3 the known failure of a phone whose cable comes out later survives (1313) (2.519674ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'UNKNOWN' !== 'FAIL'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNKNOWN',
+    expected: 'FAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:6200
+✖ F1 the other phone hears of the end through its closed connection first: ended "lost" 0.5 s after the End tap (1.511718ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'FAIL'
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'FAIL',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r1/repro.test.ts:4:6581
+✖ F2 the sound stops 64 s before the last tap, nothing is null: it did not grow in the 60 s before it (1.443132ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'PASS'
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r1/repro.test.ts:127:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'PASS',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

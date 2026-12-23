@@ -1,0 +1,8 @@
+P1 lines of an earlier start in the log: UNKNOWN [UUUUUUUU] | phone 1: the app was started anew; next time start the app once and leave it running to the end. phone 1: there are not two calls, one after the other; next tim
+P2 dumps of the two phones swapped: PASS [PPPPPPPP]
+P3 one phone's dumps for both: PASS [PPPPPPPP]
+P4 wrong call numbers: FAIL [UUUUUFUU] | phone 2: there are not two calls, one after the other; next time make the long call, End it, then call again and Block
+P5 the clock jumps 3 s forward in the call: PASS [PPPPPPPP]
+P6 the speaker cannot be read: UNKNOWN [PPPPUPPP] | phone 1: 604 of 604 dumps were not understood; next time note the phone's Android version and report it. phone 2: 604 of 604 dumps were not understood; next time note the phone's Android version and r
+P7 energy 0 in the reading after "ended": UNKNOWN [PPPUPPPP] | phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen. phone 2: the received sound is not known to have grown in 
+P8 another transport in the reading after "ended": FAIL [PPFPPPPP] | phone 1: 1 readings up were not tcp port 17881. phone 2: 1 readings up were not tcp port 17881. Send this result; do not repeat yet

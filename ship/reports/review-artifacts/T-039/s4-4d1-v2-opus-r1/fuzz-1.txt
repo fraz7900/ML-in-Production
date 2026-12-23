@@ -1,0 +1,92 @@
+runs 4000, healthy 800, healthy not PASS 0
+{"0 PASS":3214,"1 PASS":3222,"2 PASS":3292,"3 PASS":2443,"4 PASS":3208,"5 PASS":2551,"6 PASS":2631,"7 PASS":3006,"2 FAIL":219,"3 UNKNOWN":1211,"0 UNKNOWN":786,"1 UNKNOWN":699,"2 UNKNOWN":489,"4 UNKNOWN":672,"5 UNKNOWN":1272,"6 UNKNOWN":1152,"7 UNKNOWN":950,"3 FAIL":346,"1 FAIL":79,"6 FAIL":217,"4 FAIL":120,"5 FAIL":177,"7 FAIL":44}
+133	rule 7 code UNKNOWN, model PASS: phone #: no clear dump # s after call #; next time wait # s after each call with the phone
+		seed 1000017 [dumps unread+nulls+mic false] phone 2: no clear dump 10 s after call 1; next time wait 15 s after each call with the phone connected
+120	rule 6 code UNKNOWN, model PASS: phone #: not every dump up to # s after the tap shows it off; next time tap Block on a con
+		seed 1000041 [slow dumps+both tap+stopped] phone 1: not every dump up to 10 s after the tap shows it off; next time tap Block on a connected call and keep both phones plugged in for 15 s. phone 2: not every dump up to 10 s after the tap shows it off; next time tap Block on a connected call and keep both phones plugged in for 15 s
+114	rule 5 code UNKNOWN, model PASS: phone #: not every dump up to # s after the tap shows it off; next time tap End on a conne
+		seed 1000041 [slow dumps+both tap+stopped] phone 1: not every dump up to 10 s after the tap shows it off; next time tap End on a connected call and keep both phones plugged in for 15 s. phone 2: not every dump up to 10 s after the tap shows it off; next time tap End on a connected call and keep both phones plugged in for 15 s
+103	rule 1 code PASS, model: talking not known
+		seed 1000024 [next call soon+a stop tap line lost] phone 1: connected for 336 s of 300. phone 2: connected for 335 s of 300 || talking not known
+101	rule 4 code PASS, model: talking not known
+		seed 1000024 [next call soon+a stop tap line lost] phone 1: in 229 dumps, at most 2.0 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 226 dumps, at most 2.0 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's) || talking not known; talking not known
+85	rule 1 code UNKNOWN, model PASS: phone #: the start or the end of the call is missing; next time keep the phone awake, plug
+		seed 1000074 [next call soon+release late+cable out] phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. neither phone was surely connected for 300 s; next time wait until both phones show 5:10
+65	rule 1 code PASS, model: p lines missing
+		seed 1000062 [wrong audio+lines lost] phone 1: connected for 319 s of 300. phone 2: connected for 318 s of 300 || p0 lines missing
+37	rule 5 code UNKNOWN, model PASS: phone #: the next call began before # s were over; next time wait # s before you call agai
+		seed 1000044 [next call soon+slow dumps+no sound from] phone 1: the next call began before 10 s were over; next time wait 15 s before you call again. phone 2: the next call began before 10 s were over; next time wait 15 s before you call again
+32	rule 1 code FAIL, model has no breach: phone #: the call ended as "missed", connected for # s of # Send this result; do not repea
+		seed 1000091 [nulls+both tap+other word] phone 1: the call ended as "missed", connected for 313 s of 300. Send this result; do not repeat yet || 
+31	rule 4 code UNKNOWN, model PASS: phone #: no dump for # s of the call; next time leave the cable in and do not touch the so
+		seed 1000220 [dumps missing+both tap] phone 2: no dump for 5 s of the call; next time leave the cable in and do not touch the sound settings
+27	rule 6 code UNKNOWN, model PASS: phone #: no clear sign within # s of the Block tap that the microphone was released; next 
+		seed 1000227 [wide spans+dumps missing] phone 1: no clear sign within 5 s of the Block tap that the microphone was released; next time tap Block on a connected call and keep both phones plugged in for 15 s. phone 2: no clear sign within 5 s of the Block tap that the microphone was released; next time tap Block on a connected call and keep both phones plugged in for 15 s
+27	rule 5 code UNKNOWN, model PASS: phone #: no clear sign within # s of the End tap that the microphone was released; next ti
+		seed 1000404 [wide spans+transport] phone 2: no clear sign within 5 s of the End tap that the microphone was released; next time tap End on a connected call and keep both phones plugged in for 15 s
+15	rule 3 code PASS, model: p end of talking not known
+		seed 1000082 [next call soon+server+dumps missing] phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 71 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings. phone 2: the received bytes grew in every 15 s, by 60 readings. phone 2: a good "I hear" tap i
+14	rule 4 code FAIL, model has no breach: phone #: # of # dumps show no recording, another mode or the speaker on (mode and speaker 
+		seed 1000157 [ended late+a stop tap line lost+server] phone 1: 3 of 216 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet || talking not known; talking not known
+12	rule 3 code FAIL, model has no breach: phone #: the app said its microphone was off during a call# Send this result; do not repea
+		seed 1000546 [dumps unread+mic false] phone 1: the app said its microphone was off during a call. Send this result; do not repeat yet || 
+9	rule 2 code PASS, model: p no call
+		seed 1000031 [lines lost] phone 1: 66 readings up, all tcp 17881. phone 1: 66 readings down, all tcp 17881. phone 2: 62 readings up, all tcp 17881. phone 2: 62 readings down, all tcp 17881 || p1 no call
+9	rule 3 code UNKNOWN, model PASS: phone #: the sent bytes are not known for every # s; next time keep the phone awake, plugg
+		seed 1000394 [wide spans+wrong audio+both tap] phone 1: the sent bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 1: the received bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen
+7	rule 4 code UNKNOWN, model PASS: phone #: the time of the call is not known; next time leave the cable in and do not touch 
+		seed 1000099 [short+lines lost+other word] phone 1: the time of the call is not known; next time leave the cable in and do not touch the sound settings
+7	rule 3 code PASS, model: p no good tap in the first minute
+		seed 1001345 [dumps unread+dumps unread+nulls] phone 1: the sent bytes grew in every 15 s, by 67 readings. phone 1: the received bytes grew in every 15 s, by 67 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 71 readings. phone 2: the sent bytes grew in every 15 s, by 67 readings. phone 2: the received bytes grew in every 15 s, by 67 readings. phone 2: a good "I hear" tap i
+6	rule 3 code UNKNOWN, model FAIL: p silence
+		seed 1000207 [no sound until+next call soon+cable out] phone 2: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen. phone 2: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen || p1 silence
+6	rule 0 code PASS, model: p main never connected
+		seed 1000619 [hear moved+lines lost+server] phone 1: the record is whole, 0 invalid lines. phone 2: the record is whole, 0 invalid lines || p0 main never connected
+5	rule 3 code UNKNOWN, model PASS: phone #: the time of the call is not known; next time keep the phone awake, plugged in and
+		seed 1000099 [short+lines lost+other word] phone 1: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen
+5	rule 3 code PASS, model: p no good tap in the last minute
+		seed 1000700 [nulls] phone 1: the sent bytes grew in every 15 s, by 67 readings. phone 1: the received bytes grew in every 15 s, by 67 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 70 readings. phone 2: the sent bytes grew in every 15 s, by 67 readings. phone 2: the received bytes grew in every 15 s, by 67 readings. phone 2: a good "I hear" tap i
+4	rule 5 code UNKNOWN, model PASS: phone #: call # was not seen with the microphone on just before the End tap; next time tap
+		seed 1000239 [nulls+dumps missing] phone 2: call 1 was not seen with the microphone on just before the End tap; next time tap End on a connected call and keep both phones plugged in for 15 s
+3	rule 3 code UNKNOWN, model FAIL: p mic false
+		seed 1000496 [no sound until+mic false+cable out] phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. phone 2: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen. phone 2: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen || p1 
+3	rule 3 code FAIL, model has no breach: phone #: an "I hear" tap with sound is missing in the first or the last minute; next time 
+		seed 1000555 [hear moved+mic false] phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. phone 2: the app said its microphone was off during a call. Send this result; do not repeat yet || p0 no good tap in the first minute
+3	rule 4 code FAIL, model has no breach: phone #: the time of the call is not known; next time leave the cable in and do not touch 
+		seed 1000689 [wrong audio+transport+lines lost] phone 1: the time of the call is not known; next time leave the cable in and do not touch the sound settings. phone 2: 2 of 221 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet || talking not known; talking not known
+3	rule 6 code UNKNOWN, model PASS: phone #: call # was not seen with the microphone on just before the Block tap; next time t
+		seed 1001021 [next call soon+dumps missing+dumps unread] phone 2: call 2 was not seen with the microphone on just before the Block tap; next time tap Block on a connected call and keep both phones plugged in for 15 s. phone 2: not every dump up to 10 s after the tap shows it off; next time tap Block on a connected call and keep both phones plugged in for 15 s
+3	rule 1 code FAIL, model has no breach: phone #: End was tapped early or the time is not clear, connected for # s of #; next time 
+		seed 1001229 [short+other word+nulls] phone 1: End was tapped early or the time is not clear, connected for 280 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: the call ended as "missed", connected for 280 s of 300. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet || held 280721.46013916936/280120; longest 280721.46013916936/280120
+2	rule 0 code PASS, model: p stopped inside
+		seed 1000275 [short+stopped] phone 1: the record is whole, 0 invalid lines. phone 2: the record is whole, 0 invalid lines || p1 stopped inside
+2	rule 1 code UNKNOWN, model PASS: phone #: the lines of the call are out of order; next time keep the phone awake, plugged i
+		seed 1001134 [slow dumps+stopped+stopped] phone 2: the lines of the call are out of order; next time keep the phone awake, plugged in and on the call screen. neither phone was surely connected for 300 s; next time wait until both phones show 5:10
+2	rule 3 code FAIL, model has no breach: phone #: the sent bytes are not known for every # s; next time keep the phone awake, plugg
+		seed 1001820 [mic false+lines lost] phone 1: the sent bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 1: the received bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the las
+1	rule 3 code UNKNOWN, model FAIL: p bytesUp stood still #
+		seed 1000096 [ended late+stall+cable out] phone 2: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen. phone 2: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen || p1 bytesUp stood still 15066
+1	rule 4 code PASS, model: p unread at #
+		seed 1000166 [next call soon+dumps unread+transport] phone 1: in 210 dumps, at most 2.9 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 205 dumps, at most 2.4 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's) || p1 unread at 1022134.7673189128
+1	rule 3 code UNKNOWN, model PASS: phone #: the received sound is not known to have grown in the last minute; next time keep 
+		seed 1000280 [no sound from] phone 2: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+1	rule 3 code FAIL, model has no breach: phone #: the app said its microphone was off during a call# phone #: an "I hear" tap with 
+		seed 1000719 [release late+no sound until+mic false] phone 1: the app said its microphone was off during a call. phone 2: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. Send this result; do not repeat yet || p1 no good tap in the first minute
+1	rule 6 code UNKNOWN, model FAIL: p on # after the tap
+		seed 1001290 [wide spans+short+release late] phone 1: it is not clear that call 2 ended within 5 s of the tap; next time tap Block on a connected call and keep both phones plugged in for 15 s. phone 1: no clear sign within 5 s of the Block tap that the microphone was released; next time tap Block on a connected call and keep both phones plugged in for 15 s. phone 2: no clear sign within 5 s of the Block tap that the microphone was released; next time tap Block 
+1	rule 3 code FAIL, model has no breach: phone #: the app said its microphone was off during a call# phone #: the sent bytes are no
+		seed 1001412 [nulls+server+mic false] phone 1: the app said its microphone was off during a call. phone 2: the sent bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 2: the received bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. Send this result; do not repeat yet || p1 bytesUp no growth shown 5188..; p1 bytesDown no growth shown 5188..; p1 
+1	rule 2 code UNKNOWN, model PASS: phone #: # of # readings up are known, # are needed; next time keep the phone awake, plugg
+		seed 1001549 [short+hear moved+stopped] phone 2: 47 of 60 readings up are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen. phone 2: 47 of 60 readings down are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen
+1	rule 3 code UNKNOWN, model FAIL: p bytesDown zero for the first #
+		seed 1001864 [hear moved+stall+lines lost] phone 2: the sent bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 2: the received bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 2: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the las
+1	rule 1 code FAIL, model has no breach: phone #: the start or the end of the call is missing; next time keep the phone awake, plug
+		seed 1001877 [other word+cable out] phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: the call ended as "missed", connected for 321 s of 300. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet || talking not known
+1	rule 6 code UNKNOWN, model FAIL: p ended late #
+		seed 1001892 [ended late+other word+both tap] the lines of the call do not show one unbroken call; next time tap Block once, on one phone, while both show the call || p1 ended late 5969.488534145057
+1	rule 6 code PASS, model: p not clearly off at #
+		seed 1002067 [wide spans+dumps unread] phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.0 s after the Block tap, off in 7 dumps at most 1.6 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 3.0 s after the Block tap, off in 5 dumps at most 1.9 s apart. ended by the one phone that tapped. the server ended the blocked call. the server refused a new call || p0 not c
+1	rule 4 code PASS, model: p hole #
+		seed 1003239 [stall+transport+dumps missing] phone 1: in 219 dumps, at most 2.0 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 219 dumps, at most 4.3 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's) || p1 hole 6197.809713403694
+1	rule 3 code FAIL, model has no breach: phone #: the received sound is not known to have grown in the last minute; next time keep 
+		seed 1003800 [release late+no sound from+mic false] phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen. phone 2: the app said its microphone was off during a call. Send this result; do not repeat yet || p0 energy did not grow before the last tap; p1 end of talking not known
