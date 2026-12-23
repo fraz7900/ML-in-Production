@@ -59,9 +59,11 @@ export function requestView(row: RequestRow): FriendRequest {
   });
 }
 
-export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow): void {
+// Who is told of a change: those of the two who see it. `closed` is an account that has just been closed: it has no
+// sign-in left, and its half would only take places of the delivery queue from those who wait (F-T-048-164).
+export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow, closed?: string): void {
   const request = requestView(row);
-  deliver([request.from, request.to].filter((account) => sees(row, account)),
+  deliver([request.from, request.to].filter((account) => account !== closed && sees(row, account)),
     (account) => delivery.event([account], { type: "friend.request.updated", request }));
 }
 
@@ -134,7 +136,7 @@ export async function endRequestsOf(db: PoolClient, deliver: Deliver, delivery: 
       WHEN r.sender = $1 THEN 'cancelled' ELSE 'declined' END
     FROM open WHERE r.id = open.id RETURNING r.*
   `, [id]);
-  for (const row of rows) requestUpdated(deliver, delivery, row);
+  for (const row of rows) requestUpdated(deliver, delivery, row, id);
 }
 
 // Every refusal of request create that does not need the pair key. Run on the pool as the plain-read precheck, then
