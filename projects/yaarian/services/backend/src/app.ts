@@ -21,6 +21,7 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
+import { closeUnknownAttendance } from "./rooms/attendance.js";
 import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
@@ -144,6 +145,7 @@ export function buildApp(options: Options = {}) {
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnJoinRefused: logging.warnJoinRefused,
+    warnAttendanceUnwritten: logging.warnAttendanceUnwritten,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
@@ -221,6 +223,7 @@ export function buildApp(options: Options = {}) {
           await change(maintenancePool, (db, deliver) => expireRequests(db, deliver, services.delivery));
           await warmEligibleFriendships(maintenanceServices);
           await deleteExpiredReports(maintenancePool);
+          await closeUnknownAttendance(maintenancePool);
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();

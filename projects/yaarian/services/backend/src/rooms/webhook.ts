@@ -7,6 +7,7 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
+import { closeAttendance } from "./attendance.js";
 import { requireTestControls, type FailClosedItem, type joinChecker, type JoinOutcome } from "./join-check.js";
 import { joinClock, waitForPhase } from "./join-phases.js";
 
@@ -117,6 +118,17 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
   const retries = options.createRemovalRetries?.(logging.warnUnpersistedRemoval);
   if (retries) app.addHook("onClose", retries.close);
   const remove = retries?.failClosed ?? options.failClosed;
+  // A leave closes its attendance row and does nothing else: never the inbox, never a removal. It is answered 204 also
+  // when the write fails. LiveKit sends one room's events one after another and retries a 503 for about 15 s, so a failed
+  // leave would hold the joins behind it, and a join that waits more than 30 s is dropped unchecked. A row left open ends
+  // as "unknown".
+  const leave = async (event: WebhookEvent): Promise<void> => {
+    const callId = target(event.room?.name);
+    const roomSid = target(event.room?.sid);
+    const participantSid = target(event.participant?.sid);
+    if (!callId || !roomSid || !participantSid) return;
+    await closeAttendance(pool, { callId, roomSid, participantSid }).catch(() => logging.warnAttendanceUnwritten());
+  };
   // Empty bodies only: no request, header, token or exception dump reaches a response or a log line.
   const respond = (reply: FastifyReply, status: number) => reply.code(status).send();
   // No per-request records: this app logs fixed-code counts only (F-T-019-1011).
@@ -154,7 +166,10 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
       logging.warnWebhook("livekit_event_malformed");
       return respond(reply, 400);
     }
-    if (item === null) return respond(reply, 204);
+    if (item === null) {
+      if (event.event === "participant_left") await leave(event);
+      return respond(reply, 204);
+    }
     const deadline = joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS;
     const firstSeen = Date.now();
     if (options.controls?.drop?.()) return respond(reply, 204);

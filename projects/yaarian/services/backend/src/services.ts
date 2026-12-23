@@ -19,6 +19,8 @@ export interface Services {
   // The fixed-code `join_refused` line of a refused practice join (F-T-041-703). buildApp always sets it; it is optional
   // only so that test doubles need not.
   warnJoinRefused?(reason: CallRefusalReason): void;
+  // The fixed-code `attendance_unwritten` alert (T-041 S4c); optional in the same way.
+  warnAttendanceUnwritten?(): void;
   // The fixed-code `livekit_removal_unpersisted` alert with an aggregate count (join-check design R10). buildApp always
   // sets it; it is optional only so that test doubles need not.
   warnUnpersistedRemoval?(count: number): void;
