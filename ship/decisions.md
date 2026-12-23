@@ -5734,3 +5734,8 @@ six are the recommended options"). The operator's message, quoted:
 - Fix pass 1 by Helium 7efa0527 (brief T-039/s4-3b-fix2-brief.md), all fifteen points. Then a fresh Opus (921 to 940) and a fresh Astra (901 to 920).
 - Ruling for 883: so that --stop can clean the phones after a crash, the note holds a fingerprint of each phone (random salt of the run, first 16 hex digits of SHA-256 of salt and serial), never the serial. The note is git-ignored, stays on this computer and is readable by its owner only. A phone that is not connected has no port mappings any more, so it is no leftover.
 - The size of the pull request (about 1,500 lines, then about 1,950 with tests) is accepted: development tooling, one command, split into files by job.
+
+## D-403 (2026-12-23, 11:11 EST): orchestrator (spec owner): T-033 S3f after its second Opus review
+
+- Fresh Opus 3c19ad2c (claude4): PASS at 988083c7: 701, 702, 705, 706 fixed; 4 MINOR (F-T-033-741 to 744). S3f does not change now; Astra reviews this version (721 to 740) after 14:11.
+- 741 and 742 (older, two failed reports share one line) join 707 in the backlog. 743 (iOS: two empty stops for VoiceOver) joins the iOS list. 744 (two missing tests) goes into the next app slice.

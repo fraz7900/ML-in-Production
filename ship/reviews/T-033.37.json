@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "988083c7225eab6d64876d8eb37505e2c68d97b4",
+  "base": "ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "3c19ad2c-dd89-4701-a78b-18f3b3810b77"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T16:11:31.244181+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 988083c7 (object c7e2ce5b..988083c7): no BLOCKER, no MAJOR, 4 MINOR (2 new, 2 pre-existing). 701, 702, 705 and 706 are fixed.\n701: in 3,000 random orders of reports, blocks, answers, late arrivals, Back and Try again (whole app, real React, three seeds) a refusal never brought Thanks for a report that had not arrived, never while a newer report of this screen was unanswered, and never over a failure on the line; the newest report's own refusal was never silent (23 times in 300 orders before the commit). Both conditions of the author's guard are needed: without either one a committed test turns red.\n702: a new attempt always emptied its own line and never changed the other one; the second failure is announced again. A late failure of an older attempt can fill the emptied line, which is true and is replaced by the newer answer; two such answers with the same words are announced once, as the PR text says.\n705: the empty line takes no room and no gap (Yoga leaves absolute children out of the line and of its gaps), and on Android it stays a real view with a polite live region that is not focusable. This is from the code, not from a phone. On iOS see 743.\nThe two changed tests are explained by 702 and D-401, and neither is weaker: each still holds the other line, and the iOS one also holds that an unchanged line is not read twice.\nThe first reviewer's scripts: all 13 single questions are green, and 1,500 random orders show only the known 707 (22 hits). 16 test files (the T-033 S3 files and callLayer, 247 tests), typecheck, and lint of the three changed files are green. 11 breakages: 9 turn the slice's tests red, 2 do not (744).\nThe PR text is true as far as checked; the sentences about 562, 602 and 683 were settled in round 1 and not checked again.\nNot verified: TalkBack and VoiceOver on a phone; the whole mobile suite and scripts/check.sh (not run, as ordered).",
+    "statuses": {
+      "F-T-033-701": "fixed",
+      "F-T-033-702": "fixed",
+      "F-T-033-705": "fixed",
+      "F-T-033-706": "fixed"
+    },
+    "findings": [
+      {
+        "id": "F-T-033-741",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 105,
+        "title": "Two failed reports share one line: when the later-said one turns out to have arrived, the other failure leaves the screen too",
+        "evidence": "[missing context] Send Harassment, send Hate; Hate fails, then Harassment fails (same words, so the line looks unchanged but is now about Harassment). Harassment turns out to have arrived: the line is emptied, although Hate never arrived and was the newest report. The person who stays sees nothing; after Back the box says that a report may not have been sent, so it is not lost. Exactly the same at c7e2ce5b. Same root as 707 (one line for all reports): belongs with it in the backlog.",
+        "test": "data/t033-s3f-opus-r2/r2facts.test.ts -t 741 (red; with COPY=prev also red). From projects/yaarian: node_modules/.bin/jest --maxWorkers=1 -c <worktree>/data/t033-s3f-opus-r2/jest.cjs t033-s3f-opus-r2/r2facts -t 741",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-742",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "A failure that turns out to be a success disappears without a word when nothing was sent again",
+        "evidence": "[missing context] A report gets no answer for 30 seconds, the line says the failure, then the report turns out to have arrived: the line is emptied, nothing is said or announced, and the form stays open. This is the neighbour of 701 without a second send, and the same at c7e2ce5b. Nothing unsafe is hidden: the report did arrive. SUGGESTION, not tried: where the emptied failure was that of the newest report of this screen, say Thanks there.",
+        "test": "r2facts.test.ts -t 742 (red; with COPY=prev also red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-743",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 55,
+        "title": "iOS: the two empty lines are probably silent stops for VoiceOver",
+        "evidence": "[missing context] From React Native's code, not from a phone. On iOS a Text is accessible unless told otherwise (Text.js, line 143), and for an accessible text RCTParagraphComponentView always gives VoiceOver one element, also for an empty string, with an empty label and the frame of the view, now 1x1. So somebody who swipes through the chat or profile may land on two elements that say nothing. The slice brought these empty lines (the base drew none); this commit only made them smaller. Android is not affected: there a Text without a press action is not focusable. The empty line is not needed on iOS, where the app announces by hand. SUGGESTION, not tried: accessible={false} while the text is empty, or no empty line on iOS. Otherwise put it on the list 'Try on a phone'.",
+        "test": "By reading: Libraries/Text/Text.js 143-148; RCTParagraphComponentView.mm 225-259; RCTParagraphComponentAccessibilityProvider.mm; RCTAccessibilityElement.mm 12-20. r2facts.test.ts -t 743 only prints the two empty lines; its green result proves nothing.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-744",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t033-s3f-two-lines.test.ts",
+        "line": 127,
+        "title": "Two promises of this commit have no committed test",
+        "evidence": "[ordinary mistake] The code is right in both. (a) 'Nothing is told to the box' in the new Thanks branch: with outbox.sent(request) added there, all 247 tests of the T-033 S3 files and callLayer stay green, yet a newer failure in the box is then forgotten (send, Back, open again, send: works, send again: fails, Back; now the first is refused). (b) attempting('block') in blockThroughController, the way Block goes in the whole app: without it the same 247 tests stay green, because the slice's 702 tests use a panel without blockPeer; only the first reviewer's 'again' question turns red. Both tests are short. Cosmetic, same file: the title 'an older Try again,%s' lost its space.",
+        "test": "(a) r2facts.test.ts -t 744 (green at the head); from the worktree root: node data/t033-s3f-opus-r2/try.cjs r2toBox t033-s3f-opus-r2/r2facts -t 744 (red). (b) node data/t033-s3f-opus-r2/try.cjs r2keepPeer t033-s3f-opus-r2/facts (red)",
+        "decision": null
+      }
+    ]
+  }
+}
