@@ -5561,3 +5561,11 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus 6e736545 (claude2): PASS for both, S4 at bba7ef9c (F-T-048-201, 202 MINOR), S4b at ad974aec (203 MINOR). Neither changes any more; Astra reviews both commits (221 to 240).
 - 201: the list of people gets slower for everybody, and one phone with many replaced accounts could keep the database busy. MINOR only because no rule names a speed. The repair (the set of blocked people is read once; tried, 705 ms to 12 ms at 20,000 people) goes into S6, which rewrites the same piece of SQL. **S4 must not reach testers without S6.** From now on the T-048 slices state the speed of the list of people with 20,000 accounts, with and without the change; more than twice as slow is a finding.
 - 202 (stop the newer server before the rollback statement) and 203 (the scan) go into S6 too.
+
+## D-375 (2026-12-23, 09:20 EST): orchestrator (spec owner): T-041 S4d after the Astra review: one narrow pass (D-269)
+
+- Astra 8126855c (codex-personal): FAIL for the loop at d6e9ed55 (F-T-041-861 MAJOR) and for the wiring at 8a3c91e3 (862 MAJOR, 863 MINOR). The fresh Opus had passed both.
+- 861: if both questions to LiveKit fail while a second person is in the call for the first time, the call can end right after that person leaves, not 30 seconds later. This breaks D-302. 862: while the server stops, the loop goes on asking until the last open request is answered.
+- One narrow pass by the author (8aed57db): these three and the small open points 881 to 883, which had to be closed before the switch may go on. Then a fresh Opus (881.. are used; new numbers 1061 to 1080) and a fresh Astra (1081 to 1100). An open MAJOR after that goes to the user.
+- Disclosure: the text of the pull request that I gave to Astra held a summary of the Opus result; Astra saw it before its own verdict and said so. It did not help the slice: Astra failed it. I have taken review results out of the texts that still go to a reviewer.
+- S5a starts after this pass, on the new heads.

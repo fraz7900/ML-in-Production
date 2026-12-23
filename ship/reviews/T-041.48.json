@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "8a3c91e39159bb8d51efc1155d9fa535c4f60cd1",
+  "base": "d6e9ed55cddbd6bbf584d029e51d9ab179a889e5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8126855c-b3fd-43e6-9be6-853753a56534"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T14:20:39.448347+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 8a3c91e3 (d6e9ed55..8a3c91e3). One new MAJOR for the start of shutdown and one MINOR for documentation. 7/7 occupancy-start tests passed. 848 addressed for flag off and after close resolves. Default off, both staging and production reject enabled while unproven and require enabled with the proven setting, development and test allow both. The executable uses checked config and maintenance. Only app.ts starts the loop, sharing the object with the webhook and retry paths. No questions observed after completed close. The drain window before onClose remains open. The initial HTTP keep-alive harness timed out twice including a solo retry. The saved Connection: close test completed with a failing count assertion, independently confirmed by a parked preClose test. No real executable deployment, full backend suite, S3c integration or real LiveKit. The required PR body included a summary of the other review before my verdict. I did not open the second-round files. See also the existing README reset-list note 883.",
+    "findings": [
+      {
+        "id": "F-T-041-862",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 241,
+        "title": "Occupancy keeps starting questions while Fastify drains active HTTP requests",
+        "evidence": "[ordinary mistake] Fix pass 1 item 3 and README line 67 require no new questions or ends once shutdown starts. app.close() stops accepting new connections but onClose waits for the existing HTTP request. Holding one request and confirming app.server.listening is false, then advancing three 3 s timer ticks, increased the recorded LiveKit calls from 2 to 8. The request was released and shutdown completed. The loop is still fully enabled in this interval. The shipped tests cover a delayed sweep inside onClose and completed shutdown, both later. Signal the loop at the start of shutdown, before draining, and await completion during teardown.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 data/s4d-astra-proof/drain.test.ts -t draining --testTimeout=12000",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-863",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 67,
+        "title": "A slow-pass warning can follow a committed call end",
+        "evidence": "[ordinary mistake] The README says a pass longer than 10 s ends nothing. The overrun guard runs before each end. With 1.7 s listing, 0.9 s asking, and 7.8 s simulated postcommit cleanup, the pass logged call_occupancy_slow and the row was already ended. The fresh decision was valid. Describe the check before starting further ends and the count reset at pass completion.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 data/s4d-astra-proof/timing.test.ts -t cleanup",
+        "decision": null
+      }
+    ]
+  }
+}

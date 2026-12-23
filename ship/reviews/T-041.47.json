@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "d6e9ed55cddbd6bbf584d029e51d9ab179a889e5",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8126855c-b3fd-43e6-9be6-853753a56534"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T14:20:39.370459+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at d6e9ed55 (aa65f224..d6e9ed55), one new MAJOR, F-T-041-861. Reviewed the fix delta line by line and tested the stacked checkout at 8a3c91e3. F-T-041-841 fixed for an accurate participant snapshot and delivered allowed joins. A join during the question always marks, after the answer any missing identity marks, and the row lock serializes the final decision. A join first allowed before a question can still be lost across errors (861). The lost or pending webhook window in design 4.5 remains. 842 fixed at the decision, measuring age from question, without a hard commit bound. 843 remains a documented limitation for repeated brief returns. 844 fixed when loop.close is invoked, see config 862 for when that happens. 845, 846 and 847 addressed. No weakened assertion found. Read the required PR body which unexpectedly included the other review's summary before my verdict. Did not open its second-round files.\n60/60 occupancy tests passed. In data/s4d-astra-proof/orders.test.ts the real loop with simulated locks and lists ran 4608 schedules including swaps, missed poll, delay, restart and SID change. No end in 1152 schedules targeting two present at decision. Mutant copy removing the in-flight reset, using answer age and omitting eviction failed three corresponding assertions. Real Postgres with an isolated schema and simulated LiveKit reproduced 861. No full suite, real media, or parallel-slice integration. \nD-346 arithmetic correctly uses first answer to final question, 29.75 s minimum for a run of short samples, usually 30–33 s, often 33–36 s with one extra look. No finite occupancy guarantee under delays. The sort prioritizes all watches without an active count. A single 2 s timeout alone fits the freshness window, but the barrier waits for every room. Multiple waves can age earlier questions beyond 3 s, and 9.5 s passes on a 3 s timer can leave 12 s gaps without a slow warning. See the already listed 881/882. The timer prevents overlapping passes. Inventory RPCs hold no connection. Ends use the existing shared account and pair keys then call row, 2 s per lock wait, one transaction at a time, and finishCall queues cleanup and one ended event per party. No separate end push in that helper. Postcommit cleanup can itself hold a connection and locks across RPCs. The deadline guard uses lockCall's timestamp. Warnings use fixed codes. Recovery reflects the next successful active pass, not a guarantee for a particular room.\nThe logged D-302 run should compare join allowance and first list visibility, false short lists, actual gap and question-to-commit times, the two-person case, an absent peer, disconnect persistence, reconnect and restart, room SID changes, webhook delay and order, and leave events after deletion. Measure both phones from accept to each listing and first-to-second gap, including lost accept hints and weak networks per D-305/D-324. Escalate any healthy end or gap over 20 s.",
+    "findings": [
+      {
+        "id": "F-T-041-861",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 88,
+        "title": "Two failed polls erase a first allowed arrival and let the call end 100 ms after the pair separates",
+        "evidence": "[ordinary mistake] D-302, D-305, design 4.2 and the review brief require an uninterrupted wait and a fresh wait on each person's first arrival. A is listed alone from 0 through 21 s. B joins for the first time at 21.1 s. The real inbox decision allows B. Both stay until 29.9 s. ListParticipants fails at 24 and 27 s. The first failed question already clears the arrival mark. At 30 s the only identity listed is A, the 9 s answer gap is permitted, and lines 74–79 reuse the count from zero. The database row becomes ended. B was present for 8.8 s on a first join, outside the settled 843 case of repeated sub-3 s returns. No stale list, lost webhook or rejoin is required. If B stays through 30 s or the 27 s poll succeeds, both controls remain accepted. Preserve evidence of a first allowed arrival across unsuccessful questions so the pre-arrival interval cannot decide this end.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 data/s4d-astra-proof/timing.test.ts -t \"first allowed\"",
+        "decision": null
+      }
+    ]
+  }
+}

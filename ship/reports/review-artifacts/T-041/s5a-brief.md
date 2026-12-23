@@ -2,7 +2,7 @@
 
 You built S4d. First answer in at most twelve lines: what in the design does not fit the code, how you cut `endLiveCall`, which existing tests change, and the size; then STOP until I reply.
 
-- **Base:** new branch `agent/T-041-s5a-one-ending` in your folder, from `8a3c91e3` (S4d), then merges of `2dbed28d` (S3c, ring sweep), `b006ea5a` (S4b, room rules) and `b04c2728` (S5-0, my contract comments). All are local branches: no fetch. I expect small conflicts only in `app.ts` and `logging.ts`: keep both sides; name each conflict and how you solved it in your first answer. S4c (`agent/T-041-s4c-attendance`) gets one more pass and is merged in later. A blocked git command: report the code and WAIT.
+- **Base:** new branch `agent/T-041-s5a-one-ending` in your folder, from the newest head of `agent/T-041-s4d-config` (S4d after its pass 2), then merges of `2dbed28d` (S3c, ring sweep), `b006ea5a` (S4b, room rules) and `b04c2728` (S5-0, my contract comments). All are local branches: no fetch. I expect small conflicts only in `app.ts` and `logging.ts`: keep both sides; name each conflict and how you solved it in your first answer. S4c (`agent/T-041-s4c-attendance`) gets one more pass and is merged in later. A blocked git command: report the code and WAIT.
 - **Read in the main checkout:** the design `ship/reports/review-artifacts/T-041/t041-s5-design.md` (**revision 3, final**), sections 1 to 5, 8 and 9 (S5a); the reviewer's prototype `s5-design-opus-r2/end.ts` (an aid, not a rule; it has had no review as code); D-054, D-345, D-363 to D-368 in `ship/decisions.md`.
 
 ## What it is for
