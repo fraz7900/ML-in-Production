@@ -34,6 +34,11 @@ def parser(program: str) -> Parser:
     return made
 
 
+def below(path: str, folder: str) -> bool:
+    """The path is the folder or lies inside it."""
+    return path == folder or path.startswith(folder.rstrip("/") + "/")
+
+
 def run_id(text: str) -> str:
     if not RUN.fullmatch(text):
         raise argparse.ArgumentTypeError(f"not a run: {text!r}")

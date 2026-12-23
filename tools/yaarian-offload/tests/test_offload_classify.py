@@ -111,6 +111,12 @@ def test_one_change_gives_one_reason(farm, spoil, code):
     assert (item["class"], item["reasons"]) == ("hot", [code])
 
 
+def test_an_open_pull_request_of_the_branch_counts_without_a_task_number_in_it(farm):
+    farm.worktree("t-001-x", "spike")
+    farm.prs.append(pull(9, "OPEN", "spike", farm.heads["main"]))
+    assert farm.reasons() == ["open_pr", "task_mismatch"]
+
+
 def test_two_reasons_are_both_shown(farm):
     folder = farm.worktree()
     _unpushed(farm, folder)

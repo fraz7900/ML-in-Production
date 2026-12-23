@@ -4,6 +4,7 @@ It reads the facts and the folders, starts only git, and writes one new file, <s
 In doubt a folder gets a reason.
 """
 
+import fnmatch
 import json
 import os
 import re
@@ -28,6 +29,13 @@ NEVER = frozenset("name not_registered pointer origin link_path owner mount prot
 TASK = re.compile(r"(?<![a-z0-9])t-(\d+)(?![a-z0-9])", re.IGNORECASE)
 SHA = re.compile(r"[0-9a-f]{40}")
 NO_COMMIT = "0" * 40
+NAME = re.compile(r"[a-z0-9-]+")
+HOLD_MAX_AGE = timedelta(hours=24)
+LEFT_OVER = ".offload-"
+VOLUME_LIMIT = (
+    "container: a named volume that is bound to a folder cannot be recognised (docker inspect shows only the "
+    "volume's own path), so a folder used in that way is not refused for it"
+)
 
 
 def git(folder: str, *args: str, stdin: str = "", accept: tuple = (0,)) -> tuple[int, bytes]:
@@ -166,9 +174,36 @@ class Known:
     origin_ok: bool
     published: frozenset  # GitHub's heads that the local copy has
     open_only: frozenset  # commits of open pull requests that are not on main
+    uid: int
+    mounts: frozenset  # mount points
+    held: frozenset  # names in hold.txt
+    in_use: frozenset  # paths that processes hold
+    containers: frozenset  # paths of container mounts and compose folders
 
 
-def survey(paths: dict, facts: dict, good: bool) -> Known:
+def mount_points(table: str, own: str) -> frozenset:
+    """Where something is mounted. `own` is the sandbox's mount for the class file."""
+    points = set()
+    with open(table, "rb") as handle:
+        for line in handle:
+            raw = re.sub(rb"\\([0-7]{3})", lambda code: bytes([int(code[1], 8)]), line.split()[4])
+            points.add(os.fsdecode(raw))
+    return frozenset(points - {own})
+
+
+def read_hold(state: Path) -> tuple[frozenset, str | None]:
+    """The names to hold, and a warning if the list is missing or old."""
+    hold = state / "hold.txt"
+    try:
+        age = datetime.now(UTC) - datetime.fromtimestamp(hold.stat().st_mtime, UTC)
+        lines = hold.read_text("utf-8", "surrogateescape").split("\n")
+    except FileNotFoundError:
+        return frozenset(), "hold.txt is missing: agents that are idle are not known"
+    names = frozenset(line.strip() for line in lines if line.strip())
+    return names, "hold.txt is older than 24 hours" if age > HOLD_MAX_AGE else None
+
+
+def survey(paths: dict, facts: dict, good: bool, uid: int, mounts: frozenset, held: frozenset) -> Known:
     repo = paths["repo"]
     records = git(repo, "worktree", "list", "--porcelain", "-z")[1].decode("utf-8", "surrogateescape")
     registered = frozenset(field[9:] for field in records.split("\0") if field.startswith("worktree "))
@@ -182,6 +217,7 @@ def survey(paths: dict, facts: dict, good: bool) -> Known:
     # Without main and every open head, "is this commit part of an open pull request" has no answer.
     whole = main in here and open_heads <= here
     open_only = beyond(repo, open_heads & here, {main}) if whole and open_heads else set()
+    containers = facts["containers"] or []
     return Known(
         paths,
         facts,
@@ -190,6 +226,12 @@ def survey(paths: dict, facts: dict, good: bool) -> Known:
         origin == paths["origin"],
         frozenset(set(heads.values()) & here),
         frozenset(open_only),
+        uid,
+        mounts,
+        held,
+        frozenset((facts["in_use"] or {}).get("paths", [])),
+        # A mount source may lead over a link: both readings count.
+        frozenset([*containers, *(os.path.realpath(path) for path in containers)]),
     )
 
 
@@ -219,6 +261,82 @@ class Findings:
         """Protected names first, so that the limit never hides one."""
         ordered = sorted(self.paths, key=lambda path: (not self.paths[path], path))
         return ordered[:DETAIL_LIMIT], max(0, len(ordered) - DETAIL_LIMIT)
+
+
+@dataclass(frozen=True)
+class Tree:
+    """What the walk needs to judge one entry of an item."""
+
+    item: str
+    device: int
+    tracked: set
+    folders: set  # folders that hold a tracked file
+    patterns: list  # protected names
+
+
+def is_protected(name: str, patterns: list) -> bool:
+    lower = name.lower()
+    return any(fnmatch.fnmatchcase(lower, pattern.lower()) for pattern in patterns)
+
+
+def look_at(tree: Tree, relative: str, found: Findings) -> bool:
+    """The reasons of one entry on disk; True for a folder to go into."""
+    path = f"{tree.item}/{relative}"
+    name = os.path.basename(relative)
+    info = os.lstat(path)
+    folder = stat.S_ISDIR(info.st_mode)
+    if os.listxattr(path, follow_symlinks=False):
+        found.add("xattr", [relative])
+    if not folder and info.st_nlink > 1:
+        found.add("hard_link", [relative])
+    if relative == ".git":  # the item's own pointer, judged by worktree_entry
+        return False
+    # git names what it tracks; everything else is untracked or ignored.
+    if relative not in (tree.folders if folder else tree.tracked) and is_protected(name, tree.patterns):
+        found.add("protected", [relative])
+    if name == ".git":
+        found.add("nested", [relative])
+    if folder:
+        if info.st_dev != tree.device:
+            found.add("mount", [relative])
+            return False
+        if name in found.package_names:
+            found.add("packages", [relative])  # nothing inside is read or named
+            return False
+        return True
+    if stat.S_ISLNK(info.st_mode):
+        if not common.below(os.path.realpath(path), os.path.realpath(tree.item)):
+            found.add("link_out", [relative])
+    elif not stat.S_ISREG(info.st_mode):
+        found.add("special_file", [relative])
+    return False
+
+
+def walk(item: str, tracked: set, found: Findings, patterns: list) -> None:
+    """Every entry on disk, package folders excepted. No file is opened and no link followed."""
+    folders = {name[:index] for name in tracked for index, letter in enumerate(name) if letter == "/"}
+    try:
+        tree = Tree(item, os.lstat(item).st_dev, tracked, folders, patterns)
+        if os.listxattr(item, follow_symlinks=False):
+            found.add("xattr", ["."])
+    except OSError:
+        found.add("read_error", ["."])
+        return
+    pending = [""]
+    while pending:
+        folder = pending.pop()
+        try:
+            names = os.listdir(f"{item}/{folder}")
+        except OSError:
+            found.add("read_error", [folder or "."])
+            continue
+        for name in names:
+            relative = f"{folder}/{name}" if folder else name
+            try:
+                if look_at(tree, relative, found):
+                    pending.append(relative)
+            except OSError:
+                found.add("read_error", [relative])
 
 
 def worktree_entry(item: str, repo: str) -> str | None:
@@ -257,12 +375,16 @@ def head_log(entry: str) -> tuple[set[str], datetime | None]:
     return commits, datetime.fromtimestamp(max(times), UTC) if times else None
 
 
-def file_states(item: str, found: Findings) -> set[str]:
-    """`changed` and `hidden`; returns the tracked names."""
+def file_states(item: str, found: Findings, ignored_names: list) -> set[str]:
+    """`changed`, `hidden` and `unknown_ignored`; returns the tracked names."""
     status = git(item, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored=matching")[1]
     fields = iter(status.decode("utf-8", "surrogateescape").split("\0"))
     for field in fields:
-        if not field or field.startswith("!!"):
+        if field.startswith("!!"):
+            if not set(field[3:].rstrip("/").split("/")) & set(ignored_names):
+                found.add("unknown_ignored", [field[3:]])
+            continue
+        if not field:
             continue
         if "R" in field[:2] or "C" in field[:2]:
             next(fields, None)  # the old name of a rename or copy
@@ -284,9 +406,9 @@ def accepted(task: str | None, known: Known) -> bool:
         return False
 
 
-def git_reasons(item: str, entry: str, number: int | None, found: Findings, known: Known) -> dict:
-    """The reasons that need git in the item itself; returns what the list shows of it."""
-    file_states(item, found)
+def git_reasons(item: str, entry: str, number: int | None, found: Findings, known: Known) -> tuple[dict, set]:
+    """The reasons that need git in the item itself; what the list shows of it, and the tracked names."""
+    tracked = file_states(item, found, known.paths["ignored_names"])
     head = git(item, "rev-parse", "--verify", "HEAD")[1].decode().strip()
     code, ref = git(item, "symbolic-ref", "-q", "HEAD", accept=(0, 1))
     branch = ref.decode("utf-8", "surrogateescape").strip().removeprefix("refs/heads/") if code == 0 else None
@@ -315,12 +437,41 @@ def git_reasons(item: str, entry: str, number: int | None, found: Findings, know
     google = known.facts["google"]
     if last_use is None or (google and google - last_use < QUIET):
         found.add("idle")
-    return {
+    shown = {
         "head": head,
         "branch": branch,
         "prs": sorted(one["number"] for one in own),
         "last_use": last_use and last_use.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    return shown, tracked
+
+
+def place_reasons(name: str, item: str, found: Findings, known: Known) -> None:
+    """The reasons that come from the name, the place and who is using it."""
+    if not NAME.fullmatch(name):
+        found.add("name")
+    if name in known.paths["keep"] or name.startswith(tuple(known.paths["keep_prefixes"])):
+        found.add("keep")
+    if name in known.held:
+        found.add("hold")
+    real = os.path.realpath(item)
+    if real != item:
+        found.add("link_path")
+    try:
+        if os.lstat(item).st_uid != known.uid:
+            found.add("owner")
+    except OSError:
+        found.add("read_error", ["."])
+    forms = {item, real}
+    if any(common.below(point, form) for point in known.mounts for form in forms):
+        found.add("mount")
+    if any(common.below(path, form) for path in known.in_use for form in forms):
+        found.add("in_use")
+    # A container can write into the item from a mount above it, too.
+    if any(
+        common.below(path, form) or common.below(form, path) for path in known.containers for form in forms
+    ):
+        found.add("container")
 
 
 def judge(name: str, known: Known) -> dict:
@@ -336,6 +487,7 @@ def judge(name: str, known: Known) -> dict:
         for one in known.facts["pulls"] or []
     ):
         found.add("open_pr")
+    place_reasons(name, item, found, known)
 
     real_folder = os.path.isdir(item) and not os.path.islink(item)
     entry = worktree_entry(item, known.paths["repo"]) if real_folder else None
@@ -345,9 +497,11 @@ def judge(name: str, known: Known) -> dict:
         found.add("pointer")
     if not known.origin_ok:
         found.add("origin")
-    shown = {"head": None, "branch": None, "prs": [], "last_use": None}
+    shown, tracked = {"head": None, "branch": None, "prs": [], "last_use": None}, set()
     if entry and item in known.registered:
-        shown = git_reasons(item, entry, number, found, known)
+        shown, tracked = git_reasons(item, entry, number, found, known)
+    if real_folder:
+        walk(item, tracked, found, known.paths["protected_names"])
     if not known.sound:
         found.add("facts")
 
@@ -364,19 +518,27 @@ def judge(name: str, known: Known) -> dict:
     }
 
 
-def classify(paths: dict, header: dict, state: Path) -> tuple[dict, bool]:
+def classify(paths: dict, header: dict, state: Path, uid: int, mountinfo: str) -> tuple[dict, bool]:
     facts = read_facts(state / "facts" / header["run"])
     expected = {key: header[key] for key in ("run", "tool_sha256", "paths_sha256")}
-    known = survey(paths, facts, sound(facts, expected))
+    mounts = mount_points(mountinfo, os.path.realpath(state / "class"))
+    held, hold_warning = read_hold(state)
+    known = survey(paths, facts, sound(facts, expected), uid, mounts, held)
     in_use = facts["in_use"] or {"unreadable": None, "own_unreadable": []}
-    warnings = []
+    names = sorted(os.listdir(paths["root"]))
+    warnings = [VOLUME_LIMIT]
+    if hold_warning:
+        warnings.append(hold_warning)
     if in_use["own_unreadable"]:
         warnings.append(f"processes of this user that could not be read: {in_use['own_unreadable']}")
-    items = [judge(name, known) for name in sorted(os.listdir(paths["root"]))]
+    warnings += [f"left over from a deletion: {name}" for name in names if name.startswith(LEFT_OVER)]
+    items = [judge(name, known) for name in names]
     return {**header, "warnings": warnings, "unreadable": in_use["unreadable"], "items": items}, known.sound
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, uid: int | None = None, mountinfo: str = "/proc/self/mountinfo"
+) -> int:
     arguments = common.run_parser("rules").parse_args(argv)
     try:
         paths, paths_sha256 = common.load_paths(arguments.paths)
@@ -392,7 +554,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     target = state / "class" / f"{arguments.run}.json"
     try:
-        result, good = classify(paths, header, state)
+        owner = os.getuid() if uid is None else uid
+        result, good = classify(paths, header, state, owner, mountinfo)
         common.write_new(target, common.dumps(result))
     except (common.Stop, OSError) as error:
         print(f"classify: stopped: {error}", file=sys.stderr)

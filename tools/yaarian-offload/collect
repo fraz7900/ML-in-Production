@@ -132,15 +132,11 @@ def google_date() -> datetime | None:
     return found if found and found.tzinfo else None
 
 
-def below(path: str, folder: str) -> bool:
-    return path == folder or path.startswith(folder.rstrip("/") + "/")
-
-
 def under_root(path: str, root: str) -> str | None:
     """The path written with the configured root, if it is the root or inside it."""
     for form in (os.path.normpath(path), os.path.realpath(path)):
         for base in (root, os.path.realpath(root)):
-            if below(form, base):
+            if common.below(form, base):
                 return root + form[len(base) :]
     return None
 
@@ -152,7 +148,9 @@ def container_paths(sources: list[str], label: str, root: str) -> list[str]:
         inside = under_root(source, root)
         if inside:
             kept.add(inside)
-        elif below(os.path.realpath(root), os.path.realpath(source)) or below(root, os.path.normpath(source)):
+        elif common.below(os.path.realpath(root), os.path.realpath(source)) or common.below(
+            root, os.path.normpath(source)
+        ):
             kept.add(os.path.normpath(source))
     if label and under_root(label, root):
         kept.add(under_root(label, root))

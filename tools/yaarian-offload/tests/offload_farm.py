@@ -104,11 +104,11 @@ class Farm:
     def args(self, run):
         return ["--paths", str(self.paths), "--state", str(self.state), "--run", run]
 
-    def judge(self, run=None, **facts):
+    def judge(self, run=None, options=None, **facts):
         """Run the rules; the made-up folders, the repository included, must stay as they were."""
         run = run or self.facts(**facts)
         before = snapshot(self.root), snapshot(self.repo)
-        code = rules.main(self.args(run))
+        code = rules.main(self.args(run), **(options or {}))
         assert (snapshot(self.root), snapshot(self.repo)) == before
         written = json.loads((self.state / "class" / f"{run}.json").read_text())
         return code, {item["name"]: item for item in written["items"]}, written
