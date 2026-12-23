@@ -1,0 +1,11 @@
+# T-039 S4.6, pass 2: a short hold with a rate limit
+
+You wrote this tool; no read-back. The second fresh Opus passed it, the fresh Astra did not: `data/reviews/s4-6-astra-r1.json` in the main checkout (581 MAJOR, 582 and 583 MINOR), its measuring scripts in `ship/reports/review-artifacts/T-039/s4-6-astra-r1/`. Everything else was measured as right: the plain delay is exact to a few milliseconds, the five-second hold works, all bytes arrive. This is the last pass under D-269; an open MAJOR after it goes to the user. Branch as before, from `45ba7e6d`, new commits only.
+
+1. **581 (MAJOR, `[ordinary mistake]`).** A piece that has booked its time on the rate limit (`turn`) keeps that booking when a hold begins and ends before the booking is over. So a hold shorter than the booked time costs nothing, and 30 seconds look safer than they are. Rule, as in your own text: *what had not arrived when the hold began sets out when it ends.* So every hold drops all bookings made before it, for each connection and for the shared `freeAt` of both directions, and the pieces book again from the end of the hold, in the same order. Take over the reviewer's measurement as a test (0 ms delay, 16,000 bytes per second, 800 bytes, a hold of 20 ms after about 10 ms: at least 50 ms after the end of the hold), and one with two connections that share the rate, and one with a delay as well.
+2. **582:** nothing to build. Say in the text and in the head of the file: above 1 MiB on its way in one direction, a body takes longer than one delay (5 MB at 150 ms: about 760 ms); for the messages of a call this does not matter.
+3. **583:** take the port numbers once, before the checks, and open the listeners from that copy. One test.
+
+Break 1 and 3 once on purpose and see a test turn red. The test file by itself (timings: nothing else of yours at the same moment), typecheck, lint, `bash scripts/check.sh`. Push once; text `data/pr-s4-6-body.md` up to date, **without results of reviews**. Commands as in D-331; Write and Edit tools for files. A blocked git command: report the code and WAIT. No `git fetch`, no install, no pull request.
+
+Finish with a short message: head, lines, measured times before and after, results.

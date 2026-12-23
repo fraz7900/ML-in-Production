@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "45ba7e6d61d79a5113e39594e10626065b4ecb29",
+  "base": "93c1fc027576bdadacb7c56b46fb2f39c84831b9",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b4d1b36b-c0a0-4dd9-87d2-b0eae7b594b0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T14:25:23.725458+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 45ba7e6d61d79a5113e39594e10626065b4ecb29. One new MAJOR for an interrupted rate turn, two MINOR. The MAJOR concerns the documented combined hold and rate behavior only. D-324 plain delay looks accurate for signalling. At 0/100/300/1000 ms RTT, fresh request/reply took 0.73/201.03/601.03/2002.43 ms. Kept connections took 0.06–0.10/100.53–100.60/300.62–300.96/1001.31–1001.89 ms. 150 separate writes per direction per setting were 0.04–4.74 ms late, never early. With 1,000 ms RTT and 16,000 B/s, a five-second hold left 553.34 ms down and 1552.05 ms up including restarted handshake (ideal 550/1550). USB can warn of an excessive gap, never establish that 30 s suffices. The error direction assumes the affected side joins last. 561, 562, 563, 564, 565, 566 and 568 fixed as originally reported. 567's original inputs are fixed, but startup still defaults null delay/buffer/handshake and fromRoundTrip divides before validation. 18/18 tests passed. Sample mutations accumulating delays and removing handshake restart both failed. 12 duplex transfers matched, 20 closes during holds left no TCP or timer resources. Strict stable host checks passed, no traffic logging found. Reviewed the required PR text including its later addendum, never opened the second Opus result. No phones, external listeners, Docker, full CI or real call measurements. Reproductions retained under worktree data/ as instructed.",
+    "findings": [
+      {
+        "id": "F-T-039-581",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 107,
+        "title": "A short hold can count as transmission time on a rate-limited link",
+        "evidence": "[ordinary mistake] Lines 83–84 and the PR's Hold section say undelivered bytes set out at release. A booked turn is discarded only if pump wakes before the new due time. If the whole hold fits inside that turn, line 126 uses the old deadline. At zero RTT and 16,000 B/s, send 800 bytes, then hold for 20 ms at about 10 ms. The last byte arrived at 50.37–50.78 ms from send across six runs including an isolated repeat, versus 50.29–50.38 ms without hold. It should take at least 50 ms after release, about 80 ms total. At 2 B/s a 250 ms hold likewise left one byte at 500.68–501.72 ms instead of about 760 ms. This violates the documented dead-link model and biases an affected slow join toward making 30 seconds look safer. The planned five-second hold at ordinary rates worked. Plain delay is unaffected. Invalidate pre-hold turns on every hold and clear stale shared reservations. Test elapsed time from release.",
+        "test": "data/s4-6-astra.mjs (node data/s4-6-astra.mjs rate, compare hold true and false at RTT 0)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-582",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 150,
+        "title": "Large bodies pay the one-way delay again when the queue fills",
+        "evidence": "[ordinary mistake] Pausing at 1 MiB bounds memory as required, but enqueue timestamps later reads only after space frees up. At 300 ms RTT without handshake or rate limit, 500,000 bytes took 151.22–152.26 ms, while 5,000,000 took 759.09–762.28 ms (isolated repeat 759.41–760.31). All bytes matched. Document this effective throughput ceiling. A bulk transfer on the slower side can exaggerate the gap and make 30 seconds look too short. Small signalling messages showed no such accumulation.",
+        "test": "data/s4-6-astra.mjs (node data/s4-6-astra.mjs bulk)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-583",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 231,
+        "title": "Later port pairs are read again after asynchronous startup begins",
+        "evidence": "[ordinary mistake] The validation loop finishes before the first listen. The second loop reads caller-owned pairs across await. Changing the second listenPort from 0 to -1 immediately after invoking startDelay produced Node's ERR_SOCKET_BAD_PORT, proving the original validated value was not used. Snapshot numeric pairs before validation and use that same snapshot to open listeners. The intended runner constructs a fresh array and leaves it alone. Stable options passed the address checks. No non-loopback listener was attempted.",
+        "test": "data/s4-6-astra-hold.mjs (node data/s4-6-astra-hold.mjs, second case)",
+        "decision": null
+      }
+    ]
+  }
+}

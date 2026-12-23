@@ -5569,3 +5569,9 @@ six are the recommended options"). The operator's message, quoted:
 - One narrow pass by the author (8aed57db): these three and the small open points 881 to 883, which had to be closed before the switch may go on. Then a fresh Opus (881.. are used; new numbers 1061 to 1080) and a fresh Astra (1081 to 1100). An open MAJOR after that goes to the user.
 - Disclosure: the text of the pull request that I gave to Astra held a summary of the Opus result; Astra saw it before its own verdict and said so. It did not help the slice: Astra failed it. I have taken review results out of the texts that still go to a reviewer.
 - S5a starts after this pass, on the new heads.
+
+## D-376 (2026-12-23, 09:25 EST): orchestrator (spec owner): T-039 S4.6 (the program that slows down the USB connection) after the Astra review: one narrow pass (D-269)
+
+- Astra b4d1b36b (codex-personal): FAIL at 45ba7e6d, F-T-039-581 MAJOR, 582 and 583 MINOR. Two fresh Opus reviews had passed it. The plain delay is exact; a hold shorter than a booked piece of the rate limit has no effect, which would make the 30 seconds look safer than they are.
+- One narrow pass by the author (52c2ec70, brief T-039/s4-6-fix2-brief.md), then a fresh Opus (661 to 680) and a fresh Astra (681 to 700). An open MAJOR after that goes to the user.
+- T-048 S7 (the server survives a lost database connection, F-T-048-167) is built by Helium; the exit was shown with the real start file before the repair.
