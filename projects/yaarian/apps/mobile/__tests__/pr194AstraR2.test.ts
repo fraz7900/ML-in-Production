@@ -7,7 +7,13 @@ const settle = async () => {for(let i=0;i<6;i++) await new Promise(r=>setImmedia
 const event = "localTrackUnpublished";
 function setup(id:string){
   const h = sdk.harness();
-  const engine:any=h.room.engine;
+  const engine = h.room.engine as unknown as {
+    emit(name: string, ...args: unknown[]): boolean;
+    listeners(name: string): unknown[];
+    listenerCount(name: string): number;
+    on: (...args: unknown[]) => unknown;
+    addTrack: (...args: unknown[]) => unknown;
+  };
   const track=h.captureTrack(id);
   let timer: undefined | (()=>void);
   const room=createSdkMediaRoom(h.room,{schedule:(fn,ms)=>{expect(ms).toBe(8000);timer=fn;return ()=>{timer=undefined}}});
@@ -154,17 +160,17 @@ test.each(["membership","current","local","server"])("102 after await check %s",
  const [pub]=h.room.localParticipant.trackPublications.values();
  h.setStats(entries);
  expect(await room.readPublishTransport()).toEqual({transport:"tcp",remotePort:17881});
- const local:any=pub.track;
- let resume:any;
+ const local = pub.track as unknown as { getRTCStatsReport(): Promise<unknown> };
+ let resume: ((value: unknown) => void) | undefined;
  jest.spyOn(local,"getRTCStatsReport").mockImplementationOnce(()=>new Promise(r=>{resume=r}));
  const pending=room.readPublishTransport();
  expect(resume).toBeDefined();
- const pubs:any=h.room.localParticipant.trackPublications;
+ const pubs = h.room.localParticipant.trackPublications as unknown as Map<string, unknown>;
  if(mode==="membership") pubs.delete(pub.trackSid);
  if(mode==="current") await room.publishAudio(h.captureTrack("new"));
  if(mode==="local") await room.unpublish(first);
  if(mode==="server") engine.emit(event,{trackSid:pub.trackSid});
- resume(new Map(entries as any));
+ resume?.(new Map(entries as [string, object][]));
  const answer=await pending;
  if(mode==="membership") pubs.set(pub.trackSid,pub);
  if(mode==="local"||mode==="server") expect(await room.readPublishTransport()).toBeNull();

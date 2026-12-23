@@ -428,4 +428,68 @@ describe("publish bounds and engine listener cleanup", () => {
     expect(track.live).toBe(false);
     expect(h.closed()).toBe(true);
   });
+
+  test("F-T-039-101 when local.mute() rejects, the raw track is off and a later user unmute works", async () => {
+    const t = await published();
+    const local = t.sdkPublication.track as unknown as { mute(): Promise<unknown> };
+    const realMute = local.mute.bind(local);
+    local.mute = () => Promise.reject(new Error("mute failed"));
+    await expect(t.publication.setMuted(true)).rejects.toThrow("mute failed");
+    expect(t.track.raw.enabled).toBe(false);
+    local.mute = realMute;
+    await t.publication.setMuted(false);
+    expect(t.track.raw.enabled).toBe(true);
+    expect(t.publication.muted).toBe(false);
+  });
+
+  test("F-T-039-201 if the 8 s timer fires first, a subsequent unpublish event keeps publish_failed", async () => {
+    const h = sdk.harness();
+    let fireTimer: (() => void) | undefined;
+    const wrapper = createSdkMediaRoom(h.room, {
+      schedule: (run) => {
+        fireTimer = run;
+        return () => {
+          fireTimer = undefined;
+        };
+      },
+    });
+    const track = h.captureTrack("timer-first-201");
+    const gate = h.hold("negotiate");
+    const pending = wrapper.publishAudio(track);
+    await settle();
+    fireTimer?.();
+    const engine = h.room as unknown as { engine: { emit(event: string, payload: object): boolean } };
+    engine.engine.emit("localTrackUnpublished", { trackSid: "TR_1" });
+    gate.resolve();
+    await expect(pending).rejects.toThrow("publish_failed");
+    await settle();
+    expect(track.live).toBe(false);
+    expect(h.closed()).toBe(true);
+  });
+
+  test("F-T-039-101 a raw track without an enabled getter/setter pair on its prototype fails closed", async () => {
+    const h = sdk.harness();
+    const wrapper = createSdkMediaRoom(h.room);
+    const bare = Object.assign(Object.create(null) as Record<string, unknown>, {
+      kind: "audio",
+      readyState: "live",
+      enabled: true,
+    });
+    let stopped = false;
+    const track = {
+      id: "bare",
+      mediaStreamTrack: bare as unknown as MediaStreamTrack,
+      live: true,
+      enabled: true,
+      nativeMuted: false,
+      stop: () => {
+        stopped = true;
+      },
+      setEnabled: () => undefined,
+      onChange: () => () => undefined,
+    };
+    await expect(wrapper.publishAudio(track)).rejects.toThrow("capture_unavailable");
+    expect(stopped).toBe(true);
+    expect(h.reached("addTrack")).toBe(0);
+  });
 });
