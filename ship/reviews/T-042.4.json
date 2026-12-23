@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "verdict": "PASS",
+  "reviewed_head": "190dea0efe96fc431ef8339ebc59d46288238c31",
+  "base": "0364e93820d2c58d4211f9c1ca4154c816e64ecb",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5b945adf-e67d-4bc4-bc76-7c3b294d984d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:56:07.020489+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for 190dea0efe96fc431ef8339ebc59d46288238c31 against 0364e938. F-T-042-21 through 23 fixed. All five original mutants detected. No additional production defect or unintended weakening of changed tests found. Call projection and token rejection checks passed. Three new MINOR findings concern tests. Typecheck, lint, 296 touched tests and eight differential checks passed.",
+    "findings": [
+      {
+        "id": "F-T-042-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 335,
+        "title": "Fixtures miss the interest prompt, non-null cursors and invalid revision ranges",
+        "evidence": "Each original interest, cursor and revision mutant independently failed its new assertion. The other 295 touched tests passed in each run.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 400,
+        "title": "Console checks miss disclosure of v2 chat field names",
+        "evidence": "The original v2 chat key logging mutant failed the v2 chat console assertion. The other 295 tests passed.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 602,
+        "title": "The largest-list test misses a cap that rejects valid messages",
+        "evidence": "The original 1,250,000-character reply cap mutant failed the fully escaped list assertion. The other 295 tests passed.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+        "line": 137,
+        "title": "Ended calls with ownership markers lack a rejection test",
+        "evidence": "[ordinary mistake] Both boolean values are correctly refused at head. Silently removing acceptedByThisSession before checking an ended call let all 296 tests pass. The added check fails on that change. Add true and false cases on ended replies with extra fields and expect invalid_response. Run the saved script with ended.",
+        "test": "ship/reports/review-artifacts/T-042/pr196-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 607,
+        "title": "The largest-frame test uses a minimum-length event ID",
+        "evidence": "[ordinary mistake] EVENT_ID has a 22-character suffix. The shared schema allows 64. The escaped frame grows from 7,943 to 8,195 characters with the longer suffix. Lowering MAX_FRAME_CHARS to 8,192 still passes all 296 tests and drops that valid frame. Use evt_ plus longId. The current 65,536 cap accepts both. Run the script with frame.",
+        "test": "ship/reports/review-artifacts/T-042/pr196-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 598,
+        "title": "The escape helper drops half of a surrogate pair",
+        "evidence": "[ordinary mistake] Array.from iterates code points while charCodeAt(0) returns only the first UTF-16 code unit. JSON.parse(fullyEscaped({text:'😀'})) returns a lone high surrogate. The current control-character fixture is unaffected. Iterate UTF-16 code units and add a round-trip assertion. Run the script with unicode.",
+        "test": "ship/reports/review-artifacts/T-042/pr196-astra-r1.sh",
+        "decision": null
+      }
+    ]
+  }
+}
