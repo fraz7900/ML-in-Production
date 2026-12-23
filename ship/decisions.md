@@ -5832,3 +5832,8 @@ six are the recommended options"). The operator's message, quoted:
 - T-047 S3: fresh Opus 70e10583 (claude2): PASS at 3dd5dbea, 161 to 167 fixed, 2 MINOR (F-T-047-201, 202: two tests that stay a little time-dependent), into the next T-047 slice. A fresh Astra reviews S3 (181 to 200).
 
 - Correction to D-417 (same day, 12:38 EST): the scripts of the S4.4a review (folder s4-4a-opus-r1) were deleted before my copy was checked; the copy was empty, by a mistake in my search pattern. The result file with all evidence texts is safe, and all seven findings are MINOR. The reviewer writes the main cases once more (s4-4a-opus-r1b). Rule for me from now on: look at the copy in a step of its own BEFORE anybody is told to clean.
+
+## D-418 (2026-12-23, 12:39 EST): orchestrator (spec owner): T-039 S4.6 after its last Opus review
+
+- Fresh Opus 0b1c440f (claude4): PASS at f49fdbd0: 661, 662, 663 fixed; 6 MINOR (F-T-039-941 to 946). S4.6 does not change now; a fresh Astra reviews this version (681 to 700).
+- 944 (a rate raised during traffic makes the link look better than it is): the text says it now, with the rule to change settings only between two measurements. The same sentence in the program's file and 941, 942, 943, 945 go into S4.4d, where the tool is used; the planned measurement keeps its settings fixed.
