@@ -5419,3 +5419,9 @@ six are the recommended options"). The operator's message, quoted:
 - S1+S2 (one year; the number of the installed app only as a hash) are built now, as the reviewer allowed. Migration number 029. Exception to D-237 (Helium first): Gemini has 17% of its week left until Dec 28. A Sonnet on claude4.
 - S3a to S6 wait for a second fresh Opus check of revision 2 and for Astra. S0 (two header names in packages/shared) is written by the orchestrator with S3a.
 - Before the replacement of accounts is switched on, dumps and backups of the database that still hold the plain numbers must be deleted BY THE HUMAN (only test data today). No agent deletes them.
+
+## D-354 (2026-12-23, 06:56 EST): orchestrator (spec owner): a leave that cannot be written is answered 204, not 503 (changes section 3 of the T-041 S4 design)
+
+- The builder of S4c read LiveKit v1.14.1: it keeps one queue for each room and repeats a 503 inside it for about 15 s; an event that has waited more than 30 s is dropped. So a failed leave could hold up the join behind it, and two in a row could leave a join unchecked. Checking who comes in matters more than a complete record of who left.
+- Now: 204 and the fixed log code attendance_unwritten; the row ends as "unknown" and never counts. If this turns out to happen often, the server repeats the write itself.
+- Backlog (older): a join or a room start that we answer 503 holds up the events behind it in the same way. docs/join-check.md gets a sentence, and the logged test with a real LiveKit measures it.
