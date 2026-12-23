@@ -31,18 +31,20 @@ export function quietly(run: () => void): void {
 
 const tell = (memory: CallMemory) => memory.moved.forEach(quietly);
 const memories = new WeakMap<CallRuntime, CallMemory>();
+const hearing = new WeakSet<CallMemory>();
 
 export function memoryFor(runtime: CallRuntime, outbox: Pick<SafetyOutbox, "onSent"> | null): CallMemory {
-  const kept = memories.get(runtime);
-  if (kept !== undefined) return kept;
-  const memory: CallMemory = { blocking: 0, block: "none", calledBefore: false, lost: false, connected: null, moved: new Set() };
+  const memory = memories.get(runtime) ?? { blocking: 0, block: "none", calledBefore: false, lost: false, connected: null, moved: new Set<() => void>() };
   memories.set(runtime, memory);
   // F-T-039-1141: `block.applied` and an answer after its 30 s count too; the session's safety box hears both.
-  outbox?.onSent((request) => {
-    if (request.kind !== "block") return;
-    memory.block = "confirmed";
-    tell(memory);
-  });
+  if (outbox !== null && !hearing.has(memory)) {
+    hearing.add(memory);
+    outbox.onSent((request) => {
+      if (request.kind !== "block") return;
+      memory.block = "confirmed";
+      tell(memory);
+    });
+  }
   return memory;
 }
 

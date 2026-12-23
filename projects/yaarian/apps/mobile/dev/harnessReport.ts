@@ -74,7 +74,13 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
     const reading = (call: number, since: number) => {
       const s = Math.floor((now() - since) / 1_000);
       // F-T-039-1264: no error of a reading leaves the report; what cannot be read is null.
-      void new Promise<Sample>((resolve) => resolve(read()))
+      let asked: Promise<Sample>;
+      try {
+        asked = read();
+      } catch {
+        asked = Promise.resolve(UNREAD);
+      }
+      void asked
         .catch(() => UNREAD)
         .then((sample) => write({ k: "reading", c: call, s, ...sample }));
     };
@@ -135,7 +141,7 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
     };
     const unsubscribe = controller.subscribe(watched);
     // A screen built anew during a connected call goes on with its readings.
-    if (seen.connectedAt !== null && seen.last !== "ended") startTimer(c!, seen.connectedAt);
+    if (seen.connectedAt !== null && seen.last !== null && seen.last !== "ended") startTimer(c!, seen.connectedAt);
     watched();
     return () => {
       unsubscribe();

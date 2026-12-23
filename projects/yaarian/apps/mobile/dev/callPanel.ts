@@ -154,7 +154,6 @@ export function createCallPanel({ api, runtime, friendship, outbox = null, now =
 
   /** Never two reads at once. `newer`: what a read already under way will say is old, so one more follows it. */
   const refresh = async (newer = false) => {
-    if (stopped) return;
     if (reading) {
       again ||= newer;
       return;
