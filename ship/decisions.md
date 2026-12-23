@@ -4907,3 +4907,19 @@ six are the recommended options"). The operator's message, quoted:
 ## D-282 (2026-12-22 23:47 EST): orchestrator: correction to the times in D-281
 
 - Three of the launches outside Helium were earlier than "about 22:00": T-034 S1 (Sonnet, 18:40), T-036 and T-038 (Sonnet, 20:49). The rest of D-281 stands.
+
+## D-283 (2026-12-22 23:51 EST): human, relayed: project map, read-back and finding tags
+
+- Channel: the Claude session on claude2. It proposed three changes to the human and asked: "Should I ask the orchestrator to draft the project map and add the read-back and finding tags?"
+- The human, verbatim: "YES"
+- What it changes:
+  1. A one-page project map in the repo (`docs/project-map.md`): what Yaarian is, launch languages, modules and their dependencies, stage, next steps, what not to build yet; each line with its D-NNN or file; anything without a logged decision is marked "not decided". No deadlines, funding or personal details. Every brief links to it.
+  2. Read-back: each new build, fix or review agent first answers in five lines (goal; which larger feature; what it must not touch; what depends on its work; what it does not know). The orchestrator corrects the brief if a line is wrong. This costs at most one turn.
+  3. Every review finding is tagged "missing context" or "ordinary mistake"; the orchestrator reports the count by module now and then.
+- Starts with the next agent launched; running agents are not stopped. The protocol and map go into one PR. It also changes PROJECT.md, so the human merges it.
+- Until the tool has a field for it, the tag is the first word of a finding's evidence: `[missing context]` or `[ordinary mistake]`.
+
+## D-284 (2026-12-22 23:51 EST): operator: backup finished, claude5 reset
+
+- The WSL backup finished at 23:30 EST with all 138 items verified. The hold on local full suites and Gradle builds is lifted.
+- claude5 was reset by the human and gets Opus reviews and design consults. Implementation stays on Helium (D-237, D-281). claude4 is not counted on until its own reset (Dec 23, 10:00).
