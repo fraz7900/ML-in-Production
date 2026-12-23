@@ -1,0 +1,61 @@
+runs 2500, comparisons 27500
+3 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "a phone has no record": Hint: phone: the time of the call is not known
+		seed 2000327 [slow dumps+ended late]
+		was Hint: phone 1: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings. phone 2: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings
+		is  Hint: phone 1: the time of the call is not known; next time leave the cable in and do not touch the sound settings. phone 2: 3 of 160 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's,
+2 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: the time of the call is not known
+		seed 2000327 [slow dumps+ended late]
+		was Hint: phone 1: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings. phone 2: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings
+		is  Hint: phone 1: the time of the call is not known; next time leave the cable in and do not touch the sound settings. phone 2: 3 of 160 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's,
+1 (whole run PASS then: 0)	rule 7 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: microphone on # s after call # Send this result
+		seed 2000131 [no sound until+next call soon]
+		was Hint: phone 2: no clear dump 10 s after call 1; next time wait 15 s after each call with the phone connected
+		is  Hint: phone 2: microphone on 10 s after call 1. Send this result; do not repeat yet
+1 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: # of # dumps were not understood
+		seed 2000151 [ended late+dumps unread]
+		was Hint: phone 1: 2 of 221 dumps were not understood; next time note the phone's Android version and report it
+		is  Hint: phone 1: 2 of 222 dumps were not understood; next time note the phone's Android version and report it. phone 2: 4 of 219 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not on
+1 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "the cable out from a moment on": Hint: phone: the time of the call is not known
+		seed 2000327 [slow dumps+ended late]
+		was Hint: phone 1: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings. phone 2: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings
+		is  Hint: phone 1: the time of the call is not known; next time leave the cable in and do not touch the sound settings. phone 2: 3 of 160 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's,
+1 (whole run PASS then: 0)	rule 2 UNKNOWN -> PASS by "the cable out from a moment on": Hint: phone: # of # readings up are known, # are needed
+		seed 2000588 [slow dumps+nulls]
+		was Hint: phone 1: 47 of 60 readings up are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen. phone 1: 47 of 60 readings down are known, 48 are needed; next time keep the phone awake, plugged in 
+		is  Hint: phone 1: 48 readings up, all tcp 17881. phone 1: 48 readings down, all tcp 17881. phone 2: 51 readings up, all tcp 17881. phone 2: 51 readings down, all tcp 17881
+1 (whole run PASS then: 0)	rule 7 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: microphone on # s after call # phone: no clear dump # s after call #
+		seed 2000597 [next call soon+lines lost]
+		was Hint: phone 1: no clear dump 10 s after call 1; next time wait 15 s after each call with the phone connected. phone 2: no clear dump 10 s after call 1; next time wait 15 s after each call with the phone connected
+		is  Hint: phone 1: microphone on 10 s after call 1. phone 2: no clear dump 10 s after call 1; next time wait 15 s after each call with the phone connected. Send this result; do not repeat yet
+1 (whole run PASS then: 1)	rule 2 FAIL -> PASS by "reading values null for a while": Hint: phone: # readings up were not tcp port # Send this result
+		seed 2000781 [ended late+transport]
+		was Hint: phone 2: 1 readings up were not tcp port 17881. Send this result; do not repeat yet
+		is  Hint: phone 1: 65 readings up, all tcp 17881. phone 1: 65 readings down, all tcp 17881. phone 2: 53 readings up, all tcp 17881. phone 2: 65 readings down, all tcp 17881
+1 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: # of # dumps show no recording, another mode or the speaker on (mode and speaker are th
+		seed 2001019 [ended late+dumps unread]
+		was Hint: phone 1: 1 of 225 dumps were not understood; next time note the phone's Android version and report it
+		is  Hint: phone 1: 7 of 232 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+1 (whole run PASS then: 0)	rule 4 UNKNOWN -> FAIL by "a phone has no record": Hint: phone: # of # dumps show no recording, another mode or the speaker on (mode and speaker are th
+		seed 2001402 [ended late+wide spans]
+		was Hint: phone 2: a dump at the start or the end of the talking does not fit; next time leave the cable in and do not touch the sound settings
+		is  Hint: phone 1: 3 of 215 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). phone 2: the time of the call is not known; next time leave the cable in and do not tou
+1 (whole run PASS then: 1)	rule 5 UNKNOWN -> PASS by "1 to 3 lines lost": Hint: # phones tapped, and the call ended as local and remote
+		seed 2001525 [both tap+both tap]
+		was Hint: 2 phones tapped, and the call ended as local and remote; next time tap End once, on one phone, while both show the call
+		is  Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.2 s after the End tap, off in 7 dumps at most 2.6 s apart. phone 2: recording just before the tap. phone 2: the call ended in time.
+1 (whole run PASS then: 0)	rule 5 UNKNOWN -> PASS by "1 to 3 lines lost": Hint: # phones tapped, and the call ended as remote and local
+		seed 2001563 [nulls+both tap]
+		was Hint: 2 phones tapped, and the call ended as remote and local; next time tap End once, on one phone, while both show the call
+		is  Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.4 s after the End tap, off in 6 dumps at most 2.9 s apart. phone 2: recording just before the tap. phone 2: the call ended in time.
+1 (whole run PASS then: 0)	rule 5 UNKNOWN -> FAIL by "1 to 3 lines lost": Hint: phone: no clear sign within # s of the End tap that the microphone was released
+		seed 2001856 [next call soon+nulls]
+		was Hint: phone 1: no clear sign within 5 s of the End tap that the microphone was released; next time tap End on a connected call and keep both phones plugged in for 15 s. phone 2: no clear sign within 5 s of the End tap that the mic
+		is  Hint: phone 1: no clear sign within 5 s of the End tap that the microphone was released; next time tap End on a connected call and keep both phones plugged in for 15 s. phone 2: microphone or call mode on 3.4 s after the End tap. 
+1 (whole run PASS then: 0)	rule 6 UNKNOWN -> PASS by "stop tap spans wider": Hint: phone: not every dump up to # s after the tap shows it off
+		seed 2002057 [slow dumps+no sound from]
+		was Hint: phone 2: not every dump up to 10 s after the tap shows it off; next time tap Block on a connected call and keep both phones plugged in for 15 s
+		is  Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 3.8 s after the Block tap, off in 6 dumps at most 3.7 s apart. phone 2: recording just before the tap. phone 2: the call ended in tim
+1 (whole run PASS then: 0)	rule 3 FAIL -> PASS by "the cable out from a moment on": Hint: phone: the app said its microphone was off during a call# Send this result
+		seed 2002331 [mic false]
+		was Hint: phone 1: the app said its microphone was off during a call. Send this result; do not repeat yet
+		is  Hint: phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone

@@ -1,0 +1,110 @@
+A1 rule 1: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until bo
+    less:  Hint: phone 1: connected for 251 s of 300, and it is not known whether End was tapped; next time check the cable and run again. phone 2: connected for 251 s of 300, and it is not known whether End was tapped; next time check the cable and run again. neither ph
+A2 rule 1: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until bo
+    less:  Hint: phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: connected for 251 s of 300, and it is not known whether End was tapped; next time check the cable and run again. neither pho
+A3 rule 1: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until both phones show 5:10 before you tap End. phone 2: End was tapped early or the time is not clear, connected for 250 s of 300; next time wait until bo
+    less:  Hint: phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: connected for 251 s of 300, and it is not known whether End was tapped; next time check the cable and run again. neither pho
+B1 rule 4: exact FAIL (run FAIL), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: 2 of 604 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+    less:  Hint: phone 1: a dump at the start or the end of the talking does not fit; next time leave the cable in and do not touch the sound settings
+B2 rule 4: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: no dump for 6 s of the call; next time leave the cable in and do not touch the sound settings
+    less:  Hint: phone 1: no dump for 7 s of the call; next time leave the cable in and do not touch the sound settings
+B3 rule 5: exact FAIL (run FAIL), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: microphone or call mode on 9.0 s after the End tap. Send this result; do not repeat yet
+    less:  Hint: phone 1: not every dump up to 10 s after the tap shows it off; next time tap End on a connected call and keep both phones plugged in for 15 s
+B4 rule 3: exact FAIL (run FAIL), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 2: the app said its microphone was off during a call. Send this result; do not repeat yet
+    less:  Hint: phone 2: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen
+B5 rule 2: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 2: 47 of 60 readings up are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen
+    less:  Hint: phone 2: 47 of 60 readings up are known, 48 are needed; next time keep the phone awake, plugged in and on the call screen
+C1 rule 4: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: no dump for 7 s of the call; next time leave the cable in and do not touch the sound settings
+    less:  Hint: phone 1: no dump for 7 s of the call; next time leave the cable in and do not touch the sound settings
+C2 PASS Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 2.5 s after the End tap, off in 4 dumps at most 4.0 s apart. phone 2: recording just before the tap. ph
+D1 rule 3: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute
+    less:  Hint: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute
+D2 rule 3: exact UNKNOWN (run UNKNOWN), less known UNKNOWN (run UNKNOWN)
+    exact: Hint: phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+    less:  Hint: phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+D3 UNKNOWN Hint: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+E1 Hint: phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+E2 FAIL UNKNOWN Hint: neither phone was surely connected for 300 s; next time wait until both phones show 5:10
+E3 UNKNOWN UNKNOWN Hint: phone 1: the time of the call is not known; next time keep the phone awake, plugged in and on the call screen. phone 1: the app did not always know its microphone; next time keep the phone awake, plugged in and on the call screen
+F1 PASS PASS Hint: phone 1: connected for 305 s of 300. phone 2: connected for 305 s of 300, ended as "lost" just after the End tap, as when the server closes the room
+F2 UNKNOWN UNKNOWN Hint: phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+✔ A1 the End line itself is lost: "nobody tapped End" is not known (24.251139ms)
+✔ A2 the cable of the phone that later taps End comes out at 200 s (11.988661ms)
+✔ A3 the phone that tapped End has no record at all (5.007852ms)
+✔ B1 the speaker on in the last second before End; then the lines are known to 1 s (6.109026ms)
+✔ B2 no dump in the last 5.5 s before End; then the lines are known to 1 s (5.075068ms)
+✔ B3 on again 9 to 10 s after End; then the lines are known to 1 s (5.389156ms)
+✔ B4 the app says the microphone is off just before End on the other phone; then the lines are known to 1 s (4.2667ms)
+✔ B5 47 known readings and one after End; then the lines are known to 1 s (4.622341ms)
+✔ C1 a hole of 6 s between dumps is not closed by a dump whose moment is less known (6.779851ms)
+✔ C2 the microphone on again for 3.9 s after End, unseen: the sentence may not say "at most 2.5 s apart" (2.543637ms)
+✔ D1 no sound yet at the first tap; then those readings are not known (3.849854ms)
+✔ D2 no sound in the whole minute before the last tap; then one reading is not known (3.875666ms)
+✔ D3 the energy is known only at the start and after five minutes: a tap at 10 s is not judged by a reading at 300 s (2.590221ms)
+✖ E1 the sentence: phone 2 was connected for 305 s, so "neither phone" is not true (3.766455ms)
+✔ E2 both phones tap End, at 298.6 s and 300.5 s: nobody talked for 300 s (1.742422ms)
+✖ E3 the known failure of a phone whose cable comes out later survives (1313) (2.57251ms)
+✔ F1 the other phone hears of the end through its closed connection first: ended "lost" 0.5 s after the End tap (1.800375ms)
+✔ F2 the sound stops 64 s before the last tap, nothing is null: it did not grow in the 60 s before it (1.8146ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 423.949355
+
+✖ failing tests:
+
+test at ../../data/s4-4d1-v2-opus-r2/repro.test.ts:4:5049
+✖ E1 the sentence: phone 2 was connected for 305 s, so "neither phone" is not true (3.766455ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /neither phone/. Input:
+  
+  'Hint: phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r2/repro.test.ts:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Hint: phone 1: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet',
+    expected: /neither phone/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at ../../data/s4-4d1-v2-opus-r2/repro.test.ts:4:5716
+✖ E3 the known failure of a phone whose cable comes out later survives (1313) (2.57251ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'UNKNOWN' !== 'FAIL'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/s4-4d1-v2-opus-r2/repro.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNKNOWN',
+    expected: 'FAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

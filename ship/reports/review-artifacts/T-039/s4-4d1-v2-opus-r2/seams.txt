@@ -1,0 +1,46 @@
+H1 tap 3 s before End, no closing reading: run PASS [PPPPPPPP]
+    3: Hint: phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings
+H2 the same, closing reading with energy unknown: run UNKNOWN [PPPUPPPP]
+    3: Hint: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+H3 the same, closing reading with energy 0: run UNKNOWN [PPPUPPPP]
+    3: Hint: phone 1: an "I hear" tap with sound is missing in the first or the last minute; next time tap "I hear the other side" while the other side speaks, in the first and in the last minute. phone 1: the received sound is not known to have grown in the last minute; next time keep the phone awake, plugged in and on the call screen
+H4 the same, closing reading with energy known: run PASS [PPPPPPPP]
+    3: Hint: phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings
+L0 other phone lost 0.5 s after End: run PASS [PPPPPPPP]
+    1: Hint: phone 1: connected for 305 s of 300. phone 2: connected for 305 s of 300, ended as "lost" just after the End tap, as when the server closes the room
+    5: Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 1.4 s after the End tap, off in 18 dumps at most 0.9 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 1.4 s after the End tap, off in 18 dumps at most 0.9 s apart. ended by the one p
+L1 the same, the End line lost: run FAIL [PFPPPUPP]
+    1: Hint: phone 2: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+L2 the same, no record of the phone that tapped: run FAIL [UFUUUUUU]
+    1: Hint: phone 1: the start or the end of the call is missing; next time keep the phone awake, plugged in and on the call screen. phone 2: the connection was lost. neither phone was surely connected for 300 s; next time wait until both phones show 5:10. Send this result; do not repeat yet
+L3 the same, lines known to 750 ms: run UNKNOWN [PUPPPUPP]
+    1: Hint: phone 2: the connection was "lost" at about the End tap; next time keep the phone awake, plugged in and on the call screen. neither phone was surely connected for 300 s; next time wait until both phones show 5:10
+    5: Hint: the lines of the call do not show one unbroken call; next time tap End once, on one phone, while both show the call
+L4 connection dead from 295 s, End at 315 s, "lost" at 318 s: run FAIL [PPPFPPPP]
+    1: Hint: phone 1: connected for 305 s of 300. phone 2: connected for 305 s of 300, ended as "lost" just after the End tap, as when the server closes the room
+    3: Hint: phone 2: the sent bytes did not grow from second 285 to 300. phone 2: the received bytes did not grow from second 285 to 300. Send this result; do not repeat yet
+L4 connection dead from 300 s, End at 315 s, "lost" at 318 s: run UNKNOWN [PPPUPPPP]
+    1: Hint: phone 1: connected for 305 s of 300. phone 2: connected for 305 s of 300, ended as "lost" just after the End tap, as when the server closes the room
+    3: Hint: phone 2: the sent bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen. phone 2: the received bytes are not known for every 15 s; next time keep the phone awake, plugged in and on the call screen
+L4 connection dead from 305 s, End at 315 s, "lost" at 318 s: run PASS [PPPPPPPP]
+    1: Hint: phone 1: connected for 305 s of 300. phone 2: connected for 305 s of 300, ended as "lost" just after the End tap, as when the server closes the room
+    3: Hint: phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings
+L5 other phone lost 0.6 s after Block: run PASS [PPPPPPPP]
+    6: Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 1.4 s after the Block tap, off in 18 dumps at most 0.9 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 1.4 s after the Block tap, off in 18 dumps at most 0.9 s apart. ended by the o
+F1 received bytes fall 0.4 s before End, sharp: run UNKNOWN [PPPUPPPP]
+    3: Hint: phone 2: the count of received bytes fell; next time keep the phone awake, plugged in and on the call screen
+F1 the same, lines known to 750 ms: run PASS [PPPPPPPP]
+    3: Hint: phone 1: the sent bytes grew in every 15 s, by 60 readings. phone 1: the received bytes grew in every 15 s, by 60 readings. phone 1: a good "I hear" tap in the first and in the last minute. phone 1: sound was received. phone 1: the microphone was on in 65 readings. phone 2: the sent bytes grew in every 15 s, by 60 readings
+U1 three dumps with nothing understood: run UNKNOWN [PPPPUPPP]
+    4: Hint: phone 1: 6 of 604 dumps were not understood; next time note the phone's Android version and report it
+U2 every dump not understood: run UNKNOWN [PPPPUUPP]
+    4: Hint: phone 1: 1208 of 604 dumps were not understood; next time note the phone's Android version and report it
+R1 off in dumps from 2 s before End: run FAIL [PPPPFUPP]
+    4: Hint: phone 1: 4 of 604 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+    5: Hint: phone 1: call 1 was not seen with the microphone on just before the End tap; next time tap End on a connected call and keep both phones plugged in for 15 s
+R2 the same, lines known to 750 ms: run FAIL [PPPPFUPP]
+    4: Hint: phone 1: 2 of 600 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+    5: Hint: phone 1: call 1 was not seen with the microphone on just before the End tap; next time tap End on a connected call and keep both phones plugged in for 15 s
+R3 the same, lines known to 2 s: run PASS [PPPPPPPP]
+    4: Hint: phone 1: in 596 dumps, at most 4.5 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's). phone 2: in 596 dumps, at most 4.5 s apart: recording, communication mode, speaker off (mode and speaker are the whole phone's, not only this app's)
+    5: Hint: phone 1: recording just before the tap. phone 1: the call ended in time. phone 1: released 4.4 s after the End tap, off in 20 dumps at most 0.9 s apart. phone 2: recording just before the tap. phone 2: the call ended in time. phone 2: released 4.4 s after the End tap, off in 20 dumps at most 0.9 s apart. ended by the one p
