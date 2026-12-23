@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "0b0bbcefdc8f0fea575bbd6f3a4b07d5ee00d27a",
+  "base": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5fba65c1-3464-4d0f-9a50-41b95cb1793d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:19:13.262776+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0b0bbcefdc8f0fea575bbd6f3a4b07d5ee00d27a. Reviewed 5c169262..0b0bbcef against the S3c slice from 9ff34574. All seven prior IDs fixed. Three new MINOR test or documentation findings, no open MAJOR or BLOCKER. The action table fits the reachable UI. Sign in again explicitly discards even a recoverable saved sign-in if pressed before a retry completes, including an automatic retry. Once signed in, the stale button does nothing. D-341 account loss and the absent warning remain unresolved product risks. Sign-out during registration is correctly ignored because the screen offers no such action and the reply must survive. No new dead end found when operations settle. Storage and registration have no deadline, so a never-settling operation can still leave a spinner or disabled Continue. The changed load-first setups, 284/G2 refusal semantics, C5 sign-out substitution and sign-out before replacement match the new rules. D-338 late replies, registration persistence, renewal coalescing and failed erase recovery remain covered. The PR describes runtime behavior accurately subject to the existing limits and the test wording in 523. One script data/s3c-astra-r2.py ran 56 additional hook-shim overlap cases, 31 prior real React/jsdom checks with local paths, two changed-copy checks, and all 143 mobile Jest suites with 1883 passed and 10 todo. Logs under data/s3c-r2-m15q91gy/. No phone, live backend, CI, lint, typecheck or repo-wide gate run. No tracked changes.",
+    "findings": [
+      {
+        "id": "F-T-033-521",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 132,
+        "title": "Case 284 counts requests on a path its registration stub never uses",
+        "evidence": "[ordinary mistake] test-support/pr200.ts lines 44–47 and 57 record fetch calls but supply a separate registration function returning B. Calling that function during the read and discarding the answer leaves h.sent empty. Both 284 outcomes and 261 G2 still passed with that change. Expose and spy on the registration function or count it directly. The independent sessionActions loading test caught the change, so the suite still protects the rule.",
+        "test": "data/s3c-astra-r2.py line 125, stray variant. data/s3c-r2-m15q91gy/stray.log shows only sessionActions failing across the two suites.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sessionRenewCheck.test.ts",
+        "line": 131,
+        "title": "The replacement-session timer test can pass without a replacement session",
+        "evidence": "[ordinary mistake] Signing out first is necessary, but it already cancels the timer. Returning early from register after sign-out still passes all 12 tests in this file, including the ten-minute wait. Assert that B is signed in before advancing the clock. The separate sessionRemount cases for D-338 and 445 exercise real replacements.",
+        "test": "data/s3c-astra-r2.py line 126, skip variant. data/s3c-r2-m15q91gy/skip.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-523",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t033-s3c-r1.test.ts",
+        "line": 193,
+        "title": "The overlap test and PR describe two stale retry taps but run one",
+        "evidence": "[ordinary mistake] Lines 205–207 capture one Try again callback from screen two, mount the third screen which retries automatically, then invoke that single callback. The comment and PR say two buttons were captured. Also the PR credits sessionActions.test.ts with every action in every state, but its action list omits screenShown and its allowed cases omit onForeground. Correct the description or exercise both callbacks and name the separate screen and renewal tests.",
+        "test": "Compare t033-s3c-r1.test.ts lines 193–213 and sessionActions.test.ts lines 17–29 and 108–120 with the PR section on older tests. The automatic read and single stale callback case passes.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-481",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 352,
+        "title": "Concurrent registration submissions are serialized",
+        "evidence": "[ordinary mistake] The signedOut and busy checks precede the first await. Only the accepted request clears busy. Neither sign-out action interrupts registration. Both screen orders and either departure passed during a slow install read and POST. Install and request failures allowed another submission. Save failure left the new sign-in visible with a warning.",
+        "test": "data/s3c-astra-r2.py lines 80–113, data/s3c-r2-m15q91gy/overlap.log and t033-s3c-r1.test.ts case 481.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-482",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 239,
+        "title": "A stale read retry cannot restore a sign-in during or after failed cleanup",
+        "evidence": "[ordinary mistake] The first read is separate. Only storageError permits another read. Sign in again during a manual or automatic retry advances the epoch and queues cleanup behind the read. A completed restore instead makes that stale button inert. Both tap orders, either screen leaving, rejected reads, failed intent writes plus failed deletes, further stale taps and a successful erase retry passed. Failed erases kept a usable retry and no old renewal ran.",
+        "test": "data/s3c-astra-r2.py lines 30–79, data/s3c-r2-m15q91gy/overlap.log and t033-s3c-r1.test.ts cases 482.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-461",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 58,
+        "title": "A new screen retries a failed restore",
+        "evidence": "[missing context] Each later appearance calls retryLoad. The synchronous switch to loading prevents an overlapping appearance from duplicating the read. A failure with no screen recovered automatically on return. Persistent failures returned to the retry buttons.",
+        "test": "data/s3c-astra-r2.py lines 117–122, real React p3 M3/M4 and t033-s3c-r1.test.ts cases 461.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-483",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 367,
+        "title": "A sign-out inside registration publication leaves no saved sign-in",
+        "evidence": "[ordinary mistake] The save enters the store queue before the signedIn notification. Synchronous sign-out invalidates the live session and queues clear after save. The test checks the final view and disk.",
+        "test": "t033-s3c-r1.test.ts case 483 and slow-save sign-out, data/s3c-r2-m15q91gy/mobile.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-484",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 69,
+        "title": "The owner retains independent connection values",
+        "evidence": "[ordinary mistake] The owner now copies both origin strings and keeps the original fetch reference. Mutating the caller's options cannot change the saved comparison values.",
+        "test": "t033-s3c-r1.test.ts case 484 and sessionRemount.test.ts replacement connection checks.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-485",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 12,
+        "title": "Socket ownership is documented per screen",
+        "evidence": "[ordinary mistake] Section 1 assigns the event bus to the scope and the socket and disconnect to SignedInApp. This matches the effect in SignedInApp.tsx lines 86–104.",
+        "test": "Source comparison and p2-release.test.tsx in data/s3c-r2-m15q91gy/real.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 348,
+        "title": "The no-screen call limitation now includes missing events",
+        "evidence": "[ordinary mistake] The call condition now explicitly describes missing remote hang-up and block events while there is no screen. Calls and capture remain off until resolved and tested. The session documentation agrees.",
+        "test": "Compare call-lifecycle.md with client-sync.md section 1 and the real React p2 release checks. No native call run.",
+        "decision": null
+      }
+    ]
+  }
+}
