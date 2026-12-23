@@ -1,0 +1,21 @@
+# #203 (T-039 S4.3a, clean-up helpers and backend options for the phone test): second review at be8a0e96
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- Head `be8a0e96d3b0ee2239a5c77fe3aa6fa3b9b7b39f`, checked out in your folder (branch `agent/T-039-s4-3a-cleanup`); packages installed, shared code built. **Your object is `origin/main...HEAD`** (`50b8f35e`), above all the fix pass `d7419d23..be8a0e96`: four files, about 380 new lines, 210 of them tests. Development tools only. The size of the whole (736 lines, half of them tests) is accepted. GitHub checks are stopped for a billing reason; not a finding.
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only), folder `ship/reports/review-artifacts/T-039/`: the brief of the pass `pr203-fix1-brief.md`; the first brief `pr203-review-brief.md` (what these helpers are for); the design `t039-s4-harness.md`, sections 0, 3, 5, 6; the text (`data/pr203-body.md` in the main checkout). The findings before the pass: `data/reviews/pr203-astra-r1.json` (741 MAJOR, 742 to 748) and `data/reviews/pr203-opus-r1.json` (721 to 728), probes in `pr203-astra-r1/` and `pr203-opus-r1/`. D-293, D-388, D-390 in `ship/decisions.md`; `docs/review-protocol.md`.
+- Settled: what `sanitizeText` lets through (726, 746) is closed before S4.4, because nothing raw passes through it yet; 728 belongs to #204, which takes this version in afterwards.
+
+## Judge
+1. **741 to 745, 747, 748, 721 to 725, 727: closed?** Repeat the important ones with the probes: the test's own folder with two runs at the same moment; a step that hangs, one that is added late, one that fails; a note that is missing, broken, half written, of the wrong type, with other rights; a hook that throws; a lost admin connection.
+2. **Did the pass bring something new?** The time limit for a step (it may still be going on when the next one runs: can two steps now disturb each other, for example the database being dropped while the backend still lives?); the process that must not end in the middle; the file that is renamed (a leftover temporary file, another disk, a link); the second admin connection; the order and text of combined errors for today's users of `withBackend`.
+3. **Never something foreign, nothing left behind:** as in the first brief, points 1 and 2, by samples.
+4. **`e2e-backend.ts`:** defaults, environment and order for today's users exactly as on main when nothing goes wrong.
+5. Do the tests fail when their line is taken out (samples; the author lists 17, one of which stays green for a reason: judge the reason)? Is the text true?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- Change no file in place; changed copies only in `data/<name>` at the root of your folder (not under `projects/yaarian/data/`: there it cannot be removed afterwards; link `node_modules` if you need it). At most 2 workers, about a minute per run. No phone, `adb`, Docker or LiveKit start. On the shared local Postgres create and drop only databases whose name you made yourself in this review, and end no process that you did not start.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave the data of others alone, and your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.
