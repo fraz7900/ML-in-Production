@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "5c169262d530f247557ceaa167cc5afee5a3c3eb",
+  "base": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "42a11f98-f356-4b69-a543-039f334f59c3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:58:59.208239+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 5c169262d530f247557ceaa167cc5afee5a3c3eb against 9ff34574. Two MAJOR regressions (481–482) and three MINOR findings. Both regressions need overlapping callbacks from two previously rendered screens before rerender. The repository hook shim reproduces them, not a measured phone interaction. A rebuild alone did not duplicate registration, DELETE or renewal. Slow install read, pending save, overlapping sign-out, failed erase retry, first-load failure with two retry callbacks, return after hours and D-338 late success/401 across replacement passed. No new ordinary stale renewal write found. By inspection, foreground and socket cleanup are per screen and renewal timers belong to the owner. No heap profiling. Sign-out accepts 204 or the strict unauthorized 401, with a five-second DELETE deadline including body, separate from up to five seconds of drain and unbounded local storage. Pending consent off survived unmount. The changed stop tests and R6 match D-342 and the current ordinary 401 policy. The removed drain-at-unmount test had stronger ordering assertions than 442, with drain ordering still tested separately. All five sampled mutations failed as expected (return after hours, proxy 401, attempt reset, foreground cleanup, scope close). Mobile Jest passed across two runs, 139 suites/1807 tests then 2 suites/17 tests on retry after child-process EPERM and empty Expo output, 10 todo. No device, real React renderer, live backend, lint, typecheck, repo-wide gate or CI run. Reproductions kept in worktree data/ only per brief.",
+    "findings": [
+      {
+        "id": "F-T-033-481",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 342,
+        "title": "A departing screen's registration reply re-enables Continue while the first registration is pending",
+        "evidence": "[ordinary mistake] S3c brief items 1–2 and the PR's registration limit require a single operation with Continue disabled while it runs. Take two enabled AppRoot onSubmit callbacks for the same form before either root rerenders, call both, then unmount the second. Two account POSTs go out. Return 409 to the second before delivering the first 201. On S3c the surviving screen shows an error and busy=false while its registration is still pending. Another submit is possible. The later 201 signs it in. Two requests were possible on S3b too, but the surviving screen stayed busy. The shared owner accepts register even when busy, and every completion clears the same flag at line 366. Check signedOut and !busy synchronously at entry. One submit followed by any number of mounts did not duplicate a request.",
+        "test": "data/t033-s3c-astra-overlap.test.ts:104–117, first test. data/s3c-astra-overlap.py:23–35 runs both versions using data/s3c-astra-check.py:29–42, which also checks POST count.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-482",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 47,
+        "title": "Try again from a departing screen can restore a sign-in during failed cleanup",
+        "evidence": "[ordinary mistake] S3c brief items 1 and 5, D-338 and docs/client-sync.md §6 require failed cleanup to keep the warning and retry. Show two storage-error roots after an unreadable saved sign-in. Allow reads again but fail the cleanup intent write and the session deletion. Invoke Sign in again on the first and the already rendered Try again on the second before rerender, then unmount the second. With S3b the first stays signed out and there are zero renewals. With S3c it shows the old account and sends one renewal. The shared load runs during signingOut and queues a read behind clear. After clear fails, that read restores the old record and replaces the warning. No restart is involved. Restrict the retry callback to the current storageError state and keep initial load separate. Normal erase retry and late renewal fencing passed.",
+        "test": "data/t033-s3c-astra-overlap.test.ts:118–130, second test. data/s3c-astra-overlap.py:23–35 uses data/s3c-astra-check.py:58–70. Both surviving-screen tests pass at 9ff34574 and fail at 5c169262.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-483",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 356,
+        "title": "A synchronous sign-out subscriber can leave the new registration on disk",
+        "evidence": "[ordinary mistake] On both versions, subscribe to AuthController and call signOut synchronously on the first signedIn publication. The controller queues clear before register calls store.save, so after settling the view is signedOut but the just-created account is on disk. Queue the save before notifying subscribers or check that the registration is still current after notification. This is a controller-level reentrancy test. I found no production subscriber that signs out synchronously.",
+        "test": "data/s3c-astra-check.py:96–105, sign-out synchronous on registration publish.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-484",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 64,
+        "title": "The connection guard retains mutable caller options",
+        "evidence": "[ordinary mistake] Changing the ws origin in place and calling appOwnerFor again with the same connection object does not throw. The saved and incoming origins alias each other. AppRoot also passes its origins object by reference. Store a snapshot of the three compared values. Normal replacement props are rejected and the production configuration appears stable.",
+        "test": "data/s3c-astra-check.py:107–115, refuse a changed origin even when the options object is reused.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-485",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 12,
+        "title": "The ownership description still assigns the event socket to the session scope",
+        "evidence": "[ordinary mistake] Section 1 lists the socket alongside the bus as scope-owned. SignedInApp.tsx:86–104 opens one socket per mounted signed-in screen and returns its disconnect as effect cleanup. Two overlapping screens share a bus but can have two sockets. With no screen the scope stays open and the sockets close. The PR describes this correctly. Clarify the document so future callers do not assume one socket per owner.",
+        "test": "Source comparison of docs/client-sync.md:10–15, src/sync/sessionScope.ts:36–51, src/SignedInApp.tsx:86–104 and src/events/eventSocket.ts disconnect. No live socket run.",
+        "decision": null
+      }
+    ]
+  }
+}
