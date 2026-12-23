@@ -390,6 +390,22 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     }
   });
 
+  // One statement for a large backlog would not fit into the short limit, and then no pass would ever close anything.
+  it("S4c-8: the closing pass takes a large backlog a bounded number of rows at a time", async () => {
+    await closeUnknownAttendance(suite.pool);
+    const call = await practice();
+    await sql(`INSERT INTO call_attendance (call_id, account_id, room_sid, participant_sid, joined_at)
+      SELECT $1, $2, $3, 'PA_many_' || n, clock_timestamp() - interval '100 minutes' FROM generate_series(1, 250) n`,
+    [call.callId, call.caller, call.sid]);
+    await endedAnHourAgo(call);
+    const stillOpen = async () => (await sql(
+      "SELECT count(*)::int AS n FROM call_attendance WHERE call_id = $1 AND left_at IS NULL", [call.callId]))[0]!.n as number;
+    await closeUnknownAttendance(suite.pool);
+    expect(await stillOpen()).toBe(50);
+    await closeUnknownAttendance(suite.pool);
+    expect(await stillOpen()).toBe(0);
+  });
+
   // LiveKit sends one room's events in order and retries a 503 for about 15 s, which would hold the joins behind it.
   it("S4c-5: a leave that cannot be written is still answered 204, with one fixed code", async () => {
     const logged: string[] = [];
