@@ -11,7 +11,9 @@ This is an exception to guarantee 2 of T-046 (no deletion without a copy on Driv
 | Both | 166 | 55 | **44.35 GiB** |
 
 - Only `node_modules` folders go. Source files, `data/`, branches and the worktrees themselves stay.
-- **It buys little time:** about one day at last week's pace of 38 GiB a day. D: itself shows no change until the disk is compacted; the WSL disk file should just stop growing for a while.
+- **It buys little time:** at best about one day at last week's pace of 38 GiB a day, and **D: gets the space back only after a compaction**.
+- **Corrected at 03:01:** do not count on the WSL disk file to stop growing by itself. During my tests it grew by 6.2 GiB while about 47 GiB was free inside it. How much freed space Linux reuses is not known.
+  So this deletion is worth it together with a compaction, much less alone.
 - No file is hard-linked, so nothing is counted twice.
 
 **Recommendation: yes to both lists.** The proof below is strong, and a mistake costs one `npm ci`.
@@ -50,7 +52,7 @@ Three folders were refused in the first full run because my own checks ran side 
 - File **contents**: I compared names, sizes and dates, not bytes.
 - Open files of other users' processes (42 processes, for example inside containers). Containers were checked by their folder names instead.
 - Whether an agent starts in one of these worktrees after the list was made. Its tests would fail until `npm ci`. The orchestrator should start none there meanwhile.
-- That Windows' disk file really stops growing.
+- How much the WSL disk file still grows after the deletion (see the correction above).
 
 ## The command, for your own terminal
 **1. Check that the lists and the checker are the ones described here.** All three lines must say `OK`:

@@ -195,7 +195,8 @@ So it prevents mistakes, not an agent that means harm. **Without the barrier** t
 | **D: under 200 GiB free** | A warning to the human: about 5 days are left; stop agents, compact what is free. The list does not change |
 
 ## 9. How the space returns to D:
-- **Deleting inside WSL does not shrink the disk file.** Linux reuses the freed space, so the file should stop growing for a while.
+- **Deleting inside WSL does not shrink the disk file.** **Nor does it reliably stop the growth:** at 03:00 the file had grown by 6.2 GiB
+  during a test that wrote about 6.6 GiB, although about 47 GiB was free inside. Only a compaction can be counted on.
 - **Compacting shrinks it.** Microsoft: `compact vdisk` needs a dynamically expanding disk that is detached or attached read-only. So WSL is off and all agents are stopped.
 - **Today** at most 46.8 GiB; after the first list at most about 88 GiB. Less if the free space is scattered.
 - **Sparse disk: no.** Installed is WSL 2.7.14. Release 2.5.6 put sparse disks behind `--allow-unsafe` because of possible data corruption (microsoft/WSL issue 13075). Release 3.0.2 calls them experimental, and
@@ -239,7 +240,7 @@ the Drive repository; write straight to Drive; 7 good nights; a second restore t
 ## 13. Not verified
 - How many local branches exist only here (dcg blocked the command). Which program rewrote the git logs. Whose the seven unnamed Docker volumes are. Whether files carry extra attributes.
 - `sudo`, `wsl.exe -u root`, root through Docker, `bwrap`: not tried by me. Free space on Drive, the rights of the `GDrive_5TB_write` login, the speed of reading back.
-- That Linux reuses freed space without growing the disk file, and how much compacting returns. The 30 days of Drive's trash and `bwrap` come from the reviewer, the 750 GB a day from the plan and the reviewer.
+- How much freed space Linux reuses before the disk file grows (one observation, section 9), and how much compacting returns. The 30 days of Drive's trash and `bwrap` come from the reviewer, the 750 GB a day from the plan and the reviewer.
 - The three ways to finish were tried once each, with git 2.53, by setting up the state after a crash, not by killing git. S4b must repeat them as tests.
 
 ## 14. Findings of the review

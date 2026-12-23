@@ -5131,3 +5131,17 @@ six are the recommended options"). The operator's message, quoted:
 - The slice comes from F-T-041-401: while LiveKit does not answer, a finished ring can block two people for about 20 seconds. It must be in before calls are switched on.
 - Exception to "new code goes to Helium" (D-237, D-281), reason as in D-306: Gemini has about a quarter of its week left until Dec 28, and the fix passes need it. claude3 (Sonnet) is idle. Reviews stay as they are: fresh Opus and fresh Astra.
 - It reuses an existing worktree, so no new copy of the packages is made. No pull request is opened while GitHub starts no checks (D-308).
+
+## D-312 (2026-12-23, 03:01 EST): orchestrator, applying D-269: a fixed set of review folders; a correction to D-309
+
+- Correction to D-309: the note first said that the WSL disk file should stop growing after the deletion. That is not safe to assume: in a test it grew by 6.2 GiB although about 47 GiB was free inside it. The freed space reaches D: only with a compaction, which needs the human. The two lists and their hashes are unchanged; `quick-relief.md` is corrected.
+- From now on reviews reuse existing worktrees (basis: `fewer-package-copies.md`, 45ea3718). The orchestrator gives out the folders, one agent at a time. Start: `git status --porcelain --ignored`, move to the head of the pull request, `npm ci --ignore-scripts --offline` (9.6 s), `npm run build:shared`, and compare `packages/shared/dist` with its sources, because a stale file there survives both.
+- A pull request that changes only `services/backend` may use the backend-only install (201 MiB instead of 863). The brief then names the backend commands.
+- Expected effect, an estimate from one busy week: about 40 GiB of new files a week instead of about 150.
+
+## D-313 (PENDING) (2026-12-23, 03:01 EST): two questions to the human about disk space
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23.
+- Question 1: may an agent remove the installed packages (`node_modules`) of its OWN worktree when its task is finished, through `agent-scratch-clean`? (a) (recommended) Yes, once for the rule; they come back in about 10 seconds. (b) No, only by lists such as D-309.
+- Question 2: the automatic move to Google Drive (T-046). Without installed packages all work folders together hold only about 17 GiB. (a) (recommended) Build the list now and decide on packing and deleting when it shows more than 50 GiB. (b) Build everything now.
+- Until it is answered: no agent removes packages, and only the list (S1) is prepared.
