@@ -5,6 +5,7 @@ import type { MetroHandle, StartMetroOptions } from "./phone-test-servers.js";
 
 export type PhoneCallTestOptions =
   | { mode: "stop" }
+  | { mode: "show"; file: string }
   | { mode: "run"; proof: "a" | "b"; apkPath: string };
 
 export interface MeasureContext {

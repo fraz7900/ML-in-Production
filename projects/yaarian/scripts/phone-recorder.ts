@@ -54,7 +54,8 @@ const WRITE_EVERY_MS = 2_000;
 const CALLS_SQL = "SELECT state, created_at, accepted_at FROM calls ORDER BY created_at, id";
 const BLOCKS_SQL = "SELECT count(*)::int AS n FROM blocks";
 
-export async function recordCall(context: RecordContext, deps: RecordDeps): Promise<void> {
+/** `file`: its name in the records' folder. `text`: what was last to be written there. */
+export async function recordCall(context: RecordContext, deps: RecordDeps): Promise<{ file: string; text: string }> {
   const { adb, say } = context;
   const stop = new AbortController();
   const { signal } = stop;
@@ -73,9 +74,11 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const pause = (ms: number) => deps.sleep(ms, signal);
 
   let failure: string | undefined;
+  let text = "";
   const write = (end: string) => {
     try {
-      deps.write(join(deps.dir, name), recordText({ startWall, start, commit, proof: context.proof, tracks, server }, end));
+      text = recordText({ startWall, start, commit, proof: context.proof, tracks, server }, end);
+      deps.write(join(deps.dir, name), text);
       if (failure) say("The record is written again.");
       failure = undefined;
     } catch (error) {
@@ -205,4 +208,5 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   say(failure
     ? `The record is NOT complete: its last write failed (${failure}). The file data/phone-runs/${name} is older, if it is there, and says "not finished".`
     : `The record of this run: data/phone-runs/${name}`);
+  return { file: name, text };
 }
