@@ -1,0 +1,6 @@
+unchanged: changed false; anchor 1x, probe 1x; []
+test 1 (pre-lock probe removed, probe after the lock): changed true; anchor 1x, probe 1x; ["S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks"]
+test 1, only the removal: changed true; anchor 1x, probe 1x; ["S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks"]
+test 2 (second probe after the lock): changed true; anchor 1x, probe 1x; ["S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks"]
+test 3 (other argument and a catch): changed true; anchor 1x, probe 1x; ["S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks"]
+probe in the new restart branch: changed true; anchor 1x, probe 1x; ["S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks"]

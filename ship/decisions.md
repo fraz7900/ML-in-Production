@@ -5787,3 +5787,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus d8dd9a3f (claude4): PASS at c7c03b5d; 1101, 1103, 1104, 1121 to 1124 are fixed; 5 MINOR (F-T-041-1221 to 1225). S5c1 does not change now; a fresh Astra reviews this version (1241 to 1260) after 14:11.
 - 1221 (the list query reads ended calls too), 1222, 1223, 1225 go into S5c2, which has started (8aed57db, brief T-041/s5c2-brief.md); 1224 is a sentence of the text, corrected now.
+
+## D-412 (2026-12-23, 12:01 EST): orchestrator (spec owner): T-041 S5b after its second Opus review
+
+- Fresh Opus 2fc0b2ca (claude4): PASS at c0be3fae: 1141, 1142, 1143 are fixed, 1144 stays in the backlog. S5b does not change now; a fresh Astra reviews this version (1161 to 1180) first in the queue at 14:13.
+- F-T-041-1201 (older, MINOR): a person whose sign-in ends while their token request waits for the room probe still gets a token (at most 60 s to live). The sign-in is read again under the locks in S5c3, which touches the end of an account anyway; before calls are switched on.

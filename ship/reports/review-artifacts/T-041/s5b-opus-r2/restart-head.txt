@@ -1,0 +1,13 @@
+RUN nothing {"reply":"200 TOKEN","probes":1,"snapshots":1,"rowLocks":1,"commits":1,"log":[],"left":{"participants":1,"minted":true,"state":"accepted"},"idle":true,"waiting":0}
+RUN hang-up in the probe {"reply":"403 not_accepted","probes":1,"snapshots":1,"rowLocks":1,"commits":2,"log":["not_accepted"],"left":{"participants":0,"minted":false,"state":"ended"},"idle":true,"waiting":0}
+RUN block in the probe {"reply":"403 not_accepted","probes":1,"snapshots":1,"rowLocks":1,"commits":2,"log":["not_accepted"],"left":{"participants":0,"minted":false,"state":"ended"},"idle":true,"waiting":0}
+RUN suspension by SQL in the probe, call lives {"reply":"403 not_accepted","probes":1,"snapshots":1,"rowLocks":1,"commits":1,"log":["suspended"],"left":{"participants":0,"minted":false,"state":"accepted"},"idle":true,"waiting":0}
+RUN consent withdrawn in the probe, call lives {"reply":"403 not_accepted","probes":1,"snapshots":1,"rowLocks":1,"commits":1,"log":["no_mutual_consent"],"left":{"participants":0,"minted":false,"state":"accepted"},"idle":true,"waiting":0}
+   sql new row for relation "calls" violates check constraint "calls_end_only_when_ended_check"
+RUN state expired by SQL in the probe {"reply":"200 TOKEN","probes":1,"snapshots":1,"rowLocks":1,"commits":1,"log":[],"left":{"participants":1,"minted":true,"state":"accepted"},"idle":true,"waiting":0}
+RUN own sign-in ended in the probe {"reply":"200 TOKEN","probes":1,"snapshots":1,"rowLocks":1,"commits":1,"log":[],"left":{"participants":1,"minted":true,"state":"accepted"},"idle":true,"waiting":0}
+RUN own account suspended and call ended in the probe {"reply":"403 not_accepted","probes":1,"snapshots":1,"rowLocks":1,"commits":2,"log":["not_accepted"],"left":{"participants":0,"minted":false,"state":"ended"},"idle":true,"waiting":0}
+RUN rotated, then nothing {"reply":"200 TOKEN","probes":2,"snapshots":3,"rowLocks":2,"commits":3,"log":[],"left":{"participants":1,"minted":true,"state":"accepted"},"idle":true,"waiting":0}
+RUN rotated, then hang-up {"reply":"503 internal","probes":2,"snapshots":2,"rowLocks":3,"commits":6,"log":["internal"],"left":{"participants":0,"minted":false,"state":"ended"},"idle":true,"waiting":0}
+RUN rotated, then block {"reply":"503 internal","probes":2,"snapshots":2,"rowLocks":2,"commits":7,"log":["internal"],"left":{"participants":0,"minted":false,"state":"ended"},"idle":true,"waiting":0}
+RUN rotated twice {"reply":"503 internal","probes":2,"snapshots":3,"rowLocks":2,"commits":3,"log":["internal"],"left":{"participants":0,"minted":false,"state":"accepted"},"idle":true,"waiting":0}

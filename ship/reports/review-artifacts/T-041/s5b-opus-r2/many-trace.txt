@@ -1,0 +1,16 @@
+   block 1 reply 0 403 {"error":"not_accepted"} at 31 probes 1
+MANY block 1 {"cleanupReached":true,"replies":["403 {\"error\":\"not_accepted\"}"],"took":5,"probesAfter":0}
+   block 3 reply 1 503 {"error":"internal"} at 2502 probes 2
+MANY block 3 gate 2 never entered; pool total 3 idle 3 waiting 0
+   block 3 reply 0 403 {"error":"not_accepted"} at 3041 probes 2
+   block 3 reply 2 403 {"error":"not_accepted"} at 3041 probes 2
+MANY block 3 {"cleanupReached":true,"replies":["403 {\"error\":\"not_accepted\"}","503 {\"error\":\"internal\"}","403 {\"error\":\"not_accepted\"}"],"took":5,"probesAfter":0}
+   block 5 reply 1 200 TOKEN at 18 probes 2
+   block 5 reply 4 503 {"error":"internal"} at 2509 probes 3
+   block 5 reply 3 503 {"error":"internal"} at 2510 probes 3
+MANY block 5 gate 2 never entered; pool total 5 idle 5 waiting 0
+MANY block 5 gate 3 never entered; pool total 5 idle 5 waiting 0
+MANY block 5 gate 4 never entered; pool total 5 idle 5 waiting 0
+   block 5 reply 2 403 {"error":"not_accepted"} at 9067 probes 3
+   block 5 reply 0 403 {"error":"not_accepted"} at 9068 probes 3
+MANY block 5 {"cleanupReached":true,"replies":["403 {\"error\":\"not_accepted\"}","200 TOKEN","403 {\"error\":\"not_accepted\"}","503 {\"error\":\"internal\"}","503 {\"error\":\"internal\"}"],"took":12,"probesAfter":0}

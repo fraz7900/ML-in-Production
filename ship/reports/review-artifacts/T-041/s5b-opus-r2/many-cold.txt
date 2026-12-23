@@ -1,0 +1,12 @@
+   pool before 3 3 node connect
+MANY block 3 gate 2 never entered; pool total 3 idle 3 waiting 0
+   log {"method":"POST","route":"/v1/calls/:callId/token","status":403,"duration":1052.59,"error":"not_accepted"}
+
+   block 3 reply 1 403 {"error":"not_accepted"} at 1053 probes 2
+   log {"method":"POST","route":"/v1/calls/:callId/token","status":403,"duration":1053.42,"error":"not_accepted"}
+
+   block 3 reply 0 403 {"error":"not_accepted"} at 1054 probes 2
+   log {"method":"POST","route":"/v1/calls/:callId/token","status":403,"duration":1055.88,"error":"not_accepted"}
+
+   block 3 reply 2 403 {"error":"not_accepted"} at 1056 probes 2
+MANY block 3 {"cleanupReached":true,"replies":["403 {\"error\":\"not_accepted\"}","403 {\"error\":\"not_accepted\"}","403 {\"error\":\"not_accepted\"}"],"took":11,"probesAfter":0}
