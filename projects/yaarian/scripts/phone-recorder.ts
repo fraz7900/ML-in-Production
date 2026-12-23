@@ -6,6 +6,7 @@
 import { join } from "node:path";
 
 import { readAudioDump } from "./phone-audio-dump.js";
+import { liveLines } from "./phone-record-live.js";
 import { clockSample, narrowest } from "./phone-record-time.js";
 import {
   FIRST_API_THAT_SAYS, appUid, newTrack, recordText, takeDump, takeLogLine, takeServerRead,
@@ -52,6 +53,7 @@ const SAMPLE_EVERY_MS = 10_000;
 const SERVER_EVERY_MS = 2_000;
 const WRITE_EVERY_MS = 2_000;
 const CLOSE_LIMIT_MS = 2_000;
+const TELL_EVERY_MS = 1_000;
 /** The person is told when no line of the app has come this long after it was opened, at the earliest after 5 s. */
 const SILENT_MS = 20_000;
 const SILENT_AT_LEAST_MS = 5_000;
@@ -237,13 +239,21 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
     }
   };
 
+  const tell = liveLines(start);
+  const telling = async () => {
+    while (!signal.aborted) {
+      for (const line of tell(tracks, deps.now())) say(line);
+      await pause(TELL_EVERY_MS);
+    }
+  };
+
   for (const { index, apiLevel } of context.phones) {
     if (Number(apiLevel) >= FIRST_API_THAT_SAYS) continue;
     say(`Phone ${index}: its Android does not say which sound mode or speaker it uses, so this phone cannot be judged for the earpiece. Everything else is recorded.`);
   }
   say(`Recording into data/phone-runs/${name}`);
   let end = "ended by hand";
-  const sources = [writing(), ...(context.database ? [askServer(context.database)] : []),
+  const sources = [writing(), telling(), ...(context.database ? [askServer(context.database)] : []),
     ...tracks.flatMap((track) => [clocks(track), log(track), dumps(track), silent(track)])];
   // Not waited for at the end; the command waits for every adb process that is still out.
   for (const track of tracks) ports(track).catch(() => say(`Phone ${track.phone.index}: its port mappings are not looked at any more because of a fault in the program.`));

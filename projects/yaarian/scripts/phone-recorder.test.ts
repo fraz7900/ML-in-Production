@@ -209,6 +209,8 @@ describe("the recording of a measured call", () => {
     const lost = r.run.said.filter((line) => /port mappings.*start again/.test(line));
     assert.equal(lost.length, 1);
     assert.match(lost[0]!, /^Phone 1/);
+    // The person is told that the cable is out, and that the phone is back.
+    assert.equal(r.run.said.filter((line) => /^Phone 1 (does not answer|answers again)/.test(line)).length, 2);
     // When we were really looking: not while the cable was out, and why each stretch ended.
     const readers = one.log.readers as Array<{ from: number; to: number; lines: number; end: string }>;
     assert.deepEqual(readers.map((reader) => [reader.end, reader.lines > 0]), [["cable", true], ["ended by us", true]]);
