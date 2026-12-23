@@ -89,7 +89,7 @@ async function world(capture: { captureEnabled?: boolean } = { captureEnabled: t
     const stop = panel.start();
     const { controller } = runtime;
     return {
-      panel, controller, rooms, mic, scope, runtime, stop,
+      api, panel, controller, rooms, mic, scope, runtime, stop,
       view: () => panel.getSnapshot(),
       state: () => controller.snapshot(),
       accept: () => controller.accept(controller.snapshot().gen, controller.snapshot().callId!),
@@ -168,6 +168,30 @@ test("after a block neither phone is offered Call, and the panel says it is refu
   w.b.close();
   await wait(4);
   expect([w.a.view().refused, w.a.view().canCall, w.b.view().refused, w.b.view().canCall]).toEqual([true, false, true, false]);
+});
+
+test("F-T-039-1141: after Block and Close at once, Call is not offered again", async () => {
+  const w = await world();
+  await connect(w);
+  await w.a.controller.blockPeer(B);
+  await settle();
+  w.a.close();
+  w.b.close();
+  expect([w.a.view().canCall, w.b.view().canCall]).toEqual([false, false]);
+});
+
+test("F-T-039-1141: a yes that was asked for before the block does not override the refusal", async () => {
+  const { a } = await world();
+  const yes = await a.api.getCallConsent();
+  let complete!: () => void;
+  jest.spyOn(a.api, "getCallConsent").mockImplementationOnce(() => new Promise((resolve) => (complete = () => resolve(yes))));
+  await wait(3);
+  await a.controller.blockPeer(B);
+  await wait(3);
+  expect(a.view()).toMatchObject({ refused: true, canCall: false });
+  complete();
+  await settle();
+  expect(a.view()).toMatchObject({ refused: true, canCall: false });
 });
 
 test("without the option the microphone is never touched, and only the test screen passes it", async () => {

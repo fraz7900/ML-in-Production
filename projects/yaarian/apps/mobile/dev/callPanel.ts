@@ -34,6 +34,10 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   let consent: CallConsentState | null = null;
   let refused = false;
   let calledBefore = false;
+  /** Reads are numbered as they start; an answer that started before the newest knowledge is ignored. */
+  let asked = 0;
+  let known = 0;
+  let lastPhase = "idle";
   /** The call that is or was last connected. */
   let connected: { gen: number; at: number; heard: boolean } | null = null;
   let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false };
@@ -43,6 +47,15 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   const update = () => {
     const call = controller.snapshot();
     if (call.phase !== "idle") calledBefore = true;
+    const before = lastPhase;
+    lastPhase = call.phase;
+    // F-T-039-1141: a call that ends may have changed who may call (a block): ask again before Call is offered.
+    if (call.phase !== before && (call.phase === "ended" || call.phase === "idle")) {
+      consent = null;
+      known = asked;
+      if (call.endedReason === "blocked") refused = true;
+      void readConsent();
+    }
     if (call.connected && connected?.gen !== call.gen) connected = { gen: call.gen, at: now(), heard: false };
     const shown = call.connected ? connected : null;
     const next: CallPanelView = {
@@ -60,14 +73,17 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   /** A failed read keeps what was known; only the server's own refusal takes the button away for good. */
   const readConsent = async () => {
     if (friendship === null) return;
+    const mine = ++asked;
+    let answer: CallConsentState | null = null;
     try {
-      consent = await api.getCallConsent(friendship.id);
-      refused = !consent.mutual;
+      answer = await api.getCallConsent(friendship.id);
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== "not_found") return;
-      consent = null;
-      refused = true;
     }
+    if (mine <= known) return;
+    known = mine;
+    consent = answer;
+    refused = answer?.mutual !== true;
     update();
   };
 
