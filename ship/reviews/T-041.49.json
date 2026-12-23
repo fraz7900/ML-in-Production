@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "28ba52a508f37cc8dfcf17cd6b13b357b4e33fb7",
+  "base": "5c6cf724c900dc05ae4a8d437df6c89d48582bbf",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b6ce36dc-9cc4-4409-a502-5a58a1ee9aa7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T14:25:57.965001+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 28ba52a508f37cc8dfcf17cd6b13b357b4e33fb7 against 5c6cf724, including 9b207f7f..28ba52a5. F-T-041-1001 fixed. The same root View and keyed CallLayer survive tabs and chat. Profile and setup waits precede the first layer and have no return path from a displayed call. Sign-out and re-registration discard the old tree and runtime. A same-scope token prop change retained the label, although this base has no live renewal flow. The listener and failed-block notice stayed scoped correctly. The path comparison matches these trees. Without the key, A, A2 and B fail in both suites. B2 fails only with synchronous list replacement. Delaying that replacement by one microtask restored B2 even with a confirmed remount. F-T-041-1002 fixed for the actual onEvent reload path. All three end-event tests rejected an added reload there. The separate effect mutation remains a non-gating coverage gap (1021). F-T-041-1003 fixed. The PR text accurately explains the timing, limits and test coverage. Only the five expected mobile files differ. Passed 12 original renderer cases, 10 SignedInApp tests, 9 peerLabel tests, 5 additional renderer checks and git diff --check. No device, full suite, CI or other branches tested.",
+    "findings": [
+      {
+        "id": "F-T-041-1021",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts",
+        "line": 237,
+        "title": "Test 12 misses a direct friend-list request in a call-end effect",
+        "evidence": "[ordinary mistake] The committed test watches friendsLoader.reload and api.getProfile. Both committed suites use a shim that runs effects only on first render, before the call ends. With the fix brief's ended-phase useEffect calling api.listFriends(), both suites still passed all three cases while the real renderer counted two list requests instead of one in each case. Current production code makes no such request, the actual reload path is guarded, and a missing list entry cannot displace the kept name. The PR discloses the limitation. An additional test can first render CallLayer after the controller reaches ended and assert no API reads, keeping the existing transition tests intact.",
+        "test": "data/t041-s5d-astra/apps/{mobile,effect}/__tests__/astraEnded.test.ts. Run the test 12 cases in each app with its jest.config.js and --runInBand. All three passed on head and failed in effect with one unexpected listFriends call each. The effect copy contains the resync-effect-in-layer mutation in src/ui/CallLayer.tsx and the unchanged s5dOpusR1, signedInAppCallLayer and peerLabel tests for comparison.",
+        "decision": null
+      }
+    ]
+  }
+}

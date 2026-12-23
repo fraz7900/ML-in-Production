@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f4cc4ee6-950e-4b4f-aaef-8105c33cb9ef"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T14:26:06.907160+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 4745506256dad6bb502adb9e26410544c7953f5c against 8b8ba26e. Two new MINOR test findings. F-T-048-31 through 35 fixed in scope. No account loss observed. The old server's held block returned 204 and its subsequent read 200. Across six upgrades on 2,000 filler accounts each, all 1,242 replies were 204. Repeated F-T-048-31 with eight callers, a five-connection app pool and per-round teardown. The committed test also requires 204. Upgrade preserved existing session expiries. Renewal gave 365 days, then 30 on rollback and 365 after returning. Expiry during renewal passed. The app here reads absolute expiry and does not renew yet. The 29/31-day client at 0b0bbcef accepts a year and schedules more frequent renewal. The socket timer caps its wait and rechecks.\nPopulated 029 with and without 026–028 from b006ea5a, both orders, rerun and injected SQL error after ANALYZE followed by retry passed. Verified active, suspended, banned, upper-case and null fixtures, linked rows, foreign keys, equivalent schemas, closed constraints, index definitions and accounts then sessions locking. Old INSERT and COPY stored only hashes. UPDATE and trigger-disabled INSERT were refused. Seed omits the id. Registration duplicates gave matching 409 bodies and headers except Date. Local medians for 16 repeats per version were 2.73 ms before, 2.25 ms after and 1.91 ms on rollback, descriptive only. The sixth attempt returned 429 across versions.\nRows and planner statistics passed the plain-id checks. Application logs and replies passed both id and hash checks. Redis uses the digest. Rollback logging and the longer sign-in costs are documented. D-358 governs file retention and planned wording corrections, and D-352 remains open by agreement. The PR text mentions the fresh database requirement, which the README at this head does not yet state. Existing test edits match the brief. Removing ANALYZE and accounts_by_line failed their respective tests. Backend typecheck, diff check, 22 targeted repository tests and four supplemental tests passed. No full suite, phone run, physical file/WAL or database log inspection, adversarial security testing, or timing equivalence proof.",
+    "findings": [
+      {
+        "id": "F-T-048-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 229,
+        "title": "The index test misses a sessions_by_account index on the wrong column",
+        "evidence": "[ordinary mistake] Section 3.3 requires sessions(account_id). The migration is correct, but the definition check covers only three accounts indexes. In a scratch copy I changed just the indexed column of sessions_by_account to token_hash. All 11 account-lines tests still passed because the index build still takes the expected sessions lock. Include sessions_by_account and assert its table and (account_id) definition.",
+        "test": "In a copy of services/backend at 47455062 change migrations/029_account_lines.sql line 39 from ON sessions (account_id) to ON sessions (token_hash). Run vitest run src/auth/account-lines.test.ts --maxWorkers=1 with the local stack. Observed 11/11 pass.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 150,
+        "title": "The test title promises hash exclusion from Redis and driver errors beyond its assertions",
+        "evidence": "[ordinary mistake] The passing test says it excludes the hash from every limiter key and error. Line 184 explicitly requires the digest in the registration key as the README describes. Line 179 checks only plain spellings in the driver error. The separate log and reply assertions cover both. Split or rename the test to state those boundaries. The TTL assertion at line 187 also accepts negative sentinel values, so require a nonnegative TTL as well as the 60-second upper bound.",
+        "test": "Run vitest run src/auth/account-lines.test.ts --maxWorkers=1 and compare lines 150, 176–179 and 183–187 against the README Install ids paragraph. The test passes with the digest in the key.",
+        "decision": null
+      }
+    ]
+  }
+}
