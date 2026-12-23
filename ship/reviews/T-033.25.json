@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "5c169262d530f247557ceaa167cc5afee5a3c3eb",
+  "base": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "27545bbd-a1e5-4bd1-91bc-b2fe5a4168c1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:03:06.293285+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5c169262 (object 9ff34574..5c169262). No BLOCKER, no MAJOR, two MINOR. I mounted the real AppRoot with real React (react-dom in jsdom, not the test shim) in 31 checks: 30 pass, 1 fails on purpose (F-T-033-461). (1) A late 401 of an old sign-in, to every request of A at once, with our body or a proxy's, with and without a rebuild, and while B's save is still queued behind A's erase: the newer account B stays signed in, open and saved. (2) Release: 20 sign-outs with new sign-ins and 50 rebuilds (half with the new screen built first) keep the same number of controller listeners, app-state listeners, sockets and bus listeners; every ended scope is closed and empty; during an outage there is one timer, after a sign-out none; with no screen no listener and no socket is left. (3) Rebuild while loading, registering, signing out, renewing, with slow and failing storage, under StrictMode, and with two screens at once: each request goes out once and the next screen is right, except 461. (4) A lost consent write plus a waiting switch-off: sent once with no screen. (5) Sign-out: only 204 and our own 401 are silent; six other answers show the message; the phone's copy is erased at once; no answer, or a 401 body that never ends, shows registration after five seconds. (6) A screen after 30 hours tries the due renewal once. (7) 19 single changes to the app code in a scratch copy: the committed tests notice 18; the 19th (the sign-out's own 401 going to the general handler) changes nothing, because the token no longer counts by then. The reasons in the table of removed and turned tests are right, R6 included: there is one sign-in, and a 401 for an earlier account still changes nothing. NOT VERIFIED: type check, lint, scripts/check.sh and the full Jest run in place (the command was blocked, dcg code 973051, because I put a variable in a redirect); instead the scratch copy of the same commit ran 1767 tests green, without consentContract, twoPhoneRun and releaseBundle, which fail in the copy, probably because they need the repo's own location (cause not looked into). Nothing on a phone. Garbage collection was not measured, only that nothing is held in the lists I counted.",
+    "findings": [
+      {
+        "id": "F-T-033-461",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 50,
+        "title": "After a failed first read of the saved sign-in, a new screen no longer reads it again by itself",
+        "evidence": "[missing context] screenShown loads only for the first screen; every later one calls onForeground, which does nothing unless somebody is signed in. Reproduced with real React: the first read fails once (keystore busy) while no screen is there, the storage works again, a new screen appears, also hours later: it shows 'Yaarian couldn't read your saved sign-in' until the person presses 'Try again'. At 9ff34574 the same test passes, because each new screen read the storage again. 'Try again' works on the later screen (M4). MINOR: one press repairs it and nothing is lost by itself. But the second button on that screen, 'Sign in again', erases the saved sign-in, and that account cannot be recovered today (D-341). Smallest repair: in screenShown, call load() also when the state is storageError, with M3 as the test. The pull request's text does not name this change.",
+        "test": "data/t033-s3c-opus-r1/real/p3-moments.test.tsx (M3; M4 is the control). Run from projects/yaarian/apps/mobile: npx jest -c <folder>/real/jest.config.cjs p3; for 9ff34574 set S3C_APP=<folder>/base",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 11,
+        "title": "The docs say that unmounting closes nothing and that the scope holds the socket, but the socket goes with the screen",
+        "evidence": "[ordinary mistake] Section 1 now says of AppRoot and SignedInApp 'unmounting them closes nothing. Per session it holds the ... EventBus and socket'. The event socket is opened by SignedInApp.tsx:88 and closed when the screen goes (measured: 0 sockets with no screen, 1 with one). The pull request's text says this correctly. The words about the socket are older; 'closes nothing' is new, and only since this slice does a scope outlive its socket. It matters for the new condition in call-lifecycle.md (line 348): with no screen a call not only goes on, the app also receives no events, so it does not hear that the other person ended or blocked. That belongs in the condition, because whoever settles it needs it. No effect today: calls are off, and the screens' own lists are loaded again when a screen appears. Repair: one sentence in each document.",
+        "test": "data/t033-s3c-opus-r1/real/p2-release.test.tsx (the '50 rebuilds' case, last assertion)",
+        "decision": null
+      }
+    ]
+  }
+}
