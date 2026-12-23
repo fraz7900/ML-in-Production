@@ -44,7 +44,7 @@ const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 const ids = (count: number) => Array.from({ length: count }, (_, i) => `acct_${String(i).padStart(22, "0")}` as AccountId);
 
 const reply = (status: number, body: unknown) =>
-  ({ ok: status < 300, status, headers: new Headers(), json: async () => body }) as unknown as Response;
+  ({ ok: status < 300, status, headers: new Headers(), text: async () => JSON.stringify(body) }) as unknown as Response;
 
 /** Profile reads under a fixed one-minute window. `hold(token)` keeps that account's answers until `release(token)`. */
 function fakeServer() {

@@ -28,7 +28,7 @@ describe("catalog parsing", () => {
   });
 
   it("the client rejects a catalog response that fails the schema, without needing a session", async () => {
-    const fetchImpl = (async () => jsonResponse({ ...CATALOG, extra: 1 })) as unknown as typeof fetch;
+    const fetchImpl = (async () => jsonResponse({ ...CATALOG, languages: ["urdu"] })) as unknown as typeof fetch;
     const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => null, fetchImpl });
     await expect(client.getCatalog()).rejects.toMatchObject({ code: "invalid_response" });
     const ok = new ApiClient({

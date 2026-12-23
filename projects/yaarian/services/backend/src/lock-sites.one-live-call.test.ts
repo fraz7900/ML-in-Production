@@ -1,6 +1,6 @@
 // T-041 S3a (D-292): lock-site scan rule S0-12 over calls/, rooms/, safety/, consent/.
 // (a) INSERT INTO calls only in POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
-// (b) UPDATE calls SET state only in calls/, with a WHERE clause that names a state (except the exact known S3b list).
+// (b) UPDATE calls SET state only in calls/, with a WHERE clause that names a state.
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -51,9 +51,9 @@ describe("S0-12: calls INSERT and state UPDATE sites", () => {
     expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12b/)]));
   });
 
-  it("rejects disappearing known S3b UPDATE (the list must stay exact)", () => {
+  it("rejects dropping state predicate from finishCall UPDATE", () => {
     const changed = mutated("calls/routes.ts", (text) =>
-      text.replace("UPDATE calls SET state = 'ended' WHERE id = $1", "UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'"));
+      text.replace("UPDATE calls SET state = 'ended' WHERE id = $1 AND state = $2 RETURNING *", "UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING *"));
     expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12b/)]));
   });
 
@@ -84,5 +84,72 @@ describe("S0-12: calls INSERT and state UPDATE sites", () => {
     const subset = production();
     subset.delete("calls/routes.ts");
     expect(s012(subset)).toEqual([]);
+  });
+});
+
+describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => {
+  const OUTSIDE = "S0-12b UPDATE calls SET state outside calls/";
+  const NO_STATE = "S0-12b UPDATE calls SET state without state predicate in WHERE";
+  const DUE = "WITH due AS (SELECT id FROM calls WHERE caller = $1)";
+  const found = (file: string, sql: string) => {
+    const sources = production();
+    const rogue = `async function rogue(db: { query: (sql: string) => unknown }) { await db.query(\`${sql}\`); }`;
+    sources.set(file, `${sources.get(file)!}\n${rogue}\n`);
+    return s012(sources).map(({ rule }) => rule);
+  };
+
+  it.each([
+    // 601 and 622: a WHERE in front of the UPDATE must not hide it, nor stand in for its own WHERE.
+    ["safety/routes.ts", `${DUE} UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)`, [OUTSIDE]],
+    ["safety/routes.ts", `${DUE} UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id`, [OUTSIDE]],
+    ["rooms/media.ts", "WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id", [OUTSIDE]],
+    ["calls/routes.ts", `${DUE} UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)`, [NO_STATE]],
+    ["calls/routes.ts", "WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)", [NO_STATE]],
+    // Two UPDATEs in one statement: both are looked at.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'", [NO_STATE]],
+    ["rooms/media.ts", "WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2", [OUTSIDE]],
+    // 602: the state is still found as a target anywhere in the SET list.
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1", [OUTSIDE]],
+    // 621: a comment ends at its line.
+    ["safety/routes.ts", "-- end on block\nUPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'", [OUTSIDE]],
+    ["safety/routes.ts", "-- old /*\nUPDATE calls SET state = 'ended' WHERE id = $1\n-- */", [OUTSIDE]],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' -- AND state = 'accepted'\n WHERE id = $1", [NO_STATE]],
+    // 661: escaped white space and a continued line, as they are written inside a literal.
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\t state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\r state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\\n  state = 'ended' WHERE id = $1", [OUTSIDE]],
+    // 643: a WHERE after the closing bracket of a CTE is not the WHERE of the UPDATE inside it.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x'", [NO_STATE]],
+  ])("reports %s: %s", (file, sql, rules) => {
+    expect(found(file, sql)).toEqual(rules);
+  });
+
+  it.each([
+    ["calls/routes.ts", `${DUE} UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted'`],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1"],
+    ["rooms/media.ts", "-- never: UPDATE calls SET state = 'ended'\nUPDATE calls SET room_ready_at = NULL WHERE id = $1"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing'"],
+    // The line break written as an escape, as in a quoted SQL string.
+    ["calls/routes.ts", "UPDATE calls SET state = 'expired' -- old calls only\\n WHERE id = $1 AND state = 'ringing'"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' -- one; call\n WHERE id = $1 AND state = 'accepted'"],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = CASE\\t WHEN\\\n state = 'accepted' THEN clock_timestamp() END WHERE id = $1"],
+    // Brackets inside the CTE, and one inside an SQL string, do not close it.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted'"],
+  ])("passes %s: %s", (file, sql) => {
+    expect(found(file, sql)).toEqual([]);
+  });
+
+  it("allows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621)", () => {
+    const sources = production();
+    const original = sources.get("calls/routes.ts")!;
+    const changed = original.replace("ON CONFLICT DO NOTHING RETURNING *", "-- one per pair\\n ON CONFLICT DO NOTHING RETURNING *");
+    expect(changed).not.toBe(original);
+    expect(s012(sources.set("calls/routes.ts", changed))).toEqual([]);
   });
 });

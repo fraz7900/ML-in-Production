@@ -30,6 +30,7 @@ import { z } from "zod";
 import { ApiError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
 export interface ApiClientOptions {
   baseUrl: string;
@@ -51,7 +52,7 @@ export interface RequestSpec<T> {
   /** Already validated with the shared request schema. */
   body?: unknown;
   query?: Readonly<Record<string, QueryValue>>;
-  /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
+  /** Strict response schema, applied after unknown keys are dropped; null means 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
   authenticated?: boolean;
   /** Extra request headers (a call adapter's `Call-View`); never overrides Accept, Content-Type or Authorization. */
@@ -92,9 +93,14 @@ function withQuery(path: string, query: Readonly<Record<string, QueryValue>> | u
 
 const offerFor = (friendshipId: FriendshipId) => CallConsentOffer.refine((offer) => offer.friendshipId === friendshipId);
 
+/**
+ * `MAX_REPLY_CHARS` bounds what is parsed and checked, not the download or memory: `text()` loads the whole
+ * body before its length is known. Within the limit, unknown keys are dropped from every item of a list before
+ * the schema refuses an over-long list.
+ */
 async function readJson(response: Response): Promise<unknown> {
   try {
-    return await response.json();
+    return parseJsonText(await response.text(), MAX_REPLY_CHARS);
   } catch {
     return undefined;
   }
@@ -102,8 +108,9 @@ async function readJson(response: Response): Promise<unknown> {
 
 /**
  * Typed REST client. Request bodies are validated with the shared (strict) schemas BEFORE they are sent,
- * so the app cannot send an unknown key; response bodies are validated AFTER, and anything that fails the
- * schema is rejected as `invalid_response` instead of reaching the UI. Nothing is logged.
+ * so the app cannot send an unknown key; response bodies are validated AFTER (unknown keys dropped first,
+ * `serverData.ts`), and anything that fails the schema is rejected as `invalid_response` instead of reaching
+ * the UI. Nothing is logged.
  */
 export class ApiClient {
   private readonly options: ApiClientOptions;
@@ -151,8 +158,8 @@ export class ApiClient {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
       return undefined as T;
     }
-    const parsed = spec.response.safeParse(await readJson(response));
-    if (!parsed.success) throw new ApiError("invalid_response", response.status);
+    const parsed = parseServerData(spec.response, await readJson(response));
+    if (!parsed.ok) throw new ApiError("invalid_response", response.status);
     return parsed.data;
   }
 

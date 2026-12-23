@@ -23,16 +23,18 @@ function harness(responder: (seen: Seen) => Response | Promise<Response>, onUnau
 
 const headerOf = (init: RequestInit, name: string): string | undefined => (init.headers as Record<string, string>)[name];
 
+/** Every request whose reply is a call. */
+const cases: readonly [string, (api: ReturnType<typeof harness>["api"]) => Promise<unknown>][] = [
+  ["create", (api) => api.createCall(FRIENDSHIP)],
+  ["get (poll, refresh and corrective reads)", (api) => api.getCall(CALL_ID)],
+  ["accept", (api) => api.act(CALL_ID, "accept")],
+  ["decline", (api) => api.act(CALL_ID, "decline")],
+  ["cancel", (api) => api.act(CALL_ID, "cancel")],
+  ["end", (api) => api.act(CALL_ID, "end")],
+];
+
 describe("call REST adapter: Call-View on every request (F-T-015-302, F-T-015-204)", () => {
   const call = makeCall();
-  const cases: readonly [string, (api: ReturnType<typeof harness>["api"]) => Promise<unknown>][] = [
-    ["create", (api) => api.createCall(FRIENDSHIP)],
-    ["get (poll, refresh and corrective reads)", (api) => api.getCall(CALL_ID)],
-    ["accept", (api) => api.act(CALL_ID, "accept")],
-    ["decline", (api) => api.act(CALL_ID, "decline")],
-    ["cancel", (api) => api.act(CALL_ID, "cancel")],
-    ["end", (api) => api.act(CALL_ID, "end")],
-  ];
   it.each(cases)("sends Call-View: 2 on %s", async (_name, run) => {
     const { seen, api } = harness(() => jsonResponse(call));
     await run(api);
@@ -117,11 +119,25 @@ describe("call REST adapter: the marked projection", () => {
     await expect(api.getCall(CALL_ID)).rejects.toMatchObject({ code: "invalid_response" });
   });
 
-  it("rejects any other unknown key, with or without the marker", async () => {
-    const { api } = harness(() => jsonResponse({ ...makeCall(), acceptedByThisSession: true, extra: 1 }));
+  /** Unknown keys that look like the marker or carry it one level down. */
+  const NEIGHBOURS = { extra: 1, AcceptedByThisSession: true, acceptedByThisSessionId: "s", session: { acceptedByThisSession: true } };
+
+  it.each(cases)("drops unknown keys on %s, and they neither set nor hide the marker (D-260)", async (_name, run) => {
+    const accepted = makeCall({ state: "accepted" });
+    for (const marker of [undefined, true, false]) {
+      const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      const { api } = harness(() => jsonResponse(sent));
+      await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+    }
+  });
+
+  it.each([
+    ["a wrong type", { state: "accepted", acceptedByThisSession: "yes" }],
+    ["null", { state: "accepted", acceptedByThisSession: null }],
+    ["on a ringing call", { state: "ringing", acceptedByThisSession: false }],
+  ])("still rejects a marker that is %s beside unknown keys", async (_name, change) => {
+    const { api } = harness(() => jsonResponse({ ...makeCall(), ...change, ...NEIGHBOURS }));
     await expect(api.getCall(CALL_ID)).rejects.toMatchObject({ code: "invalid_response" });
-    const other = harness(() => jsonResponse({ ...makeCall(), extra: 1 }));
-    await expect(other.api.getCall(CALL_ID)).rejects.toMatchObject({ code: "invalid_response" });
   });
 });
 
@@ -147,8 +163,8 @@ describe("call REST adapter: cancellation and the 401 fence", () => {
   it("reports a 401 to the owner before the response body is read", async () => {
     const order: string[] = [];
     const response = jsonResponse({ error: "unauthorized" }, 401);
-    const read = response.json.bind(response);
-    response.json = async () => (order.push("body"), await read());
+    const read = response.text.bind(response);
+    response.text = async () => (order.push("body"), await read());
     const { api } = harness(() => response, (token) => order.push(`401:${token}`));
     await expect(api.act(CALL_ID, "end")).rejects.toBeInstanceOf(ApiError);
     expect(order).toEqual([`401:${TOKEN}`, "body"]);

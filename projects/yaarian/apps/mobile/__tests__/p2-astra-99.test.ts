@@ -12,7 +12,7 @@ function fixture() {
   const capture = new FakeCapture(log);
   const audio = createAudioQueue(new FakeAudioBridge(log));
   const media = createLiveKitMedia({
-    sessionId: "S", createRoom: () => room, audio, capture, captureEnabled: true,
+    sessionId: "S", environment: "production", createRoom: () => room, audio, capture, captureEnabled: true,
     guard: { isInstalled: () => true, protect: () => undefined },
     sdk: { setLogLevel: () => undefined }, now: () => START_MS,
   });

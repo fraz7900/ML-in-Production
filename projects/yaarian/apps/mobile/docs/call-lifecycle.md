@@ -229,8 +229,9 @@ slot, and detaches on teardown. `connected` in the snapshot is the pure predicat
 Validate the strict `roomTokenResponseSchema` with `resolveAppEnvironment` and `allowsLoopback`. Require
 `0 < expiresAt - now <= 60 seconds` at receipt and require unexpired credentials again after audio setup
 immediately before connect. Staging and production require a canonical `wss://` DNS origin. Only development
-and test permit loopback `ws://` in origin validation. D-113 separately requires `wss://` whenever the SDK
-would send the room JWT. A development `ws://` origin can pass validation but cannot carry a room JWT.
+and test permit loopback `ws://` in origin validation. D-113 requires `wss://` whenever the SDK would send the
+room JWT, with one exception (D-241 Q2(a), D-269): a build with `__DEV__` in development or test may send it over
+`ws://` to a loopback address, for the local LiveKit server.
 Unknown or inconsistent policy fails closed. Use one authorized join attempt and bound connect by a finite
 timeout. Drop expired or stale credentials without SDK entry.
 The backend continues to enforce room eligibility. D-004 governs server-side removal during outages.
@@ -310,7 +311,7 @@ egress guard before registering the LiveKit globals (`nativeInit.ts`).
 ## Signaling credential containment
 
 D-113 requires a small reviewed app adapter that refuses any SDK request carrying the room JWT outside
-validated `wss://` signaling. The PROJECT.md exception remains unchanged, with no SDK fork or dependency
+validated `wss://` signaling (or the loopback `ws://` of D-241 Q2(a), below). The PROJECT.md exception remains unchanged, with no SDK fork or dependency
 change. Pinned `livekit-client` 2.26.3 generates an HTTPS `/rtc/validate` fallback carrying `access_token`
 after a failed WS upgrade. The adapter checks the signaling scheme before SDK entry and installs a fetch
 guard for the life of the process. The pinned SDK uses global fetch for validation. Normalize string,
@@ -326,10 +327,17 @@ Implementation note (slice 2d.1): `fetchGuard.ts` wraps the global `fetch` once,
 fixed `credential_egress_refused`) any HTTP(S) request whose URL names `access_token`, is an `/rtc/validate`,
 `/rtc/v1/validate` or `/settings/regions` path, or contains a registered room JWT in the URL (raw or decoded) or in any
 header value; unparseable URLs are judged as network egress. `liveKitSignaling.connectRoom` is the only way the JWT
-enters the SDK: `wss://` plain origins only (no `ws://` even on loopback), guard installed, credentials unexpired, slot
-not aborted, SDK log silenced and the token registered with the guard before `room.connect` with `maxRetries: 0` and a
-finite timeout; every failure is a fixed `SignalingError` code. The real pinned `livekit-client` 2.26.3 is exercised by
+enters the SDK: canonical `wss://` DNS origins only, guard installed, credentials unexpired, slot not aborted, SDK log
+silenced and the token registered with the guard before `room.connect` with `maxRetries: 0` and a finite timeout; every failure is a fixed `SignalingError` code. The real pinned `livekit-client` 2.26.3 is exercised by
 `liveKitSdkContainment.test.ts` (including the unguarded control that reproduces acceptance probe #106).
+
+Loopback exception (D-241 Q2(a), D-269): `connectRoom` also accepts `ws://` or `wss://` on `127.0.0.1`, `localhost` or
+`[::1]` when the build has `__DEV__` AND the environment is development or test. Staging, production, an unknown
+environment and any build without `__DEV__` refuse it before the SDK is entered; no argument overrides the build flag.
+The layers (environment resolution, token schema, signaling gate) are not independent: they share one root, `__DEV__`.
+The SDK's fallback after a failed loopback upgrade is `http://`, which the same fetch guard refuses.
+`releaseBundle.test.ts` checks a Metro `dev: false` bundle of the gate, not an installed APK. Before beta, release
+builds still need an Android block on cleartext to localhost (T-039).
 
 Pass credentials in memory to the owned join only. Suppress SDK logging before it sees credentials and keep
 app logging, errors, telemetry and request inspection to fixed codes. Never forward raw SDK errors or URLs.
@@ -404,7 +412,7 @@ action could mask a missing guard, assert before that action. Treat the matrix a
 | Deadline and early delivery | For both ring directions assert live at deadline minus 1 ms and gone at equality without WS, including foreground with delayed timer. For pending create, hold timer past 10 s and resolve with a later server deadline. Vary late ringing, accepted, terminal and wrong participants, repeated start to same peer, accepted creation, early acceptance plus terminal, overflow requiring fresh GET, duplicate retired rings, and a distinct busy ring. Check stale null-ID UI intent is ignored. |
 | 401 and sign-out fences | Deliver delayed 401 through the real pinned transport for A while B is active. Assert synchronous destruction before body parsing. Sign out while another resource drains and assert the same before its completion. Resolve old start/accept/token and conflict work after close and assert zero additional sends. Old-session 401 leaves replacement active. |
 | Token TTL and build policy | Test zero, negative, exactly 60 s and +1 ms. Let valid credentials expire behind audio setup and retire a separate join before token resolves. Forbid SDK entry in both cases. Test loopback by build, release claiming dev/test, unknown environment, nonloopback ws, wss IP, malformed origins and valid DNS. |
-| SDK credential containment | Force failed WS upgrade in the installed 2.26.3 Room and intercept underlying fetch and all log sinks. Assert a connection error and no token-bearing HTTP(S), including a late fallback after teardown. Check bearer-token region lookup is refused and a locally valid loopback `ws://` origin still cannot send a token. Verify an unrelated authenticated app REST request and allowed `wss://` signaling as positive controls. |
+| SDK credential containment | Force failed WS upgrade in the installed 2.26.3 Room and intercept underlying fetch and all log sinks. Assert a connection error and no token-bearing HTTP(S), including a late fallback after teardown. Check bearer-token region lookup is refused and a loopback `ws://` origin cannot send a token outside the D-241 Q2(a) case. Verify an unrelated authenticated app REST request and allowed `wss://` signaling as positive controls. |
 
 ### Saved reproductions to port first
 
