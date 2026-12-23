@@ -112,7 +112,7 @@ export class SafetyOutbox implements ScopeOwned {
     const key = keyOf(request);
     const replaces = (item: Said) =>
       keyOf(item.request) === key ||
-      (replacesOlder && request.kind === "report" &&item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
+      (replacesOlder && request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
     return ++this.clock;
