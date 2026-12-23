@@ -37,7 +37,8 @@ const request = (requester: string, recipient: string, over: Row = {}): Row => (
   recipient, language: "en", prompt_id: "practice_together", idempotency_key: randomUUID(), created_at: T0, expires_at: at(1), ...over });
 const closed = (status: string): Row => ({ status, closed_at: at(0.5) });
 const practiceCall = (req: Row, over: Row = {}): Row => ({ id: id("call"), kind: "practice", talk_request_id: req.id,
-  caller: req.requester, callee: req.recipient, state: "accepted", created_at: T0, accepted_at: T0, planned_end_at: at(30), ...over });
+  caller: req.requester, callee: req.recipient, state: "accepted", created_at: T0, accepted_at: T0, planned_end_at: at(30),
+  ...((over.state ?? "accepted") === "accepted" ? { accept_session_digest: DIGEST } : {}), ...over });
 
 // An own schema that stops at 025, with three accounts and one friendship, as a running server would have it.
 async function before026() {
@@ -165,6 +166,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await practice("calls_talk_stage_check", { state: "declined" });
     await practice("calls_talk_stage_check", { accepted_at: null });
     await practice("calls_talk_stage_check", { planned_end_at: null });
+    await practice("calls_talk_session_check", { accept_session_digest: null });
     await practice("calls_friendship_kind_check", { friendship_id: fshp });
     await practice("calls_ring_time_kind_check", { ring_expires_at: at(1) });
     await practice("calls_talk_request_kind_check", { talk_request_id: null });
@@ -178,8 +180,10 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await friend("calls_ring_time_kind_check", { ring_expires_at: null });
     await friend("calls_talk_request_kind_check", { talk_request_id: req.id });
     await friend("calls_planned_end_kind_check", { planned_end_at: at(30) });
-    await add("calls", practiceCall(req, { state: "ended", ended_at: at(60), end_kind: "time_up", planned_end_at: at(60) }));
+    await add("calls", practiceCall(req, { state: "ended", ended_at: at(60), end_kind: "time_up", planned_end_at: at(60), accept_session_digest: null }));
     await refused(insert(pool, "calls", practiceCall(req)), "calls_talk_request_id_key");
+    // Friend calls are not subject to calls_talk_session_check.
+    await add("calls", friendCall(fshp, req.requester as string, req.recipient as string, { state: "accepted", accepted_at: T0, accept_session_digest: null }));
     // (id, kind) is unique, so a later table can reference both.
     await pool.query("CREATE TABLE probe (call_id text, kind text, FOREIGN KEY (call_id, kind) REFERENCES calls (id, kind))");
   });
@@ -238,6 +242,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await refused(close(late, "accepted", "expires_at + interval '1 microsecond'"), "talk_requests_guard");
     await refused(close(late, "accepted", "NULL"), "talk_requests_closed_check");
     await refused(close(late, "accepted", "created_at - interval '1 day'"), "talk_requests_closed_after_created_check");
+    await refused(close(late, "declined", "created_at - interval '1 microsecond'"), "talk_requests_closed_after_created_check");
     await refused(insert(pool, "talk_requests", request(...await pair(), { status: "accepted", closed_at: at(10) })),
       "talk_requests_accept_in_time_check");
     await refused(insert(pool, "talk_requests", request(...await pair(), { status: "accepted", closed_at: at(1) })),
@@ -296,7 +301,14 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await wrong("talk_requests_language_shape", { language: "call me" });
     await wrong("talk_requests_prompt_known", { prompt_id: "chai_lover" });
     await wrong("talk_requests_key_shape", { idempotency_key: "call me on 5550100" });
-    await add("talk_requests", request(x, y, { expires_at: at(5) }));
+    await wrong("talk_requests_key_shape", { idempotency_key: randomUUID().toUpperCase() });
+    await wrong("talk_requests_id_shape", { id: "call me at the cafe" });
+    await wrong("talk_requests_id_shape", { id: `treq_${"a".repeat(21)}` });
+    await wrong("talk_requests_id_shape", { id: `treq_${"a".repeat(65)}` });
+    await wrong("talk_requests_id_shape", { id: `freq_${"a".repeat(22)}` });
+    await wrong("talk_requests_id_shape", { id: `treq_${"a".repeat(22)}\n` });
+    await add("talk_requests", request(x, y, { id: `treq_${"a".repeat(22)}`, expires_at: at(5) }));
+    await add("talk_requests", request(...await pair(), { id: `treq_${"b".repeat(64)}`, expires_at: at(5) }));
     for (const prompt_id of ["practice_together", "practice_beginner", "practice_short"]) {
       await add("talk_requests", request(...await pair(), { prompt_id }));
     }
@@ -316,8 +328,82 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
   it("runs the two existing triggers of calls for a practice call", async () => {
     const call = await add("calls", practiceCall(await accepted(), { accept_session_digest: DIGEST }));
     expect((await pool.query("SELECT 1 FROM call_refs WHERE id = $1", [call.id])).rowCount).toBe(1);
+    expect((await pool.query("SELECT accept_session_digest FROM calls WHERE id = $1", [call.id])).rows)
+      .toEqual([{ accept_session_digest: DIGEST }]);
     const ended = await pool.query("UPDATE calls SET state = 'ended', ended_at = now(), end_kind = 'hangup' WHERE id = $1 RETURNING accept_session_digest", [call.id]);
     expect(ended.rows).toEqual([{ accept_session_digest: null }]);
+  });
+
+  it("matches the catalog nullability and index list (F-T-041-346)", async () => {
+    const columns = await pool.query<{ table_name: string; column_name: string; not_null: boolean }>(
+      `SELECT table_name, column_name, is_nullable = 'NO' AS not_null
+       FROM information_schema.columns
+       WHERE table_schema = current_schema()
+         AND (table_name IN ('talk_requests', 'call_kind_switches', 'call_kind_restrictions', 'call_attendance')
+           OR (table_name = 'calls' AND column_name IN (
+             'kind', 'talk_request_id', 'talk_request_expected_status', 'planned_end_at', 'ended_at', 'end_kind')))
+       ORDER BY table_name, column_name`);
+    expect(columns.rows).toEqual([
+      { table_name: "call_attendance", column_name: "account_id", not_null: true },
+      { table_name: "call_attendance", column_name: "call_id", not_null: true },
+      { table_name: "call_attendance", column_name: "joined_at", not_null: true },
+      { table_name: "call_attendance", column_name: "left_at", not_null: false },
+      { table_name: "call_attendance", column_name: "left_source", not_null: false },
+      { table_name: "call_attendance", column_name: "participant_sid", not_null: true },
+      { table_name: "call_attendance", column_name: "room_sid", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "account_id", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "kind", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "restricted_until", not_null: false },
+      { table_name: "call_kind_switches", column_name: "enabled", not_null: true },
+      { table_name: "call_kind_switches", column_name: "kind", not_null: true },
+      { table_name: "call_kind_switches", column_name: "updated_at", not_null: true },
+      { table_name: "calls", column_name: "end_kind", not_null: false },
+      { table_name: "calls", column_name: "ended_at", not_null: false },
+      { table_name: "calls", column_name: "kind", not_null: true },
+      { table_name: "calls", column_name: "planned_end_at", not_null: false },
+      { table_name: "calls", column_name: "talk_request_expected_status", not_null: false },
+      { table_name: "calls", column_name: "talk_request_id", not_null: false },
+      { table_name: "talk_requests", column_name: "closed_at", not_null: false },
+      { table_name: "talk_requests", column_name: "created_at", not_null: true },
+      { table_name: "talk_requests", column_name: "expires_at", not_null: true },
+      { table_name: "talk_requests", column_name: "id", not_null: true },
+      { table_name: "talk_requests", column_name: "idempotency_key", not_null: true },
+      { table_name: "talk_requests", column_name: "kind", not_null: true },
+      { table_name: "talk_requests", column_name: "language", not_null: true },
+      { table_name: "talk_requests", column_name: "prompt_id", not_null: true },
+      { table_name: "talk_requests", column_name: "recipient", not_null: true },
+      { table_name: "talk_requests", column_name: "requester", not_null: true },
+      { table_name: "talk_requests", column_name: "status", not_null: true },
+    ]);
+
+    const indexes = await pool.query<{ table_name: string; index_name: string; cols: string[]; predicate: string | null }>(
+      `SELECT t.relname AS table_name, ic.relname AS index_name,
+         ARRAY(
+           SELECT pg_get_indexdef(i.indexrelid, k, true)
+           FROM generate_series(1, i.indnkeyatts) AS k
+         ) AS cols,
+         pg_get_expr(i.indpred, i.indrelid) AS predicate
+       FROM pg_index i
+       JOIN pg_class t ON t.oid = i.indrelid
+       JOIN pg_class ic ON ic.oid = i.indexrelid
+       WHERE t.relnamespace = current_schema()::regnamespace
+         AND (t.relname IN ('talk_requests', 'call_kind_switches', 'call_kind_restrictions', 'call_attendance')
+           OR (t.relname = 'calls' AND ic.relname IN ('calls_talk_request_id_key', 'calls_id_kind_key')))
+       ORDER BY t.relname, ic.relname`);
+    expect(indexes.rows).toEqual([
+      { table_name: "call_attendance", index_name: "call_attendance_by_account", cols: ["account_id", "joined_at"], predicate: null },
+      { table_name: "call_attendance", index_name: "call_attendance_open", cols: ["call_id"], predicate: "(left_at IS NULL)" },
+      { table_name: "call_attendance", index_name: "call_attendance_pkey", cols: ["call_id", "participant_sid"], predicate: null },
+      { table_name: "call_kind_restrictions", index_name: "call_kind_restrictions_pkey", cols: ["account_id", "kind"], predicate: null },
+      { table_name: "call_kind_switches", index_name: "call_kind_switches_pkey", cols: ["kind"], predicate: null },
+      { table_name: "calls", index_name: "calls_id_kind_key", cols: ["id", "kind"], predicate: null },
+      { table_name: "calls", index_name: "calls_talk_request_id_key", cols: ["talk_request_id"], predicate: null },
+      { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "talk_requests_call_binding_key", cols: ["id", "kind", "requester", "recipient", "status"], predicate: null },
+      { table_name: "talk_requests", index_name: "talk_requests_expiry", cols: ["expires_at"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "talk_requests_pkey", cols: ["id"], predicate: null },
+      { table_name: "talk_requests", index_name: "talk_requests_requester_key_key", cols: ["requester", "idempotency_key"], predicate: null },
+    ]);
   });
 
   it("keeps switches, restrictions and attendance to their fixed shapes", async () => {

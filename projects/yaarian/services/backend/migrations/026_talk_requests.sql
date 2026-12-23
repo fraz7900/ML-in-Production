@@ -7,7 +7,7 @@
 LOCK TABLE calls IN ACCESS EXCLUSIVE MODE;
 
 CREATE TABLE talk_requests (
-  id text PRIMARY KEY,
+  id text PRIMARY KEY CONSTRAINT talk_requests_id_shape CHECK (id ~ '^treq_[A-Za-z0-9_-]{22,64}$'),
   kind text NOT NULL CONSTRAINT talk_requests_kind_check CHECK (kind IN ('practice','open')),
   requester text NOT NULL REFERENCES accounts(id),
   recipient text NOT NULL REFERENCES accounts(id),
@@ -18,9 +18,9 @@ CREATE TABLE talk_requests (
   -- The stored cause. 'cancelled' is only the asker's own act; a client sees every later word as 'closed' (F-T-041-27).
   status text NOT NULL DEFAULT 'pending' CONSTRAINT talk_requests_status_check CHECK (status IN (
     'pending','accepted','cancelled','declined','expired','withdrawn_call','withdrawn_block','withdrawn_staff','withdrawn_switch')),
-  -- A version 4 UUID, the same pattern as the contract.
+  -- A version 4 UUID, lower-case only so one key has one spelling: the server writes and looks up lower(key).
   idempotency_key text NOT NULL CONSTRAINT talk_requests_key_shape CHECK (
-    idempotency_key ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'),
+    idempotency_key ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
   created_at timestamptz NOT NULL,
   expires_at timestamptz NOT NULL,
   closed_at timestamptz,
@@ -105,6 +105,8 @@ ALTER TABLE calls
   -- A call that is not a friend call never rings: it starts accepted and can only end.
   ADD CONSTRAINT calls_talk_stage_check CHECK (
     kind = 'friend' OR (state IN ('accepted','ended') AND accepted_at IS NOT NULL AND planned_end_at IS NOT NULL)),
+  ADD CONSTRAINT calls_talk_session_check CHECK (
+    kind = 'friend' OR state <> 'accepted' OR accept_session_digest IS NOT NULL),
   ADD CONSTRAINT calls_planned_end_kind_check CHECK (kind <> 'friend' OR planned_end_at IS NULL),
   -- MAX_PRACTICE_CALL_MINUTES
   ADD CONSTRAINT calls_planned_end_window_check CHECK (
