@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "4e4932720e33587ce9bc2f4d6d41d8c593ee5644",
+  "base": "6175897352bb082504acfa916433be1839274108",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "ec22965e-c393-49b9-9000-b4760928a6cd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T07:13:40.181981+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 4e4932720e33587ce9bc2f4d6d41d8c593ee5644 (round 1, full review). One MAJOR (F-T-039-445): the required tests of the development-only gate stay green when any one of its four conditions is removed. The gate code itself is right and no way into a release, staging, production or iOS build was found; nothing calls createAndroidDevNative yet. Eight MINOR. The bridges behave: 800 random orders against a model of AudioSwitchManager.java gave no false started or stopped and no old stop after a new start, and two deliberately broken bridges were caught by the same model. The real MediaStreamTrack class of the library passes through capture, sdkMediaRoom and liveKitMedia as #194 needs. Committed suites: 37 suites, 437 tests passed, plus releaseBundle 15 passed; typecheck and lint exit 0. Mutants on a copy: 37, 14 killed, 23 survived (some equivalent or masked by a second guard). NOT DONE, three commands blocked by dcg and not worked around: disassembly of AudioSwitch (code 949218, heredoc.posix:inline-launcher-unverified), so claims about the inside of that library rest on t039-plan-check.md; my own release bundle of nativeBridges.ts and index.ts (code 460188, core.filesystem:redirect-truncate-dynamic-path); running gate.probe.test.ts, alone or against the gate mutants (code 464693, same rule), so that proposed test has never been run. No phone, no Gradle. CI: both check jobs green, yaarian still in progress at 07:12 UTC.",
+    "findings": [
+      {
+        "id": "F-T-039-445",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 18,
+        "title": "The tests of the development-only gate pass with the gate removed",
+        "evidence": "[ordinary mistake] s3-brief.md, 'Tests first (red, then green)', requires a test that release, staging, production, an unknown environment and iOS all get the unavailable parts. The tests exist, but on a copy each of these changes to nativeBridges.ts:53 left nativeBridges, androidCapture and androidAudioBridge tests green: no __DEV__ check (N01), no environment check (N02), no platform check (N03), null environment allowed (N04). Cause: the tests only expect 'denied', null and 'failed', and under jest, without a native module, the real Android parts give the same answers. Replacing the real capture with the unavailable one in development also survives (N06). So a later edit can open the only gate between these bridges and a shipped build without a red test. The gate code at this head is correct. Fix: let the mocked native layer say yes (permission granted, a track, a filled list) and assert that a refused case touches nothing, with development on Android as the control. A proposed test is in data/pr201-opus-r1/gate.probe.test.ts; it was NOT run (dcg 464693). Same class as F-T-029-1661, which was MAJOR.",
+        "test": "data/pr201-opus-r1/mutate.py (N01 to N04, N06; output in data/pr201-opus-r1/mutation-results.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-441",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 116,
+        "title": "A pause of the JS thread during start fails a start that worked, and then blocks every call",
+        "evidence": "[missing context] waitFor gives up when the time is over without a last read. React Native stops JS timers while the app is in the background (JavaTimerManager.kt:72-76), but performance.now() goes on. If the first read is empty and the app is paused, or JS is busy, for more than 2 s before the next read, the bridge answers 'not applied' although the session runs. The next stop cannot be confirmed, so all calls fail until a restart. It fails closed and the documented known limit covers the result, therefore MINOR. The window is short (from start to the first filled list). Fix: always read once more after the deadline has passed, with its own short bound.",
+        "test": "data/pr201-opus-r1/bridge.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 138,
+        "title": "A start that never reached the native start still blocks every later call",
+        "evidence": "[ordinary mistake] If configureAudio throws or times out, startAudioSession is never called, so nothing can be running. The bridge does not remember that, stop() answers 'not applied', and the queue refuses all calls until a restart. The known limit in the comment only names a start that did run natively. Fix: remember whether startAudioSession was dispatched since the last confirmed stop; if not, stop() may confirm.",
+        "test": "data/pr201-opus-r1/bridge.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-443",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 159,
+        "title": "Speaker off asks for the earpiece even when a headset is connected",
+        "evidence": "[missing context] setRoute('default') always selects 'earpiece', while the configured order puts bluetooth and headset first. With a Bluetooth headset in the list, speaker on and then off asks for the earpiece, not the headset. The library has no way to clear a selection (AudioSwitchManager.java:212-216 ignores null). Nothing uses the route before S5. Fix for S5: select the first entry of EARPIECE_FIRST_OUTPUTS that getAudioOutputs() lists. What the phone then does was not measured.",
+        "test": "data/pr201-opus-r1/bridge.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-444",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 68,
+        "title": "A stop that throws once is never tried again",
+        "evidence": "[missing context] stop() sets its flag before the raw stop and swallows the error, so a later stop does nothing and the track stays live. liveKitMedia.ts:166, 219-221 and 241-243 call stop a second time on purpose as a safety net; with this wrapper that net is empty. No library path that throws there was found, and the disconnect still follows. Fix: return early only when the raw track is no longer live. The real track allows a second stop.",
+        "test": "data/pr201-opus-r1/capture.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-446",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/androidCapture.test.ts",
+        "line": 146,
+        "title": "Other lines that no test protects",
+        "evidence": "[ordinary mistake] Survived on a copy: 'ended' or 'unmute' not listened to (C11, C12); no notice after stop or setEnabled (C09, C10); a stop that throws ends the loop over the other tracks (C06); a permission request that throws escapes (C08); a failed configureAudio is ignored, so the session would start with the speaker first (A02); sessionActive stays true after a confirmed stop (A10); the 2-second limit of D-272 changed to 20 s (A14). Two audio tracks and a single video track have no case: the count check and the kind check hide each other (C03, C04). My probes show that the code at this head does the event part right with the library's own track class. A06, A12, A13 and A17 are masked or harmless.",
+        "test": "data/pr201-opus-r1/mutate.py (output in data/pr201-opus-r1/mutation-results.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-447",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 3,
+        "title": "The comment no longer states the rule for shipped builds",
+        "evidence": "[missing context] D-272 relaxes the rule 'the acknowledgment comes from inside the native operation' for development builds only. The new text removes that rule, and the words 'a timer or a bare JS promise is never a barrier', for all builds, and says only that the read-back must be measured before a shipped build uses it. The brief asked for these words. Fix: keep the old sentence for shipped builds and add the development exception after it.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-448",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 97,
+        "title": "After a JS reload during a call the new bridge cannot see the old audio session",
+        "evidence": "[missing context] By reading, not run. Every native module instance has its own AudioSwitchManager (LivekitReactNativeModule.kt:33), and invalidate() does not stop it (kt:232-234). After a Metro reload in the middle of a call the old session can go on, while the new bridge reads an empty list from a new manager. Its later 'stopped' is about the new session only, so the phone may stay in call mode. Development only. Fix: say in the comment that a reload during a call needs a force-stop, and let the S4 script force-stop between runs, as it plans to.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-449",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 61,
+        "title": "nativeMuted can never be true on Android, and nothing says so",
+        "evidence": "[missing context] The brief asks for the real nativeMuted value. The library sets muted only on remote tracks (_setMutedInternal throws for a local one) and sends mediaStreamTrackEnded only from the video capturer (TrackCapturerEventsEmitter.java:32). So for the microphone 'mute', 'unmute' and 'ended' never come from native code, and a microphone that Android silences, for example during a phone call, still reads as open. Fix: say so in the comment, and take the microphone state in the phone test from dumpsys only.",
+        "test": "data/pr201-opus-r1/capture.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

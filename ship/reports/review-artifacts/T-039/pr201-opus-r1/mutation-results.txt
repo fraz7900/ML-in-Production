@@ -1,0 +1,38 @@
+BASE green
+killed   A01 speaker before earpiece <- ● androidAudioBridge › start calls configureAudio (earpiece before speaker), then startAud
+SURVIVED A02 no configure 
+killed   A03 start ignores unfilled <- ● androidAudioBridge › start returns applied: false when the output list never fills withi
+killed   A04 stop ignores hadFilled <- ● androidAudioBridge › stop returns applied: false if the list was never filled after star
+killed   A05 stop ignores not emptied <- ● androidAudioBridge › stop returns applied: false if the list never empties within 2 seco
+SURVIVED A06 start keeps old filled flag 
+killed   A07 route claims applied <- ● androidAudioBridge › setRoute asks native for the route and always returns applied: fals
+SURVIVED A08 stop ignores failed stop call 
+SURVIVED A09 start ignores failed start call 
+SURVIVED A10 confirmedActive stays true 
+killed   A11 route not bounded <- ● androidAudioBridge › hanging selectAudioOutput times out with applied: false and does no
+SURVIVED A12 filled flag kept after stop 
+SURVIVED A13 audioTypeOptions dropped 
+SURVIVED A14 limit 20 s 
+killed   A15 new queue each time <- ● createAndroidDevNative › returns the shared process-wide audio queue for two calls in de
+SURVIVED A16 wall clock default 
+SURVIVED A17 timer not cancelled 
+killed   C01 no abort check before <- ● androidCapture › acquire returns null without calling getUserMedia if already aborted
+killed   C02 no abort check after <- ● androidCapture › acquire stops every track and returns null if aborted while getUserMedi
+SURVIVED C03 no count check 
+SURVIVED C04 no kind check 
+killed   C05 refusal stops only first <- ● androidCapture › acquire stops every track and returns null if stream contains a video t
+SURVIVED C06 a stop that throws ends the loop 
+killed   C07 any answer is granted <- ● androidCapture › requestPermission maps never_ask_again to denied
+SURVIVED C08 permission throw escapes 
+SURVIVED C09 no notify on stop 
+SURVIVED C10 no notify on setEnabled 
+SURVIVED C11 ended not heard 
+SURVIVED C12 unmute not heard 
+killed   C13 stop not idempotent <- ● androidCapture › acquire requests audio-only constraints and returns a PublishableCaptur
+killed   C14 live always true <- ● androidCapture › acquire requests audio-only constraints and returns a PublishableCaptur
+SURVIVED N01 no __DEV__ check 
+SURVIVED N02 no environment check 
+SURVIVED N03 no platform check 
+SURVIVED N04 null environment allowed 
+killed   N05 never the Android parts <- ● createAndroidDevNative › returns the shared process-wide audio queue for two calls in de
+SURVIVED N06 unavailable capture in dev 
