@@ -9,10 +9,11 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app.js";
-import { EVENT_PROTOCOL } from "../delivery.js";
+import { Delivery, EVENT_PROTOCOL } from "../delivery.js";
+import { expireRequests } from "../friends.js";
 import { PairLockScenario, tableLock, type Role } from "../pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { REGISTRATION_BUDGET_MS, registerAccount } from "./replace.js";
+import { REGISTRATION_BUDGET_MS, registrar } from "./replace.js";
 
 const sha256 = (value: string, encoding: "hex" | "base64url" = "hex") =>
   createHash("sha256").update(value).digest(encoding);
@@ -288,24 +289,28 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
   const start = (s: PairLockScenario, role: Role, installId: string, behind?: Role) =>
     s.park(role, send(s, role, installId), behind);
 
+  // The registrations of a server without the HTTP route, for a budget shorter than the route's.
+  const directly = () => registrar(db.pool, new Delivery(undefined, () => undefined), "s".repeat(32));
+
   it("gives up after its budget while somebody else replaces, writes nothing, and works the next time", async () => {
     expect(REGISTRATION_BUDGET_MS).toBe(5_000);
     const phone = randomUUID();
     const account = await created(phone);
     const input = { installHash: sha256(phone), handle: handle(), clientVersion: "1.0.0",
       termsVersion: "2026-12-16", closeAccount: undefined };
+    const register = directly();
     const before = await written();
     // Every suite of the test database shares this key, so it is held for a moment only.
     const other = await holding(db.pool, REPLACEMENT_KEY);
     try {
-      await expect(registerAccount(db.pool, input, "s".repeat(32), 300)).rejects.toMatchObject({ code: "internal" });
+      await expect(register(input, 300)).rejects.toMatchObject({ code: "internal" });
       expect(await written()).toEqual(before);
       // A phone that has no account does not wait for it.
       await created();
     } finally {
       await other.commit();
     }
-    expect((await registerAccount(db.pool, input, "s".repeat(32))).kind).toBe("created");
+    expect((await register(input)).kind).toBe("created");
     expect(await signedIn(account)).toBe(401);
   });
 
@@ -510,4 +515,74 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     }
     expect(account.accountId).toBeDefined();
   });
+
+  const watch = async (user: RegisterResponse) => {
+    const events: unknown[] = [];
+    const socket = new WebSocket(`${origin.replace("http", "ws")}/v1/events`, [EVENT_PROTOCOL, user.sessionToken]);
+    socket.addEventListener("message", (event) => events.push(JSON.parse(String(event.data))));
+    await new Promise((resolve, reject) => {
+      socket.addEventListener("open", resolve, { once: true });
+      socket.addEventListener("error", () => reject(new Error("websocket failed")), { once: true });
+    });
+    return { events, socket };
+  };
+
+  it("ends its pending requests as a block by it does, in what the other person reads and receives", async () => {
+    const seen = async (end: "closing" | "block") => {
+      await forgetLimits();
+      const phone = randomUUID();
+      const account = await created(phone);
+      await use(account);
+      const [receiver, late, asker] = [await created(), await created(), await created()];
+      const cases = [
+        { person: receiver, id: await request(account, receiver), action: "accept" as const },
+        { person: late, id: await request(account, late), action: "accept" as const },
+        { person: asker, id: await request(asker, account), action: "cancel" as const },
+      ];
+      await db.pool.query("UPDATE friend_requests SET expires_at = now() - interval '1 second' WHERE id = $1",
+        [cases[1]!.id]);
+      const watched = await Promise.all(cases.map(({ person }) => watch(person)));
+      if (end === "closing") await movedOn(phone);
+      else for (const { person } of cases) await block(account, person);
+      await vi.waitFor(() => expect(watched.every(({ events }) => events.length > 0)).toBe(true));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const views = [];
+      for (const [index, { person, id, action }] of cases.entries()) {
+        const view = JSON.stringify([watched[index]!.events,
+          (await succeed(person, "GET", "/v1/friend-requests")).json(),
+          (await call(person, "POST", `/v1/friend-requests/${id}/actions`, { requestId: id, action })).statusCode,
+          (await asking(person, account)).statusCode]);
+        watched[index]!.socket.close();
+        views.push(view.replaceAll(id, "REQUEST").replaceAll(account.accountId, "ACCOUNT")
+          .replaceAll(person.accountId, "PERSON").replace(/evt_[\w-]+/g, "EVENT")
+          .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "TIME"));
+      }
+      return views;
+    };
+    const closed = await seen("closing");
+    expect(closed).toEqual(await seen("block"));
+    expect(closed.map((view) => [JSON.parse(view)[0][0].request.status, JSON.parse(view)[2], JSON.parse(view)[3]]))
+      .toEqual([["cancelled", 409, 404], ["expired", 409, 404], ["declined", 409, 404]]);
+  });
+
+  it("waits for the sweep that lets requests run out, and ends the rest", () => scenario(async (s) => {
+    const phone = randomUUID();
+    const account = await created(phone);
+    const [overdue, open] = [await request(await created(), account), await request(await created(), account)];
+    await db.pool.query("UPDATE friend_requests SET expires_at = now() - interval '1 second' WHERE id = $1", [overdue]);
+    const sweep = await holding(s.role("sweep").pool, "SELECT 1");
+    const unsent = Object.assign(() => undefined, { required: () => undefined });
+    let replacement: Awaited<ReturnType<typeof start>>;
+    try {
+      // The server's own sweep, which takes no account key, with its transaction still open.
+      await expireRequests(sweep.client, unsent, null as never);
+      replacement = await start(s, s.role("new"), phone, s.role("sweep"));
+    } finally {
+      await sweep.commit();
+    }
+    expect((await replacement.promise).statusCode).toBe(201);
+    const { rows } = await db.pool.query("SELECT status FROM friend_requests WHERE id = ANY($1) ORDER BY id = $2",
+      [[overdue, open], open]);
+    expect(rows).toEqual([{ status: "expired" }, { status: "declined" }]);
+  }));
 });

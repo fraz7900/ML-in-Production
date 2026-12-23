@@ -7,9 +7,10 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
 import type { Pool, PoolClient } from "pg";
 
-import { transactWithin } from "../budget.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockAccountForStatus, one } from "../db.js";
+import { change, type Deliver, type Delivery } from "../delivery.js";
+import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
@@ -35,25 +36,31 @@ interface Living { id: string; status: string; profile_set: boolean }
 // What was read before the keys no longer holds: roll back, which frees them, and begin again.
 class Restart extends Error {}
 
-export async function registerAccount(pool: Pool, input: Registration, secret: string,
-  budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> {
-  const deadline = Date.now() + budgetMs;
-  for (let restarts = 0; restarts <= MAX_RESTARTS; restarts++) {
-    try {
-      return await transactWithin(pool, deadline - Date.now(), (db) => attempt(db, input, secret));
-    } catch (error) {
-      if (!(error instanceof Restart)) throw error;
+// The registrations of one server. Events go out after the commit only, when the keys are free again.
+export function registrar(pool: Pool, delivery: Delivery, secret: string) {
+  return async (input: Registration, budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> => {
+    const deadline = Date.now() + budgetMs;
+    for (let restarts = 0; restarts <= MAX_RESTARTS; restarts++) {
+      try {
+        return await change(pool, (db, deliver) => attempt({ db, deliver, delivery, secret }, input), deadline - Date.now());
+      } catch (error) {
+        if (!(error instanceof Restart)) throw error;
+      }
     }
-  }
-  throw new HttpError(503, "internal");
+    throw new HttpError(503, "internal");
+  };
 }
+
+// One transaction of a registration: its connection, and what it sends after the commit.
+interface Attempt { db: PoolClient; deliver: Deliver; delivery: Delivery; secret: string }
 
 // Only a living account keeps the hash of its phone, so there is at most one.
 const findByPhone = (db: PoolClient, installHash: string) =>
   one<Living>(db, "SELECT id, status, profile_set FROM accounts WHERE install_hash = $1", [installHash]);
 
 // Key order: (0, 0), then the old account's key, then its sign-ins, then account rows.
-async function attempt(db: PoolClient, input: Registration, secret: string): Promise<Outcome> {
+async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
+  const { db } = tx;
   let found = await findByPhone(db, input.installHash);
   if (!found) {
     const response = await insertAccount(db, input, null);
@@ -67,10 +74,11 @@ async function attempt(db: PoolClient, input: Registration, secret: string): Pro
   await lockAccountForStatus(db, found.id);
   const old = await findByPhone(db, input.installHash);
   if (old?.id !== found.id) throw new Restart();
-  return replaceAccount(db, input, old, secret);
+  return replaceAccount(tx, input, old);
 }
 
-async function replaceAccount(db: PoolClient, input: Registration, old: Living, secret: string): Promise<Outcome> {
+async function replaceAccount({ db, deliver, delivery, secret }: Attempt, input: Registration,
+  old: Living): Promise<Outcome> {
   if (old.status !== "active") throw new HttpError(403, "suspended");
   const { used, recent } = await usage(db, old.id);
   // Before the question, so that nobody is asked to give an account up and then refused.
@@ -97,6 +105,7 @@ async function replaceAccount(db: PoolClient, input: Registration, old: Living, 
   // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
   if (!response) throw new HttpError(409, "conflict");
   await carryOver(db, old.id, response.accountId);
+  await endRequestsOf(db, deliver, delivery, old.id);
   return { kind: "created", response };
 }
 
