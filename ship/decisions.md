@@ -5366,3 +5366,8 @@ six are the recommended options"). The operator's message, quoted:
 - Two older places on main, found by the reviewer and the builder of S4e: (1) the event call.ended names "hangup" for a hang-up and "ended" for a block; the app does not show it, but it is in the phone's own traffic (F-T-041-786). (2) While a call is still ringing, a cancel reads "The call was cancelled.", a decline "The call was declined.", and a block "The call ended."; so a careful person can notice the block.
 - docs and contract say that a person never learns of a block. Calls are switched off, so nobody can meet either place today.
 - Both go into S5 (blocks and restrictions of a call), together with anything the builder of S4b reports for calls between friends (time of the refusal, F-T-041-701). They are conditions that must be closed before calls are switched on.
+
+## D-346 (2026-12-23, 06:21 EST): orchestrator (spec owner): the 30 seconds of D-302 are never shorter than 30
+
+- The builder of S4d found that a slow last answer of LiveKit could end a call after about 28 seconds. The wait now counts from the arrival of the first answer "fewer than two" to the moment the last question was asked, with a tolerance of a quarter of a second for ordinary delays. A lone person usually waits 30 to 36 seconds, as before; with slow answers longer, never shorter.
+- A call whose planned end has passed is ended by the ordinary deadline, with the reason "time up", and not by this loop.
