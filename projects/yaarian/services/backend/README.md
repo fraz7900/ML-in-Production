@@ -24,11 +24,31 @@ When you upgrade a database that is below migration 022, stop the old server bef
 
 ## Install ids
 
-The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one (T-048 S3) takes the id itself, sent by the phone. Migration 029 sets `install_id` to NULL with an ordinary `UPDATE` and then runs `ANALYZE accounts`, so afterwards neither the rows nor the planner statistics hold an old id, and the database refuses any plain id from then on. **Run `VACUUM accounts` once after the upgrade:** until then the old row versions, with their ids, stay in the data files.
+The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one takes the id itself, sent by the phone. Migration 029 sets `install_id` to NULL with an ordinary `UPDATE` and then runs `ANALYZE accounts`, so afterwards neither the rows nor the planner statistics hold an old id, and the database refuses any plain id from then on.
+
+**The first database with real people is made new, after migration 029** (D-358; a condition of the first outside tester). It never holds a plain id and needs no clean-up. A database that did hold ids still has their bytes in its files: neither the `UPDATE` nor a plain `VACUUM` (autovacuum included) takes them out. To clear one, stop the server, run `VACUUM (FULL, VERBOSE) accounts` and, as a superuser, `VACUUM FULL pg_statistic`, and check that neither reports dead rows that cannot be removed yet (an older snapshot, such as a running `pg_dump`, keeps them).
 
 It is good practice to stop the old server before you upgrade to 029 (the new server applies it at startup, and so does `npm run seed:m1`). 029 rewrites no table, so a server that is still running keeps seeing every account. Keep it that way: after a table rewrite (such as `ALTER COLUMN ... TYPE`) a request in flight can find no account and answer that its sign-in is over, and the app then gives up the account for good.
 
-**Before the replacement of an account on the same phone (T-048 S3) is switched on, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log and the freed space in the files can keep the ids for a while. The human also deletes database server logs that can hold plain ids: those from before migration 029 (a constraint error on an account row wrote the whole row into them) and those from any time an older server ran after it, after a rollback: it sends the plain id as a query value, which Postgres writes to its log when statement logging is on.
+**Before the replacement of an account on the same phone (below) reaches testers, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log and the freed space in the files can keep the ids for a while. The human also deletes database server logs that can hold plain ids: those from before migration 029 (a constraint error on an account row wrote the whole row into them) and those from any time an older server ran after it, after a rollback: it sends the plain id as a query value, which Postgres writes to its log when statement logging is on; and those from any refused restore of an old dump or update by hand, where the refused row, with its id, is in the log.
+
+## A new account on the same phone
+
+A phone that has lost its sign-in registers again with the same install id (`POST /v1/accounts`, `src/auth/replace.ts`). Closing an account its owner still wanted is the worst mistake here, so one that was used is closed only when the request names it.
+
+**This must not reach testers without T-048 S3b.** Until then the new account starts without the blocks of the old one and against it, so a blocked person can come back, and there is no limit on how often a phone replaces its account.
+
+| The phone's account | What the server does |
+|---|---|
+| None | Registers as before. |
+| Suspended or banned | 403 `suspended`, one answer for both; nothing is written. |
+| Never used (also when the reply to a registration was lost) | Closes it and makes the new one, without a question; the same handle may be taken again. |
+| Used, and the request names no account or another one | 409 `conflict` with the header `Existing-Account`; nothing is written. |
+| Used, and the request carries that value in `Close-Account` | Closes it and makes the new one. |
+
+*Used* means a saved profile, a friend request sent, accepted or declined, or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database, waits for whatever the old account is doing, and gives up with 503 after 5 seconds.
+
+A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, as after a block. **Until S3b, its pending friend requests stay pending:** one it had sent still reads `pending` for the recipient, whose accept or decline answers 404; one sent to it still reads `pending` for the sender, whose cancel answers 404. Both run out as any request does.
 
 ## HTTP and signaling
 
