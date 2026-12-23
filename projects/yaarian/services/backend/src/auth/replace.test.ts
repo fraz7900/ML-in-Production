@@ -6,7 +6,7 @@ import {
 import type { HTTPMethods } from "fastify";
 import { Redis } from "ioredis";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
 import { Delivery, EVENT_PROTOCOL } from "../delivery.js";
@@ -320,7 +320,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     scenario(async (s) => {
       const phone = randomUUID();
       const hold = await s.hold(s.role("holder"), ["LOCK TABLE sessions IN SHARE ROW EXCLUSIVE MODE"]);
-      const first = await start(s, s.role("first"), phone);
+      const first = await start(s, s.role("first"), phone, s.role("holder"));
       const second = await start(s, s.role("second"), phone, s.role("first"));
       await hold.release();
       const replies = [await first.promise, await second.promise];
@@ -336,7 +336,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     // Delivery holds the sign-in FOR SHARE while it sends.
     const event = await s.hold(s.role("event"),
       [["SELECT 1 FROM sessions WHERE account_id = $1 FOR SHARE", [account.accountId]]]);
-    const replacement = await start(s, s.role("new"), phone);
+    const replacement = await start(s, s.role("new"), phone, s.role("event"));
     await use(account);
     await event.release();
     const reply = await replacement.promise;
@@ -351,7 +351,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     // Holds the account row, so the replacement stops after it has deleted the sign-in.
     const hold = await s.hold(s.role("holder"),
       [["SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.accountId]]]);
-    const replacement = await start(s, s.role("new"), phone);
+    const replacement = await start(s, s.role("new"), phone, s.role("holder"));
     const renewal = await s.park(s.role("renew"), () => s.send(s.role("renew"), "POST", "/v1/session/renew", account));
     const signOut = await s.park(s.role("out"), () => s.send(s.role("out"), "DELETE", "/v1/session", account));
     await hold.release();
@@ -370,7 +370,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       const phone = randomUUID();
       const [account, other] = [await created(phone), await created()];
       const busy = await holding(s.role("action").pool, SHARE_KEY, [account.accountId]);
-      const replacement = await start(s, s.role("new"), phone);
+      const replacement = await start(s, s.role("new"), phone, s.role("action"));
       await busy.client.query(...action(account.accountId, other.accountId));
       await busy.commit();
       expect((await replacement.promise).statusCode).toBe(status);
@@ -384,7 +384,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       const account = await created(phone);
       await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [account.accountId]);
       const busy = await holding(s.role("staff").pool, SHARE_KEY, [account.accountId]);
-      const replacement = await start(s, s.role("new"), phone);
+      const replacement = await start(s, s.role("new"), phone, s.role("staff"));
       await busy.client.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
       await busy.commit();
       expect((await replacement.promise).statusCode).toBe(201);
@@ -395,7 +395,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       const phone = randomUUID();
       const first = await created(phone);
       const other = await holding(s.role("other").pool, REPLACEMENT_KEY);
-      const replacement = await start(s, s.role("new"), phone);
+      const replacement = await start(s, s.role("new"), phone, s.role("other"));
       // Another replacement, written by hand: the old account closed, a new one for the phone, not yet committed.
       await other.client.query(`UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL,
         line_id = gen_random_uuid() WHERE id = $1`, [first.accountId]);
@@ -469,7 +469,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     await block(one, two);
     // Stops the first at its copy, with the second behind it.
     const hold = await s.hold(s.role("holder"), [tableLock("blocks")]);
-    const first = await start(s, s.role("new"), phones[0]);
+    const first = await start(s, s.role("new"), phones[0], s.role("holder"));
     const second = await s.park(s.role("too"), send(s, s.role("too"), phones[1]), s.role("new"));
     await hold.release();
     const [a, b] = [await first.promise, await second.promise].map((reply) => RegisterResponse.parse(reply.json()));
@@ -570,10 +570,13 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
   it("waits for the sweep that lets requests run out, and ends the rest", () => scenario(async (s) => {
     const phone = randomUUID();
     const account = await created(phone);
-    const [overdue, open] = [await request(await created(), account), await request(await created(), account)];
+    const [first, second] = [await created(), await created()];
+    const [overdue, open] = [await request(first, account), await request(second, account)];
     await db.pool.query("UPDATE friend_requests SET expires_at = now() - interval '1 second' WHERE id = $1", [overdue]);
     const sweep = await holding(s.role("sweep").pool, "SELECT 1");
     const unsent = Object.assign(() => undefined, { required: () => undefined });
+    const told = vi.spyOn(Delivery.prototype, "event").mockResolvedValue();
+    onTestFinished(() => told.mockRestore());
     let replacement: Awaited<ReturnType<typeof start>>;
     try {
       // The server's own sweep, which takes no account key, with its transaction still open.
@@ -586,6 +589,33 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     const { rows } = await db.pool.query("SELECT status FROM friend_requests WHERE id = ANY($1) ORDER BY id = $2",
       [[overdue, open], open]);
     expect(rows).toEqual([{ status: "expired" }, { status: "declined" }]);
+    // The closing announces the open one only, once, and only to the other person (F-T-048-162, 164).
+    await vi.waitFor(() => expect(told).toHaveBeenCalled());
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(told.mock.calls.map(([to, event]) => [to, "request" in event ? event.request.id : event.type]))
+      .toEqual([[[second.accountId], open]]);
+  }));
+
+  it("counts the wait for a slot in its time (F-T-048-161)", () => scenario(async (s) => {
+    const phones = Array.from({ length: 3 }, () => randomUUID());
+    for (const phone of phones) await created(phone);
+    const role = s.role("new");
+    const register = registrar(role.pool, new Delivery(undefined, () => undefined), "s".repeat(32));
+    const { signal } = new AbortController();
+    const replace = (phone: string, budgetMs: number) => register({ installHash: sha256(phone), handle: handle(),
+      clientVersion: "1.0.0", termsVersion: "2026-12-16", closeAccount: undefined }, signal, budgetMs);
+    const other = await holding(db.pool, REPLACEMENT_KEY);
+    let answered = 0;
+    const busy = phones.slice(0, 2).map((phone) => replace(phone, 5_000).finally(() => { answered++; }));
+    try {
+      await s.until("both slots on the key", async () => (await s.blockedBackends(role)).length === 2);
+      await expect(replace(phones[2]!, 300)).rejects.toMatchObject({ code: "internal" });
+      // It gave up on its own time, not when one of the two left a slot.
+      expect(answered).toBe(0);
+    } finally {
+      await other.commit();
+    }
+    expect((await Promise.all(busy)).map((outcome) => outcome.kind)).toEqual(["created", "created"]);
   }));
 
   // Findings of the S3a review.
@@ -595,7 +625,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       const account = await created(phone);
       const event = await s.hold(s.role("event"),
         [["SELECT 1 FROM sessions WHERE account_id = $1 FOR SHARE", [account.accountId]]]);
-      const replacement = await start(s, s.role("new"), phone);
+      const replacement = await start(s, s.role("new"), phone, s.role("event"));
       await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [account.accountId]);
       await event.release();
       expect([(await replacement.promise).statusCode, (await row(account.accountId)).status]).toEqual([403, "banned"]);

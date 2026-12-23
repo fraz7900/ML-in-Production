@@ -234,6 +234,10 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
     ["the replacement key elsewhere", "db.ts", taking("0, 0")],
     ["a key passed as two values", "chat.ts", taking("$1, $2")],
     ["two values with casts", "db.ts", taking("$1::int, $2::int")],
+    ["a value and a column (F-T-048-166)", "chat.ts", taking("$1, a.lock_seq")],
+    ["two columns", "chat.ts", taking("a.lock_seq, b.lock_seq")],
+    ["a CAST of a value", "chat.ts", taking("CAST($1 AS int), $2")],
+    ["a negated value outside its helper", "chat.ts", taking("-$1::int, $2::int")],
     ["upper case", "chat.ts", taking("0, 0", "PG_ADVISORY_XACT_LOCK")],
   ])("rejects %s", (_, file, code) => {
     expect(found(append(file, code))).toEqual([file]);
