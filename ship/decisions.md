@@ -5862,3 +5862,10 @@ six are the recommended options"). The operator's message, quoted:
 - R1: the test helper of calls-must-end.test.ts marks an account as closed in a way that migration 029 forbids: repaired in the slice that brings 029 (T-048 S1+S2), together with S5c3.
 - The maintenance pool has 3 connections while up to 6 users may want one; the measurement of S5c1 (test 13) showed no join undecided with 3. The comment in app.ts is corrected in S5c3; the pool is measured once more with everything together before calls are switched on.
 - The kept name in a failed Block notice (S3e over S5d) gets its test at the real restack. The small points and their places are listed in the report.
+
+## D-421 ANSWERED (2026-12-23, recorded 13:34 EST): the finished work goes onto main in 4 groups
+
+- Channel: relayed by the operator's Claude session (claude2). Message: "At about 13:30 EST on Dec 23 I asked the user whether to send you answer (a) for D-421, and the user replied 'Yes'." The user was told that the groups are about 2,000 to 9,900 lines each and that undoing one faulty slice later is harder.
+- Answer: (a). For this backlog only, a one-time exception to the rule "one slice for each pull request, about 400 lines": 4 grouped pull requests of slices that have EACH passed both reviews. The reviewers read how the slices were joined; the full tests run here before each push.
+- This is NOT an approval to merge anything. Pull requests are opened when the GitHub checks run again (D-315 question 1, still open). A group with a package file, .github or scripts/ at the root is merged by the user.
+- Groups: P1 = T-047 S1 to S3 and T-041 #197 to S4d; P2 = T-041 S5a to S5d; P3 = T-033; P4 = T-048 and the phone test T-039. A slice whose review is still missing or fails stays out of its group or holds the group back.
