@@ -4557,7 +4557,7 @@ six are the recommended options"). The operator's message, quoted:
   - **(b)** No retry. #164 and the rest of T-029 wait until Daybreak access is granted.
   - **(c)** Waive Astra for #164: the human merges it by hand on an Opus PASS. This drops a required review on a critical path, so it needs the human's own explicit answer and is not covered by the standing "take your RECOMMENDED options" instruction.
 
-## D-239 (PENDING; asked 2026-12-22 01:28 EST): T-028 phone app consent sync, design and start
+## D-239 (ANSWERED, see D-269; asked 2026-12-22 01:28 EST): T-028 phone app consent sync, design and start
 
 - Asked by: the orchestrator. The facts were checked by a fresh Opus design review of draft PR #169 (614683e9).
 - Background: the server now decides the order of consent changes (version 3). Two older app PRs, #94 and #95, were written for version 2 and paused after three review rounds. D-143 accepted a plan to rework them and paused the app work until the human says otherwise. Users cannot reach the consent switch today. The review found the new design direction sound, but its first draft could lose a turn-off; that is being corrected, and no code is written from it before it passes review.
@@ -4577,7 +4577,7 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a).
 - What it changes: one fresh Astra run on codex-work at 26efbb2. A second flag ends the runs and the question returns to the human. No waiver. D-239 stays PENDING.
 
-## D-241 (PENDING; asked 2026-12-22 02:06 EST): two-phone audio test before T-029 is finished
+## D-241 (ANSWERED, see D-269; asked 2026-12-22 02:06 EST): two-phone audio test before T-029 is finished
 
 - Asked by: the orchestrator. Facts checked by a fresh Opus reviewer (3070bafc): `ship/reports/review-artifacts/T-020/dev-call-flow-facts.md`.
 - Q1. May a test-only version of the app show the call-consent switch and Call button before the T-029 privacy fix is finished?
@@ -4600,7 +4600,7 @@ six are the recommended options"). The operator's message, quoted:
 - Q2, probe point: the brief asked that `FOR UPDATE NOWAIT` on both account rows be granted while a report is parked AFTER its INSERT. That cannot hold: the foreign-key checks of the INSERT take KEY SHARE on those rows. Accepted instead: the probe parks BEFORE the INSERT, with a control probe; after the INSERT the test expects `FOR NO KEY UPDATE NOWAIT` to be granted.
 - Q3, retired tests: the two raw account `FOR UPDATE` cycle tests in `pair-lock-deadlock` go, because no code takes that lock any more. Their properties are now held by the ascending account-key tests in the same file (mutant: descending `lock_seq`) and by `pair-lock.test.ts` (mutant: no pair keys in `lockMembership`). Both reviewers check this replacement explicitly.
 
-## D-243 (PENDING; asked 2026-12-22 09:59 EST): #169 (T-028 phone app design) after round 2
+## D-243 (ANSWERED, see D-270; asked 2026-12-22 09:59 EST): #169 (T-028 phone app design) after round 2
 
 - Asked by: the orchestrator, under review protocol 4.4.
 - Facts: draft PR #169 is a design document; no app code exists yet. The round-2 Opus review (57275d3d) at 2ffeb33 found all 15 earlier findings fixed, and three new MAJOR ones. In each, a user's "turn calls off" can be lost, or shown as done before the server has it:
@@ -4614,7 +4614,7 @@ six are the recommended options"). The operator's message, quoted:
   - **(c)** Stop the T-028 design until T-029 is merged.
 - D-239 (design direction, and when app work may restart) can be answered separately. The question about unfinished changes at app restart follows after this pass, because its recommended answer is only true once 2121 and 2123 are fixed.
 
-## D-244 (PENDING; asked 2026-12-22 10:06 EST): #168 (race test timing) after round 2
+## D-244 (ANSWERED, see D-269; asked 2026-12-22 10:06 EST): #168 (race test timing) after round 2
 
 - Asked by: the orchestrator, under review protocol 4.4.
 - Facts:
@@ -4781,7 +4781,7 @@ six are the recommended options"). The operator's message, quoted:
 - Facts: S5d-1 (#171, a93c4fe0) and S5d-2 (#184, e2b7bcb2) are merged. With them every slice of T-029 is on `main`. #172 (F-T-030-1901, F-T-029-2461) and #183 (F-T-030-1941) are merged too.
 - Effect on D-143: its written condition, T-029 merged, is met once `main`'s test run at e2b7bcb2 is green. D-241 Q1 then has no subject left. Both switches still stay off: showing them needs the separate yes that D-239 Q2 describes, the app work of T-028, F-T-030-1981 to 1984 before v3 is enabled (D-246), and the server's move to v3.
 
-## D-266 (PENDING; asked 2026-12-22 20:32 EST): old pull requests
+## D-266 (ANSWERED, see D-269; asked 2026-12-22 20:32 EST): old pull requests
 
 - Question: may I close these PRs? Their branches are kept, so nothing is lost.
   - #94, #95, #106: phone app code and design for an older version of the call switch (see D-239 Q1).
@@ -4791,7 +4791,7 @@ six are the recommended options"). The operator's message, quoted:
   - #128: a cleanup design that club voice rooms will need later. Its branch is the reference.
   - (a) RECOMMENDED: yes, close all seven. (b) Close only some: name them. (c) Keep them open.
 
-## D-267 (PENDING; asked 2026-12-22 20:36 EST): how long a sign-in may be renewed
+## D-267 (ANSWERED, see D-269; asked 2026-12-22 20:36 EST): how long a sign-in may be renewed
 
 - Background: T-033 lets the app extend a sign-in before its 30 days run out. The token stays the same, because there is no account recovery yet: if a new token were lost on the way to the phone, the person would lose the account. The cost: someone who copies the token from a phone can keep using the account for as long as they renew it, instead of at most 30 days, and can also sign the owner out for good. The owner gets no signal. Found by the Opus review of #179 (F-T-033-3).
 - Question: how long may a sign-in be renewed until account recovery by email exists?
@@ -4806,3 +4806,21 @@ six are the recommended options"). The operator's message, quoted:
 - Asked by: orchestrator claude2. Options: (a, recommended) use the last 30 credits on #182, stopping at the cap; (b) wait until Dec 26.
 - Answer: "yes, use the last 30 Astra credits on #182. The 300 cap stands, so stop there."
 - What it changes: one Astra review of #182. Balance before it: 1,098.01 of the starting 1,367.7 (270 spent). After it, no Astra review runs on credits until the user or operator decides again or the quota resets on Dec 26.
+
+## D-269 (2026-12-22 22:16 EST): human, relayed: answers to D-267, D-241, D-239 and D-266, and a standing instruction
+
+- Asked by: another Claude session of the user on claude2 (not the operator session), at about 22:15 EST. It showed the user a table of the open questions with the recommended options.
+- Answer, verbatim: "go with the recommendations always."
+- Channel: relayed by that session. It lists what the table showed:
+  - D-267 (a): a sign-in may be renewed without a limit for now. Token rotation and a maximum age are decided with email recovery, before the first outside tester.
+  - D-241 Q1 (a): no switch or Call button in a test build before T-029 (T-029 is on `main` since 20:31, D-265). Q2 (a): development builds may send the short-lived call token unencrypted, only to loopback addresses. Staging and production keep refusing it, with tests proving so.
+  - D-239 Q1 (a): one new, simpler component for version 3; #94 and #95 are closed. Q2 (a): app work may restart once the corrected design passes review, only on code that no screen uses. Showing the switch still needs a separate yes.
+  - D-266 (a): close #3, #84, #94, #95, #106, #128 and #168, branches kept, #84's notes moved to T-015 first. This also settles D-244: #168 is closed, not reworked.
+- Standing instruction, as relayed: take the recommended option on later questions. The relaying session states its limits: it does not cover merging #180, #181 or #177, and it waives no review or gate.
+- How the orchestrator applies the standing instruction: each use is logged as its own entry that cites D-269. It is not used for deletions, spending beyond an approved cap (such as Astra credits over 300), package or system installs, merges reserved for the human, or anything that relaxes a security, privacy or safety rule. Those are still asked.
+
+## D-270 (2026-12-22 22:16 EST): orchestrator, applying D-269: answer to D-243 (#169, T-028 phone app design)
+
+- D-243 was not in the table the user saw. It is answered under the standing instruction of D-269.
+- Answer: (a), the recommended option: one narrow pass on F-T-028-2121, 2122 and 2123 plus the MINOR text corrections, then one narrow Opus check of those IDs only.
+- What it changes: work on the design document only. App code may start after it passes (D-239 Q2 (a)). Practice calls and audio on real phones stay ahead of it in priority.
