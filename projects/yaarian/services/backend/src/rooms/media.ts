@@ -47,8 +47,9 @@ export interface Media {
   open(callId: string, nonce: string): Promise<string>;
   occupied(callId: string): Promise<boolean>;
   // With `onlySid` (a stale-room repair) the room is deleted only if it is still that generation after the removals;
-  // a replacement rejects instead (design 3 step 2).
-  close(callId: string, identities: string[], onlySid?: string): Promise<void>;
+  // a replacement rejects instead (design 3 step 2). `mayAsk` is asked before every request: false rejects with
+  // HeldTooLong, and no further request is made. One already on its way is not cut off.
+  close(callId: string, identities: string[], onlySid?: string, mayAsk?: () => boolean): Promise<void>;
   // ListRooms: the named rooms that exist, or every room for an empty list. An error is never an empty list.
   rooms(names: string[]): Promise<RoomInfo[]>;
   // ListParticipants. An error or a malformed reply is never an empty list. An absent room answers 200 with an
@@ -92,11 +93,12 @@ export function liveKitMedia(config: Config): Media {
     const room = named[0];
     return room ? { nonce: room.metadata, sid: room.sid } : null;
   }
-  async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
+  async function confirmedAbsent(callId: string, error: unknown, look = () => probe(callId)): Promise<boolean> {
     if (!(error instanceof ServerError) || error.status !== 404 || error.code !== "not_found") return false;
     try {
-      return await probe(callId) === null;
-    } catch {
+      return await look() === null;
+    } catch (failure) {
+      if (failure instanceof HeldTooLong) throw failure;
       return false;
     }
   }
@@ -129,20 +131,25 @@ export function liveKitMedia(config: Config): Media {
         throw new HttpError(503, "internal");
       }
     },
-    async close(callId, identities, onlySid) {
+    async close(callId, identities, onlySid, mayAsk = () => true) {
+      const ask = async <T>(request: () => Promise<T>): Promise<T> => {
+        if (!mayAsk()) throw new HeldTooLong();
+        return request();
+      };
+      const look = () => ask(() => probe(callId));
       await Promise.allSettled(identities.map((identity) =>
-        rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity })));
+        ask(() => rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity }))));
       if (onlySid !== undefined) {
-        const current = await probe(callId);
+        const current = await look();
         if (!current) return;
         if (current.sid !== onlySid) throw new HttpError(503, "internal");
       }
       try {
-        await rpc("DeleteRoom", { roomCreate: true }, { room: callId });
+        await ask(() => rpc("DeleteRoom", { roomCreate: true }, { room: callId }));
       } catch (error) {
-        if (!await confirmedAbsent(callId, error)) throw error;
+        if (!await confirmedAbsent(callId, error, look)) throw error;
       }
-      if (await probe(callId)) throw new HttpError(503, "internal");
+      if (await look()) throw new HttpError(503, "internal");
     },
   };
 }
@@ -227,14 +234,24 @@ export async function sendFenced(services: Pick<Services, "pool" | "media">, cal
 
 type CleanupServices = Pick<Services, "pool" | "media" | "config" | "warnRoomCleanup"> & Partial<Services>;
 
-async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string): Promise<boolean> {
+// T-041 S5c2 (design section 5): a clean-up or repair of a call that is still live starts no new LiveKit request once it
+// has held the call row this long, so that whoever waits for the row, or behind such a waiter for the pair key, gets
+// through within the 12 s of a statement.
+const LIVE_HOLD_MS = 4_000;
+// It then pauses this long: more than the 3 s of the must-end loop, which so gets at the row in between.
+const LIVE_PAUSE_S = 5;
+export class HeldTooLong extends Error {}
+
+// `paused`: the time limit ended the pass, not LiveKit. No attempt is counted then, so the alert by attempts comes no
+// sooner; the alert by age is as for any pass.
+async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string, paused = false): Promise<boolean> {
   const row = await one<{ warn: boolean }>(db, `
-    UPDATE room_cleanup SET attempts = attempts + 1,
-      retry_at = clock_timestamp() + least(attempts + 1, 30) * interval '1 second'
+    UPDATE room_cleanup SET attempts = attempts + CASE WHEN $4 THEN 0 ELSE 1 END,
+      retry_at = clock_timestamp() + CASE WHEN $4 THEN $5::int ELSE least(attempts + 1, 30) END * interval '1 second'
     WHERE call_id = $1
-    RETURNING NOT alerted AND (attempts >= $2 OR
+    RETURNING NOT alerted AND ((NOT $4 AND attempts >= $2) OR
       created_at <= clock_timestamp() - $3 * interval '1 second') AS warn
-  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS, paused, LIVE_PAUSE_S]);
   if (row?.warn) await db.query("UPDATE room_cleanup SET alerted = true WHERE call_id = $1", [callId]);
   return row?.warn === true;
 }
@@ -243,9 +260,13 @@ async function postponeCleanup(db: PoolClient, { config }: CleanupServices, call
 // with every grant (call FOR UPDATE), the terminal path and other cleanup passes, but not with FOR KEY SHARE, the mode the consent
 // OFF's live-call lock takes once S2a (#145) lands, so a revoke will never wait behind LiveKit. The pass changes no key column of
 // `calls`.
+// Also says whether this pass may still ask LiveKit: for a live call until LIVE_HOLD_MS after the row was taken here.
 async function lockCleanup(db: PoolClient, callId: string) {
   await db.query("SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE", [callId]);
-  return one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE", [callId]);
+  const takenAt = performance.now();
+  if (!await one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE", [callId])) return undefined;
+  const live = await one(db, "SELECT 1 FROM calls WHERE id = $1 AND state IN ('ringing','accepted')", [callId]);
+  return { mayAsk: () => !live || performance.now() - takenAt < LIVE_HOLD_MS };
 }
 
 // A stale SID binds the cleanup to that room only while the call is live; an ended call closes any room.
@@ -266,8 +287,10 @@ export const isStaleRoom = (retained: { nonce: string | null; sid: string | null
 // repair and creates a new one.
 type Repair = boolean | { warn: boolean; reevaluate: string };
 
-async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId: string, staleSid: string): Promise<Repair> {
+async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId: string, staleSid: string,
+  mayAsk: () => boolean): Promise<Repair> {
   if (await pendingProvisioning(db, callId)) return postponeCleanup(db, services, callId);
+  if (!mayAsk()) return postponeCleanup(db, services, callId, true);
   const room = await services.media.probe(callId).catch(() => undefined);
   if (room === undefined) return postponeCleanup(db, services, callId);
   if (room && room.sid !== staleSid) {
@@ -279,9 +302,9 @@ async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId
   if (room) {
     const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
     try {
-      await services.media.close(callId, rows.map((row) => row.identity), staleSid);
-    } catch {
-      return postponeCleanup(db, services, callId);
+      await services.media.close(callId, rows.map((row) => row.identity), staleSid, mayAsk);
+    } catch (error) {
+      return postponeCleanup(db, services, callId, error instanceof HeldTooLong);
     }
   }
   await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
@@ -299,9 +322,12 @@ async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId
 async function cleanRoom(services: CleanupServices, callId: string): Promise<void> {
   const { pool, media } = services;
   const pass = await transact(pool, async (db): Promise<Repair> => {
-    if (!await lockCleanup(db, callId)) return false;
+    const taken = await lockCleanup(db, callId);
+    if (!taken) return false;
+    const { mayAsk } = taken;
     const pending = await pendingProvisioning(db, callId);
     if (pending) {
+      if (!mayAsk()) return postponeCleanup(db, services, callId, true);
       const room = await media.probe(callId).catch(() => undefined);
       if (room === undefined) return postponeCleanup(db, services, callId);
       if (room?.nonce === pending.nonce || pending.state === "released") {
@@ -310,12 +336,12 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
       }
     }
     const staleSid = await boundStaleSid(db, callId);
-    if (staleSid) return repairStaleRoom(db, services, callId, staleSid);
+    if (staleSid) return repairStaleRoom(db, services, callId, staleSid, mayAsk);
     const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
     try {
-      await media.close(callId, rows.map((row) => row.identity));
-    } catch {
-      return postponeCleanup(db, services, callId);
+      await media.close(callId, rows.map((row) => row.identity), undefined, mayAsk);
+    } catch (error) {
+      return postponeCleanup(db, services, callId, error instanceof HeldTooLong);
     }
     if (await pendingProvisioning(db, callId)) return postponeCleanup(db, services, callId);
     await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
