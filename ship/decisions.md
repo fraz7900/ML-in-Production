@@ -5046,3 +5046,9 @@ six are the recommended options"). The operator's message, quoted:
   - (b) No. An abandoned call can then block both people for up to 120 minutes, so calls should not be switched on.
 - Answer: (open)
 - It holds back only: building S4d with other values than (a), and switching calls on. S3b, S4a, S4b and S4c go on.
+
+## D-301 (2026-12-23, 01:45 EST): answer to D-297: #202 gets one more narrow pass
+
+- Channel: relayed by a Claude session on claude2. Its message, verbatim: "I asked the user 'Should I send the orchestrator "1" for #202?' and they answered 'yes'. D-297 answer: 1, one more narrow pass on exactly the open points (F-T-039-221 to 229, 241, 242), then a fresh Opus and a fresh Astra review. No gate is waived; Astra credits stay as before (no paid credits or extra usage)."
+- Answer: 1, human ("yes", relayed).
+- What it changes: F-T-039-221 to 229, 241 and 242 are fixed in one pass (brief `ship/reports/review-artifacts/T-039/pr202-fix4-brief.md`), then a fresh Opus and a fresh Astra review at the new head. If a BLOCKER or MAJOR is open after that, the question goes to the human again. #203 and #204 follow after #202.
