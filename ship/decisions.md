@@ -4866,3 +4866,11 @@ six are the recommended options"). The operator's message, quoted:
 - The two questions left in the design note, answered with their recommended option: (1) two friends may also start a practice call with each other; each one must still be accepted, and it never replaces the friend-call consent; (2) no call extension in the first version, one mutual extension may be planned later.
 - Spec owner's choices, each on the stricter side of the design: `open` is refused by the rule function until its own task; the person who asked sees one neutral "closed" state for declined, expired, blocked or busy; both people need a confirmed email (D-252) before a practice call, so the feature cannot be switched on before email sign-in exists.
 - The feature stays off until S1 to S6 are merged AND the human gives a separate yes. The plan's legal and age-signal work comes before that yes.
+
+## D-277 (2026-12-22 23:12 EST): human, relayed: more Astra credits
+
+- Asked by: the Claude session on claude2 that relayed D-269. Question: "Should I tell the orchestrator it may spend up to 200 more Astra credits?"
+- Answer, verbatim: "I approved extra usage on codex; can you check all accounts via orchestrator?"
+- Channel: relayed by that session, with its reading: this approves the proposed extra spend. The user named no other figure, so the limit is 200 credits beyond the 300 of D-254. It waives no review.
+- The orchestrator's accounting: the start was 1,367.7 credits on codex-academic, so the floor there is now 867.7. If another account turns out to spend credits or paid extra usage, its spend counts against the same 200.
+- What it changes: the Astra stop of D-268 ends. The reviews run in the recorded order: #179, #185, #188, #187, #193, #167, #190, #191, #194, #195.
