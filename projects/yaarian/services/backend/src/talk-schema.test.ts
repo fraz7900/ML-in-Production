@@ -334,9 +334,9 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     expect(ended.rows).toEqual([{ accept_session_digest: null }]);
   });
 
-  it("matches the catalog nullability and index list (F-T-041-346)", async () => {
-    const columns = await pool.query<{ table_name: string; column_name: string; not_null: boolean }>(
-      `SELECT table_name, column_name, is_nullable = 'NO' AS not_null
+  it("matches the catalog nullability, data type and index list (F-T-041-346, F-T-041-381)", async () => {
+    const columns = await pool.query<{ table_name: string; column_name: string; data_type: string; not_null: boolean }>(
+      `SELECT table_name, column_name, data_type, is_nullable = 'NO' AS not_null
        FROM information_schema.columns
        WHERE table_schema = current_schema()
          AND (table_name IN ('talk_requests', 'call_kind_switches', 'call_kind_restrictions', 'call_attendance')
@@ -344,36 +344,36 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
              'kind', 'talk_request_id', 'talk_request_expected_status', 'planned_end_at', 'ended_at', 'end_kind')))
        ORDER BY table_name, column_name`);
     expect(columns.rows).toEqual([
-      { table_name: "call_attendance", column_name: "account_id", not_null: true },
-      { table_name: "call_attendance", column_name: "call_id", not_null: true },
-      { table_name: "call_attendance", column_name: "joined_at", not_null: true },
-      { table_name: "call_attendance", column_name: "left_at", not_null: false },
-      { table_name: "call_attendance", column_name: "left_source", not_null: false },
-      { table_name: "call_attendance", column_name: "participant_sid", not_null: true },
-      { table_name: "call_attendance", column_name: "room_sid", not_null: true },
-      { table_name: "call_kind_restrictions", column_name: "account_id", not_null: true },
-      { table_name: "call_kind_restrictions", column_name: "kind", not_null: true },
-      { table_name: "call_kind_restrictions", column_name: "restricted_until", not_null: false },
-      { table_name: "call_kind_switches", column_name: "enabled", not_null: true },
-      { table_name: "call_kind_switches", column_name: "kind", not_null: true },
-      { table_name: "call_kind_switches", column_name: "updated_at", not_null: true },
-      { table_name: "calls", column_name: "end_kind", not_null: false },
-      { table_name: "calls", column_name: "ended_at", not_null: false },
-      { table_name: "calls", column_name: "kind", not_null: true },
-      { table_name: "calls", column_name: "planned_end_at", not_null: false },
-      { table_name: "calls", column_name: "talk_request_expected_status", not_null: false },
-      { table_name: "calls", column_name: "talk_request_id", not_null: false },
-      { table_name: "talk_requests", column_name: "closed_at", not_null: false },
-      { table_name: "talk_requests", column_name: "created_at", not_null: true },
-      { table_name: "talk_requests", column_name: "expires_at", not_null: true },
-      { table_name: "talk_requests", column_name: "id", not_null: true },
-      { table_name: "talk_requests", column_name: "idempotency_key", not_null: true },
-      { table_name: "talk_requests", column_name: "kind", not_null: true },
-      { table_name: "talk_requests", column_name: "language", not_null: true },
-      { table_name: "talk_requests", column_name: "prompt_id", not_null: true },
-      { table_name: "talk_requests", column_name: "recipient", not_null: true },
-      { table_name: "talk_requests", column_name: "requester", not_null: true },
-      { table_name: "talk_requests", column_name: "status", not_null: true },
+      { table_name: "call_attendance", column_name: "account_id", data_type: "text", not_null: true },
+      { table_name: "call_attendance", column_name: "call_id", data_type: "text", not_null: true },
+      { table_name: "call_attendance", column_name: "joined_at", data_type: "timestamp with time zone", not_null: true },
+      { table_name: "call_attendance", column_name: "left_at", data_type: "timestamp with time zone", not_null: false },
+      { table_name: "call_attendance", column_name: "left_source", data_type: "text", not_null: false },
+      { table_name: "call_attendance", column_name: "participant_sid", data_type: "text", not_null: true },
+      { table_name: "call_attendance", column_name: "room_sid", data_type: "text", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "account_id", data_type: "text", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "kind", data_type: "text", not_null: true },
+      { table_name: "call_kind_restrictions", column_name: "restricted_until", data_type: "timestamp with time zone", not_null: false },
+      { table_name: "call_kind_switches", column_name: "enabled", data_type: "boolean", not_null: true },
+      { table_name: "call_kind_switches", column_name: "kind", data_type: "text", not_null: true },
+      { table_name: "call_kind_switches", column_name: "updated_at", data_type: "timestamp with time zone", not_null: true },
+      { table_name: "calls", column_name: "end_kind", data_type: "text", not_null: false },
+      { table_name: "calls", column_name: "ended_at", data_type: "timestamp with time zone", not_null: false },
+      { table_name: "calls", column_name: "kind", data_type: "text", not_null: true },
+      { table_name: "calls", column_name: "planned_end_at", data_type: "timestamp with time zone", not_null: false },
+      { table_name: "calls", column_name: "talk_request_expected_status", data_type: "text", not_null: false },
+      { table_name: "calls", column_name: "talk_request_id", data_type: "text", not_null: false },
+      { table_name: "talk_requests", column_name: "closed_at", data_type: "timestamp with time zone", not_null: false },
+      { table_name: "talk_requests", column_name: "created_at", data_type: "timestamp with time zone", not_null: true },
+      { table_name: "talk_requests", column_name: "expires_at", data_type: "timestamp with time zone", not_null: true },
+      { table_name: "talk_requests", column_name: "id", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "idempotency_key", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "kind", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "language", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "prompt_id", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "recipient", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "requester", data_type: "text", not_null: true },
+      { table_name: "talk_requests", column_name: "status", data_type: "text", not_null: true },
     ]);
 
     const indexes = await pool.query<{ table_name: string; index_name: string; cols: string[]; predicate: string | null }>(
@@ -387,8 +387,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
        JOIN pg_class t ON t.oid = i.indrelid
        JOIN pg_class ic ON ic.oid = i.indexrelid
        WHERE t.relnamespace = current_schema()::regnamespace
-         AND (t.relname IN ('talk_requests', 'call_kind_switches', 'call_kind_restrictions', 'call_attendance')
-           OR (t.relname = 'calls' AND ic.relname IN ('calls_talk_request_id_key', 'calls_id_kind_key')))
+         AND t.relname IN ('talk_requests', 'call_kind_switches', 'call_kind_restrictions', 'call_attendance', 'calls')
        ORDER BY t.relname, ic.relname`);
     expect(indexes.rows).toEqual([
       { table_name: "call_attendance", index_name: "call_attendance_by_account", cols: ["account_id", "joined_at"], predicate: null },
@@ -396,7 +395,13 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "call_attendance", index_name: "call_attendance_pkey", cols: ["call_id", "participant_sid"], predicate: null },
       { table_name: "call_kind_restrictions", index_name: "call_kind_restrictions_pkey", cols: ["account_id", "kind"], predicate: null },
       { table_name: "call_kind_switches", index_name: "call_kind_switches_pkey", cols: ["kind"], predicate: null },
+      { table_name: "calls", index_name: "accepted_calls_age", cols: ["accepted_at"], predicate: "(state = 'accepted'::text)" },
+      { table_name: "calls", index_name: "accepted_calls_pending_media", cols: ["accepted_at"], predicate: "((state = 'accepted'::text) AND (room_ready_at IS NULL))" },
+      { table_name: "calls", index_name: "active_call_pair", cols: ["LEAST(caller, callee)", "GREATEST(caller, callee)"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
+      { table_name: "calls", index_name: "calls_expiry", cols: ["ring_expires_at"], predicate: "(state = 'ringing'::text)" },
       { table_name: "calls", index_name: "calls_id_kind_key", cols: ["id", "kind"], predicate: null },
+      { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, 0::bigint), hashtextextended(caller, 0::bigint), '[]'::text), int8range(hashtextextended(callee, 0::bigint), hashtextextended(callee, 0::bigint), '[]'::text)])"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
+      { table_name: "calls", index_name: "calls_pkey", cols: ["id"], predicate: null },
       { table_name: "calls", index_name: "calls_talk_request_id_key", cols: ["talk_request_id"], predicate: null },
       { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "(status = 'pending'::text)" },
       { table_name: "talk_requests", index_name: "talk_requests_call_binding_key", cols: ["id", "kind", "requester", "recipient", "status"], predicate: null },

@@ -319,7 +319,7 @@ const sameGeneration = (a: RoomGeneration, b: RoomGeneration) =>
 async function readProbeTarget(db: Db, friendshipId: string, me: string): Promise<ProbeTarget | undefined> {
   const row = await one<WithGeneration>(db, `
     SELECT c.*, ${GENERATION_COLUMNS} FROM calls c JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
-    WHERE c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
+    WHERE c.kind = 'friend' AND c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
   `, [friendshipId, me]);
   return row && splitGeneration(row);
 }
@@ -352,6 +352,7 @@ async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[
 // call's accepted_at and room generation, all from the statement's own snapshot, plus the time the statement ran at.
 type RingFacts = Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
   now: Date; mineStatus: Account["status"]; theirsStatus: Account["status"]; removed: boolean; quietHours: Account["quiet_hours"];
+  mineBusy: boolean; theirsBusy: boolean;
   prevId: string | null; prevAcceptedAt: Date | null;
 } & Partial<Omit<WithGeneration, keyof CallRow>>;
 
@@ -373,6 +374,10 @@ async function decideRing(db: Db, services: Services, friendshipId: string, me: 
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = theirs.id) AS "mutualConsent",
       EXISTS (SELECT 1 FROM blocks WHERE (blocker = mine.id AND target = theirs.id)
         OR (blocker = theirs.id AND target = mine.id)) AS "blockedEitherWay",
+      EXISTS (SELECT 1 FROM calls lc WHERE lc.state IN ('ringing','accepted') AND mine.id IN (lc.caller, lc.callee)
+        AND NOT (lc.kind = 'friend' AND ((lc.caller = mine.id AND lc.callee = theirs.id) OR (lc.caller = theirs.id AND lc.callee = mine.id)))) AS "mineBusy",
+      EXISTS (SELECT 1 FROM calls lc WHERE lc.state IN ('ringing','accepted') AND theirs.id IN (lc.caller, lc.callee)
+        AND NOT (lc.kind = 'friend' AND ((lc.caller = mine.id AND lc.callee = theirs.id) OR (lc.caller = theirs.id AND lc.callee = mine.id)))) AS "theirsBusy",
       c.id AS "prevId", c.accepted_at AS "prevAcceptedAt", ${GENERATION_COLUMNS}
     FROM t JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
       JOIN accounts mine ON mine.id = $2
@@ -389,6 +394,8 @@ async function decideRing(db: Db, services: Services, friendshipId: string, me: 
     blockedEitherWay: facts.blockedEitherWay, calleeInQuietHours: isWithinQuietHours(facts.quietHours, minute),
   });
   if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
+  if (facts.mineBusy) throw new HttpError(409, "conflict", true);
+  if (facts.theirsBusy) throw new HttpError(409, "receiving_off", true);
   const generation: RoomGeneration = {
     nonce: facts.gen_nonce ?? null, sid: facts.gen_sid ?? null, provisioning: facts.gen_provisioning ?? null, cleanup: facts.gen_cleanup ?? false,
   };
@@ -423,7 +430,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       await warmUp(db, friendship, await dbNow(db), deliver, services);
       const previous = await one<CallRow>(db, `
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
-          AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
+          AND kind = 'friend' AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
       `, [me, callee]);
       // That was the last wait. One decision statement now (F-T-029-1783) reads everything the grant depends on, the previous call's
       // room generation included, and its time stamps the expiry. Eligibility comes first (F-T-029-1881: a refusal that became true
@@ -451,7 +458,11 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         INSERT INTO calls (id, friendship_id, caller, callee, created_at, ring_expires_at)
         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("call"), friendshipId, me, callee, ringStart, ringEnd]);
-      if (!call) throw new HttpError(409, "conflict", true);
+      if (!call) {
+        // If the caller's own call ends between the INSERT and this read, the caller hears receiving_off for a moment; answering conflict instead would give a busy friend away (F-T-041-402).
+        const mineBusy = await one(db, "SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND $1 IN (caller, callee) LIMIT 1", [me]);
+        throw new HttpError(409, mineBusy ? "conflict" : "receiving_off", true);
+      }
       return call.id;
     });
     const current = await change(pool, async (db, deliver) => {
