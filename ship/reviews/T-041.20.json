@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d5ca893a268cd4274939932864525f73c363cc52",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "38d84f8d-b2d7-4e9b-9f00-ffa9a728ac0d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:24:04.253561+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS d5ca893a268cd4274939932864525f73c363cc52. git diff --check 4e98401d d5ca893a clean. bash data/run197r3.sh (--maxWorkers=1) initially hit sandbox EPERM, then passed 17 schema tests and 4 independent tests with permission. No weakened assertion or functional regression found. Five missing-parent fixtures now use valid shapes and retain the same FK assertions.\nNo further unrestricted sentence field found with constraints active beyond 382 (calls.id, room_sid, room_nonce). Other text has a format, a fixed set, an accepted-request binding or must be NULL. A human can still choose a conforming token with meaningful words. common.ts:16-29,95-114 allows 22–64 base64url characters and generates 24. auth/routes.ts:44, calls/routes.ts:453 and seed.ts:12 use the matching prefixes. Generated IDs, 32 seed accounts, 22 and 64 characters and the full alphabet passed.\nApplies when installing 026. An earlier local 026 already recorded by filename is skipped (db.ts:133). No CI, other suites or #205 verification.",
+    "findings": [
+      {
+        "id": "F-T-041-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 13,
+        "title": "Account references reject prose even with matching accounts",
+        "evidence": "[ordinary mistake] My 4e98401d control stored a sentence in all four references. Head rejected inserts on the four named checks at lines 13, 15, 68 and 79, including newline and length cases. Restriction upsert and attendance update failed with 23514. Practice caller and callee updates each failed on calls_talk_request_binding_fkey (23503), matching the suite's insert tests.",
+        "test": "data/pr197-r3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-422",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 77,
+        "title": "Attendance rejects prose from a hand-written call reference",
+        "evidence": "[ordinary mistake] I added a sentence directly to call_refs without a call. Attendance stored it at 4e98401d. At head both INSERT and UPDATE failed with 23514 on call_attendance_call_id_shape, including trailing whitespace and CRLF cases.",
+        "test": "data/pr197-r3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 304,
+        "title": "Uppercase UUID test now always contains letters",
+        "evidence": "[ordinary mistake] The fixture is fixed uppercase v4. My run rejected it on talk_requests_key_shape and accepted its lowercase equivalent and an all-digit v4 that uppercasing leaves unchanged.",
+        "test": "data/pr197-r3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-591",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 433,
+        "title": "Failing reproductions were not committed separately before the SQL fix",
+        "evidence": "[ordinary mistake] PROJECT.md Reviews requires a failing test commit first. git log --format='%h %p %s' 4e98401d..d5ca893a shows only d5ca893a with parent 4e98401d. Its diff adds both the combined test and SQL. Local test order is unknown.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
