@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a816ce578bb648e0223a0ac5adfe4741fc23d5dc",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6e40c360-fd81-4e11-aac1-93a1f9584a43"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-23T00:15:51.009387+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at a816ce578bb648e0223a0ac5adfe4741fc23d5dc (delta e8ecc2ba..a816ce57, allowed by D-259). F-T-029-2661 and F-T-029-2662 are fixed, shown by my saved cases, and F-T-029-2641 and 2642 stay fixed. The requiring halves of S0-2, S0-6, S0-9, S0-10 and S0-11 read only written names, and the forbidding halves follow aliases, with one MINOR pre-existing gap in S0-11 (F-T-029-2691) that no production code uses. On the real sources (45 files) the scans at 17903127, e8ecc2ba and a816ce57 all give 0 violations and read the same mode, tables and position for all 24 row-lock clauses. In 18,238 distinct generated statements the head missed no real accounts or calls lock (17903127 missed one in 6,134 statements, e8ecc2ba in 2,190). All 13 lock-sites*.test.ts files pass and the delta changes no earlier test. F-T-029-2663 to 2666 are backlog and were not reopened.",
+    "findings": [
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 36,
+        "title": "A helper imported under another name was not followed",
+        "evidence": "Still fixed: lock-sites.aliases.test.ts passes unchanged (27 of 27), and aliased account and key helpers are found by the forbidding halves of S0-2, S0-9, S0-10 and S0-11.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 33,
+        "title": "FROM ONLY accounts, a comma list, and a JOIN after a table without an alias were not read",
+        "evidence": "Still fixed: lock-sites.aliases.test.ts passes unchanged, and the generated statements include ONLY, comma lists and joins after unaliased tables; the head missed no real accounts or calls lock in them.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 175,
+        "title": "An alias reused inside a subquery hid an account row lock from S0-10 and S5d-1",
+        "evidence": "My three saved cases failed at e8ecc2ba and pass at a816ce57. The alias map now keeps every table a name stands for. 18,238 distinct generated statements with repeated aliases, subqueries and OF lists: 0 real accounts or calls locks missed.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2662",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 214,
+        "title": "An alias in any other file could satisfy S0-6 and S0-2, which require the keys to be taken",
+        "evidence": "My two saved cases failed at e8ecc2ba and pass at a816ce57. The same mutation against S0-9 (lockCall), S0-10 (prelock) and S0-11 (keys, then share) is rejected too.",
+        "test": "data/pr171-opus-r2-scan-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2691",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 455,
+        "title": "S0-11 does not see a second lockPairKeys or shareAccountRows call made under an alias",
+        "evidence": "S0-11 allows exactly one key call and one share. In POST /v1/reports, a second `lockPairKeys(db, [me, target], \"exclusive\")` or `shareAccountRows(db, [target])` is rejected under its own name but accepted under an aliased import, at 17903127, e8ecc2ba and a816ce57. The calls are counted on the written name, the other-keys check leaves out the key function itself, and shareAccountRows is not in its helper list. MINOR because it cannot happen in the source today: no production file aliases a lock helper, and safety/routes.ts makes one call of each. Fix, for the backlog: also reject when the resolved names hold either helper more than once.",
+        "test": "data/pr171-opus-r3-compare.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
