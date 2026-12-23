@@ -5393,3 +5393,10 @@ six are the recommended options"). The operator's message, quoted:
   - D-341: a new task, T-048 (keeping one's account), with a short design first. Its server part is in the critical area auth/**.
   - D-315 question 2: the user closes both gaps; the steps are given in the chat. Agents do nothing about them and never see a token.
 - None of this approves a deletion, a payment, an installation or a merge.
+
+## D-350 (2026-12-23, 06:41 EST): orchestrator (owner of T-048): the design for keeping one's account goes to a fresh review; three points accepted
+
+- Design: ship/reports/review-artifacts/T-048/design.md (Opus, claude2; read completely by me). A registration from a phone that already has an account closes the old account and makes a new one in one step; the number of the installed app is stored only as a hash before that is built.
+- Accepted, each on the protecting side of the user's answer (D-349): the old account's own blocks and its practice-call restrictions carry over too; at most three used accounts for each phone in 30 days; a closed account is deleted after 30 days, by the later deletion task.
+- To be told to the user plainly: blocks and bans carry over only for the same installed app. On another phone, or on Android after deleting and installing the app again, they do not.
+- Because this closes accounts, a fresh Opus looks for mistakes in the design before any code; Astra after its reset. S1 and S2 (one year, hash) are built as one pull request.
