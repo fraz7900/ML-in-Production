@@ -3,7 +3,7 @@
  * on whatever screen they are on, until they act. And the two tests of F-T-033-542. Fix pass 1 adds what the reviewer's
  * reproductions (t033-s3e-opus-r1.test.ts) do not hold.
  */
-import type { AccountId } from "@yaarian/shared";
+import type { AccountId, CallId, MessageId } from "@yaarian/shared";
 import * as React from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
@@ -792,6 +792,93 @@ describe("642 a new report from the same screen about the same person", () => {
     w.outbox.gone("chat");
     w.outbox.gone("profile");
     expect(held(w.outbox)).toEqual([[KIM, "Kim", ["report"]], [SAM, "Sam", ["block", "report"]]]);
+  });
+});
+
+describe("661 a report about another message or another call is another report", () => {
+  const MSG_A = "msg_AAAAAAAAAAAAAAAAAAAAAA" as MessageId;
+  const MSG_B = "msg_BBBBBBBBBBBBBBBBBBBBBB" as MessageId;
+  const CALL_A = "call_AAAAAAAAAAAAAAAAAAAAAA" as CallId;
+  const callReport = (callId: CallId, category: "harassment" | "hate" = "harassment") =>
+    ({ kind: "report", report: { targetAccountId: SAM, context: "call", callId, category } }) as const;
+
+  test("two messages of the same person: first fails, second works; going back shows the first and Try again sends it", async () => {
+    const w = world();
+    const first = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_A } });
+    first.sendReport();
+    await w.fail(0);
+    const second = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_B } });
+    second.sendReport();
+    await w.succeed(1);
+    first.leave();
+    second.leave();
+    const draw = box(w.outbox);
+    expect(said(draw())).toBe("Your report about Sam may not have been sent. Try again.");
+    press(draw(), "Try again");
+    await w.succeed(2);
+    expect(w.sent[2]!.input).toEqual({ targetAccountId: SAM, context: "chat", messageId: MSG_A, category: "harassment" });
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("two messages of the same person: both fail; Try again sends both", async () => {
+    const w = world();
+    const first = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_A } });
+    first.sendReport();
+    await w.fail(0);
+    const second = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_B } });
+    second.sendReport();
+    await w.fail(1);
+    first.leave();
+    second.leave();
+    press(box(w.outbox)(), "Try again");
+    await w.succeed(2);
+    await w.succeed(3);
+    expect(w.sent.slice(2).map((item) => item.input)).toEqual([
+      { targetAccountId: SAM, context: "chat", messageId: MSG_A, category: "harassment" },
+      { targetAccountId: SAM, context: "chat", messageId: MSG_B, category: "harassment" },
+    ]);
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("two calls of the same person (on the store): first fails, second starts and works; leaving keeps the first", async () => {
+    const w = world();
+    const first = callReport(CALL_A);
+    const second = callReport(CALL_B as CallId, "hate");
+    w.outbox.show(first, "Sam", w.outbox.started(first), "call");
+    w.outbox.started(second);
+    w.outbox.sent(second);
+    w.outbox.gone("call");
+    expect(w.outbox.getSnapshot()[0]?.requests).toEqual([first]);
+    press(box(w.outbox)(), "Try again");
+    await w.succeed(0);
+    expect(w.sent[0]!.input).toEqual(first.report);
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("two calls of the same person (on the store): both fail; Try again sends both", async () => {
+    const w = world();
+    const first = callReport(CALL_A);
+    const second = callReport(CALL_B as CallId, "hate");
+    w.outbox.show(first, "Sam", w.outbox.started(first), "call");
+    w.outbox.show(second, "Sam", w.outbox.started(second), "call");
+    w.outbox.gone("call");
+    press(box(w.outbox)(), "Try again");
+    await w.succeed(0);
+    await w.succeed(1);
+    expect(w.sent.map((item) => item.input)).toEqual([first.report, second.report]);
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("control: the same message with another reason still takes the place of the older one (642)", async () => {
+    const w = world();
+    const screen = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_A } });
+    screen.sendReport();
+    await w.fail(0);
+    press(screen.render(), "Hate");
+    press(screen.render(), "Send report");
+    await w.succeed(1);
+    screen.leave();
+    expect(held(w.outbox)).toEqual([]);
   });
 });
 
