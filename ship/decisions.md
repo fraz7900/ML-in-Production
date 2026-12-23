@@ -5060,3 +5060,12 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: the 120 seconds in D-299 point 2 become 30. The design (t041-s4-rooms.md) and the words in the app are updated to match.
 - Orchestrator's choice, changeable: a call with nobody in it follows the same 30 seconds, so that there is one rule.
 - Not known yet: how long a real phone needs from the accept until LiveKit lists it. Nothing has measured that. The phone test (T-039 S4) measures it on Wi-Fi and on mobile data; if healthy calls come near 30 seconds, the human gets the numbers before calls are switched on. The 30 seconds are not changed without the human.
+
+## D-303 (2026-12-23, 02:02 EST): the user wants this project's unneeded files to move to Google Drive by themselves (T-046)
+
+- Channel: relayed by a Claude session on claude2. The user's words, verbatim: "Fill the gap now; we should develop an automted system where we don't want D to get cluttered; everything not needed must be moved to the Google Drive under a dedicated folder for this project."
+- The session does the "gap" upload itself; no agent of this project starts another upload.
+- Limits given with it: nothing outside this project; no login files or keys; agents may not edit the tool or its path list; nothing is deleted until the user has seen the exact list and approved it, and that approval is not covered by the standing "take the recommendations"; Opus and Astra review; the user is told when the first list is ready.
+- What it changes: task T-046 (spec `tasks/T-046.md`, basis section 6 of the plan in `ship/reports/review-artifacts/T-046/`). Folder `mlship/yaarian-offload/`.
+- Order: code after the present batch (#197, #200 to #206). Only the read-only design note (S0) starts now, on an idle Opus seat: it needs no Gemini quota and holds nothing up.
+- Choice of the orchestrator: pull requests that touch `tools/yaarian-offload/**` are merged by the human only, so the standing merge script must skip them.
