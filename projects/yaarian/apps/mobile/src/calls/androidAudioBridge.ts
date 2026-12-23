@@ -156,11 +156,7 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
       return ack(true, false);
     },
     setRoute: async (route: AudioRoute) => {
-      try {
-        await session.selectAudioOutput(route === "speaker" ? "speaker" : "earpiece");
-      } catch {
-        // route cannot be confirmed in JS; fall through to applied: false
-      }
+      await bounded(() => session.selectAudioOutput(route === "speaker" ? "speaker" : "earpiece"), timeoutMs, schedule);
       return ack(false, confirmedActive);
     },
   };

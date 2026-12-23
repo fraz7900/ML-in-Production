@@ -332,4 +332,18 @@ describe("androidAudioBridge", () => {
     expect(await settleWithClock(clock, queue.start(b))).toEqual({ status: "failed" });
     expect(events.filter((e) => e === "start")).toHaveLength(1);
   });
+
+  test("hanging selectAudioOutput times out with applied: false and does not hang the queue", async () => {
+    const clock = new FakeClock();
+    const s = makeSession({
+      selectAudioOutput: () => new Promise<void>(() => undefined),
+      getAudioOutputs: async () => ["earpiece", "speaker"],
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
+    const startMs = clock.now();
+    expect(await settleWithClock(clock, bridge.setRoute("speaker"))).toEqual({ applied: false, sessionActive: true, route: "default" });
+    expect(clock.now() - startMs).toBeGreaterThanOrEqual(AUDIO_CONFIRM_TIMEOUT_MS);
+  });
 });
