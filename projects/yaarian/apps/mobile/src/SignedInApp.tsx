@@ -41,7 +41,7 @@ export interface SignedInAppProps {
   notice?: string | null;
   /** `info` while the save is still pending; `error` (the default) when it failed. */
   noticeTone?: "info" | "error";
-  /** The session scope `AppRoot` owns (its pinned client and event bus); without one the app pins its own. */
+  /** The app owner's session scope (its pinned client and event bus); without one the app pins its own. */
   scope?: SessionScope;
   /** The build environment for call credentials (null or absent: they fail closed). */
   environment?: AppEnvironment | null;
