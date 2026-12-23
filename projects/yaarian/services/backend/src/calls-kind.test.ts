@@ -298,12 +298,12 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     expect(overRow.end_kind).toBe("time_up");
     expect((overRow.ended_at as Date).getTime()).toBeGreaterThanOrEqual((overRow.accepted_at as Date).getTime());
 
-    // Block ends a live practice call with default cause 'lost' and frees both people.
+    // Block ends a live practice call with cause 'blocked' and frees both people.
     const blockedCall = await seedPracticeCall(suite.pool, a.accountId, b.accountId);
     expect((await s.send(setup, "POST", "/v1/blocks", a, { accountId: b.accountId })).statusCode).toBe(204);
     const blkRow = await dbRow(blockedCall.callId);
     expect(blkRow.state).toBe("ended");
-    expect(blkRow.end_kind).toBe("lost");
+    expect(blkRow.end_kind).toBe("blocked");
     expect(blkRow.ended_at).toBeInstanceOf(Date);
     expect((await s.send(setup, "POST", "/v1/calls", b, { friendshipId: bc })).statusCode).toBe(201);
     expect((await s.send(setup, "POST", "/v1/calls", a, { friendshipId: ad })).statusCode).toBe(201);
