@@ -4930,3 +4930,11 @@ six are the recommended options"). The operator's message, quoted:
 - Choice: one narrow extra pass (recommended), with a simpler design. The test's LiveKit runs beside the shared one on ports 17880 and 17881, which #190 proved to work. The runbook then never stops, restores or removes anything shared, and never removes a container at all.
 - Also accepted: `infra/docker-compose.two-phone.yml` belongs to T-020 although the task named only apps/mobile (F-T-020-394).
 - If this pass fails on a BLOCKER or MAJOR, there is no further pass: the runbook is parked and the phone test gets its own small setup in T-039 S4.
+
+## D-286 (2026-12-23 00:05 EST): orchestrator: round 2 did not always get a fresh reviewer; corrected from now
+
+- Found through Astra's review of #199 (F-T-000-10). `docs/review-protocol.md` section 4 asks for a FRESH reviewer for the round-2 delta review. The records show that I often sent the delta back to the reviewer of round 1, since T-019 and also tonight. Those reviewers had not written the code, but they were not fresh. Nobody approved this.
+- From now on: a new agent for every round 2, and for a follow-up PR too. Records already made stay as they are.
+- Held as drafts until fresh reviewers have checked them: #185 and #198. #194 gets a fresh Opus check before it may merge.
+- Already merged, where a FAIL became a PASS from the same reviewer: #171 and #184 (T-029), #193 (T-041). Each gets one fresh check of that delta now. A BLOCKER or MAJOR there gets its own fix PR. Other merged deltas had a reused reviewer but no FAIL in between; they are not repeated.
+- This is a disclosure, not a waiver. The human can ask for more checks.
