@@ -8,26 +8,23 @@
     "agent_id": "1997f3f8-dc48-47ad-8d4f-e108497f2ae8"
   },
   "branch": "agent/T-029-s5d2-drop-ks-safety",
-  "head_commit": "a015ef64f0c0461ce0699ce4437c2208fedd65bd",
+  "head_commit": "520cb173b39901d2c3ebc5e9a8a1d42384c1501f",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d2",
   "files_changed": [
     "projects/yaarian/services/backend/src/lock-sites.ts",
     "projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts",
-    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
-    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
+    "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts"
   ],
   "commands_run": [
-    "npx vitest run <file>, one file per run: 32 listed files",
+    "npx vitest run <file>, one file per run: every lock-sites*.test.ts and pr162-*.test.ts",
     "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1 (then the 6 timed-out files alone)",
-    "npm run test -w @yaarian/mobile"
+    "npm run lint"
   ],
-  "test_output_tail": "S5d-2, head a015ef64, PR #184. 32 listed files all pass one at a time (at 4dd8b532). test:m1 at 4dd8b532: shared 331 pass; backend 1374 pass, 10 skipped, 6 timeouts at load 10, those 6 files pass alone; mobile alone 1057 pass 10 todo. After merging #174 (a015ef64): typecheck, lint, backend.test.ts 86 pass, mobile apiClient 23 pass. scripts/check.sh not run; CI not yet verified.",
+  "test_output_tail": "S5d-2 fix pass 1, head 520cb173, pushed, PR #184 body updated. Red before fix: 12 failed, 52 passed. After: 13 lock-sites files and 5 pr162 files pass (pstatic-s5d2 69, aliases 27); typecheck and lint pass. Full suite not rerun; CI not yet verified.",
   "metrics_files": [],
   "assumptions": [
-    "Step S5d-2. Design consult (design-opus-claude5, 6ca19c6f): rowLocks takes the union of the S5d-2 tokenizer and the #171 list reader, both multi-valued, qualifiers dropped only from the list reader input; F-T-029-2621: plain accounts* read and tested, other forms documented under D-207. This resolution is unreviewed since 5c094164 and needs Opus and Astra review at a015ef64. New MINOR, not fixed (both parents have it): S0-11 does not see a second aliased call to the pair-key function. dcg 076781 (core.filesystem:credential-file-write) blocked a read-only node heredoc of the consultant; not retried, no allow-once."
+    "F-T-029-2721 fixed: S5d-2 fails closed (design consult 6ca19c6f; stricter reading and limits wording accepted by the orchestrator). Two rows at lock-sites.aliases.test.ts now expect S5d-2 alone, approved by the orchestrator as spec owner (stricter expectation). Fix pass not yet reviewed by Opus or Astra."
   ],
   "open_questions": [],
-  "written_at": "2026-12-23T00:35:02.476077+00:00"
+  "written_at": "2026-12-23T01:09:21.868401+00:00"
 }

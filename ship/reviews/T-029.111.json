@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "520cb173b39901d2c3ebc5e9a8a1d42384c1501f",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "476a9304-b120-47c4-8175-7059873371d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T01:15:51.675123+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus delta review of PR #184 (T-029 S5d-2) at 520cb173b39901d2c3ebc5e9a8a1d42384c1501f against a015ef64. PASS: F-T-029-2721 is fixed, no open BLOCKER or MAJOR, two new MINOR. The delta touches only lock-sites.ts and two scan test files. (1) Judged by the whole rule set, S5d-2 refuses all 11152 round-1 generated statements that lock accounts, including the 122 that a015ef64 missed, and all 4480 tested statements in new shapes (derived tables, comments, brackets, cursors, CTEs), of which a015ef64 caught 808. Astra's saved test is red with the old scanner and green at the head. The round-1 generator produced no derived tables, which is why round 1 did not find 2721. (2) 34 changes to the own-row statement, its argument, its keys or its function are all refused. One gap remains, already on main: F-T-029-2741. (3) Real source: 45 files, 0 violations. No rule reported at a015ef64 is lost, over all generated statements in chat.ts and 21 statement forms in each of calls, rooms, consent and safety. (4) The limits comment is incomplete and in one place out of date: F-T-029-2742. (5) The two changed rows are stricter: they were accepted, are now refused by S5d-2, still require every other rule to stay quiet, and are red with the old scanner. F-T-029-2701 is fixed by the new PR body. F-T-029-2702 (out-of-diff) is unchanged and stays in the backlog.",
+    "findings": [
+      {
+        "id": "F-T-029-2721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 539,
+        "title": "An inner WHERE hid an outer FOR UPDATE OF accounts from S5d-2",
+        "evidence": "S5d-2 no longer reads tables: a literal with a row-lock clause or LOCK and the word accounts is refused. The saved Astra test fails with the a015ef64 scanner and passes at 520cb173. The new test cases have 17 failures in lock-sites.pstatic-s5d2.test.ts and 2 in lock-sites.aliases.test.ts with the old scanner, and none at the head. Generated statements: 11152 of 11152 refused (a015ef64: 11030); new shapes: 4480 of 4480 (a015ef64: 808); no rule lost.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-2721.test.ts; data/scan/r2-generated.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2741",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 62,
+        "title": "The own-row exemption also covers other code in the same scan segment",
+        "evidence": "A segment starts only at a top-level function or const, or at app.get, app.post or app.put. An app.delete or app.patch handler, or a nested arrow function, written directly after PUT /v1/me/call-settings therefore belongs to that segment. The exact own-row statement there is accepted for any id held in a variable named me, for example one taken from the request body, because the earlier viewer() call and key call satisfy isOwnRow. S0-1 on main 7dc2b3da accepts the same code, so the PR does not make it worse. The same handler as app.post is refused by S0-1 and S5d-2. The backend has no app.delete, app.patch or app.route today. Fix: add delete, patch, route, head, options and all to BOUNDARY, and exempt at most one own-row statement per segment.",
+        "test": "data/scan/r2-exemption-main.mts; data/scan/r2-attack.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2742",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 525,
+        "title": "The S5d-2 limits comment misses some unseen forms and keeps one sentence that is no longer true",
+        "evidence": "Accepted by S5d-2 and not named: a keyword or its space spelled with escapes (FOR\\x20UPDATE, U\\PDATE; the comment names escapes only for a name); a JavaScript line continuation inside the keyword or the name; a regex literal without a quote that contains // (the rest of the line is dropped as a comment) or /* (everything up to the next */ is dropped); SQL text loaded from a .sql file. All were accepted at a015ef64 too, and production has none of them for accounts. Out of date: lines 533-535 say a LOCK after a leading comment, in a DO block or after a placeholder, and the alias of a starred table, are not parsed 'here', but S5d-2 now refuses them all. The named run-time limit has one realistic case: adding accounts to LOCKED_TABLES in consent/era.ts:53 is accepted. Fix: name these forms, and drop 'here and' from line 533.",
+        "test": "data/scan/r2-attack.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2701",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr162-astra-scan.test.ts",
+        "line": 8,
+        "title": "The PR body did not list the existing tests and reviewer tests it changes or removes",
+        "evidence": "By reading. The body now lists the changed files with the reason, says that cases were removed because they required the share that is now forbidden, and lists the reviews and the fix pass.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
