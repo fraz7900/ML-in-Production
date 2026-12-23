@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "fa1db22e75d5765653bee8290e6ccdaa5900c7f9",
+  "base": "17af14032a924dcaf9f0921719a6dfc45f04bfac",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5f98cc8e-1f78-444f-b2ff-cc0867752f7c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-23T14:32:34.307435+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for functional review of 17af1403..fa1db22e75d5765653bee8290e6ccdaa5900c7f9 and comment 72674f92. Two new MINOR findings, no gating findings. F-T-048-121 through 126 addressed. Verified 30 replacement and 79 lock-scan tests. Nine extra tests in data/t048-s3b-astra-r1/orders.test.ts passed, covering two overlapping same-phone replacements with both block directions and elapsed/indefinite restrictions, plus both orders of closing vs send, accept, decline and cancel. The suite also covers two phones replacing together, a block in progress, sweep, limit, event/list parity, contention, disconnect and retry. The two changed tests retain their assertions. In-memory mutations dropping restriction dates and ignoring request expiry each failed the intended test (data/t048-s3b-astra-r1/samples.config.mjs and mutation.test.ts). No test timeout. Slot ownership spans retries and releases in finally. Registrations briefly use a connection to identify the phone before waiting without one. Request updates are collected before commit and dispatched after it. Not verified: full suite or CI, process crashes, high-volume timing, hostile use, every possible event interleaving or code mutation, and future S4 late blocks/held requests and T-041 S5 call termination.",
+    "findings": [
+      {
+        "id": "F-T-048-181",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.test.ts",
+        "line": 653,
+        "title": "Failure in the disconnect test can leave the shared replacement key held",
+        "evidence": "[ordinary mistake] holding() borrows a client from db.pool and returns only a commit callback. The two calls at lines 653 and 664 hold (0, 0) across waits and assertions. If either bothSlotsTaken() rejects, execution skips the corresponding commit and release. scenario() cleans up its own role clients only. Other schemas can then wait for the key and suite teardown can stall on pool.end(). The connection and budget tests at 618 and 678 also rely on success for cleanup. Use s.hold with automatic rollback for the read-only barriers, or guarantee rollback and release in finally for each raw transaction.",
+        "test": "Static review of replace.test.ts holding(), lines 618–633, 653–668 and 678–693, and PairLockScenario.finish(). Did not deliberately strand a shared lock.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-182",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 80,
+        "title": "Registration comment overstates when the app receives 403 and omits the new 429 outcome",
+        "evidence": "[ordinary mistake] The comment promises 403 whatever the phone sends. routes.ts:41–47 validates the body, header and handle and applies both request limits before the account check, so 400 or 429 can come first. For an active phone at three recent used accounts, replace.ts also returns 429 before the described 409 question. Qualify the 403 statement and mention the account limit so the app can follow the same order as the README.",
+        "test": "src/auth/replace.test.ts cases for malformed values, suspended or banned accounts and the fourth used account passed. Precedence of validation and request limits over status checked by inspection.",
+        "decision": null
+      }
+    ]
+  }
+}
