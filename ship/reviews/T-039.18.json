@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "8cbaaebcecc7d575abcb14e12a548375c928b499",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d0bdb95a-160d-4599-bc0d-69b35a31bd68"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T06:53:31.227570+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8cbaaebcecc7d575abcb14e12a548375c928b499. Eight requested IDs fixed. 421 is a JS state regression only. No original assertion removed or changed. Jest --runInBand 147/147 across 8 suites, npm run typecheck and npm run lint passed. bash data/run3/run.sh ran 20 probes, 18 passed and two head-only failures reproduce 421 (review.log). Base modules under data/run3/base came from git show with imports relocated. No hardware, audio delivery or live signaling measured. 107, 108, 185 and 401 remain deferred. No repeated mutant runs.",
+    "findings": [
+      {
+        "id": "F-T-039-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 182,
+        "title": "Mute and close gate the actual raw enable",
+        "evidence": "[ordinary mistake] Held the installed muteLock after server mute, issued server unmute, then muted or closed through both publication and session. After unlock there was no native true write, the SDK settled muted on mute, and explicit unmute recovered on the identical track. Rejected mute and quick taps also recovered. LiveKit 2.26.3 LocalParticipant.ts:813 wraps the raw track as user-provided. Republish and ended paths at 1676-1690 and 1923-1925, LocalAudioTrack.ts:64-94, LocalTrack.ts:502-504 and CoreRoom.ts:2322-2325 skip automatic replacement here. No app device switch or processor. The session queue before this gate remains outside scope (401).",
+        "test": "data/run3/review.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-181",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 90,
+        "title": "An unmute past the entry check cannot reopen a muted or closed track",
+        "evidence": "[ordinary mistake] LocalTrack.ts:483-485 writes enabled before emitting unmuted. The instance setter blocked that write after the held lock. The listener at sdkPublication.ts:68-72 restored SDK mute. React Native WebRTC 150.2.0 MediaStreamTrack.ts:97-113,123-128,258-264 uses the same receiver. The probe saw false then release on stop, ended state, and independent toggles on a second object.",
+        "test": "data/run3/review.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 175,
+        "title": "First pending revoke or timeout determines the error",
+        "evidence": "[ordinary mistake] Exercised 96 same-turn orders of revoke, timeout, close and SDK completion at addTrack and negotiate, with success or rejection released. Revoke first returned publish_revoked, timer first publish_failed. No SDK detail, leftover publication or uncancelled timer. A settled rejection stayed publish_failed. Close alone with late success returned publish_revoked and with rejection publish_failed as on base. The same-turn permutations stress pending continuations, not separate synchronous network deliveries. The committed real-add case also passed.",
+        "test": "data/run3/review.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-202",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 181,
+        "title": "Synchronous setup failures clean up",
+        "evidence": "[ordinary mistake] Injected a nonconfigurable enabled property, throwing engine.on, publishTrack and scheduler, plus partial registration with real disconnect. Each produced publish_failed, stopped capture, closed the connection and left no extra engine listener or publication. These are artificial adapter failures. Installed LocalParticipant.ts:949 is async. Missing accessor separately returned capture_unavailable in sdkMediaRoomPublish.test.ts:472.",
+        "test": "data/run3/review.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr194AstraR2.test.ts",
+        "line": 59,
+        "title": "Delayed cleanup, ownership and stale stats have independent assertions",
+        "evidence": "[ordinary mistake] 598523e7 adds the probes before the production change. Lines 59-87 assert stop and disconnect before negotiation resumes and zero publications after late success. Lines 88-105 verify the owner remains live across duplicate attempts. Lines 156-178 change map membership and current identity separately during held stats. All passed.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194AstraR2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-182",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr194OpusR3Timing.test.ts",
+        "line": 38,
+        "title": "Default deadline and stale timer covered",
+        "evidence": "[ordinary mistake] Both codec branches kept the 7900 ms answer through another 20 s and closed the 8100 ms case with zero publications under Jest timers. pr194OpusR3Break.test.ts:191-201 checks one cancellation and explicitly fires the stale callback without losing the call.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194OpusR3Timing.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-183",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr194OpusR3Break.test.ts",
+        "line": 275,
+        "title": "Revocation, duplicate, late completion and closed-room checks covered",
+        "evidence": "[ordinary mistake] The held negotiation test at pr194AstraR2.test.ts:59-87 checks immediate shutdown and late cleanup. Its pending duplicate check and pr194OpusR3Break.test.ts:333 check the owner. Lines 129-157 of the latter cover throwing stop and stalled disconnect. All passed. My held-lock close probes also saw no enable.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194OpusR3Break.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-184",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 12,
+        "title": "Comment names both SDK type mismatches",
+        "evidence": "[ordinary mistake] Lines 12-14 explain Track.Source and the SDK LocalTrack argument. Compare wrapper lines 22-23 with LocalParticipant.ts:949 and 1533-1536, where unpublish accepts LocalTrack or MediaStreamTrack, not the smaller SdkLocalTrack interface. Typecheck passed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-421",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "regressed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkPublication.ts",
+        "line": 99,
+        "title": "Unmute after server unpublish sets the ended track’s JS enabled flag",
+        "evidence": "[ordinary mistake] After publishing unmuted, emit localTrackUnpublished for TR_1, wait for removal and call setMuted(false). Both publication and session probes pass on 1ea078a8 and fail here. The new recovery write runs when local.isMuted is false even after removal. MediaStreamTrack.ts:106-112 updates the JS flag before checking ended. Session state now says trackEnabled=true with trackLive=false and publicationMuted=true. No native enable occurred and connectedPredicate.ts still rejects it. This needs an explicit unmute on a retired publication. The session API permits it but there is no shipped mute button. Restrict the recovery write to a live, still published track.",
+        "test": "data/run3/review.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
