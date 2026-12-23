@@ -6039,3 +6039,10 @@ six are the recommended options"). The operator's message, quoted:
 - Why a: few runs, two independent readers are safer than a program that has been wrong in three rounds, and it saves reviews. What stays the same in both: the rules of the design (section 4), the recording (part 2, S4.4d2), and that no switch goes on without a passed measured run.
 - Nothing waits for it today: the first try is by ear.
 - Answer: (open)
+
+## D-449 (2026-12-23, 16:07 EST): orchestrator (spec owner): T-041 S6 design revision 4, and who takes two points of the switch list
+
+- Revision 4 (designer 91c3cd25, claude2; T-041/t041-s6-design.md, revision 3 kept beside it as t041-s6-design-rev3.md) is compared with the finished server code (939b2efc, 9750a987, 6775f04e), takes in D-430, D-444, D-447 and the user's answers D-407 and D-409, and holds ONE list of 21 points that must be in before practice calls may be switched on (section 11). It goes to a fresh Astra tonight (F-T-041-1281 to 1300); S6-0 (contract, mine) starts after that.
+- Point 12 of the list (after a block that worked the app must not say "Couldn't block this person", D-363): goes into the app slice S5e, together with the name kept with the call runtime.
+- Point 19 (somebody reads the reports and can bar or suspend a person quickly; F-T-033-207): belongs to T-025. Before the switch at least a written, tried procedure with a named person is needed; whether a staff tool is built first is a question for the user when the switch comes near.
+- PENDING, question 6, not urgent (only the small slice S6f waits for it): how long are practice requests kept that led to no call? a (recommended): 30 days, as for reports. b: 24 hours. How long calls and the record of who was in them are kept is asked with the legal work.
