@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "9449668df1a5491c1ef23a73f8fab0a1b4c11ec0",
+  "base": "0b0bbcefdc8f0fea575bbd6f3a4b07d5ee00d27a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e363aace-b04f-43f8-a428-3a3214dea800"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:00:24.705168+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 9449668df1a5491c1ef23a73f8fab0a1b4c11ec0 against 0b0bbcef. Two non-gating issues. A single foreign 401 produced a visible block failure, report failure or failed receive-calls write (the switch is parked). No automatic replay of these actions. A concurrent report can replace a block warning on the same screen. Post-navigation warnings excluded per S3e. Accept and consent reconcile ambiguous outcomes, room token retries remain bounded, and hang-up tears down locally with best-effort server notification. Chat retains its draft and friend requests display errors. Manual retries after a lost response can duplicate a write. A slow signed-in 401 leaves the current view and scope active pending classification. Concurrent work stays pinned to the original session. An intact server rejection closes the scope before delivery. The 5 s drain and 5 s DELETE deadlines remain independent. Renewal limits and stale-token guards hold. No finite detection bound for a quiet socket-only app is accurate and acceptable for this slice. Storage retry and erase checks and the changed test expectations match D-348. Mobile typecheck passed, 142 suites passed (1880 tests, 10 todo) after rerunning shard 2 without cache. releaseBundle failed with spawnSync EPERM, generatedConfig got empty JSON. No device, live backend, real proxy or CI verification. Removing the foreign hook and adding 1 ms to the deadline each broke the expected tests. Run the saved probes from projects/yaarian/apps/mobile with npm test -- --runInBand --no-cache --roots /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-201-review-opus/data/astra-s3d-561 --modulePaths /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-201-review-opus/projects/yaarian/apps/mobile/node_modules /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-201-review-opus/projects/yaarian/node_modules --runTestsByPath /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-201-review-opus/data/astra-s3d-561/actions.test.js",
+    "findings": [
+      {
+        "id": "F-T-033-561",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 56,
+        "title": "Report success can replace a block failure while the same panel stays open",
+        "evidence": "[ordinary mistake] Submit a report and tap Block before the report completes. Return a foreign 401 for Block and then 204 for Report within the same turn. The controller failure sets the warning at line 66, then the shared notice contains only the report confirmation. The person can miss that the block remains unconfirmed. Reproduced without navigation and also with an offline failure using the base client. Keep the block warning separate from report status.",
+        "test": "data/astra-s3d-561/actions.test.js (same screen, 401 and offline)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-562",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 197,
+        "title": "Registration and catalog can still wait indefinitely for a 401 body",
+        "evidence": "[missing context] Both endpoints use authenticated false, bypassing line 188. With a 401 whose text never resolves, each still waits after 11 seconds on both the base client and this head. This can leave registration busy or profile setup loading. The approved change targets signed-in requests. Consider treating a public 401 as unreachable without triggering a session check.",
+        "test": "data/astra-s3d-561/actions.test.js (public register and catalog)",
+        "decision": null
+      }
+    ]
+  }
+}

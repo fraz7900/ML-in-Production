@@ -5605,3 +5605,9 @@ six are the recommended options"). The operator's message, quoted:
 ## D-381 (2026-12-23, 09:58 EST): orchestrator: addition to D-380
 
 - In the ledger the finding F-T-039-641 stands as "deferred" with the decision D-379. The reviewer had written "accepted by the user (D-379)", as my brief asked, but the ledger tool does not know that word. Nothing else in the reviewer's result was changed; the original is data/reviews/pr201-astra-r6.json.
+
+## D-382 (2026-12-23, 10:00 EST): orchestrator (spec owner): T-033 S3d has passed both reviews
+
+- Fresh Astra e363aace (codex-academic): PASS at 9449668d, 2 MINOR. S3a to S3d of T-033 now have both PASS records and wait for GitHub's checks.
+- F-T-033-561 (older): on the same screen "Thanks, we received your report." can take the place of the warning that a block may have failed. With S3e the warning comes back when the person leaves the screen; as long as they stay, it is hidden. Before the first outside tester the two messages get a line each (small app slice after S3e).
+- F-T-033-562 (older): registration and the first loads can wait for ever if a network in between answers 401 and never finishes. Same small slice.
