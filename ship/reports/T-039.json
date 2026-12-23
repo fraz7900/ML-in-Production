@@ -3,38 +3,49 @@
   "task": "T-039",
   "status": "done",
   "agent": {
-    "role": "impl-helium-agy",
-    "provider": "antigravity/gemini-helium",
-    "agent_id": "99abed24-b452-4e1b-974f-1ef87c63879f"
+    "role": "impl-sonnet-claude3",
+    "provider": "claude3/claude-sonnet-5-6",
+    "agent_id": "68cc2536-b358-4698-b436-28c8266400cf"
   },
-  "branch": "agent/T-039-s0-tcp-probe",
-  "head_commit": "cad7230d5ebc91c89f9b38574fd18c8270830cf0",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s0-tcp-probe",
+  "branch": "agent/T-039-s1-loopback-gate",
+  "head_commit": "79fb2529c0026cf1675c74fcca34948590363f11",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s1-loopback-gate",
   "files_changed": [
-    "projects/yaarian/infra/docker-compose.tcp-probe.yml",
-    "projects/yaarian/scripts/e2e-media.ts",
-    "projects/yaarian/scripts/e2e-media-tcp.test.ts"
+    "projects/yaarian/apps/mobile/src/calls/liveKitSignaling.ts",
+    "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+    "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
+    "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+    "projects/yaarian/apps/mobile/src/calls/roomTokenPolicy.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/releaseBundle.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/liveKitSdkContainment.test.ts",
+    "projects/yaarian/apps/mobile/test-support/buildReleaseBundle.cjs",
+    "projects/yaarian/apps/mobile/test-support/releaseSignalingEntry.ts",
+    "14 existing test files: one environment argument each (listed in the PR body)"
   ],
   "commands_run": [
-    "node --import tsx --test scripts/e2e-media-tcp.test.ts (12/12 PASS)",
-    "20x e2e-media-tcp.ts at 4x concurrency (20/20 PASS, 0 FAIL)",
-    "E2E_EXPECT_TCP_PORT=7881 npx tsx scripts/e2e-media-tcp.ts (expected FAIL exit=1)",
-    "npm run typecheck (PASS)",
-    "npx tsc -p scripts/tsconfig.json (PASS)",
-    "npm run lint (PASS)"
+    "old code, 3 new/touched files: 50 failed 81 passed (red)",
+    "jest --runTestsByPath, 32 touched and related files: 443/443 PASS",
+    "npm run typecheck PASS",
+    "npm run lint PASS",
+    "8 mutants of the gate and wiring: all caught",
+    "CI on PR 191: check 3.11, check 3.12, yaarian PASS (107 suites, 1214 passed, 10 todo)"
   ],
-  "test_output_tail": "Fixed F-T-039-6 and remaining F-T-039-2 gap: dropped selectedCandidatePairChanges=1 and same-pair rules; every nominated, selected, or traffic-carrying pair must be tcp/loopback/expected port, and total bytes plus audio RTP packet counts must grow in both directions per peer. Committed Opus R2 test as scripts/e2e-media-tcp.test.ts (RED 8/12 -> GREEN 12/12). Real probe: 20/20 PASS at 4x concurrency; wrong-port control failed exit 1. Probe container stopped (not removed); shared containers untouched.",
+  "test_output_tail": "Slice S1. Red on old code 50/131 failed; green locally 443/443; CI green. releaseBundle.test.ts builds a Metro dev:false bundle and refuses every ws:// and loopback address.",
   "metrics_files": [
-    "slice=S0",
-    "head=cad7230d5ebc91c89f9b38574fd18c8270830cf0",
-    "pr=https://github.com/fraz7900/ML-in-Production/pull/190",
-    "closed_findings=F-T-039-6,F-T-039-2",
-    "oracle_tests=12/12",
-    "runs_20_4x=20/20",
-    "runs_20_4x_fail=0",
-    "negative_control=failed_as_expected"
+    "slice=S1",
+    "head=79fb2529c0026cf1675c74fcca34948590363f11",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/191"
   ],
-  "assumptions": [],
-  "open_questions": [],
-  "written_at": "2026-12-23T03:51:46.393928+00:00"
+  "assumptions": [
+    "Design consult fe40b36d: connectRoom reads __DEV__ itself; the plan's test-only isDev override is not added.",
+    "Design consult fe40b36d: environment is a required argument of ConnectDeps, LiveKitMediaDeps and CallRuntimeDeps; existing tests pass production.",
+    "Design consult fe40b36d: the gate reuses canonicalLiveKitOrigin, so wss IP literals, loopback (outside development), single-label hosts and :443 are now refused."
+  ],
+  "open_questions": [
+    "PR 191 carries the task-spec commit of PR 189: merge 189 first.",
+    "shipctl report overwrites the per-task file: S0's report was copied to ship/reports/T-039.slice-S0.json before this S1 report."
+  ],
+  "written_at": "2026-12-23T04:06:40.169494+00:00"
 }
