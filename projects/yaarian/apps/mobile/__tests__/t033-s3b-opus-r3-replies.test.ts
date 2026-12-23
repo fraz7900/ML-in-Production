@@ -36,12 +36,12 @@ const FOREIGN: [string, () => Response][] = [
   ["too long", raw(JSON.stringify({ error: "unauthorized", pad: "x".repeat(3 * 1024 * 1024) }))],
 ];
 
-test.each(FOREIGN)("a 401 that is not ours (%s): not reported as unauthorized, and the sign-in stays", async (_name, reply) => {
+// S3d, turned (384): the failure carried the status 401. The client now reports such an answer as an unreachable server.
+test.each(FOREIGN)("a 401 that is not ours (%s): reported as unreachable, and the sign-in stays", async (_name, reply) => {
   const h = app({ seed, reply: async () => reply() });
   const failure: unknown = await h.client.forSession(seed.sessionToken, { onUnauthorized: () => undefined }).renewSession().catch((error: unknown) => error);
   expect(failure).toBeInstanceOf(ApiError);
-  expect((failure as ApiError).status).toBe(401);
-  expect((failure as ApiError).code).not.toBe("unauthorized");
+  expect(failure).toMatchObject({ code: "network", status: 0 });
   await h.auth.load();
   await flush();
   expect(h.auth.getView().state.kind).toBe("signedIn");

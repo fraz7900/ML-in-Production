@@ -147,9 +147,11 @@ test("482: \"Try again\" tapped on a second screen during a failing erase brings
   });
 });
 
-test("482, the other order: \"Sign in again\" while another screen's \"Try again\" is still reading brings nothing back", async () => {
+// S3d, turned (501): it expected the erase to win. The read under way can give the sign-in back, and a sign-in given up
+// is an account lost for good (D-341), so "Sign in again" does nothing while it runs.
+test("501: \"Sign in again\" while another screen's \"Try again\" is still reading leaves the sign-in to be restored", async () => {
   const p = phone(async () => unanswered(), signedInAs(30));
-  const { getItem, deleteItem } = p.storage;
+  const { getItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
     if (unreadable && key === KEY) throw new Error("read");
@@ -160,15 +162,44 @@ test("482, the other order: \"Sign in again\" while another screen's \"Try again
   const erase = one.button("Sign in again");
   const retry = two.button("Try again");
   unreadable = false;
-  p.storage.deleteItem = async (key) => {
-    if (key === KEY) throw new Error("erase");
-    return deleteItem(key);
-  };
   retry();
   erase();
   await flush();
   await flush();
-  expect([one.now().session, two.now().session, p.renewals()]).toEqual([undefined, undefined, 0]);
+  expect([!!one.now().session, !!two.now().session, storedAccount(p.storage)]).toEqual([true, true, sessionOf("A").accountId]);
+  expect([p.renewals(), p.count("DELETE /v1/session")]).toEqual([1, 0]);
+});
+
+/** Every listener the screens put on `AppState`; calling one is a return of the app to the front. */
+function foreground(): () => void {
+  const listeners: ((state: string) => void)[] = [];
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+    listeners.push(listener as (state: string) => void);
+    return { remove: () => undefined } as unknown as ReturnType<typeof AppState.addEventListener>;
+  });
+  return () => listeners.forEach((listener) => listener("active"));
+}
+
+test("502: back on the \"couldn't read your saved sign-in\" screen, the app reads again by itself", async () => {
+  const comeBack = foreground();
+  const p = phone(async () => unanswered(), signedInAs(30));
+  const { getItem } = p.storage;
+  let unreadable = true;
+  let reads = 0;
+  p.storage.getItem = async (key) => {
+    if (key === KEY) reads += 1;
+    if (unreadable && key === KEY) throw new Error("locked");
+    return getItem(key);
+  };
+  const screen = await p.show();
+  comeBack();
+  await flush();
+  expect([reads, screen.button("Try again") !== undefined]).toEqual([2, true]); // one read for each return
+  unreadable = false;
+  comeBack();
+  await flush();
+  expect((screen.now().session as StoredSession).accountId).toBe(sessionOf("A").accountId);
+  expect([reads, p.renewals()]).toEqual([3, 1]);
 });
 
 test("482: a \"Sign in again\" button that is out of date does not sign out a sign-in that was restored since", async () => {
@@ -203,10 +234,12 @@ test("a slow restore with overlapping screens, and a retry after its failure, re
   gate.reject(new Error("read"));
   await flush();
   const retry = two.button("Try again");
+  const over = two.button("Sign in again");
   const three = await p.show();
   retry();
+  over();
   await flush();
-  expect(p.renewals()).toBe(1);
+  expect([p.renewals(), p.count("DELETE /v1/session")]).toEqual([1, 0]);
   expect(two.now().scope).toBe(three.now().scope);
   expect((three.now().session as StoredSession).accountId).toBe(sessionOf("A").accountId);
   expect(p.storage.log.filter((line) => line === `get ${KEY}`)).toHaveLength(2);

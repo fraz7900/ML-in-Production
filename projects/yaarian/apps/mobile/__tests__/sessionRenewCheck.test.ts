@@ -131,6 +131,7 @@ test("a new sign-in does not inherit the old check", async () => {
   await h.auth.signOut(); // a registration is only possible when signed out (481)
   await h.auth.register(REGISTER_FORM);
   await h.auth.settled();
+  expect(h.auth.token()).toBe(sessionOf("B").sessionToken); // without a new sign-in the rest would say nothing (522)
   expect(pendingTimers(h)).toBe(0);
   await leftOpen(h, 600);
   expect(h.renewals()).toBe(1);

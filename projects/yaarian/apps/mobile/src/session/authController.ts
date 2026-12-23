@@ -67,7 +67,7 @@ const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 
-/** A 401 with our server's own body: a proxy's page, or any other body, is not the server's word. */
+/** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
   failure instanceof ApiError && failure.status === 401 && failure.code === "unauthorized";
 
@@ -139,7 +139,7 @@ export class AuthController {
   private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
-  /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
+  /** Bumped whenever a load, sign-out or rejection supersedes an earlier restore. */
   private sessionEpoch = 0;
   /** Kept across failed-erase retries until `signedOut` is published (F-T-033-202). */
   private signOutUnconfirmed = false;
@@ -239,9 +239,22 @@ export class AuthController {
     return this.view.state.kind === "storageError" ? this.load() : Promise.resolve();
   }
 
-  /** Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors. */
+  /**
+   * Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors.
+   * A saved sign-in that could not be read is read again (502): a first read while the phone is locked can fail.
+   */
   onForeground(): void {
+    if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
     void this.maybeRenew(false);
+  }
+
+  /**
+   * A 401 that was not our server's answered a request carrying `token` (F-T-033-384). The renewal asks our server
+   * itself whether the sign-in still holds, due or not, under its usual limits: one at a time, 15 seconds after no
+   * answer, an hour after a success. An earlier account's token asks nothing.
+   */
+  checkSignIn(token: string): void {
+    if (this.token() === token) void this.maybeRenew(true);
   }
 
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
@@ -264,9 +277,8 @@ export class AuthController {
     return elapsedMs - last.elapsedMs < last.waitMs && nowMs - dateMs < last.waitMs;
   }
 
-  /** A new session starts with no attempt made, none running and no check pending. */
+  /** A new session starts with no attempt made and none running; whatever ended the last one cancelled its check. */
   private resetRenewal(): void {
-    this.cancelCheck();
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
   }
@@ -331,9 +343,9 @@ export class AuthController {
           .catch(() => undefined),
       );
     } catch (failure) {
-      // Only our own server's word ends the session here (D-339): a 401 from a proxy or a captive portal, or one whose
-      // body never ends, is no useful answer. A dead session that lives on a little does no harm; a live one that is
-      // erased is lost. Every other request still ends the session on any 401.
+      // Only our own server's word ends the session, here as for every request (D-339, D-348): a 401 from a proxy or a
+      // captive portal, or one whose body never ends, is no useful answer. A dead session that lives on a little does
+      // no harm; a live one that is erased is lost.
       if (isServerUnauthorized(failure)) {
         await this.sessionRejected(token);
       }
@@ -358,7 +370,6 @@ export class AuthController {
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
-      this.sessionEpoch += 1;
       this.hooks.opened(session);
       const generation = (this.saveGeneration += 1);
       this.resetRenewal();
@@ -399,11 +410,11 @@ export class AuthController {
   }
 
   /**
-   * "Sign in again" where the saved sign-in cannot be read: the same, but never over a sign-in that is shown. It works
-   * while a read is under way, so a "Try again" tapped just before it does not bring the old sign-in back (482).
+   * "Sign in again", only where the saved sign-in cannot be read. It does nothing while a read is under way (501): that
+   * read may give the sign-in back, and a sign-in given up is an account lost for good (D-341).
    */
   async startOver(): Promise<void> {
-    if (this.view.state.kind !== "signedIn") await this.signOut();
+    if (this.view.state.kind === "storageError") await this.signOut();
   }
 
   /** Re-runs only the erase: the drain already ran once. */

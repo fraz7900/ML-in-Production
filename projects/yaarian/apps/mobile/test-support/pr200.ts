@@ -48,19 +48,32 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
   }) as unknown as typeof fetch;
   let controller: AuthController | null = null;
   const rejected = (token: string) => void controller?.sessionRejected(token);
-  const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => controller?.token() ?? null, onUnauthorized: rejected, fetchImpl });
+  const client = new ApiClient({
+    baseUrl: "https://api.example.test",
+    getToken: () => controller?.token() ?? null,
+    onUnauthorized: rejected,
+    onForeignUnauthorized: (token) => controller?.checkSignIn(token),
+    fetchImpl,
+  });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
+  const ownCalls = { onUnauthorized: () => undefined, onForeignUnauthorized: () => undefined };
   const api: SessionApi = {
-    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
-    deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
+    renewSession: (token, signal) => client.forSession(token, ownCalls).renewSession(signal),
+    deleteSession: (token, signal) => client.forSession(token, ownCalls).deleteSession(signal),
   };
-  const auth = new AuthController(store, async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never, clock.now, owner, {
+  // Registration does not go through `fetch` here, so it is counted where it is called (521).
+  let registrations = 0;
+  const register = async () => {
+    registrations += 1;
+    return { ...sessionOf("B"), ageAssurance: "declared" } as never;
+  };
+  const auth = new AuthController(store, register, clock.now, owner, {
     api,
     schedule: clock.schedule,
     monotonicNow: () => clock.monotonicMs,
   });
   controller = auth;
-  return { clock, storage, store, sent, client, owner, auth, renewals: () => sent.filter((r) => r.url.endsWith("/v1/session/renew")).length, deletes: () => sent.filter((r) => r.method === "DELETE").length };
+  return { clock, storage, store, sent, client, owner, auth, registrations: () => registrations, renewals: () => sent.filter((r) => r.url.endsWith("/v1/session/renew")).length, deletes: () => sent.filter((r) => r.method === "DELETE").length };
 }
 /** A fetch that never answers but honours its abort signal. */
 export const hangs = ({ init }: Sent): Promise<Response> =>

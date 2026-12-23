@@ -39,11 +39,15 @@ export interface ApiClientOptions {
   getToken: () => string | null;
   fetchImpl?: typeof fetch;
   /**
-   * Called when the server answers 401 to a signed-in request, with the token THAT request carried, so the
-   * owner can tell a rejection of the current session from a late answer to an earlier account's request.
+   * Called when our server answers 401 (its own error body) to a signed-in request, with the token THAT request
+   * carried, so the owner can tell a rejection of the current session from a late answer to an earlier account's request.
    */
   onUnauthorized?: (rejectedToken: string) => void;
+  /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
+  onForeignUnauthorized?: (rejectedToken: string) => void;
 }
+
+type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
 
 type QueryValue = string | readonly string[];
 
@@ -72,6 +76,8 @@ export interface RequestSpec<T> {
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
+/** How long a 401 may keep its request open while the body is read. */
+const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
 
 /** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
 const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
@@ -111,6 +117,32 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+/** The body, or nothing if it has not arrived in time: no request, the end of a call included, hangs on it. */
+function readJsonWithin(response: Response, limitMs: number): Promise<unknown> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(undefined), limitMs);
+    void readJson(response).then((body) => {
+      clearTimeout(timer);
+      resolve(body);
+    });
+  });
+}
+
+/**
+ * A 401 to a signed-in request (F-T-033-384). Only our server's own body is the server's word: the owner hears it
+ * before the caller does. Any other 401 (a proxy's page, a network's login page, no body in time) signs nobody out:
+ * the request fails as unreachable.
+ */
+async function rejectedRequest(response: Response, token: string, handlers: UnauthorizedHandlers): Promise<never> {
+  const code = errorCodeFromBody(await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS));
+  if (code !== "unauthorized") {
+    handlers.onForeignUnauthorized?.(token);
+    throw new ApiError("network", 0);
+  }
+  handlers.onUnauthorized?.(token);
+  throw new ApiError(code, HTTP_UNAUTHORIZED);
+}
+
 /**
  * Typed REST client. Request bodies are validated with the shared (strict) schemas BEFORE they are sent,
  * so the app cannot send an unknown key; response bodies are validated AFTER (unknown keys dropped first,
@@ -127,9 +159,9 @@ export class ApiClient {
   /**
    * A client pinned to one session token. Work started for an account keeps using that account's token even
    * if the app signs in as someone else before it finishes, so it can never read or write the new account.
-   * `onUnauthorized` replaces the root client's: the session scope hears a 401 before the reply reaches its resources.
+   * A handler given here replaces the root client's: the session scope hears our 401 before the reply reaches its resources.
    */
-  forSession(token: string, handlers: { onUnauthorized?: (rejectedToken: string) => void } = {}): ApiClient {
+  forSession(token: string, handlers: UnauthorizedHandlers = {}): ApiClient {
     return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
   }
 
@@ -153,15 +185,13 @@ export class ApiClient {
     } catch {
       throw new ApiError("network", 0);
     }
-    if (spec.statusOnly === true) {
-      if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
-        this.options.onUnauthorized?.(token);
-      }
-      if (response.status === NO_CONTENT) return undefined as T;
-      const code = response.status === HTTP_UNAUTHORIZED ? errorCodeFromBody(await readJson(response)) : "invalid_response";
-      throw new ApiError(code, response.status);
+    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
+      return await rejectedRequest(response, token, this.options);
     }
-    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
+    if (spec.statusOnly === true) {
+      if (response.status === NO_CONTENT) return undefined as T;
+      throw new ApiError("invalid_response", response.status);
+    }
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
       const code = errorCodeFromBody(await readJson(response), spec.errorBody);

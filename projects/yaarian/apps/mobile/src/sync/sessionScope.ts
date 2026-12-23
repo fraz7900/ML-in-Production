@@ -108,7 +108,7 @@ export class SessionScope {
 }
 
 /**
- * Opens the scope for `session`. Its pinned client reports a 401 to the scope BEFORE the reply reaches a resource, so
+ * Opens the scope for `session`. Its pinned client reports our server's 401 to the scope BEFORE the reply reaches a resource, so
  * the scope is closed before any further pending entry is sent (section 6); then `onRejected` tells the controller.
  */
 export function openScope(options: {
