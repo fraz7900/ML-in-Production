@@ -15,7 +15,7 @@ import { createWorld, insertJoin, postSigned, type World } from "./join-fixtures
 import type { RateLimiter } from "./limits.js";
 import { joinRefusalReason, roomDecision, type RoomContext } from "./rooms/eligibility.js";
 import {
-  drainDetached, firstTime, MAX_LOGGED_REFUSALS, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX,
+  drainDetached, firstRefusal, firstTime, MAX_LOGGED_REFUSALS, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX,
 } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -544,7 +544,7 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
       return swept;
     };
     await enable(false);
-    return { event, logged, watched, sweptCopy };
+    return { call, event, logged, watched, sweptCopy };
   }
 
   it.each([["while its removal is pending", {}], ["after its removal", { participants: async () => [] }]])(
@@ -582,6 +582,20 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     }
     expect(await processInboxEvent(watched, event)).toBe("denied");
     expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4c-6: two refused people in one room get a line each", async () => {
+    const { event, logged, watched, call } = await refusedJoin();
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    expect(await processInboxEvent(watched, await arrived(call, call.caller))).toBe("denied");
+    expect(logged).toEqual(["kind_disabled", "kind_disabled"]);
+  });
+
+  it("S4c-6: the join check's own memory forgets after its limit", () => {
+    const own = { ...services, delivery: new Delivery(undefined) };
+    const target = (index: number) => ({ roomName: "call_x", roomSid: "RM_x", identity: "cp_x", participantSid: `PA_${index}` });
+    for (let index = 0; index <= MAX_LOGGED_REFUSALS; index += 1) expect(firstRefusal(own, target(index))).toBe(true);
+    expect([firstRefusal(own, target(MAX_LOGGED_REFUSALS)), firstRefusal(own, target(0))]).toEqual([false, true]);
   });
 
   it("S4c-6: the memory of logged refusals is bounded and drops the oldest first", () => {

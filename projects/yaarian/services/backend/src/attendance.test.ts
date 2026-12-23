@@ -6,9 +6,9 @@ import { newOpaqueId } from "@yaarian/shared";
 import type { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { buildApp } from "./app.js";
+import { buildApp, createAppPool } from "./app.js";
 import { createWorld, joinedEvent, postSigned } from "./join-fixtures.js";
-import { closeUnknownAttendance } from "./rooms/attendance.js";
+import { closeUnknownAttendance, openAttendance } from "./rooms/attendance.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { seedPracticeCall } from "./test-practice-call.js";
@@ -194,6 +194,111 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
       holder.release();
     }
     expect((await sql("SELECT count(*) FROM livekit_inbox"))[0]).toEqual(stored);
+  });
+
+  // Runs while another session holds what `statement` locks.
+  async function holding<T>(statement: string, args: unknown[], run: () => Promise<T>): Promise<T> {
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query(statement, args);
+      return await run();
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+  }
+  const logged = () => lines.map((line) => JSON.parse(line) as object);
+  // The join is answered, allowed, in under a second, with one log line and no row.
+  async function joinsWithoutRecord(call: Practice, who: Seat) {
+    const started = performance.now();
+    const event = await send("participant_joined", call, who);
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(await verdict(event)).toEqual({ work: "check", state: "done" });
+    expect(logged()).toEqual([{ error: "attendance_unwritten" }]);
+  }
+
+  it.each([
+    ["the account row", (who: Seat): [string, unknown[]] => ["SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [who.account]]],
+    ["the attendance table", (): [string, unknown[]] => ["LOCK TABLE call_attendance IN SHARE MODE", []]],
+  ])("S4c-7: an allowed person stays when the record would have to wait for %s", async (_what, lock) => {
+    const call = await practice();
+    const who = await seat(call, "callee");
+    await holding(...lock(who), () => joinsWithoutRecord(call, who));
+    expect(await rows(call)).toEqual([]);
+  });
+
+  it("S4c-7: an allowed person stays when the record is slow", async () => {
+    const call = await practice();
+    const who = await seat(call, "callee");
+    await sql("CREATE FUNCTION slow_record() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(3); RETURN NEW; END $$");
+    await sql("CREATE TRIGGER slow_record BEFORE INSERT ON call_attendance FOR EACH ROW EXECUTE FUNCTION slow_record()");
+    try {
+      await joinsWithoutRecord(call, who);
+    } finally {
+      await sql("DROP TRIGGER slow_record ON call_attendance");
+    }
+    expect(await rows(call)).toEqual([]);
+  });
+
+  it("S4c-7: the decision has its own limits again after the record, written or not", async () => {
+    const call = await practice();
+    const client = await suite.pool.connect();
+    const limits = async () => (await client.query(
+      "SELECT current_setting('lock_timeout') AS lock, current_setting('statement_timeout') AS statement")).rows[0] as object;
+    try {
+      await client.query("BEGIN");
+      await client.query("SET LOCAL lock_timeout = 4321");
+      await client.query("SET LOCAL statement_timeout = 6543");
+      const before = await limits();
+      for (const [participantSid, written] of [["PA_fine", true], ["PA_has space", false]] as const) {
+        expect(await openAttendance(client, { callId: call.callId, accountId: call.caller, roomSid: call.sid, participantSid })).toBe(written);
+        expect(await limits()).toEqual(before);
+      }
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  });
+
+  // The pool that the join check, the maintenance pass and every leave share has 3 connections by default.
+  it("S4c-7: leaves that wait do not cost a friend's join its check", async () => {
+    const world = await createWorld(suite.pool);
+    stub.rooms.set(world.id, { nonce: world.nonce, sid: world.sid });
+    const small = createAppPool(suite.config.DATABASE_URL, 3);
+    const own = buildApp({ ...options(), pools: { foreground: suite.pool, delivery: suite.pool, preAuth: suite.pool, maintenance: small } });
+    try {
+      await own.ready();
+      const { port } = own.webhookAddress()!;
+      const statuses = await holding("LOCK TABLE call_attendance IN SHARE MODE", [], async () => {
+        const leaves = Array.from({ length: 6 }, () => postSigned(port, { id: `EV_${randomUUID()}`, event: "participant_left",
+          createdAt: Math.floor(Date.now() / 1000), room: { name: newOpaqueId("call"), sid: "RM_x" },
+          participant: { identity: "cp_x", sid: "PA_x" } }));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const join = await postSigned(port, joinedEvent(world, `PA_${randomUUID()}`));
+        return [join, ...await Promise.all(leaves)].map((reply) => reply.status);
+      });
+      expect(statuses).toEqual(Array(7).fill(204));
+    } finally {
+      await own.close();
+      await small.end();
+    }
+  });
+
+  it("S4c-7: rows close although an earlier step of the maintenance pass keeps failing", async () => {
+    const call = await practice();
+    await send("participant_joined", call, await seat(call, "caller"));
+    await endedAnHourAgo(call);
+    await joinedEarlier(call);
+    await sql("ALTER TABLE reports RENAME TO reports_away");
+    const maintained = buildApp({ ...options(), maintenance: true });
+    try {
+      await maintained.ready();
+      await expect.poll(async () => (await rows(call))[0]!.left_source, { timeout: 10_000 }).toBe("unknown");
+    } finally {
+      await maintained.close();
+      await sql("ALTER TABLE reports_away RENAME TO reports");
+    }
   });
 
   // LiveKit sends one room's events in order and retries a 503 for about 15 s, which would hold the joins behind it.
