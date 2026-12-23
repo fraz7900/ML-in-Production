@@ -14,7 +14,9 @@ import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, postSigned, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { joinRefusalReason, roomDecision, type RoomContext } from "./rooms/eligibility.js";
-import { drainDetached, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX } from "./rooms/join-check.js";
+import {
+  drainDetached, firstTime, MAX_LOGGED_REFUSALS, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX,
+} from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { seedPracticeCall, type SeedPracticeOptions } from "./test-practice-call.js";
@@ -525,6 +527,68 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
       FROM livekit_inbox WHERE event_id = $1`, [event, swept]);
     expect(await processInboxEvent(watched, swept)).toBe("denied");
     expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  // One refused connection, decided by whoever: `lines` collects what would be logged.
+  async function refusedJoin(media: Partial<Services["media"]> = {}) {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const logged: string[] = [];
+    const watched = { ...services, media: { ...stub.media, participants: async () => [listed], ...media },
+      warnJoinRefused: (reason: string) => { logged.push(reason); } };
+    const sweptCopy = async () => {
+      const swept = `${SWEEP_EVENT_PREFIX}${randomUUID()}`;
+      await sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+        SELECT $2, kind, event_created_at, room_name, room_sid, identity, participant_sid
+        FROM livekit_inbox WHERE event_id = $1`, [event, swept]);
+      return swept;
+    };
+    await enable(false);
+    return { event, logged, watched, sweptCopy };
+  }
+
+  it.each([["while its removal is pending", {}], ["after its removal", { participants: async () => [] }]])(
+    "S4c-6: the sweep decides first and the event comes %s: one line", async (_when, media) => {
+      const { event, logged, watched, sweptCopy } = await refusedJoin(media);
+      const swept = await sweptCopy();
+      expect(await processInboxEvent(watched, swept)).toBe("denied");
+      expect(await processInboxEvent(watched, event)).toBe("denied");
+      expect(logged).toEqual(["kind_disabled"]);
+    });
+
+  it("S4c-6: a first check that could not decide leaves the line to the sweep", async () => {
+    let down = true;
+    const { event, logged, watched, sweptCopy } = await refusedJoin({
+      rooms: async (names) => { if (down) throw new Error("no LiveKit"); return stub.media.rooms(names); },
+    });
+    await retryInbox(watched);
+    await expect.poll(async () => (await sql("SELECT work FROM livekit_inbox WHERE event_id = $1", [event])).rows[0]).toEqual({ work: "remove" });
+    expect(logged).toEqual([]);
+    down = false;
+    expect(await processInboxEvent(watched, await sweptCopy())).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4c-6: a refusal that is not committed logs nothing", async () => {
+    const { event, logged, watched } = await refusedJoin();
+    await sql("CREATE FUNCTION refuse_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'no commit'; END $$");
+    await sql(`CREATE CONSTRAINT TRIGGER refuse_commit AFTER UPDATE ON livekit_inbox DEFERRABLE INITIALLY DEFERRED
+      FOR EACH ROW WHEN (NEW.work = 'remove') EXECUTE FUNCTION refuse_commit()`);
+    try {
+      await expect(processInboxEvent(watched, event)).rejects.toThrow();
+      expect(logged).toEqual([]);
+    } finally {
+      await sql("DROP TRIGGER refuse_commit ON livekit_inbox");
+    }
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4c-6: the memory of logged refusals is bounded and drops the oldest first", () => {
+    const seen = new Set<string>();
+    expect(["a", "b", "a", "c"].map((key) => firstTime(seen, key, 2))).toEqual([true, true, false, true]);
+    expect([...seen]).toEqual(["b", "c"]);
+    expect(MAX_LOGGED_REFUSALS).toBe(1_000);
   });
 
   it("S4b-8: names the clock as the reason when only the time was up", () => {

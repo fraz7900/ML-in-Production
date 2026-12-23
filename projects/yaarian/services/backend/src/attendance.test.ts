@@ -1,0 +1,217 @@
+// T-041 S4c (design t041-s4-rooms.md, sections 3 and 8): who was in a practice call, and for how long. An allowed join opens
+// a row, LiveKit's leave closes it, and a row left open ends as "unknown". A call between friends writes no row.
+import { randomUUID } from "node:crypto";
+
+import { newOpaqueId } from "@yaarian/shared";
+import type { Pool } from "pg";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+
+import { buildApp } from "./app.js";
+import { createWorld, joinedEvent, postSigned } from "./join-fixtures.js";
+import { closeUnknownAttendance } from "./rooms/attendance.js";
+import { buildWebhookApp } from "./rooms/webhook.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { seedPracticeCall } from "./test-practice-call.js";
+import { roomStub } from "./test-room-media.js";
+
+interface Practice { callId: string; sid: string; caller: string; callee: string }
+interface Seat { account: string; identity: string; participant: string }
+
+describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeout: 40_000 }, () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  const stub = roomStub();
+  const removed: string[] = [];
+  const lines: string[] = [];
+  const push = { standard: async () => undefined, voip: async () => undefined };
+  const options = () => ({ config: { ...suite.config, LIVEKIT_WEBHOOK_ENABLED: true, LIVEKIT_WEBHOOK_PORT: 0 }, pool: suite.pool,
+    redisPrefix: suite.redisPrefix, media: { ...stub.media, remove: async (_room: string, identity: string) => { removed.push(identity); } },
+    push, log: (line: string) => lines.push(line) });
+  const sql = async (text: string, args: unknown[] = []) => (await suite.pool.query(text, args)).rows;
+
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    app = buildApp(options());
+    await app.ready();
+    await sql("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
+  }, 30_000);
+  afterEach(() => { removed.length = 0; lines.length = 0; });
+  afterAll(async () => { await app?.close(); await suite?.close(); }, 30_000);
+
+  async function account(): Promise<string> {
+    const id = newOpaqueId("acct");
+    const handle = `at${randomUUID().replaceAll("-", "").slice(0, 14).replace(/[0-9]/g, (digit) => "ghijklmnop"[Number(digit)]!)}`;
+    await sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult, email_confirmed_at)
+      VALUES ($1, $2, '2026-12-16', true, clock_timestamp())`, [id, handle]);
+    return id;
+  }
+  async function practice(): Promise<Practice> {
+    const [caller, callee] = [await account(), await account()];
+    const nonce = newOpaqueId("room");
+    const sid = `RM_${randomUUID()}`;
+    const { callId } = await seedPracticeCall(suite.pool, caller, callee, { roomNonce: nonce, roomSid: sid, roomReadyAt: new Date() });
+    stub.rooms.set(callId, { nonce, sid });
+    return { callId, sid, caller, callee };
+  }
+  async function seat(call: Practice, who: "caller" | "callee", participant = `PA_${randomUUID()}`): Promise<Seat> {
+    const [row] = await sql(`INSERT INTO call_participants VALUES ($1, $2, $3)
+      ON CONFLICT (call_id, account_id) DO UPDATE SET identity = call_participants.identity RETURNING identity`,
+    [call.callId, call[who], newOpaqueId("cp")]);
+    return { account: call[who], identity: (row as { identity: string }).identity, participant };
+  }
+
+  // A LiveKit event to the app's own webhook listener, always answered 204. The join is decided before the reply.
+  async function send(event: "participant_joined" | "participant_left", call: { callId: string; sid: string }, who: Omit<Seat, "account">) {
+    const id = `EV_${randomUUID()}`;
+    const reply = await postSigned(app.webhookAddress()!.port, { id, event, createdAt: Math.floor(Date.now() / 1000),
+      room: { name: call.callId, sid: call.sid }, participant: { identity: who.identity, sid: who.participant } });
+    expect(reply.status).toBe(204);
+    return id;
+  }
+  const rows = (call: Practice) => sql(`SELECT account_id, room_sid, participant_sid, joined_at, left_at, left_source
+    FROM call_attendance WHERE call_id = $1 ORDER BY joined_at`, [call.callId]);
+  const open = (who: Seat, call: Practice) =>
+    ({ account_id: who.account, room_sid: call.sid, participant_sid: who.participant, joined_at: expect.any(Date), left_at: null, left_source: null });
+  // What became of a join: an allowed one is done and was never turned into a removal.
+  const verdict = async (event: string) => (await sql("SELECT work, state FROM livekit_inbox WHERE event_id = $1", [event]))[0];
+  // The call started two hours ago and ended one hour ago.
+  const endedAnHourAgo = (call: Practice) => sql(`UPDATE calls SET state = 'ended', end_kind = 'hangup', accept_session_digest = NULL,
+    created_at = clock_timestamp() - interval '2 hours', accepted_at = clock_timestamp() - interval '2 hours',
+    planned_end_at = clock_timestamp() - interval '90 minutes', ended_at = clock_timestamp() - interval '1 hour' WHERE id = $1`, [call.callId]);
+  const joinedEarlier = (call: Practice) =>
+    sql("UPDATE call_attendance SET joined_at = clock_timestamp() - interval '100 minutes' WHERE call_id = $1", [call.callId]);
+  const endOf = async (call: Practice) => (await sql("SELECT ended_at FROM calls WHERE id = $1", [call.callId]))[0]!.ended_at as Date;
+
+  it("S4c-1: an allowed join opens one row for that connection, and a second decision adds none", async () => {
+    const call = await practice();
+    const [a, b] = [await seat(call, "caller"), await seat(call, "callee")];
+    await send("participant_joined", call, a);
+    const [first] = await rows(call);
+    for (const who of [b, a]) await send("participant_joined", call, who);
+    expect(await rows(call)).toEqual([open(a, call), open(b, call)]);
+    expect((await rows(call))[0]).toEqual(first);
+    expect(removed).toEqual([]);
+  });
+
+  it("S4c-1: a row that the table refuses keeps the join allowed, removes nobody and logs one fixed code", async () => {
+    const call = await practice();
+    const bad = await seat(call, "callee", "PA_has space");
+    expect(await verdict(await send("participant_joined", call, bad))).toEqual({ work: "check", state: "done" });
+    expect(removed).toEqual([]);
+    expect(await rows(call)).toEqual([]);
+    expect(lines.map((line) => JSON.parse(line) as object)).toEqual([{ error: "attendance_unwritten" }]);
+  });
+
+  it("S4c-2: hang-up, then a leave an hour later: the leaving time is the call's end", async () => {
+    const call = await practice();
+    const a = await seat(call, "caller");
+    await send("participant_joined", call, a);
+    await endedAnHourAgo(call);
+    await joinedEarlier(call);
+    await send("participant_left", call, a);
+    expect(await rows(call)).toEqual([{ ...open(a, call), left_at: await endOf(call), left_source: "event" }]);
+  });
+
+  it("S4c-3: a leave closes only the row of that call, room and connection, once", async () => {
+    const [call, other] = [await practice(), await practice()];
+    const [a, b] = [await seat(call, "caller"), await seat(call, "callee")];
+    for (const who of [a, b]) await send("participant_joined", call, who);
+    // An old room generation, another connection, another call: none of them is this row.
+    await send("participant_left", { callId: call.callId, sid: "RM_old" }, a);
+    await send("participant_left", call, { ...a, participant: `PA_${randomUUID()}` });
+    await send("participant_left", { callId: other.callId, sid: call.sid }, a);
+    expect(await rows(call)).toEqual([open(a, call), open(b, call)]);
+    await send("participant_left", call, a);
+    const [closed, still] = await rows(call);
+    expect(closed).toEqual({ ...open(a, call), left_at: expect.any(Date), left_source: "event" });
+    expect(still).toEqual(open(b, call));
+    await send("participant_left", call, a);
+    expect((await rows(call))[0]).toEqual(closed);
+    expect(removed).toEqual([]);
+  });
+
+  it("S4c-3: a join after the call ended is denied and writes no row; a leave before its join closes nothing", async () => {
+    const call = await practice();
+    const a = await seat(call, "caller");
+    await send("participant_left", call, a);
+    await send("participant_joined", call, a);
+    expect(await rows(call)).toEqual([open(a, call)]);
+    await endedAnHourAgo(call);
+    await send("participant_joined", call, await seat(call, "callee"));
+    expect(await rows(call)).toEqual([open(a, call)]);
+  });
+
+  it("S4c-3: a row still open 60 s after the call's end becomes unknown, and nothing else changes", async () => {
+    const [lost, fresh, running, told] = [await practice(), await practice(), await practice(), await practice()];
+    for (const call of [lost, fresh, running, told]) await send("participant_joined", call, await seat(call, "caller"));
+    await send("participant_left", told, await seat(told, "caller", (await rows(told))[0]!.participant_sid as string));
+    for (const call of [lost, told]) { await endedAnHourAgo(call); await joinedEarlier(call); }
+    await sql(`UPDATE calls SET state = 'ended', end_kind = 'hangup', accept_session_digest = NULL,
+      ended_at = clock_timestamp() WHERE id = $1`, [fresh.callId]);
+    const before = [await rows(fresh), await rows(running), await rows(told)];
+    await closeUnknownAttendance(suite.pool);
+    expect(await rows(lost)).toEqual([expect.objectContaining({ left_at: await endOf(lost), left_source: "unknown" })]);
+    expect([await rows(fresh), await rows(running), await rows(told)]).toEqual(before);
+  });
+
+  it("S4c-3: the maintenance pass closes such a row", async () => {
+    const call = await practice();
+    await send("participant_joined", call, await seat(call, "caller"));
+    await endedAnHourAgo(call);
+    await joinedEarlier(call);
+    const maintained = buildApp({ ...options(), maintenance: true });
+    try {
+      await maintained.ready();
+      await expect.poll(async () => (await rows(call))[0]!.left_source, { timeout: 10_000 }).toBe("unknown");
+    } finally {
+      await maintained.close();
+    }
+  });
+
+  it("S4c-4: a call between friends writes no row", async () => {
+    const world = await createWorld(suite.pool);
+    stub.rooms.set(world.id, { nonce: world.nonce, sid: world.sid });
+    const event = joinedEvent(world, `PA_${randomUUID()}`);
+    expect((await postSigned(app.webhookAddress()!.port, event)).status).toBe(204);
+    await send("participant_left", { callId: world.id, sid: world.sid }, { identity: world.identity.callee, participant: event.participant.sid });
+    expect((await sql("SELECT state, work FROM livekit_inbox WHERE event_id = $1", [event.id]))[0]).toEqual({ state: "done", work: "check" });
+    expect(await sql("SELECT 1 FROM call_attendance WHERE call_id = $1", [world.id])).toEqual([]);
+  });
+
+  it("S4c-5: a leave completes while another session holds the call row, and never goes to the inbox", async () => {
+    const call = await practice();
+    const a = await seat(call, "caller");
+    await send("participant_joined", call, a);
+    const stored = (await sql("SELECT count(*) FROM livekit_inbox"))[0];
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.callId]);
+      await send("participant_left", call, a);
+      expect((await rows(call))[0]!.left_source).toBe("event");
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect((await sql("SELECT count(*) FROM livekit_inbox"))[0]).toEqual(stored);
+  });
+
+  // LiveKit sends one room's events in order and retries a 503 for about 15 s, which would hold the joins behind it.
+  it("S4c-5: a leave that cannot be written is still answered 204, with one fixed code", async () => {
+    const logged: string[] = [];
+    const down = { connect: async () => { throw new Error("no database"); } } as unknown as Pool;
+    const listener = buildWebhookApp({ pool: down, config: suite.config, log: (line) => logged.push(line) });
+    try {
+      await listener.listen({ host: "127.0.0.1", port: 0 });
+      const { port } = listener.server.address() as { port: number };
+      const left = { id: `EV_${randomUUID()}`, event: "participant_left", createdAt: Math.floor(Date.now() / 1000),
+        room: { name: "call_x", sid: "RM_x" }, participant: { identity: "cp_x", sid: "PA_x" } };
+      expect((await postSigned(port, left)).status).toBe(204);
+      expect(logged.map((line) => JSON.parse(line) as object)).toEqual([{ error: "attendance_unwritten" }]);
+      expect((await postSigned(port, { ...left, participant: undefined })).status).toBe(204);
+      expect(logged).toHaveLength(1);
+    } finally {
+      await listener.close();
+    }
+  });
+});
