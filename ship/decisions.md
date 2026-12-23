@@ -5881,3 +5881,9 @@ six are the recommended options"). The operator's message, quoted:
 - Local rehearsal, full tests at each cut point: P1 2e68b772 (backend 1791, mobile 1611, end-to-end), P2 a784310e (1888, 1630), P3 51d3849c (only apps/mobile; mobile 2093). P4 935a706c: green except the three tests of R1, whose patch is tried on that file (ci/restack-rehearsal-r1.patch).
 - For the real groups: if no slice head changes, the group branches are made from exactly these commits. The recipe (how a group follows after the one before was squashed) is in ci/restack-rehearsal.md; it was tried with a simulated squash.
 - Before P1 may be opened: Astra PASS for S4c, S4d (new heads 19377682 and caa0299e) and T-047 S3; the confirmation of the Opus review of S4d; then a fresh Opus and a fresh Astra for the group head (how the slices were joined: conflict C1).
+
+## D-425 (2026-12-23, 13:57 EST): orchestrator (spec owner): correction: the app's test screen for the phones is not built yet
+
+- I told the user today several times that they can use the phone test command with their two phones after its last reviews. That was wrong: the command starts everything and opens the app, but the screen in the app that pairs the two phones (S4.1) and makes the call (S4.2) was designed in D-293 and never built. I noticed it while writing the brief for the measuring part. The user is told now.
+- What the command can already show without that screen: that the computer sees both phones over USB, and that the servers, the port mappings and the app's start work on real phones (the design calls trying this first worth doing).
+- S4.1 starts now (09dc037a, claude3, brief T-039/s4-1-brief.md) on a base with all finished slices (bcad6ac3 = 935a706c + b0c9cdb2). Then S4.2 (the call, the reading line), then S4.4d (measuring). A person hears the other phone after S4.2.
