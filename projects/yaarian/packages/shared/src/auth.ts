@@ -66,3 +66,14 @@ export const RegisterResponse = z.strictObject({
   ageAssurance: AgeAssurance,
 });
 export type RegisterResponse = z.infer<typeof RegisterResponse>;
+
+/**
+ * `POST /v1/session/renew` (no request body): moves the expiry of the session that made the request.
+ * The token does not change and is not repeated here: a lost reply must never lock a person out, and calls
+ * and consent receipts are bound to the session. `DELETE /v1/session` ends that session and answers 204.
+ */
+export const RenewSessionResponse = z.strictObject({
+  /** The new time at which the current session token stops being accepted (UTC). */
+  expiresAt: UtcTimestamp,
+});
+export type RenewSessionResponse = z.infer<typeof RenewSessionResponse>;
