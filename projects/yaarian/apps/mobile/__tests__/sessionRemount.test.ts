@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 
 import App, { AppRoot } from "../App";
 import type { ApiClient } from "../src/api/client";
+import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import type { SessionScope } from "../src/sync/sessionScope";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
@@ -114,6 +115,50 @@ test("a restore under way at the stop opens no session", async () => {
   expect(h.renewals()).toBe(0);
 });
 
+test("a 401 for a renewal sent before the stop changes nothing, also after a new load()", async () => {
+  const late = deferred<Response>();
+  let sent = 0;
+  const h = app({ seed, reply: async () => (++sent === 1 ? late.promise : unanswered()) });
+  await h.auth.load();
+  await flush();
+  h.auth.stop();
+  await h.auth.load();
+  await flush();
+  late.resolve(jsonResponse({ error: "unauthorized" }, 401));
+  await flush();
+  await h.auth.settled();
+  expect(h.auth.getView().state.kind).toBe("signedIn");
+  expect(h.storage.data.has(KEY)).toBe(true);
+});
+
+test("a registration stopped before it is sent is not sent", async () => {
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+  const register = jest.fn<Promise<never>, []>();
+  const auth = new AuthController(new SessionStore(storage, () => INSTALL_ID), register);
+  await auth.load();
+  const gate = deferred<void>();
+  storage.gates.set("get yaarian.installId", gate.promise);
+  const done = auth.register(REGISTER_FORM);
+  await flush();
+  auth.stop();
+  gate.resolve();
+  await done;
+  expect(register).not.toHaveBeenCalled();
+  expect(auth.getView()).toMatchObject({ busy: false, state: { kind: "signedOut" } });
+});
+
+test("a registration that fails after the stop shows no error", async () => {
+  const late = deferred<never>();
+  const auth = new AuthController(new SessionStore(memoryStorage({ "yaarian.installId": INSTALL_ID }), () => INSTALL_ID), () => late.promise);
+  await auth.load();
+  const done = auth.register(REGISTER_FORM);
+  await flush();
+  auth.stop();
+  late.reject(new Error("offline"));
+  await done;
+  expect(auth.getView()).toMatchObject({ error: null, busy: false });
+});
+
 /** One mounted copy of the app with its own store, so only the stop protects the storage. */
 function copy(storage: ReturnType<typeof memoryStorage>, fetchImpl: (url: string) => Promise<Response>) {
   const root = mountShimmed(AppRoot as unknown as (props: object) => Element, {
@@ -162,6 +207,33 @@ test("the unmount closes the session it opened, and a late 401 of its client era
   await (signedIn.props.api as ApiClient).listFriends().catch(() => undefined);
   await flush();
   expect(storage.data.has(KEY)).toBe(true);
+});
+
+test("an unmount during a sign-out leaves the drain to finish, and the server is still told", async () => {
+  quietAppState();
+  const storage = memoryStorage({
+    "yaarian.installId": INSTALL_ID,
+    [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }),
+  });
+  const methods: string[] = [];
+  const root = copy(storage, async (url) => {
+    methods.push(url.endsWith("/renew") ? "renew" : "DELETE");
+    return new Response(null, { status: url.endsWith("/renew") ? 503 : 204 });
+  });
+  await flush();
+  const signedIn = root.render();
+  const scope = signedIn.props.scope as SessionScope;
+  const hangUp = deferred<void>();
+  scope.owned("call", () => ({ finish: () => hangUp.promise, close: () => undefined }));
+  (signedIn.props.onSignOut as () => void)();
+  await flush();
+  unmount();
+  expect(scope.state).toBe("draining");
+  expect(methods).toEqual(["renew"]);
+  hangUp.resolve();
+  await flush();
+  expect(scope.state).toBe("closed");
+  expect(methods).toEqual(["renew", "DELETE"]);
 });
 
 test("every mount of the app uses the same session store", () => {
