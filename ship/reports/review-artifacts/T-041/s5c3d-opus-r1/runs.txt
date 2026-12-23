@@ -1,0 +1,2012 @@
+
+##### none projects/yaarian/services/backend/src/rooms-arrivals.test.ts projects/yaarian/services/backend/src/occupancy-start.test.ts projects/yaarian/services/backend/src/calls-closing.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 966ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 853ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 792ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 821ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 751ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 712ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 812ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 874ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 755ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 730ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 1100ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2110ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 567ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call 822ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken 798ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended 833ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > staging: refused while unproven, required once proven 9ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > production: refused while unproven, required once proven 3ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > development: off by default and free to switch on 3ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > test: off by default and free to switch on 2ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > an ordinary start: the first look comes 3 s after it, not at it 189ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed 424ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > with the flag off LiveKit is never asked 403ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close waits for the pass of the loop that is under way 439ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop at once, not only after the sweep has finished 518ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop before the server drains its open requests 478ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop although an older preClose hook is still waiting 103ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called while onReady waits for Redis: the loop asks nothing 64ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called before the onReady hook has run: the loop asks nothing 64ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a loop that a late onReady hook reaches after the close does not start 381ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is not forgotten by a look while the room is being made: a return does not begin the 30 s anew (1301) 3ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where a return moves nothing 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where somebody new begins it anew 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival after a look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival before any look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441) 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > keeps the wait that runs in the new room when somebody returns during a question (1442) 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 288ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance false it is made 0 times (1321) 853ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance true it is made 1 times (1321) 804ms
+
+ Test Files  3 passed (3)
+      Tests  40 passed (40)
+   Start at  16:26:18
+   Duration  22.58s (tests 94%, import 4%, transform 2%)
+
+(node:4030494) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4030494) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4030494) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+
+##### guardOld projects/yaarian/services/backend/src/rooms-arrivals.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is not forgotten by a look while the room is being made: a return does not begin the 30 s anew (1301) 2ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where a return moves nothing 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where somebody new begins it anew 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival after a look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival before any look 0ms
+ × projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441) 5ms
+   → expected 51 to be 54 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > keeps the wait that runs in the new room when somebody returns during a question (1442) 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 291ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance false it is made 0 times (1321) 718ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance true it is made 1 times (1321) 666ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  16:27:24
+   Duration  2.25s (tests 78%, transform 13%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441)
+AssertionError: expected 51 to be 54 // Object.is equality
+
+- Expected
++ Received
+
+- 54
++ 51
+
+ ❯ projects/yaarian/services/backend/src/rooms-arrivals.test.ts:114:31
+    112|     w.during(() => w.visit("b"));
+    113|     await looks(w, 21, 21);
+    114|     expect(await w.dueAt(24)).toBe(54);
+       |                               ^
+    115|   });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### guardNoRunning projects/yaarian/services/backend/src/rooms-arrivals.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is not forgotten by a look while the room is being made: a return does not begin the 30 s anew (1301) 2ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where a return moves nothing 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where somebody new begins it anew 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival after a look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival before any look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441) 0ms
+ × projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > keeps the wait that runs in the new room when somebody returns during a question (1442) 4ms
+   → expected 48 to be 36 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 268ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance false it is made 0 times (1321) 668ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance true it is made 1 times (1321) 704ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  16:27:26
+   Duration  2.16s (tests 79%, transform 11%, import 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > keeps the wait that runs in the new room when somebody returns during a question (1442)
+AssertionError: expected 48 to be 36 // Object.is equality
+
+- Expected
++ Received
+
+- 36
++ 48
+
+ ❯ projects/yaarian/services/backend/src/rooms-arrivals.test.ts:124:31
+    122|     await looks(w, 6, 12);
+    123|     w.during(() => w.visit("a"));
+    124|     expect(await w.dueAt(15)).toBe(36);
+       |                               ^
+    125|   });
+    126|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### guardOff projects/yaarian/services/backend/src/rooms-arrivals.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is not forgotten by a look while the room is being made: a return does not begin the 30 s anew (1301) 2ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where a return moves nothing 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > counts the 30 s with the new room, where somebody new begins it anew 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival after a look 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > is forgotten when the call ends, for an arrival before any look 0ms
+ × projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441) 3ms
+   → expected 51 to be 54 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > keeps the wait that runs in the new room when somebody returns during a question (1442) 0ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 266ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance false it is made 0 times (1321) 635ms
+ ✓ projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 the loop's memory needs the loop (requires compose) > with maintenance true it is made 1 times (1321) 627ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  16:27:28
+   Duration  2.04s (tests 78%, transform 12%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/rooms-arrivals.test.ts > T-041 S5c3 who has arrived in a call > starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441)
+AssertionError: expected 51 to be 54 // Object.is equality
+
+- Expected
++ Received
+
+- 54
++ 51
+
+ ❯ projects/yaarian/services/backend/src/rooms-arrivals.test.ts:114:31
+    112|     w.during(() => w.visit("b"));
+    113|     await looks(w, 21, 21);
+    114|     expect(await w.dueAt(24)).toBe(54);
+       |                               ^
+    115|   });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### notAwaited projects/yaarian/services/backend/src/occupancy-start.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > staging: refused while unproven, required once proven 11ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > production: refused while unproven, required once proven 4ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > development: off by default and free to switch on 3ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy start rule > test: off by default and free to switch on 2ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > an ordinary start: the first look comes 3 s after it, not at it 182ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed 411ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > with the flag off LiveKit is never asked 388ms
+ × projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close waits for the pass of the loop that is under way 444ms
+   → expected true to be false // Object.is equality
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop at once, not only after the sweep has finished 554ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop before the server drains its open requests 564ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop although an older preClose hook is still waiting 113ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called while onReady waits for Redis: the loop asks nothing 53ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called before the onReady hook has run: the loop asks nothing 59ms
+ ✓ projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a loop that a late onReady hook reaches after the close does not start 370ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  16:27:31
+   Duration  4.46s (tests 90%, transform 6%, import 4%)
+
+(node:4037636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4037636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4037636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close waits for the pass of the loop that is under way
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ projects/yaarian/services/backend/src/occupancy-start.test.ts:125:22
+    123|     try {
+    124|       await new Promise((resolve) => setTimeout(resolve, 300));
+    125|       expect(closed).toBe(false);
+       |                      ^
+    126|     } finally {
+    127|       answers.open();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### missedRequestPool projects/yaarian/services/backend/src/calls-closing.test.ts -t missed call|takes the call exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 874ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 900ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 828ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 814ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 753ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2128ms
+   → expected false to be true // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 570ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed | 9 skipped (16)
+   Start at  16:27:36
+   Duration  8.11s (tests 95%, transform 3%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:200:123
+    198|         for (const client of taken) client.release();
+    199|       }
+    200|       expect(asked.mock.calls.some(([sql]) => String(sql).startsWith("…
+       |                                                                                                                           ^
+    201|     } finally {
+    202|       await own.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### missedAlways projects/yaarian/services/backend/src/calls-closing.test.ts -t missed call|takes the call exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 979ms
+   → expected [ { …(2) } ] to deeply equal []
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 865ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 819ms
+   → expected [ { …(2) } ] to deeply equal []
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 772ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 768ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 1425ms
+   → expected [ { …(2) } ] to deeply equal []
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 528ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed | 9 skipped (16)
+   Start at  16:27:44
+   Duration  7.94s (tests 91%, transform 5%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "account": "acct__Fd2mBkRmFlJj_sxfZ-BReNW",
++     "kind": "call.missed",
++   },
++ ]
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:107:20
+    105|     await settle();
+    106|     expect(closed.frames).toEqual([]);
+    107|     expect(pushes).toEqual([]);
+       |                    ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "account": "acct_HJPqimcEqTVUIiztxWf0juOr",
++     "kind": "call.missed",
++   },
++ ]
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:136:20
+    134|     await settle();
+    135|     expect((await stored(call.id)).state).toBe("expired");
+    136|     expect(pushes).toEqual([]);
+       |                    ^
+    137|   });
+    138|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "account": "acct_Brw5d7UxriswLqwymmscNBd7",
++     "kind": "call.missed",
++   },
++ ]
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:189:22
+    187|       await expired(closed.id);
+    188|       await settle();
+    189|       expect(pushes).toEqual([]);
+       |                      ^
+    190|
+    191|       const missed = await ringing();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+##### missedActiveOnly projects/yaarian/services/backend/src/calls-closing.test.ts -t missed call|takes the call exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 1000ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 904ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 795ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 778ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 728ms
+   → expected [] to deeply equal [ { …(2) } ]
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2133ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 495ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed | 9 skipped (16)
+   Start at  16:27:52
+   Duration  8.49s (tests 93%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+AssertionError: expected [] to deeply equal [ { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "account": "acct_tk_YJrQQhAPq4yjqqAc-3eID",
+-     "kind": "call.missed",
+-   },
+- ]
++ []
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:153:20
+    151|     await expireRingingCalls(services);
+    152|     await settle();
+    153|     expect(pushes).toEqual([{ account: call.callee.accountId, kind: "c…
+       |                    ^
+    154|   });
+    155|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### callFirst projects/yaarian/services/backend/src/calls-closing.test.ts -t missed call|takes the call exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 1032ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 1028ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 1027ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 970ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 753ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2128ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 511ms
+   → could not obtain lock on row in relation "calls"
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed | 9 skipped (16)
+   Start at  16:28:01
+   Duration  9.12s (tests 94%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+error: could not obtain lock on row in relation "calls"
+ ❯ projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ Object.whileHeld projects/yaarian/services/backend/src/test-call-ends.ts:81:7
+     79|         await new Promise((resolve) => setTimeout(resolve, 10));
+     80|       }
+     81|       await before();
+       |       ^
+     82|       await client.query("COMMIT");
+     83|       return await running;
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:211:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 109, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'heapam.c', routine: 'heap_lock_tuple' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### none data/t041-s5c3d-opus-r1/oracle.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+stdout | data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1
+MODEL seed 1: 15000 schedules, 7462 ended, 0 differ. 
+
+ ✓ data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1 3169ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:28:21
+   Duration  3.57s (tests 91%, transform 6%, import 3%)
+
+
+##### guardOld data/t041-s5c3d-opus-r1/oracle.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+stdout | data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1
+MODEL seed 1: 15000 schedules, 7456 ended, 7 differ. too early: 0.0 b let in | 1.0 answer [b] since 1001 | 3.0 a let in | 3.1 b out | 3.3 answer [b,a] since undefined | 6.1 b let in during the question | 7.4 answer [a,b] since undefined | 9.3 answer [a,b] since undefined | 12.0 a out | 12.1 b out | 12.2 a let in during the question | 12.4 error | 15.1 b let in during the question | 15.5 answer [a] since 15506 | 18.1 a out | 19.0 answer [a,b] since undefined | 21.6 answer [b] since 21581 | 24.0 b out | 24.3 answer [] since 21581 | 27.1 a let in during the question | 27.7 answer [a] since 21581 | 30.1 b let in during the question | 31.3 answer [a] since 21581 | 33.9 answer [a,b] since undefined | 36.8 answer [a,b] since undefined | 39.1 b out | 39.2 b let in during the question | 39.3 answer [a,b] since undefined | 42.0 silence | 45.0 room null | 57.2 answer [] since 57215 | 60.9 answer [] since 57215 | 63.0 answer [] since 57215 | 66.2 answer [] since 57215 | 70.0 answer [] since 57215 | 72.8 answer [] since 57215 | 75.3 error | 78.0 room r2 | 78.1 b let in during the question | 79.5 answer [b] since 79475 | 81.0 silence | 99.1 a let in during the question | 99.8 answer [b] since undefined | 102.1 b out | 102.2 b let in during the question | 102.4 error | 105.1 b out | 106.1 answer [a] since 106058 | 108.1 a out | 108.9 answer [] since 106058 | 111.9 answer [] since 106058 | 114.1 a let in during the question | 114.3 answer [] since 106058 | 117.1 a out | 117.2 b let in during the question | 117.3 b out | 118.1 answer [] since 106058 | 120.0 a let in | 120.1 a out | 121.6 answer [] since 106058 | 124.0 answer [] since 106058 | 126.7 answer [] since 106058 | 129.1 a let in during the question | 129.9 answer [] since 106058 | 132.0 a out | 133.1 answer [] since 106058
+
+ × data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1 3833ms
+   → expected 7 to be +0 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  16:28:25
+   Duration  4.28s (tests 91%, transform 5%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1
+AssertionError: expected 7 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 7
+
+ ❯ data/t041-s5c3d-opus-r1/oracle.test.ts:115:17
+    113|   }
+    114|   console.log(`MODEL seed ${SEED}: ${RUNS} schedules, ${ended} ended, …
+    115|   expect(count).toBe(0);
+       |                 ^
+    116| }, 100_000);
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### guardNoRunning data/t041-s5c3d-opus-r1/oracle.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+stdout | data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1
+MODEL seed 1: 15000 schedules, 7095 ended, 367 differ. missed: 0.4 error | 3.1 a let in during the question | 3.1 answer [] since undefined | 6.1 a out | 6.7 answer [a] since 6734 | 9.1 a let in during the question | 9.5 answer [] since 6734 | 13.0 answer [a] since 6734 | 15.1 b let in during the question | 15.8 answer [a,b] since undefined | 18.2 answer [a,b] since undefined | 21.0 silence | 33.1 a out | 33.9 answer [a,b] since undefined | 36.5 error | 39.0 a let in | 39.1 a out | 40.2 answer [b] since 40175 | 42.5 answer [b] since 40175 | 45.4 answer [b] since 40175 | 48.0 b out | 48.0 room r2 | 49.4 answer [] since 49404 | 51.1 b let in during the question | 51.4 error | 54.1 b out | 54.2 a let in during the question | 54.4 answer [b] since 49404 | 57.1 a out | 57.4 answer [a] since 49404 | 61.2 answer [] since 49404 | 63.1 answer [] since 49404 | 67.2 answer [] since 49404 | 69.3 answer [] since 49404 | 72.0 b let in | 73.0 error | 75.0 b out | 75.1 a let in during the question | 75.3 answer [a] since 49404 | 78.1 a out | 78.6 answer [a] since 49404 | 81.0 a let in | 81.2 answer [a] since 49404
+
+ × data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1 2611ms
+   → expected 367 to be +0 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  16:28:30
+   Duration  3.29s (tests 82%, transform 11%, import 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 1
+AssertionError: expected 367 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 367
+
+ ❯ data/t041-s5c3d-opus-r1/oracle.test.ts:115:17
+    113|   }
+    114|   console.log(`MODEL seed ${SEED}: ${RUNS} schedules, ${ended} ended, …
+    115|   expect(count).toBe(0);
+       |                 ^
+    116| }, 100_000);
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### none data/t041-s5c3d-opus-r1/oracle.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+stdout | data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 2
+MODEL seed 2: 15000 schedules, 7408 ended, 0 differ. 
+
+ ✓ data/t041-s5c3d-opus-r1/oracle.test.ts > the loop agrees with the oracle at every look, seed 2 2601ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:28:33
+   Duration  3.02s (tests 88%, transform 7%, import 5%)
+
+
+##### none data/t041-s5c3d-opus-r1/rooms-model.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+stdout | data/t041-s5c3d-opus-r1/rooms-model.test.ts > quiet: never with two in, never under 29.75 s, about 36.5 s at most after the last reason or room
+{"label":"quiet","runs":4000,"ends":4000,"together":0,"shortestSeen":29944.726891330352,"shortestParted":23.203727520638495,"partedUnder20":203,"partedUnder27":282,"partedUnder29_7":350,"medianLate":31417.683585324005,"longestLate":35321.07178254242,"over36_5":0} 
+longest: 2.09 room r1 | 7.08 B in r1 | 7.14 first of B | 33.83 B out | 33.83 room r2 | 39.10 B in r2 | 50.58 B out | 68.15 B in r2 | 69.04 B out | 71.24 ENDED 
+soonest after a pair: 0.61 room r1 | 2.96 B in r1 | 3.00 first of B | 5.44 B out | 5.44 room null | 8.10 room r2 | 14.01 B in r2 | 16.33 B out | 16.33 room null | 18.57 room r3 | 23.95 B in r3 | 28.84 A in r3 | 28.85 first of A | 31.20 A out | 34.88 A in r3 | 43.19 B out | 43.27 B in r3 | 45.15 B out | 46.98 B in r3 | 47.66 B out | 70.82 B in r3 | 73.17 B out | 73.20 ENDED
+
+ ✓ data/t041-s5c3d-opus-r1/rooms-model.test.ts > quiet: never with two in, never under 29.75 s, about 36.5 s at most after the last reason or room 486ms
+stdout | data/t041-s5c3d-opus-r1/rooms-model.test.ts > errors, slow answers: never with two in, never under 29.75 s
+{"label":"trouble","runs":4000,"ends":4000,"together":0,"shortestSeen":29962.425602256182,"shortestParted":26.293248333546217,"partedUnder20":183,"partedUnder27":248,"partedUnder29_7":282,"medianLate":35483.08689696828,"longestLate":198845.31633250706,"over36_5":1682} 
+longest: 0.08 room r1 | 2.13 A in r1 | 2.21 first of A | 3.08 A out | 25.50 room null | 26.09 room r2 | 26.63 room null | 28.01 room r3 | 232.55 ENDED 
+soonest after a pair: 1.38 A in r1 | 1.42 first of A | 2.01 B in r1 | 2.05 first of B | 3.44 A out | 14.85 A in r1 | 17.42 B out | 32.17 A out | 33.75 B in r1 | 34.82 A in r1 | 35.76 A out | 35.78 ENDED
+
+ ✓ data/t041-s5c3d-opus-r1/rooms-model.test.ts > errors, slow answers: never with two in, never under 29.75 s 650ms
+stdout | data/t041-s5c3d-opus-r1/rooms-model.test.ts > outages: never with two in, never under 29.75 s
+{"label":"outages","runs":4000,"ends":4000,"together":0,"shortestSeen":30246.589288820513,"shortestParted":1299.8985406563297,"partedUnder20":57,"partedUnder27":89,"partedUnder29_7":104,"medianLate":72687.96154516171,"longestLate":178928.80286370378,"over36_5":3395} 
+longest: 1.55 room r1 | 3.34 A in r1 | 3.41 first of A | 4.21 A out | 21.42 A in r1 | 22.79 A out | 22.85 A in r1 | 24.50 A out | 28.76 LiveKit away for 6.0 | 31.50 A in r1 | 32.26 A out | 57.08 A in r1 | 57.27 A out | 64.68 LiveKit away for 18.7 | 109.70 LiveKit away for 14.5 | 182.34 ENDED 
+soonest after a pair: 1.13 room r1 | 2.99 A in r1 | 3.00 first of A | 6.32 A out | 6.32 room r2 | 8.34 A in r2 | 8.42 A out | 8.42 room null | 11.20 room r3 | 14.04 LiveKit away for 5.9 | 16.64 A in r3 | 16.75 A out | 17.81 A in r3 | 24.09 B in r3 | 24.11 first of B | 29.75 LiveKit away for 9.4 | 40.72 LiveKit away for 6.8 | 52.26 B out | 54.98 A out | 58.25 B in r3 | 83.71 A in r3 | 85.81 A out | 87.11 ENDED
+
+ ✓ data/t041-s5c3d-opus-r1/rooms-model.test.ts > outages: never with two in, never under 29.75 s 726ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:28:37
+   Duration  2.32s (tests 83%, transform 10%, import 7%)
+
+
+##### foregroundAsBefore projects/yaarian/services/backend/src/calls-closing.test.ts -t missed call exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 852ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 788ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 729ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 724ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 747ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 3098ms
+   → expected [] to deeply equal [ { …(2) } ]
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed | 10 skipped (16)
+   Start at  16:28:40
+   Duration  8.48s (tests 92%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+AssertionError: expected [] to deeply equal [ { …(2) } ]
+
+Compared values have no visual difference.
+
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:196:41
+    194|         await theirs.ringOut(suite.pool, missed.id);
+    195|         await expired(missed.id);
+    196|         await expect.poll(() => pushes).toEqual([{ account: missed.cal…
+       |                                         ^
+    197|       } finally {
+    198|         for (const client of taken) client.release();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:196:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### none projects/yaarian/services/backend/src/calls-end-races.test.ts -t the closing beside|a clean-up beside exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock 1792ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock 3462ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock 3545ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock 1925ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock 5270ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock 1316ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock 1579ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock 1639ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock 1574ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 64ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 74ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 13 skipped (24)
+   Start at  16:28:48
+   Duration  23.67s (tests 98%, transform 1%, import 1%)
+
+
+##### closingWaits projects/yaarian/services/backend/src/calls-end-races.test.ts -t that holds the row exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock
+ × projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 20164ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 144ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 22 skipped (24)
+   Start at  16:29:12
+   Duration  21.90s (tests 98%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ projects/yaarian/services/backend/src/calls-end-races.test.ts:226:50
+    224|     try {
+    225|       await asked.passed; // the clean-up is at LiveKit, with the call…
+    226|       expect((await againOn503(run)).statusCode).toBe(201);
+       |                                                  ^
+    227|       expect(await stored(call.id)).toEqual({ state: "accepted", rooms…
+    228|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### closingNoLock projects/yaarian/services/backend/src/calls-end-races.test.ts -t that holds the row exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock
+ × projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 20130ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 117ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 22 skipped (24)
+   Start at  16:29:34
+   Duration  21.82s (tests 98%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ projects/yaarian/services/backend/src/calls-end-races.test.ts:226:50
+    224|     try {
+    225|       await asked.passed; // the clean-up is at LiveKit, with the call…
+    226|       expect((await againOn503(run)).statusCode).toBe(201);
+       |                                                  ^
+    227|       expect(await stored(call.id)).toEqual({ state: "accepted", rooms…
+    228|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### closingNoEnd projects/yaarian/services/backend/src/calls-end-races.test.ts -t that holds the row exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 143ms
+ × projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 10033ms
+   → expected undefined to be defined
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 22 skipped (24)
+   Start at  16:29:57
+   Duration  12.10s (tests 93%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call
+AssertionError: expected undefined to be defined
+ ❯ projects/yaarian/services/backend/src/calls-end-races.test.ts:252:102
+    250|       closing = againOn503(run);
+    251|       let closer: number | undefined;
+    252|       await expect.poll(async () => (closer = await behind(pid)), { ti…
+       |                                                                                                      ^
+    253|       cleaning = retryRoomCleanup(services);
+    254|       await expect.poll(() => behind(closer!), { timeout: 4_000, inter…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ projects/yaarian/services/backend/src/calls-end-races.test.ts:252:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### storedBut503 projects/yaarian/services/backend/src/calls-closing.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 940ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 847ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 883ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 923ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 745ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 708ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 822ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 820ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 851ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 744ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 778ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2168ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 556ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call 852ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken 838ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended 840ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:30:09
+   Duration  16.31s (tests 95%, transform 3%, import 2%)
+
+
+##### spurious503 projects/yaarian/services/backend/src/calls-closing.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 965ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 918ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 965ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 921ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 752ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 752ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 874ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 895ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 802ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 1000ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 782ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2101ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 585ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call 862ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken 834ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended 874ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:30:26
+   Duration  16.90s (tests 95%, transform 3%, import 2%)
+
+
+##### none projects/yaarian/services/backend/src/calls-end-twin.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or blocks: the other person gets the same 970ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or blocks: the other person gets the same 780ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or blocks: the other person gets the same 831ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or blocks: the other person gets the same 811ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or blocks: the other person gets the same 542ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or blocks: the other person gets the same 564ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or closes the account: the other person gets the same 767ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or closes the account: the other person gets the same 753ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or closes the account: the other person gets the same 699ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or closes the account: the other person gets the same 803ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or closes the account: the other person gets the same 570ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or closes the account: the other person gets the same 569ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the blocker's open friend request: the block also shows it as cancelled 604ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the other person's open friend request: the block also shows it as declined 604ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the caller blocks reads like one that runs out by itself 3192ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the callee blocks reads like one that runs out by itself 3184ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:30:43
+   Duration  17.58s (tests 97%, transform 1%, import 1%)
+
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049088) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+
+##### storedBut503 projects/yaarian/services/backend/src/calls-end-twin.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or blocks: the other person gets the same 1074ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or blocks: the other person gets the same 810ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or blocks: the other person gets the same 827ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or blocks: the other person gets the same 839ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or blocks: the other person gets the same 572ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or blocks: the other person gets the same 556ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or closes the account: the other person gets the same 802ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or closes the account: the other person gets the same 799ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or closes the account: the other person gets the same 823ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or closes the account: the other person gets the same 875ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or closes the account: the other person gets the same 584ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or closes the account: the other person gets the same 585ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the blocker's open friend request: the block also shows it as cancelled 607ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the other person's open friend request: the block also shows it as declined 578ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the caller blocks reads like one that runs out by itself 3228ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the callee blocks reads like one that runs out by itself 3245ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:31:01
+   Duration  18.32s (tests 97%, transform 2%, import 1%)
+
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4049825) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+
+##### liveCall503 projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 958ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 813ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 876ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 929ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 741ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 780ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 10 skipped (16)
+   Start at  16:31:37
+   Duration  6.90s (tests 89%, transform 6%, import 5%)
+
+
+##### none projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 960ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 880ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 938ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 887ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 715ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 698ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 10 skipped (16)
+   Start at  16:31:44
+   Duration  6.70s (tests 90%, transform 6%, import 4%)
+
+
+##### liveCall503 projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 575ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 886ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 572ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 862ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 394ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 711ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 10 skipped (16)
+   Start at  16:31:51
+   Duration  5.59s (tests 91%, transform 5%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ closes projects/yaarian/services/backend/src/calls-closing.test.ts:77:37
+     75|     const other = await listen(call[side === "caller" ? "callee" : "ca…
+     76|     expect(closed.socket.readyState).toBe(WebSocket.OPEN);
+     77|     expect(await close(call[side])).toBe(201);
+       |                                     ^
+     78|     return { closed, other };
+     79|   }
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:90:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### storedBut503 projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 485ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 778ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 456ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 833ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 354ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 711ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 10 skipped (16)
+   Start at  16:31:57
+   Duration  4.79s (tests 90%, transform 6%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ closes projects/yaarian/services/backend/src/calls-closing.test.ts:77:37
+     75|     const other = await listen(call[side === "caller" ? "callee" : "ca…
+     76|     expect(closed.socket.readyState).toBe(WebSocket.OPEN);
+     77|     expect(await close(call[side])).toBe(201);
+       |                                     ^
+     78|     return { closed, other };
+     79|   }
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:90:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### none projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 870ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 811ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 850ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 815ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 712ms
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 703ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 10 skipped (16)
+   Start at  16:32:02
+   Duration  6.25s (tests 90%, transform 6%, import 4%)
+
+
+##### liveCall503 projects/yaarian/services/backend/src/calls-closing.test.ts -t as that person's own act exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 517ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 816ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 567ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 855ms
+ × projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 423ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 723ms
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken
+ ↓ projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 10 skipped (16)
+   Start at  16:32:09
+   Duration  5.42s (tests 89%, transform 6%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only
+ FAIL  projects/yaarian/services/backend/src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ closes projects/yaarian/services/backend/src/calls-closing.test.ts:77:37
+     75|     const other = await listen(call[side === "caller" ? "callee" : "ca…
+     76|     expect(closed.socket.readyState).toBe(WebSocket.OPEN);
+     77|     expect(await close(call[side])).toBe(201);
+       |                                     ^
+     78|     return { closed, other };
+     79|   }
+ ❯ projects/yaarian/services/backend/src/calls-closing.test.ts:90:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### liveCall503 projects/yaarian/services/backend/src/auth/replace.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+No test files found, exiting with code 1
+
+filter: projects/yaarian/services/backend/src/auth/replace.test.ts
+include: data/t041-s5c3d-opus-r1/*.test.ts, projects/yaarian/services/backend/src/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
+
+##### storedBut503 projects/yaarian/services/backend/src/auth/replace.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+No test files found, exiting with code 1
+
+filter: projects/yaarian/services/backend/src/auth/replace.test.ts
+include: data/t041-s5c3d-opus-r1/*.test.ts, projects/yaarian/services/backend/src/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
+
+##### liveCall503 projects/yaarian/services/backend/src/auth/replace.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 70ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 77ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 70ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 101ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 60ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 36ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 34ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 88ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 303ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 81ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 55ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 148ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 61ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 369ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 147ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 93ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 130ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 68ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 59ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 76ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 123ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 125ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 177ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 148ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 292ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 355ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 672ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 142ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 430ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 79ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 297ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 603ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1012ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  16:32:27
+   Duration  8.30s (tests 92%, transform 5%, import 3%)
+
+
+##### storedBut503 projects/yaarian/services/backend/src/auth/replace.test.ts exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 108ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 60ms
+   → {"error":"internal"}: expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 88ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 86ms
+   → {"error":"internal"}: expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 80ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 83ms
+   → expected [ 500, { error: 'internal' } ] to deeply equal [ 401, { error: 'unauthorized' } ]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 50ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 37ms
+   → {"error":"internal"}: expected 503 to be 201 // Object.is equality
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 329ms
+   → expected [ Array(2) ] to deeply equal [ Array(2) ]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 122ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 68ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 268ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 88ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 352ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 105ms
+   → expected [ 201, 503 ] to deeply equal [ 201, 201 ]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 81ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 127ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 84ms
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 59ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 99ms
+   → expected 503 to be 201 // Object.is equality
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 110ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 70ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 118ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 144ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 63ms
+   → {"error":"internal"}: expected 503 to be 201 // Object.is equality
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 64ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 559ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 112ms
+   → expected 503 to be 201 // Object.is equality
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 384ms
+   → internal
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 43ms
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 298ms
+   → expected [ 201, 201, 503, 503, 201, 503 ] to deeply equal [ 201, 201, 201, 201, 201, 201 ]
+ × projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 570ms
+   → expected [ 201, 503 ] to deeply equal [ 201, 201 ]
+ ✓ projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1032ms
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 17 passed (33)
+   Start at  16:32:36
+   Duration  7.41s (tests 94%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid
+AssertionError: {"error":"internal"}: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ created projects/yaarian/services/backend/src/auth/replace.test.ts:59:48
+     57|   const created = async (installId: string = randomUUID(), name = hand…
+     58|     const response = await register(installId, name, close);
+     59|     expect(response.statusCode, response.body).toBe(201);
+       |                                                ^
+     60|     return RegisterResponse.parse(response.json());
+     61|   };
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:126:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it
+AssertionError: expected [ 500, { error: 'internal' } ] to deeply equal [ 401, { error: 'unauthorized' } ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   500,
+    {
+-     "error": "unauthorized",
++     "error": "internal",
+    },
+  ]
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:180:50
+    178|       expect(isReplaced).toBe(true);
+    179|       const after = await call(first, "GET", url);
+    180|       expect([during.statusCode, during.json()]).toEqual([401, { error…
+       |                                                  ^
+    181|       expect([during.statusCode, during.json()]).toEqual([after.status…
+    182|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies
+AssertionError: {"error":"internal"}: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ created projects/yaarian/services/backend/src/auth/replace.test.ts:59:48
+     57|   const created = async (installId: string = randomUUID(), name = hand…
+     58|     const response = await register(installId, name, close);
+     59|     expect(response.statusCode, response.body).toBe(201);
+       |                                                ^
+     60|     return RegisterResponse.parse(response.json());
+     61|   };
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:194:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+    "a received request, cancelled",
+-   201,
++   503,
+  ]
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:225:68
+    223|       const phone = randomUUID();
+    224|       await done(await created(phone), await created());
+    225|       expect([name, (await register(phone, handle())).statusCode]).toE…
+       |                                                                    ^
+    226|     }
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:298:75
+    296|       for (const read of reads) expect(read).not.toHaveBeenCalled();
+    297|       vi.restoreAllMocks();
+    298|       expect((await register(phone, handle(), value, logged)).statusCo…
+       |                                                                           ^
+    299|       expect(lines.length).toBeGreaterThan(0);
+    300|       expect(lines.join("\n")).not.toContain(value);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken
+AssertionError: expected [ 201, 503 ] to deeply equal [ 201, 201 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   201,
++   503,
+  ]
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:360:56
+    358|       await hold.release();
+    359|       const replies = [await first.promise, await second.promise];
+    360|       expect(replies.map((reply) => reply.statusCode)).toEqual([201, 2…
+       |                                                        ^
+    361|       const [a, b] = replies.map((reply) => RegisterResponse.parse(rep…
+    362|       expect([(await row(a!.accountId)).status, (await row(b!.accountI…
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:423:54
+    421|       await busy.client.query("UPDATE accounts SET status = 'active' W…
+    422|       await busy.commit();
+    423|       expect((await replacement.promise).statusCode).toBe(201);
+       |                                                      ^
+    424|     }));
+    425|
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+ ❯ movedOn projects/yaarian/services/backend/src/auth/replace.test.ts:460:58
+    458|     const first = await register(phone, handle());
+    459|     if (first.statusCode === 201) return RegisterResponse.parse(first.…
+    460|     return created(phone, handle(), ExistingAccountValue.parse(first.h…
+       |                                                          ^
+    461|   };
+    462|   const blocked = async (by: RegisterResponse, of: RegisterResponse) =…
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:475:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [], message: 'Invalid input: expected string, received undefined' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [], message: 'Invalid input: expected string, received undefined' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:508:96
+    506|     const second = await s.park(s.role("too"), send(s, s.role("too"), …
+    507|     await hold.release();
+    508|     const [a, b] = [await first.promise, await second.promise].map((re…
+       |                                                                                                ^
+    509|     expect(await blocked(a!, b!)).toBe(true);
+    510|   }));
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:508:64
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply
+AssertionError: {"error":"internal"}: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ created projects/yaarian/services/backend/src/auth/replace.test.ts:59:48
+     57|   const created = async (installId: string = randomUUID(), name = hand…
+     58|     const response = await register(installId, name, close);
+     59|     expect(response.statusCode, response.body).toBe(201);
+       |                                                ^
+     60|     return RegisterResponse.parse(response.json());
+     61|   };
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:517:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+ ❯ movedOn projects/yaarian/services/backend/src/auth/replace.test.ts:460:58
+    458|     const first = await register(phone, handle());
+    459|     if (first.statusCode === 201) return RegisterResponse.parse(first.…
+    460|     return created(phone, handle(), ExistingAccountValue.parse(first.h…
+       |                                                          ^
+    461|   };
+    462|   const blocked = async (by: RegisterResponse, of: RegisterResponse) =…
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:539:60
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [], message: 'Invalid input: expected string, received undefined' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [], message: 'Invalid input: expected string, received undefined' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:621:52
+    619|       await sweep.commit();
+    620|     }
+    621|     expect((await replacement.promise).statusCode).toBe(201);
+       |                                                    ^
+    622|     const { rows } = await db.pool.query("SELECT status FROM friend_re…
+    623|       [[overdue, open], open]);
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161)
+Error: internal
+ ❯ projects/yaarian/services/backend/src/auth/replace.ts:62:109
+     61|         } catch (error) {
+     62|           // A phone with an account: wait for a slot without a connec…
+     63|           if (error instanceof NeedsSlot) release = await slots.acquir…
+       |     ^
+     64|           else if (error instanceof Restart) restarts++;
+     65|           else throw error;
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:651:13
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 503, code: 'internal', commit: false, logCode: undefined }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122)
+AssertionError: expected [ 201, 201, 503, 503, 201, 503 ] to deeply equal [ 201, 201, 201, 201, 201, 201 ]
+
+- Expected
++ Received
+
+  [
+    201,
+    201,
+-   201,
+-   201,
+-   201,
++   503,
++   503,
+    201,
++   503,
+  ]
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:692:53
+    690|       expect([uninvolved.statusCode, fresh.statusCode, await waitingOn…
+    691|       await slow.commit();
+    692|       expect(await Promise.all([first, ...others])).toEqual(Array(6).f…
+       |                                                     ^
+    693|     } finally {
+    694|       await small.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  projects/yaarian/services/backend/src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up
+AssertionError: expected [ 201, 503 ] to deeply equal [ 201, 201 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   201,
++   503,
+  ]
+
+ ❯ projects/yaarian/services/backend/src/auth/replace.test.ts:731:37
+    729|     await bothSlotsTaken();
+    730|     await again.commit();
+    731|     expect(await Promise.all(next)).toEqual([201, 201]);
+       |                                     ^
+    732|     // The one that hung up while it waited for a slot did not run.
+    733|     expect((await row(accounts[2]!.accountId)).status).toBe("active");
+ ❯ scenario projects/yaarian/services/backend/src/auth/replace.test.ts:317:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+##### liveCall503 projects/yaarian/services/backend/src/calls-end-races.test.ts -t the closing beside|a clean-up beside exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock
+ ↓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock 1784ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock 5097ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock 3445ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock 1998ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock 5915ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock 1706ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock 1642ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock 1825ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock 1613ms
+ ✓ projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 72ms
+ × projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 98ms
+   → expected { state: 'ended', rooms: 1 } to deeply equal { state: 'ended', rooms: +0 }
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed | 13 skipped (24)
+   Start at  16:32:53
+   Duration  26.71s (tests 98%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call
+AssertionError: expected { state: 'ended', rooms: 1 } to deeply equal { state: 'ended', rooms: +0 }
+
+- Expected
++ Received
+
+  {
+-   "rooms": 0,
++   "rooms": 1,
+    "state": "ended",
+  }
+
+ ❯ projects/yaarian/services/backend/src/calls-end-races.test.ts:261:35
+    259|     expect((await closing).statusCode).toBe(201);
+    260|     await cleaning;
+    261|     expect(await stored(call.id)).toEqual({ state: "ended", rooms: 0 }…
+       |                                   ^
+    262|     await toldOnce(call);
+    263|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+##### liveCall503 projects/yaarian/services/backend/src/calls-end-twin.test.ts exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus
+
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or blocks: the other person gets the same 901ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or blocks: the other person gets the same 760ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or blocks: the other person gets the same 822ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or blocks: the other person gets the same 900ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or blocks: the other person gets the same 523ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or blocks: the other person gets the same 573ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or closes the account: the other person gets the same 789ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or closes the account: the other person gets the same 796ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or closes the account: the other person gets the same 855ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or closes the account: the other person gets the same 847ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or closes the account: the other person gets the same 583ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or closes the account: the other person gets the same 590ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the blocker's open friend request: the block also shows it as cancelled 611ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the other person's open friend request: the block also shows it as declined 572ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the caller blocks reads like one that runs out by itself 3467ms
+ ✓ projects/yaarian/services/backend/src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the callee blocks reads like one that runs out by itself 3223ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:33:20
+   Duration  18.21s (tests 97%, transform 2%, import 1%)
+
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4060723) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

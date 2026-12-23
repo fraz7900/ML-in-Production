@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "341e9b72217fed79cc2e9014abb84aaa885dbf84",
+  "base": "939b2efc0918a729cfeb1cdc53ffa2fa3cfdb8ac",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "239cdf96-a409-487d-a631-b2e5aa178918"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts"
+  ],
+  "written_at": "2026-12-23T21:34:27.824761+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus review of T-041 S5c3d (939b2efc..341e9b72), head 341e9b72. No BLOCKER, no MAJOR, 2 MINOR (F-T-041-1541, 1542). All seven earlier findings are fixed, and the fault behind each code or test point turns its own test red. POOL: pushPool gives the delivery pool for the foreground and the maintenance pool, which are the only two pools that reach expired() in the app (requests, ring sweep, join check, reconcile); friendshipPushEligible uses the same mapping as before, so chat.message and consent.mutual are unchanged; no use of sendPool is left. LOOP: the new order is right. An oracle of my own, written from the rule and compared at every look (two people, room changes, no room, silences of 3 to 20 s, errors, joins before and after the answer is read): 2 x 15,000 schedules, 0 differences; with the old guard 7 differ in 15,000 (too early), without `!running` 367. The room model of the S5c3b review (4,000 schedules in each of three settings, new seed): never an end with two people in, shortest seen time 29.94 s, quiet longest 35.3 s, 0 over 36.5 s. RETRY: it can hide a real fault, see 1541. THE TIME LIMITS THAT STILL INCLUDE THE WAIT FOR THE SHARED KEY: the text does not name the two tests; I read them as 'does not wait for a held call row' (under 2 s) and 'takes the call's row only after the friend requests are ended' (whileHeld gives up after about 3 s). Right to leave: a foreign holder can only make them red without a fault, never green with one. The first limit could be 4 s without losing anything, because a closing that waits for the row needs its whole 5 s. EXISTING TESTS: changed as the text says; the only softening is the retry. TEXTS: true except 1542. RUN, single files with one worker, breakages in memory with --fsModuleCache=false: rooms-arrivals, occupancy-start, calls-closing and calls-end-twin whole and green; calls-end-races only the 11 closing cases, green; auth/replace.test.ts only with two breakages; 15 breakages; typecheck of the backend and lint of the 12 changed files clean. NOT VERIFIED: full suite, test:e2e, scripts/check.sh, the lock scan, the other cases of calls-end-races, a real LiveKit or push provider, the cause of the one failure of 1443.",
+    "findings": [
+      {
+        "id": "F-T-041-1541",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-call-ends.ts",
+        "line": 17,
+        "title": "The retry accepts every 503, also a quick one that has nothing to do with the shared key, so a closing that wrongly refuses every second time stays green",
+        "evidence": "[ordinary mistake] Breakage liveCall503: every second closing that has just ended a live call answers 503 at once and is rolled back. calls-closing (the six 'own act' cases) and calls-end-twin (16 of 16) stay green, and so do 10 of the 11 closing cases of calls-end-races; only the forced case 'a clean-up beside the closing' turned red, because the refused first attempt let the clean-up go ahead. auth/replace.test.ts stays green too (33 of 33), as it has no live call. Without the retry the same breakage turns three of the six 'own act' cases red at once. Breakage storedBut503 (stored, but answered 503) is also green in calls-closing and calls-end-twin, but there replace.test.ts goes red (16 cases), so that one is not hidden overall. MINOR: the code is right today and only the tests lose this. Repair: ask again only after a 503 that took the closing's time (a wait for the key uses up the 5 s of REGISTRATION_BUDGET_MS); a quick 503 is then still a failure. Tried in memory with 'more than 4 s': green without a breakage, and red with liveCall503 (three of the six cases).",
+        "test": "node data/t041-s5c3d-opus-r1/run.mjs liveCall503 projects/yaarian/services/backend/src/calls-closing.test.ts -t \"as that person's own act\" (green, should be red); the same with NORETRY=1 or SOON=1 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-call-ends.ts",
+        "line": 16,
+        "title": "The comment says the closing is asked again 'as the app would', but the app does not ask again by itself",
+        "evidence": "[ordinary mistake] AuthController.register (apps/mobile/src/session/authController.ts:363) sends the registration once; on a failure it shows the message and stops, and the person has to tap again. The app also does not send the header that names the account to close yet (no use of closeAccount or CLOSE_ACCOUNT_HEADER in apps/mobile). Repair: 'as a person would who tries again', or leave the half sentence out.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 177,
+        "title": "The missed-call check asks the delivery pool",
+        "evidence": "[missing context] With the check back on the foreground pool (foregroundAsBefore) the new four-pool test is red: no push at all. With the sweep's own pool (missedRequestPool) the push goes out, but the line that asks which pool was used is red.",
+        "test": "MUTANT foregroundAsBefore, missedRequestPool, missedAlways with calls-closing.test.ts -t 'missed call'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 218,
+        "title": "A 503 no longer fails the races, and both orders with the clean-up are forced",
+        "evidence": "[missing context] Closing without SKIP LOCKED, or without a lock: the case 'a clean-up that holds the row' is red. Closing that ends no call: the case 'the closing that holds the row' is red. Older clean-ups are removed before each round. The retry itself is a little too wide: 1541.",
+        "test": "MUTANT closingWaits, closingNoLock, closingNoEnd with calls-end-races.test.ts -t 'that holds the row'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-closing.test.ts",
+        "line": 147,
+        "title": "The three statements now have tests",
+        "evidence": "[ordinary mistake] status = 'active' turns the suspended-callee case red; the call ended before the friend requests turns 'takes the call's row only after ...' red; the pool is covered by 1421. Each breakage turns only its own case red.",
+        "test": "MUTANT missedActiveOnly, callFirst with calls-closing.test.ts -t 'missed call|takes the call'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1424",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 67,
+        "title": "README, the comment in must-end.ts and the head of the race tests say what the closing does",
+        "evidence": "[ordinary mistake] README line 56 was corrected in S5c3c (939b2efc) and agrees with endCallOf; the two comments are corrected here and are true.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1441",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 94,
+        "title": "After a silence no wait starts with an answer that misses a newcomer",
+        "evidence": "[ordinary mistake] The new case gives 54 and with the old guard 51 (red). My oracle finds 0 differences in 30,000 schedules; the old guard differs in 7 of 15,000, the first one shown being an end that comes too early.",
+        "test": "MUTANT guardOld with rooms-arrivals.test.ts and with data/t041-s5c3d-opus-r1/oracle.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms-arrivals.test.ts",
+        "line": 117,
+        "title": "A test notices when a return during a question ends the wait that runs",
+        "evidence": "[ordinary mistake] Without `!running` the new case gives 48 instead of 36 (red). The second half of 1442 (who arrived before the first watch) has no test of its own; the first review had already left that open as optional, with one look more as its only effect.",
+        "test": "MUTANT guardNoRunning with rooms-arrivals.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1064",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/occupancy-start.test.ts",
+        "line": 116,
+        "title": "A test shows that a close waits for the pass under way",
+        "evidence": "[ordinary mistake] With `await running` taken out of the loop's close the new case is red, the other 13 stay green.",
+        "test": "MUTANT notAwaited with occupancy-start.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
