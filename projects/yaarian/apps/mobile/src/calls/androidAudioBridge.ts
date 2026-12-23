@@ -1,7 +1,7 @@
 import type { AudioConfiguration } from "@livekit/react-native";
 
 import { defaultSchedule } from "../sync/resource";
-import { createAudioQueue, type AudioAck, type AudioBridge, type AudioQueue, type AudioRoute } from "./audioQueue";
+import { type AudioAck, type AudioBridge, type AudioRoute } from "./audioQueue";
 
 /**
  * Earpiece-first order for Android voice calls. The library defaults to speaker before earpiece
@@ -15,7 +15,12 @@ export const AUDIO_CONFIRM_TIMEOUT_MS = 2_000;
 /** Polling interval while waiting for native audio output state. */
 export const AUDIO_POLL_INTERVAL_MS = 25;
 
-/** Short bound for the one final read performed after the main deadline passes (F-T-039-441). */
+/**
+ * Bound for the one final read after the main deadline passes (D-307 (1), D-326).
+ * The app waits at most 250 ms for the last answer, counted while it runs. An answer that is already there when a paused
+ * app wakes up counts, whatever the clock says, because it is the phone's true state and nothing but this queue starts
+ * or stops the session. An answer that arrives after the timer has fired does not count.
+ */
 export const AUDIO_FINAL_READ_TIMEOUT_MS = 250;
 
 /** The slice of `@livekit/react-native`'s `AudioSession` used by this bridge. */
@@ -40,8 +45,9 @@ const defaultNow = (): number => performance.now();
 type StepResult<T> = { ok: true; value: T } | { ok: false };
 
 /**
- * Runs one native step bounded by the remaining time budget using the injected cancellable timer.
- * Any throw or late settlement after timeout is ignored so it cannot reject or mutate bridge state.
+ * Runs one native step bounded by the remaining wait budget using the injected cancellable timer.
+ * Per D-326 (F-T-039-461), the timer measures wait time while the app runs: an answer already present when a paused app
+ * wakes up counts, while any settlement after the timer has fired is ignored and cannot reject or mutate bridge state.
  */
 function bounded<T>(
   work: () => Promise<T>,
@@ -198,31 +204,4 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
       return ack(false, confirmedActive);
     },
   };
-}
-
-function loadAudioSession(): AndroidAudioSession {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { AudioSession } = require("@livekit/react-native") as typeof import("@livekit/react-native");
-  return AudioSession;
-}
-
-const lazyAudioSession: AndroidAudioSession = {
-  configureAudio: (config) => loadAudioSession().configureAudio(config),
-  startAudioSession: () => loadAudioSession().startAudioSession(),
-  stopAudioSession: () => loadAudioSession().stopAudioSession(),
-  getAudioOutputs: () => loadAudioSession().getAudioOutputs(),
-  selectAudioOutput: (deviceId) => loadAudioSession().selectAudioOutput(deviceId),
-};
-
-let sharedAndroidAudioQueue: AudioQueue | null = null;
-
-/**
- * The ONE process-wide audio queue for Android development builds. Created lazily on first use (and the SDK module is
- * loaded only when a method is invoked), and always returns the same instance so two sessions never share two queues.
- */
-export function getAndroidAudioQueue(): AudioQueue {
-  if (sharedAndroidAudioQueue === null) {
-    sharedAndroidAudioQueue = createAudioQueue(createAndroidAudioBridge({ session: lazyAudioSession }));
-  }
-  return sharedAndroidAudioQueue;
 }

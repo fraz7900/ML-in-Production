@@ -435,4 +435,41 @@ describe("androidCapture", () => {
     track.stop();
     expect(heard).toEqual([false]);
   });
+
+  // F-T-039-464 with the library's real MediaStream class: stream released once, track lives until stop().
+  test("F-T-039-464: real MediaStream is released once on acquire while its track stays live until stop", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { NativeModules } = require("react-native") as typeof import("react-native");
+    const mod = (NativeModules.LKRNWebRTCModule = {
+      addListener: jest.fn(),
+      removeListeners: jest.fn(),
+      mediaStreamRelease: jest.fn(),
+      mediaStreamTrackRelease: jest.fn(),
+      mediaStreamRemoveTrack: jest.fn(),
+      mediaStreamTrackSetEnabled: jest.fn(),
+    });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Stream = require("@livekit/react-native-webrtc/lib/commonjs/MediaStream").default;
+    const stream = new Stream({
+      streamId: "s-real",
+      streamReactTag: "s-real",
+      tracks: [{ kind: "audio", readyState: "live", enabled: true, remote: false, id: "t-real" }],
+    });
+    const raw = stream.getTracks()[0];
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => stream,
+    });
+
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track?.live).toBe(true);
+    expect(mod.mediaStreamRelease).toHaveBeenCalledTimes(1);
+    expect(mod.mediaStreamRelease).toHaveBeenCalledWith("s-real");
+    expect(mod.mediaStreamRemoveTrack).toHaveBeenCalledWith("s-real", -1, "t-real");
+    expect(mod.mediaStreamTrackRelease).not.toHaveBeenCalled();
+
+    track?.stop();
+    expect(raw.readyState).toBe("ended");
+    expect(mod.mediaStreamTrackRelease).toHaveBeenCalledWith("t-real");
+  });
 });

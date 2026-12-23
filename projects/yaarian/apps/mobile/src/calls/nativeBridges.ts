@@ -1,6 +1,6 @@
-import { allowsLoopback, type AppEnvironment } from "../config";
-import { getAndroidAudioQueue } from "./androidAudioBridge";
-import { createAndroidCapture } from "./androidCapture";
+import { allowsLoopback, resolveAppEnvironment } from "../config";
+import { createAndroidAudioBridge, type AndroidAudioSession } from "./androidAudioBridge";
+import { createAndroidCapture, type AndroidCaptureDeps, type MediaStreamLike } from "./androidCapture";
 import { createAudioQueue, type AudioBridge, type AudioQueue } from "./audioQueue";
 import type { ConnectDeps } from "./liveKitSignaling";
 import type { CaptureBridge, MediaRoom } from "./mediaTypes";
@@ -36,22 +36,78 @@ export function createUnavailableNative(parts: Pick<NativeCallDeps, "guard" | "s
   return { ...parts, audio: createAudioQueue(unavailableAudio), capture: unavailableCapture };
 }
 
-export interface AndroidDevNativeEnv {
-  environment: AppEnvironment | null;
-  platform: string;
+function readPlatformOs(): string {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { Platform } = require("react-native") as typeof import("react-native");
+  return Platform.OS;
 }
 
 /**
- * Gives the JS Android development bridges ONLY when `__DEV__` is true, the environment allows loopback (development
- * or test), and the platform is Android. Every other case gets `createUnavailableNative`. `__DEV__` is read here and
- * never passed in, so no caller argument can override a release build.
+ * Single gate for the development-only JS Android bridges (D-272, F-T-039-462). Reads `__DEV__`, `Platform.OS`, and the
+ * build environment itself; takes no parameter that could override any of them. `process.env.EXPO_PUBLIC_APP_ENV` is
+ * written out literally because Expo replaces that exact expression when building the bundle (a copy through a
+ * variable would be empty in a real build). A missing or unknown environment refuses.
  */
-export function createAndroidDevNative(
-  parts: Pick<NativeCallDeps, "guard" | "sdk" | "createRoom">,
-  env: AndroidDevNativeEnv,
-): NativeCallDeps {
-  if (__DEV__ === true && env.environment !== null && allowsLoopback(env.environment) && env.platform === "android") {
-    return { ...parts, audio: getAndroidAudioQueue(), capture: createAndroidCapture() };
+function androidDevBridgesAllowed(): boolean {
+  if (__DEV__ !== true) return false;
+  if (!process.env.EXPO_PUBLIC_APP_ENV) return false;
+  const environment = resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__);
+  if (environment === null || !allowsLoopback(environment)) return false;
+  return readPlatformOs() === "android";
+}
+
+/** Second line of defence: every native module load asks the same gate again and refuses if it is closed. */
+function loadGated<T>(load: () => T): T {
+  if (!androidDevBridgesAllowed()) throw new Error(UNAVAILABLE);
+  return load();
+}
+
+const gatedAudioSession: AndroidAudioSession = {
+  configureAudio: (config) =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    loadGated(() => (require("@livekit/react-native") as typeof import("@livekit/react-native")).AudioSession).configureAudio(config),
+  startAudioSession: () =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    loadGated(() => (require("@livekit/react-native") as typeof import("@livekit/react-native")).AudioSession).startAudioSession(),
+  stopAudioSession: () =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    loadGated(() => (require("@livekit/react-native") as typeof import("@livekit/react-native")).AudioSession).stopAudioSession(),
+  getAudioOutputs: () =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    loadGated(() => (require("@livekit/react-native") as typeof import("@livekit/react-native")).AudioSession).getAudioOutputs(),
+  selectAudioOutput: (deviceId) =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    loadGated(() => (require("@livekit/react-native") as typeof import("@livekit/react-native")).AudioSession).selectAudioOutput(deviceId),
+};
+
+const gatedCaptureDeps: AndroidCaptureDeps = {
+  requestMicrophonePermission: async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { PermissionsAndroid } = loadGated(() => require("react-native") as typeof import("react-native"));
+    return PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+  },
+  getUserMedia: async (constraints) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { mediaDevices } = loadGated(() => require("@livekit/react-native-webrtc") as typeof import("@livekit/react-native-webrtc"));
+    return (await mediaDevices.getUserMedia(constraints)) as unknown as MediaStreamLike;
+  },
+};
+
+let sharedAndroidAudioQueue: AudioQueue | null = null;
+
+function devAudioQueue(): AudioQueue {
+  if (sharedAndroidAudioQueue === null) {
+    sharedAndroidAudioQueue = createAudioQueue(createAndroidAudioBridge({ session: gatedAudioSession }));
   }
-  return createUnavailableNative(parts);
+  return sharedAndroidAudioQueue;
+}
+
+/**
+ * Gives the JS Android development bridges ONLY when `androidDevBridgesAllowed()` holds (`__DEV__`, `Platform.OS` is
+ * Android, and the build's `EXPO_PUBLIC_APP_ENV` is explicitly development or test). Every other case gets
+ * `createUnavailableNative` and loads nothing from the native libraries.
+ */
+export function createAndroidDevNative(parts: Pick<NativeCallDeps, "guard" | "sdk" | "createRoom">): NativeCallDeps {
+  if (!androidDevBridgesAllowed()) return createUnavailableNative(parts);
+  return { ...parts, audio: devAudioQueue(), capture: createAndroidCapture(gatedCaptureDeps) };
 }

@@ -14,6 +14,8 @@ export interface MediaStreamTrackLike {
 
 export interface MediaStreamLike {
   getTracks(): readonly MediaStreamTrackLike[];
+  /** Optional so plain fakes work; real WebRTC `MediaStream` detaches without disposing the track when passed `false`. */
+  release?(releaseTracks?: boolean): void;
 }
 
 export interface AndroidCaptureDeps {
@@ -35,12 +37,32 @@ function stopAll(tracks: readonly MediaStreamTrackLike[]): void {
   for (const track of tracks) stopSafely(track);
 }
 
+/**
+ * Detaches the track and removes the stream from native `localStreams` (`MediaStream.ts:156-168`,
+ * `WebRTCModule.java:971-981`), while keeping the returned track alive until `track.stop()` (F-T-039-464).
+ */
+function releaseStream(stream: MediaStreamLike): void {
+  try {
+    stream.release?.(false);
+  } catch {
+    // never log stream id or library error text
+  }
+}
+
 function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
   let stopNotified = false;
   let attached = false;
   let listeners: (() => void)[] = [];
   const notify = (): void => {
-    for (const listener of listeners) listener();
+    // F-T-039-501: once raw is no longer live (e.g. native 'ended'), a later stop notifies no second time.
+    if (raw.readyState !== "live") stopNotified = true;
+    for (const listener of listeners) {
+      try {
+        listener();
+      } catch {
+        // F-T-039-466: one throwing listener must not block others or log error text
+      }
+    }
   };
   const detachIfEmpty = (): void => {
     if (!attached || listeners.length > 0) return;
@@ -97,30 +119,15 @@ function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
   };
 }
 
-function defaultDeps(): AndroidCaptureDeps {
-  return {
-    requestMicrophonePermission: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { PermissionsAndroid } = require("react-native") as typeof import("react-native");
-      return PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-    },
-    getUserMedia: async (constraints) => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { mediaDevices } = require("@livekit/react-native-webrtc") as typeof import("@livekit/react-native-webrtc");
-      return (await mediaDevices.getUserMedia(constraints)) as unknown as MediaStreamLike;
-    },
-  };
-}
-
 /**
  * Development-only JavaScript `CaptureBridge` for Android (D-272).
  *
- * Uses `PermissionsAndroid` for `RECORD_AUDIO` and `mediaDevices.getUserMedia({ audio: true, video: false })`. On
- * Android, `getUserMedia` creates a source and track without opening the microphone (`GetUserMediaImpl.java:123-160,
- * 238-279`); publishing the track opens the microphone. Never requests video, never calls `setMicrophoneEnabled`, and
- * never calls `createLocalAudioTrack`.
+ * Callers must pass dependencies explicitly; the real library bindings live only behind the single gate in
+ * `nativeBridges.ts` (F-T-039-462). On Android, `getUserMedia` creates a source and track without opening the
+ * microphone (`GetUserMediaImpl.java:123-160, 238-279`); publishing the track opens the microphone. Never requests
+ * video, never calls `setMicrophoneEnabled`, and never calls `createLocalAudioTrack`.
  */
-export function createAndroidCapture(deps: AndroidCaptureDeps = defaultDeps()): CaptureBridge {
+export function createAndroidCapture(deps: AndroidCaptureDeps): CaptureBridge {
   return {
     requestPermission: async () => {
       try {
@@ -139,11 +146,14 @@ export function createAndroidCapture(deps: AndroidCaptureDeps = defaultDeps()): 
       } catch {
         return null; // never log track id or library error text
       }
-      if (signal.aborted || tracks.length !== 1 || tracks.some((track) => track.kind !== "audio")) {
+      const raw = tracks[0];
+      if (signal.aborted || tracks.length !== 1 || raw === undefined || raw.kind !== "audio" || raw.readyState !== "live") {
         stopAll(tracks);
+        releaseStream(stream);
         return null;
       }
-      return wrapTrack(tracks[0] as MediaStreamTrackLike);
+      releaseStream(stream);
+      return wrapTrack(raw);
     },
   };
 }

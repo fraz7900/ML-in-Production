@@ -104,10 +104,13 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe("createAndroidDevNative (single zero-arg gate, F-T-039-462)", () => {
-  test("real bindings are not exported from androidAudioBridge", () => {
+  test("real bindings are not exported from androidAudioBridge or androidCapture", async () => {
     expect("getAndroidAudioQueue" in audioBridgeModule).toBe(false);
     expect(captureModule.createAndroidCapture.length).toBe(1);
-    expect(() => (captureModule.createAndroidCapture as unknown as () => unknown)()).toThrow();
+    const missing = (captureModule.createAndroidCapture as unknown as () => ReturnType<typeof captureModule.createAndroidCapture>)();
+    await expect(missing.requestPermission()).resolves.toBe("denied");
+    await expect(missing.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+    expect(mockTouched).toEqual([]);
   });
 
   test("returns the shared process-wide audio queue for development and test on Android", () => {
