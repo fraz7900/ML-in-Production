@@ -4,7 +4,7 @@
  */
 import type { AccountId, MessageId } from "@yaarian/shared";
 import * as React from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Platform, StyleSheet } from "react-native";
 
 import { ApiError } from "../src/api/errors";
 import { EventBus } from "../src/events/bus";
@@ -124,7 +124,37 @@ describe("601 a late refusal of an older, equal report is not a success", () => 
     expect(announce).not.toHaveBeenCalled();
   });
 
-  test.each(["old first", "new first"])("an older Try again, %s: the newer failure is kept", async (order) => {
+  const formOpen = (screen: ReturnType<typeof panel>) => find(screen.render(), (element) => element.props.label === "Send report").length > 0;
+
+  test("701 the report arrived and the latest, equal send is refused: thanked, and the form closes", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.sendReport();
+    await w.fail(0);
+    screen.sendReport();
+    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never }); // the first had arrived after all
+    await w.fail(1);
+    expect(screen.lines()).toEqual([null, REPORTED]);
+    expect(formOpen(screen)).toBe(false);
+  });
+
+  test("701 no thanks while a newer report is unanswered, or over the failure of another", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.sendReport();
+    screen.sendReport("Hate");
+    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never });
+    await w.fail(0);
+    expect(screen.lines()).toEqual([null, null]);
+    screen.sendReport();
+    await w.fail(1); // "Hate", unsent
+    w.outbox.sent({ kind: "report", report: w.sent[2]!.input as never });
+    await w.fail(2);
+    expect(screen.lines()).toEqual([null, OFFLINE]);
+    expect(formOpen(screen)).toBe(true);
+  });
+
+  test.each(["old first", "new first"])("an older Try again,%s: the newer failure is kept", async (order) => {
     const w = world();
     const first = panel(w);
     first.sendReport();
@@ -201,10 +231,14 @@ describe("561 the block and the report each have a line of their own", () => {
     expect(screen.lines()).toEqual([OFFLINE, null]);
     await w.fail(1);
     screen.block();
+    expect(screen.lines()).toEqual([null, OFFLINE]); // a new attempt empties its own line only (F-T-033-702)
+    await w.fail(2);
     expect(screen.lines()).toEqual([OFFLINE, OFFLINE]);
     w.outbox.sent({ kind: "block", accountId: SAM });
     expect(screen.lines()).toEqual([null, OFFLINE]);
-    await w.fail(2);
+    screen.block();
+    w.outbox.sent({ kind: "block", accountId: SAM });
+    await w.fail(3);
     expect(screen.lines()).toEqual(["Blocked.", OFFLINE]); // `block.applied` had come first, so it had worked
   });
 
@@ -229,7 +263,7 @@ describe("561 the block and the report each have a line of their own", () => {
     expect(find(screen.render(), (element) => element.type === Notice).map((element) => element.props.live)).toEqual([true, true]);
   });
 
-  test("iOS: each new text is announced once, and the same text again is not", async () => {
+  test("iOS: a new attempt's answer is announced, also with the same words; an unchanged line is not read again", async () => {
     const w = world();
     const screen = panel(w);
     screen.block();
@@ -238,10 +272,31 @@ describe("561 the block and the report each have a line of their own", () => {
     await w.fail(1);
     screen.sendReport();
     await w.fail(2);
-    expect(announce.mock.calls).toEqual([[OFFLINE], [OFFLINE]]);
+    expect(announce.mock.calls).toEqual([[OFFLINE], [OFFLINE], [OFFLINE]]);
+    announce.mockClear();
     screen.sendReport();
-    await w.succeed(3);
-    expect(announce.mock.calls).toEqual([[OFFLINE], [OFFLINE], [REPORTED]]);
+    screen.sendReport();
+    await w.fail(3);
+    await w.fail(4);
+    expect(announce.mock.calls).toEqual([[OFFLINE]]);
+  });
+
+  test("706 a success of another report leaves the failure the line is about", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.sendReport();
+    await w.fail(0);
+    screen.sendReport("Hate");
+    await w.fail(1);
+    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never });
+    expect(screen.lines()).toEqual([null, OFFLINE]);
+  });
+
+  test("705 an empty live line takes no room and is still there", () => {
+    const style = (text: string | null) => StyleSheet.flatten((Notice({ text, live: true }) as Found).props.style as never) as Record<string, unknown>;
+    expect(style(null)).toMatchObject({ position: "absolute", width: 1, height: 1 });
+    expect(style("x").position).toBeUndefined();
+    expect(style("x").height).toBeUndefined();
   });
 
   test("Android announces nothing by hand: the live region does it", async () => {

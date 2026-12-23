@@ -52,7 +52,7 @@ export function Field(props: TextInputProps & { label: string }) {
 export function Notice({ text, tone = "info", live = false }: { text: string | null; tone?: "info" | "error"; live?: boolean }) {
   if (text === null && !live) return null;
   return (
-    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error]}>
+    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
       {text ?? ""}
     </Text>
   );
@@ -87,6 +87,8 @@ const styles = StyleSheet.create({
   label: { fontWeight: "600" },
   input: { borderWidth: 1, borderColor: "#c8ced3", borderRadius: 8, padding: 10 },
   notice: { color: "#33414a" },
+  // Out of the layout, so no line and no gap, but still a view that Android watches (F-T-033-705).
+  silent: { position: "absolute", width: 1, height: 1 },
   error: { color: "#b3261e" },
   chip: { borderWidth: 1, borderColor: "#c8ced3", borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
   chipOn: { backgroundColor: "#d7efe6", borderColor: "#0b6e4f" },

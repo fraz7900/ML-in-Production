@@ -136,14 +136,28 @@ export function SafetyPanel({
   /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
   const applied = (request: SafetyRequest, since: number) => outbox?.deliveredAfter(keyOf(request), since) === true;
 
+  const reportAttempts = useRef(0);
+  /** A new attempt empties the line of its own kind, so that the same words are news again (F-T-033-702). */
+  const attempting = (kind: SafetyRequest["kind"]) => put(kind, NO_LINE);
+
   const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
+    const attempt = request.kind === "report" ? ++reportAttempts.current : 0;
+    attempting(request.kind);
     const since = outbox?.started(request) ?? 0;
     try {
       await action();
     } catch (error) {
       const accepted = applied(request, since);
-      // A refused report that an equal, later one got through since is no news, and no success either (F-T-033-601).
-      if (accepted && request.kind === "report") return;
+      // A refused report that an equal one got through since is no new success: nothing is announced to the box, which
+      // may hold a newer failure (F-T-033-601). The person still hears that it arrived, unless a newer report is under
+      // way or the line says a failure: an unsent report must never look sent (F-T-033-701).
+      if (accepted && request.kind === "report") {
+        if (attempt === reportAttempts.current && latest.current.report.text === null) {
+          say(request, done);
+          if (shownFor(personOf(request))) after?.();
+        }
+        return;
+      }
       if (!accepted) {
         say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
         unread(request, since);
@@ -155,6 +169,7 @@ export function SafetyPanel({
 
   const blockThroughController = async (block: BlockPeer) => {
     const request = { kind: "block", accountId: target.accountId } as const;
+    attempting("block");
     const since = outbox?.started(request) ?? 0;
     if ((await block(request.accountId)) === "failed" && !applied(request, since)) {
       onBlockFailed?.();
