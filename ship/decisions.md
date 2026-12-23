@@ -5284,3 +5284,7 @@ six are the recommended options"). The operator's message, quoted:
 
 - The implementer's first half came to about 940 lines with tests; all of S1a would be about 1,800 instead of 400. It is cut into four stacked parts of about 500 lines: outside commands; processes, containers and events; classify with the git facts; the remaining codes.
 - Parts 1 and 2 are written and get finished. Parts 3 and 4 wait for the user's answer to D-327/D-328. New fact for that question: the list alone is about four times as much code as planned, for a tool that would move 0.49 GiB today.
+
+## D-333 (2026-12-23, 04:45 EST): orchestrator: #206 is brought up to date by a Sonnet on claude4
+
+- #206 takes in the final #205 (0e6d2018, both reviews passed) and closes four small points of the text scan (F-T-041-601, 602, 621, 622). Exception to D-237 (Helium first): Gemini has 20% of its week left until Dec 28.
