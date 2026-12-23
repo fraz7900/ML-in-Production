@@ -75,6 +75,8 @@ export function createOccupancy(): Occupancy {
   const watches = new Map<string, Watch>();
   // Calls with an allowed join since their last question that the answer to it may not have seen.
   const arrivals = new Set<string>();
+  // Who was allowed into a call before its first look (F-T-041-1081). The watch takes them over as seen.
+  const unwatched = new Map<string, ReadonlySet<string>>();
 
   // Notes one answer and returns whether the call has now been alone long enough.
   function record(call: Accepted, people: ReadonlySet<string>, asked: number, answered: number): boolean {
@@ -98,8 +100,10 @@ export function createOccupancy(): Occupancy {
     const before = watches.get(call.id);
     const kept = before?.sid === call.room_sid ? before : undefined;
     watches.set(call.id, {
-      sid: call.room_sid, seen: kept?.seen ?? new Set(), alone: kept?.alone, shown: new Set(), newcomers: new Set(),
+      sid: call.room_sid, seen: kept?.seen ?? unwatched.get(call.id) ?? new Set(), alone: kept?.alone,
+      shown: new Set(), newcomers: new Set(),
     });
+    unwatched.delete(call.id);
     arrivals.delete(call.id);
     const rooms = listed.filter((room) => room.name === call.id).length;
     const asked = clock();
@@ -126,16 +130,19 @@ export function createOccupancy(): Occupancy {
     });
   }
 
-  function forgetAllBut(calls: Accepted[]): void {
+  function forgetAllBut(calls: Accepted[], waiting: string[]): void {
     const live = new Set(calls.map((call) => call.id));
     for (const id of watches.keys()) if (!live.has(id)) watches.delete(id);
     for (const id of arrivals) if (!live.has(id)) arrivals.delete(id);
+    for (const id of waiting) if (!live.has(id)) unwatched.delete(id);
   }
 
   // Returns whether it asked LiveKit about calls and was not cut short: only then does it say something about LiveKit.
   async function visit(services: Services, clock: () => number, overran: () => boolean, stopped: () => boolean): Promise<boolean> {
+    // Only what was there before the read: a call accepted and joined while it is under way is not in it.
+    const waiting = [...unwatched.keys()];
     const { rows } = await services.pool.query<Accepted>("SELECT id, room_sid FROM calls WHERE state = 'accepted'");
-    forgetAllBut(rows);
+    forgetAllBut(rows, waiting);
     if (rows.length === 0 || stopped()) return false;
     const listed = await services.media.rooms(rows.map((call) => call.id));
     const limit = limiter(ASK_CONCURRENCY);
@@ -166,9 +173,10 @@ export function createOccupancy(): Occupancy {
     arrived(callId, identity) {
       const watch = watches.get(callId);
       if (!watch?.shown.has(identity)) arrivals.add(callId);
+      // Before the first question there is no wait to begin anew, but they have arrived (F-T-041-1081).
+      if (!watch) unwatched.set(callId, new Set([...(unwatched.get(callId) ?? []), identity]));
       // Somebody new to the call: being alone begins anew now, also when no answer ever shows them (F-T-041-861).
-      // Before the first question there is no wait to begin anew: it starts with a later answer.
-      if (watch && !watch.seen.has(identity)) {
+      else if (!watch.seen.has(identity)) {
         watches.set(callId, {
           ...watch, alone: undefined,
           seen: new Set([...watch.seen, identity]), newcomers: new Set([...watch.newcomers, identity]),
