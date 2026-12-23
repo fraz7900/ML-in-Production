@@ -472,4 +472,41 @@ describe("androidCapture", () => {
     expect(raw.readyState).toBe("ended");
     expect(mod.mediaStreamTrackRelease).toHaveBeenCalledWith("t-real");
   });
+
+  // F-T-039-542: on abort, detach the stream BEFORE stopping its tracks so Android never logs a missing track id.
+  test("F-T-039-542: abort detaches stream before releasing its track", async () => {
+    const order: string[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { NativeModules } = require("react-native") as typeof import("react-native");
+    const mod = (NativeModules.LKRNWebRTCModule = {
+      addListener: jest.fn(),
+      removeListeners: jest.fn(),
+      mediaStreamRelease: jest.fn(() => void order.push("streamRelease")),
+      mediaStreamTrackRelease: jest.fn(() => void order.push("trackRelease")),
+      mediaStreamRemoveTrack: jest.fn(() => void order.push("removeTrack")),
+      mediaStreamTrackSetEnabled: jest.fn(),
+    });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Stream = require("@livekit/react-native-webrtc/lib/commonjs/MediaStream").default;
+    const stream = new Stream({
+      streamId: "s-abort",
+      streamReactTag: "s-abort",
+      tracks: [{ kind: "audio", readyState: "live", enabled: true, remote: false, id: "t-abort" }],
+    });
+    const raw = stream.getTracks()[0];
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => stream,
+    });
+    const controller = new AbortController();
+    const pending = capture.acquire({ leaseId: 1, signal: controller.signal });
+    controller.abort();
+
+    expect(await pending).toBeNull();
+    expect(raw.readyState).toBe("ended");
+    expect(mod.mediaStreamRemoveTrack).toHaveBeenCalledTimes(1);
+    expect(mod.mediaStreamRelease).toHaveBeenCalledTimes(1);
+    expect(mod.mediaStreamTrackRelease).toHaveBeenCalledTimes(1);
+    expect(order.indexOf("removeTrack")).toBeLessThan(order.indexOf("trackRelease"));
+  });
 });
