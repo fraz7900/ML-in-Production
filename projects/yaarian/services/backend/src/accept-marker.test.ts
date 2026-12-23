@@ -471,6 +471,7 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       const loser = answeringSecond ? scenario.s1 : scenario.s2;
       const loserRefused = await accept(loser, scenario.callId);
       await expect.poll(() => events.some((event) => event.type === "call.accepted")).toBe(true);
+      await expect.poll(() => voip.some((push) => push.payload.kind === "call.ringing" && push.payload.callId === scenario.callId)).toBe(true);
       const claims = (reply: Caught) => {
         const payload = JSON.parse(Buffer.from((reply.body as { token: string }).token.split(".")[1]!, "base64url").toString("utf8"));
         return { ...payload, exp: undefined, nbf: undefined };
