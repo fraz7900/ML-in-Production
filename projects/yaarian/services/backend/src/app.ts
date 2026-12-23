@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 
 import Fastify, { LogController, type FastifyInstance, type RawServerDefault, type FastifyReply, type FastifyRequest } from "fastify";
 import { Redis } from "ioredis";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import { registerAdmission } from "./admission.js";
 import { markIngress } from "./auth/deadline.js";
@@ -107,7 +107,20 @@ export function buildApp(options: Options = {}) {
       void reply.code(400).send({ error: "bad_request" });
     },
   });
-  for (const partition of distinctPools) partition.on("error", () => logging.logger.error("database"));
+  const loggedDbErrors = new WeakSet<object>();
+  const onDatabaseError = (error?: unknown) => {
+    if (error && typeof error === "object") {
+      if (loggedDbErrors.has(error)) return;
+      loggedDbErrors.add(error);
+    }
+    logging.logger.error("database");
+  };
+  for (const partition of distinctPools) {
+    partition.on("error", onDatabaseError);
+    partition.on("connect", (client: PoolClient) => {
+      client.on("error", onDatabaseError);
+    });
+  }
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
