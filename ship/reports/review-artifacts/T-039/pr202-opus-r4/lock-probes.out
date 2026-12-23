@@ -1,0 +1,28 @@
+- six starts at once x5: exits [0, 3, 3, 3, 3, 3], compose up runs 1
+- start killed (KILL), compose goes on: during: start exit 3: Another start is under way; nothing was changed. || stop exit 0: Nothing runs. || container runs, compose waits: start exit 3: Another start is under way; nothing was changed. || after: start exit 3: Already running (aaaaaaaaaaaa). Use check, or stop it first. || stop exit 0: Do not share this file: it holds network addresses and device details: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-mogefufj/y/data/phone-test-livekit-20261223T070542Z-aaaaaaaaaaaa.log / Saved log up=False
+- start killed (TERM), compose goes on: during: start exit 3: Another start is under way; nothing was changed. || stop exit 0: Nothing runs. || container runs, compose waits: start exit 3: Another start is under way; nothing was changed. || after: start exit 3: Already running (aaaaaaaaaaaa). Use check, or stop it first. || stop exit 0: Do not share this file: it holds network addresses and device details: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-cv7vjfay/y/data/phone-test-livekit-20261223T070542Z-aaaaaaaaaaaa.log / Saved log up=False
+- Ctrl-C to the group: start exit -2 '   time.sleep(float(os.environ.get("BEFORE_RUN", "0"))); up.write_text("1")\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nKeyboardInterrupt' || start again exit 0: OK: yaarian-phone-test container aaaaaaaaaaaa is running, healthy, and matches image, TCP-only config, and loopback ports.
+- stop beside a start, before the container: stop before container: exit 0: Nothing runs. || start 0 OK: yaarian-phone-test container aaaaaaaaaaaa is running, he || up=True
+- stop beside a start, container up: stop while healthy is awaited: exit 0 s.
+Stopped container aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa || start 1 container exited
+ERROR: docker compose up did not finish; a yaarian-phone-test container may be starting or running. Wait for it to end, then run stop. || up=False
+- lock: directory: exit 1: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-7rjnbliu/y/scripts/s.sh: line 123: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-7rjnbliu/lock: Is a directory / ERROR || compose calls 0
+- lock: no permission: exit 1: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-6w93dvji/y/scripts/s.sh: line 123: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-6w93dvji/lock: Permission denied / ER || compose calls 0
+- lock: dangling symlink to missing dir: exit 1: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-j489d0z8/y/scripts/s.sh: line 123: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-j489d0z8/lock: No such file or direct || compose calls 0
+- lock: FIFO: exit HANGS:  || compose calls 0
+- flock missing: exit 1: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-u000onf7/y/scripts/s.sh: line 124: flock: command not found / ERROR: Could not acquire lock on /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-r
+- flock exit 1: exit 1: ERROR: Could not acquire lock on /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-l98d2y4q/lock; nothing was changed.
+- flock exit 71: exit 1: ERROR: Could not acquire lock on /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-yycmv_wu/lock; nothing was changed.
+- flock exit 3: exit 1: ERROR: Could not acquire lock on /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/r4m/r4-oy063h2y/lock; nothing was changed.
+- missing project label: check exit 1: ERROR: Container aaaaaaaaaaaa has unexpected project label; refusing to act. || stop exit 1 up=True
+- missing service label: check exit 1: ERROR: Container aaaaaaaaaaaa has unexpected service label; refusing to act. || stop exit 1 up=True
+- no health check: check exit 1: ERROR: Container aaaaaaaaaaaa is not running and healthy; a person decides about this container. || stop exit 0 up=False
+- env null: check exit 1: ERROR: Container aaaaaaaaaaaa has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container. || stop exit 0 up=False
+- env []: check exit 1: ERROR: Container aaaaaaaaaaaa has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container. || stop exit 0 up=False
+- two configs: check exit 1: ERROR: Container aaaaaaaaaaaa has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container. || stop exit 0 up=False
+- config twice, second other: check exit 1: ERROR: Container aaaaaaaaaaaa has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container. || stop exit 0 up=False
+- html escapes in another entry: check exit 0: OK: yaarian-phone-test container aaaaaaaaaaaa is running, healthy, and matches image, TCP-only config, and loopback ports. || stop exit 0 up=False
+- service with escaped newline: check exit 1: ERROR: Container aaaaaaaaaaaa has unexpected service label; refusing to act. || stop exit 1 up=True
+- env not JSON: check exit 1: <anonymous_script>:1 / SECRETVALUE=abc / ^ /  / SyntaxError: Unexpected token 'S', "SECRETVALUE=abc" is not valid JSON /     at JSON.parse (<anonymous>) /     at [eval]:3:22 /     at runScriptInThisContext (node:internal/vm:219:10 || stop exit 0 up=False
+- node exits 3 in json_quote: start exit 3:  || up=True
+- node missing: check exit 127:  || stop exit 127:  up=True

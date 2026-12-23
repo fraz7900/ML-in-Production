@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "5583b0b2fcb074873f45af61e4851b281061abe2",
+  "base": "9b97b632e278a76cd47c8646a3b200d0332c1495",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "3b7e9d57-a3d1-48b9-a47b-9fabc0885da7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T07:06:19.041265+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5583b0b2fcb074873f45af61e4851b281061abe2, delta 0ba0cdbb..5583b0b2. F-T-039-221 to 229, 241 and 242 are fixed. No BLOCKER or MAJOR open; 4 new MINOR (261 to 264). No case was found in which exit 3, OK, Nothing runs or Stopped is untrue at the moment it is said, or in which the TCP check passes on statistics that the installed SDK gives while audio went elsewhere. Docker double and synthetic or recorded statistics only; no container was started, stopped or changed.",
+    "findings": [
+      {
+        "id": "F-T-039-221",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 38,
+        "title": "A failed grep can make stop report Nothing runs",
+        "evidence": "[ordinary mistake] find_running decides from the raw docker ps text: empty, one ID of 64 hex digits, or error. grep is no longer used for it. Astra's grep probe now gives exit 1 with the container still running. Copies that ignore a ps error or accept any ID are caught.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-222",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 71,
+        "title": "check accepts an extra line inside LIVEKIT_CONFIG",
+        "evidence": "[ordinary mistake] The entries are read as one JSON list and the only LIVEKIT_CONFIG entry must be equal. Refused with the double: an extra line, a suffix, a list that is null or empty, two entries. The real container prints this list in the form the script expects, and check compares parsed values, so escapes make no difference.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-223",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 58,
+        "title": "stop accepts a different service label ending in a newline",
+        "evidence": "[ordinary mistake] Both labels are compared as JSON. A service label ending in a newline is refused and the container keeps running. The real docker prints a missing label as \"\", which is refused too.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-224",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 159,
+        "title": "TCP verification accepts stats that omit the selected ICE pair",
+        "evidence": "[ordinary mistake] Missing, empty and unknown selected pairs are refused, and so is a pair that grows by 1 byte while the audio grows by thousands, per side and per direction. All six peer records of the earlier real runs pass when replayed (addresses are not in that log; loopback was assumed). There the pair grew 840 to 1184 bytes more than the audio, and 868 to 1152 in the PR text, so 256 bytes cannot refuse such a run. It lets through a shortfall of 256 bytes at most, and any pair that carried bytes must still be TCP.",
+        "test": "data/r4/tcp-probes.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 123,
+        "title": "Overlapping starts can both claim the same server",
+        "evidence": "[ordinary mistake] Six starts at once, five times: one exit 0, five exit 3, one compose up. If only the script is killed, docker compose keeps the lock until it ends; I confirmed that the installed docker and its compose plugin inherit the descriptor. Missing flock, flock codes 1, 3 and 71, a folder, an unwritable file and a dangling link all give exit 1 and nothing starts. A named pipe at the lock path would make start wait for ever; nothing on this computer creates one there. Astra's old race probe still fails only because it hides a running container from docker ps while nobody holds the lock.",
+        "test": "data/r4/lock-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 110,
+        "title": "A Node error can look like a free port",
+        "evidence": "[ordinary mistake] Only code 10 means free and 11 taken; 0, 1, 2 and a Node start-up failure are errors and nothing is started. A copy that takes 1 as free is caught.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 188,
+        "title": "Partial log files can be left without the sharing warning",
+        "evidence": "[ordinary mistake] The warning is printed before the file is made. It is there after a partial log and after a failed scan; the container keeps running in both cases. A copy with the warning after the log is caught.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "line": 361,
+        "title": "CI misses removed checks in the helper and media probe",
+        "evidence": "[ordinary mistake] Every copy named in the finding is now caught: config prefix, ignored inspect and port errors, tone assertion, local protocol, byte growth. The fixtures have independent numbers. Other gaps that I found are F-T-039-261.",
+        "test": "data/r4/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-229",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 298,
+        "title": "A retired TCP pair can make a good switch fail",
+        "evidence": "[ordinary mistake] A replaced TCP pair is accepted when the new selected pair grows in both directions, and refused with no growth or over UDP. In that case the amount of audio is no longer compared; the comment says so and the line prints retiredPair=true. Astra's old probe now stops at the packet count, because the new fixture gives it no audio growth; the same case with audio growth passes.",
+        "test": "data/r4/tcp-probes.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 124,
+        "title": "Two starts that overlap do not get exit 3, so the clean-up of the second run can stop the LiveKit of the first",
+        "evidence": "[ordinary mistake] The second start exits 3 from the moment the first holds the lock; see F-T-039-225. phone-call-test.ts on the S4.3 branch does not call stop after exit 3.",
+        "test": "data/r4/lock-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "line": 403,
+        "title": "No test holds that stop creates the data/ folder in a fresh checkout",
+        "evidence": "[ordinary mistake] The test removes data/ first. A blocked data/ gives the script's own message and the container keeps running. Copies without mkdir or without the message are caught.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media-tcp.test.ts",
+        "line": 130,
+        "title": "Some rules of this pass can be taken out without a failing test, and sides-summed is not an equivalent copy",
+        "evidence": "[ordinary mistake] The code is right today; only the tests are thin. These copies pass all tests: (1) the audio comparison dropped, or summed over both sides, for one direction only. The PR text calls sides-summed equivalent, but it accepts a subscriber whose sent bytes fall short while the publisher has plenty, which the real code refuses; (2) the retired-pair rule without any growth check; (3) the growth check dropped for sent bytes; (4) the call of assertTonesHeard removed (the function is tested, its use is not); (5) the lock released before docker compose, or not inherited by it: a second start then answers OK instead of exit 3 while the first is still under way; (6) the lock file placed inside the checkout, so two checkouts no longer share it; (7) two LIVEKIT_CONFIG entries allowed. optional-local-candidate is equivalent as the author made it: it still refuses, with a TypeError. Ready tests for 1 to 3 are in data/r4/extra-media.test.ts: they pass now and fail on those copies. For 5, the killed-start case in lock-probes.py shows the difference.",
+        "test": "data/r4/extra-media.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 29,
+        "title": "check and stop end with exit 127 and no message of their own when node is missing",
+        "evidence": "[missing context] The header says that every other refusal or error exits 1. json_quote has no '|| fail', so the exit code of node goes through. With the double and no node: check and stop exit 127, only bash's 'command not found' is shown, and the container keeps running. stop did not need node before this pass. A person can produce it with a PATH without ~/.local/bin. MINOR, although a documented exit code differs: nothing false is said, and the caller treats 127 like 1. By the same way a node exit code of 3 would look like 'another run'; an installed node does not end like that here. Fix: '|| fail \"Could not run node.\"' at json_quote. Also send node's error text in check_env_config to /dev/null: with output that is not JSON it prints part of the environment, which docker does not produce.",
+        "test": "data/r4/lock-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 203,
+        "title": "Audio that belongs to no checked transport is skipped silently",
+        "evidence": "[missing context] If a little audio is on the checked transport and most of it names an unknown transport or none, the check passes and prints only the small number. The same holds for audio in a side without pairs and transports, and with two transports on one side the growth of one pair covers the audio of the other. The brief asks only that such audio does not count, so this is hardening. It needs statistics that the installed SDK did not give in any recorded run: there is one transport, T01, and every audio entry names it. Fix: refuse when an audio entry with bytes names no checked transport.",
+        "test": "data/r4/tcp-probes.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-264",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "PR text",
+        "line": null,
+        "title": "The PR text does not show the second start and the check of the real run",
+        "evidence": "[missing context] The brief asks for start, check, three TCP runs, a second start with exit 3, and stop. The text shows start, the three runs and stop. Exit 3 against the real container is therefore shown only with the double and by my check that docker inherits the lock. Fix: add the two outputs, or say that they were not run.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
