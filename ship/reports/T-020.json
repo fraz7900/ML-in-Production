@@ -4,31 +4,32 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "copilot-overflow/claude-sonnet-5.5",
-    "agent_id": "cfccc8c6-c8fa-4cb9-b7f6-5f588d0e3999"
+    "provider": "copilot-overflow/claude-sonnet-5.6",
+    "agent_id": "a83bb93a-5fb2-492b-b742-eee42d6da6a9"
   },
-  "branch": "agent/T-020-p2-prep",
-  "head_commit": "57caad0a93ea45b9df579dfa4ef54155fc1f1b9a",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-020-p2-prep",
+  "branch": "agent/T-020-two-phone-media",
+  "head_commit": "5dbdb2992925af49f9dabee2cb850c150cc26a68",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-020-two-phone-media",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/two-phone-run.md",
-    "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
-    "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts",
-    "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py"
+    "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+    "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts"
   ],
   "commands_run": [
+    "npm ci --ignore-scripts",
+    "python3 -B apps/mobile/scripts/check_two_phone_run.py",
+    "npm test -w @yaarian/mobile -- twoPhoneRun",
     "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "npm run lint"
   ],
-  "test_output_tail": "fix pass 2: 201 age assertion restored (jest+python); 104 refuse occupied ports, clear own only; 202 grep rc handling, parse failure stops; 110 canonical ports; 203 no export; 204 LK port fixed 7880. jest authoritative, python parity. Delta.test_probe unsatisfiable by construction (took require-default option). CI green",
+  "test_output_tail": "F-T-020-341..345 fixed. python 23 OK, jest 20 passed, typecheck/lint 0; 3 helper mutants each red, helper restored; PR CI check 3.11/3.12 + yaarian pass",
   "metrics_files": [
-    "pr=51",
-    "head_sha=57caad0a93ea45b9df579dfa4ef54155fc1f1b9a",
-    "tests_first=a6319d6"
+    "pr=167",
+    "head_sha=5dbdb2992925af49f9dabee2cb850c150cc26a68"
   ],
-  "assumptions": [],
+  "assumptions": [
+    "Also changed section C to start from projects/yaarian/ (T3 is there after the Pass commands) and made step 14 skip --clear if the helper never ran adb reverse. scripts/check.sh not run (brief: no full local suite). Runbook sequence not run; no containers or phones touched."
+  ],
   "open_questions": [],
-  "written_at": "2026-12-19T23:30:31.432597+00:00"
+  "written_at": "2026-12-23T00:10:02.448455+00:00"
 }

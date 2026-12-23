@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-020",
+  "verdict": "PASS",
+  "reviewed_head": "5dbdb2992925af49f9dabee2cb850c150cc26a68",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "b9ddd150-70ca-47d2-ac66-176235b15e33"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:10:06.114344+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Delta check of PR #167, 1c826307..5dbdb2992925af49f9dabee2cb850c150cc26a68. F-T-020-341 to 345 are all fixed. The merge ef4c9361 has the same tree as a plain automatic merge of 1c826307 and main 661dff31, and scripts/two-phone-run.sh and infra/ are unchanged since 1c826307. No instruction or test got weaker. One new MINOR finding (F-T-020-361): CI runs only the jest file, which still misses two of the three helper checks. No container was started, stopped or touched, so the runbook command sequence was checked by reading only.",
+    "findings": [
+      {
+        "id": "F-T-020-341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 43,
+        "title": "BLOCKED and early-stop paths never sent the operator to step 14",
+        "evidence": "The rule 'However the run ends, once section B step 3 has run, always do step 14' is now in the section B introduction (line 43), at the Pass 2 BLOCKED exit (line 94) and in the failure rule (line 174). Exits without their own reminder (line 18, Pass 1, sections C and D) are covered by the line 43 rule. Step 14 also works after an early exit: --clear is limited to runs where the helper reached its adb reverse step. No automated check guards the sentence: replacing it in a copy leaves both test files green.",
+        "test": "data/pr167r3/mutants.py, doc_no_restore_rule (shows the rule is unguarded); otherwise by reading",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 60,
+        "title": "Repeating section B recorded 'shared LiveKit running: no'",
+        "evidence": "Step 2 is in its own code block (lines 53-58) with 'Run step 2 on its own and read its output before going on'. Line 60 says to write the answer on the first pass only, never change yes to no, and why the command prints nothing after step 3. A recorded yes therefore survives a second pass, and step 14 restores.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-020-343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+        "line": 143,
+        "title": "Tests did not cover three parts of the helper's new check",
+        "evidence": "Each check was broken in a copy. && changed to ||: test_322_missing_override_is_refused fails for forceonly and nodeiponly. Two-container refusal removed: the same test fails for twoids. Project changed to 'yaarian': test_controls and test_322_override_present_is_accepted fail. Dropping either setting or the project filter also fails a named test. The 1c826307 check file stays green on all of these, and the unmutated control is green. The jest gap is F-T-020-361.",
+        "test": "data/pr167r3/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-344",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 77,
+        "title": "Section B did not say where to run its Pass commands",
+        "evidence": "Line 77 says the backend holds T1 and that Pass 1 and Pass 2 run in T3 from projects/yaarian/. Section C now starts in the same terminal and folder, and its first command changed to 'cd apps/mobile' to match.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-020-345",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 170,
+        "title": "Step 14 said Postgres and Redis are left running 'as before the run'",
+        "evidence": "Step 14 now says 'left running, even if this run started them', which is true in both cases.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-020-361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts",
+        "line": 41,
+        "title": "CI does not run the tests that cover two of the three helper checks",
+        "evidence": "The forceonly, nodeiponly and twoids cases exist only in check_two_phone_run.py. No workflow, npm script or scripts/check.sh refers to that file, so it runs only by hand. CI runs the jest file through test:m1, and jest stays green when && becomes ||, when either setting is dropped, and when two containers are accepted. It does catch the wrong project. The shipped helper is correct. Fix: add the same three faults to the jest docker double, with one test that expects exit 1, the override file name in the log and an empty trace for noovr, nolk, dockerdown, forceonly, nodeiponly and twoids.",
+        "test": "MUTANT_JEST=1 python3 -B data/pr167r3/mutants.py: and_to_or, drop_force_tcp, drop_node_ip, accept_two (jest rc=0)",
+        "decision": null
+      }
+    ]
+  }
+}
