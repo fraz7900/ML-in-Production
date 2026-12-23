@@ -69,6 +69,7 @@ describe("call events of a v2 session", () => {
       api: new FakeApi(log, { mode: "auto", now: clock.now }),
       bus,
       selfId: ME,
+      environment: "production",
       blockPeer: async () => undefined,
       native: createUnavailableNative({ guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, createRoom: () => new FakeRoom(log) }),
       now: clock.now,

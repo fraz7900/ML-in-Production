@@ -7,6 +7,7 @@
  */
 import { installFetchGuard } from "../src/calls/fetchGuard";
 import { SignalingError, connectRoom } from "../src/calls/liveKitSignaling";
+import type { AppEnvironment } from "../src/config";
 import { START_MS } from "../test-support/callFakes";
 
 const ROOM_CREDENTIAL = ["synthetic", "room", "credential", "A1b2C3d4"].join(".");
@@ -81,7 +82,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-async function guardedConnect(world: World, serverUrl: string, token: string = ROOM_CREDENTIAL) {
+async function guardedConnect(world: World, serverUrl: string, token: string = ROOM_CREDENTIAL, environment: AppEnvironment = "production") {
   installFetchGuard({ target: globalThis, now: () => START_MS });
   const lk = loadSdk();
   const room = new lk.Room();
@@ -89,6 +90,7 @@ async function guardedConnect(world: World, serverUrl: string, token: string = R
   const outcome = connectRoom({
     room,
     serverUrl,
+    environment,
     token,
     expiresAtMs: Date.now() + 30_000,
     signal: abort.signal,
@@ -175,5 +177,32 @@ describe("pinned livekit-client 2.26.3 credential containment", () => {
     await Promise.resolve();
     expect(world.fetched.filter((entry) => entry.url.includes("/settings/regions") || (entry.authorization ?? "").includes(ROOM_CREDENTIAL))).toEqual([]);
     expect(world.fetched).toEqual([]);
+  });
+
+  // D-241 Q2(a): the one ws:// case. The SDK's fallback for it is plain http://, which must never see the JWT.
+  describe.each(["ws://127.0.0.1:7880", "ws://localhost:7880", "ws://[::1]:7880"])("development over %s", (serverUrl) => {
+    test("control: WITHOUT the guard the failed upgrade sends the room JWT over http://", async () => {
+      const world = makeWorld("fail-now");
+      const lk = loadSdk();
+      lk.setLogLevel("silent");
+      const room = new lk.Room();
+      await expect(room.connect(serverUrl, ROOM_CREDENTIAL, { maxRetries: 0, websocketTimeout: 500 })).rejects.toBeDefined();
+      await room.disconnect();
+      expect(world.fetched.some((entry) => entry.url.startsWith("http://") && entry.url.includes(ROOM_CREDENTIAL))).toBe(true);
+    });
+
+    test("with the guard: the JWT goes only to the ws:// signaling address, and nothing goes over HTTP", async () => {
+      const world = makeWorld("fail-now");
+      const run = await guardedConnect(world, serverUrl, ROOM_CREDENTIAL, "development");
+      const error = await run.outcome.then(() => null, (caught: unknown) => caught);
+      await run.room.disconnect();
+      jest.advanceTimersByTime(10_000);
+      await Promise.resolve();
+      expect((error as SignalingError).code).toBe("connection_failed");
+      expect(world.sockets.some((url) => url.includes(`access_token=${ROOM_CREDENTIAL}`))).toBe(true);
+      expect(world.sockets.every((url) => url.startsWith(`${serverUrl}/`))).toBe(true);
+      expect(world.fetched).toEqual([]);
+      expect(world.sinkOutput.join("\n")).not.toContain(ROOM_CREDENTIAL);
+    });
   });
 });

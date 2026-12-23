@@ -14,7 +14,7 @@ test("713 A registered credential in a string POST body should be refused", asyn
 test("715 A path is not a plain signaling origin", async () => {
   const connect = jest.fn(async () => undefined);
   await connectRoom({
-    room: { connect }, serverUrl: "wss://example.invalid/path", token: "synthetic",
+    room: { connect }, serverUrl: "wss://example.invalid/path", environment: "production", token: "synthetic",
     expiresAtMs: Date.now() + 30000, signal: new AbortController().signal,
     guard: { isInstalled: () => true, protect: () => undefined },
     sdk: { setLogLevel: () => undefined }, now: Date.now,

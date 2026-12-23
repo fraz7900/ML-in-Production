@@ -48,7 +48,7 @@ function setup() {
     sdk: { setLogLevel: () => undefined },
     guard: { isInstalled: () => true, protect: () => undefined },
   };
-  const deps: CallRuntimeDeps = { api, bus, selfId: ME, blockPeer: async () => undefined, native, now: clock.now, setTimer: clock.setTimer, acceptEnabled: true };
+  const deps: CallRuntimeDeps = { api, bus, selfId: ME, environment: "production", blockPeer: async () => undefined, native, now: clock.now, setTimer: clock.setTimer, acceptEnabled: true };
   const runtime = createCallRuntime(deps);
   return { log, clock, api, bus, runtime };
 }

@@ -1,3 +1,4 @@
+import type { AppEnvironment } from "../config";
 import type { AudioLease, AudioQueue } from "./audioQueue";
 import type { MediaJoin, MediaJoinRequest, MediaState } from "./callTypes";
 import { connectRoom, type ConnectDeps } from "./liveKitSignaling";
@@ -10,6 +11,8 @@ export interface LiveKitJoin extends MediaJoin {
 
 export interface LiveKitMediaDeps {
   sessionId: string;
+  /** The build environment, for the signaling gate. */
+  environment: AppEnvironment | null;
   createRoom: () => MediaRoom;
   audio: AudioQueue;
   capture: CaptureBridge;
@@ -269,6 +272,7 @@ export function createLiveKitMedia(deps: LiveKitMediaDeps): { join(request: Medi
         await connectRoom({
           room: session.room,
           serverUrl: credentials.serverUrl,
+          environment: deps.environment,
           token: credentials.token,
           expiresAtMs: credentials.expiresAtMs,
           signal,

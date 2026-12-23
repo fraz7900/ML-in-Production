@@ -1,3 +1,4 @@
+import type { AppEnvironment } from "../config";
 import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
 import type { CallApi } from "./callApi";
@@ -15,6 +16,8 @@ export interface CallRuntimeDeps {
   api: CallApi;
   bus: BusLike;
   selfId: string;
+  /** The build environment, for the signaling gate. */
+  environment: AppEnvironment | null;
   blockPeer: (peerId: string) => Promise<void>;
   native: NativeCallDeps;
   now: () => number;
@@ -39,6 +42,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   const { native } = deps;
   const media = createLiveKitMedia({
     sessionId: deps.selfId,
+    environment: deps.environment,
     createRoom: native.createRoom,
     audio: native.audio,
     capture: native.capture,
