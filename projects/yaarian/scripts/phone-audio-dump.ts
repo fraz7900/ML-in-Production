@@ -37,15 +37,19 @@ function recording(lines: readonly string[], pack: string): Answer {
       unread = true;
       break;
     }
-    if (config[1] === pack && active === "true" && config[2] === "false") return "yes";
+    const records = active === "true" && config[2] === "false";
+    if (records && config[1] === pack) return "yes";
+    // Android writes an empty name when it cannot tell whose recorder it is.
+    if (records && config[1] === "") unread = true;
   }
-  // The list must be seen to end: a cut dump proves nothing.
-  return unread || at >= lines.length ? "unknown" : "no";
+  // The list is seen to end only by the line after its empty line: a cut dump proves nothing.
+  return unread || at >= lines.length - 1 ? "unknown" : "no";
 }
 
-// AudioService.dump(): "- Requested mode = " + AudioSystem.modeToString(getMode()).
+// AudioService.dumpAudioMode() writes "- Requested mode = X" and "- Actual mode = Y" (Android 12 to 16). Only
+// the actual mode says what the phone does.
 function mode(lines: readonly string[]): AudioAnswers["mode"] {
-  const found = lines.map((line) => /^- Requested mode = (MODE_[A-Z_]+)$/.exec(line)?.[1]).find(Boolean);
+  const found = lines.map((line) => /^- Actual mode = (MODE_[A-Z_]+)$/.exec(line)?.[1]).find(Boolean);
   if (found === "MODE_IN_COMMUNICATION") return "communication";
   if (found === "MODE_NORMAL") return "normal";
   return found === "MODE_IN_CALL" || found === "MODE_RINGTONE" ? "other" : "unknown";

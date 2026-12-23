@@ -40,40 +40,49 @@ const reading = z.strictObject({
   energy: z.number().min(0).nullable(),
   mic: z.boolean().nullable(),
 });
-const tap = z.strictObject({ ...base, k: z.literal("tap"), c: call, b: z.enum(["start", "call", "accept", "hear", "end", "block"]) });
+// null: a tap before the first call (D-439).
+const tap = z.strictObject({ ...base, k: z.literal("tap"), c: call.nullable(),b: z.enum(["start", "call", "accept", "hear", "end", "block"]) });
 const harnessLine = z.union([phase, reading, tap]);
 
 export type HarnessLine = z.infer<typeof harnessLine>;
 
-/** A line with the computer's time when it arrived, which is later than it was written. */
-export interface Stamped {
-  at: number;
+/** A line with the computer's time of it, as the caller knows it: the reader only carries it. */
+export interface Stamped<At = number> {
+  at: At;
   line: HarnessLine;
 }
 
-export interface PhoneStream {
-  lines: Stamped[];
+export interface PhoneStream<At = number> {
+  lines: Stamped<At>[];
   invalid: number;
   /** Lines lost before the line with this place in `lines`. */
   gaps: Array<{ before: number; missing: number }>;
-  /** The numbers or the phone's time went back: the app was started anew and the attempt ended. Nothing after that is kept. */
+  /** A line number 1 again: the app was started anew and the attempt ended. Nothing after that is kept. */
   restarted: boolean;
+  /** A number or the phone's time went back otherwise: what happened is not known. Nothing after that is kept. */
+  disordered: boolean;
 }
+
+const names = (json: string) => json.match(/"\s*:/g)?.length;
 
 /** undefined: not a line of ours. null: ours but invalid. */
 export function parseHarnessLine(raw: string): HarnessLine | null | undefined {
   if (!raw.startsWith(PREFIX)) return undefined;
-  const text = raw.trimEnd();
+  // Only the end of the log line is not part of the 400 characters.
+  const text = raw.replace(/[\r\n]+$/, "");
   if (text.length > MAX_LINE) return null;
   try {
-    return harnessLine.safeParse(JSON.parse(text.slice(PREFIX.length))).data ?? null;
+    const json = text.slice(PREFIX.length);
+    const { data } = harnessLine.safeParse(JSON.parse(json));
+    // JSON keeps the last of a name given twice, so the names are counted.
+    return data && names(json) === names(JSON.stringify(data)) ? data : null;
   } catch {
     return null;
   }
 }
 
-export function readPhoneStream(received: ReadonlyArray<{ at: number; text: string }>): PhoneStream {
-  const stream: PhoneStream = { lines: [], invalid: 0, gaps: [], restarted: false };
+export function readPhoneStream<At = number>(received: ReadonlyArray<{ at: At; text: string }>): PhoneStream<At> {
+  const stream: PhoneStream<At> = { lines: [], invalid: 0, gaps: [], restarted: false, disordered: false };
   let last: number | undefined;
   for (const { at, text } of received) {
     const line = parseHarnessLine(text);
@@ -86,7 +95,8 @@ export function readPhoneStream(received: ReadonlyArray<{ at: number; text: stri
     const same = JSON.stringify(line);
     if (stream.lines.some((kept) => kept.line.n === line.n && JSON.stringify(kept.line) === same)) continue;
     if (last !== undefined && (line.n <= last || line.t < stream.lines.at(-1)!.line.t)) {
-      stream.restarted = true;
+      if (line.n === 1) stream.restarted = true;
+      else stream.disordered = true;
       break;
     }
     if (last !== undefined && line.n > last + 1) stream.gaps.push({ before: stream.lines.length, missing: line.n - last - 1 });

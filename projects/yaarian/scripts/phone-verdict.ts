@@ -79,6 +79,7 @@ function wholeRecord(phone: PhoneEvidence, calls: readonly number[]): Finding {
   const { stream } = phone;
   const again = "start the app once and leave it running to the end";
   if (stream.restarted) return unknown("the app was started anew", again);
+  if (stream.disordered) return unknown("the lines of the phone came out of order", again);
   for (const c of calls) {
     const places = stream.lines.flatMap(({ line }, i) => (line.c === c ? [i] : []));
     const lost = stream.gaps
