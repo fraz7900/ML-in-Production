@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "c3dec9ee7d4257b198946372fbfd06aa3ac46a59",
+  "base": "72b3d240fe30c360e459cf2498001daa03b2ec33",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "9c066cd9-b8ee-4880-b252-94aaf5edea9c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T11:02:15.844233+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at c3dec9ee (72b3d240..c3dec9ee, run at 80f16624, whose sources are the same). One MAJOR and four MINOR. Nobody gets in who should not: every practice fact, person and stage refuses, also when the statement returns no row, the switch row is missing, or a block, a switch-off or another session commits during a wait. Friend calls are unchanged: my recording of 204 cases (the author's 64 plus 140 with two reasons at once, reasons on ended, ringing, late and other-session calls, more joins, all reply header names and the log line) is the same on base and head; two cases differ only in the order in which two parallel connections of the clean-up interleave. Unknown kinds and a friend call without its friendship are refused. The two `friendship!` are reached only after a kind check, and calls_friendship_kind_check, the foreign key and the absence of any DELETE on friendships make a missing row impossible. MAJOR 701: a refused caller can tell a hang-up from a block by time, because an ended call goes on to the locks and a block does not. Not a finding: lockCall still casts `null as unknown as FriendRow` (base code), which the new type makes unnecessary.",
+    "findings": [
+      {
+        "id": "F-T-041-701",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 39,
+        "title": "On an ended practice call the caller can tell by time whether the other person hung up or blocked them",
+        "evidence": "[ordinary mistake] The early plain read sets callAccepted to true (eligibility.ts:85), so an ended call with nothing else wrong passes it, takes the pair keys and the call row FOR UPDATE, and is refused only there. If the other person has blocked, is suspended, restricted or has no confirmed email, the early read refuses at once, without a lock. Status, body and headers are equal, the rest is not: 22 statements after a hang-up, 10 after a block (both through the real routes; a block already ends a practice call, safety/routes.ts:59). While the call row is held, as the room clean-up holds it during LiveKit requests, the request after a hang-up waits and the one after a block answers. Measured, 64 each, alternating: median 12.2 ms against 5.6 ms; the 10th percentile after a hang-up (9.3) is above the 90th after a block (8.1). An old call id works for this at any later time. Only the caller sees it; the callee is refused early in both cases (702). Broken: design section 2 (the refusal 'does not say who or why'), talk.ts:233 ('the other person's reasons are never sent to a client'), calls.ts:32 (the other side cannot infer a block), and item 4 of the review brief, whose measure is statements and lock waits. Limits: practice calls are off, and after a block the profile answers 404 anyway; a restriction or a missing email shows nowhere else. Fix, tried in a copy: after `if (due) return`, add `if (call.kind === \"practice\" && call.state !== \"accepted\") throw new HttpError(403, \"not_accepted\", true);`. An ended practice call never comes back, so the plain read may decide it. Then all these cases run the same 8 statements, none waits, and the author's 28 tests stay green.",
+        "test": "data/s4b-opus-r1/zz-refusal-path.test.ts, cases 701a, 701b, 701c (red at this head, green with the fix); data/s4b-opus-r1/zz-timing.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 31,
+        "title": "After every ended practice call the log calls the accepting session of the callee 'other_session'",
+        "evidence": "[missing context] Migration 013 clears accept_session_digest when a call leaves `accepted`. sessionAllowed is therefore false for the callee of every ended call, and the contract asks about the session before the state. The right phone, asking again after a normal hang-up, is logged as another session, so an operator would look for a second login that does not exist. The reply is right. The author's text names this code only as intended for another session, and the test 'the call has ended' asks only as the caller. The one-line fix of 701 also closes this: the log then says not_accepted. The other difference that the author names, not_accepted instead of past_deadline after the planned end, is acceptable: the call has just been ended, and its end_kind says time_up.",
+        "test": "data/s4b-opus-r1/zz-refusal-path.test.ts, case 702 (red at this head, green with the fix)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 121,
+        "title": "A refused practice join removes a person and leaves no reason anywhere",
+        "evidence": "[missing context] roomDecision returns the reason and this line keeps only `eligible`. A blocked caller's join through the real webhook app is answered 204, the person is removed, and the log stays empty. Test S4b-2 of the design asks for 'exact code in the log' beside 'join removed', but its section 2 gives only the HttpError way, which a join does not have, so I do not count it as a broken criterion. It should be closed before practice calls are switched on. Right code: one fixed code `join_refused` with a second fixed field `reason` from CallRefusalReason, not the bare reason as `error`, which would look like a token refusal without its route. Where: decideUnderLock hands decision.reason out with 'denied', and processInboxEvent logs it once, after the commit and not again when a removal is retried, through a function in Services beside warnRoomCleanup. That covers the webhook and the retry pass. For a join that is eligible but not allowed: room_outdated, or past_deadline when the second clock check fails. For practice only, so that friend calls stay as they are. No id, name or language, and the rule of the webhook app (fixed codes only, F-T-019-1011) holds.",
+        "test": "data/s4b-opus-r1/zz-practice-extra.test.ts, case 703 (red at this head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-704",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms-kind.test.ts",
+        "line": 136,
+        "title": "Several guards of the new code can be taken out and rooms-kind.test.ts stays green",
+        "evidence": "[ordinary mistake] Of 17 broken copies of the rooms code, 9 leave the 28 tests green. Worth a test: (1) no row from the statement counts as allowed; (2) a missing switch row counts as on; (3) the refusal rolls back instead of committing, which would undo the end of a call that is past its planned end; (4) the early refusal is removed for practice, so a refused person waits for locks and costs a LiveKit request (the rule of F-T-029-1821); (5) the session check or its code under the lock is removed, so a session that changes during the probe is not covered. The other survivors are doubled guards: the session check stands in the route and in the contract, and the table refuses a missing planned end. The behaviour is right at this head: my cases for 1, 2, 3 and 5 are green, and the table in zz-refusal-path.json shows 4. Fix: take these cases over.",
+        "test": "data/s4b-opus-r1/mutants.py s4b (results m-a.txt, m-b.txt); data/s4b-opus-r1/zz-practice-extra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-705",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/email-confirmed-at.test.ts",
+        "line": 18,
+        "title": "The scan lets any number of reads pass in rooms/eligibility.ts, not one",
+        "evidence": "[ordinary mistake] The comment says 'The one read' and the pull request text says 'passes exactly one read'. The pattern removes every match of its form, so a second statement in that file, SELECT a.id, a.email_confirmed_at IS NOT NULL, which would tell for each person whether the email is confirmed, passes. A writer in the same file and any reader in another file are still found (both tried). Fix: remove only the exact text `a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed`, once, without the g flag; or correct both texts.",
+        "test": "data/s4b-opus-r1/mutants.py s4b, 'scan: a second reader in eligibility.ts' (survives), 'scan: a writer in eligibility.ts' and 'scan: another reader elsewhere' (both red)",
+        "decision": null
+      }
+    ]
+  }
+}

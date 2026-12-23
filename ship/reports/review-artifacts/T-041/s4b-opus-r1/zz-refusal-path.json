@@ -1,0 +1,417 @@
+[
+ {
+  "name": "ok caller",
+  "status": 200,
+  "body": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoienpiIiwidmlkZW8iOnsicm9vbSI6ImNhbGxfd08tcW1ScHctT25GWGhxeGNrM3NNYnRGIiwicm9vbUpvaW4iOnRydWUsImNhblN1YnNjcmliZSI6dHJ1ZSwiY2FuUHVibGlzaCI6dHJ1ZSwiY2FuUHVibGlzaFNvdXJjZXMiOlsibWljcm9waG9uZSJdLCJjYW5QdWJsaXNoRGF0YSI6ZmFsc2UsImNhblVwZGF0ZU93bk1ldGFkYXRhIjpmYWxzZX0sImlzcyI6ImRldmtleSIsImV4cCI6MTc5ODAyMjk2MywibmJmIjoxNzk4MDIyOTAzLCJzdWIiOiJjcF94UzFDVE8wNURxZTBZMlFYaGJaMDNBX1cifQ.yvk881g3yyOl-iS_MrVMNEGYm7lnjvltdGVzCyDWZQk\",\"serverUrl\":\"ws://localhost:7880\",\"expiresAt\":\"2026-12-23T10:49:23.000Z\"}",
+  "headers": {
+   "cache-control": "no-store",
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "536",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK",
+   "BEGIN",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared($1, $2)",
+   "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted'))",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT clock_timestamp() AS now",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "SELECT 1 FROM room_cleanup WHERE call_id = $1",
+   "INSERT INTO call_participants VALUES ($1, $2, $3) ON CONFLICT (call_id, account_id) DO UPD",
+   "SELECT clock_timestamp() AS now",
+   "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1",
+   "SELECT room_nonce AS nonce, room_sid AS sid FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT clock_timestamp() AS now",
+   "UPDATE calls SET latest_token_exp_at = GREATEST(latest_token_exp_at, to_timestamp($2)) WHE",
+   "COMMIT"
+  ]
+ },
+ {
+  "name": "ok callee",
+  "status": 200,
+  "body": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoienpjIiwidmlkZW8iOnsicm9vbSI6ImNhbGxfd08tcW1ScHctT25GWGhxeGNrM3NNYnRGIiwicm9vbUpvaW4iOnRydWUsImNhblN1YnNjcmliZSI6dHJ1ZSwiY2FuUHVibGlzaCI6dHJ1ZSwiY2FuUHVibGlzaFNvdXJjZXMiOlsibWljcm9waG9uZSJdLCJjYW5QdWJsaXNoRGF0YSI6ZmFsc2UsImNhblVwZGF0ZU93bk1ldGFkYXRhIjpmYWxzZX0sImlzcyI6ImRldmtleSIsImV4cCI6MTc5ODAyMjk2MywibmJmIjoxNzk4MDIyOTAzLCJzdWIiOiJjcF9SdEduVEJKNTFFMVZyVFBHSkI4SjVtQzgifQ.U-riPX5Avlz6GylHyI8dWs2BT4No35rOR1epu_y7fxA\",\"serverUrl\":\"ws://localhost:7880\",\"expiresAt\":\"2026-12-23T10:49:23.000Z\"}",
+  "headers": {
+   "cache-control": "no-store",
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "536",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK",
+   "BEGIN",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared($1, $2)",
+   "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted'))",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT clock_timestamp() AS now",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "SELECT 1 FROM room_cleanup WHERE call_id = $1",
+   "INSERT INTO call_participants VALUES ($1, $2, $3) ON CONFLICT (call_id, account_id) DO UPD",
+   "SELECT clock_timestamp() AS now",
+   "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1",
+   "SELECT room_nonce AS nonce, room_sid AS sid FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT clock_timestamp() AS now",
+   "UPDATE calls SET latest_token_exp_at = GREATEST(latest_token_exp_at, to_timestamp($2)) WHE",
+   "COMMIT"
+  ]
+ },
+ {
+  "name": "caller after a hang-up",
+  "code": "not_accepted",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK",
+   "BEGIN",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared($1, $2)",
+   "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted'))",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT clock_timestamp() AS now",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "COMMIT"
+  ]
+ },
+ {
+  "name": "caller after a block",
+  "code": "blocked",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "waits for the held call row",
+  "waited": {
+   "hang-up": true,
+   "block": false
+  }
+ },
+ {
+  "name": "ended, callee: nothing",
+  "code": "not_accepted",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK",
+   "BEGIN",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared($1, $2)",
+   "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted'))",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT clock_timestamp() AS now",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "COMMIT"
+  ]
+ },
+ {
+  "name": "ended, callee: restricted",
+  "code": "restricted",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "ended, callee: suspended",
+  "code": "suspended",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "ended, callee: email",
+  "code": "email_not_confirmed",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "callee (accepting session) after a hang-up",
+  "code": "other_session",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "running: blocked row only",
+  "code": "blocked",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "running: restricted",
+  "code": "restricted",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "running: suspended",
+  "code": "suspended",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "running: email",
+  "code": "email_not_confirmed",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "ROLLBACK"
+  ]
+ },
+ {
+  "name": "running: past the planned end",
+  "code": "not_accepted",
+  "status": 403,
+  "body": "{\"error\":\"not_accepted\"}",
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "content-length": "24",
+   "connection": "keep-alive"
+  },
+  "statements": [
+   "BEGIN READ ONLY; SET LOCAL statement_timeout = 1500; SET LOCAL lock_timeout = 1000",
+   "SELECT account_id AS \"accountId\", expires_at AS \"expiresAt\", token_hash AS \"tokenHash\", cl",
+   "ROLLBACK",
+   "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT clock_timestamp() AS now",
+   "ROLLBACK",
+   "BEGIN",
+   "SELECT * FROM calls WHERE id = $1",
+   "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared(0, $1)",
+   "SELECT pg_advisory_xact_lock_shared($1, $2)",
+   "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted'))",
+   "SELECT * FROM accounts WHERE id = ANY($1)",
+   "SELECT clock_timestamp() AS now",
+   "SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS pr",
+   "UPDATE calls SET state = 'ended', ended_at = GREATEST(clock_timestamp(), created_at, COALE",
+   "INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2) ON CONFLICT (call_id) DO UPD",
+   "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1",
+   "SELECT c.state, COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline, CO",
+   "COMMIT",
+   "BEGIN",
+   "SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE",
+   "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE",
+   "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1",
+   "SELECT stale_sid FROM room_cleanup WHERE call_id = $1 AND stale_sid IS NOT NULL AND EXISTS",
+   "SELECT identity FROM call_participants WHERE call_id = $1",
+   "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1",
+   "DELETE FROM room_cleanup WHERE call_id = $1",
+   "COMMIT"
+  ]
+ }
+]

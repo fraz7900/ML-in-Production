@@ -1,0 +1,10 @@
+SURVIVED  planned end missing counts as not passed  |  rooms-kind.test.ts  |  0
+SURVIVED  no row counts as allowed  |  rooms-kind.test.ts  |  0
+SURVIVED  practice: no plain-read refusal  |  rooms-kind.test.ts  |  0
+SURVIVED  locked route: session check dropped  |  rooms-kind.test.ts  |  0
+SURVIVED  session fact always true  |  rooms-kind.test.ts  |  0
+RED       join: current room not asked at all  |  rooms-kind.test.ts  |  2  FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-2: an unknown identity and an old room are removed  × S4b-2: an unknown identity and an old room are removed 56ms
+RED       suspended: callee only  |  rooms-kind.test.ts  |  2  FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-2: the caller is banned: no token, the join is removed, the log says suspende  × S4b-2: the caller is banned: no token, the join is removed, the log says suspended 41ms
+RED       join lets the token stage decide  |  rooms-kind.test.ts  |  10  FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-1: the caller and the accepting session get a token, and both joins stay  FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-2: a restriction that is over, or one for another kind, refuses nothing
+SURVIVED  scan: a second reader in eligibility.ts  |  email-confirmed-at.test.ts  |  0
+RED       scan: another reader elsewhere  |  email-confirmed-at.test.ts  |  2  FAIL  src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > finds no writer in the sources  × finds no writer in the sources 68ms
