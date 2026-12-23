@@ -5910,3 +5910,8 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Astra f79de5a5 (codex-personal): FAIL for S4.1 at 1a6da150 (4 MAJOR, 2 MINOR, F-T-039-1081 to 1086) and for S4.2a at ca5c53a4 (1 MAJOR, 3 MINOR, 1141 to 1144). Nothing accepts a call by itself, and nothing turns the microphone on for users.
 - Fix pass 1 = S4.2c by the author (09dc037a, claude3), on top of S4.2b. The fresh Opus review of the same screens is still running; its findings join the pass. Then a fresh Opus (F-T-039-1241 to 1260) and a fresh Astra (1261 to 1280) on all phone screens together.
 - 1143: when the test screen goes away for good, the call ends and the microphone stops; a short remount does not end it.
+
+## D-430 (2026-12-23, 14:22 EST): orchestrator (spec owner): two late notes of reviewers who were cut off
+
+- T-041 S6 design, from Opus bbad20f0: (1) the sweep of talk requests shares a timer with the ring sweep: a failure of one must not stop the other, because the asker's waiting screen depends on it; (2) asking oneself has no named refusal (friend requests answer 400): it gets 400 invalid_request. Both go into the next revision, together with what Astra finds. Its other two points are settled in revision 3 (1273, 1275).
+- T-041 S5b, from Opus 39c305b7: in its own unfinished run the script run_mutants.py applied only the first of eleven breakages, because the test tool reused a cached copy. The finished reviews ran their own versions; to be sure, the Astra review of S5b is asked to try a sample of breakages with the cache off and to look that each was really applied.
