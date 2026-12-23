@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CallId, DisplayHandle, FriendshipId, UtcTimestamp } from "./common.js";
+import { TalkRequestId } from "./talk.js";
 
 /**
  * Push payloads.
@@ -18,6 +19,8 @@ export const StandardPushPayload = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("consent.mutual"), friendshipId: FriendshipId }),
   z.strictObject({ kind: z.literal("chat.message"), friendshipId: FriendshipId }),
   z.strictObject({ kind: z.literal("call.missed"), friendshipId: FriendshipId }),
+  /** A request to practise from someone who may not be a friend (T-041). Ordinary push only, and only the request id. */
+  z.strictObject({ kind: z.literal("talk.request.received"), requestId: TalkRequestId }),
 ]);
 export type StandardPushPayload = z.infer<typeof StandardPushPayload>;
 

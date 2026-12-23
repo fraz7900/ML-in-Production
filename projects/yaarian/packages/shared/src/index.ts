@@ -13,3 +13,4 @@ export * from "./notifications.js";
 export * from "./profiles.js";
 export * from "./safety.js";
 export * from "./signaling.js";
+export * from "./talk.js";

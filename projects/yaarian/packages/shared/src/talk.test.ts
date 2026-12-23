@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+
+import {
+  callEligibility, CallKind, CallRefusalReason, callRingEligibility, CallStage, MAX_PRACTICE_CALL_MINUTES,
+  MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS,
+  TALK_REQUEST_TTL_SECONDS, TalkCallView, TalkRequest, TalkRequestAction, TalkRequestCreate, VoipPushPayload,
+} from "./index.js";
+
+const alice = newOpaqueId("acct");
+const bob = newOpaqueId("acct");
+const requestId = newOpaqueId("treq");
+const callId = newOpaqueId("call");
+const start = Date.parse("2026-12-23T10:00:00.000Z");
+const at = (seconds: number) => new Date(start + seconds * 1000).toISOString();
+
+const create = {
+  kind: "practice", to: bob, language: "ur", promptId: "practice_together", idempotencyKey: "0b9d5c1e-6a53-4b0e-9d1a-6a2f3c4d5e6f",
+};
+const request = {
+  id: requestId, kind: "practice", requester: alice, recipient: bob, language: "ur", promptId: "practice_short",
+  status: "pending", createdAt: at(0), expiresAt: at(TALK_REQUEST_TTL_SECONDS),
+};
+const view = {
+  id: callId, kind: "practice", requestId, caller: alice, callee: bob, language: "ur", state: "accepted",
+  createdAt: at(0), endsAt: at(PRACTICE_CALL_MINUTES * 60),
+};
+
+const pair = {
+  kindEnabled: true, blockedEitherWay: false, eitherSuspended: false, eitherRestricted: false,
+  callerDeclaredAdult: true, calleeDeclaredAdult: true, bothEmailConfirmed: true,
+};
+const running = { ...pair, requesterIsParticipant: true, requestBindingValid: true, callAccepted: true, pastDeadline: false };
+const pairReasons = {
+  kindEnabled: "kind_disabled", blockedEitherWay: "blocked", eitherSuspended: "suspended", eitherRestricted: "restricted",
+  callerDeclaredAdult: "not_adult", calleeDeclaredAdult: "not_adult", bothEmailConfirmed: "email_not_confirmed",
+};
+const runningReasons = {
+  ...pairReasons, requesterIsParticipant: "not_participant", requestBindingValid: "binding_invalid",
+  callAccepted: "not_accepted", pastDeadline: "past_deadline",
+};
+/** For each practice stage: facts that pass, and the reason expected when that one fact alone is wrong. */
+const practice: Record<string, { good: Record<string, boolean>; reasons: Record<string, string> }> = {
+  request: {
+    good: { ...pair, languageShared: true, withinLimits: true, eitherInLiveCall: false },
+    reasons: { ...pairReasons, languageShared: "language_not_shared", withinLimits: "over_limit", eitherInLiveCall: "busy" },
+  },
+  accept: {
+    good: { ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, eitherInLiveCall: false },
+    reasons: {
+      ...pairReasons, actorIsRecipient: "not_recipient", requestPending: "request_closed", requestExpired: "request_expired",
+      eitherInLiveCall: "busy",
+    },
+  },
+  token: { good: { ...running, sessionAllowed: true }, reasons: { ...runningReasons, sessionAllowed: "other_session" } },
+  join: { good: { ...running, identityBound: true }, reasons: { ...runningReasons, identityBound: "identity_invalid" } },
+};
+const stages = CallStage.options;
+
+describe("talk contracts", () => {
+  const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
+    ["TalkRequestCreate", TalkRequestCreate, create],
+    ["TalkRequest", TalkRequest, request],
+    ["TalkRequestAction", TalkRequestAction, { requestId, action: "accept" }],
+    ["TalkCallView", TalkCallView, view],
+  ];
+
+  it.each(valid)("%s accepts its example and rejects any extra key", (_name, schema, example) => {
+    expect(schema.safeParse(example).success).toBe(true);
+    for (const key of ["text", "message", "email", "ip", "deviceId", "location", "reason", "friendshipId", "token"]) {
+      expect(schema.safeParse({ ...example, [key]: "x" }).success).toBe(false);
+    }
+  });
+
+  it("has only fixed prompts, whose one placeholder is the language", () => {
+    for (const text of Object.values(TALK_PROMPTS)) expect(text.match(/\{\w+\}/g)).toEqual(["{language}"]);
+    expect(TalkRequestCreate.safeParse({ ...create, promptId: "call me on 0300" }).success).toBe(false);
+  });
+
+  it("asks for a practice call only: friend and open cannot be requested", () => {
+    for (const kind of ["friend", "open", "club", ""]) {
+      expect(TalkRequestCreate.safeParse({ ...create, kind }).success).toBe(false);
+      expect(TalkCallView.safeParse({ ...view, kind }).success).toBe(false);
+    }
+  });
+
+  it("tells the asker one neutral word: no status names a decline, a block or an expiry", () => {
+    for (const status of ["declined", "expired", "blocked", "busy", "not_available"]) {
+      expect(TalkRequest.safeParse({ ...request, status }).success).toBe(false);
+    }
+  });
+
+  it("bounds the open time of a request and the length of a call, exactly at the limit", () => {
+    const requestUntil = (seconds: number) => TalkRequest.safeParse({ ...request, expiresAt: at(seconds) }).success;
+    expect([0, MAX_TALK_REQUEST_TTL_SECONDS, MAX_TALK_REQUEST_TTL_SECONDS + 1].map(requestUntil)).toEqual([false, true, false]);
+    const callUntil = (seconds: number) => TalkCallView.safeParse({ ...view, endsAt: at(seconds) }).success;
+    const max = MAX_PRACTICE_CALL_MINUTES * 60;
+    expect([0, max, max + 1].map(callUntil)).toEqual([false, true, false]);
+  });
+
+  it("is between two different people, is never ringing, and marks the accepting session only while accepted", () => {
+    expect(TalkRequest.safeParse({ ...request, recipient: alice }).success).toBe(false);
+    expect(TalkCallView.safeParse({ ...view, callee: alice }).success).toBe(false);
+    expect(TalkCallView.safeParse({ ...view, state: "ringing" }).success).toBe(false);
+    expect(TalkCallView.safeParse({ ...view, acceptedByThisSession: true }).success).toBe(true);
+    expect(TalkCallView.safeParse({ ...view, state: "ended", acceptedByThisSession: false }).success).toBe(false);
+  });
+
+  it("has no VoIP push: a request can only be an ordinary push that carries its id", () => {
+    expect(StandardPushPayload.safeParse({ kind: "talk.request.received", requestId }).success).toBe(true);
+    expect(StandardPushPayload.safeParse({ kind: "talk.request.received", requestId, requester: alice }).success).toBe(false);
+    expect(VoipPushPayload.safeParse({ kind: "talk.request.received", requestId }).success).toBe(false);
+  });
+});
+
+describe("callEligibility", () => {
+  it.each(Object.entries(practice))("practice %s: passes on good facts, and each wrong fact alone refuses", (stage, { good, reasons }) => {
+    expect(callEligibility({ kind: "practice", stage, facts: good })).toEqual({ eligible: true });
+    expect(Object.keys(reasons).sort()).toEqual(Object.keys(good).sort());
+    for (const [fact, reason] of Object.entries(reasons)) {
+      const facts = { ...good, [fact]: !good[fact] };
+      expect([fact, callEligibility({ kind: "practice", stage, facts })]).toEqual([fact, { eligible: false, reason }]);
+      expect(CallRefusalReason.safeParse(reason).success).toBe(true);
+    }
+  });
+
+  it.each(Object.entries(practice))("practice %s: a missing, extra or non-boolean fact throws", (stage, { good }) => {
+    for (const fact of Object.keys(good)) {
+      const rest = Object.fromEntries(Object.entries(good).filter(([key]) => key !== fact));
+      expect(() => callEligibility({ kind: "practice", stage, facts: rest })).toThrow();
+      expect(() => callEligibility({ kind: "practice", stage, facts: { ...good, [fact]: "true" } })).toThrow();
+    }
+    expect(() => callEligibility({ kind: "practice", stage, facts: { ...good, areFriends: true } })).toThrow();
+    expect(() => callEligibility({ kind: "practice", stage, facts: undefined })).toThrow();
+  });
+
+  it("practice never rings, whatever the facts", () => {
+    for (const facts of [undefined, practice.accept!.good, {}]) {
+      expect(callEligibility({ kind: "practice", stage: "ring", facts })).toEqual({ eligible: false, reason: "ring_not_allowed" });
+    }
+  });
+
+  it("refuses an unknown kind or stage before it looks at any fact, and open at every stage", () => {
+    const everything = { ...practice.token!.good, areFriends: true, mutualConsent: true };
+    for (const stage of [...stages, "nonsense"]) {
+      for (const kind of ["club", "Friend", "PRACTICE", "", "friend ", "__proto__", "constructor"]) {
+        expect(callEligibility({ kind, stage, facts: everything })).toEqual({ eligible: false, reason: "unknown_kind" });
+      }
+    }
+    for (const kind of CallKind.options) {
+      expect(callEligibility({ kind, stage: "rejoin", facts: everything })).toEqual({ eligible: false, reason: "unknown_stage" });
+    }
+    for (const stage of stages) {
+      expect(callEligibility({ kind: "open", stage, facts: everything })).toEqual({ eligible: false, reason: "not_supported" });
+    }
+  });
+
+  it("decides friend calls exactly as the two friend rules do, for every combination of facts", () => {
+    const flags = <K extends string>(keys: readonly K[], bits: number) =>
+      Object.fromEntries(keys.map((key, index) => [key, Boolean(bits & (1 << index))])) as Record<K, boolean>;
+    const relationship = [
+      "areFriends", "mutualConsent", "blockedEitherWay", "callerDeclaredAdult", "calleeDeclaredAdult", "eitherSuspended", "warmedUp",
+    ] as const;
+    const ringKeys = [...relationship, "calleeReceivesCalls", "calleeInQuietHours"] as const;
+    for (let bits = 0; bits < 1 << ringKeys.length; bits += 1) {
+      const facts = flags(ringKeys, bits);
+      const expected = callRingEligibility(facts);
+      expect(callEligibility({ kind: "friend", stage: "ring", facts })).toEqual(expected);
+      expect(callEligibility({ kind: "friend", stage: "accept", facts })).toEqual(expected);
+    }
+    const tokenKeys = [...relationship, "requesterIsParticipant"] as const;
+    for (const callState of ["ringing", "accepted", "declined", "expired", "cancelled", "ended"] as const) {
+      for (let bits = 0; bits < 1 << tokenKeys.length; bits += 1) {
+        const facts = { ...flags(tokenKeys, bits), callState };
+        const expected = roomTokenEligibility(facts);
+        expect(callEligibility({ kind: "friend", stage: "token", facts })).toEqual(expected);
+        expect(callEligibility({ kind: "friend", stage: "join", facts })).toEqual(expected);
+      }
+    }
+    expect(callEligibility({ kind: "friend", stage: "request", facts: {} })).toEqual({ eligible: false, reason: "not_supported" });
+  });
+
+  it("never lets one kind's facts pass for another", () => {
+    const ring = {
+      areFriends: true, mutualConsent: true, blockedEitherWay: false, callerDeclaredAdult: true, calleeDeclaredAdult: true,
+      eitherSuspended: false, warmedUp: true, calleeReceivesCalls: true, calleeInQuietHours: false,
+    };
+    expect(() => callEligibility({ kind: "practice", stage: "accept", facts: ring })).toThrow();
+    expect(() => callEligibility({ kind: "friend", stage: "accept", facts: practice.accept!.good })).toThrow();
+    expect(() => callEligibility({ kind: "practice", stage: "join", facts: practice.token!.good })).toThrow();
+  });
+});
