@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "fa1db22e75d5765653bee8290e6ccdaa5900c7f9",
+  "base": "17af14032a924dcaf9f0921719a6dfc45f04bfac",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "06be3230-3260-4e28-85ac-4a515efd0f2d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-23T13:54:09.319925+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at fa1db22e (17af1403..fa1db22e and the comment commit 72674f92). No BLOCKER, no MAJOR, 7 MINOR (161 to 167; 163 in part and 167 wholly outside this diff). (1) Nobody blocked comes back through a replacement: 7 moves by both people in turn and one move of both at once, blocks answered before the registration while others arrive (10 rounds), restrictions with a past end. The one gap is the late block, which the README and design 4.2 name (S4). A person keeps all of their own blocks. (2) The limit holds; its reply says no more than the ordinary rate limit; the app text for 'up to 30 days' is in the design (section 6). (3) 40 rounds of new requests, a cancel, an overdue request and the sweep against a closing and against a block: the same replies, nothing left pending, each status right. (4) No slot is lost or taken twice: 400 random waits, time-outs and hang-ups, three ended database connections, budgets of 0 to 3 ms. (5) 121, 122, 123, 125 and 126 are closed; 124 is closed for the form it named, see 166. (6) 10,000 blocks or requests take 0.3 to 0.4 s, far above anything likely now. Checks: replace.test.ts and lock-sites.pstatic-s5d2.test.ts 109 passed in an unchanged copy; backend tsc and eslint on the changed parts clean. 9 deliberate breakages: 7 caught, 2 not (161, 162). The full suite and scripts/check.sh were not repeated.",
+    "findings": [
+      {
+        "id": "F-T-048-161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 60,
+        "title": "No test fails when the wait for a slot ignores the registration's 5 seconds",
+        "evidence": "[ordinary mistake] The code is right; the test is missing. With the deadline of slots.acquire replaced by a fresh one of 60 seconds, all 30 tests of replace.test.ts stay green. The text promises that the others wait 'inside the same 5 seconds'. The test for F-T-048-126 covers only the attempts that already hold a slot. My test T1 holds (0, 0), lets two replacements take the slots and gives a third 300 ms: the real code answers 503 within 600 ms, the broken copy is still waiting after 1 s. Repair: take T1 into replace.test.ts.",
+        "test": "data/t048-s3b-opus/probes/s3b-missing.test.ts, T1; broken copy m4_wait_without_deadline in prepare.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 123,
+        "title": "The test beside the sweep does not notice when an expired request is ended and announced twice",
+        "evidence": "[ordinary mistake] The statement is right: FOR UPDATE waits for the sweep and then drops the row that is no longer pending. Without FOR UPDATE, 'waits for the sweep that lets requests run out, and ends the rest' stays green, because the row is written 'expired' a second time and only the status is compared. The harm would be a second friend.request.updated event, which a block or a sweep alone does not cause. (In the first run of this broken copy one unrelated test was red; that was 163, and the file was green when repeated alone.) My test T2 counts what is announced: one entry on the real code, two on the broken copy. Repair: take T2, or count the events in the existing test.",
+        "test": "data/t048-s3b-opus/probes/s3b-missing.test.ts, T2; broken copy m2_no_for_update",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-163",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.test.ts",
+        "line": 354,
+        "title": "Tests take any lock wait for the one they mean, so another suite that holds (0, 0) turns one red",
+        "evidence": "[missing context] The key (0, 0) is one for the whole test database. start(s, s.role('new'), phone) without a 'behind' role returns as soon as the replacement waits for anything, also for (0, 0) held by another suite. Then it has not yet deleted the sign-in, the renewal succeeds, and 'lets a renewal and a sign-out wait for it, and refuses the renewal' (from S3a) fails with 'renew request resolved before it blocked'. It happened by itself once while two copies ran side by side, and again at once when a second connection held the key 30 ms at a time. The same form stands in lines 339, 373, 387 and 398, and in the new test for F-T-048-121 (line 598): if that one stops at (0, 0), the ban is seen by the first status check, and the test is green without testing the last UPDATE. More suites will replace accounts from now on, so expect red runs in CI. Repair: pass the role that holds the lock as 'behind' in each of them (s.role('holder'), 'event', 'action', 'staff', 'other').",
+        "test": "data/t048-s3b-opus/copies/base/services/backend/src/hold-key.mjs beside replace.test.ts: 1 failed, 29 passed",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-164",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 128,
+        "title": "Half of the events of a closing go to the closed account, and push out those of the people who wait",
+        "evidence": "[missing context] requestUpdated queues one job for each side. The old account has no sign-in any more, so its jobs reach nobody, but they fill half of the 256 places. Measured with 160 connected people who had each asked the account: 32 of them got no event, 64 jobs were dropped. Without the useless half all 160 would fit. With 200 mostly offline askers the watched person missed the event in 3 of 5 rounds, with 1,000 in 5 of 5. The loss itself is accepted (PROJECT.md, M1 delivery model). What goes beyond it: a block ends one request at a time and does not lose its event this way, so above about 128 requests a watcher of the raw events could guess at a closing; the lists read the same afterwards, and the app shows no such thing. Events of uninvolved people: possible by the code, only in the moment when the queue is full; I could not cause it in 16 rounds (0 missing). Repair, one line: for a closing, deliver only to the other person. That moves the threshold to about 256.",
+        "test": "data/t048-s3b-opus/probes/s3b-more.test.ts, G1; s3b-size.test.ts, F2",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 134,
+        "title": "Nothing caps the blocks that are copied; far above today's numbers a phone could no longer replace its account",
+        "evidence": "[missing context] I found no cap. POST /v1/blocks has no rate limit; friend requests have 10 a minute for each sender and 14 days, so up to about 200,000 sent, and received ones are bounded only by the number of people. Time of one closing, during which (0, 0) is held: blocks 1,000 0.09 s; 10,000 0.3 s; 20,000 0.6 s; 40,000 1.3 s; 60,000 1.9 s; 100,000 503 after 5.0 s (one run), and so again at every try. Requests 1,000 0.07 s; 10,000 0.4 s; 50,000 1.4 s. Two things add to it. (a) An account that only blocks is never 'used', so it is replaced without a question and without the limit, and every time all its blocks are copied: 1,000 rows became 11,000 after ten registrations. The people it blocked carry those rows too. (b) While a long copy runs, first registrations that want the same handle wait for it with a database connection and without a slot: with a pool of 4 and three of them, an uninvolved request got 500 after 2.5 s. The long copy was simulated with a table lock; for real it would need well over 60,000 blocks. Not a danger with today's numbers. Repair before the beta: a rate limit for blocks, and a line in the README with these numbers.",
+        "test": "data/t048-s3b-opus/probes/s3b-size.test.ts, F1; s3b-more.test.ts, G2 and H1; s3b-return.test.ts, D3",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-166",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 65,
+        "title": "The new scan rule misses three more spellings, and its comment names only one gap",
+        "evidence": "[ordinary mistake] Refused, as they should be: ($1, $2), the try form, casts with ::, upper case, a constant outside a function, (0, column). Allowed ones stay allowed: the shared key, lockPairKeys, lockCallKey, lockNoticeKey. Not seen: pg_advisory_xact_lock($1, a.lock_seq), pg_advisory_xact_lock(a.lock_seq, b.lock_seq) and pg_advisory_xact_lock(CAST($1 AS int), $2). The first is the likeliest second place, because lockAccountForStatus itself reads lock_seq in the statement. The comment and the text say that only an int built into the SQL text is not seen. Repair: refuse every exclusive two-value key outside the four named helpers, whatever its values are, or name the gaps in the comment.",
+        "test": "data/t048-s3b-opus/probes/s3b-return.test.ts, E1 (its last assertion is red only because the probe also reads the test helper files)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-167",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 110,
+        "title": "A database connection that is lost while in use ends the whole server",
+        "evidence": "[missing context] Not from this slice; found while testing the slots. app.ts listens for errors on the pools, and that covers idle connections only. A connection that is checked out has no listener, so when PostgreSQL ends it (restart, fail-over, pg_terminate_backend), pg raises an 'error' event that nobody handles. index.ts turns every uncaught exception into runtime_failed and exit code 1. Seen twice: three uncaught 'Connection terminated unexpectedly' in my slot test D2, and a small script with a pool that has the same listener ends with exit code 1. Not tried with the real index.ts. The slot itself is given back. If ending the process is wanted (a supervisor starts it again), one line in the README is enough; otherwise a listener for each connection (pool.on('connect', ...)).",
+        "test": "data/t048-s3b-opus/copies/base/services/backend/src/lost-connection.mjs; s3b-return.test.ts, D2",
+        "decision": null
+      }
+    ]
+  }
+}

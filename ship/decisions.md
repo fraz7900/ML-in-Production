@@ -5539,3 +5539,10 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus e8619dc2 (claude2): PASS at 28ba52a5, 3 MINOR (F-T-041-1041 to 1043). S5d does not change any more; Astra reviews this commit (1021 to 1040).
 - 1041: together with T-033 S3c (the sign-in and the call outlive a rebuilt screen) the name can be lost again when the phone rebuilds the screen during a call. The reviewer would call it MAJOR once both are together. New small slice S5e: the name is kept with the call's runtime, not in the component (about 9 lines, tried; test s5dOpusR2S3c.test.ts). It is built on main after both S3c of T-033 and S5d are merged, gets its own two reviews, and is a condition before calls are switched on, for friends too.
 - 1042: the unseen kind of reload on the call screen is accepted for now; before calls are switched on the real test renderer is declared as a development package (a package change, so the user merges it). 1043: the PR text is corrected; the test is renamed in S5e.
+
+## D-372 (2026-12-23, 08:54 EST): orchestrator (spec owner): T-048 S3b after its first review
+
+- Fresh Opus 06be3230 (claude3): PASS at fa1db22e, 7 MINOR (F-T-048-161 to 167). S3b does not change any more; Astra reviews this commit (181 to 200).
+- 161 to 164 and 166 (tests that would miss a fault, half of the events going to the closed account, the scan rule) go into S4, which testers cannot do without anyway.
+- 165: a rate limit for blocks and the measured numbers in the README are a condition before the beta (up to 60,000 blocks a replacement works, at 100,000 it does not).
+- 167, older than this slice: when PostgreSQL ends a connection that is in use (a restart of the database), the whole server process ends. Not tried with the real start file. Own small item before the first outside tester: the server survives it, or a supervisor that starts it again is documented and tested.
