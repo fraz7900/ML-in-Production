@@ -12,21 +12,15 @@ function clientWith(responder: (url: string, init: RequestInit) => Response, tok
 }
 
 describe("API client response validation", () => {
-  it("rejects a response with an extra key as invalid_response", async () => {
+  it("drops an extra key from a response (D-260)", async () => {
     const { client } = clientWith(() => jsonResponse({ receiveCalls: true, quietHours: null, extra: "x" }));
-    await expect(client.getCallSettings()).rejects.toMatchObject({
-      name: "ApiError",
-      code: "invalid_response",
-    });
+    await expect(client.getCallSettings()).resolves.toStrictEqual({ receiveCalls: true, quietHours: null });
   });
 
-  it("rejects a discovery page that carries an extra key on a profile", async () => {
-    const page = {
-      items: [{ accountId: FRIEND, handle: "chai_lover", interests: [], languages: ["ur"], email: "a@b.c" }],
-      nextCursor: null,
-    };
-    const { client } = clientWith(() => jsonResponse(page));
-    await expect(client.discover({ languages: ["ur"] })).rejects.toBeInstanceOf(ApiError);
+  it("drops an extra key on a profile inside a discovery page (D-260)", async () => {
+    const card = { accountId: FRIEND, handle: "chai_lover", interests: [], languages: ["ur"] };
+    const { client } = clientWith(() => jsonResponse({ items: [{ ...card, email: "a@b.c" }], nextCursor: null }));
+    await expect(client.discover({ languages: ["ur"] })).resolves.toStrictEqual({ items: [card], nextCursor: null });
   });
 
   it("accepts a valid call-settings response", async () => {
