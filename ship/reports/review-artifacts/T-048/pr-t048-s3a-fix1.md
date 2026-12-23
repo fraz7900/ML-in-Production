@@ -11,7 +11,7 @@ was closed between the sign-in check and the read. Both now answer 401 `unauthor
 does. Only active rows are read, so the internal handle of a closed account never reaches a reply. The second of the two
 is in `consent/routes.ts`, which is a **critical path** of its own beside `auth/**`.
 
-**Contract.** The branch takes in one comment of `packages/shared/src/auth.ts` (the order in which a registration is
+**Contract.** The branch takes in three corrections of one comment in `packages/shared/src/auth.ts` (two commits: when an unused account is replaced without a question and how long the value is kept; the order in which a registration is
 judged). No schema or behaviour of the contract changes.
 
 **Tests.** New: one table of spellings, refused and allowed, in `lock-sites.pstatic-s5d2.test.ts` (with the media send

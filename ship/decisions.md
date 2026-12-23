@@ -5654,3 +5654,8 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus cb12cb44 (claude2): PASS at 4dbb3157, 5 MINOR (F-T-048-241 to 245). S3a does not change now; Astra reviews this version (261 to 280).
 - 241, 242 (two gaps of the scan) and 244 (one half-sentence in the contract: an account that only filed a report is asked about too) are taken in when the stack goes onto main; 245 is corrected in the text.
 - 243 and the reviewer's note for T-041 S5: after an account is closed during a call, the friend's room token says "suspended" and the call stays "accepted", which differs from a block. S5b (one word for every reason) and S5c1 (the closing ends the live call) close this; it stays a condition before calls are switched on.
+
+## D-390 (2026-12-23, 10:26 EST): orchestrator (spec owner): #203 after the Astra review: fix pass 1 (changes D-388)
+
+- Astra 7cd3ee75 (codex-academic): FAIL at d7419d23: F-T-039-741 MAJOR (the new test deletes a fixed folder that another run at the same moment may be using), 742 to 748 MINOR. The fresh Opus had passed it. The helpers themselves touch nothing foreign.
+- Because a pass is needed anyway, most small points of both reviews are done in #203 now and not in #204 (brief T-039/pr203-fix1-brief.md, Helium 08266cab): 721 to 725, 727, 742 to 745, 747, 748. 726 and 746 come before S4.4, 728 goes into #204. Then a fresh Opus (801 to 820) and a fresh Astra (821 to 840).

@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "d7419d23276c283e32f8133ad32ee2e00430ec03",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7cd3ee75-4abd-488b-8a0e-bebf4ebf3893"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:26:17.627134+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at d7419d23. One new MAJOR in test scratch ownership, six new MINOR and one pre-existing MINOR. No default-value regression or hook exception leak reproduced. The backend drops only after successful CREATE. The standalone drop helper uses fixed loopback Postgres without FORCE and propagates busy errors in a double. #204 follow-up only: phone-call-test.ts:364-372 can mark the note stopped after withBackend rejects during DROP because only stack leftovers are counted. Check recovery ownership there too. One worker. Passed 8 smoke, 21 media, scripts typecheck and all 5 cleanup cases through an isolated Jest wrapper with deletion intercepted. No real database, phones, adb, Metro, Docker, LiveKit, full suite, CI or live interruption tested.",
+    "findings": [
+      {
+        "id": "F-T-039-741",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.test.ts",
+        "line": 43,
+        "title": "The CI test recursively removes a directory it may not have created",
+        "evidence": "[ordinary mistake] S4.3 brief, Limits, allows cleanup only of the run's own scratch. Line 20 chooses the same path for every invocation. Recursive mkdir at line 42 succeeds when another suite owns it, then even the first, memory-only test recursively removes that entire tree. A parallel run can lose its note between write and read. The original test failed at line 43 with an existing-directory double that rejected removal. An isolated copy also attempted removal five times with a pre-existing marker. Use mkdtempSync per invocation and clean only the returned directory.",
+        "test": "From projects/yaarian run node --import tsx --test-name-pattern=CleanupStack ../../data/pr203-astra/ownership.mts (saved failing reproduction, mkdir and removal intercepted).",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-742",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 55,
+        "title": "Cleanup accepts entries it will never run",
+        "evidence": "[ordinary mistake] The loop starts at the original last index. While its top callback was suspended I pushed a third entry. The two original callbacks ran and runAll returned no leftovers. Later calls returned the completed promise. Reject pushes once draining begins or consume outstanding entries until empty. No current command here registers late.",
+        "test": "data/pr203-astra/probes.mts lines 73-86, failing assertion on late registration.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-743",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 60,
+        "title": "A pending callback blocks all earlier cleanup",
+        "evidence": "[ordinary mistake] Rejections are caught, but a callback that never settles holds the whole stack. A second call joins that same wait. The lower callback ran only when I explicitly rejected the first. Define a bounded stop contract for callers and report a timed-out resource. No real hanging command is introduced in #203.",
+        "test": "data/pr203-astra/probes.mts lines 87-99, controlled pending promise.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-744",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 76,
+        "title": "A version check alone cannot establish ownership for recovery",
+        "evidence": "[ordinary mistake] The reader accepted missing startedAt, a string reversePorts, string livekitStarted and a one-element database array. The array also passed the database name check through coercion. The pattern checks naming only. PID and start tick identify a process instance but do not link it to a run. Validate field types, and require independent run ownership before acting. No #203 command consumes these records. Review stopFromNote in #204 for consequences.",
+        "test": "data/pr203-astra/probes.mts, note and drop checks with injected client. No actual foreign operation.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-745",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 84,
+        "title": "An interrupted note rewrite can lose the last complete recovery record",
+        "evidence": "[ordinary mistake] writeFileSync truncates the existing note before completing the replacement. A partial file reads as null, just like an absent note. A successful rewrite corrected 0644 to 0600, but chmod happens after writing and the directory uses the default umask. Write a fresh 0600 file and replace atomically. The command that relies on crash recovery belongs to #204.",
+        "test": "data/pr203-astra/probes.mts, truncated JSON and existing file checks. Interruption during the write inferred from source.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-746",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 142,
+        "title": "sanitizeText is insufficient for arbitrary local log lines",
+        "evidence": "[ordinary mistake] The helper leaves IPv6, unlisted serials, home paths and device names intact. The IPv4 pattern also removes a dotted version such as 1.2.3.4. Section 6 excludes addresses and device identifiers even locally. Keep output to fixed messages and selected fields. No #203 code saves such lines.",
+        "test": "data/pr203-astra/probes.mts, synthetic text only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-747",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.test.ts",
+        "line": 53,
+        "title": "Two cleanup guarantees survive removal in the tests",
+        "evidence": "[ordinary mistake] The concurrent calls compare eventual arrays only. Removing the shared-promise check still passed because entries are separately marked done. Removing chmod also passed because the test starts with a fresh file. Hold the first callback pending and compare promises, then exercise a pre-existing 0644 note. Reversing iteration or removing the DB name guard did fail as expected.",
+        "test": "data/pr203-astra/scripts/v2-{promise,chmod,order,guard}-test.ts, selected Node tests in isolated copies.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-748",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 147,
+        "title": "A child stop error skips the database drop",
+        "evidence": "[ordinary mistake] A throwing child.kill sent control straight to admin.end, skipping DROP. This sequence already exists on the base. Both new hooks handled synchronous throws and async rejections correctly when teardown worked. Preserve both failures and report the database for recovery if it cannot be safely dropped.",
+        "test": "data/pr203-astra/probes.mts, stop case with fake child and client.",
+        "decision": null
+      }
+    ]
+  }
+}
