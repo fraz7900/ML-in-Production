@@ -82,7 +82,8 @@ ring sweep's timer and the loop's `preClose` kept) and `logging.ts` (both sides'
   1087 passed, 1 failed (the `pair-lock` assertion above, then updated). After that update and the D-379 change: all
   `calls*` files and `pair-lock`, 10 files, 95 passed.
 - `npm run typecheck`, `npm run lint`: clean.
-- Full backend suite: FULL
+- Full backend suite on `dfe0e94d`, 3 workers: 152 files, 151 passed and 1 skipped; 1780 tests passed, 10 skipped.
+- `bash scripts/check.sh`: 83 passed, 1 skipped.
 
 ## Open, not in this slice
 - A block that is stored while the room is not yet closed still answers 503 (an older fault with its own item, D-365).
