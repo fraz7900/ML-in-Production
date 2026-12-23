@@ -149,3 +149,60 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
     expect(s0Violations(append("calls/routes.ts", msg))).toEqual([]);
   });
 });
+
+// F-T-029-2721: S5d-2 fails closed. A row lock or LOCK statement that mentions accounts is refused however its tables read.
+describe("S5d-2 (P-static): a lock that mentions accounts is refused", () => {
+  const query = (sql: string) => `export const bad = (db: never) => db.query(${JSON.stringify(sql)});`;
+  const caught = (sql: string) => pStatic(append("chat.ts", query(sql))).map(({ file }) => file);
+
+  it("F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE", () => {
+    const sql = "SELECT a.id FROM (SELECT sender FROM friend_requests WHERE status = 'pending') r, accounts a "
+      + "WHERE a.id = r.sender FOR UPDATE OF a";
+    expect(s0Violations(production())).toEqual([]);
+    expect(caught(sql.replace(" WHERE status = 'pending'", ""))).toEqual(["chat.ts"]);
+    expect(caught(sql)).toEqual(["chat.ts"]);
+  });
+
+  it.each([
+    ["public.accounts", "SELECT 1 FROM public.accounts WHERE id = $1 FOR UPDATE"],
+    ["ONLY (accounts)", "SELECT 1 FROM ONLY (accounts) WHERE id = $1 FOR UPDATE"],
+    ["comma after a subquery", "SELECT 1 FROM (SELECT 1 FROM calls WHERE id = $1) s, accounts a FOR SHARE OF a"],
+    ["comma after JOIN ... ON", "SELECT 1 FROM calls c JOIN friendships f ON f.id = c.friendship_id, accounts a FOR UPDATE OF a"],
+    ["comma after JOIN ... USING", "SELECT 1 FROM calls JOIN room_cleanup USING (call_id), accounts a FOR KEY SHARE OF a"],
+    ["LOCK TABLE calls, accounts", "LOCK TABLE calls, accounts IN SHARE MODE"],
+    ["alias of a starred table", "SELECT 1 FROM accounts* a WHERE a.id = $1 FOR UPDATE OF a"],
+    ["starred table before accounts", "SELECT 1 FROM calls* c, accounts a FOR NO KEY UPDATE OF a"],
+    ["a comment inside the clause", "SELECT 1 FROM calls c JOIN friendships f ON true, accounts a FOR /* x */ UPDATE OF a"],
+    ["a line comment inside the clause", "SELECT 1 FROM accounts FOR -- x\nUPDATE"],
+    ["';' between the table and the clause", "SELECT 1 FROM accounts WHERE handle = ';' FOR UPDATE"],
+    ["LOCK after a block comment", "/* x */ LOCK TABLE accounts"],
+    ["LOCK after a line comment", "-- x\nLOCK TABLE accounts"],
+    ["LOCK in a DO block", "DO $$ BEGIN LOCK TABLE ACCOUNTS; END $$"],
+  ])("refuses %s", (_name, sql) => {
+    expect(caught(sql)).toEqual(["chat.ts"]);
+  });
+
+  it.each([
+    ["a read of accounts without a lock", "SELECT id, status FROM accounts WHERE id = $1"],
+    ["a lock on calls that mentions account_id", "SELECT account_id, accounts_handle FROM calls WHERE account_id = $1 FOR UPDATE"],
+  ])("accepts %s", (_name, sql) => {
+    expect(caught(sql)).toEqual([]);
+  });
+
+  const OWN_ROW = "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE";
+
+  it("accepts the own-row statement in its own function", () => {
+    const sources = production();
+    expect(sources.get("consent/routes.ts")).toContain(OWN_ROW);
+    expect(pStatic(sources)).toEqual([]);
+  });
+
+  it.each(["chat.ts", "consent/routes.ts"])("refuses the own-row statement in any other function (%s)", (file) => {
+    const copy = `export async function copied(db: never, req: never) {
+  const me = await viewer(req);
+  await lockPairKeys(db, [me], "shared");
+  await one(db, "${OWN_ROW}", [me]);
+}`;
+    expect(pStatic(append(file, copy)).map((violation) => violation.file)).toEqual([file]);
+  });
+});
