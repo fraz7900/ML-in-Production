@@ -150,7 +150,8 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
     expect((await renew()).statusCode).toBe(401);
   });
 
-  it("keeps the id and its hash out of every other column, log line, reply, error and limiter key", async () => {
+  // The hash is in the registration limiter's key and in the driver's copy of a refused row; the id is in neither.
+  it("keeps the id out of columns, logs, replies, errors and limiter keys, and its hash out of the first three", async () => {
     const response = await register(fresh.toUpperCase(), "quiet_owl");
     expect(response.statusCode).toBe(201);
     // Since S3a the same phone replaces its unused account: that path must not show the id either.
@@ -188,7 +189,9 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
       expect(keys).toContain(`${db.redisPrefix}:lines:limit:register:${hashOf(fresh)}`);
       for (const key of keys) {
         for (const value of plain) expect(`${key} ${await redis.get(key)}`).not.toContain(value);
-        expect(await redis.ttl(key)).toBeLessThanOrEqual(60);
+        const seconds = await redis.ttl(key); // below 0 means: no expiry, or no such key
+        expect(seconds).toBeGreaterThanOrEqual(0);
+        expect(seconds).toBeLessThanOrEqual(60);
       }
     } finally {
       redis.disconnect();
@@ -227,15 +230,17 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
     expect((await oldInsert("acct_through", randomUUID())).rowCount).toBe(1);
   });
 
-  it("keeps the hash index partial and has both line indexes", async () => {
+  it("keeps the hash index partial and has both line indexes and the one on a sign-in's account", async () => {
     const { rows } = await old.pool.query(`
-      SELECT indexname AS name, regexp_replace(indexdef, '.* USING btree ', '') AS definition FROM pg_indexes
-      WHERE schemaname = $1 AND indexname IN ('accounts_install_hash', 'accounts_living_line', 'accounts_by_line')
+      SELECT indexname AS name, tablename AS table, regexp_replace(indexdef, '.* USING btree ', '') AS definition
+      FROM pg_indexes WHERE schemaname = $1
+        AND indexname IN ('accounts_install_hash', 'accounts_living_line', 'accounts_by_line', 'sessions_by_account')
       ORDER BY 1`, [old.schema]);
     expect(rows).toEqual([
-      { name: "accounts_by_line", definition: "(line_id) WHERE (line_id IS NOT NULL)" },
-      { name: "accounts_install_hash", definition: "(install_hash) WHERE (install_hash IS NOT NULL)" },
-      { name: "accounts_living_line", definition: "(line_id) WHERE (status <> 'closed'::text)" },
+      { name: "accounts_by_line", table: "accounts", definition: "(line_id) WHERE (line_id IS NOT NULL)" },
+      { name: "accounts_install_hash", table: "accounts", definition: "(install_hash) WHERE (install_hash IS NOT NULL)" },
+      { name: "accounts_living_line", table: "accounts", definition: "(line_id) WHERE (status <> 'closed'::text)" },
+      { name: "sessions_by_account", table: "sessions", definition: "(account_id)" },
     ]);
   });
 
