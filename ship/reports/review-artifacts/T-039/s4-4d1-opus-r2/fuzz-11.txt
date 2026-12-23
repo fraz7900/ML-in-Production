@@ -1,0 +1,17 @@
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/world.ts:109
+  p.dumps = p.dumps.flatMap((d) => (d.start < from || d.start >= to ? [d] : audio ? [{ ...d, audio: { ...d.audio, ...audio } }] : []));
+              ^
+
+TypeError: Cannot read properties of undefined (reading 'dumps')
+    at paint (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/world.ts:109:15)
+    at <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:82:46)
+    at damage (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:97:3)
+    at <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:107:69)
+    at Array.from (<anonymous>)
+    at damaged (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:107:25)
+    at k (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:122:25)
+    at Object.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/s4-4d1-opus-r2/fuzz.ts:122:49)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:22:2292)
+
+Node.js v24.21.0
