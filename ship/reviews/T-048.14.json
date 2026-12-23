@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ad974aec69c3835a1709e1f2c2bfbad188d491c9",
+  "base": "bba7ef9c50e507c363e30e544053e1c0f8b90fd2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d96b50b2-cde0-426a-92d4-559d23646fd4"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts"
+  ],
+  "written_at": "2026-12-23T15:01:59.021272+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for ordinary functional review of S4b bba7ef9c..ad974aec. One MINOR PR wording issue. F-T-048-161 through 164 and the concrete cases of 166 are addressed. The third registration times out while two slots remain occupied. The sweep check retains both status assertions and checks the single closure notification and its recipient. The replacement waits identified by 163 specify their holders. The closed account is excluded before delivery. At ad974aec all 31 replacement tests and 83 static tests passed, including the production source scan. Substituting bba7ef9c's scanner failed precisely the four added cases out of 14 selected. No existing assertion weakened. Not verified: exhaustive scanner coverage, independent privacy or bypass testing, capacity under load, separate mutation runs for 161–164, full suite or CI. Final scanner design deferred as directed.",
+    "findings": [
+      {
+        "id": "F-T-048-222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/pr-t048-s4b-body.md",
+        "line": 9,
+        "title": "The PR says every lock wait names the holder",
+        "evidence": "[ordinary mistake] The eight changed replacement waits name their holder. The renewal and sign-out calls at src/auth/replace.test.ts lines 355–356 still omit the third argument to park, and the slot checks at lines 611 and 682 count blocked backends without a holder. The harness accepts any lock wait for the role in that case. Narrow the claim to the eight replacement waits. This does not reopen 163.",
+        "test": "Compare the eight changed start calls with src/pair-lock-harness.ts lines 100–117 and the remaining calls cited above. All 31 replacement tests passed.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -5611,3 +5611,9 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Astra e363aace (codex-academic): PASS at 9449668d, 2 MINOR. S3a to S3d of T-033 now have both PASS records and wait for GitHub's checks.
 - F-T-033-561 (older): on the same screen "Thanks, we received your report." can take the place of the warning that a block may have failed. With S3e the warning comes back when the person leaves the screen; as long as they stay, it is hidden. Before the first outside tester the two messages get a line each (small app slice after S3e).
 - F-T-033-562 (older): registration and the first loads can wait for ever if a network in between answers 401 and never finishes. Same small slice.
+
+## D-383 (2026-12-23, 10:01 EST): orchestrator (spec owner): T-048 S4 and S4b have passed both reviews
+
+- Fresh Astra d96b50b2 (codex-academic): PASS for both (bba7ef9c, ad974aec), F-T-048-221 and 222 MINOR (one unclear sentence in the README, one sentence in a text): into S6 and the final texts.
+- What the Astra reviews of S3a, S3b, S4 and S4b do not cover, in their own words: they check whether the feature works as designed, not whether somebody can get round a block or find out hidden links between accounts. For these points there is only the fresh Opus review of each slice. The user has been told.
+- S4 still goes to testers only together with S6 (speed of the list of people, D-374).

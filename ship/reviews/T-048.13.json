@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "bba7ef9c50e507c363e30e544053e1c0f8b90fd2",
+  "base": "fa1db22e75d5765653bee8290e6ccdaa5900c7f9",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d96b50b2-cde0-426a-92d4-559d23646fd4"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-23T15:01:58.954017+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for ordinary functional review of S4 fa1db22e..bba7ef9c. One MINOR documentation issue. Reviewed S4 separately by diff. Runtime checks used ad974aec, including S4b's change to closure notifications. All 18 line-block tests passed. The tested disconnected successor did not find X in discovery and received 404 on profile and request. Existing friendship and visible pending request exceptions behaved as designed. X's twelve-step comparison matched after normalization of identifiers and times, excluding Date. S's request returned the same 404 with and without a pending held request. These comparisons use mocked delivery. Reviewed production friend_requests references including creation, listing before LIMIT, both action checks, expiry, cleanup, blocking, closure, usage and the recent-account count. Migration loader ran twice from 029 with an existing row and a concurrent reader. The old row got held=false, the second run preserved an explicit true, and 030 was recorded once. The scratch schema was dropped and verified absent. Not verified: independent block bypass or inference testing, timing, all concurrent orders, other service surfaces including calls and chat, live socket or push delivery, a running older server during migration or rollback, lower-head runtime in isolation, S4 mutations, discovery performance, full suite or CI. Discovery speed and rollback ordering deferred as directed.",
+    "findings": [
+      {
+        "id": "F-T-048-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 50,
+        "title": "The held-request exception in the usage definition is ambiguous about the sender",
+        "evidence": "[ordinary mistake] The parenthetical excluding a held request follows the entire list of sent, accepted or declined requests. In src/auth/replace.ts lines 149–161 every sent request counts for both usage and the recent-account limit. Only the recipient branch excludes held rows. Clarify that sending always counts and receiving a held request never counts.",
+        "test": "Compare README line 50 with the two EXISTS clauses in src/auth/replace.ts lines 150–152. The recipient usage case in line-block.test.ts passed.",
+        "decision": null
+      }
+    ]
+  }
+}
