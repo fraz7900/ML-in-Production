@@ -133,6 +133,9 @@ describe.skipIf(skipDbTests)("read rate limits (T-034 S2; requires compose; YAAR
     const viewer = await registerUser("sep_v");
     const target = await registerUser("sep_t");
 
+    for (let i = 0; i < 31; i += 1) {
+      expect((await send("GET", `/v1/profiles/${target.accountId}`, viewer)).statusCode).toBe(200);
+    }
     for (let i = 0; i < 30; i += 1) {
       expect((await send("GET", "/v1/discovery?languages=en", viewer)).statusCode).toBe(200);
     }
