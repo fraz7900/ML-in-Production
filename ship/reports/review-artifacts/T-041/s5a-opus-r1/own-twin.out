@@ -1,0 +1,126 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra
+
+
+## friend accepted, by caller
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/hangup, block.applied | call.accepted, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"404 not_found","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## friend ringing, by caller
+ordinary act answers 200, block answers 204; rows {"state":"cancelled","end_kind":null,"ended_at":false} / {"state":"cancelled","end_kind":null,"ended_at":false}
+events v1 | v2: call.ringing, call.cancelled, block.applied | call.ringing, call.cancelled, block.applied
+pushes: [{"kind":"voip","payload":{"kind":"call.ringing","callId":"CALL","friendshipId":"FRIENDSHIP","callerHandle":"HANDLE_ENDER","ringExpiresAt":"TIME"}}]
+{"get":"200 cancelled","getV2":"200 cancelled","action accept":"409 conflict","action decline":"409 conflict","action cancel":"404 not_found","action end":"409 conflict","action end again":"409 conflict","report":"204","settings":"200","blockBack":"204","getAfter":"200 cancelled"}
+
+## practice, by caller
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: call.ended/hangup, block.applied | call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","token":"403 not_accepted","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## practice between friends, by caller
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: call.ended/hangup, block.applied | call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","token":"403 not_accepted","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## ring ran out, by caller
+ordinary act answers 409, block answers 204; rows {"state":"expired","end_kind":null,"ended_at":false} / {"state":"expired","end_kind":null,"ended_at":false}
+events v1 | v2: call.ringing, call.expired, block.applied | call.ringing, call.expired, block.applied
+pushes: [{"kind":"voip","payload":{"kind":"call.ringing","callId":"CALL","friendshipId":"FRIENDSHIP","callerHandle":"HANDLE_ENDER","ringExpiresAt":"TIME"}},{"kind":"standard","payload":{"kind":"call.missed","friendshipId":"FRIENDSHIP"}}]
+{"get":"200 expired","getV2":"200 expired","action accept":"409 ring_expired","action decline":"409 ring_expired","action cancel":"409 ring_expired","action end":"409 ring_expired","action end again":"409 ring_expired","report":"204","settings":"200","blockBack":"204","getAfter":"200 expired"}
+
+## friend call past its time, by caller
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/ended, block.applied | call.accepted, call.ended/ended, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"404 not_found","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## practice past its end, by caller
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"time_up","ended_at":true} / {"state":"ended","end_kind":"time_up","ended_at":true}
+events v1 | v2: call.ended/ended, block.applied | call.ended/ended, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## LiveKit down, by caller
+ordinary act answers 503, block answers 503; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/hangup, block.applied | call.accepted, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"404 not_found","action end":"503 internal","action end again":"503 internal","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## friend accepted, by callee
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/hangup, block.applied | call.accepted, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"404 not_found","action decline":"404 not_found","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## friend ringing, by callee
+ordinary act answers 200, block answers 204; rows {"state":"declined","end_kind":null,"ended_at":false} / {"state":"declined","end_kind":null,"ended_at":false}
+events v1 | v2: call.declined, block.applied | call.declined, block.applied
+pushes: []
+{"get":"200 declined","getV2":"200 declined","action accept":"404 not_found","action decline":"404 not_found","action cancel":"409 conflict","action end":"409 conflict","action end again":"409 conflict","report":"204","settings":"200","blockBack":"204","getAfter":"200 declined"}
+
+## practice, by callee
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: call.ended/hangup, block.applied | call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","token":"403 not_accepted","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## practice between friends, by callee
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: call.ended/hangup, block.applied | call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","token":"403 not_accepted","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## ring ran out, by callee
+ordinary act answers 409, block answers 204; rows {"state":"expired","end_kind":null,"ended_at":false} / {"state":"expired","end_kind":null,"ended_at":false}
+events v1 | v2: call.expired, block.applied | call.expired, block.applied
+pushes: []
+{"get":"200 expired","getV2":"200 expired","action accept":"409 ring_expired","action decline":"409 ring_expired","action cancel":"409 ring_expired","action end":"409 ring_expired","action end again":"409 ring_expired","report":"204","settings":"200","blockBack":"204","getAfter":"200 expired"}
+
+## friend call past its time, by callee
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/ended, block.applied | call.accepted, call.ended/ended, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"404 not_found","action decline":"404 not_found","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## practice past its end, by callee
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"time_up","ended_at":true} / {"state":"ended","end_kind":"time_up","ended_at":true}
+events v1 | v2: call.ended/ended, block.applied | call.ended/ended, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## LiveKit down, by callee
+ordinary act answers 503, block answers 503; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/hangup, block.applied | call.accepted, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"404 not_found","action decline":"404 not_found","action cancel":"409 conflict","action end":"503 internal","action end again":"503 internal","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## accept under way: end 503, block 503; {"early":[{"v":1,"eventId":"EVT","type":"call.ended","callId":"CALL","reason":"hangup"}],"accepted":{"status":200,"body":{"id":"CALL","friendshipId":"FRIENDSHIP","caller":"A","callee":"B","state":"ended","createdAt":"TIME","ringExpiresAt":"TIME"},"headers":{"cache":"private, no-store","vary":"Call-View","type":"application/json; charset=utf-8"}},"frames":[{"v":1,"eventId":"EVT","type":"call.ended","callId":"CALL","reason":"hangup"}],"after":[{"status":200,"body":{"id":"CALL","friendshipId":"FRIENDSHIP","caller":"A","callee":"B","state":"ended","createdAt":"TIME","ringExpir
+
+## practice, open friend request sent by ender
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: friend.request.received, friend.request.updated, call.ended/hangup, block.applied | friend.request.received, friend.request.updated, call.ended/hangup, block.applied
+pushes: [{"kind":"standard","payload":{"kind":"friend.request.received"}}]
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## practice, open friend request sent by other
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":"hangup","ended_at":true} / {"state":"ended","end_kind":"blocked","ended_at":true}
+events v1 | v2: friend.request.updated, call.ended/hangup, block.applied | friend.request.updated, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"409 conflict","action end":"200 ended","action end again":"200 ended","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+
+## friend accepted, with token
+ordinary act answers 200, block answers 204; rows {"state":"ended","end_kind":null,"ended_at":false} / {"state":"ended","end_kind":null,"ended_at":false}
+events v1 | v2: call.accepted, call.ended/hangup, block.applied | call.accepted, call.ended/hangup, block.applied
+pushes: []
+{"get":"200 ended","getV2":"200 ended","action accept":"409 conflict","action decline":"409 conflict","action cancel":"404 not_found","action end":"200 ended","action end again":"200 ended","token":"403 not_friends","report":"204","settings":"200","blockBack":"204","getAfter":"200 ended"}
+token: ordinary {"status":403,"body":{"error":"not_accepted"},"headers":{"cache":null,"vary":null,"type":"application/json; charset=utf-8"}} / block {"status":403,"body":{"error":"not_friends"},"headers":{"cache":null,"vary":null,"type":"application/json; charset=utf-8"}}
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  10:24:54
+   Duration  45.45s (tests 99%)
+

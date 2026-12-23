@@ -1,0 +1,7 @@
+=== sharedKey Tests  4 failed | 27 passed (31)
+    x [S0-2][161.1] a friend request after a block: created, then declined by the block 5106ms
+    x [S0-2][161.3] chat after an unfriend: the message is stored, then the friendship is removed 268ms
+    x [S0-2][161.4] a ringing call after a block: the call exists and the block ends it 326ms
+    x [S0-4] H-121 (table: green in S0): a block queued behind a held P S is not overtaken by a later pair request 253ms
+=== blockNoLock Tests  31 passed (31)
+=== noRoomRing Tests  31 passed (31)

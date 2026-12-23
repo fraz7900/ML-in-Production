@@ -1,0 +1,9 @@
+=== (no mutant) Tests  5 passed (5)
+=== laterSecond Tests  1 failed | 4 passed (5)
+    x later, ring runs out between the look and the write: recorded, nothing queued behind the commit 1500ms
+=== talkOtherSide Tests  1 failed | 4 passed (5)
+    x a block closes the open talk request of this pair, whoever asked, and nobody else's 148ms
+=== talkAll Tests  1 failed | 4 passed (5)
+    x a block closes the open talk request of this pair, whoever asked, and nobody else's 134ms
+=== talkClosedAt Tests  1 failed | 4 passed (5)
+    x a request created in the future (a clock that stepped back) does not make the block fail 41ms

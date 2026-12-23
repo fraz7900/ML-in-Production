@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra
+
+
+## the other person's hang-up, friend
+1x ending first: block 204, other 200 ended -> call.ended/hangup
+1x writer first: block 204, other 200 ended -> call.ended/hangup
+12x free: block 204, other 200 ended -> call.ended/hangup
+
+## the other person's hang-up, practice
+1x ending first: block 204, other 200 ended -> call.ended/hangup blocked
+1x writer first: block 204, other 200 ended -> call.ended/hangup hangup
+6x free: block 204, other 200 ended -> call.ended/hangup hangup
+6x free: block 204, other 200 ended -> call.ended/hangup blocked
+
+## the blocker's own hang-up on a second device
+1x ending first: block 204, other 200 ended -> call.ended/hangup blocked
+1x writer first: block 204, other 200 ended -> call.ended/hangup hangup
+6x free: block 204, other 200 ended -> call.ended/hangup hangup
+6x free: block 204, other 200 ended -> call.ended/hangup blocked
+
+## the callee's accept
+1x ending first: block 204, other 409 conflict -> call.cancelled
+1x writer first: block 204, other 200 ended -> call.ended/hangup
+8x free: block 204, other 200 ended -> call.ended/hangup
+4x free: block 204, other 409 conflict -> call.cancelled
+
+## the callee's decline
+1x ending first: block 204, other 409 conflict -> call.cancelled
+1x writer first: block 204, other 200 declined -> call.declined
+6x free: block 204, other 200 declined -> call.declined
+6x free: block 204, other 409 conflict -> call.cancelled
+
+## the caller's cancel
+1x ending first: block 204, other 409 conflict -> call.declined
+1x writer first: block 204, other 200 cancelled -> call.cancelled
+6x free: block 204, other 200 cancelled -> call.cancelled
+6x free: block 204, other 409 conflict -> call.declined
+
+## a block from the other side, ringing
+1x ending first: block 204, other 204 -> call.cancelled
+1x writer first: block 204, other 204 -> call.declined
+7x free: block 204, other 204 -> call.cancelled
+5x free: block 204, other 204 -> call.declined
+
+## a block from the other side, practice
+1x ending first: block 204, other 204 -> call.ended/hangup blocked
+1x writer first: block 204, other 204 -> call.ended/hangup blocked
+12x free: block 204, other 204 -> call.ended/hangup blocked
+
+## the same block sent twice
+1x ending first: block 204, other 204 -> call.ended/hangup
+1x writer first: block 204, other 204 -> call.ended/hangup
+12x free: block 204, other 204 -> call.ended/hangup
+
+## the ring sweep
+12x free: block 204, other swept -> call.expired
+
+## the maintenance pass on a call past its end
+1x ending first: block 204, other passed -> call.ended/ended time_up
+1x writer first: block 204, other passed -> call.ended/ended time_up
+12x free: block 204, other passed -> call.ended/ended time_up
+
+## the 30-second loop
+1x ending first: block 204, other looked -> call.ended/hangup
+1x writer first: block 204, other looked -> call.ended/ended
+7x free: block 204, other looked -> call.ended/ended
+5x free: block 204, other looked -> call.ended/hangup
+
+## the clean-up repairing a stale room
+1x ending first: block 204, other cleaned -> call.ended/hangup
+1x writer first: block 204, other cleaned -> call.ended/hangup
+12x free: block 204, other cleaned -> call.ended/hangup
+
+## the other person's consent switched off
+1x ending first: block 204, other 404 -> call.cancelled
+1x writer first: block 204, other 200 -> call.cancelled
+6x free: block 204, other 200 -> call.cancelled
+6x free: block 204, other 404 -> call.cancelled
+
+## the other person's token request
+1x ending first: block 204, other 403 not_friends -> call.ended/hangup
+1x writer first: block 204, other 200 token -> call.ended/hangup
+10x free: block 204, other 403 not_friends -> call.ended/hangup
+2x free: block 204, other 200 token -> call.ended/hangup
+
+## the other person's new call to the blocker
+1x ending first: block 204, other 404 -> call.declined
+1x writer first: block 204, other 409 -> call.declined
+9x free: block 204, other 404 -> call.declined
+3x free: block 204, other 409 -> call.declined
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  10:30:55
+   Duration  47.89s (tests 99%, transform 1%)
+

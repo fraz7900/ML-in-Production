@@ -1,0 +1,54 @@
+=== (no mutant) Tests  29 passed (29)
+=== reason Tests  6 failed | 23 passed (29)
+    x friend call, the caller hangs up or blocks: the other person gets the same 709ms
+    x friend call, the callee hangs up or blocks: the other person gets the same 695ms
+    x practice call, the caller hangs up or blocks: the other person gets the same 404ms
+    x practice call, the callee hangs up or blocks: the other person gets the same 432ms
+    x practice call with the blocker's open friend request: the block also shows it as cancelled 543ms
+    x practice call with the other person's open friend request: the block also shows it as declined 442ms
+=== swap Tests  3 failed | 26 passed (29)
+    x friend ringing, the caller cancels or blocks: the other person gets the same 2593ms
+    x friend ringing, the callee declines or blocks: the other person gets the same 1965ms
+    x a block on a ringing call records it 162ms
+=== cause Tests  1 failed | 28 passed (29)
+    x a block on a practice call records it 82ms
+=== noExpire Tests  1 failed | 28 passed (29)
+    x a block on a past its end call records it 87ms
+=== laterExpire Tests  1 failed | 28 passed (29)
+    x closeRoom: a past its end call keeps its clean-up record, and only `now` closes behind the commit 83ms
+=== laterRing Tests  1 failed | 28 passed (29)
+    x closeRoom: a ringing call keeps its clean-up record, and only `now` closes behind the commit 356ms
+=== laterFinish Tests  2 failed | 27 passed (29)
+    x closeRoom: a accepted call keeps its clean-up record, and only `now` closes behind the commit 491ms
+    x closeRoom: a practice call keeps its clean-up record, and only `now` closes behind the commit 72ms
+=== laterSecond Tests  29 passed (29)
+=== noRoomRing Tests  1 failed | 28 passed (29)
+    x closeRoom: a ringing call keeps its clean-up record, and only `now` closes behind the commit 144ms
+=== noRingGuard Tests  3 failed | 26 passed (29)
+    x a ring that runs out between the look at it and the write is expired, with one missed call 191ms
+    x cancel of a ring that runs out under the request still answers 409 ring_expired 1182ms
+    x decline of a ring that runs out under the request still answers 409 ring_expired 1258ms
+=== expiredReply Tests  2 failed | 27 passed (29)
+    x cancel of a ring that runs out under the request still answers 409 ring_expired 1158ms
+    x decline of a ring that runs out under the request still answers 409 ring_expired 1202ms
+=== expiredNoCommit Tests  2 failed | 27 passed (29)
+    x cancel of a ring that runs out under the request still answers 409 ring_expired 1156ms
+    x decline of a ring that runs out under the request still answers 409 ring_expired 1142ms
+=== oneSideTalk Tests  1 failed | 28 passed (29)
+    x a block ends the open talk request of the pair: withdrawn, or expired when its time was over 22ms
+=== talkOtherSide Tests  29 passed (29)
+=== talkAll Tests  29 passed (29)
+=== talkClosedAt Tests  29 passed (29)
+=== defaultCause Tests  29 passed (29)
+=== eventOnlyOne Tests  4 failed | 25 passed (29)
+    x friend ringing, the caller cancels or blocks: the other person gets the same 632ms
+    x a staff cause on a ringing call, concerning callee: declined 153ms
+    x a staff cause on a ringing call, concerning caller: cancelled 85ms
+    x a staff cause on a ringing call, concerning null: ended 85ms
+=== sharedKey Tests  29 passed (29)
+=== blockNoLock Tests  29 passed (29)
+=== blockOneSide Tests  4 failed | 25 passed (29)
+    x friend ringing, the callee declines or blocks: the other person gets the same 745ms
+    x friend call, the callee hangs up or blocks: the other person gets the same 701ms
+    x practice call, the callee hangs up or blocks: the other person gets the same 488ms
+    x a ring that runs out as the callee blocks reads like one that runs out by itself 4814ms

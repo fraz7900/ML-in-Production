@@ -5676,3 +5676,10 @@ six are the recommended options"). The operator's message, quoted:
 - One narrow pass by the author (Helium), then a fresh Opus (861 to 880) and a fresh Astra (821 to 840). An open MAJOR after that goes to the user.
 - T-033 S3f (two messages side by side, 561, 562, 601, 602, 683) is built at c7e2ce5b, 378 lines, reviews follow: fresh Opus (701 to 720), fresh Astra (721 to 740). It stands on S3e, whose last point is with the user (D-387).
 - For the user to delete: three small files of the S3f author, untracked: .s3f-tc.log, .s3f-lint.log and projects/yaarian/apps/mobile/.s3f-keep in t-039-194-review-opus.
+
+## D-394 (2026-12-23, 10:49 EST): orchestrator (spec owner): T-041 S5a after its first Opus review
+
+- Fresh Opus 364a7cd6 (claude5): PASS at dfe0e94d (with the contract comments b04c2728), 5 MINOR (F-T-041-1101 to 1105). S5a does not change now; Astra reviews this version (1121 to 1140, codex-personal).
+- 1101 (the note in finish-on-ineligibility.md must name D-379 and its table must say how a suspension and a block end a call) and 1103, 1104 (missing tests) go into S5c1. 1102 (my comment in safety.ts says slightly too much; friends.ts:127 is out of date) is corrected by me together with S5c1, after S5b has made the token answer equal.
+- 1105 (no test notices when the block's row lock is taken away beside the ring sweep) is a condition for S5c2: the forced order is written as a test BEFORE that line changes.
+- T-039 S4.3c: fresh Opus 7efb9c67 PASS at e334d459; 841 and 842 (tests only) go into #204.

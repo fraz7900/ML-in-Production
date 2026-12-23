@@ -1,0 +1,5125 @@
+{
+ "ringing: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ringing: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ringing: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ringing: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ringing",
+     "call": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ringing",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     }
+    }
+   },
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ringing: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ringing: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "declined",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.declined",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.declined",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "declined",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "accepted: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "ring over: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 404,
+     "body": {
+      "error": "not_found"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "call over: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "ended",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: caller end, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: caller cancel, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: caller decline, then everything again": {
+  "replies": [
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: callee end, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: callee cancel, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "practice over: callee decline, then everything again": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "kind": "practice",
+      "requestId": "treq",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "language": "en",
+      "state": "ended",
+      "createdAt": "TIME",
+      "endsAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "ended"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "time_up",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "LiveKit down, accepted: end": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 1
+  }
+ },
+ "LiveKit down, practice: end": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ],
+   [
+    "caller",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": "hangup",
+   "has_end": true,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 1
+  }
+ },
+ "LiveKit down, ringing: cancel": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 200,
+     "body": {
+      "id": "CALL",
+      "friendshipId": "fshp",
+      "caller": "CALLER",
+      "callee": "CALLEE",
+      "state": "cancelled",
+      "createdAt": "TIME",
+      "ringExpiresAt": "TIME"
+     },
+     "cache": "private, no-store"
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 409,
+     "body": {
+      "error": "conflict"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.cancelled",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "cancelled",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 1
+  }
+ },
+ "runs out under the request: cancel": {
+  "replies": [
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "caller",
+    "cancel",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "runs out under the request: decline": {
+  "replies": [
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "decline",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "runs out under the request: accept": {
+  "replies": [
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ],
+   [
+    "callee",
+    "accept",
+    {
+     "status": 409,
+     "body": {
+      "error": "ring_expired"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.expired",
+     "callId": "CALL"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "kind": "call.missed",
+     "friendshipId": "fshp"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "expired",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": false
+  },
+  "cleanup": {
+   "n": 0
+  }
+ },
+ "a room record still pending: end": {
+  "replies": [
+   [
+    "caller",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ],
+   [
+    "callee",
+    "end",
+    {
+     "status": 503,
+     "body": {
+      "error": "internal"
+     }
+    }
+   ]
+  ],
+  "log": [
+   {
+    "to": [
+     "CALLER"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [
+     "CALLEE"
+    ],
+    "what": {
+     "type": "call.ended",
+     "callId": "CALL",
+     "reason": "hangup"
+    }
+   },
+   {
+    "to": [],
+    "what": {
+     "closed": "CALL"
+    }
+   }
+  ],
+  "row": {
+   "state": "ended",
+   "end_kind": null,
+   "has_end": false,
+   "digest": false,
+   "accepted": true
+  },
+  "cleanup": {
+   "n": 1
+  }
+ }
+}
