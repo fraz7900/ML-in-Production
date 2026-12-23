@@ -79,16 +79,14 @@ describe("the forced renewal at start", () => {
     expect(h.renewals()).toBe(2);
   });
 
-  it("P4 two overlapping loads: two renewals at most, both replies safe, one session", async () => {
+  it("P4 two overlapping loads coalesce into one renewal and one session (F-T-033-244)", async () => {
     const gates = [deferred<Response>(), deferred<Response>()];
     let n = 0;
     const h = app({ seed: A, reply: async () => gates[n++]!.promise });
     await Promise.all([h.auth.load(), h.auth.load()]);
     await flush();
-    expect(h.renewals()).toBe(2);
-    gates[1]!.resolve(jsonResponse({ expiresAt: NEW }, 200));
-    await flush();
-    gates[0]!.resolve(jsonResponse({ expiresAt: iso(BASE + 29 * DAY) }, 200)); // the older attempt answers last
+    expect(h.renewals()).toBe(1);
+    gates[0]!.resolve(jsonResponse({ expiresAt: NEW }, 200));
     await flush();
     await h.auth.settled();
     expect(h.auth.getView().state).toEqual({ kind: "signedIn", session: { ...A, expiresAt: NEW } });

@@ -1,9 +1,10 @@
 import { SIGN_OUT_UNCONFIRMED_TEXT } from "../src/session/authController";
-import { jsonResponse } from "../test-support/fixtures";
+import { SessionStore } from "../src/session/sessionStore";
+import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, hangs, HOUR, iso, KEY } from "../test-support/pr200";
 import { REGISTER_FORM } from "../test-support/scopeHarness";
-import { deferred, sessionOf } from "../test-support/storageFakes";
+import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
@@ -225,4 +226,46 @@ test("248 the notice matches D-289 after an unconfirmed sign-out", async () => {
   expect(h.auth.getView().error).toBe(
     "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.",
   );
+});
+
+test("244c SessionStore.load started before clear() does not restore live or keep the session key", async () => {
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify(seed) });
+  const gate = deferred<void>();
+  const origGet = storage.getItem;
+  storage.getItem = async (key) => {
+    if (key === KEY) await gate.promise;
+    return origGet(key);
+  };
+  const store = new SessionStore(storage, () => INSTALL_ID);
+  const read = store.load();
+  await flush();
+  const cleared = store.clear(seed);
+  gate.resolve();
+  await expect(read).resolves.toBeNull();
+  await cleared;
+  // A subsequent updateExpiry must see live === null and write nothing.
+  await expect(store.updateExpiry(seed.sessionToken, renewed.expiresAt)).resolves.toBe(false);
+  expect(storage.data.has(KEY)).toBe(false);
+  const restart = app({ storage, reply: async () => new Response(null, { status: 503 }) });
+  await restart.auth.load();
+  expect(restart.auth.getView().state.kind).toBe("signedOut");
+});
+
+test("244b a load superseded by signOut publishes nothing when its store read resolves", async () => {
+  const h = app({ seed });
+  const gate = deferred<null>();
+  h.store.load = () => gate.promise;
+  const restoring = h.auth.load();
+  await flush();
+  const del = deferred<void>();
+  h.storage.deleteItem = async () => del.promise;
+  const out = h.auth.signOut();
+  await flush();
+  expect(h.auth.getView().state.kind).toBe("signingOut");
+  gate.resolve(null);
+  await restoring;
+  expect(h.auth.getView().state.kind).toBe("signingOut");
+  del.resolve();
+  await out;
+  expect(h.auth.getView().state.kind).toBe("signedOut");
 });
