@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Apply the rules to one run of facts. Start: python3 -I classify --run RUN
+
+rules.py does the work inside bwrap: the whole system read only, no network, only <state>/class writable.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offload_common as common  # noqa: E402
+
+
+def sandbox(writable: str) -> list[str]:
+    """The design's bwrap line, plus a /dev of its own: without it git cannot open /dev/null."""
+    read_only = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run", "--unshare-net"]
+    return [*read_only, "--bind", writable, writable]
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = common.run_parser("classify").parse_args(argv)
+    state = os.path.realpath(arguments.state)
+    try:
+        folder = Path(state) / "class"
+        folder.mkdir(parents=True, exist_ok=True)
+        rules = [sys.executable, "-I", str(common.TOOL / "rules.py"), "--run", arguments.run]
+        rules += ["--paths", os.path.abspath(arguments.paths), "--state", state]
+        command = [*sandbox(str(folder)), *rules]
+        code = subprocess.run(command, stdin=subprocess.DEVNULL, check=False).returncode
+    except OSError as error:
+        print(f"classify: stopped: {error}", file=sys.stderr)
+        return common.STOPPED
+    known = (common.DONE, common.PARTIAL, common.STOPPED, common.WRONG_ARGUMENTS)
+    return code if code in known else common.STOPPED
+
+
+if __name__ == "__main__":
+    sys.exit(main())

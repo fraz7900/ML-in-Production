@@ -121,8 +121,17 @@ def program_files():
 
 def test_no_program_file_can_delete_overwrite_or_start_a_shell():
     files = list(program_files())
-    assert {"collect", "offload_common.py"} <= {path.name for path in files}
+    assert {"collect", "classify", "rules.py", "offload_common.py"} <= {path.name for path in files}
     assert {path.name: violations(path.read_bytes()) for path in files if violations(path.read_bytes())} == {}
+
+
+def test_programs_without_an_ending_are_executable_so_that_the_linter_hooks_see_them():
+    """`ruff check .` passes them by; the hooks that check.sh runs know them as Python by these two marks."""
+    programs = [path for path in program_files() if not path.suffix]
+    assert {path.name for path in programs} == {"collect", "classify"}
+    for path in programs:
+        assert path.stat().st_mode & 0o100, path.name
+        assert path.read_bytes().startswith(b"#!/usr/bin/env python3\n"), path.name
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,405 @@
+"""Why is a folder below the root not finished? classify runs this inside bwrap.
+
+It reads the facts and the folders, starts only git, and writes one new file, <state>/class/<run>.json.
+In doubt a folder gets a reason.
+"""
+
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offload_common as common  # noqa: E402
+
+MAX_FACTS_AGE = timedelta(minutes=30)
+CLOCK_TOLERANCE = timedelta(minutes=1)
+QUIET = timedelta(hours=48)
+ACCEPTED_FOR = timedelta(days=7)
+GIT_TIMEOUT_SECONDS = 600
+DETAIL_LIMIT = 50
+# The codes of design section 2, and a protected name, put an item in class "never".
+NEVER = frozenset("name not_registered pointer origin link_path owner mount protected".split())
+TASK = re.compile(r"(?<![a-z0-9])t-(\d+)(?![a-z0-9])", re.IGNORECASE)
+SHA = re.compile(r"[0-9a-f]{40}")
+NO_COMMIT = "0" * 40
+
+
+def git(folder: str, *args: str, stdin: str = "", accept: tuple = (0,)) -> tuple[int, bytes]:
+    argv = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]
+    env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    env |= {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    try:
+        done = subprocess.run(
+            [*argv, "-C", folder, *args],
+            input=stdin.encode(),
+            capture_output=True,
+            env=env,
+            timeout=GIT_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise common.Stop(f"git {args[0]}: {error}") from error
+    if done.returncode not in accept:
+        shown = done.stderr[:500].decode("utf-8", "replace")
+        raise common.Stop(f"git {args[0]} in {folder} ended with {done.returncode}: {shown}")
+    return done.returncode, done.stdout
+
+
+def present(folder: str, commits: set) -> set:
+    """Those of the commits that the local copy has."""
+    asked = sorted(commits)
+    answers = git(folder, "cat-file", "--batch-check", stdin="".join(f"{sha}\n" for sha in asked))[1].split(
+        b"\n"
+    )
+    if len(answers) != len(asked) + 1:
+        raise common.Stop("git cat-file: not one answer for each commit")
+    return {sha for sha, line in zip(asked, answers, strict=False) if line.split()[1:2] == [b"commit"]}
+
+
+def beyond(folder: str, commits: set, excluded: set | frozenset) -> set:
+    """Commits reachable from `commits` and from none of `excluded`."""
+    lines = [*sorted(commits), *(f"^{sha}" for sha in sorted(excluded))]
+    return set(
+        git(folder, "rev-list", "--stdin", stdin="".join(f"{line}\n" for line in lines))[1].decode().split()
+    )
+
+
+def moment(text: str) -> datetime:
+    found = datetime.fromisoformat(text)
+    if not found.tzinfo:
+        raise ValueError(text)
+    return found
+
+
+def _heads(raw: bytes) -> dict[str, str]:
+    heads = {}
+    *lines, rest = raw.decode("utf-8", "surrogateescape").split("\n")
+    if rest:
+        raise ValueError("the last line is cut off")
+    for line in lines:
+        sha, ref = line.split("\t", 1)
+        if not SHA.fullmatch(sha):
+            raise ValueError(line)
+        heads[ref] = sha
+    return heads
+
+
+def _pulls(raw: bytes) -> list[dict]:
+    pulls = json.loads(raw)
+    for one in pulls:
+        if not (SHA.fullmatch(one["headRefOid"]) and isinstance(one["headRefName"], str) and one["state"]):
+            raise ValueError("pull request")
+        int(one["number"])
+    return pulls
+
+
+def _containers(raw: bytes) -> list[str]:
+    return [str(path) for container in json.loads(raw) for path in container["paths"]]
+
+
+def _in_use(raw: bytes) -> dict:
+    found = json.loads(raw)
+    return {
+        "paths": [str(path) for path in found["paths"]],
+        "unreadable": int(found["unreadable"]),
+        "own_unreadable": [int(pid) for pid in found["own_unreadable"]],
+    }
+
+
+def _tasks(raw: bytes) -> dict:
+    return {name: {"event": row["event"], "ts": row["ts"]} for name, row in json.loads(raw).items()}
+
+
+def _google(raw: bytes) -> datetime:
+    return moment(json.loads(raw)["google_date"])
+
+
+READERS = {
+    "meta": ("meta.json", json.loads),
+    "heads": ("heads.txt", _heads),
+    "pulls": ("prs.json", _pulls),
+    "containers": ("containers.json", _containers),
+    "in_use": ("in_use.json", _in_use),
+    "tasks": ("tasks.json", _tasks),
+    "google": ("clock.json", _google),
+}
+
+
+def read_facts(folder: Path) -> dict:
+    """Each fact, or None for one that is missing or cannot be read."""
+    facts = {}
+    for key, (name, reader) in READERS.items():
+        try:
+            facts[key] = reader((folder / name).read_bytes())
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            facts[key] = None
+    return facts
+
+
+def sound(facts: dict, expected: dict) -> bool:
+    """All there, complete, made by this tool with this path list, and at most 30 minutes old."""
+    if any(value is None for value in facts.values()):
+        return False
+    meta = facts["meta"]
+    try:
+        age = datetime.now(UTC) - moment(meta["ended"])
+        same = all(meta[key] == value for key, value in expected.items())
+    except (ValueError, KeyError, TypeError):
+        return False
+    return meta.get("complete") is True and same and -CLOCK_TOLERANCE <= age <= MAX_FACTS_AGE
+
+
+@dataclass(frozen=True)
+class Known:
+    """What holds for every item of a run."""
+
+    paths: dict
+    facts: dict
+    sound: bool
+    registered: frozenset
+    origin_ok: bool
+    published: frozenset  # GitHub's heads that the local copy has
+    open_only: frozenset  # commits of open pull requests that are not on main
+
+
+def survey(paths: dict, facts: dict, good: bool) -> Known:
+    repo = paths["repo"]
+    records = git(repo, "worktree", "list", "--porcelain", "-z")[1].decode("utf-8", "surrogateescape")
+    registered = frozenset(field[9:] for field in records.split("\0") if field.startswith("worktree "))
+    origin = git(repo, "config", "--get", "remote.origin.url")[1].decode("utf-8", "replace").rstrip("\n")
+
+    heads = facts["heads"] or {}
+    main = heads.get("refs/heads/main")
+    open_heads = {one["headRefOid"] for one in facts["pulls"] or [] if one["state"] == "OPEN"}
+    wanted = set(heads.values()) | open_heads
+    here = present(repo, wanted) if wanted else set()
+    # Without main and every open head, "is this commit part of an open pull request" has no answer.
+    whole = main in here and open_heads <= here
+    open_only = beyond(repo, open_heads & here, {main}) if whole and open_heads else set()
+    return Known(
+        paths,
+        facts,
+        good and whole,
+        registered,
+        origin == paths["origin"],
+        frozenset(set(heads.values()) & here),
+        frozenset(open_only),
+    )
+
+
+class Findings:
+    """The reasons of one item and the paths behind them."""
+
+    def __init__(self, package_names: list[str]):
+        self.reasons: set[str] = set()
+        self.paths: dict[str, bool] = {}
+        self.package_names = frozenset(package_names)
+
+    def clip(self, path: str) -> str:
+        """No name from inside a package folder is written."""
+        parts = path.rstrip("/").split("/")
+        for index, part in enumerate(parts):
+            if part in self.package_names:
+                return "/".join(parts[: index + 1])
+        return "/".join(parts)
+
+    def add(self, reason: str, paths=()) -> None:
+        self.reasons.add(reason)
+        for path in paths:
+            shown = self.clip(path)
+            self.paths[shown] = self.paths.get(shown, False) or reason == "protected"
+
+    def detail(self) -> tuple[list[str], int]:
+        """Protected names first, so that the limit never hides one."""
+        ordered = sorted(self.paths, key=lambda path: (not self.paths[path], path))
+        return ordered[:DETAIL_LIMIT], max(0, len(ordered) - DETAIL_LIMIT)
+
+
+def worktree_entry(item: str, repo: str) -> str | None:
+    """The folder in .git/worktrees, if the item's .git is a plain file that points there and back."""
+    dot_git = item + "/.git"
+    try:
+        if not stat.S_ISREG(os.lstat(dot_git).st_mode):
+            return None
+        text = Path(dot_git).read_text("utf-8", "surrogateescape")
+        if not text.startswith("gitdir: "):
+            return None
+        entry = os.path.realpath(os.path.join(item, text[len("gitdir: ") :].rstrip("\n")))
+        if os.path.dirname(entry) != os.path.realpath(repo + "/.git/worktrees"):
+            return None
+        back = Path(entry, "gitdir").read_text("utf-8", "surrogateescape").rstrip("\n")
+        return entry if os.path.realpath(os.path.join(entry, back)) == os.path.realpath(dot_git) else None
+    except OSError:
+        return None
+
+
+def head_log(entry: str) -> tuple[set[str], datetime | None]:
+    """Every commit in the worktree's own logs/HEAD, and the time of its newest line."""
+    try:
+        raw = Path(entry, "logs", "HEAD").read_bytes()
+    except FileNotFoundError:
+        return set(), None
+    commits, times = set(), []
+    for line in raw.split(b"\n"):
+        if not line:
+            continue
+        fields = line.split(b"\t", 1)[0].decode("utf-8", "surrogateescape").split()
+        if len(fields) < 4 or not all(SHA.fullmatch(sha) for sha in fields[:2]):
+            raise ValueError("logs/HEAD")
+        commits.update(sha for sha in fields[:2] if sha != NO_COMMIT)
+        times.append(int(fields[-2]))
+    return commits, datetime.fromtimestamp(max(times), UTC) if times else None
+
+
+def file_states(item: str, found: Findings) -> set[str]:
+    """`changed` and `hidden`; returns the tracked names."""
+    status = git(item, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored=matching")[1]
+    fields = iter(status.decode("utf-8", "surrogateescape").split("\0"))
+    for field in fields:
+        if not field or field.startswith("!!"):
+            continue
+        if "R" in field[:2] or "C" in field[:2]:
+            next(fields, None)  # the old name of a rename or copy
+        found.add("changed", [field[3:]])
+    listed = git(item, "ls-files", "-v", "-z")[1].decode("utf-8", "surrogateescape").split("\0")
+    hidden = [line[2:] for line in listed if line and (line[0].islower() or line[0] == "S")]
+    if hidden:
+        found.add("hidden", hidden)
+    return {line[2:] for line in listed if line}
+
+
+def accepted(task: str | None, known: Known) -> bool:
+    row = (known.facts["tasks"] or {}).get(task)
+    if not row or row["event"] != "accept" or not known.facts["google"]:
+        return False
+    try:
+        return known.facts["google"] - moment(row["ts"]) >= ACCEPTED_FOR
+    except (ValueError, TypeError):
+        return False
+
+
+def git_reasons(item: str, entry: str, number: int | None, found: Findings, known: Known) -> dict:
+    """The reasons that need git in the item itself; returns what the list shows of it."""
+    file_states(item, found)
+    head = git(item, "rev-parse", "--verify", "HEAD")[1].decode().strip()
+    code, ref = git(item, "symbolic-ref", "-q", "HEAD", accept=(0, 1))
+    branch = ref.decode("utf-8", "surrogateescape").strip().removeprefix("refs/heads/") if code == 0 else None
+    own_refs = git(item, "for-each-ref", "--format=%(objectname)", "refs/worktree", "refs/bisect")[1].decode()
+
+    try:
+        logged, last_use = head_log(entry)
+    except (OSError, ValueError, OverflowError):
+        found.add("read_error", ["logs/HEAD"])
+        logged, last_use = set(), None
+    commits = {head, *logged, *own_refs.split()}
+    here = present(item, commits)
+    if commits - here or beyond(item, here, known.published):
+        found.add("unpublished")
+
+    pulls = known.facts["pulls"]
+    own = [one for one in pulls or [] if one["headRefName"] == branch or one["headRefOid"] == head]
+    if branch is not None and number is not None and {int(n) for n in TASK.findall(branch)} != {number}:
+        found.add("task_mismatch")
+    if head in known.open_only or any(one["state"] == "OPEN" and one["headRefName"] == branch for one in own):
+        found.add("open_pr")
+    finished = any(one["state"] in ("MERGED", "CLOSED") for one in own)
+    task = None if number is None else f"T-{number:03d}"
+    if pulls is not None and not finished and not accepted(task, known):
+        found.add("not_finished")
+    google = known.facts["google"]
+    if last_use is None or (google and google - last_use < QUIET):
+        found.add("idle")
+    return {
+        "head": head,
+        "branch": branch,
+        "prs": sorted(one["number"] for one in own),
+        "last_use": last_use and last_use.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+
+
+def judge(name: str, known: Known) -> dict:
+    """One direct child of the root, with all its reasons."""
+    found = Findings(known.paths["package_names"])
+    item = f"{known.paths['root']}/{name}"
+    numbers = {int(n) for n in TASK.findall(name)}
+    number = numbers.pop() if len(numbers) == 1 else None
+    if number is None:
+        found.add("task_unknown")
+    elif any(
+        one["state"] == "OPEN" and number in {int(n) for n in TASK.findall(one["headRefName"])}
+        for one in known.facts["pulls"] or []
+    ):
+        found.add("open_pr")
+
+    real_folder = os.path.isdir(item) and not os.path.islink(item)
+    entry = worktree_entry(item, known.paths["repo"]) if real_folder else None
+    if item not in known.registered:
+        found.add("not_registered")
+    if entry is None:
+        found.add("pointer")
+    if not known.origin_ok:
+        found.add("origin")
+    shown = {"head": None, "branch": None, "prs": [], "last_use": None}
+    if entry and item in known.registered:
+        shown = git_reasons(item, entry, number, found, known)
+    if not known.sound:
+        found.add("facts")
+
+    detail, left_out = found.detail()
+    kind = "never" if found.reasons & NEVER else "hot" if found.reasons else "cold"
+    return {
+        "name": name,
+        "class": kind,
+        "reasons": sorted(found.reasons),
+        "detail": detail,
+        "detail_left_out": left_out,
+        "task": None if number is None else f"T-{number:03d}",
+        **shown,
+    }
+
+
+def classify(paths: dict, header: dict, state: Path) -> tuple[dict, bool]:
+    facts = read_facts(state / "facts" / header["run"])
+    expected = {key: header[key] for key in ("run", "tool_sha256", "paths_sha256")}
+    known = survey(paths, facts, sound(facts, expected))
+    in_use = facts["in_use"] or {"unreadable": None, "own_unreadable": []}
+    warnings = []
+    if in_use["own_unreadable"]:
+        warnings.append(f"processes of this user that could not be read: {in_use['own_unreadable']}")
+    items = [judge(name, known) for name in sorted(os.listdir(paths["root"]))]
+    return {**header, "warnings": warnings, "unreadable": in_use["unreadable"], "items": items}, known.sound
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = common.run_parser("rules").parse_args(argv)
+    try:
+        paths, paths_sha256 = common.load_paths(arguments.paths)
+    except (OSError, ValueError) as error:
+        print(f"classify: the path file is unusable: {error}", file=sys.stderr)
+        return common.WRONG_ARGUMENTS
+    state = Path(arguments.state)
+    header = {
+        "format": 1,
+        "run": arguments.run,
+        "tool_sha256": common.tool_sha256(),
+        "paths_sha256": paths_sha256,
+    }
+    target = state / "class" / f"{arguments.run}.json"
+    try:
+        result, good = classify(paths, header, state)
+        common.write_new(target, common.dumps(result))
+    except (common.Stop, OSError) as error:
+        print(f"classify: stopped: {error}", file=sys.stderr)
+        return common.STOPPED
+    print(target)
+    return common.DONE if good else common.PARTIAL
+
+
+if __name__ == "__main__":
+    sys.exit(main())

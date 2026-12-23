@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 DONE, PARTIAL, STOPPED, WRONG_ARGUMENTS = 0, 2, 3, 64
+RUN = re.compile(r"\d{8}t\d{6}z")
 TOOL = Path(__file__).resolve().parent
 DEFAULT_STATE = "~/.local/state/yaarian-offload"
 ABSOLUTE_FIELDS = ("root", "repo")
@@ -29,6 +31,18 @@ def parser(program: str) -> Parser:
     made = Parser(prog=program, allow_abbrev=False)
     made.add_argument("--paths", default=str(TOOL / "paths.json"))
     made.add_argument("--state", default=os.path.expanduser(DEFAULT_STATE))
+    return made
+
+
+def run_id(text: str) -> str:
+    if not RUN.fullmatch(text):
+        raise argparse.ArgumentTypeError(f"not a run: {text!r}")
+    return text
+
+
+def run_parser(program: str) -> Parser:
+    made = parser(program)
+    made.add_argument("--run", required=True, type=run_id)
     return made
 
 
