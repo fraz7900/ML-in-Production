@@ -1,16 +1,31 @@
+import { defaultSchedule } from "../sync/resource";
 import { readSelectedTransport, type SelectedTransport } from "./liveKitStats";
 import type { CaptureTrack, MediaRoom, PublishableCaptureTrack, RoomPublication } from "./mediaTypes";
-import { createSdkPublication, type PublicationRoom, type SdkLocalTrack } from "./sdkPublication";
+import { createSdkPublication, isLocalTrackPublished, type PublicationRoom, type SdkLocalTrack } from "./sdkPublication";
 
-/** The slice of the LiveKit `Room` this wrapper uses (the real class satisfies it structurally). */
+export interface EngineEventSource {
+  on(event: string, handler: (...args: unknown[]) => void): unknown;
+  off(event: string, handler: (...args: unknown[]) => void): unknown;
+}
+
+/**
+ * The slice of the LiveKit `Room` this wrapper uses. The installed `Room` does not satisfy it structurally because
+ * `TrackPublishOptions["source"]` is the `Track.Source` enum rather than the `"microphone"` literal, so `callScope.ts`
+ * casts it.
+ */
 export interface SdkRoomLike extends Pick<PublicationRoom, "on" | "off"> {
   readonly state: string;
+  readonly engine?: EngineEventSource | undefined;
   connect(url: string, token: string, options?: { maxRetries: number; websocketTimeout: number; autoSubscribe: boolean }): Promise<unknown>;
   disconnect(): Promise<unknown> | void;
   readonly localParticipant: PublicationRoom["localParticipant"] & {
-    publishTrack(track: MediaStreamTrack, options: { source: string }): Promise<{ readonly track?: unknown }>;
+    publishTrack(track: MediaStreamTrack, options: { source: typeof MICROPHONE }): Promise<{ readonly track?: unknown }>;
     unpublishTrack(track: SdkLocalTrack, stopOnUnpublish: boolean): Promise<unknown>;
   };
+}
+
+export interface SdkMediaRoomOptions {
+  schedule?: (run: () => void, delayMs: number) => () => void;
 }
 
 export interface SdkMediaRoom extends MediaRoom {
@@ -25,9 +40,15 @@ export interface SdkMediaRoom extends MediaRoom {
 const SDK_CONNECTED = "connected";
 const SDK_DISCONNECTED_EVENT = "disconnected";
 const SDK_STATE_EVENT = "connectionStateChanged";
+const UNPUBLISHED_EVENT = "localTrackUnpublished";
 const RECONNECTING_STATES: readonly string[] = ["reconnecting", "signalReconnecting"];
-/** `Track.Source.Microphone`, as a string so this module never loads the SDK. */
+/** `Track.Source.Microphone`, as a string literal so this module never loads the SDK. */
 const MICROPHONE = "microphone";
+/** Must stay below `RTCEngine.addTrack`'s 10 s timeout (`RTCEngine.ts:814-820`) so we stop and disconnect before it removes the sender. */
+const PUBLISH_TIMEOUT_MS = 8_000;
+
+/** Raw tracks already handed to a publish attempt; never published twice, even across rooms. */
+const claimedTracks = new WeakSet<MediaStreamTrack>();
 
 const noop = (): void => undefined;
 
@@ -52,7 +73,8 @@ function safeStop(track: CaptureTrack): void {
  * publish and a late publish stop the tracks and ask the SDK to disconnect. A lost or reconnecting room stops the tracks
  * and tells `onDisconnected`, whose owner releases the room. Once closed it never publishes or unmutes again.
  */
-export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
+export function createSdkMediaRoom(room: SdkRoomLike, options: SdkMediaRoomOptions = {}): SdkMediaRoom {
+  const schedule = options.schedule ?? defaultSchedule;
   let closed = false;
   let watching = false;
   let tracks: readonly CaptureTrack[] = [];
@@ -61,6 +83,7 @@ export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
 
   const close = (): void => {
     closed = true;
+    current = null;
     for (const track of tracks) safeStop(track);
   };
   const disconnect = (): Promise<void> | void => {
@@ -92,31 +115,82 @@ export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
 
   const publishAudio = async (track: CaptureTrack): Promise<RoomPublication> => {
     const raw = rawAudio(track);
-    if (raw === null || closed || room.state !== SDK_CONNECTED) {
+    if (raw === null) {
       safeStop(track);
       throw new Error("capture_unavailable");
     }
+    if (claimedTracks.has(raw)) {
+      throw new Error("capture_unavailable"); // never stop the rightful owner's track
+    }
+    const engine = room.engine;
+    if (closed || room.state !== SDK_CONNECTED || engine === undefined || typeof engine.on !== "function" || typeof engine.off !== "function") {
+      safeStop(track);
+      throw new Error("capture_unavailable");
+    }
+    claimedTracks.add(raw);
     if (!watching) watch(close); // covers a track whose publish is still pending, which the SDK would not stop
     watching = true;
     tracks = [...tracks, track];
 
+    let revoked = false;
+    let settled = false;
+    let timerFired = false;
+    let cancelTimer: () => void = noop;
+    const onEngineUnpublished = (): void => {
+      revoked = true;
+      safeStop(track);
+      abandon();
+    };
+    engine.on(UNPUBLISHED_EVENT, onEngineUnpublished);
+
+    const publishPromise = room.localParticipant.publishTrack(raw, { source: MICROPHONE });
+    publishPromise.then((result) => {
+      if (!timerFired) return;
+      safeStop(track);
+      const late = result.track as SdkLocalTrack | undefined;
+      if (late !== undefined) void room.localParticipant.unpublishTrack(late, true).catch(noop);
+      abandon();
+    }, noop);
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      cancelTimer = schedule(() => {
+        if (settled) return;
+        timerFired = true;
+        safeStop(track);
+        abandon();
+        reject(new Error("publish_failed"));
+      }, PUBLISH_TIMEOUT_MS);
+    });
+
     let local: SdkLocalTrack | undefined;
     try {
-      local = (await room.localParticipant.publishTrack(raw, { source: MICROPHONE })).track as SdkLocalTrack | undefined;
+      local = (await Promise.race([publishPromise, timeoutPromise])).track as SdkLocalTrack | undefined;
     } catch {
       safeStop(track);
       abandon(); // a sender may already exist
       throw new Error("publish_failed"); // the SDK's message can carry a URL or a token
+    } finally {
+      settled = true;
+      cancelTimer();
+      engine.off(UNPUBLISHED_EVENT, onEngineUnpublished);
     }
     // a publication that already lost its track was unpublished before this continuation ran
-    if (closed || local === undefined) {
+    if (closed || revoked || timerFired || local === undefined) {
       safeStop(track);
       // not awaited: it negotiates, and may never answer
       if (local !== undefined) void room.localParticipant.unpublishTrack(local, true).catch(noop);
       abandon();
       throw new Error("publish_revoked");
     }
-    const publication = createSdkPublication({ room, track, local, isClosed: () => closed, stopTrack: () => safeStop(track) });
+    const publication = createSdkPublication({
+      room,
+      track,
+      local,
+      isClosed: () => closed,
+      stopTrack: () => safeStop(track),
+      onUnpublished: () => {
+        if (current === local) current = null;
+      },
+    });
     current = local;
     published.set(publication, local);
     return publication;
@@ -146,10 +220,11 @@ export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
     },
     readPublishTransport: async () => {
       const local = current;
-      if (local === null) return null;
+      if (local === null || closed) return null;
       try {
         const report = await local.getRTCStatsReport();
-        return closed ? null : readSelectedTransport(report);
+        if (closed || current !== local || !isLocalTrackPublished(room, local)) return null;
+        return readSelectedTransport(report);
       } catch {
         return null; // the error text is not passed on: it may name an address
       }

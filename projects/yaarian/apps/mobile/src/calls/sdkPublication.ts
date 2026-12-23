@@ -34,19 +34,31 @@ export interface SdkPublicationDeps {
   local: SdkLocalTrack;
   isClosed(): boolean;
   stopTrack(): void;
+  onUnpublished?(): void;
 }
+
+export const isLocalTrackPublished = (room: PublicationRoom, local: SdkLocalTrack): boolean =>
+  [...room.localParticipant.trackPublications.values()].some((item) => item.track === local);
 
 /**
  * The app's `RoomPublication` over one published SDK track. It looks the SDK publication up by the track each time,
  * because the SDK replaces the publication object when it republishes. A track that is no longer published reads as
  * muted, so the `connected` check can never be true for it.
  */
-export function createSdkPublication({ room, track, local, isClosed, stopTrack }: SdkPublicationDeps): RoomPublication {
+export function createSdkPublication({ room, track, local, isClosed, stopTrack, onUnpublished }: SdkPublicationDeps): RoomPublication {
   let wantMuted = false;
-  const isPublished = (): boolean => [...room.localParticipant.trackPublications.values()].some((item) => item.track === local);
+  const isPublished = (): boolean => isLocalTrackPublished(room, local);
 
-  // A server may unmute a participant (the SDK applies it at once). The user's own mute wins: close the microphone in
-  // the same turn, then tell the SDK again.
+  // A server unmute goes through `LocalParticipant.ts:260-269` -> `LocalTrackPublication.ts:71` -> `local.unmute()`,
+  // which enables the raw track (`LocalTrack.ts:484`) before emitting `unmuted`. Gate `unmute` on this instance in the
+  // same turn `publishTrack` resolves so the user's mute or a closed room stops it before the raw track is touched.
+  const rawUnmute = local.unmute.bind(local);
+  local.unmute = async () => {
+    if (wantMuted || isClosed()) return local;
+    return rawUnmute();
+  };
+
+  // Second net if anything ever emits `unmuted` past the `unmute` gate while user mute is in effect.
   local.on("unmuted", () => {
     if (!wantMuted) return;
     track.setEnabled(false);
@@ -54,7 +66,10 @@ export function createSdkPublication({ room, track, local, isClosed, stopTrack }
   });
   // A server unpublish stops the raw track without an `ended` event, so the owned track is stopped here too.
   room.on(UNPUBLISHED_EVENT, (publication) => {
-    if (publication?.track === local) stopTrack();
+    if (publication?.track === local) {
+      stopTrack();
+      onUnpublished?.();
+    }
   });
 
   return {
