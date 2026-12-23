@@ -406,6 +406,25 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     expect(await stillOpen()).toBe(0);
   });
 
+  it("S4c-8: a leave that commits while the closing pass waits for its row is not overwritten", async () => {
+    const call = await practice();
+    await send("participant_joined", call, await seat(call, "caller"));
+    await endedAnHourAgo(call);
+    await joinedEarlier(call);
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("UPDATE call_attendance SET left_at = clock_timestamp(), left_source = 'event' WHERE call_id = $1", [call.callId]);
+      const pass = closeUnknownAttendance(suite.pool);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      await holder.query("COMMIT");
+      await pass;
+    } finally {
+      holder.release();
+    }
+    expect((await rows(call))[0]!.left_source).toBe("event");
+  });
+
   // LiveKit sends one room's events in order and retries a 503 for about 15 s, which would hold the joins behind it.
   it("S4c-5: a leave that cannot be written is still answered 204, with one fixed code", async () => {
     const logged: string[] = [];
