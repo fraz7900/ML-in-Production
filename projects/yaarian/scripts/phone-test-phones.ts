@@ -1,0 +1,231 @@
+import { join } from "node:path";
+
+export const APP_PACKAGE = "com.anonymous.yaarian";
+export const APP_LAUNCH_URL =
+  "exp+yaarian://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&disableOnboarding=1";
+export const PHONE_PORTS = [3000, 8081, 17880, 17881] as const;
+export const MAX_CLOCK_DRIFT_SECONDS = 10;
+
+export interface ExecResult {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  code: number | null;
+}
+
+export type ExecAdb = (adb: string, args: string[]) => Promise<ExecResult>;
+
+export interface PhoneInfo {
+  index: 1 | 2;
+  serial: string;
+  androidVersion: string;
+  apiLevel: string;
+  abi: string;
+}
+
+export function resolveAdb(
+  env: NodeJS.ProcessEnv,
+  fileExists: (path: string) => boolean,
+  findOnPath: () => string | null,
+): string | null {
+  const fromPath = findOnPath();
+  if (fromPath) return fromPath;
+  if (env.ANDROID_HOME) {
+    const candidate = join(env.ANDROID_HOME, "platform-tools", "adb");
+    if (fileExists(candidate)) return candidate;
+  }
+  if (env.HOME) {
+    const candidate = join(env.HOME, "Android", "Sdk", "platform-tools", "adb");
+    if (fileExists(candidate)) return candidate;
+  }
+  return null;
+}
+
+function parseAdbDevices(stdout: string): Array<{ serial: string; state: string }> {
+  const rows: Array<{ serial: string; state: string }> = [];
+  for (const rawLine of stdout.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("List of devices")) continue;
+    const match = /^(\S+)\s+(.+)$/.exec(line);
+    if (match?.[1] && match[2]) {
+      rows.push({ serial: match[1], state: match[2].trim() });
+    }
+  }
+  return rows;
+}
+
+function stateProblem(state: string): string | null {
+  if (state === "device") return null;
+  if (state.includes("unauthorized")) {
+    return "A phone is unauthorized. Accept 'Allow USB debugging?' on the phone (step 6).";
+  }
+  if (state.includes("no permissions")) {
+    return "A phone has no permissions. Add the udev rule in WSL and replug it (step 5).";
+  }
+  if (state.includes("offline")) {
+    return "A phone is offline. Replug the USB cable and re-attach it with usbipd.";
+  }
+  return "A phone is not ready. Replug it and check 'adb devices'.";
+}
+
+export async function checkPhones(
+  adb: string,
+  expectedCount: 1 | 2,
+  execAdb: ExecAdb,
+  nowMs: number,
+): Promise<{ phones: PhoneInfo[] } | { error: string }> {
+  const listed = await execAdb(adb, ["devices"]);
+  if (!listed.ok) {
+    return { error: "Could not list connected Android phones." };
+  }
+  const rows = parseAdbDevices(listed.stdout);
+  if (rows.length === 0) {
+    return { error: "No phone found. Check the usbipd attach window on Windows (step 4)." };
+  }
+  for (const row of rows) {
+    const problem = stateProblem(row.state);
+    if (problem) return { error: problem };
+  }
+  const word = expectedCount === 1 ? "one" : "two";
+  if (rows.length !== expectedCount) {
+    return { error: `Expected ${word} connected phone(s) for this proof, found ${rows.length}.` };
+  }
+
+  const phones: PhoneInfo[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const serial = rows[i]!.serial;
+    const index = (i + 1) as 1 | 2;
+    const release = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.build.version.release"]);
+    const sdk = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.build.version.sdk"]);
+    const abi = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.product.cpu.abi"]);
+    const clock = await execAdb(adb, ["-s", serial, "shell", "date", "+%s"]);
+    if (!release.ok || !sdk.ok || !abi.ok || !clock.ok) {
+      return { error: `Could not read details from phone ${index}. Replug it and try again.` };
+    }
+    const phoneSec = Number.parseInt(clock.stdout.trim(), 10);
+    const hostSec = Math.floor(nowMs / 1000);
+    if (!Number.isFinite(phoneSec) || Math.abs(phoneSec - hostSec) > MAX_CLOCK_DRIFT_SECONDS) {
+      return { error: `Phone ${index} clock is more than 10 seconds off from this computer.` };
+    }
+    phones.push({
+      index,
+      serial,
+      androidVersion: release.stdout.trim(),
+      apiLevel: sdk.stdout.trim(),
+      abi: abi.stdout.trim(),
+    });
+  }
+  return { phones };
+}
+
+export async function verifyReversePortsFree(
+  adb: string,
+  phone: PhoneInfo,
+  execAdb: ExecAdb,
+): Promise<string | null> {
+  const res = await execAdb(adb, ["-s", phone.serial, "reverse", "--list"]);
+  if (!res.ok) {
+    return `Could not check existing port mappings on phone ${phone.index}.`;
+  }
+  for (const port of PHONE_PORTS) {
+    if (res.stdout.includes(`tcp:${port}`)) {
+      return `Port ${port} is already mapped on phone ${phone.index}. Remove that mapping first.`;
+    }
+  }
+  return null;
+}
+
+export async function addReverseMapping(
+  adb: string,
+  phone: PhoneInfo,
+  phonePort: number,
+  hostPort: number,
+  execAdb: ExecAdb,
+): Promise<boolean> {
+  const res = await execAdb(adb, [
+    "-s",
+    phone.serial,
+    "reverse",
+    "--no-rebind",
+    `tcp:${phonePort}`,
+    `tcp:${hostPort}`,
+  ]);
+  return res.ok;
+}
+
+export async function removeReverseMapping(
+  adb: string,
+  phone: PhoneInfo,
+  phonePort: number,
+  execAdb: ExecAdb,
+): Promise<void> {
+  const res = await execAdb(adb, ["-s", phone.serial, "reverse", "--remove", `tcp:${phonePort}`]);
+  if (!res.ok) {
+    throw new Error(`Could not remove port ${phonePort} mapping on phone ${phone.index}.`);
+  }
+}
+
+export async function checkPhoneHealth(
+  adb: string,
+  phone: PhoneInfo,
+  execAdb: ExecAdb,
+): Promise<boolean> {
+  const res = await execAdb(adb, [
+    "-s",
+    phone.serial,
+    "shell",
+    "curl",
+    "-fsS",
+    "http://127.0.0.1:3000/health",
+  ]);
+  return res.ok;
+}
+
+export async function prepareAppOnPhone(
+  adb: string,
+  phone: PhoneInfo,
+  apkPath: string,
+  execAdb: ExecAdb,
+): Promise<string | null> {
+  const existing = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "path", APP_PACKAGE]);
+  if (!existing.ok || !existing.stdout.includes("package:")) {
+    if (existing.stderr.includes("pm failed")) {
+      return `Could not check whether the app is installed on phone ${phone.index}.`;
+    }
+    const install = await execAdb(adb, ["-s", phone.serial, "install", apkPath]);
+    if (!install.ok) {
+      return `App install refused on phone ${phone.index}. Check the APK and ABI.`;
+    }
+  }
+  const stopped = await execAdb(adb, ["-s", phone.serial, "shell", "am", "force-stop", APP_PACKAGE]);
+  if (!stopped.ok) {
+    return `Could not stop the app before launch on phone ${phone.index}.`;
+  }
+  const launched = await execAdb(adb, [
+    "-s",
+    phone.serial,
+    "shell",
+    "am",
+    "start",
+    "-a",
+    "android.intent.action.VIEW",
+    "-d",
+    APP_LAUNCH_URL,
+    APP_PACKAGE,
+  ]);
+  if (!launched.ok) {
+    return `Could not open the harness link on phone ${phone.index}.`;
+  }
+  return null;
+}
+
+export async function forceStopAppOnPhone(
+  adb: string,
+  phone: PhoneInfo,
+  execAdb: ExecAdb,
+): Promise<void> {
+  const res = await execAdb(adb, ["-s", phone.serial, "shell", "am", "force-stop", APP_PACKAGE]);
+  if (!res.ok) {
+    throw new Error(`Could not force-stop the app on phone ${phone.index}.`);
+  }
+}
