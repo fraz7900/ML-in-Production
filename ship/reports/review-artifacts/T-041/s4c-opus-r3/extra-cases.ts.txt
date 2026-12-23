@@ -1,0 +1,245 @@
+
+  // ---- fresh review, round 3 ----
+  const note = (...values: unknown[]) => console.log("NOTE", JSON.stringify(values));
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const codes = () => lines.map((line) => (JSON.parse(line) as { error?: string }).error ?? line);
+  type Statement = [string, unknown[]];
+  // Another session that holds what the statements lock, until the returned function is called.
+  async function hold(...statements: Statement[]) {
+    const holder = await suite.pool.connect();
+    await holder.query("BEGIN");
+    for (const [text, args] of statements) await holder.query(text, args);
+    return async () => { await holder.query("ROLLBACK"); holder.release(); };
+  }
+  const TABLE: Statement = ["LOCK TABLE call_attendance IN SHARE MODE", []];
+  async function slowInsert(ms: number) {
+    await sql(`CREATE OR REPLACE FUNCTION slow_r3() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(${ms / 1000}); RETURN NEW; END $$`);
+    await sql("CREATE TRIGGER slow_r3 BEFORE INSERT ON call_attendance FOR EACH ROW EXECUTE FUNCTION slow_r3()");
+    return async () => { await sql("DROP TRIGGER slow_r3 ON call_attendance"); };
+  }
+  async function slowCommit(ms: number) {
+    await sql(`CREATE OR REPLACE FUNCTION slow_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(${ms / 1000}); RETURN NULL; END $$`);
+    await sql(`CREATE CONSTRAINT TRIGGER slow_commit AFTER UPDATE ON livekit_inbox DEFERRABLE INITIALLY DEFERRED
+      FOR EACH ROW WHEN (NEW.state = 'done') EXECUTE FUNCTION slow_commit()`);
+    return async () => { await sql("DROP TRIGGER slow_commit ON livekit_inbox"); };
+  }
+  const waits: Record<string, () => Promise<() => Promise<void>>> = {
+    free: async () => async () => undefined,
+    lock: () => hold(TABLE),
+    slow: () => slowInsert(3_000),
+    // Both just under their own limit: 0.45 s of work that succeeds.
+    nearly: () => slowInsert(450),
+  };
+
+  // An app whose LiveKit lists the person until somebody removes them, with its own join budget.
+  async function lateJoin(budget: number, left: number, wait: string, commitMs = 0) {
+    const call = await practice();
+    const who = await seat(call, "callee");
+    let there = true;
+    const gone: string[] = [];
+    const own = buildApp({ ...options(), config: { ...options().config, JOIN_CHECK_LOCK_WAIT_MS: budget }, media: { ...stub.media,
+      participants: async () => (there ? [{ identity: who.identity, sid: who.participant }] : []) as never,
+      remove: async (_room: string, name: string) => { there = false; gone.push(name); } } });
+    await own.ready();
+    const free = await waits[wait]!();
+    const quick = commitMs ? await slowCommit(commitMs) : async () => undefined;
+    const release = await hold(["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.callId]]);
+    lines.length = 0;
+    try {
+      const started = performance.now();
+      const reply = postSigned(own.webhookAddress()!.port, { id: `EV_${randomUUID()}`, event: "participant_joined",
+        createdAt: Math.floor(Date.now() / 1000), room: { name: call.callId, sid: call.sid },
+        participant: { identity: who.identity, sid: who.participant } });
+      await sleep(budget - left);
+      await release();
+      const { status } = await reply;
+      return { left, wait, commitMs, status, removed: gone.length, rows: (await rows(call)).length, ms: Math.round(performance.now() - started), lines: codes() };
+    } finally {
+      await quick();
+      await free();
+      await own.close();
+    }
+  }
+
+  it("961 limit: around 1,000 ms left, no allowed person is removed", async () => {
+    const seen = [];
+    for (const wait of ["free", "lock", "slow", "nearly"]) {
+      for (const left of [900, 1_020, 1_060, 1_120, 1_300]) seen.push(await lateJoin(2_000, left, wait));
+    }
+    for (const wait of ["slow", "nearly"]) seen.push(await lateJoin(2_000, 1_060, wait, 1_200));
+    seen.push(await lateJoin(2_000, 100, "slow", 1_200));
+    for (const one of seen) note("limit", one);
+    expect(seen.filter((one) => one.status !== 204 || one.removed !== 0)).toEqual([]);
+  }, 90_000);
+
+  it("961 heal: a join without a row gets one at a second decision of the same connection", async () => {
+    const call = await practice();
+    const who = await seat(call, "callee");
+    const free = await hold(TABLE);
+    await send("participant_joined", call, who);
+    await free();
+    expect(await rows(call)).toEqual([]);
+    await send("participant_joined", call, who);
+    expect(await rows(call)).toEqual([open(who, call)]);
+  });
+
+  // ---- the closing pass ----
+  let serial = 0;
+  // `count` practice calls that ended 160 minutes ago; the first `left` of them keep two open rows each.
+  async function history(count: number, left: number) {
+    const [x, y] = [await account(), await account()];
+    const from = serial + 1;
+    serial += count;
+    await sql(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status, idempotency_key, created_at, expires_at, closed_at)
+      SELECT 'treq_' || lpad(n::text, 22, '0'), 'practice', $1, $2, 'en', 'practice_together', 'accepted', gen_random_uuid()::text,
+        now() - interval '3 hours', now() - interval '3 hours' + interval '5 minutes', now() - interval '3 hours' + interval '1 minute'
+      FROM generate_series($3::int, $4::int) n`, [x, y, from, serial]);
+    await sql(`INSERT INTO calls (id, kind, talk_request_id, caller, callee, state, created_at, accepted_at, planned_end_at, ended_at, end_kind)
+      SELECT 'call_' || lpad(n::text, 22, '0'), 'practice', 'treq_' || lpad(n::text, 22, '0'), $1, $2, 'ended', now() - interval '3 hours',
+        now() - interval '3 hours', now() - interval '150 minutes', now() - interval '160 minutes', 'hangup'
+      FROM generate_series($3::int, $4::int) n`, [x, y, from, serial]);
+    await sql(`INSERT INTO call_attendance SELECT 'call_' || lpad(n::text, 22, '0'), CASE s WHEN 1 THEN $1 ELSE $2 END, 'RM_' || n, 'PA_' || n || '_' || s,
+        now() - interval '3 hours', CASE WHEN n >= $3::int + $5::int THEN now() - interval '161 minutes' END, CASE WHEN n >= $3::int + $5::int THEN 'event' END
+      FROM generate_series($3::int, $4::int) n, generate_series(1, 2) s`, [x, y, from, serial, left]);
+  }
+  const openRows = async () => (await sql("SELECT count(*)::int AS n FROM call_attendance a JOIN calls c ON c.id = a.call_id WHERE a.left_at IS NULL AND c.state = 'ended'"))[0]!.n as number;
+  async function pass() {
+    const before = await openRows();
+    const at = performance.now();
+    const error = await closeUnknownAttendance(suite.pool).then(() => null, (failure: { code?: string; message?: string }) => failure.code ?? failure.message);
+    return { ms: Math.round(performance.now() - at), closed: before - await openRows(), error };
+  }
+  // The real statement of the closing pass, as it is sent.
+  async function statementOf(run: () => Promise<unknown>) {
+    const sent: Array<{ text: string; values: unknown[] }> = [];
+    const original = Client.prototype.query;
+    Client.prototype.query = function (this: Client, ...args: unknown[]) {
+      const [first, second] = args as [string | { text: string; values?: unknown[] }, unknown[] | undefined];
+      sent.push(typeof first === "string" ? { text: first, values: second ?? [] } : { text: first.text, values: first.values ?? [] });
+      return (original as (...rest: unknown[]) => unknown).apply(this, args);
+    } as never;
+    try { await run(); } finally { Client.prototype.query = original; }
+    return sent;
+  }
+  async function plan() {
+    const sent = (await statementOf(() => closeUnknownAttendance(suite.pool))).find((one) => one.text.includes("'unknown'"))!;
+    const client = await suite.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const { rows: text } = await client.query(`EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF) ${sent.text}`, sent.values);
+      await client.query("ROLLBACK");
+      return text.map((row) => (row as Record<string, string>)["QUERY PLAN"]);
+    } finally { client.release(); }
+  }
+
+  it("962 scale: the closing pass always gets through, small, with stale statistics, and with much history", async () => {
+    while (await openRows()) if (!(await pass()).closed) break;
+    const live = await practice();
+    await send("participant_joined", live, await seat(live, "callee"));
+    note("empty", await pass(), await plan());
+    await sql("ANALYZE call_attendance"); await sql("ANALYZE calls");
+    await history(2_000, 2_000);
+    const small = [];
+    for (let i = 0; i < 6; i += 1) small.push(await pass());
+    note("4,000 open, statistics from before", small, await plan());
+    for (let i = 0; i < 4; i += 1) await history(20_000, i === 3 ? 600 : 0);
+    const stale = [];
+    for (let i = 0; i < 4; i += 1) stale.push(await pass());
+    note("82,000 calls, stale", stale, await plan());
+    await sql("ANALYZE call_attendance"); await sql("ANALYZE calls");
+    const fresh = [];
+    for (let i = 0; i < 4; i += 1) fresh.push(await pass());
+    note("82,000 calls, analyzed", fresh, await plan());
+    const rest = [];
+    while (await openRows()) { const one = await pass(); rest.push(one); if (!one.closed) break; }
+    note("rest", rest.length, Math.max(0, ...rest.map((one) => one.ms)), await openRows());
+    const idle = [await pass(), await pass(), await pass()];
+    note("idle", idle, await plan());
+    expect((await rows(live))[0]!.left_at).toBeNull();
+    expect([...small, ...stale, ...fresh, ...rest, ...idle].filter((one) => one.error)).toEqual([]);
+    expect(await sql(`SELECT count(*)::int AS n FROM call_attendance a JOIN calls c ON c.id = a.call_id
+      WHERE a.left_source = 'unknown' AND a.left_at <> c.ended_at`)).toEqual([{ n: 0 }]);
+    expect(await sql(`SELECT count(*)::int AS n FROM call_attendance WHERE left_source = 'event' AND left_at IS NULL`)).toEqual([{ n: 0 }]);
+  }, 120_000);
+
+  it("962 two passes at once and leaves in the middle: each row closed once, none lost", async () => {
+    await history(400, 400);
+    const event = async (n: number) => closeAttendance(suite.pool, { callId: `call_${String(n).padStart(22, "0")}`, roomSid: `RM_${n}`, participantSid: `PA_${n}_1` })
+      .then(() => null, (failure: { code?: string }) => failure.code);
+    const first = serial - 399;
+    const errors: unknown[] = [];
+    let rounds = 0;
+    while (await openRows() && rounds < 30) {
+      rounds += 1;
+      const both = await Promise.all([pass(), pass(), event(first + rounds), event(serial - rounds)]);
+      errors.push(...both.slice(0, 2).map((one) => (one as { error: unknown }).error), ...both.slice(2));
+    }
+    const sources = await sql(`SELECT left_source, count(*)::int AS n FROM call_attendance WHERE account_id IN
+      (SELECT caller FROM calls WHERE id = $1 UNION SELECT callee FROM calls WHERE id = $1) GROUP BY 1 ORDER BY 1`, [`call_${String(first).padStart(22, "0")}`]);
+    note("two passes", { rounds, errors: errors.filter(Boolean), sources });
+    expect(await openRows()).toBe(0);
+    expect(sources.reduce((sum, row) => sum + (row as { n: number }).n, 0)).toBe(800);
+  }, 60_000);
+
+  it("962 one held row: what the others wait for, and that all goes on afterwards", async () => {
+    await history(150, 150);
+    const n = serial - 149;
+    const release = await hold(["SELECT 1 FROM call_attendance WHERE participant_sid = $1 FOR UPDATE", [`PA_${n}_1`]]);
+    const held = [await pass(), await pass(), await pass()];
+    await release();
+    const after = [await pass(), await pass()];
+    note("held row", { held, after });
+    expect(await openRows()).toBe(0);
+  });
+
+  it.each([["free", 0], ["locked", 1]] as const)("962 a friend's ring ends soon beside a backlog of 3,000 rows, table %s", async (_name, locked) => {
+    await history(1_500, 1_500);
+    const maintained = buildApp({ ...options(), maintenance: true });
+    await maintained.ready();
+    const release = locked ? await hold(TABLE) : async () => undefined;
+    try {
+      await sleep(1_500);
+      const took = [];
+      for (let i = 0; i < 4; i += 1) {
+        const world = await createWorld(suite.pool);
+        await sql(`UPDATE calls SET state = 'ringing', accepted_at = NULL, created_at = clock_timestamp() - interval '2 minutes',
+          ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1`, [world.id]);
+        const started = performance.now();
+        await expect.poll(async () => (await sql("SELECT state FROM calls WHERE id = $1", [world.id]))[0]!.state, { timeout: 15_000, interval: 25 }).not.toBe("ringing");
+        took.push(Math.round(performance.now() - started));
+      }
+      note("ring", { locked, took, open: await openRows(), codes: [...new Set(codes())] });
+      expect(Math.max(...took)).toBeLessThan(3_000);
+    } finally {
+      await release();
+      await maintained.close();
+      while (await openRows()) if (!(await pass()).closed) break;
+    }
+  });
+
+  it("963 a friend's join sends nothing about attendance; a practice join does", async () => {
+    const world = await createWorld(suite.pool);
+    stub.rooms.set(world.id, { nonce: world.nonce, sid: world.sid });
+    const about = (sent: Array<{ text: string }>) => sent.filter((one) => /attendance/i.test(one.text)).length;
+    const friend = await statementOf(async () => {
+      expect((await postSigned(app.webhookAddress()!.port, joinedEvent(world, `PA_${randomUUID()}`))).status).toBe(204);
+    });
+    const call = await practice();
+    const who = await seat(call, "callee");
+    const talk = await statementOf(() => send("participant_joined", call, who));
+    note("statements", { friend: friend.length, friendAbout: about(friend), practice: talk.length, practiceAbout: about(talk) });
+    expect(friend.length).toBeGreaterThan(5);
+    expect(about(friend)).toBe(0);
+    expect(about(talk)).toBeGreaterThan(0);
+    expect(codes()).toEqual([]);
+  });
+
+  it("964 idle: a few open rows of live calls beside 50,000 ended calls, with current statistics", async () => {
+    const live = await practice();
+    await send("participant_joined", live, await seat(live, "callee"));
+    for (let i = 0; i < 10; i += 1) await history(5_000, i === 1 ? 5 : 0);
+    note("964 no statistics yet", await pass(), await pass(), await plan());
+    await sql("ANALYZE call_attendance"); await sql("ANALYZE calls");
+    note("964 analyzed", [await pass(), await pass(), await pass()], await plan());
+    expect(await openRows()).toBe(0);
+  }, 90_000);

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ec2fb1fef13d7ce1ecfa5061e1bc0cddd7ca6418",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "f418569a-9628-4cc9-a3fd-d3e4f6e5a2f3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-23T15:28:43.450932+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS by the gate: no open BLOCKER or MAJOR. T-041 S4c at ec2fb1fe (b006ea5a..ec2fb1fe, above all 554886fd..ec2fb1fe), last review, fresh Opus second reviewer. 941, 943 and 944 are fixed, 942 stays as accepted for M1; two new MINOR (961, 962), neither of which needs a change before merge. (1) LATE JOIN: 1,000 ms is right on both sides. 23 joins with 100 to 1,300 ms left (free table, locked table, slow record, a record that takes 450 ms and succeeds, and three with a COMMIT that takes 1.2 s): all 204, nobody removed. The time is read from joinClock, the clock of the join's own deadline, and the COMMIT has its own 2 s after the gate. A missing row can not hurt somebody again and again as far as I can find: only a wait of about 4 s on the call or pair locks leads to it, the only code I found that holds the call row across LiveKit requests is the room clean-up (an ended call, or a stale room, whose joins are not allowed then anyway), no production code takes a lock on accounts that blocks the INSERT, and a second decision of the same connection writes the row (tried). It would repeat for everybody only with a database that is that slow all the time or a budget below 1,000 ms, which the text says. (2) CLOSING PASS: 200 rows took 17 to 64 ms here, also with 82,000 ended calls and with old table statistics; idle 2 to 3 ms with current statistics, about 15 ms when old statistics make Postgres read all 82,000 calls. Two passes at once with leaves in between: 800 of 800 rows closed once, no error. The row of a live call is left alone. A row held by another session stops all closing while it is held (55P03 after about 0.25 s per pass) and the next pass goes on; only a leave takes such a lock, for at most 0.5 s, and an open row never counts, so I give this no ID. A friend's ring beside 3,000 rows to close ended after 0.5 to 1.0 s, table free or locked. (3) 944: taking the 250 ms limit out for all three, for the record alone, or the short limits out of the leave or the closing pass, each turns the named test red. (4) Sample of the earlier points (901, 904, 905, 909, 910): read again, nothing undone; 901 and part of 904 also run again. (5) FRIEND CALLS: a friend's join sent 51 statements, none about attendance, and logged nothing. The author's friend recordings differ from the base only in the order of two statements in two cases, with equal values, as the PR text says. (6) TESTS: 15 of 16 planted faults turned a test red. The one that stayed green is a limit of 700 instead of 1,000 ms: the tests hold the limit only between 600 and 2,000 ms, which is enough because 700 also kept everybody in round 2's matrix. No existing test was weakened: the last pass removes only two import lines. The text about what the table holds about a person agrees with migration 026. Local compose Postgres only; no real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 140,
+        "title": "With little of the join's budget left, a record that has to wait still costs the allowed person the call",
+        "evidence": "[ordinary mistake] Fixed. Below 1,000 ms no row is tried. Budget 2,000 ms, call row held until 900, 1,020, 1,060, 1,120 or 1,300 ms were left, record free, locked, slow (3 s) or nearly too slow (450 ms): 20 of 20 answered 204, nobody removed; also 3 of 3 with a COMMIT of 1.2 s. With the slow record at 1,020 ms left the answer came 1,496 ms after the start, so about 500 ms of the join's own time were still there. Without the comparison three S4c-8 cases turn red.",
+        "test": "data/s4c-opus-r3/extra-cases.ts.txt, case '961 limit'; projects/yaarian/services/backend/src/attendance.test.ts, 'S4c-8: a join with ...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 130,
+        "title": "Seventy waiting leaves in the same moment can still cost a friend's join its check",
+        "evidence": "[missing context] Accepted for M1 by the orchestrator and now stated in docs/join-check.md and the PR text. The code of the leave is unchanged; I did not run the crowd again.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 67,
+        "title": "The closing pass has no short limit: while call_attendance is locked, the whole maintenance pass runs only about every 12 s, for friend calls too",
+        "evidence": "[missing context] Fixed. With the table locked and 3,000 rows to close, four friends' rings ended after 518, 956, 979 and 985 ms; with the table free after 511, 959, 975 and 982 ms (the pass runs once a second). The bound of 200 rows never closed a wrong row and never closed one twice in my runs.",
+        "test": "data/s4c-opus-r3/extra-cases.ts.txt, cases '962 ...' and '964 idle'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-944",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 353,
+        "title": "No test holds the 250 ms lock limit: without it the suite stays green",
+        "evidence": "[ordinary mistake] Fixed. Four planted faults (no lock limit anywhere; none for the record; the leave without the short limits; the closing pass without them) each turn 'S4c-8: the record, the leave and the closing pass give up a locked table by the lock limit' red.",
+        "test": "data/s4c-opus-r3/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-961",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 216,
+        "title": "The three 'stays' cases of S4c-7 must finish within 1,000 ms of real time, and one of them fails now and then on a busy computer",
+        "evidence": "[ordinary mistake] 'S4c-7: an allowed person stays when the record is slow' failed once at the unchanged head, 1,015 ms against the limit of 1,000, while other work ran on the computer (load about 5). Repeated by itself 4 of 4 green (575 to 599 ms), and the whole file once more 25 of 25 green. The case spends 500 ms in the statement limit by design, so only about 500 ms are left for everything else. The behaviour was right in the failed run as far as the test got: the join was answered 204. Risk: a red check in CI that says nothing about the code. Smallest repair: 2,000 instead of 1,000 in joinsWithoutRecord; that is still under the 3 s of the slow record and the 5 s of the join's budget, so the case without the record's own limits should still turn red (it took 3,054 and 5,039 ms in the author's log). Not tried.",
+        "test": "cd projects/yaarian/services/backend; npx vitest run --maxWorkers=1 src/attendance.test.ts src/rooms-kind.test.ts (red 1 of 2 runs that included this file at the head, only under load)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-962",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 727,
+        "title": "A closing pass that fails does not log attendance_unwritten, but the plain line 'internal'",
+        "evidence": "[ordinary mistake] README line 130 and docs/join-check.md line 727 say that attendance_unwritten means a row could not be opened or closed. That is true for the join and the leave. When the closing pass gives up (app.ts:228), the operator sees only {\"error\":\"internal\"} once a second, the line of every failed maintenance step; seen in my run with the table locked (codes 'internal' and 'delivery_dropped', no attendance_unwritten; with the table free only 'delivery_dropped'). While the table stays locked, new joins and leaves of practice calls also log attendance_unwritten, so an operator is not left without a sign; if only the closing pass fails, rows stay open, and an open row never counts. Smallest repair: one half sentence in docs/join-check.md. No code change needed.",
+        "test": "data/s4c-opus-r3/run-short.log, case '962 a friend's ring ends soon beside a backlog of 3,000 rows, table locked'",
+        "decision": null
+      }
+    ]
+  }
+}

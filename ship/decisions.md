@@ -5659,3 +5659,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Astra 7cd3ee75 (codex-academic): FAIL at d7419d23: F-T-039-741 MAJOR (the new test deletes a fixed folder that another run at the same moment may be using), 742 to 748 MINOR. The fresh Opus had passed it. The helpers themselves touch nothing foreign.
 - Because a pass is needed anyway, most small points of both reviews are done in #203 now and not in #204 (brief T-039/pr203-fix1-brief.md, Helium 08266cab): 721 to 725, 727, 742 to 745, 747, 748. 726 and 746 come before S4.4, 728 goes into #204. Then a fresh Opus (801 to 820) and a fresh Astra (821 to 840).
+
+## D-391 (2026-12-23, 10:28 EST): orchestrator (spec owner): T-041 S4c after its last review
+
+- Fresh Opus f418569a (claude-default): PASS at ec2fb1fe, 961 and 962 MINOR. S4c does not change now; Astra reviews this version (921 to 940) after 14:11.
+- 961 (a time limit of 1 s in a test that a busy computer can break) and 962 (one half-sentence in the documents about the log line of the closing pass) are taken in when the stack goes onto main. 961 belongs to the same kind as T-047 S2.

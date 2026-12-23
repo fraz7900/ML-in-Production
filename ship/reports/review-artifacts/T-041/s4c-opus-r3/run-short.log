@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/s4c-opus-r3/head
+
+ ↓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 961 limit: around 1,000 ms left, no allowed person is removed
+ ✓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 961 heal: a join without a row gets one at a second decision of the same connection 882ms
+ ↓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 scale: the closing pass always gets through, small, with stale statistics, and with much history
+stdout | src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 two passes at once and leaves in the middle: each row closed once, none lost
+NOTE ["two passes",{"rounds":30,"errors":[],"sources":[{"left_source":"event","n":4},{"left_source":"unknown","n":796}]}]
+
+ × src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 two passes at once and leaves in the middle: each row closed once, none lost 509ms
+   → expected 1 to be +0 // Object.is equality
+stdout | src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 one held row: what the others wait for, and that all goes on afterwards
+NOTE ["held row",{"held":[{"ms":254,"closed":0,"error":"55P03"},{"ms":252,"closed":0,"error":"55P03"},{"ms":253,"closed":0,"error":"55P03"}],"after":[{"ms":24,"closed":200,"error":null},{"ms":14,"closed":100,"error":null}]}]
+
+ × src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 one held row: what the others wait for, and that all goes on afterwards 877ms
+   → expected 1 to be +0 // Object.is equality
+stdout | src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 a friend's ring ends soon beside a backlog of 3,000 rows, table free
+NOTE ["ring",{"locked":0,"took":[511,959,975,982],"open":2201,"codes":["delivery_dropped"]}]
+
+ ✓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 a friend's ring ends soon beside a backlog of 3,000 rows, table free 6063ms
+stdout | src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 a friend's ring ends soon beside a backlog of 3,000 rows, table locked
+NOTE ["ring",{"locked":1,"took":[518,956,979,985],"open":3001,"codes":["internal","delivery_dropped"]}]
+
+stdout | src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 963 a friend's join sends nothing about attendance; a practice join does
+NOTE ["statements",{"friend":51,"friendAbout":0,"practice":54,"practiceAbout":3}]
+
+ ✓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 a friend's ring ends soon beside a backlog of 3,000 rows, table locked 6652ms
+ ✓ src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 963 a friend's join sends nothing about attendance; a practice join does 80ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 two passes at once and leaves in the middle: each row closed once, none lost
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/zz-r3.test.ts:262:30
+    260|       (SELECT caller FROM calls WHERE id = $1 UNION SELECT callee FROM…
+    261|     note("two passes", { rounds, errors: errors.filter(Boolean), sourc…
+    262|     expect(await openRows()).toBe(0);
+       |                              ^
+    263|     expect(sources.reduce((sum, row) => sum + (row as { n: number }).n…
+    264|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/zz-r3.test.ts > T-041 S4c: attendance of a practice call > 962 one held row: what the others wait for, and that all goes on afterwards
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/zz-r3.test.ts:274:30
+    272|     const after = [await pass(), await pass()];
+    273|     note("held row", { held, after });
+    274|     expect(await openRows()).toBe(0);
+       |                              ^
+    275|   });
+    276|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed | 2 skipped (8)
+   Start at  10:20:50
+   Duration  16.39s (tests 98%, import 1%, transform 1%)
+
