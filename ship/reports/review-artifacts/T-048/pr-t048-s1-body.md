@@ -26,7 +26,7 @@ A second registration from the same phone still gets the ordinary 409. No new co
 - `consent-migration.test.ts`: `install_id` is null now; the expected `install_hash` values are written out.
 
 ### Limits
-- Old row versions keep the old ids in the data files until `VACUUM accounts`; freed space, the write-ahead log and copies of the files can keep them longer (README).
+- The data files keep the old ids after the upgrade, also after `VACUUM accounts`, which only marks the space as free; so do the write-ahead log and copies of the files. That is why the first database with real people is created after 029 (D-358). The README still says otherwise; S3a corrects it.
 - The limiter's Redis key is the same SHA-256 as `install_hash`, for 60 seconds. The hash alone must never authorize closing an account.
 
 ### Tests
