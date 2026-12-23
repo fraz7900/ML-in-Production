@@ -330,11 +330,16 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
 }
 
 // New evidence makes the cleanup due now and keeps its attempts, age and alert (design 4.3). A SID binds it to that
-// stale room (design 3); none binds nothing, as for an ended call.
-export async function queueRoomCleanup(db: PoolClient, deliver: Deliver, services: Services, callId: string,
-  staleSid?: string): Promise<boolean> {
+// stale room (design 3); none binds nothing, as for an ended call. The record alone leaves the close to retryRoomCleanup.
+export async function recordRoomCleanup(db: PoolClient, callId: string, staleSid?: string): Promise<void> {
   await db.query(`INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2)
     ON CONFLICT (call_id) DO UPDATE SET retry_at = clock_timestamp(), stale_sid = EXCLUDED.stale_sid`, [callId, staleSid ?? null]);
+}
+
+// The record, and a close attempt right after COMMIT, which the caller of the transaction waits for.
+export async function queueRoomCleanup(db: PoolClient, deliver: Deliver, services: Services, callId: string,
+  staleSid?: string): Promise<boolean> {
+  await recordRoomCleanup(db, callId, staleSid);
   deliver.required(() => cleanRoom(services, callId));
   return Boolean(await pendingProvisioning(db, callId));
 }

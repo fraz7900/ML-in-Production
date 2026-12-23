@@ -350,9 +350,15 @@ Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the c
 scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
 and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
 await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
-audio-only SDK `Room` (`connected` mirrors the SDK state, connect options pass through with `autoSubscribe`, the
-disconnect event is surfaced) and its `publishAudio` rejects with `capture_unavailable` while `NATIVE_CAPTURE_ENABLED` is
-false. `nativeBridges.createUnavailableNative` is the shipped native stack for that state: audio start fails (the join
+audio-only SDK `Room` for one call (`connected` mirrors the SDK state, connect options pass through with
+`autoSubscribe`). `publishAudio` publishes the raw audio track the capture bridge owns (`PublishableCaptureTrack`) as the
+microphone and never asks the SDK to open one. The microphone can open while a publish is still negotiating and stays open
+until the connection closes, so a disconnect, a failed publish and a late publish stop the track and disconnect. A lost
+or reconnecting room stops the track and is reported as a disconnect, which makes the controller release the room: an
+SDK reconnect therefore ends the call (to be revisited before beta).
+`readPublishTransport` returns only the transport and remote port of the publishing connection, never an address.
+`nativeBridges.createUnavailableNative` is still the shipped native stack while `NATIVE_CAPTURE_ENABLED` is
+false: audio start fails (the join
 fails closed with `connection_error` and one `end`), capture permission is denied, no track is acquired. Callee Accept
 ships off through `rollout.CALL_ACCEPT_ENABLED = false` (D-112). The flag-on native bridges are the D-004 device
 follow-up.
@@ -375,7 +381,9 @@ Fix pass (F-T-015-601, 602): a (un)mute that settles after teardown stops the ow
 owned publication by identity. `refreshTriggers` re-reads the live call (`controller.refresh()`) on every socket
 `open` (the handler in `SignedInApp`) and on every app foreground (`CallLayer` through `AppState`), including during
 joining and active. Known follow-ups, none reachable while the rollout switches are off: mute, speakerphone and
-speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607); the
+speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607), and
+a mute requested while `publishAudio` is still pending returns early in `liveKitMedia.ts` before the raw track is
+disabled and is applied only after the publish resolves (F-T-039-61; fix before S5); the
 native audio queue must be process-wide when the flag-on bridges land (F-T-015-604); the call overlay should also
 mount on the profile-setup and profile-wait screens (F-T-015-606).
 
@@ -482,3 +490,13 @@ Round 2 (D-123):
 - **705 stop settlement.** The `stopping` guard is cleared only after ownership and uncertainty were updated.
 - **723 late Block.** A late Block result writes or clears the failure state only for the runtime and ended generation
   that issued it.
+
+## T-039 S2 open items deferred to S4 (on-phone measurement)
+
+- **F-T-039-107 (native debug log on immediate revoke).** After an immediate revoke during `publishAudio`, the
+  installed Android WebRTC module (`WebRTCModule.java`) can emit a debug log naming the short-lived local track ID
+  when `mediaStreamAddTrack` runs after `mediaStreamTrackRelease`. Left open for T-039 S4 to measure on a physical
+  Android phone.
+- **F-T-039-108 (extra SDK-created native stream).** `LocalTrack` creates a separate `MediaStream` that is not
+  released by track release on disconnect (`mediaStreamCreate` without a matching `mediaStreamRelease`). Left open
+  for T-039 S4 to measure on a physical Android phone.

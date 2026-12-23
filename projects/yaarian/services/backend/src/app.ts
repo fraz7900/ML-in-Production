@@ -49,6 +49,10 @@ interface Options {
 }
 
 const WEBHOOK_HOST = "127.0.0.1";
+// The ring sweep runs beside the maintenance pass, not in it (F-T-041-401), on the maintenance pool (3 by default): the pass
+// takes 1, this sweep 1 and the notice jobs 2, so they can want 4, and join checks and the room sweep draw on it too. A
+// sweep that gets no connection within 2.5 s (POOL_CHECKOUT_TIMEOUT_MS) fails, is logged, and the next comes a second later.
+const RING_SWEEP_INTERVAL_MS = 1_000;
 
 function safeStatusCode(error: unknown): number {
   try {
@@ -211,6 +215,8 @@ export function buildApp(options: Options = {}) {
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
   let noticeTimer: NodeJS.Timeout | undefined;
+  let ringTimer: NodeJS.Timeout | undefined;
+  let ringSweep: Promise<void> | undefined;
   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
   let occupancyClosed: Promise<void> | undefined;
   // onClose waits for the open requests first, so the loop is stopped here (F-T-041-862): no question and no end from
@@ -227,7 +233,6 @@ export function buildApp(options: Options = {}) {
         maintenance = (async () => {
           await retryRoomCleanup(maintenanceServices);
           await removals.retryInbox();
-          await expireRingingCalls(maintenanceServices);
           await reconcileAcceptedCalls(maintenanceServices);
           await change(maintenancePool, (db, deliver) => expireRequests(db, deliver, services.delivery));
           await warmEligibleFriendships(maintenanceServices);
@@ -235,6 +240,12 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
+      ringTimer = setInterval(() => {
+        if (ringSweep) return;
+        ringSweep = expireRingingCalls(maintenanceServices)
+          .catch(() => logging.logger.error("ring_sweep")).finally(() => { ringSweep = undefined; });
+      }, RING_SWEEP_INTERVAL_MS);
+      ringTimer.unref();
       noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.warnNotice("notice_sweep_failed")); }, NOTICE_SWEEP_INTERVAL_MS);
       noticeTimer.unref();
       if (config.LIVEKIT_SWEEP_ENABLED) {
@@ -250,8 +261,10 @@ export function buildApp(options: Options = {}) {
     await startup?.catch(() => undefined);
     clearInterval(timer);
     clearInterval(noticeTimer);
+    clearInterval(ringTimer);
     await notice.close();
     await maintenance;
+    await ringSweep;
     await sweep?.close();
     await occupancyClosed;
     await webhook?.close();
