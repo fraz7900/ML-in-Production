@@ -296,15 +296,43 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(res.output).not.toContain(DEV_KEY);
   });
 
-  it("stop saves log under data/, flags tokens/keys, stops noted ID once, and second stop exits 0", () => {
+  it("stop warns only for token lines (access_token or eyJ...), not for devkey, and never prints matching lines", () => {
     mkdirSync(dataDir, { recursive: true });
     writeFileSync(idFile, `${FAKE_ID}\n`);
     writeFileSync(stateFile, "running");
 
-    const first = runScript(["stop"], { FAKE_LOGS: "started\naccess_token=abc\nready\n" });
+    const devKeyOnly = runScript(["stop"], { FAKE_LOGS: 'started\n{"apiKey": "devkey"}\nready\n' });
+    expect(devKeyOnly.status).toBe(0);
+    expect(devKeyOnly.output).not.toMatch(/do not share this file/i);
+    expect(devKeyOnly.output).toMatch(/\b0\b/);
+    expect(devKeyOnly.output).not.toContain(DEV_KEY);
+
+    writeFileSync(stateFile, "running");
+    const fakeBareJwt = "eyJhbGciOiJIUzI1NiJ9.inventedpayload";
+    const bareJwt = runScript(["stop"], { FAKE_LOGS: `started\n${fakeBareJwt}\nready\n` });
+    expect(bareJwt.status).toBe(0);
+    expect(bareJwt.output).toMatch(/do not share this file/i);
+    expect(bareJwt.output).toMatch(/\b1\b/);
+    expect(bareJwt.output).not.toContain(fakeBareJwt);
+    expect(bareJwt.output).not.toContain("eyJ");
+
+    writeFileSync(stateFile, "running");
+    const accessTok = runScript(["stop"], { FAKE_LOGS: "started\naccess_token=invented1234\nready\n" });
+    expect(accessTok.status).toBe(0);
+    expect(accessTok.output).toMatch(/do not share this file/i);
+    expect(accessTok.output).toMatch(/\b1\b/);
+    expect(accessTok.output).not.toContain("access_token=invented1234");
+  });
+
+  it("stop saves log under data/, flags tokens, stops noted ID once, and second stop exits 0", () => {
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(idFile, `${FAKE_ID}\n`);
+    writeFileSync(stateFile, "running");
+
+    const first = runScript(["stop"], { FAKE_LOGS: "started\naccess_token=invented\nready\n" });
     expect(first.status).toBe(0);
     expect(first.output).toMatch(/do not share this file/i);
-    expect(first.output).not.toContain("access_token=abc");
+    expect(first.output).not.toContain("access_token=invented");
     expect(first.output).not.toContain(DEV_KEY);
     expect(first.trace.some((line) => line === `DOCKER stop ${FAKE_ID}`)).toBe(true);
     expect(first.verbs).not.toContain("rm");

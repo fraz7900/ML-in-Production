@@ -196,7 +196,7 @@ cmd_stop() {
     fail "Could not save logs for container ${cid:0:12} before stopping; container was not stopped."
   fi
 
-  if count="$(grep -cE 'access_token|eyJ|devkey' "${log_file}")"; then
+  if count="$(grep -cE 'access_token|eyJ[A-Za-z0-9_.-]{10,}' "${log_file}")"; then
     :
   else
     rc=$?
@@ -207,9 +207,9 @@ cmd_stop() {
     fi
   fi
 
-  echo "Saved log: ${log_file} (${count} line(s) matching a token or development key)."
+  echo "Saved log: ${log_file} (${count} line(s) matching a token)."
   if [[ "${count}" -gt 0 ]]; then
-    echo "WARNING: saved log contains ${count} line(s) matching a token or development key — do not share this file: ${log_file}" >&2
+    echo "WARNING: saved log contains ${count} line(s) matching a token — do not share this file: ${log_file}" >&2
   fi
 
   docker stop "${cid}" >/dev/null
