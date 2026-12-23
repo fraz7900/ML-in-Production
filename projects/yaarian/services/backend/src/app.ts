@@ -59,12 +59,13 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
-export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
+export function createAppPool(connectionString: string, max?: number, applicationName?: string,
+  connectionTimeoutMillis = POOL_CHECKOUT_TIMEOUT_MS): Pool {
   return new Pool({
     connectionString,
     max,
     application_name: applicationName,
-    connectionTimeoutMillis: POOL_CHECKOUT_TIMEOUT_MS,
+    connectionTimeoutMillis,
     statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
     query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
     idle_in_transaction_session_timeout: 30_000,

@@ -47,6 +47,17 @@ describe.skipIf(skipDbTests)("T-029 S1 budget helper (requires compose; YAARIAN_
     expect(elapsedMs).toBeLessThan(REMAINING_MS + 400);
   });
 
+  // A slack above the budget is judged on the limits the server sets: an elapsed time cannot tell 250 ms from a slow computer.
+  it("[H-146] the statement gets no more time than the lock, and neither more than the budget", async () => {
+    const budgetMs = 10_000;
+    const limits = await transactWithin(suite.pool, budgetMs, async (db) => (await db.query<{ ms: number }>(
+      "SELECT setting::int AS ms FROM pg_settings WHERE name IN ('lock_timeout', 'statement_timeout') ORDER BY name")).rows);
+    const [lock, statement] = limits.map((limit) => limit.ms);
+    expect(lock).toBeGreaterThan(0);
+    expect(lock).toBeLessThanOrEqual(budgetMs);
+    expect(statement).toBe(lock);
+  });
+
   it("[H-146 control] the same two waits finish when the budget covers both", async () => {
     const { outcome, elapsedMs } = await twoWaits(6_000);
     expect(outcome).toBe("completed");

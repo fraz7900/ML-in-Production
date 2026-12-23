@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { buildApp } from "./app.js";
+import { buildApp, createAppPool } from "./app.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const backendDir = fileURLToPath(new URL("..", import.meta.url));
@@ -29,9 +29,10 @@ function closeServer(server: net.Server): Promise<void> {
 }
 
 // Runs the entry point to its end. The hang limit starts when the child says on fd 3 that Node and `tsx` are up, so a
-// slow start on a busy computer is not counted. The outer limit only ends a child that never gets that far.
+// slow start on a busy computer is not counted. The outer limit only ends a child that never gets that far. `killed` says
+// that the child did not end by itself, and whether it had said "up".
 const SAY_UP = 'data:text/javascript,import{writeSync}from"node:fs";writeSync(3,"up")';
-function runEntry(env: NodeJS.ProcessEnv): Promise<{ status: number | null; stdout: string; stderr: string }> {
+function runEntry(env: NodeJS.ProcessEnv): Promise<{ killed: string | undefined; status: number | null; stdout: string; stderr: string }> {
   const child = spawn(process.execPath, ["--import", "tsx", "--import", SAY_UP, "src/index.ts"],
     { cwd: backendDir, env, stdio: ["ignore", "pipe", "pipe", "pipe"], timeout: 30_000 });
   const output = { stdout: "", stderr: "" };
@@ -39,9 +40,10 @@ function runEntry(env: NodeJS.ProcessEnv): Promise<{ status: number | null; stdo
   child.stderr!.on("data", (chunk) => { output.stderr += String(chunk); });
   let hang: NodeJS.Timeout | undefined;
   child.stdio[3]!.once("data", () => { hang = setTimeout(() => child.kill(), 10_000); });
-  return new Promise((resolve) => child.on("close", (status) => {
+  return new Promise((resolve) => child.on("close", (status, signal) => {
     clearTimeout(hang);
-    resolve({ status, ...output });
+    const killed = signal ? `${signal}, "up" ${hang ? "seen" : "not seen"}` : undefined;
+    resolve({ killed, status, ...output });
   }));
 }
 
@@ -51,6 +53,7 @@ describe("buildApp", () => {
       LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
     const result = await runEntry(env);
+    expect(result.killed, "the child did not end by itself").toBeUndefined();
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
     expect(result.status).toBe(1);
@@ -60,10 +63,18 @@ describe("buildApp", () => {
     const env = { ...process.env, NODE_ENV: "test", PORT: "invalid", LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
     const result = await runEntry(env);
+    expect(result.killed, "the child did not end by itself").toBeUndefined();
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
     expect(result.status).toBe(1);
   }, 40_000);
+
+  it("gives a pool's checkout 2.5 s unless the caller passes its own limit", async () => {
+    const url = "postgresql://127.0.0.1:1/none";
+    const [usual, own] = [createAppPool(url), createAppPool(url, undefined, undefined, 5_000)];
+    expect([usual.options.connectionTimeoutMillis, own.options.connectionTimeoutMillis]).toEqual([2_500, 5_000]);
+    await Promise.all([usual.end(), own.end()]);
+  });
 
   it("serves /healthz", async () => {
     const app = buildApp();

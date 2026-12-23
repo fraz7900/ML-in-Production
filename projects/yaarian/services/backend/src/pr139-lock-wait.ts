@@ -22,3 +22,51 @@ export async function lockWait(connection: PoolClient, going: () => boolean): Pr
   }
   return undefined;
 }
+
+export interface Hold {
+  seen: boolean;
+  /** The earliest the wait can have begun: when the look that found it was asked, less the age that look gave. */
+  began: number;
+  letGo: number;
+  /** The longest time between two looks: a wait shorter than this can have been missed. */
+  gapMs: number;
+}
+
+/** Looks for the wait, holds it until it is at least `holdMs` old, however late it is seen, and commits. */
+export async function holdWait(connection: PoolClient, holdMs: number, going: () => boolean, since = Date.now()): Promise<Hold> {
+  let asked = since;
+  let gapMs = 0;
+  const waited = await lockWait(connection, () => {
+    const now = Date.now();
+    gapMs = Math.max(gapMs, now - asked);
+    asked = now;
+    return going();
+  });
+  if (waited !== undefined) await delay(Math.max(0, holdMs - waited));
+  await connection.query("COMMIT");
+  return { seen: waited !== undefined, began: asked - (waited ?? 0), letGo: Date.now(), gapMs };
+}
+
+// A child's barrier has 5 s for all its waits. A look gap of 5 - 1 = 4 s can have skipped the first wait.
+const FIRST_GAP_MS = 4_000;
+// The second wait is what is left of the 5 s once the first is let go: 5 - 1.5 = 3.5 s at the latest, so that 1.5 s
+// are left to see it, with looks at most 1.5 s apart.
+const FIRST_LET_GO_MS = 3_500;
+const SECOND_GAP_MS = 1_500;
+
+/**
+ * Holds the first two waits of a child's barrier, 2.6 and 3.5 s from their starts: the first leaves 2.4 s of the 5 s
+ * budget to see the second, and the two plus a third budget would pass Fastify's 10 s. `late` says why a wait that was
+ * not seen may have been missed for lateness alone.
+ */
+export async function holdTwoWaits(first: PoolClient, second: PoolClient, going: () => boolean) {
+  const one = await holdWait(first, 2_600, going);
+  const two = await holdWait(second, 3_500, going, one.letGo);
+  const firstHeldMs = one.letGo - one.began;
+  const late = !one.seen
+    ? (one.gapMs > FIRST_GAP_MS ? `${one.gapMs} ms without a look for the first wait` : undefined)
+    : two.seen ? undefined
+    : firstHeldMs > FIRST_LET_GO_MS ? `the first lock was let go ${firstHeldMs} ms after the wait began`
+    : two.gapMs > SECOND_GAP_MS ? `${two.gapMs} ms without a look for the second wait` : undefined;
+  return { seen: [one.seen, two.seen], began: one.began, late };
+}

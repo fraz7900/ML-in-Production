@@ -17,7 +17,8 @@ import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentDecision }
 import { enforceEraBarrier, EraBarrierBlocked, EraBehind, readServingEra } from "./consent/era.js";
 import * as receipts from "./consent/receipts.js";
 import { HttpError } from "./http.js";
-import { lockWait } from "./pr139-lock-wait.js";
+import { judgedRounds, watchStandstill } from "./judged-rounds.js";
+import { holdWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -140,38 +141,51 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       await setEra(1);
     });
 
-    it("gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left", async () => {
-      await setEra(1);
-      const [fence, tableHolder] = [await db().connect(), await db().connect()];
-      try {
-        await fence.query("BEGIN");
-        await readServingEra(fence, 1); // blocks the era row FOR UPDATE
-        await tableHolder.query("BEGIN");
-        await tableHolder.query("LOCK TABLE friendships IN ROW SHARE MODE"); // blocks LOCK friendships EXCLUSIVE
-        const budget = 3_000;
-        const started = Date.now();
-        let settled = false;
-        const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e)
-          .finally(() => { settled = true; });
-        // The first wait is let go 2 s after it started, however late it is seen; per-statement budgets would then
-        // allow 2 s and a whole budget more.
-        const waited = await lockWait(fence, () => !settled);
-        expect(waited, "no lock wait seen on the consent_era row").toBeDefined();
-        await new Promise(resolve => setTimeout(resolve, Math.max(0, 2_000 - waited!)));
-        await fence.query("COMMIT");
-        const blocked = await outcome;
-        const elapsed = Date.now() - started;
-        expect(blocked).toBeInstanceOf(EraBarrierBlocked);
-        expect(elapsed).toBeGreaterThanOrEqual(budget - 100);
-        expect(elapsed).toBeLessThan(budget + 1_000);
-        expect(await storedEra()).toBe(1);
-      } finally {
-        await fence.query("ROLLBACK");
-        await tableHolder.query("ROLLBACK");
-        fence.release();
-        tableHolder.release();
-      }
-    });
+    it("gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left", () =>
+      judgedRounds(async () => {
+        await setEra(1);
+        const [fence, tableHolder] = [await db().connect(), await db().connect()];
+        const stood = watchStandstill();
+        try {
+          await fence.query("BEGIN");
+          await readServingEra(fence, 1); // blocks the era row FOR UPDATE
+          await tableHolder.query("BEGIN");
+          await tableHolder.query("LOCK TABLE friendships IN ROW SHARE MODE"); // blocks LOCK friendships EXCLUSIVE
+          const budget = 3_000;
+          const started = Date.now();
+          let settled = false;
+          const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e)
+            .finally(() => { settled = true; });
+          // The first wait is let go 2 s after it started, however late it is seen; per-statement budgets would then
+          // allow 2 s and a whole budget more.
+          const { seen, letGo } = await holdWait(fence, 2_000, () => !settled, started);
+          const blocked = await outcome;
+          const elapsed = Date.now() - started;
+          const era = await storedEra();
+          // 3 s budget - 0.5 s to get from the first wait to the second: the fence must be gone 2.5 s after the call.
+          // The upper limit leaves 1 s, so a standstill of 0.5 s is already too much.
+          const [heldMs, stoodMs] = [letGo - started, stood()];
+          return {
+            late: heldMs > budget - 500 || stoodMs > 500 ? `the fence let go after ${heldMs} ms, standstill ${stoodMs} ms` : undefined,
+            never: () => {
+              expect(blocked).toBeInstanceOf(Error); // the table is never let go
+              expect(era).toBe(1);
+              if (blocked instanceof EraBarrierBlocked) expect(elapsed).toBeGreaterThanOrEqual(budget - 100);
+            },
+            inTime: () => {
+              expect(seen, "no lock wait seen on the consent_era row").toBe(true);
+              expect(blocked).toBeInstanceOf(EraBarrierBlocked);
+              expect(elapsed).toBeLessThan(budget + 1_000);
+            },
+          };
+        } finally {
+          stood();
+          await fence.query("ROLLBACK");
+          await tableHolder.query("ROLLBACK");
+          fence.release();
+          tableHolder.release();
+        }
+      }));
 
     it("serves an equal era, and refuses a lower one, without taking any lock (F-T-030-1161)", async () => {
       await setEra(3);

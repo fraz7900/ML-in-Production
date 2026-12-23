@@ -9,12 +9,14 @@ export const skipDbTests = process.env.YAARIAN_DB_TESTS === "0";
 const TEST_DATABASE = "yaarian_t009_test";
 const SUITE_LOCK_BLOCKS = 2146;
 const ACCOUNTS_PER_BLOCK = 1_000_000;
+// Longer than the product's checkout limit: a busy computer can take over 2.5 s to connect.
+const CONNECT_TIMEOUT_MS = 5_000;
 
 export async function isolatedDatabase() {
   const url = new URL(readConfig().DATABASE_URL);
   url.searchParams.delete("options");
   url.pathname = "/postgres";
-  const admin = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+  const admin = new Pool({ connectionString: url.href, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
   try {
     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEST_DATABASE])).rowCount) {
       try {
@@ -31,7 +33,7 @@ export async function isolatedDatabase() {
 
   url.pathname = `/${TEST_DATABASE}`;
   const schema = newOpaqueId("suite").toLowerCase().replaceAll("-", "_");
-  const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+  const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
   await owner.query(`CREATE SCHEMA ${schema}`);
   url.searchParams.set("options", `-c search_path=${schema}`);
   // F-T-019-1927: the suite pool's connections carry the schema as application_name, so a test can watch only its own
@@ -39,7 +41,7 @@ export async function isolatedDatabase() {
   // because other pools built from it (pair-lock roles) set their own application_name and a URL value would override it.
   const poolUrl = new URL(url.href);
   poolUrl.searchParams.set("application_name", schema.slice(0, 63));
-  const pool = createAppPool(poolUrl.href);
+  const pool = createAppPool(poolUrl.href, undefined, undefined, CONNECT_TIMEOUT_MS);
   let leasedBlock: number | undefined;
   async function close() {
     await pool.end();

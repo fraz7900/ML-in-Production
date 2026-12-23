@@ -14,7 +14,8 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
-import { CHILD_TIMEOUT_MS, lockWait, running } from "./pr139-lock-wait.js";
+import { judgedRounds } from "./judged-rounds.js";
+import { CHILD_TIMEOUT_MS, holdTwoWaits, lockWait, running } from "./pr139-lock-wait.js";
 import { expectEraLimitsWithin, recordingPool } from "./recording-pool.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -39,36 +40,37 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
 
-  it("1141: three consent writers holding the era row in turn still end in consent_era_blocked inside Fastify's deadline", async () => {
-    const held: PoolClient[] = [];
-    try {
-      for (let index = 0; index < 3; index += 1) {
-        const connection = await suite.pool.connect();
-        held.push(connection);
-        await connection.query("BEGIN");
-        await readServingEra(connection, 1);
+  it("1141: three consent writers holding the era row in turn still end in consent_era_blocked inside Fastify's deadline", () =>
+    judgedRounds(async () => {
+      const held: PoolClient[] = [];
+      try {
+        for (let index = 0; index < 3; index += 1) {
+          const connection = await suite.pool.connect();
+          held.push(connection);
+          await connection.query("BEGIN");
+          await readServingEra(connection, 1);
+        }
+        const { child, done, output } = startExecutable(suite);
+        // As in round 2: the first two waits must be seen. With the 5 s budget the third wait cannot be required.
+        const { seen, began, late } = await holdTwoWaits(held[0]!, held[1]!, () => running(child));
+        const code = await done;
+        // Timed from the first lock wait: Fastify's deadline does not cover the start of the process and `tsx`.
+        const elapsed = Date.now() - began;
+        const era = (await suite.pool.query<{ era: string }>("SELECT era::text FROM consent_era")).rows[0]!.era;
+        return {
+          late,
+          // The third writer never lets go, so a correct server never serves and never writes the era.
+          never: () => { expect({ served: code === 0, era }).toEqual({ served: false, era: "1" }); },
+          inTime: () => {
+            expect(seen, "no lock wait seen on [holder 1, holder 2] of the consent_era row").toEqual([true, true]);
+            expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
+            expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
+          },
+        };
+      } finally {
+        for (const connection of held) { await connection.query("ROLLBACK"); connection.release(); }
       }
-      const { child, done, output } = startExecutable(suite);
-      // Timed from the first lock wait seen: Fastify's deadline does not cover the start of the process and `tsx`.
-      let waitingSince: number | undefined;
-      // As in round 2: the first two waits must be seen and each hold counts from the start of its wait. With the 5 s
-      // budget the third wait cannot be required.
-      for (const [index, holdMs] of [2_600, 3_500].entries()) {
-        const waited = await lockWait(held[index]!, () => running(child));
-        expect(waited, `no lock wait seen on holder ${index + 1} of the consent_era row`).toBeDefined();
-        waitingSince ??= Date.now() - waited!;
-        await delay(Math.max(0, holdMs - waited!));
-        await held[index]!.query("COMMIT");
-      }
-      const code = await done;
-      const elapsed = Date.now() - waitingSince!;
-      expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
-      expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
-      expect((await suite.pool.query("SELECT era::text FROM consent_era")).rows[0].era).toBe("1");
-    } finally {
-      for (const connection of held) { await connection.query("ROLLBACK"); connection.release(); }
-    }
-  });
+    }), 100_000);
 
   it("1401: an exclusive lock on consent_era during the first read gives consent_era_blocked, not startup_failed", async () => {
     const holder = await suite.pool.connect();

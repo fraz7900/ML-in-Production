@@ -10,6 +10,7 @@ import { createWorld, insertJoin, joinedEvent, postSigned, waitForPausedDenial, 
 import type { RateLimiter } from "./limits.js";
 import { drainDetached, joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
 import type { Media } from "./rooms/media.js";
+import { judgedRounds, watchStandstill } from "./judged-rounds.js";
 import { recordingPool } from "./recording-pool.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
@@ -461,7 +462,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     });
   });
 
-  it("timeout with an uncertain listing retains removal work despite a late decision", async () => {
+  it("timeout with an uncertain listing retains removal work despite a late decision", () => judgedRounds(async () => {
     const w = await createWorld(db.pool);
     roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
     listFails = true;
@@ -472,6 +473,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     await listener.listen({ host: "127.0.0.1", port: 0 });
     const a = await db.pool.connect();
     const b = await db.pool.connect();
+    const stood = watchStandstill();
     await a.query("BEGIN");
     await b.query("BEGIN");
     await a.query("SELECT 1 FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
@@ -483,6 +485,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       try { await client.query("ROLLBACK"); } finally { client.release(); }
     };
     let firstWaitMs: number | undefined;
+    let firstFreedAt = 0;
     const release = async (client: typeof a, ms: number) => {
       await new Promise(resolve => setTimeout(resolve, ms));
       if (client === a) {
@@ -490,13 +493,14 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
           AS ms FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`)).rows[0]?.ms;
       }
       await free(client);
+      if (client === a) firstFreedAt = Date.now();
     };
     let answered = false;
+    const sentAt = Date.now();
     const response = postSigned((listener.server.address() as AddressInfo).port, event).finally(() => { answered = true; });
     response.catch(() => undefined);
-    // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone. The
-    // look may come about 2 s late: `a` is then still let go inside the 3 s budget, and `b` after it. Each wait alone
-    // is shorter than the budget. Both locks are always let go.
+    // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone.
+    // `b` is let go 3.3 s after the look, past the 3 s budget. Each wait alone is shorter than the budget.
     const released = (async () => {
       const giveUp = Date.now() + 10_000;
       let seen = false;
@@ -508,27 +512,44 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       return seen;
     })();
     try {
-      expect(await released, "no lock wait seen on the call row").toBe(true);
+      const seen = await released;
       const answer = await Promise.race([response, new Promise<undefined>(resolve => setTimeout(resolve, 10_000))]);
-      expect(answer?.status, "no answer, or not 503").toBe(503);
-      const { state, work } = await row(event.id);
-      expect({ state, work }).toEqual({ state: "pending", work: "remove" });
-      // The second wait may get only what the first left of the one budget. Judged on the limit the server set, so a
-      // late release of `b` cannot hide a fresh budget.
+      const stored = await row(event.id);
       const decision = recorded.checkouts.find(log => log.some(sql => sql.includes("FROM calls WHERE id = $1 FOR UPDATE"))) ?? [];
       const after = decision.slice(decision.findIndex(sql => sql.includes("FROM calls WHERE id = $1 FOR UPDATE")) + 1);
       const limits = after.flatMap(sql => /^SET LOCAL lock_timeout = (\d+)/.exec(sql)?.[1] ?? []).map(Number);
-      expect(limits.length, "no lock limit set for the second wait").toBeGreaterThan(0);
-      expect(Math.max(...limits)).toBeLessThanOrEqual(3_000 - firstWaitMs!);
+      // 3 s budget - 0.5 s to get from the first lock to the second: `a` must be gone 2.5 s after the request was sent.
+      // The server's budget starts later than that, so it has used no more.
+      const [usedMs, stoodMs] = [firstFreedAt - sentAt, stood()];
+      return {
+        late: usedMs > 2_500 || stoodMs > 500 ? `first lock let go after ${usedMs} ms, standstill ${stoodMs} ms, seen: ${seen}` : undefined,
+        never: () => {
+          // Once the wait is seen, `b` stays held past the budget: there is nothing to decide with.
+          if (seen) expect([answer?.status === 204, stored?.state === "done"], "decided without the second lock").toEqual([false, false]);
+          // The second wait may get only what the first left of the one budget, and 0 would mean no limit at all.
+          for (const limit of limits) {
+            expect(limit).toBeGreaterThan(0);
+            expect(limit).toBeLessThanOrEqual(3_000 - (firstWaitMs ?? 0));
+          }
+        },
+        inTime: () => {
+          expect(seen, "no lock wait seen on the call row").toBe(true);
+          expect(answer?.status, "no answer, or not 503").toBe(503);
+          expect({ state: stored?.state, work: stored?.work }).toEqual({ state: "pending", work: "remove" });
+          expect(firstWaitMs, "gave up on the first lock early").toBeDefined();
+          expect(limits.length, "no lock limit set for the second wait").toBeGreaterThan(0);
+        },
+      };
     } finally {
       // Each on its own, so that a failed look or release cannot keep a lock or the listener.
+      stood();
       await Promise.allSettled([released]);
       await Promise.allSettled([free(a), free(b)]);
       // A request that never answers would otherwise keep `close` waiting and hide the message above.
       listener.server.closeAllConnections();
       await listener.close();
     }
-  }, 20_000);
+  }), 60_000);
 
   it("F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate", async () => {
     const w = await createWorld(db.pool);
