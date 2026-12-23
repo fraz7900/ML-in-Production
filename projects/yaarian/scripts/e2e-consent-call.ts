@@ -222,7 +222,7 @@ async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: Ca
     method: "POST", path: "/v1/blocks", body: Block.parse({ accountId: other.account.accountId }),
   }, z.undefined());
   assert.equal(result.status, 204, `${direction} block must succeed`);
-  await other.events.wait("call.ended", ({ callId, reason }) => callId === id && reason === "ended");
+  await other.events.wait("call.ended", ({ callId, reason }) => callId === id && reason === "hangup");
   const call = success(await other.http.request({ method: "GET", path: `/v1/calls/${id}` }, Call), "read blocked call");
   assert(call.id === id && call.state === "ended", "block did not end the active call");
   for (const peer of [caller, callee]) {
