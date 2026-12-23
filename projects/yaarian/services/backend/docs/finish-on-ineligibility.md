@@ -1,5 +1,9 @@
 # T-025 Phase 1 · Ending calls at once on ineligibility (F-T-019-103)
 
+> **Superseded in part by T-041 S5** (`tasks/T-041.md`, D-345, D-363 to D-368): S5 replaces §1.1 (the helper), §1.2 (the
+> scan) and §4 (what the other party's app sees, the token order included). Since S5a, `calls/end.ts` (`endLiveCall`) is the
+> one way a call ends by hang-up, decline, cancel or block; after a block the other person gets what an ordinary end gives.
+
 Design only (D-049 item 3, 2026-12-19). Fix pass 1 (`tasks/T-025.fix1.md`; round-1 index in §10). Fix pass 2
 (`tasks/T-025.fix2.md`, D-064; index in §11). Written against `origin/main` c4e3aea (backend source, migrations and
 `shared/` are unchanged since e30faaf, so every line number holds on both). Governing rules: PROJECT.md product rules

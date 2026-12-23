@@ -359,9 +359,10 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
  *
  * It decides on facts only. The server's own duties (PROJECT.md, D-250):
  * - read all facts in one statement, after its last lock wait;
- * - END a live call on a block, a suspension, a restriction, switching the kind off, its `endsAt`, and when its kind is one
- *   this version does not know. Refusing the next token or join is not enough, because LiveKit keeps connected people
- *   connected (D-004);
+ * - END a live call on a block, a suspension, a closed account, a missing adult declaration, a restriction, switching the
+ *   kind off, its `endsAt`, and when its kind is one this version does not know. Refusing the next token or join is not
+ *   enough, because LiveKit keeps connected people connected (D-004). An email that is no longer confirmed refuses the next
+ *   token and join, but does not end a call by itself;
  * - never change a pending request in anything but its status: not its id, kind, people, language, prompt, key or times;
  * - use a request up for exactly one call, in the transaction that accepts it. A repeated accept gets that same call
  *   while it is running and a refusal afterwards, never a second call;

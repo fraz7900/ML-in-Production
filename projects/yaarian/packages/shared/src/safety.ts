@@ -7,8 +7,13 @@ import { AccountId, CallId, MessageId } from "./common.js";
  *
  * Block (`POST /v1/blocks`): the server removes the friendship and both sides' call consent, ends any
  * ringing or active call between the two, cancels pending friend requests, and refuses any new friend
- * request, message or call between them. The blocked account is not told (it sees a generic
- * `call.ended` and the friendship disappearing); only the blocker's sessions get `block.applied`.
+ * request, message or call between them. Only the blocker's sessions get `block.applied`.
+ *
+ * The blocked account is not told, and a call must not show it (D-345): the call ends exactly as if the blocker had
+ * ended it themselves. An accepted call ends as `call.ended` with reason `hangup`; a ringing call ends as
+ * `call.cancelled` if the blocker is the caller and `call.declined` if the blocker is the callee. The call's state and
+ * every later answer about it are the same as after that act. What the blocked account can see is that the friendship is
+ * gone. The call ends in the same request, or some seconds later while the server is still clearing up its room.
  *
  * Report (`POST /v1/reports`): category plus optional text, with the context it was filed from.
  */
