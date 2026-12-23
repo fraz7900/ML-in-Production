@@ -36,7 +36,7 @@ import {
   METRO_LOG_PATH,
   type MetroHandle,
 } from "./phone-test-servers.js";
-import { phoneSteps, untilCtrlC } from "./phone-test-steps.js";
+import { NOTE_FAILED, phoneSteps, untilCtrlC } from "./phone-test-steps.js";
 import { STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, refuseStop, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
@@ -163,6 +163,14 @@ async function runGuarded(
     saveNote();
   };
 
+  // One gate before the database, the backend and Metro: not stopping, and the note can be written now.
+  const heldBack = (): string | null | undefined => (interrupted ? null : saveNote() ? undefined : NOTE_FAILED);
+  let held: string | null | undefined;
+  const holdBackend = () => {
+    held = heldBack();
+    if (held !== undefined) throw new Error("not begun");
+  };
+
   const unsubscribeSigint = deps.onSigint(() => {
     if (!interrupted) {
       interrupted = true;
@@ -262,6 +270,8 @@ async function runGuarded(
               name: "start Metro",
               run: async () => {
                 if (await deps.checkPort(8081)) return "port 8081 is already in use. Close the other Metro or program on it (find it: ss -ltnp | grep 8081), then run again.";
+                const no = heldBack();
+                if (no !== undefined) return no;
                 let metro: MetroHandle | null = null;
                 innerCleanup.push("Stop Metro", async () => {
                   if (!metro) return;
@@ -301,7 +311,17 @@ async function runGuarded(
       },
       {
         ...DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
-        onDatabasePlanned: (database) => { plannedDb = database; note.database = database; saveNote(); },
+        onDatabasePlanned: (database) => {
+          note.database = database;
+          try {
+            holdBackend();
+          } catch (error) {
+            delete note.database;
+            throw error;
+          }
+          plannedDb = database;
+        },
+        onProcessPlanned: holdBackend,
         onProcessStarted: (pid) => { backendPid = pid; recordProcess("backend", "Backend", pid, 0); },
       },
     );
@@ -310,7 +330,7 @@ async function runGuarded(
     const backendLeftovers = backendLeftoversFromError(error, plannedDb, backendPid);
     allLeftovers.push(...backendLeftovers);
     if (!backendReady && !interrupted) {
-      say(`Step 3: start backend ... failed: ${formatBackendStepFailure(error)}`);
+      say(`Step 3: start backend ... failed: ${held ?? formatBackendStepFailure(error)}`);
     }
     exitCode = 1;
   } finally {

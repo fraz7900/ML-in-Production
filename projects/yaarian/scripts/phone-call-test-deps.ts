@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { withBackend } from "./e2e-backend.js";
 import type { PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test.js";
 import { dropIsolatedDatabase, readProcessStartTime } from "./phone-test-cleanup.js";
-import { resolveAdb, type ExecResult } from "./phone-test-phones.js";
+import { ADB_INSTALL_TIMEOUT_MS, resolveAdb, type ExecResult }from "./phone-test-phones.js";
 import {
   METRO_LOG_PATH,
   execLiveKitScript,
@@ -30,7 +30,9 @@ export function defaultExecAdb(
     child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
 
     let killTimer: NodeJS.Timeout | undefined;
+    let timedOut = false;
     const timer = setTimeout(() => {
+      timedOut = true;
       if (child.pid !== undefined) {
         try { process.kill(-child.pid, "SIGTERM"); } catch { /* already exited */ }
         killTimer = setTimeout(() => {
@@ -44,7 +46,7 @@ export function defaultExecAdb(
     const finish = (code: number | null) => {
       clearTimeout(timer);
       if (killTimer !== undefined) clearTimeout(killTimer);
-      resolve({ ok: code === 0, stdout, stderr, code: code ?? 1 });
+      resolve({ ok: code === 0, stdout, stderr, code: code ?? 1, ...(timedOut && code !== 0 ? { timedOut } : {}) });
     };
     child.once("error", () => finish(1));
     child.once("close", (code) => finish(code));
@@ -83,7 +85,8 @@ export function createDefaultDeps(defaults: {
     expectedApkSha256: defaults.expectedApkSha256,
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
-    execAdb: (adb, args) => defaultExecAdb(adb, args, defaults.adbCallTimeoutMs),
+    execAdb: (adb, args) =>
+      defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : defaults.adbCallTimeoutMs),
     execLiveKit: (cmd, signal, owner, onNotice) => execLiveKitScript(cmd, signal, undefined, undefined, owner, onNotice),
     checkPort: isPortInUse,
     runWithBackend: withBackend,

@@ -24,6 +24,8 @@ export interface ExecResult {
   stderr: string;
   code: number | null;
   interrupted?: boolean;
+  /** The limit of the call ran out and it was ended. */
+  timedOut?: boolean;
 }
 
 export type ExecAdb = (adb: string, args: string[]) => Promise<ExecResult>;
@@ -243,28 +245,48 @@ export async function checkPhoneHealth(
   return `phone ${phone.index} has no curl, and /health gave no good answer through toybox nc. Report the phone's model and Android version.`;
 }
 
+/** The install has its own limit: the APK has 227 MB and the phone may ask a question. */
+export const ADB_INSTALL_TIMEOUT_MS = 5 * 60_000;
+
+export interface PrepareHooks {
+  /** Asked before each act on the app; anything but undefined ends the step with that result. */
+  before?: () => string | null | undefined;
+  say?: (line: string) => void;
+}
+
 export async function prepareAppOnPhone(
   adb: string,
   phone: PhoneInfo,
   apkPath: string,
   execAdb: ExecAdb,
+  { before = () => undefined, say }: PrepareHooks = {},
 ): Promise<string | null> {
-  const listed = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "list", "packages", APP_PACKAGE]);
+  const listed = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "list", "packages", "--user", "current", APP_PACKAGE]);
   // The name matches parts of names too, so a whole line has to be ours.
   const rows = listed.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   if (!listed.ok || !rows.every((row) => row.startsWith("package:"))) {
     return `Could not check whether the app is installed on phone ${phone.index}. Replug it and try again.`;
   }
   if (!rows.includes(`package:${APP_PACKAGE}`)) {
+    const held = before();
+    if (held !== undefined) return held;
+    say?.(`Installing the app on phone ${phone.index}. This can take some minutes, and the phone may ask you to allow it.`);
     const install = await execAdb(adb, ["-s", phone.serial, "install", apkPath]);
+    if (install.timedOut) {
+      return `App install on phone ${phone.index} was not done after ${ADB_INSTALL_TIMEOUT_MS / 60_000} minutes. Look at the phone for a question, check the cable and run again.`;
+    }
     if (!install.ok) {
       return `App install refused on phone ${phone.index}. Check the APK and ABI.`;
     }
   }
+  const heldStop = before();
+  if (heldStop !== undefined) return heldStop;
   const stopped = await execAdb(adb, ["-s", phone.serial, "shell", "am", "force-stop", APP_PACKAGE]);
   if (!stopped.ok) {
     return `Could not stop the app before launch on phone ${phone.index}.`;
   }
+  const heldStart = before();
+  if (heldStart !== undefined) return heldStart;
   const launched = await execAdb(adb, [
     "-s",
     phone.serial,
@@ -279,6 +301,10 @@ export async function prepareAppOnPhone(
   ]);
   if (!launched.ok) {
     return `Could not open the harness link on phone ${phone.index}.`;
+  }
+  // Android 14 exits 0 also when nothing was opened, and only says so.
+  if (/^Error/m.test(`${launched.stdout}\n${launched.stderr}`)) {
+    return `Android did not open the app on phone ${phone.index}. Another build of ${APP_PACKAGE} may be installed: uninstall it on the phone and run again.`;
   }
   return null;
 }

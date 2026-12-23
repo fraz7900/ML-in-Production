@@ -63,6 +63,8 @@ export interface WithBackendOptions {
   liveKitTokenTtlSeconds?: string;
   onDatabasePlanned?: (database: string) => void | Promise<void>;
   onProcessStarted?: (pid: number) => void | Promise<void>;
+  /** Called directly before the server process is started; a throw starts none. */
+  onProcessPlanned?: () => void;
   spawnImpl?: typeof spawn;
   createAdminClient?: (connectionString: string) => AdminDbClient;
 }
@@ -127,6 +129,7 @@ export async function withBackend(
       if (options.liveKitTokenTtlSeconds !== undefined) {
         env.LIVEKIT_TOKEN_TTL_SECONDS = options.liveKitTokenTtlSeconds;
       }
+      options.onProcessPlanned?.();
       child = spawnFn(process.execPath, ["--import", "tsx", launcher], {
         cwd: fileURLToPath(new URL("../", import.meta.url)),
         env,

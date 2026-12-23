@@ -61,20 +61,26 @@ export interface Leftover {
 
 interface CleanupEntry {
   label: string;
-  run: () => Promise<void>;
+  run: CleanupRun;
   leftoverCommand: string;
   timeoutMs: number;
   done: boolean;
 }
 
-function runWithTimeout(run: () => Promise<void>, timeoutMs: number): Promise<void> {
+export type CleanupRun = (expired: () => boolean) => Promise<void>;
+
+/** A step that runs out of time goes on in the background: `expired` tells it to do nothing more. */
+function runWithTimeout(run: CleanupRun, timeoutMs: number): Promise<void> {
   // Keep the timer ref'd so Node cannot exit mid-cleanup when a hanging step holds nothing open.
-  // If the timer fires, the step itself may still be running in the background.
   let timer: NodeJS.Timeout | undefined;
+  let expired = false;
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("cleanup step timed out")), timeoutMs);
+    timer = setTimeout(() => {
+      expired = true;
+      reject(new Error("cleanup step timed out"));
+    }, timeoutMs);
   });
-  return Promise.race([Promise.resolve().then(run), timeout]).finally(() => {
+  return Promise.race([Promise.resolve().then(() => run(() => expired)), timeout]).finally(() => {
     if (timer !== undefined) clearTimeout(timer);
   });
 }
@@ -87,7 +93,7 @@ export class CleanupStack {
 
   push(
     label: string,
-    run: () => Promise<void>,
+    run: CleanupRun,
     leftoverCommand: string,
     timeoutMs: number = DEFAULT_CLEANUP_TIMEOUT_MS,
   ): void {

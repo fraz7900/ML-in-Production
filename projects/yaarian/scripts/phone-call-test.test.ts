@@ -232,7 +232,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       ["-s", s, "shell", "curl", "-fsS", "http://127.0.0.1:3000/health"],
     ];
     const app = (s: string) => [
-      ["-s", s, "shell", "pm", "list", "packages", APP_PACKAGE],
+      ["-s", s, "shell", "pm", "list", "packages", "--user", "current", APP_PACKAGE],
       ["-s", s, "install", h.apkPath],
       ["-s", s, "shell", "am", "force-stop", APP_PACKAGE],
       ["-s", s, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", APP_LAUNCH_URL, APP_PACKAGE],

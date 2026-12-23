@@ -158,12 +158,13 @@ async function cleanPhonesFromNote(
       }
     }
     if (phone.reversePorts.length > 0) {
-      const mappings = await readReverseMappings(adb, serial, deps.execAdb);
-      if (mappings === null) {
-        leftovers.push(`Phone ports: could not read mappings. Run: ${PHONE_WAY_OUT}`);
-        continue;
-      }
       for (const port of [...phone.reversePorts]) {
+        // Read again before each removal: a mapping can change while the one before is removed.
+        const mappings = await readReverseMappings(adb, serial, deps.execAdb);
+        if (mappings === null) {
+          leftovers.push(`Phone ports: could not read mappings. Run: ${PHONE_WAY_OUT}`);
+          break;
+        }
         if (hasReverseMapping(mappings, port.phonePort, port.hostPort)) {
           const rmRes = await deps.execAdb(adb, ["-s", serial, "reverse", "--remove", `tcp:${port.phonePort}`]);
           if (!rmRes.ok) {
