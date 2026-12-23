@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 
 import { CHAT_MESSAGE_MAX_LENGTH, ChatMessage, newOpaqueId, RegisterResponse } from "@yaarian/shared";
+import { Client, type QueryConfig } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -100,6 +101,61 @@ describe.skipIf(skipDbTests)("a report keeps the reported message", () => {
     ]);
     const { rows } = await db.pool.query<{ row: string }>("SELECT r::text AS row FROM reports r WHERE reporter = $1", [reporter.accountId]);
     expect(rows[0]!.row).not.toMatch(/neighbour|edited away/);
+  });
+
+  // F-T-036-1: the copy is what the checking read returned. The message changes as soon as that read's rows arrive, so a
+  // copy taken by any later read (a second query, or a subquery of the INSERT) holds the edited text.
+  it("keeps what the check saw when the message changes before the INSERT", async () => {
+    const { reporter, target, friendshipId } = await pair();
+    const message = await chat(target, friendshipId, "seen by the check");
+    const query = Client.prototype.query as unknown as (this: Client, ...args: unknown[]) => Promise<unknown>;
+    let changed = false;
+    const spy = vi.spyOn(Client.prototype, "query").mockImplementation(function (this: Client, ...args: unknown[]) {
+      const result = query.apply(this, args);
+      const sql = typeof args[0] === "string" ? args[0] : (args[0] as QueryConfig).text;
+      if (changed || !/\bFROM\s+messages\b/i.test(sql)) return result;
+      changed = true;
+      return result.then(async (rows) => {
+        await db.pool.query("UPDATE messages SET text = 'edited', sent_at = sent_at + interval '1 hour' WHERE id = $1", [message.id]);
+        return rows;
+      });
+    } as never);
+    try {
+      expect((await report(reporter, target, { context: "chat", messageId: message.id })).statusCode).toBe(204);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(changed, "the checking read was reached").toBe(true);
+    expect((await db.pool.query("SELECT text FROM messages WHERE id = $1", [message.id])).rows).toEqual([{ text: "edited" }]);
+    expect(await evidence(reporter)).toEqual([
+      { context: "chat", evidence_text: "seen by the check", evidence_sent_at: new Date(message.sentAt) },
+    ]);
+  });
+
+  // F-T-036-2: the message read takes no row lock. Another connection holds the strongest one. Only the INSERT, whose
+  // foreign-key check needs the row, may wait for it; a read with any row lock would wait first.
+  it("takes no row lock on the reported message", async () => {
+    const { reporter, target, friendshipId } = await pair();
+    const message = await chat(target, friendshipId, "held words");
+    const holder = await db.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      const { rows } = await holder.query<{ pid: number }>(
+        "SELECT pg_backend_pid() AS pid FROM messages WHERE id = $1 FOR UPDATE", [message.id]);
+      const reply = report(reporter, target, { context: "chat", messageId: message.id }).then((response) => response);
+      const waiting = await vi.waitFor(async () => {
+        const blocked = await db.pool.query<{ query: string }>(
+          "SELECT query FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [rows[0]!.pid]);
+        expect(blocked.rows).toHaveLength(1);
+        return blocked.rows[0]!.query;
+      }, 5_000);
+      expect(waiting.trim()).toMatch(/^INSERT INTO reports/);
+      await holder.query("COMMIT");
+      expect((await reply).statusCode).toBe(204);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
   });
 
   it("copies the message also when the reporter blocked the sender first", async () => {
