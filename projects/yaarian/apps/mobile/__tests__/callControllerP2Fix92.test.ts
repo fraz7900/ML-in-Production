@@ -72,7 +72,7 @@ describe("709 a disconnected handoff never shows an active call", () => {
     h.controller.subscribe((s) => phases.push(s.phase));
     await ringingOutgoing(h);
     h.controller.handleEvent(callEvent("call.accepted"));
-    const handle = h.media.handle({ roomConnected: false, publication: null });
+    const handle = h.media.handle({ roomConnected: false, peerPresent: true, publication: null });
     h.media.joins[0]!.resolve(handle);
     await settle();
     expect(phases).not.toContain("active");

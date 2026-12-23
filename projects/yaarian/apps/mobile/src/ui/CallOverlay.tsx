@@ -18,7 +18,9 @@ export function CallOverlay({ model, onAction, safety }: CallOverlayProps) {
       <Text accessibilityRole="header" style={styles.title}>
         {model.title}
       </Text>
-      <Text style={styles.status}>{model.status}</Text>
+      <Text accessibilityLiveRegion="polite" style={styles.status}>
+        {model.status}
+      </Text>
       <Notice text={model.note} />
       <Row>
         {model.actions.map((action) => (

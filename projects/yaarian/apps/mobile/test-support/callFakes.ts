@@ -108,6 +108,7 @@ export const validToken = (nowMs: number, lifetimeMs = 30_000): RoomToken => ({
 
 export const CONNECTED_STATE: MediaState = {
   roomConnected: true,
+  peerPresent: true,
   publication: { present: true, audio: true, owned: true, trackPresent: true, trackLive: true, trackEnabled: true, nativeMuted: false, sdkTrackMuted: false, publicationMuted: false },
 };
 

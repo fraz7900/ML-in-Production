@@ -9,6 +9,7 @@ function fakeRoom() {
   const calls: string[] = [];
   let state = "disconnected";
   const room: SdkRoomLike = {
+    remoteParticipants: new Map(),
     get state() {
       return state;
     },

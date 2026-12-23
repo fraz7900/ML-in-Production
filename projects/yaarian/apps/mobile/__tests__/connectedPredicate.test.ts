@@ -4,6 +4,7 @@ import { CONNECTED_STATE } from "../test-support/callFakes";
 
 const withPublication = (patch: Partial<PublicationState>): MediaState => ({
   roomConnected: true,
+  peerPresent: true,
   publication: { ...(CONNECTED_STATE.publication as PublicationState), ...patch },
 });
 
@@ -17,7 +18,7 @@ describe("connected predicate (design: Native capture and connectivity)", () => 
   });
 
   test("is false while there is no publication yet (publication pending)", () => {
-    expect(isConnected({ roomConnected: true, publication: null })).toBe(false);
+    expect(isConnected({ roomConnected: true, peerPresent: true, publication: null })).toBe(false);
     expect(isConnected(withPublication({ present: false }))).toBe(false);
   });
 
@@ -35,6 +36,6 @@ describe("connected predicate (design: Native capture and connectivity)", () => 
   });
 
   test("a disconnected room stays false even with every publication flag at its worst", () => {
-    expect(isConnected({ roomConnected: false, publication: null })).toBe(false);
+    expect(isConnected({ roomConnected: false, peerPresent: true, publication: null })).toBe(false);
   });
 });

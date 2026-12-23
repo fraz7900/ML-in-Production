@@ -7,7 +7,7 @@ async function disconnectedHandoff(onRelease: (h: ReturnType<typeof makeHarness>
   await ringingOutgoing(h);
   h.controller.handleEvent(callEvent("call.accepted"));
   const seen: { phase: string; callId: string | null }[] = [];
-  const failed = h.media.handle({ roomConnected: false, publication: null });
+  const failed = h.media.handle({ roomConnected: false, peerPresent: true, publication: null });
   const release = failed.release;
   failed.release = () => {
     release();
@@ -44,7 +44,7 @@ describe("724 the failed call is retired before its handle is released", () => {
     const h = makeHarness();
     await ringingOutgoing(h);
     h.controller.handleEvent(callEvent("call.accepted"));
-    const failed = h.media.handle({ roomConnected: false, publication: null });
+    const failed = h.media.handle({ roomConnected: false, peerPresent: true, publication: null });
     failed.release = () => {
       throw new Error("native");
     };

@@ -25,6 +25,8 @@ export type EndedReason =
   | "rate_limited"
   | "mismatch"
   | "unavailable"
+  /** The call ended by itself after a long wait for the other person (T-041 S4e). */
+  | "peerAbsent"
   | CallIneligibleReason;
 
 export type CallRole = "caller" | "callee";
@@ -45,6 +47,8 @@ export interface CallSnapshot {
   ringExpiresAtMs: number | null;
   /** True only in `active`, while the owned room is connected and its owned audio publication is live and unmuted. */
   connected: boolean;
+  /** Only in `active`, while the other person is not in the room: not there yet, or gone for `PEER_GONE_SHOWN_MS`. */
+  peerAbsence: "notYet" | "left" | null;
 }
 
 /** What the room adapter reports about one owned audio publication. Every flag is a separate fact. */
@@ -64,6 +68,8 @@ export interface PublicationState {
 
 export interface MediaState {
   roomConnected: boolean;
+  /** Somebody else is in the room. */
+  peerPresent: boolean;
   /** Null until a publication exists (publication pending). */
   publication: PublicationState | null;
 }
