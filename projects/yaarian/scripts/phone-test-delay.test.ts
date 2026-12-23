@@ -331,13 +331,13 @@ describe("phone-test-delay (T-039 S4.6)", () => {
   }
 
   it("charges the others nothing for connections cut off during a hold", LIMIT, async () => {
-    const { running, nears, fars } = await throughOne(9, slowLink);
+    const { running, nears, fars } = await throughOne(17, slowLink);
     const all = fars.map((far) => received(far, 800));
     for (const near of nears) near.write(Buffer.alloc(800, nears.indexOf(near)));
     await sleep(10);
     const end = performance.now() + 300;
     running.hold(0.3);
-    for (const near of nears.slice(0, 8)) near.resetAndDestroy();
+    for (const near of nears.slice(0, 16)) near.resetAndDestroy();
     between((await Promise.race(all)) - end, 50, 300);
   });
 

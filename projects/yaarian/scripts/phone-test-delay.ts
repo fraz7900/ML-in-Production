@@ -51,10 +51,9 @@ export function fromRoundTrip(ms: number): Pick<DelaySettings, "delayMsPerDirect
 /** The time on the rate limit that one piece has booked. */
 interface Turn {
   readonly bytes: number;
-  readonly ms: number;
-  /** The delay of its piece, which it has to sit out again after a hold. */
-  readonly delayMs: number;
   endsAt: number;
+  /** Sets its piece's timer anew: a booking can move earlier than the timer that waits for it. */
+  wake(): void;
 }
 
 /** One direction of the link: until when the rate limit is taken, and by whom, in booking order. */
@@ -66,13 +65,14 @@ interface Link {
 interface Shared {
   settings: DelaySettings;
   holdUntil: number;
+  /** The delay that holds when the link comes back, for everything that had not arrived before. */
+  holdDelayMs: number;
   readonly maxBufferedBytes: number;
   readonly links: [up: Link, down: Link];
 }
 
 interface Connection {
-  /** What the handshake costs, and when it is over. Until then nothing sets out to the target. */
-  readonly handshakeMs: number;
+  /** When the handshake is over. Until then nothing sets out to the target. */
   establishedAt: number;
   drop(): void;
 }
@@ -92,12 +92,17 @@ function checked(settings: DelaySettings): DelaySettings {
   return settings;
 }
 
-/** A dead link carried nothing: what was booked and has not arrived is booked again, from the hold's end. */
-function rebook(link: Link, holdUntil: number): void {
-  link.freeAt = holdUntil;
+/**
+ * A dead link carried nothing: what was booked and has not arrived is booked again, from the hold's end,
+ * at the rate and delay that hold now.
+ */
+function rebook(link: Link, shared: Shared): void {
+  const rate = shared.settings.bytesPerSecondPerDirection;
+  link.freeAt = shared.holdUntil + shared.holdDelayMs;
   for (const turn of link.booked) {
-    link.freeAt = Math.max(link.freeAt, holdUntil + turn.delayMs) + turn.ms;
-    turn.endsAt = link.freeAt; // later than before, so the piece's timer wakes early and waits again
+    link.freeAt += rate === null ? 0 : (turn.bytes / rate) * 1000;
+    turn.endsAt = link.freeAt;
+    turn.wake();
   }
 }
 
@@ -115,8 +120,10 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
   let stopped = false;
 
   const release = (): void => {
-    if (turn) link.booked.delete(turn);
+    const booked = turn !== undefined && link.booked.delete(turn);
     turn = undefined;
+    // Cut off during a hold: its time goes back to the others.
+    if (booked && performance.now() < shared.holdUntil) rebook(link, shared);
   };
 
   const wait = (ms: number): void => {
@@ -126,11 +133,18 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
     }, Math.ceil(ms));
   };
 
+  const wake = (): void => {
+    clearTimeout(timer);
+    timer = undefined;
+    pump();
+  };
+
   const pump = (): void => {
     if (timer || draining || stopped) return;
     for (let head = queue[0]; head; head = queue[0]) {
       const now = performance.now();
-      const due = Math.max(head.sentAt, shared.holdUntil, notBefore()) + head.delayMs;
+      const delayMs = head.sentAt < shared.holdUntil ? shared.holdDelayMs : head.delayMs;
+      const due = Math.max(head.sentAt, shared.holdUntil, notBefore()) + delayMs;
       if (due > now) return wait(due - now);
       if (!head.data) {
         queue.shift();
@@ -143,9 +157,8 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
         // Turns are booked in the order of asking, one small piece at a time, so connections alternate.
         if (!turn) {
           const bytes = Math.min(size, Math.max(1, Math.floor(rate / PIECES_PER_SECOND)));
-          const ms = (bytes / rate) * 1000;
-          link.freeAt = Math.max(link.freeAt, now) + ms;
-          turn = { bytes, ms, delayMs: head.delayMs, endsAt: link.freeAt };
+          link.freeAt = Math.max(link.freeAt, now) + (bytes / rate) * 1000;
+          turn = { bytes, endsAt: link.freeAt, wake };
           link.booked.add(turn);
         }
         // A piece arrives when its last byte would: never sooner than its size allows.
@@ -195,7 +208,6 @@ function join(near: Socket, targetPort: number, shared: Shared, gone: (connectio
   const { handshakeDelay, delayMsPerDirection } = shared.settings;
   const handshakeMs = handshakeDelay ? 2 * delayMsPerDirection : 0;
   const connection: Connection = {
-    handshakeMs,
     establishedAt: Math.max(performance.now(), shared.holdUntil) + handshakeMs,
     drop: () => drop(),
   };
@@ -244,6 +256,7 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
       handshakeDelay: options.handshakeDelay ?? true,
     }),
     holdUntil: 0,
+    holdDelayMs: 0,
     maxBufferedBytes,
     links: [{ freeAt: 0, booked: new Set() }, { freeAt: 0, booked: new Set() }],
   };
@@ -270,21 +283,32 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
     throw error;
   }
 
+  // At a hold, and again when the settings change while it lasts.
+  const interrupted = (now: number): void => {
+    const { delayMsPerDirection, handshakeDelay } = shared.settings;
+    shared.holdDelayMs = delayMsPerDirection;
+    for (const link of shared.links) rebook(link, shared);
+    // A handshake that was not over starts again when the link is back.
+    for (const connection of connections) {
+      if (connection.establishedAt > now) {
+        connection.establishedAt = shared.holdUntil + (handshakeDelay ? 2 * delayMsPerDirection : 0);
+      }
+    }
+  };
+
   return {
     ports: servers.map((server) => (server.address() as AddressInfo).port),
     set: (next) => {
       shared.settings = checked({ ...shared.settings, ...next });
+      const now = performance.now();
+      if (now < shared.holdUntil) interrupted(now);
     },
     hold: (seconds) => {
       check(Number.isFinite(seconds) && seconds > 0 && seconds <= MAX_HOLD_SECONDS, `seconds must be above 0, to ${MAX_HOLD_SECONDS}`);
       const now = performance.now();
       check(now >= shared.holdUntil, "a hold is already running");
       shared.holdUntil = now + seconds * 1000;
-      for (const link of shared.links) rebook(link, shared.holdUntil);
-      // A handshake that was not over starts again when the link is back.
-      for (const connection of connections) {
-        if (connection.establishedAt > now) connection.establishedAt = shared.holdUntil + connection.handshakeMs;
-      }
+      interrupted(now);
     },
     close,
   };
