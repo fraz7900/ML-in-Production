@@ -5808,3 +5808,13 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus 555890ba (claude4): FAIL at e976f289: F-T-047-161 MAJOR (one repaired test can pass without having seen the lock wait that it watches), 162 to 167 MINOR; 141 and 142 are fixed.
 - Fix pass 1 by the author (7237a718, claude3): 161, 162, 163, 166, 167 in the tests; 164 and 165 in the text. Then a short fresh Opus (201 to 220) and a fresh Astra (181 to 200).
+
+## D-385, D-386, D-387, D-407, D-409 ANSWERED (2026-12-23, recorded 12:20 EST)
+
+- Channel: relayed by the operator's Claude session (claude2). Message: "At about 12:00 EST on Dec 23 I asked the user whether to send you answer (a) to all five pending questions, with each described, and the user replied 'Yes'."
+- D-385 = (a): one more small correction on the 30-second rule (T-041 S4d), then a fresh Opus and a fresh Astra.
+- D-386 = (a): one more small correction on the slow-network test tool (T-039 S4.6), with two tests, then a fresh Opus and a fresh Astra.
+- D-387 = (a): F-T-033-601 and 602 are accepted as known limits of T-033 S3e for now; a short fresh Astra review of the same version (ef354c3e); the repair goes into the app slice of D-382 (S3f, already built).
+- D-407 = (a): a person whom our staff have barred is told, in neutral words: "Practice calls are not available to you right now."
+- D-409 = (a): the first version of practice-call requests sends no push. The user was told that this changes their own PROJECT.md rule "Requests use ordinary push"; the sentence in PROJECT.md is changed by a pull request that the user merges.
+- Still open: D-309 (packages in the 55 folders), D-315 question 1 (GitHub checks), D-352 (not today).
