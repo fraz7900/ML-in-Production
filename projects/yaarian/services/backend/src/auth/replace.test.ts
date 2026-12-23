@@ -370,6 +370,19 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       expect((await row(account.accountId)).install_hash).toBe(sha256(phone));
     }));
 
+  // The one change where the read before the keys would answer differently: the last UPDATE cannot catch a refusal.
+  it("judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more", () =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const account = await created(phone);
+      await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [account.accountId]);
+      const busy = await holding(s.role("staff").pool, SHARE_KEY, [account.accountId]);
+      const replacement = await start(s, s.role("new"), phone);
+      await busy.client.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
+      await busy.commit();
+      expect((await replacement.promise).statusCode).toBe(201);
+    }));
+
   it("begins a new transaction when the account is replaced under it, holding no key of the old one", () =>
     scenario(async (s) => {
       const phone = randomUUID();
