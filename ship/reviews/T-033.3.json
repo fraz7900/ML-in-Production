@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "98fdfee12c2c289efed5ea8f5f911ba089d57b66",
+  "base": "b951263999135376947be4c0634d169599905f3e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "76f56ce3-2f33-4999-8d8c-02438f6924a4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T01:47:18.415404+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 98fdfee12c2c289efed5ea8f5f911ba089d57b66 (base b9512639). One MAJOR: a renewal that waits for the FOR SHARE lock delivery.ts takes on the session row revives a session that expired during the wait. Four MINOR: gaps in the new tests, F-T-034-25 not fixed, README routes missing, and sign-out leaving calls running (out of diff). Checked and sound: renewal against sign-out in both orders; a socket survives its old expiry after a renewal and closes at a later one; a socket being opened during sign-out is closed with 1008; sign-out closes only its own session's sockets; both routes hold the per-account admission slot; a failing query leaks neither token nor hash. If the row stays locked, both routes answer 500 internal after the 12 s statement timeout and the session stays valid; delivery.ts itself limits its hold to a 3 s budget. A suspension that commits between the session check and the UPDATE still gets a 200 and a later expiry, but the token is refused while the account is suspended; the outcome equals renewing just before the suspension, so it is not a finding. Total renewal time (D-267) is not reported, as instructed.",
+    "findings": [
+      {
+        "id": "F-T-033-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 71,
+        "title": "Renewal revives a session that expired while the UPDATE waited for a row lock held by a delivery",
+        "evidence": "Breaks the spec's Design ('Renewal never revives an expired session, even when the two happen at the same moment') and acceptance test 3. PostgreSQL evaluates 'expires_at > clock_timestamp()' before it waits for the row lock. It re-evaluates the condition after the wait only if the row was changed; a holder that only locked it (delivery.ts:420, SELECT ... FOR SHARE, on every socket frame) does not trigger that. Reproduced in probe A with that exact statement as the holder: the session expires during the wait, GET /v1/me/profile answers 401, the holder commits, the renewal answers 200 and the same token works for 30 more days. The window is the time the delivery holds the lock: normally milliseconds, up to its 3 s budget when its authorization waits for a call row. The holder in the probe is a test transaction, not a real delivery. Existing test 3 changes the row before the UPDATE starts and test 4 uses holders that change the row, so neither covers this. Fix, tried and reverted: in one transact(), first SELECT 1 FROM sessions WHERE token_hash = $1 FOR NO KEY UPDATE, then the unchanged UPDATE as a second statement. With it all 9 probes, the 8 session tests, lock-sites.test.ts (25) and the backend typecheck pass. It adds no account lock and no migration.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 307,
+        "title": "Three wrong implementations of renewal pass all eight tests",
+        "evidence": "10 of 13 mutants turn a named test red. These three stay green: the limit counted per session instead of per account; the limit checked after the UPDATE, so a 429 still extends the session; and a renewal that extends every session of the account. The shipped code is correct on all three. Probes H and I pass on the head and catch all three. Test 5 also never passes the old expiry with the socket open; probe B does, using real timers, and passes.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-23",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 186,
+        "title": "F-T-034-25 is not fixed, although commit 0bf7cd27 names it; F-T-034-23 is fixed",
+        "evidence": "The three added lines fix F-T-034-23: when profile reads also use up the discovery limit, 'counts discovery and profile reads separately' is now red. F-T-034-25 concerned the lookupSession mock whose querySpy.mockClear() erases earlier queries, and that mock is unchanged. With a pool.query placed before viewer() in GET /v1/profiles/:accountId, all 7 tests stay green, while the saved T-034 file is green on the head and red under the same mutant. Fix: delete the lookupSession mock and its import, as in the saved file.",
+        "test": "data/pr185-opus/repro/pr176-fixed-limits.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 21,
+        "title": "The backend README does not list the two new routes",
+        "evidence": "The route table under 'HTTP and signaling' has no row for POST /v1/session/renew or DELETE /v1/session, and the text above it mentions only the 30-day session issued at registration. Add both rows, and say that sign-out ends one session and does not end a call.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-25",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 486,
+        "title": "Signing out during a call leaves the call running on the server",
+        "evidence": "Probe G: after the caller signs out, the ring stays 'ringing', the callee can accept it, and another session of the caller gets a room token. After the accepting session signs out, the call stays 'accepted'; no other session of the callee can get a token (403), but one can still end the call (200). By reading: a room token issued before sign-out still admits its holder within its lifetime of at most 60 s, connected audio is not removed because no server check looks at the session, and the call otherwise lasts until someone ends it or the 120-minute default limit. calls/ and rooms/ are off limits for S2, so this is not a defect of this slice. S3 should end or cancel the call and leave the room before it calls DELETE /v1/session. Whether the server should do it as well needs its own task. No push registration is stored in the backend yet; the task that adds one must delete it on sign-out.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
