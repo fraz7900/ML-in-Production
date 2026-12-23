@@ -48,8 +48,10 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       const fresh = await expireCall(db, services, deliver, call, now);
       // Only the callee session that won the accept may mint, on every attempt including a repair retry (D-112,
       // accept-marker-design.md). A different session or an unknown winner gets the generic refusal before any room work.
-      const sessionAllowed = me !== call.callee || isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash);
-      if (fresh.state === "accepted" && !sessionAllowed) {
+      // A call that has ended holds no winner any more, so no session of the callee is "another session" then (F-T-041-721).
+      const sessionAllowed = fresh.state !== "accepted" || me !== call.callee
+        || isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash);
+      if (!sessionAllowed) {
         throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
       }
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);

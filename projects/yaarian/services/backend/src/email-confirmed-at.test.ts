@@ -15,12 +15,15 @@ const MIGRATION = "028_email_confirmed_at.sql";
 const MAY_NAME_IT: string[] = [];
 
 // The one read (T-041 S4b): whether both accounts of a practice call have a time. Only this exact form, only in this file.
-const READS: Record<string, RegExp> = { "rooms/eligibility.ts": /\b[ab]\.email_confirmed_at IS NOT NULL\b/g };
+// A plain string replaces its first occurrence only.
+const READS: Record<string, string> = {
+  "rooms/eligibility.ts": "a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed",
+};
 
 // The bare name, in any file but a test: a statement cannot write the column without it, however it is broken into lines.
 const naming = (sources: Record<string, string>) => Object.keys(sources).filter((file) =>
   !file.endsWith(".test.ts") && !MAY_NAME_IT.includes(file)
-  && /email_confirmed_at/i.test(sources[file]!.replace(READS[file] ?? /(?!)/g, "")));
+  && /email_confirmed_at/i.test(sources[file]!.replace(READS[file] ?? "", "")));
 
 describe("nothing under src/ names email_confirmed_at", () => {
   it("finds no writer in the sources", async () => {

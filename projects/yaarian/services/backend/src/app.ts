@@ -143,6 +143,7 @@ export function buildApp(options: Options = {}) {
     notice,
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
+    warnJoinRefused: logging.warnJoinRefused,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);

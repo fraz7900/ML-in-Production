@@ -13,8 +13,8 @@ import type { CallRow } from "./calls/routes.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, postSigned, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
-import { roomDecision, type RoomContext } from "./rooms/eligibility.js";
-import { drainDetached, processInboxEvent, retryInbox } from "./rooms/join-check.js";
+import { joinRefusalReason, roomDecision, type RoomContext } from "./rooms/eligibility.js";
+import { drainDetached, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { seedPracticeCall, type SeedPracticeOptions } from "./test-practice-call.js";
@@ -330,7 +330,7 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
   type Seen = Array<[string, Awaited<ReturnType<typeof observed>>]>;
   // One path: the answers are the same in all that the person can see. The log code is not theirs to see.
   const expectOnePath = (seen: Seen) => {
-    const visible = ({ code: _code, ...rest }: Seen[number][1]) => rest;
+    const visible = (seen: Seen[number][1]) => ({ ...seen, code: undefined });
     const first = visible(seen[0]![1]);
     expect(first).toMatchObject({ status: 403, body: { error: "not_accepted" }, waited: false, probes: 0 });
     for (const [name, other] of seen) expect(visible(other), name).toEqual(first);
@@ -410,7 +410,7 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
       .toEqual([{ state: "ended", end_kind: "time_up" }]);
   });
 
-  it("S4b-5: another session that wins while the token probes the room is refused under the lock", async () => {
+  it("S4b-5: another session that wins while the token probes the room gets no token", async () => {
     const call = await practice();
     const gate = stub.armProbe();
     const pending = ask(call, call.callee);
@@ -509,5 +509,28 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     expect((await sql("SELECT work, attempts > 1 AS again FROM livekit_inbox WHERE event_id = $1", [event])).rows)
       .toEqual([{ work: "remove", again: true }]);
     expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4b-8: the sweep's check of a removal still pending is not logged again", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const logged: string[] = [];
+    const media = { ...stub.media, participants: async () => [listed] };
+    const watched = { ...services, media, warnJoinRefused: (reason: string) => { logged.push(reason); } };
+    await enable(false);
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    const swept = `${SWEEP_EVENT_PREFIX}${randomUUID()}`;
+    await sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+      SELECT $2, kind, event_created_at, room_name, room_sid, identity, participant_sid
+      FROM livekit_inbox WHERE event_id = $1`, [event, swept]);
+    expect(await processInboxEvent(watched, swept)).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4b-8: names the clock as the reason when only the time was up", () => {
+    expect(joinRefusalReason({ eligible: true }, false)).toBe("past_deadline");
+    expect(joinRefusalReason({ eligible: false, reason: "not_accepted" }, true)).toBe("past_deadline");
+    expect(joinRefusalReason({ eligible: false, reason: "not_accepted" }, false)).toBe("not_accepted");
+    expect(joinRefusalReason({ eligible: false, reason: "blocked" }, true)).toBe("blocked");
   });
 });
