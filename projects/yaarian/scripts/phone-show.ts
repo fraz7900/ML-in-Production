@@ -26,8 +26,12 @@ const recordFile = z.object({
   end: z.string().max(40),
   phones: z.array(z.object({
     phone: z.number(), android: z.string().max(8), api: z.string().max(8), soundModeAndSpeaker: z.string().max(40),
-    clock: z.object({ jumped: z.boolean() }),
-    log: z.object({ read: z.string().max(80), invalidLines: z.number() }),
+    // `drifted`, `untrustedFrom` and `readers` are not in every file; the table says so where they are missing.
+    clock: z.object({ jumped: z.boolean(), drifted: z.boolean().optional(), untrustedFrom: z.number().nullable().optional() }),
+    log: z.object({
+      read: z.string().max(80), invalidLines: z.number(),
+      readers: z.array(span.extend({ lines: z.number() })).optional(),
+    }),
     widestLine: z.number().nullable(),
     lines: z.array(z.object({ at: span.nullable(), line: z.unknown() })),
     dumps: z.array(dumpEntry),
@@ -43,8 +47,12 @@ type Phone = RecordFile["phones"][number];
 
 const ms = ({ from, to }: Span): Span => ({ from: from * 1000, to: to * 1000 });
 
+/** A line whose time on the computer's clock is not known may lie anywhere in the run. */
+const ANY_TIME: Span = { from: 0, to: Number.MAX_SAFE_INTEGER };
+const placed = (at: Span) => at.from > 0 && at.to < ANY_TIME.to;
+
 function phoneEvidence(phone: Phone): PhoneEvidence {
-  const lines = phone.lines.flatMap(({ at, line }) => (at ? [{ at: ms(at), text: `YHARNESS1 ${JSON.stringify(line)}` }] : []));
+  const lines = phone.lines.map(({ at, line }) => ({ at: at ? ms(at) : ANY_TIME, text: `YHARNESS1 ${JSON.stringify(line)}` }));
   const stream = { ...readPhoneStream(lines), invalid: phone.log.invalidLines };
   const dumps: Dump[] = phone.dumps.flatMap((d) => ("failed" in d ? [] : [{ ...ms(d), audio: { recording: d.recording, mode: d.mode, speakerOff: d.speakerOff } }]));
   // The long call is the first that was connected, the call with Block the last.
@@ -123,6 +131,7 @@ function talking(phone: PhoneEvidence, call: Call): string[] {
 function duringCall(phone: PhoneEvidence, call: Call, tap: Span | undefined): string {
   const { connected, ended } = call;
   if (!connected || !ended) return "4 dumps      nothing: the start or the end of the call is not known";
+  if (!placed(connected.at) || !placed(ended.at)) return "4 dumps      nothing: the time of the start or the end of the call is not known";
   const from = connected.at.to + 3_000;
   const to = Math.min(tap?.from ?? Infinity, ended.at.from);
   const inside = phone.dumps.filter((d) => d.from >= from && d.to <= to);
@@ -136,15 +145,21 @@ function ending(phone: PhoneEvidence, call: Call, tap: (Span & { phone: number }
   if (!tap) return [`${rule} ${button.padEnd(11)}no ${button} tap was seen while a call was connected`];
   const own = call.liveTap(button === "End" ? "end" : "block");
   const took = !call.ended ? "this phone did not say that it ended"
-    : `this phone ended ${own ? `${sec(call.ended.line.t - own.line.t)} s` : `${sec(call.ended.at.from - tap.to)} to ${sec(call.ended.at.to - tap.from)} s`} after it`;
-  const before = phone.dumps.filter((d) => d.to <= tap.from).slice(-3);
-  const after = phone.dumps.filter((d) => d.from >= tap.to && d.from < tap.from + 10_000);
-  const off = after.find((d) => d.audio.recording === "no" && d.audio.mode === "normal");
-  const late = after.filter((d) => audioOn(d) && d.from >= tap.to + 5_000);
+    : own ? `this phone ended ${sec(call.ended.line.t - own.line.t)} s after it`
+      : placed(tap) && placed(call.ended.at) ? `this phone ended ${sec(call.ended.at.from - tap.to)} to ${sec(call.ended.at.to - tap.from)} s after it`
+        : "this phone ended, how long after it is not known";
+  const around = () => {
+    const before = phone.dumps.filter((d) => d.to <= tap.from).slice(-3);
+    const after = phone.dumps.filter((d) => d.from >= tap.to && d.from < tap.from + 10_000);
+    const off = after.find((d) => d.audio.recording === "no" && d.audio.mode === "normal");
+    const late = after.filter((d) => audioOn(d) && d.from >= tap.to + 5_000);
+    return `last dumps before: ${before.map((d) => d.audio.recording).join(" ") || "none"}`
+      + `; first off ${off ? `${sec(off.to - tap.from)} s after` : "not seen"}; on 5 to 10 s after: ${late.length}`
+      + `; ${after.length} dumps in the 10 s after, at most ${sec(withoutLook(after, tap.to, tap.from + 10_000))} s without a look, not understood ${count(after, notRead)}`;
+  };
   const lines = [
-    `${rule} ${button.padEnd(11)}${button} tapped at ${sec(tap.from)} on phone ${tap.phone}; ${took}; last dumps before: ${before.map((d) => d.audio.recording).join(" ") || "none"}`
-    + `; first off ${off ? `${sec(off.to - tap.from)} s after` : "not seen"}; on 5 to 10 s after: ${late.length}`
-    + `; ${after.length} dumps in the 10 s after, at most ${sec(withoutLook(after, tap.to, tap.from + 10_000))} s without a look, not understood ${count(after, notRead)}`,
+    `${rule} ${button.padEnd(11)}${button} tapped at ${placed(tap) ? sec(tap.from) : "a time not known"} on phone ${tap.phone}; ${took}; `
+    + (placed(tap) ? around() : "the dumps around it cannot be placed"),
   ];
   // What the hint cannot see: a connection or a microphone that was already dead at the tap.
   const [a, b] = call.readings.map(({ line }) => line).filter((r) => r.t <= (own?.line.t ?? call.ended?.line.t ?? 0)).slice(-2);
@@ -159,10 +174,28 @@ function afterCalls(phone: PhoneEvidence): string {
     const c = phone.calls[which];
     const { ended } = callOf(phone.stream, c);
     if (!ended) return `call ${c}: its end is not known`;
+    if (!placed(ended.at)) return `call ${c}: the time of its end is not known`;
     const late = phone.dumps.filter((d) => d.from >= ended.at.to + 10_000 && d.from < ended.at.from + 15_000);
     return `call ${c}: ${late.length} dumps, microphone on in ${count(late, (d) => d.audio.recording === "yes")}, not understood ${count(late, notRead)}`;
   };
   return `7 after      10 to 15 s after: ${one("main")}; ${one("block")}`;
+}
+
+/** "The app wrote nothing" and "nobody looked" are two things. */
+function reading({ log, lines }: Phone): string {
+  const { readers } = log;
+  if (!readers) return "not recorded: this file cannot tell a silent app from a log that was not read";
+  if (readers.length === 0) return "the log was not read at any time";
+  const times = lines.flatMap(({ at }) => (at ? [at] : []));
+  return `log read ${readers.map((r) => `from ${r.from.toFixed(1)} to ${r.to.toFixed(1)} (${r.lines} log lines)`).join(", ")}; `
+    + (times.length ? `lines of the app between ${times[0]!.from.toFixed(1)} and ${times.at(-1)!.to.toFixed(1)}` : "no line of the app with a known time");
+}
+
+function clock({ clock: { jumped, drifted, untrustedFrom }, lines, widestLine }: Phone): string {
+  const yes = (value: boolean) => (value ? "YES" : "no");
+  const words = drifted === undefined ? `jumped or drifted: ${yes(jumped)}` : `jumped: ${yes(jumped)}, drifted: ${yes(drifted)}`;
+  return `of the phone ${words}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; lines without a known time ${count(lines, (line) => !line.at)}`
+    + `${untrustedFrom == null ? "" : `; the clock could not be trusted from ${untrustedFrom.toFixed(1)}`}`;
 }
 
 function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[] {
@@ -186,9 +219,10 @@ function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[]
     `Phone ${seen.phone} (Android ${seen.android}, API ${seen.api}; sound mode and speaker: ${seen.soundModeAndSpeaker})`,
     ...[
       `0 record     log ${seen.log.read}; lines ${stream.lines.length}, invalid ${stream.invalid}, lines lost ${stream.gaps.reduce((sum, gap) => sum + gap.missing, 0)}`
-      + `${stream.restarted ? "; THE APP WAS STARTED ANEW, only the lines before are here" : ""}${stream.disordered ? "; LINES OUT OF ORDER, only those before are here" : ""}`
-      + `; clock of the phone jumped: ${seen.clock.jumped ? "YES" : "no"}; widest line time ${seen.widestLine === null ? "not known" : `${seen.widestLine} s`}`,
-      `1 calls      ${each.join("; ") || "no call was seen connected"}`,
+      + `${stream.restarted ? "; THE APP WAS STARTED ANEW, only the lines before are here" : ""}${stream.disordered ? "; LINES OUT OF ORDER, only those before are here" : ""}`,
+      `  reading    ${reading(seen)}`,
+      `  clock      ${clock(seen)}`,
+      `1 calls     ${each.join("; ") || "no call was seen connected"}`,
       ...talking(phone, main),
       duringCall(phone, main, tapOf("main", "end")),
       ...ending(phone, main, tapOf("main", "end"), 5, "End"),
@@ -203,13 +237,17 @@ function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[]
 function serverTable({ asked, reason, changes }: RecordFile["server"]): string {
   if (asked !== "yes") return `Server: not asked (${reason ?? "no reason given"})`;
   const last = changes.at(-1);
-  const at = (test: (change: (typeof changes)[number]) => boolean) => {
-    const found = changes.find(test)?.at;
-    return found ? `between ${found.from.toFixed(1)} and ${found.to.toFixed(1)}` : "never";
+  // What the first look found may have been so for any time before it.
+  const since = (test: (change: (typeof changes)[number]) => boolean) => {
+    const found = changes.findIndex(test);
+    const at = changes[found]?.at;
+    if (!at) return "never seen";
+    return found === 0 ? `already at the first look (${at.from.toFixed(1)})` : `first seen between ${at.from.toFixed(1)} and ${at.to.toFixed(1)}`;
   };
-  const calls = (last?.calls ?? []).map((call) => `call ${call.call} ${call.state}, accepted ${call.accepted === null ? "never" : `at ${call.accepted.toFixed(1)}`}`
-    + `, first seen ${call.state} ${at((change) => change.calls.some((c) => c.call === call.call && c.state === call.state))}`);
-  return `Server: ${calls.join("; ") || "no call"}; ${last?.blockStands ? `a block stands, first seen ${at((change) => change.blockStands)}` : "no block stands"}`;
+  const calls = (last?.calls ?? []).map((call) => `call ${call.call} ${call.state}, `
+    + `accepted ${call.accepted === null ? "never" : `at ${call.accepted.toFixed(1)} by the computer's wall clock`}, `
+    + `${call.state} ${since((change) => change.calls.some((c) => c.call === call.call && c.state === call.state))}`);
+  return `Server: ${calls.join("; ") || "no call"}; ${last?.blockStands ? `a block stands, ${since((change) => change.blockStands)}` : "no block stands"}`;
 }
 
 /** `--show <file>`: the table and the hint of a record that was written before. */
@@ -232,10 +270,15 @@ export function showRecord(text: string): string[] {
     ...record.phones.flatMap((_, i) => phoneTable(record, evidence, i)),
     serverTable(record.server),
   ];
+  return [...table, "", ...hintLines(record, evidence)];
+}
+
+function hintLines(record: RecordFile, evidence: Evidence): string[] {
+  const unplaced = count(record.phones.flatMap((phone) => phone.lines), (line) => !line.at);
+  // The hint counts in times on the computer's clock; with a time that may be any, its numbers would be nonsense.
+  if (unplaced) return [`The program gives no hint: the time of ${unplaced} lines on the computer's clock is not known. Judge by the table.`];
   const hint = phoneVerdict(evidence);
   return [
-    ...table,
-    "",
     `What follows is only a hint of the program (D-450). ${hint.note}`,
     ...hint.rules.map((rule) => `  rule ${rule.rule}: ${rule.verdict}. ${rule.sentence}`),
     `  overall: ${hint.verdict}`,
