@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-045",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-6",
+    "agent_id": "a0e13830-8f47-4e3d-a9a1-166f86715505"
+  },
+  "branch": "agent/T-045-handle-lookups",
+  "head_commit": "5b9def5909c32c9b390e900deab8a13a55e499f1",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-045-handle-lookups",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+    "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+    "projects/yaarian/apps/mobile/src/hooks/useHandles.ts",
+    "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+    "projects/yaarian/apps/mobile/src/SignedInApp.tsx"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts (projects/yaarian)",
+    "npx jest handleBookSession + 6 touched suites: 90 passed, 10 todo",
+    "npm run typecheck: ok",
+    "npm run lint: ok",
+    "bash scripts/check.sh: exit 0"
+  ],
+  "test_output_tail": "Red on 5487c5f2: 18 failed, 1 passed, 19 total. Green at 5b9def59: handleBookSession 19 passed; 7 suites, 90 passed, 10 todo. 7 source mutations each turned tests red.",
+  "metrics_files": [],
+  "assumptions": [
+    "PR #182, head 5b9def59. Design consult (design-opus-claude5, agent 426cc5b8), applied as given: book owned by SessionScope (handleBookFor in viewmodel/handleBook.ts); no scope means no lookups; only ApiError rate_limited/network/internal retry, non-ApiError is final; close notifies subscribers; a clock moved back allows a retry. Follow-up, not fixed: invalid_response (truncated 200) and a hung request (ApiClient has no timeout) now stay 'Someone' for the whole session. Not verified: full mobile suite (CI), a real React renderer (the hook shim ignores subscribe), a device."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T00:24:05.065210+00:00"
+}
