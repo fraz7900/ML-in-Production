@@ -222,7 +222,7 @@ describe("registration", () => {
     expect(Object.keys(RenewSessionResponse.shape)).toEqual(["expiresAt"]);
     expect(RenewSessionResponse.safeParse({ expiresAt: later, sessionToken }).success).toBe(false);
     expect(RenewSessionResponse.safeParse({}).success).toBe(false);
-    for (const expiresAt of [sessionToken, "", 0, null, { sessionToken }]) {
+    for (const expiresAt of [sessionToken, "", 0, null, { sessionToken }, "2026-12-25T12:00:00+02:00"]) {
       expect(RenewSessionResponse.safeParse({ expiresAt }).success).toBe(false);
     }
   });

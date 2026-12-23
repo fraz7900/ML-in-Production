@@ -16,7 +16,10 @@ import { LanguageCode } from "./profiles.js";
 export const CallKind = z.enum(["friend", "practice", "open"]);
 export type CallKind = z.infer<typeof CallKind>;
 
-/** `join` covers every join of the room, also a rejoin or a reconnect: there is no separate stage for those. */
+/**
+ * `join` covers every `participant_joined` event of the room, also the one after a drop: there is no separate stage for a
+ * rejoin. A connection that resumes without that event is not checked at all, so ending a call must delete its room.
+ */
 export const CallStage = z.enum(["request", "accept", "ring", "token", "join"]);
 export type CallStage = z.infer<typeof CallStage>;
 
@@ -131,9 +134,10 @@ type BoundRequest = { id: string; kind: string; requester: string; recipient: st
 type BoundCall = { requestId: string; kind: string; caller: string; callee: string };
 
 /**
- * The one meaning of `requestBindingValid`: the call names this very request, is of its kind, and connects its two people in
- * their roles. At accept, `call` is the call about to be made, with the `requestId` that the recipient sent. The same two
- * people can have an older request, so comparing only the people is not enough.
+ * The comparison that every `requestBindingValid` needs: the call names this very request, is of its kind, and connects its
+ * two people in their roles. At accept it is the whole fact: `call` is the call about to be made, with the `requestId` that
+ * the recipient sent. The same two people can have an older request, so comparing only the people is not enough. For a call
+ * that exists (token, join) it is not enough: the request must also be `accepted` and name this call.
  */
 export function talkRequestBindsCall(request: BoundRequest, call: BoundCall): boolean {
   return request.id === call.requestId && request.kind === call.kind && request.requester === call.caller && request.recipient === call.callee;
@@ -328,10 +332,12 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
  *
  * They cover the friendship, and at token and join also that the account takes part in an accepted call. The server keeps
  * checking the rest beside them, as it does today, in `calls/routes.ts`, `rooms/routes.ts` and `rooms/join-check.ts`:
- * - ring: these facts are for making the call. Before each delivery (event or push) the server checks again that it still rings;
- * - accept: the actor is the callee, the call is ringing and its ring window is open, checked again at the UPDATE. A repeat
- *   from the session that accepted gets the same call; one from another session is refused;
- * - token: the deadline, the accepting session (D-112), no pending room clean-up, and the room's current generation;
+ * - ring: this rule runs when the call is made and again, on fresh facts, before each event and each push, together with the
+ *   check that the call still rings;
+ * - accept: the actor is the callee, the call is ringing, and no room clean-up is pending. The ring window is checked again at
+ *   the UPDATE. A repeat from the session that accepted gets the same call while it is running; any other repeat is refused;
+ * - token: the deadline, also for the token's own expiry, the accepting session (D-112), no pending room clean-up, and the
+ *   room's current generation;
  * - join: the deadline, the identity, the current and ready room, and no pending clean-up.
  */
 function friendDecision(stage: CallStage, input: unknown): CallDecision {
