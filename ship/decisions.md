@@ -5524,3 +5524,12 @@ six are the recommended options"). The operator's message, quoted:
 
 - Opus c7366160 (claude2): FAIL at 9b207f7f, 2 MAJOR and 1 MINOR (F-T-041-1001 to 1003). The kept name is lost when a chat opens or closes during a call, because the app then builds the call layer anew; and the test against reloading the friend list did not run where the app reloads it. My brief named only the inner component. Correction 1 by the author (Helium), then a fresh Opus (1041 to 1060) and Astra (1021 to 1040).
 - For the slice that builds the call screens: on Android a screen reader or a keyboard can reach the controls under the call screen (only the iOS setting is there). Must be closed before calls are switched on.
+
+## D-370 (2026-12-23, 08:39 EST) PENDING: one more line for the notice about a failed report (T-033 S3e)?
+
+- Asked by: the orchestrator (fresh Opus d69b0f20 at 4ab81c1e: FAIL, 1 MAJOR and 2 MINOR, F-T-033-661 to 663). The user had allowed one correction (D-367), so this goes to the user and nothing changes meanwhile.
+- Facts: everything asked for in D-360 works. The new fault comes from my own brief: I wrote that a new report about the same person replaces an older failed one. It should have said "about the same message". Now, if somebody reports two messages of the same person, the first report fails and the second works, the app no longer says that the first may not have arrived, and staff never see that message. The reviewer has tried the repair: one condition; all other tests stay green. One test with two messages is added.
+- Question: what happens with this notice?
+  - (a) Recommended: this one condition and its test, nothing else; then a fresh Opus and a fresh Astra review. The two MINORs (a report that is doubted once too often; the box that comes back once after "Close") are written down as known.
+  - (b) Accept it as a known limit and go on to the Astra review.
+  - (c) Take the whole notice out again; then nobody is told when a block or a report fails after they left the screen.
