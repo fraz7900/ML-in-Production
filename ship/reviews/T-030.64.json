@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "c455704d0347a32128137a8b0e8d4ba704bd9975",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bb53eb6f-857e-427e-9369-e22936be0d8c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-23T00:03:58.612432+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for dispatch-minted v3 offers at c455704d against b37e3d01. The era and pair identity are protected before the session lock. One post-lock statement supplies both toggles, ownVersion, generation and warm-up. Later producer checks can veto the frame but cannot replace those fields. A friend OFF before mint yielded mutual=false on an ordinary echo. OFF between mint and verdict left that echo mutual=true (data/withdraw-seeded.log) but suppressed a notice rise. Block, removal and session expiry before dispatch suppressed ordinary offers. All 39 changed-file tests passed with both caches disabled. D-184 writer echoes bypass dispatch minting by design. A paused writer echo survived friendship removal on both base and head (data/probe-extra-base.log and data/probe-extra.log). No change to the non-consent path or weakening of 1301 found.",
+    "findings": [
+      {
+        "id": "F-T-030-2001",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts",
+        "line": 57,
+        "title": "The snapshot tests keep warm-up constant and miss a separate warm-up read",
+        "evidence": "Every fixture starts warm. Restoring a later warmedUpNow query leaves all five mint-facts cases green. The session-wait cases also accept starting the receipt lifetime before the wait. Add a cold fixture, pause after reading the toggles, commit the warm edge, then require the pending offer to stay cold, the next to be warm and the receipt lifetime to start at mint. The added Astra test passes on head and fails each reversal independently. See data/probe-warm.log, data/probe-warmtest.log, data/probe-warm-fail.log and data/probe-ttl-fail.log.",
+        "test": "data/check.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-2002",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts",
+        "line": 203,
+        "title": "Test 1301 can pass on the later OFF echo alone",
+        "evidence": "Dropping the paused mine=true, mutual=false dispatch after mint leaves 1301 green with both the base test and the revised test on head (data/probe-drop-before.log and data/probe-drop.log). The OFF echo satisfies the nonempty check. Assert receipt of the original mine=true, ownVersion=0 offer as well as mutual=false on every frame. The revised schedule does catch a second friend-toggle read (data/probe-toggles.log).",
+        "test": "data/check.sh",
+        "decision": null
+      }
+    ]
+  }
+}
