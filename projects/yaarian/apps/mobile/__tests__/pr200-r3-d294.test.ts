@@ -31,7 +31,7 @@ test("281 late 401 after timeout and a successful second renewal must not sign t
   expect(h.renewals()).toBe(2);
   expect(h.storage.data.has(KEY)).toBe(true);
   expect((JSON.parse(h.storage.data.get(KEY)!) as { expiresAt: string }).expiresAt).toBe(fresh);
-  late.resolve(jsonResponse({}, 401));
+  late.resolve(jsonResponse({ error: "unauthorized" }, 401)); // our server's body, so it would count (D-339)
   await flush();
   await h.auth.settled();
   expect(summary(h)).toEqual(["signedIn", true]);
@@ -57,16 +57,25 @@ test("281 timely 401 on renewal still ends the session exactly once; other reque
   expect(h2.auth.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT });
 });
 
-test("245 hour-sized wall-clock corrections with no elapsed monotonic time do not bypass the hourly limit", async () => {
-  const h = app({ seed, reply: offline });
+// D-330 changes D-294: an hour on the phone's date now counts, so the step one hour forward allows one more attempt.
+test("245 hour-sized wall-clock corrections with no elapsed monotonic time: only the step forward adds an attempt", async () => {
+  const h = app({ seed, reply: async () => jsonResponse({ expiresAt: seed.expiresAt }, 200) }); // the hour applies (D-339)
   await h.auth.load();
   await flush();
+  const attempts: number[] = [];
   for (const jump of [-HOUR, 0, HOUR, -HOUR, 0]) {
     h.clock.nowMs = BASE + jump;
     h.auth.onForeground();
     await flush();
+    attempts.push(h.renewals());
   }
-  expect(h.renewals()).toBe(1);
+  expect(attempts).toEqual([1, 1, 2, 2, 2]);
+  // With the date behind the last attempt an elapsed hour still counts: a rule that reads the date alone fails here.
+  h.clock.nowMs = BASE - HOUR;
+  h.clock.monotonicMs = HOUR;
+  h.auth.onForeground();
+  await flush();
+  expect(h.renewals()).toBe(3);
 });
 
 test("282 a retry from a loading subscriber shares the ongoing read", async () => {

@@ -161,9 +161,9 @@ describe("T-033 S3: stored expiry is only a hint", () => {
 });
 
 describe("T-033 S3: renewal schedule and guards", () => {
-  it("renews once at start whatever expiry says (F-T-033-204), and on foreground under 20d or over 31d (not at 21d)", async () => {
+  it("renews once at start whatever expiry says (F-T-033-204), and on foreground under 29d or over 31d (not at 29d)", async () => {
     const fail503 = async () => new Response(null, { status: 503 });
-    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(19 * DAY_MS) }, fetchImpl: fail503 });
+    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(28 * DAY_MS) }, fetchImpl: fail503 });
     await under.controller.load();
     await flush();
     expect(under.requests).toHaveLength(1);
@@ -172,14 +172,14 @@ describe("T-033 S3: renewal schedule and guards", () => {
     await flush();
     expect(under.requests).toHaveLength(2);
 
-    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(21 * DAY_MS + HOUR_MS) }, fetchImpl: fail503 });
+    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(29 * DAY_MS + HOUR_MS) }, fetchImpl: fail503 });
     await ok.controller.load();
     await flush();
     expect(ok.requests).toHaveLength(1); // start always tries once (F-T-033-204)
     ok.clock.advance(HOUR_MS);
     ok.controller.onForeground();
     await flush();
-    expect(ok.requests).toHaveLength(1); // 21d left on foreground: no renewal
+    expect(ok.requests).toHaveLength(1); // 29d left on foreground: no renewal
 
     const ahead = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(32 * DAY_MS) }, fetchImpl: fail503 });
     await ahead.controller.load();
@@ -205,7 +205,7 @@ describe("T-033 S3: renewal schedule and guards", () => {
     h.controller.onForeground();
     await flush();
     expect(calls).toBe(1);
-    gate.reject(new TypeError("offline"));
+    gate.resolve(jsonResponse({ expiresAt: isoAt(10 * DAY_MS) }, 200)); // the hour applies after a success (D-339)
     await flush();
     h.clock.advance(HOUR_MS - 1);
     h.controller.onForeground();

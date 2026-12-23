@@ -20,6 +20,15 @@ export interface AppRootProps {
   environment?: AppEnvironment | null;
 }
 
+/**
+ * One store for the whole running app, not one per mount (D-338): Android can unmount the app on "back" and mount it
+ * again in the same process, and the old copy must share the new one's idea of the live session.
+ */
+const deviceSessionStore = new SessionStore();
+
+/** A load that rejects has already put up the storage error screen (F-T-033-365); the error's text is not logged. */
+const loadSignIn = (auth: AuthController): void => void auth.load().catch(() => undefined);
+
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   const { auth, api, scopes } = useMemo(() => {
@@ -44,8 +53,15 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
 
   useEffect(() => {
-    void auth.load();
-  }, [auth]);
+    loadSignIn(auth);
+    // This copy goes away (D-338): its controller stops, and the scope of a signed-in session closes, with the call
+    // runtime in it. A sign-out under way is left to finish its own drain.
+    return () => {
+      const signedIn = auth.getView().state.kind === "signedIn";
+      auth.stop();
+      if (signedIn) scopes.current()?.close();
+    };
+  }, [auth, scopes]);
 
   useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
 
@@ -61,7 +77,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return (
       <Screen title="Yaarian">
         <Notice text={STORAGE_READ_TEXT} tone="error" />
-        <Button label="Try again" onPress={() => void auth.load()} />
+        <Button label="Try again" onPress={() => loadSignIn(auth)} />
         <Button label="Sign in again" kind="secondary" onPress={() => void auth.signOut()} />
       </Screen>
     );
@@ -93,6 +109,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       notice={view.notice}
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
       onSignOut={() => void auth.signOut()}
+      onOnline={() => auth.onForeground()}
       environment={environment}
       {...(scope === null ? {} : { scope })}
     />
@@ -101,12 +118,11 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
 
 export default function App() {
   const origins = useMemo(loadBackendOrigins, []);
-  const store = useMemo(() => new SessionStore(), []);
   const environment = useMemo(() => resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__), []);
   return (
     <SafeAreaProvider>
       {origins.ok ? (
-        <AppRoot origins={origins} store={store} environment={environment} />
+        <AppRoot origins={origins} store={deviceSessionStore} environment={environment} />
       ) : (
         <Screen title="Yaarian">
           <Notice text={`This build can't start: ${origins.reason}.`} tone="error" />

@@ -271,8 +271,8 @@ describe("sign-out and renewal limits", () => {
     expect(h.renewals()).toBe(2);
     expect(h.auth.token()).toBe(A.sessionToken);
   });
-  it("S4 exact limits on foreground (after start always tries once, F-T-033-204): 20 d no, 20 d - 1 ms yes, 31 d no, 31 d + 1 ms yes", async () => {
-    for (const [left, count] of [[20 * DAY, 0], [20 * DAY - 1, 1], [31 * DAY, 0], [31 * DAY + 1, 1]] as const) {
+  it("S4 exact limits on foreground (after start always tries once, F-T-033-204): 29 d no, 29 d - 1 ms yes, 31 d no, 31 d + 1 ms yes", async () => {
+    for (const [left, count] of [[29 * DAY, 0], [29 * DAY - 1, 1], [31 * DAY, 0], [31 * DAY + 1, 1]] as const) {
       const h = app({ seed: { ...A, expiresAt: iso(BASE + HOUR + left) }, clock: new Clock(), reply: async () => new Response(null, { status: 503 }) });
       await h.auth.load();
       await flush();
