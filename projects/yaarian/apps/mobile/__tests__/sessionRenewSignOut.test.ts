@@ -5,7 +5,7 @@ import { createCallRuntime } from "../src/calls/callRuntime";
 import {
   AuthController,
   SESSION_ENDED_TEXT,
-  SIGN_OUT_OFFLINE_TEXT,
+  SIGN_OUT_UNCONFIRMED_TEXT,
   STORAGE_CLEAR_TEXT,
   type SessionApi,
 } from "../src/session/authController";
@@ -99,7 +99,7 @@ function makeHarness(options: {
   });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
   const sessionApi: SessionApi = {
-    renewSession: (token) => client.forSession(token, { onUnauthorized: rejected }).renewSession(),
+    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: rejected }).renewSession(signal),
     deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
   };
   const register = options.register ?? (async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never);
@@ -155,21 +155,34 @@ describe("T-033 S3: stored expiry is only a hint", () => {
 });
 
 describe("T-033 S3: renewal schedule and guards", () => {
-  it("renews under 20 days and over 31 days ahead, not at 21 days", async () => {
-    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(19 * DAY_MS) } });
+  it("renews once at start whatever expiry says (F-T-033-204), and on foreground under 20d or over 31d (not at 21d)", async () => {
+    const fail503 = async () => new Response(null, { status: 503 });
+    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(19 * DAY_MS) }, fetchImpl: fail503 });
     await under.controller.load();
     await flush();
     expect(under.requests).toHaveLength(1);
+    under.clock.advance(HOUR_MS);
+    under.controller.onForeground();
+    await flush();
+    expect(under.requests).toHaveLength(2);
 
-    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(21 * DAY_MS) } });
+    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(21 * DAY_MS + HOUR_MS) }, fetchImpl: fail503 });
     await ok.controller.load();
     await flush();
-    expect(ok.requests).toHaveLength(0);
+    expect(ok.requests).toHaveLength(1); // start always tries once (F-T-033-204)
+    ok.clock.advance(HOUR_MS);
+    ok.controller.onForeground();
+    await flush();
+    expect(ok.requests).toHaveLength(1); // 21d left on foreground: no renewal
 
-    const ahead = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(32 * DAY_MS) } });
+    const ahead = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(32 * DAY_MS) }, fetchImpl: fail503 });
     await ahead.controller.load();
     await flush();
     expect(ahead.requests).toHaveLength(1);
+    ahead.clock.advance(HOUR_MS);
+    ahead.controller.onForeground();
+    await flush();
+    expect(ahead.requests).toHaveLength(2);
   });
 
   it("sends once for two simultaneous triggers and at most once an hour", async () => {
@@ -393,7 +406,7 @@ describe("T-033 S3: sign-out ordering, timeout, and offline notice", () => {
     expect(h.storage.data.has(SESSION_KEY)).toBe(false);
     h.clock.advance(5_000);
     await p;
-    expect(h.controller.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SIGN_OUT_OFFLINE_TEXT });
+    expect(h.controller.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SIGN_OUT_UNCONFIRMED_TEXT });
   });
 
   it("shows no offline line on 401 and lets erase failure message win", async () => {

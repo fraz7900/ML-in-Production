@@ -50,10 +50,11 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
   const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => controller?.token() ?? null, onUnauthorized: rejected, fetchImpl });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
   const api: SessionApi = {
-    renewSession: (token) => client.forSession(token, { onUnauthorized: rejected }).renewSession(),
+    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: rejected }).renewSession(signal),
     deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
   };
   const auth = new AuthController(store, async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never, clock.now, owner, { api, schedule: clock.schedule });
+  controller = auth;
   return { clock, storage, store, sent, client, owner, auth, renewals: () => sent.filter((r) => r.url.endsWith("/v1/session/renew")).length, deletes: () => sent.filter((r) => r.method === "DELETE").length };
 }
 /** A fetch that never answers but honours its abort signal. */

@@ -1,5 +1,5 @@
 /** PR #200 round 1 (Opus): each test states the wanted behaviour and FAILS on ab589e9d. */
-import { SIGN_OUT_OFFLINE_TEXT } from "../src/session/authController";
+import { SIGN_OUT_UNCONFIRMED_TEXT } from "../src/session/authController";
 import { SessionStore, type StoredSession } from "../src/session/sessionStore";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
@@ -23,7 +23,7 @@ describe("F-T-033-201: the server did not confirm the end of the sign-in, so the
     await h.auth.load();
     await h.auth.signOut();
     expect(h.auth.getView().state.kind).toBe("signedOut");
-    expect(h.auth.getView().error).toBe(SIGN_OUT_OFFLINE_TEXT); // the fix may rename or reword it
+    expect(h.auth.getView().error).toBe(SIGN_OUT_UNCONFIRMED_TEXT); // the fix may rename or reword it
   });
 });
 
@@ -37,7 +37,7 @@ it("F-T-033-202: after a failed erase is retried, the sign-in screen still says 
   h.storage.deleteItem = del;
   await h.auth.retrySignOut();
   expect(h.auth.getView().state.kind).toBe("signedOut");
-  expect(h.auth.getView().error).toBe(SIGN_OUT_OFFLINE_TEXT);
+  expect(h.auth.getView().error).toBe(SIGN_OUT_UNCONFIRMED_TEXT);
 });
 
 it("F-T-033-203: a renewal that never answers does not stop later renewals", async () => {
