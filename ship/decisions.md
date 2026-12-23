@@ -4846,3 +4846,17 @@ six are the recommended options"). The operator's message, quoted:
 - Facts: round 1 passed. The pass for its five MINOR findings brought in one MAJOR, F-T-039-6: the rule "exactly one path selection", which the reviewer had suggested, refuses good runs (9 of 20 under load). It cannot cause a false pass, and the S0 result (audio both ways over TCP only) stands.
 - Options under review protocol 4.4: (a) RECOMMENDED: replace that rule with the reviewer's corrected one, with the saved test first, then one check of those lines; (b) go back to the round-1 check and keep only fixes 1, 3, 4 and 5; (c) stop, and use the S0 result without merging the script.
 - Answer: (a), under the standing instruction of D-269. Last pass on this PR: if a MAJOR is still open after it, (b).
+
+## D-274 (2026-12-22 22:53 EST): human, relayed: rule changes #181, #180 and #177 merged
+
+- Asked by: another Claude session of the user on claude2, the one that relayed D-269. Question as relayed: "Merge #181, #180 and #177".
+- Answer, verbatim: "1. yes"
+- Channel: relayed by that session. It merged all three (squash) on that yes, at heads 4f492b76 (#181), 83374d81 (#180) and 245ef999 (#177).
+- What it changes: `PROJECT.md` now holds the three kinds of call (D-250), who merges code (D-261), the private repository (D-262) and the app-side exception for unknown fields (D-260). `docs/threat-model.md` TB2 and TB6 are updated. Unblocked: practice-call code, and T-042.
+
+## D-275 (2026-12-22 22:53 EST): human, relayed: phones for the audio test
+
+- Asked by: the same session. Question as relayed: "Which two Android phones you have, with their Android versions and any headsets".
+- Answer, verbatim: "2.I'd have them in two days"
+- Channel: relayed by that session.
+- What it changes: both phones are expected about 2026-12-24. T-039 slice S4 (test harness, proof A with one phone, proof B with two) is planned for then. Models, Android versions and headsets are still open.
