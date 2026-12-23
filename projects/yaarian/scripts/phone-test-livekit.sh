@@ -45,7 +45,7 @@ parse_single_id() {
     printf '%s' "${raw}"
     return 0
   fi
-  fail "Expected at most 1 running ${PROJECT_NAME} container with a 64-hex ID; refusing to act."
+  fail "Expected at most 1 running ${PROJECT_NAME} container with a valid 64-hex ID format; refusing to act."
 }
 
 find_running() {
@@ -67,17 +67,18 @@ check_labels() {
     || fail "Container ${cid:0:12} has unexpected service label; refusing to act."
 }
 
-# Compares the JSON env array without ever printing any environment value (F-T-039-222).
+# Compares the JSON env array via stdin so no env value ever appears on a command line (F-T-039-222).
 check_env_config() {
   local cid="$1" env_json
   env_json="$(inspect_json '{{json .Config.Env}}' "${cid}")"
-  node -e '
-    const env = JSON.parse(process.argv[1]);
-    const expected = process.argv[2];
+  printf '%s' "${env_json}" | node -e '
+    const fs = require("node:fs");
+    const env = JSON.parse(fs.readFileSync(0, "utf8"));
+    const expected = process.argv[1];
     if (!Array.isArray(env)) process.exit(2);
     const matches = env.filter((e) => typeof e === "string" && e.startsWith("LIVEKIT_CONFIG="));
     if (matches.length !== 1 || matches[0] !== `LIVEKIT_CONFIG=${expected}`) process.exit(1);
-  ' "${env_json}" "${EXPECTED_CONFIG}" \
+  ' "${EXPECTED_CONFIG}" \
     || fail "Container ${cid:0:12} has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container."
 }
 
@@ -120,7 +121,16 @@ cmd_start() {
   local cid port rc raw
   # Child processes inherit fd 9, so if start is killed while compose up runs, the lock stays until compose ends.
   exec 9>>"${LOCK_FILE}" || fail "Could not open lock file ${LOCK_FILE}; nothing was changed."
-  flock -n 9 || { echo "Another start is under way; nothing was changed." >&2; exit 3; }
+  if flock -n -E 75 9; then
+    :
+  else
+    rc=$?
+    if [[ "${rc}" -eq 75 ]]; then
+      echo "Another start is under way; nothing was changed." >&2
+      exit 3
+    fi
+    fail "Could not acquire lock on ${LOCK_FILE}; nothing was changed."
+  fi
 
   cid="$(find_running)"
   if [[ -n "${cid}" ]]; then

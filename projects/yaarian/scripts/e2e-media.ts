@@ -90,6 +90,7 @@ function checkActiveSide(
     bytesSent: bigint;
     bytesReceived: bigint;
   }>();
+  const seenTransportIds = new Set<string>();
   const transports: Array<{ id: string | undefined; selectedPairId: string | undefined }> = [];
   const audioEntries: Array<{
     kind: "inboundRtp" | "outboundRtp";
@@ -100,24 +101,34 @@ function checkActiveSide(
 
   for (const entry of stats) {
     if (entry.stats.case === "localCandidate" && entry.stats.value.rtc?.id) {
-      localCandidates.set(entry.stats.value.rtc.id, {
+      const id = entry.stats.value.rtc.id;
+      assert(!localCandidates.has(id), `${label}: duplicate localCandidate id ${id}`);
+      localCandidates.set(id, {
         protocol: entry.stats.value.candidate?.protocol,
         port: entry.stats.value.candidate?.port,
       });
     } else if (entry.stats.case === "remoteCandidate" && entry.stats.value.rtc?.id) {
-      remoteCandidates.set(entry.stats.value.rtc.id, {
+      const id = entry.stats.value.rtc.id;
+      assert(!remoteCandidates.has(id), `${label}: duplicate remoteCandidate id ${id}`);
+      remoteCandidates.set(id, {
         protocol: entry.stats.value.candidate?.protocol,
         port: entry.stats.value.candidate?.port,
         address: entry.stats.value.candidate?.address,
       });
     } else if (entry.stats.case === "transport") {
+      const id = entry.stats.value.rtc?.id;
+      if (id) {
+        assert(!seenTransportIds.has(id), `${label}: duplicate transport id ${id}`);
+        seenTransportIds.add(id);
+      }
       transports.push({
-        id: entry.stats.value.rtc?.id,
+        id,
         selectedPairId: entry.stats.value.transport?.selectedCandidatePairId,
       });
     } else if (entry.stats.case === "candidatePair") {
       const id = entry.stats.value.rtc?.id;
       assert(id, `${label}: candidatePair is missing rtc.id`);
+      assert(!allPairs.has(id), `${label}: duplicate candidatePair id ${id}`);
       const cp = entry.stats.value.candidatePair;
       allPairs.set(id, {
         id,
@@ -172,14 +183,13 @@ function checkActiveSide(
     const remote = pair.remoteId ? remoteCandidates.get(pair.remoteId) : undefined;
     const local = pair.localId ? localCandidates.get(pair.localId) : undefined;
     assert(remote, `${label}: checked candidate pair is missing remote candidate stats`);
+    assert(local, `${label}: checked candidate pair is missing local candidate stats`);
     const remoteProtocol = remote.protocol?.toLowerCase();
-    const localProtocol = local?.protocol?.toLowerCase();
+    const localProtocol = local.protocol?.toLowerCase();
     assert.equal(remoteProtocol, "tcp", `${label}: expected remote transport tcp, got ${String(remoteProtocol)}`);
     assert.equal(remote.port, expectedPort, `${label}: expected remote port ${expectedPort}, got ${String(remote.port)}`);
     assert(isLoopbackAddress(remote.address), `${label}: expected loopback remote address`);
-    if (local !== undefined) {
-      assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
-    }
+    assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
     remoteAddress = remote.address;
     pairs.set(pair.id, { id: pair.id, bytesSent: pair.bytesSent, bytesReceived: pair.bytesReceived });
   }
@@ -248,12 +258,11 @@ export function assertTcpTransportStable(
   const finalBySide = new Map(final.sides.map((s) => [s.side, s]));
 
   assert.equal(final.sides.length, initial.sides.length, `${peerLabel}: active ICE transport side count changed during audio`);
-  let pairDeltaSent = 0n;
-  let pairDeltaReceived = 0n;
-  let selectedGrew = false;
+  let totalPairDeltaSent = 0n;
+  let totalPairDeltaReceived = 0n;
+  let totalAudioDeltaSent = 0n;
+  let totalAudioDeltaReceived = 0n;
   let anyPairGone = false;
-  let audioDeltaSent = 0n;
-  let audioDeltaReceived = 0n;
   let audioPacketDeltaSent = 0n;
   let audioPacketDeltaReceived = 0n;
   const parts: string[] = [];
@@ -266,21 +275,49 @@ export function assertTcpTransportStable(
       continue;
     }
     assert(start && end, `${peerLabel} ${side}: transport appeared or disappeared during audio`);
+    let sidePairDeltaSent = 0n;
+    let sidePairDeltaReceived = 0n;
+    let sideSelectedGrew = false;
+    let sidePairGone = false;
     for (const startId of start.pairs.keys()) {
-      if (!end.pairs.has(startId)) anyPairGone = true;
+      if (!end.pairs.has(startId)) sidePairGone = true;
     }
     for (const [id, endPair] of end.pairs) {
       const startPair = start.pairs.get(id);
       const dSent = endPair.bytesSent - (startPair?.bytesSent ?? 0n);
       const dRecv = endPair.bytesReceived - (startPair?.bytesReceived ?? 0n);
-      pairDeltaSent += dSent;
-      pairDeltaReceived += dRecv;
+      sidePairDeltaSent += dSent;
+      sidePairDeltaReceived += dRecv;
       if (end.selectedPairIds.has(id) && dSent > 0n && dRecv > 0n) {
-        selectedGrew = true;
+        sideSelectedGrew = true;
       }
     }
-    audioDeltaSent += end.audioBytesSent - start.audioBytesSent;
-    audioDeltaReceived += end.audioBytesReceived - start.audioBytesReceived;
+    const sideAudioDeltaSent = end.audioBytesSent - start.audioBytesSent;
+    const sideAudioDeltaReceived = end.audioBytesReceived - start.audioBytesReceived;
+
+    if (sidePairGone) {
+      // F-T-039-229: when a pair from the first look is gone on this side, rule 224b cannot reconcile
+      // total pair bytes against audio bytes for this side because the retired pair's final counters
+      // are unavailable. Requiring selected-pair growth in both directions confirms traffic on the
+      // current TCP pair, though it no longer proves that all reported audio bytes traversed it.
+      assert(sideSelectedGrew, `${peerLabel} ${side}: retired pair seen and selected TCP pair did not grow in both directions`);
+      anyPairGone = true;
+    } else {
+      assert(
+        sidePairDeltaSent > 0n && sidePairDeltaReceived > 0n,
+        `${peerLabel} ${side}: expected checked TCP pair bytes to grow in both directions during audio`,
+      );
+      assert(
+        sidePairDeltaSent + pairAudioCounterSkewBytes >= sideAudioDeltaSent &&
+          sidePairDeltaReceived + pairAudioCounterSkewBytes >= sideAudioDeltaReceived,
+        `${peerLabel} ${side}: checked TCP pair byte growth (${sidePairDeltaSent}/${sidePairDeltaReceived}) fell below audio byte growth (${sideAudioDeltaSent}/${sideAudioDeltaReceived})`,
+      );
+    }
+
+    totalPairDeltaSent += sidePairDeltaSent;
+    totalPairDeltaReceived += sidePairDeltaReceived;
+    totalAudioDeltaSent += sideAudioDeltaSent;
+    totalAudioDeltaReceived += sideAudioDeltaReceived;
     audioPacketDeltaSent += end.audioPacketsSent - start.audioPacketsSent;
     audioPacketDeltaReceived += end.audioPacketsReceived - start.audioPacketsReceived;
     parts.push(`${side}=${end.transport}:${end.remoteAddress}:${end.remotePort}`);
@@ -291,25 +328,7 @@ export function assertTcpTransportStable(
     `${peerLabel}: expected audio packet counts to grow in both directions during audio`,
   );
 
-  if (anyPairGone) {
-    // F-T-039-229: when a pair from the first look is gone, rule 224b cannot reconcile total pair
-    // bytes against audio bytes because the retired pair's final counters are unavailable.
-    // Requiring selected-pair growth in both directions confirms traffic on the current TCP pair,
-    // though it no longer proves that all reported audio bytes traversed the checked pairs.
-    assert(selectedGrew, `${peerLabel}: retired pair seen and selected TCP pair did not grow in both directions`);
-  } else {
-    assert(
-      pairDeltaSent > 0n && pairDeltaReceived > 0n,
-      `${peerLabel}: expected checked TCP pair bytes to grow in both directions during audio`,
-    );
-    assert(
-      pairDeltaSent + pairAudioCounterSkewBytes >= audioDeltaSent &&
-        pairDeltaReceived + pairAudioCounterSkewBytes >= audioDeltaReceived,
-      `${peerLabel}: checked TCP pair byte growth (${pairDeltaSent}/${pairDeltaReceived}) fell below audio byte growth (${audioDeltaSent}/${audioDeltaReceived})`,
-    );
-  }
-
-  return `TCP_CHECK ${peerLabel} ${parts.join(" ")} pairDelta=${pairDeltaSent}/${pairDeltaReceived} audioDelta=${audioDeltaSent}/${audioDeltaReceived} retiredPair=${anyPairGone}`;
+  return `TCP_CHECK ${peerLabel} ${parts.join(" ")} pairDelta=${totalPairDeltaSent}/${totalPairDeltaReceived} audioDelta=${totalAudioDeltaSent}/${totalAudioDeltaReceived} retiredPair=${anyPairGone}`;
 }
 
 async function subscribedAudio(room: Room, peer: MediaPeer): Promise<Track> {

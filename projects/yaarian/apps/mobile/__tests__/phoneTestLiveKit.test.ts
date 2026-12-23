@@ -104,6 +104,7 @@ const DOCKER_STUB = [
   "        ;;",
   '      *) echo "UNEXPECTED_INSPECT_FORMAT $fmt" >&2; exit 99 ;;',
   "    esac",
+  '    if [[ "${FAKE_FAIL_INSPECT_WITH_RIGHT_VALUE:-}" == 1 ]]; then exit 1; fi',
   "    ;;",
   "  port)",
   '    load "${1:-}"',
@@ -323,6 +324,13 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(blocked.output).toMatch(/another start is under way/i);
     const composeCalls = readFileSync(box.traceFile, "utf8").split("\n").filter((l) => l.startsWith("docker compose "));
     expect(composeCalls).toHaveLength(1);
+
+    // Missing/failing flock exits 1 with its own error, never exit 3 "another start is under way".
+    writeFileSync(join(box.binDir, "flock"), "#!/bin/bash\nexit 2\n", { mode: 0o755 });
+    const flockErr = runScript(["start"]);
+    expect(flockErr.status).toBe(1);
+    expect(flockErr.output).toMatch(/could not acquire lock/i);
+    expect(flockErr.output).not.toMatch(/another start is under way/i);
   });
 
   it("F-T-039-165/226: start fails with exit 1 on compose up failure and any port-probe exit other than 10", () => {
@@ -380,12 +388,16 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     }
 
     putContainer(FAKE_ID);
-    const failInspectWithStdout = runScript(["check"], { FAKE_FAIL: "inspect", FAKE_FAIL_STDOUT: JSON.stringify(PROJECT) });
-    expect(failInspectWithStdout.status).toBe(1);
+    const failInspectRightValue = runScript(["check"], { FAKE_FAIL_INSPECT_WITH_RIGHT_VALUE: "1" });
+    expect(failInspectRightValue.status).toBe(1);
+    const failInspectStop = runScript(["stop"], { FAKE_FAIL_INSPECT_WITH_RIGHT_VALUE: "1" });
+    expect(failInspectStop.status).toBe(1);
+    expect(readContainerRunning(FAKE_ID)).toBe(true);
     const failPortWithStdout = runScript(["check"], { FAKE_FAIL: "port", FAKE_FAIL_STDOUT: EXPECTED_PORTS });
     expect(failPortWithStdout.status).toBe(1);
     const badPsId = runScript(["check"], { FAKE_FORCE_PS_ID: FAKE_ID.slice(0, 12) });
     expect(badPsId.status).toBe(1);
+    expect(badPsId.output).toMatch(/format/i);
   });
 
   it("F-T-039-163/221/242: stop matches labels only, creates data/ if absent, and refuses if data/ cannot be created", () => {
@@ -464,7 +476,9 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(readContainerRunning(OTHER_ID)).toBe(true);
 
     putContainer(FAKE_ID, { service: "other" });
-    expect(runScript(["stop"]).status).toBe(1);
+    const badSvc = runScript(["stop"]);
+    expect(badSvc.status).toBe(1);
+    expect(badSvc.output).toContain(FAKE_ID.slice(0, 12));
     expect(readContainerRunning(FAKE_ID)).toBe(true);
 
     putContainer(FAKE_ID, { service: "livekit\n" });

@@ -95,7 +95,10 @@ const goodAfter = (p: Pair = grown, opts: Options = {}) => side([p], {
 });
 
 test("control: a good single-connection run passes", () => {
-  assert.match(run(side([tcp]), goodAfter()), /^TCP_CHECK peer=0 publisher=tcp:127\.0\.0\.1:17881 subscriber=empty/);
+  assert.equal(
+    run(side([tcp]), goodAfter()),
+    "TCP_CHECK peer=0 publisher=tcp:127.0.0.1:17881 subscriber=empty pairDelta=11456/11007 audioDelta=6500/6200 retiredPair=false",
+  );
 });
 test("control: a good two-connection run passes", () => {
   run(side([tcp]), goodAfter(), side([tcp]), goodAfter());
@@ -118,7 +121,36 @@ test("refuses when no checked connection carries received audio", () => {
   assert.throws(() => run(side([tcp], { audio: ["outboundRtp"] }), goodAfter(grown, { audio: ["outboundRtp"] })));
 });
 test("refuses when the checked connection carried no bytes during the tones", () => {
-  assert.throws(() => run(side([tcp]), goodAfter(tcp)));
+  // Audio delta is under the 256 B skew tolerance so this specifically tests the pair > 0 guard.
+  assert.throws(() => run(
+    side([tcp]),
+    side([tcp], { audioSentBytes: 1_100n, audioReceivedBytes: 1_100n, audioSentPackets: 20n, audioReceivedPackets: 20n }),
+  ));
+});
+test("checks pair growth per side: plenty on publisher cannot cover missing growth on subscriber", () => {
+  const pubBefore = side([tcp]);
+  const pubAfter = side([{ ...tcp, sent: tcp.sent + 20_000n, received: tcp.received + 20_000n }], {
+    audioSentBytes: 2_000n, audioReceivedBytes: 2_000n, audioSentPackets: 20n, audioReceivedPackets: 20n,
+  });
+  const subBefore = side([tcp]);
+  const subAfter = side([{ ...tcp, sent: tcp.sent + 1n, received: tcp.received + 1n }], {
+    audioSentBytes: 5_000n, audioReceivedBytes: 5_000n, audioSentPackets: 30n, audioReceivedPackets: 30n,
+  });
+  assert.throws(() => run(pubBefore, pubAfter, subBefore, subAfter));
+});
+test("refuses duplicate candidatePair, localCandidate, remoteCandidate, or transport IDs within a side", () => {
+  const base = side([tcp]);
+  const dupPair = [...base, { stats: { case: "candidatePair", value: { rtc: { id: "t" }, candidatePair: { nominated: true, localCandidateId: "Lt", remoteCandidateId: "Rt", bytesSent: 1n, bytesReceived: 1n } } } }];
+  const dupLocal = [...base, { stats: { case: "localCandidate", value: { rtc: { id: "Lt" }, candidate: { protocol: "tcp", address: "127.0.0.1", port: 5 } } } }];
+  const dupRemote = [...base, { stats: { case: "remoteCandidate", value: { rtc: { id: "Rt" }, candidate: { protocol: "tcp", address: "127.0.0.1", port: 17881 } } } }];
+  const dupTransport = [...base, { stats: { case: "transport", value: { rtc: { id: "T01" }, transport: { selectedCandidatePairId: "t", bytesSent: 1n, bytesReceived: 1n } } } }];
+  for (const bad of [dupPair, dupLocal, dupRemote, dupTransport]) {
+    assert.throws(() => run(bad, goodAfter()));
+  }
+});
+test("refuses a checked pair whose localCandidate is missing", () => {
+  const withoutLocal = (list: ReturnType<typeof side>) => list.filter((e) => e.stats.case !== "localCandidate");
+  assert.throws(() => run(withoutLocal(side([tcp])), withoutLocal(goodAfter())));
 });
 test("F-T-039-224a: refuses missing, empty, or unresolved selectedCandidatePairId", () => {
   assert.throws(() => run(side([tcp], { omitTransport: true }), goodAfter(grown, { omitTransport: true })));
