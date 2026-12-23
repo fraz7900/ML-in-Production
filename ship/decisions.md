@@ -4714,7 +4714,7 @@ six are the recommended options"). The operator's message, quoted:
   - (c) Undo the round-1 fix and accept both round-1 findings as limits under D-207. This also needs new checks at the new head.
 - Waiting on it: #171, then S5d-2, which completes T-029.
 
-## D-257 (PENDING; asked 2026-12-22 19:08 EST): who merges code PRs
+## D-257 (ANSWERED, see D-261; asked 2026-12-22 19:08 EST): who merges code PRs
 
 - Background: `PROJECT.md` says the human merges everything outside `tasks/**`. A script merged code by a standing rule; the only approval found is `ship/m1-progress.md:1408` (Dec 20, "until 19:15 EST"), with no extension found. The service is off.
 - Question: may the script merge a code PR by itself when Opus and Astra both pass at its head, there is no FAIL at that head, CI is green and it has no conflicts?
@@ -4743,3 +4743,19 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: a `PROJECT.md` PR, then T-042. No T-042 code before the user merges that PR.
 - D-257 (who merges code) was NOT answered: the operator is asking the user. No code PR is merged until then.
 - The operator also confirmed that `PROJECT.md` "Temporary storage" already lets an agent remove its own git-ignored scratch with `agent-scratch-clean` from its own worktree. Every other delete still goes to the user.
+
+## D-261 (2026-12-22, about 19:18 EST): human: answer to D-257 (who merges code PRs)
+
+- Asked by: the operator, in the operator chat. The user answered directly.
+- Question as shown: "May the merge script merge #172 now, and later code pull requests with green CI, Opus and Astra passes and no conflicts? Changes to rules, scripts, workflows and the critical-path list would stay yours. I recommend yes."
+- Answer, verbatim: "Yes to both" (the other question is D-262).
+- Channel: direct answer in the operator chat, relayed by the operator with the text above.
+- What it changes: the standing merge rule (`auto-merge-rule.service`) runs again. The operator reports that it also refuses a head with a FAIL record, drafts, and the old deny list. #172 was merged at c455704d (squash d78cc73d), then #171 at a816ce57 (squash a93c4fe0). `PROJECT.md` gets a PR that records this; the human merges it.
+
+## D-262 (2026-12-22, about 19:18 EST): human: the repository becomes private
+
+- Asked by: the operator, in the operator chat. The user answered directly.
+- Question as shown: "Should I make `fraz7900/ML-in-Production` private? Check https://github.com/settings/billing first. If it shows Pro, I recommend yes now; if not, get the student pack first, unless hiding the strategy matters more to you than protecting `main` in the meantime."
+- Answer, verbatim: "Yes to both".
+- Channel: as D-261.
+- What it changes: the repository is private (checked by the orchestrator at 19:21). GitHub no longer enforces `protect-main` on this plan, but the `PROJECT.md` rule is unchanged: nobody pushes to `main`, force-pushes or deletes it. Actions minutes are limited, so agents batch their pushes. The hold on strategy text in the ledger and in PRs is lifted. Text that was public before may have been copied.
