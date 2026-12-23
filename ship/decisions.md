@@ -5746,3 +5746,10 @@ six are the recommended options"). The operator's message, quoted:
 - 361 (README on PGOPTIONS), 363 (the friend test must check both sides of a friendship every time) and 364 (the seed's token) are taken in when the stack goes onto main.
 - 362 (a refused request to a signed-out account takes about 0.75 ms longer than one to a blocked account, measured inside one process) goes to the list before beta, together with the rate limits.
 - T-041 S6 (talk requests) has to take over the rule of S6: an account without a sign-in is not reachable for strangers.
+
+## D-405 (2026-12-23, 11:16 EST): orchestrator (spec owner): T-041 S5b after its first review: fix pass 1; the end-to-end scripts
+
+- Fresh Opus 687676ef (claude4): FAIL at b224d07d. F-T-041-1141 MAJOR: the required check runs scripts/e2e-consent-call.ts, which still expects the old refusal words. The server code held in 805 combinations. My brief did not name the end-to-end scripts; that was my omission.
+- Fix pass 1 by 9c7c2019 (claude5): 1141, 1142, 1143 (a token request already waiting when the call ends must not wait for the clean-up). 1144 (while ringing, a refusal comes faster if any cause stands; it does not show which) goes to the backlog. Then a fresh Opus (1201 to 1220) and a fresh Astra (1161 to 1180).
+- 1142 belongs to S5a: since S5a a block ends a call as "hangup", and line 225 of the script still waits for "ended". S5a passed both reviews without anybody running that script. The correction moves into S5a when the stack goes onto main, where S5a gets its short fresh reviews anyway.
+- RULE for every server slice from now on: search projects/yaarian/scripts for the words and events that change, and run "npm run test:e2e" once before the push. At the restack it runs for each slice.

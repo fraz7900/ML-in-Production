@@ -1,0 +1,9 @@
+RACE token, hang-up {"rounds":20,"waitedForCleanup":0,"barrierReached":20,"replies":{"403 {\"error\":\"not_accepted\"}":20},"ended":{"200":20},"quickMedianMs":10}
+RACE token, block {"rounds":20,"waitedForCleanup":10,"barrierReached":20,"replies":{"403 {\"error\":\"not_accepted\"}":20},"ended":{"204":20},"quickMedianMs":8}
+RACE accept, cancel {"rounds":15,"waitedForCleanup":15,"barrierReached":15,"replies":{"409 {\"error\":\"conflict\"}":15},"ended":{"200":15},"quickMedianMs":null}
+RACE accept, block {"rounds":15,"waitedForCleanup":15,"barrierReached":15,"replies":{"409 {\"error\":\"conflict\"}":15},"ended":{"204":15},"quickMedianMs":null}
+PROBE hang-up ["waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200"]
+PROBE block ["waited 403 {\"error\":\"not_accepted\"} / 204","waited 403 {\"error\":\"not_accepted\"} / 204","waited 403 {\"error\":\"not_accepted\"} / 204","waited 403 {\"error\":\"not_accepted\"} / 204"]
+OPEN hang-up ["200 ended / 503","200 ended / 503","200 ended / 503"]
+OPEN block ["200 ended / 204","200 ended / 503","200 ended / 503"]
+RINGTOKEN ms {"none":"10.4","consent withdrawn":"4.5","suspended":"4.5"}

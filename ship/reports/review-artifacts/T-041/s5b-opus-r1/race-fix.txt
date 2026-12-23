@@ -1,0 +1,4 @@
+RACE token, hang-up {"rounds":20,"waitedForCleanup":0,"barrierReached":20,"replies":{"403 {\"error\":\"not_accepted\"}":20},"ended":{"200":20},"quickMedianMs":10}
+RACE token, block {"rounds":20,"waitedForCleanup":0,"barrierReached":20,"replies":{"403 {\"error\":\"not_accepted\"}":20},"ended":{"204":20},"quickMedianMs":7}
+PROBE hang-up ["quick 403 {\"error\":\"not_accepted\"} / 200","quick 403 {\"error\":\"not_accepted\"} / 200","quick 403 {\"error\":\"not_accepted\"} / 200","quick 403 {\"error\":\"not_accepted\"} / 200"]
+PROBE block ["quick 403 {\"error\":\"not_accepted\"} / 204","quick 403 {\"error\":\"not_accepted\"} / 204","quick 403 {\"error\":\"not_accepted\"} / 204","quick 403 {\"error\":\"not_accepted\"} / 204"]

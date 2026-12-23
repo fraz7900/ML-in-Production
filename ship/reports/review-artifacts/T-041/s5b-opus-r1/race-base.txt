@@ -1,0 +1,4 @@
+RACE token, hang-up {"rounds":20,"waitedForCleanup":20,"barrierReached":20,"replies":{"503 {\"error\":\"internal\"}":20},"ended":{"200":20},"quickMedianMs":null}
+RACE token, block {"rounds":20,"waitedForCleanup":6,"barrierReached":20,"replies":{"403 {\"error\":\"not_friends\"}":20},"ended":{"204":20},"quickMedianMs":14}
+PROBE hang-up ["waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200","waited 403 {\"error\":\"not_accepted\"} / 200"]
+PROBE block ["waited 403 {\"error\":\"not_friends\"} / 204","waited 403 {\"error\":\"not_friends\"} / 204","waited 403 {\"error\":\"not_friends\"} / 204","waited 403 {\"error\":\"not_friends\"} / 204"]

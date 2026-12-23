@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "b224d07d847c4b8e1c1895155ff7b0dc6d777649",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "687676ef-a753-4f89-a202-a80b9a607894"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T16:16:28.657481+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL by the gate, for one reason outside the server code: the required check `yaarian` runs `npm run test:e2e`, and this slice turns that script red at a line that is green on S5a (F-T-041-1141, MAJOR). The server code itself held in everything I ran. Point 3: 805 cells (moment x cause x asker x token/accept, friend and practice) give the same status and the same stored state on dfe0e94d and b224d07d; only words and log codes changed. Point 1: after an end, every cause gives the same reply, headers and the same 8 statements, and no request waits for a held row; on a live call every cause refuses with one and the same reply. Point 2: 401, own suspension, own settings and a ring that ran out stay named. Point 4: one log line for each request, exact reason where a live call is refused, no ids. Two older timing differences remain (1143, 1144, MINOR, pre-existing), one with a tried one-line fix. For S5c2: once a block skips a held row, the call stays live, so token and accept must go on refusing from the block's commit with the one word `not_accepted`, the token from the plain read without waiting for the row, and the later end by the loop must still read as hang-up, cancel or decline.",
+    "findings": [
+      {
+        "id": "F-T-041-1141",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 304,
+        "title": "The required end-to-end check still expects `no_mutual_consent` and `not_friends` from the token route and now fails",
+        "evidence": "[ordinary mistake] RUN. `.github/workflows/yaarian.yml:40-41` runs `npm run test:e2e` in the required check `yaarian` (PROJECT.md, Protected main: every change lands through a PR whose required checks pass). The slice changes the token route's words but not this script. At b224d07d `npx tsx scripts/e2e-consent-call.ts` exits 1: 'mint with only Alice consenting: expected no_mutual_consent' (line 304). At dfe0e94d the same step passes ('PASS unilateral consent gives 403 no_mutual_consent on an accepted call'). Line 229 expects `not_friends` after a block and is wrong for the same reason; the labels at 231 and 305 name the old words too. The brief asks that each existing test that named a reason now expects `not_accepted`; the text for the pull request does not list this script, and its list of checks does not contain test:e2e. Nobody saw it because the GitHub checks are stopped. Tried in a scratch copy: with `not_accepted` at 229 and 304, and `hangup` at 225 (F-T-041-1142), the whole script passes, audio through LiveKit included. No server change is needed.",
+        "test": "From projects/yaarian: npx tsx scripts/e2e-consent-call.ts. Outputs: data/t041-s5b-opus-r1b/e2e-head.txt and e2e-base.txt; corrected copy: data/t041-s5b-opus-r1b/head/projects/yaarian/scripts/e2e-consent-call.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1142",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 225,
+        "title": "The same script waits for `call.ended` with reason `ended` after a block; since S5a the reason is `hangup`",
+        "evidence": "[ordinary mistake] RUN at dfe0e94d: exit 1, 'timed out waiting for call.ended' in blockDuringCall. So the script is already red on S5a, at a later line than the one in F-T-041-1141. It is not caused by this slice, but the required check stays red until it is corrected too; best in the same fix, or in S5a.",
+        "test": "In the copy of dfe0e94d (data/t041-s5b-opus-r1b/base/projects/yaarian): npx tsx scripts/e2e-consent-call.ts. Output: data/t041-s5b-opus-r1b/e2e-base.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1143",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 45,
+        "title": "A token request that is already waiting when the end commits can still wait for the clean-up, after a block more often than after a hang-up",
+        "evidence": "[missing context] RUN with real connections: the end is stopped just before its commit, the token request waits behind it, then the end commits and the clean-up is held in LiveKit. Head: after a hang-up 0 of 20 requests waited for the clean-up, after a block 10 of 20; every reply is 403 `not_accepted`. Cause: a hang-up holds the pair key shared, so the token already queues on the call row and gets it first; a block holds the pair key exclusive, so the token starts for the row only after the commit and races the clean-up. On the base the same race exists (block 6 of 20, hang-up 20 of 20, with 503). MINOR because the request has to fall into the few milliseconds of the other person's transaction, which nobody can aim at, and there are 20 token requests a minute; the design accepts the like in its row 5. Also: a token parked in the room probe while the call ends waits for the clean-up after both ends alike (4 of 4 each), so the sentence 'without waiting for the clean-up' in the text is true only for requests that begin after the end. TRIED: `lockCall(db, id, me, true)` in mintOnce, with `{ outdated: true }` when it finds no live row. Then 0 of 20 wait after either end, the parked token answers at once too, and the 83 tests of calls-end-neutral, calls-end-twin, rooms-kind, rooms-s4 and rooms-s4-refusal stay green.",
+        "test": "data/t041-s5b-opus-r1b/race.test.ts (results: race-head.txt, race-base.txt, race-fix.txt; the fix is the entry fixLive in vitest.mjs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1144",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 41,
+        "title": "While a call still rings, the time of a refused token shows that some cause stands, though not which",
+        "evidence": "[missing context] RUN. A token for a ringing call is always 403 `not_accepted`. With nothing wrong it goes through the locks: 28 statements, median 10.4 ms, and it waits if the call row is held. With any cause (consent withdrawn, suspended, blocked, not adult, unfriended, not warmed up) it is refused by the plain read: 13 statements, median 4.5 ms, no wait. A changed app of the caller could so notice, before anybody taps Accept, that the pair may no longer call. The reason itself does not show: all causes give the same statements. On the base the reply named the reason outright, so this slice only improves it. Small: withdrawn consent is visible anyway in the reader's own consent view (`mutual`), and S5c1 is to end a ring with a suspended person within about 3 seconds. A possible cure: refuse a call that is ringing and within its time from the plain read, before the pair is looked at; not tried.",
+        "test": "data/t041-s5b-opus-r1b/race.test.ts, 'a token during the ring, by cause'; matrix-head.json, cells token/friend/ringing/*",
+        "decision": null
+      }
+    ]
+  }
+}

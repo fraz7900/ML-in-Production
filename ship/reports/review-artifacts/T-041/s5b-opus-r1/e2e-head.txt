@@ -1,0 +1,33 @@
+PASS declared-adult registration and filtered discovery in both directions
+PASS fixed-prompt request accepted and friendship visible to both sides
+PASS pre-warm-up call creation returns 409 not_warmed_up
+PASS pre-warm-up consent returns 409 not_warmed_up
+PASS chat delivery and consent.updated warmedUp=true for both friends
+PASS mutual consent, call.ringing, acceptance and call.accepted
+PASS non-friend Carol's token request returns 404 not_found
+PASS a friend outside the call gets 404 not_found requesting a token
+PASS non-friend call attempt returns 404 not_found
+PASS non-friend chat attempt returns 404 not_found
+PASS both JWTs carry only expected claims and opaque participant identities
+PASS LiveKit peers see only expected handles and identities, subscribe and receive audio both ways
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: mint with only Alice consenting: expected no_mutual_consent
+    at refused (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-client.ts:90:3)
+    at <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-consent-call.ts:304:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withAcceptedCall (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-consent-call.ts:206:12)
+    at async exercise (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-consent-call.ts:282:19)
+    at async withBackend (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-backend.ts:108:9)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/scripts/e2e-consent-call.ts:370:1) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
