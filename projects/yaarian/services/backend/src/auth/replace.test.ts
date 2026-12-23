@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 
 import { CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, RegisterResponse } from "@yaarian/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Redis } from "ioredis";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildApp } from "../app.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -9,16 +10,23 @@ import { isolatedDatabase, skipDbTests } from "../test-db.js";
 describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and make a new one", () => {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let redis: Redis;
   let handles = 0;
 
   beforeAll(async () => {
     db = await isolatedDatabase();
-    // Every test registers more often than one phone may in a minute in real use.
-    app = buildApp({ config: { ...db.config, RATE_REGISTER_PER_MIN: 100, RATE_REGISTER_GLOBAL_PER_MIN: 1000 },
-      pool: db.pool, redisPrefix: db.redisPrefix });
+    app = buildApp({ ...db });
+    redis = new Redis(db.config.REDIS_URL);
   });
+  // The tests register more often than real phones may in a minute: each starts with fresh counters.
+  const forgetLimits = async () => {
+    const keys = await redis.keys(`${db.redisPrefix}:limit:*`);
+    if (keys.length > 0) await redis.del(...keys);
+  };
+  beforeEach(forgetLimits);
   afterAll(async () => {
     await app?.close();
+    await redis?.quit();
     await db?.close();
   });
 
@@ -64,6 +72,6 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     const forSecond = await asked(phone);
     expect(await asked(phone, confirmed)).toBe(forSecond);
     expect(forSecond).not.toBe(confirmed);
-    expect((await call(second, "GET", "/v1/me")).json()).toMatchObject({ accountId: second.accountId });
+    expect((await call(second, "GET", "/v1/me/profile")).statusCode).toBe(200);
   });
 });

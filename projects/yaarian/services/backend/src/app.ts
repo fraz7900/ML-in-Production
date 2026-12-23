@@ -149,7 +149,7 @@ export function buildApp(options: Options = {}) {
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
-  registerAuth(app, pool, services.rate);
+  registerAuth(app, services);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);
