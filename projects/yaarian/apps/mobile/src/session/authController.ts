@@ -138,6 +138,10 @@ export class AuthController {
   private sessionEpoch = 0;
   /** Kept across failed-erase retries until `signedOut` is published (F-T-033-202). */
   private signOutUnconfirmed = false;
+  /** Between `stop()` and the next `load()`: no trigger does anything. */
+  private stopped = false;
+  /** Counts the calls of `stop()`: what was under way before the last one changes nothing, also after a new `load()`. */
+  private stops = 0;
   private readonly sessionApi: SessionApi | undefined;
   private readonly schedule: (run: () => void, delayMs: number) => () => void;
   private readonly monotonicNow: () => number;
@@ -174,7 +178,21 @@ export class AuthController {
     for (const listener of [...this.listeners]) listener();
   }
 
+  /**
+   * This copy of the app is going away while the app keeps running (Android "back", D-338). No check is left waiting,
+   * no trigger does anything, and whatever is under way (a restore, a renewal, a registration) changes nothing in
+   * memory or storage when it ends. A sign-out under way goes on. A later `load()` makes the controller usable again.
+   */
+  stop(): void {
+    this.stopped = true;
+    this.stops += 1;
+    this.sessionEpoch += 1; // a restore under way is superseded
+    this.loading = null; // so the next `load()` starts a new read
+    this.resetRenewal();
+  }
+
   load(): Promise<void> {
+    this.stopped = false;
     if (this.loading !== null) return this.loading;
     let resolveDone!: () => void;
     let rejectDone!: (error: unknown) => void;
@@ -275,7 +293,7 @@ export class AuthController {
   }
 
   private async maybeRenew(force: boolean): Promise<void> {
-    if (this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
+    if (this.stopped || this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
     if (this.renewAttempt !== null) {
       this.returnedDuringAttempt = true;
       return;
@@ -293,9 +311,10 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
+    const stops = this.stops;
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
-      if (result === TIMEOUT) return;
+      if (this.stops !== stops || result === TIMEOUT) return;
       this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
@@ -317,6 +336,7 @@ export class AuthController {
           .catch(() => undefined),
       );
     } catch (failure) {
+      if (this.stops !== stops) return;
       if (failure instanceof ApiError && failure.status >= 400 && failure.status < 500) this.holdForTheHour(attempt);
       if (failure instanceof ApiError && failure.status === 401) {
         await this.sessionRejected(token);
@@ -334,10 +354,12 @@ export class AuthController {
   async register(form: RegisterForm): Promise<void> {
     if (this.view.state.kind === "signingOut") return; // never start a session while the old one is being erased
     this.update({ busy: true, error: null });
+    const stops = this.stops;
     try {
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
-      if (request === null) return;
+      if (request === null || this.stops !== stops) return;
       const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
+      if (this.stops !== stops) return; // a copy of the app that is gone saves nothing
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -354,6 +376,7 @@ export class AuthController {
         ),
       );
     } catch (failure) {
+      if (this.stops !== stops) return;
       this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
     } finally {
       this.update({ busy: false });
@@ -437,7 +460,7 @@ export class AuthController {
    * after the session already ended, is a no-op and never clears a newer session.
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
-    if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    if (this.stopped || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
