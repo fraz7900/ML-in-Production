@@ -1,6 +1,6 @@
 # T-041 S6: asking somebody for a practice call, and the call that starts from it (server)
 
-Design only, revision 2, 2026-12-23. **Changed sentences carry the number of the finding, [1261] to [1272]** (F-T-041; rulings D-410). **Commits read:** contract, calls, block, loop, limits, maintenance `68b7f3b3`; token and accept refusals `c0be3fae`; friend requests, profiles, `db.ts`, `auth/replace.ts` and 030 `d1b13879` (contains `fa1db22e`, `bba7ef9c`); app `5c6cf724`. Paths are under `projects/yaarian/services/backend/src` unless they start with `app:` (`apps/mobile/src`) or `shared:` (`packages/shared/src`). A = the person who asks, B = the person asked. **(T)** = tried in SQL on migrations 001 to 028 (section 13); everything else is read, not run.
+Design only, revision 3, 2026-12-23. **Changed sentences carry the number of the finding: [1261] to [1272] in revision 2, [1273] to [1278] in revision 3** (F-T-041; rulings D-410). **Commits read:** contract, calls, block, loop, limits, maintenance `68b7f3b3`; token and accept refusals `c0be3fae`; friend requests, profiles, `db.ts`, `auth/replace.ts` and 030 `d1b13879` (contains `fa1db22e`, `bba7ef9c`); app `5c6cf724`. Paths are under `projects/yaarian/services/backend/src` unless they start with `app:` (`apps/mobile/src`) or `shared:` (`packages/shared/src`). A = the person who asks, B = the person asked. **(T)** = tried in SQL on migrations 001 to 028 (section 13); everything else is read, not run.
 
 ## 1. Recommendation
 1. **Two kinds of "no" for A, not nine.** If A cannot see B's profile (blocked, closed, suspended, signed out, unknown, no saved profile), or the language is not in it, the server answers 409 `not_available` at once, **whatever else is true of B** [1261]: A learns nothing that the profile does not say. If A *can* see B, but B cannot or does not want to be asked now (in a call, receiving off, quiet hours, barred, email not confirmed, already five open requests), the request is **stored but never shown to B** (`held`, as in T-048 S4) and runs out. A sees what A sees when B just does not answer.
@@ -47,8 +47,8 @@ Stored word (026, plus one) and what the two see. A request changes once (guard 
 | The server was restarted | - | - | `pending` until the first sweep has stored the end, then `closed` [1262] | yes |
 
 - **One text for every row** in the app, and the same next step: "No practice call this time. {name} may be busy." Never "declined", "offline" or "in a call". While waiting: "If {name} is free, they can answer within a minute." That is true for a held request too.
-- **The app's clock never ends a request** [1262]. It counts the life from the arrival of the 201, not by the phone's own time [1262]. When that is over, the waiting text stays; the app reads the request about 2 s later, and every 2 s after that, until the server says something else than `pending` [1262]. B's card stays as long, and a late tap gets `conflict` [1262].
-- **A late yes:** if A is still on the waiting screen, `accepted` counts and A joins [1262]. If A has left it, or the app was started anew, the app ends the call at once, as after a cancel that met a yes [1262].
+- **The app's clock never ends a request** [1262]. The length is `expiresAt` minus `createdAt`, counted from the arrival of the reply, the event or the list, never against the phone's clock [1277]. For a card that B first gets from the list this can be too long, by up to the whole life; harmless, a late tap gets `conflict` [1277]. When that is over, the waiting text stays; the app reads the request about 2 s later, and every 2 s after that, until the server says something else than `pending` [1262]. B's card stays as long, and a late tap gets `conflict` [1262].
+- **A late yes:** if A is still on the waiting screen, `accepted` counts and A joins [1262]. The app remembers its own request and whether it has joined the call [1274]. It ends the call at once only if this app sent the request, left or cancelled it, and **never joined** [1274]. An app that starts anew during a call it had joined goes on as today, and another phone of A's never ends the call by itself [1274].
 - **No network:** the screen says "No connection. Trying again.", never that there was no call [1262]. If A leaves it, the app sends the cancel as soon as it can; until then a yes can still make a call, which A does not join and the 30-second loop ends (D-302) [1262].
 - **What still shows:** an end before `expiresAt` was not simply missed (accepted in the contract, `shared:talk.ts:55-59`). It fits "not now", a block and another call alike.
 - **Why not 409 for a busy B** (what the comment in `talk.ts:59` suggests): the profile is visible, so 409 would mean "in a call, or barred, or no email, or quiet hours". Someone who asks each minute could then read off when B is on the phone and when B sleeps. S3 rejected "201 and never ring" for friend calls because it needs a call outside the limit; a held request costs one row.
@@ -106,7 +106,7 @@ New folder `talk/`: `routes.ts`, `facts.ts` (the statements), `end.ts` (block, c
 1. `signaling.ts`: **no event for a talk request exists.** New: `talk.request.received` `{ request }`, to B; `talk.request.updated` `{ request }`, to both, without the recipient of a held one. v2 and v3 take them over by themselves; `SERVER_EVENT_TYPES` and the case list of `app:../__tests__/unknownFields.test.ts` grow by two.
 2. `talk.ts`: `TalkRefusalCode` = `not_available`, `email_not_confirmed`, `practice_off`, `day_limit`, `person_limit` [1269]. **`not_available` is only in a comment today** and unknown to `HttpError` (`http.ts:5-8, 16`). The last four are about the person who acts [1269]. The reason for `practice_off`: without it, a barred person would see that nobody ever answers, and would go on asking [1261].
 3. `PracticeRequestFacts` and `PracticeAcceptFacts`: new fact `otherReachable` with the reason `not_reachable` (D-404). At the request: **B's profile is visible to A**, by the same SQL fragment as `GET /v1/profiles/:id` (`profiles.ts:17-19, 54`: active, adult, `profile_set`, and `VISIBLE`, which contains `shown`), moved to `db.ts`, so that the 409 and the profile's 404 cannot drift apart [1267]. At the accept: A still has a sign-in, or the two are friends. Facts are strict, so no caller can forget it.
-4. Comments: `:59`, a refusal because of the other person is `not_available`, **or the request is stored and never shown to them**; `withinLimits` includes the recipient's open requests at the request, not at the accept [1265]; `:28`, clients count down to `expiresAt`, but only the server's word ends a request [1262]; at the request, `blockedEitherWay` includes "line-blocked", at the accept it does not.
+4. Comments: `:59`, a refusal because of the other person is `not_available`, **or the request is stored and never shown to them**; `withinLimits` includes the recipient's open requests at the request, not at the accept [1265]; `:28`, "`expiresAt` minus `createdAt` is the length; count it from the arrival, never against the phone's clock; only the server's word ends a request" [1277]; at the request, `blockedEitherWay` includes "line-blocked", at the accept it does not.
 5. New `PracticeOwnState` = `{ state: "ready" | "practice_off" | "email_not_confirmed" }` [1266]. **1261 needs no change of the contract** (section 8, step 4) [1261].
 6. `ship/critical_paths.txt`: add `projects/yaarian/services/backend/src/talk/**` (the human merges).
 
@@ -120,11 +120,12 @@ New folder `talk/`: `routes.ts`, `facts.ts` (the statements), `end.ts` (block, c
 ## 8. Creating a request
 1. `rate.check`; one snapshot: 401, repeat of the key, own state, B's state. A refused person waits for nobody.
 2. `change`: `lockMembership(A, B)` (pair key exclusive, as for a friend request). Look for the key again.
+   **In steps 1 and 4 "open" means `pending` and `expires_at` later than now**, for A's request, B's request to A and B's five alike; the stored word alone is only for what people read [1278]. Otherwise a run-out request would stop A until a sweep has run [1278].
 3. Tidy up: A's own run-out requests and a run-out one from B to A become `expired`, `ORDER BY id FOR UPDATE SKIP LOCKED`, with their events.
 4. **One statement** reads all facts of both people, the counts and the time. A's own refusals come first. Then **two questions to the same rule** [1261]:
    - *What A can see:* `callEligibility("practice", "request")` with every hidden fact set to its good value. Refused: 409 `not_available` [1261].
-   - *All facts as they are:* refused now, or receiving off, quiet hours, or "A blocked B's closed account" (`lineBlockedSql(B, A)`): **held** [1261]. Otherwise shown.
-   - One table, `Record<keyof PracticeRequestFacts, "seen" | "hidden">`, says which is which: hidden are restriction, email, limits (here B's five) and busy; all others are seen [1261]. A new fact does not compile until it stands in the table [1261]. The rules stay in the contract alone. On the real rule, all 1024 combinations of today's ten facts come out right; revision 1 had 60 wrong [1261].
+   - *All facts as they are:* refused now, or one of the server's own facts is not at its good value: **held** [1261, 1275]. Otherwise shown.
+   - **One table names every fact**, those of the contract and the server's own: `Record<keyof PracticeRequestFacts | keyof ServerFacts, { hidden: boolean; good: boolean }>` [1275]. Hidden in the contract: restriction, email, limits (here B's five), busy; all others there are seen [1261]. The server's own, all hidden: receiving off, quiet hours, "A blocked B's closed account" (`lineBlockedSql(B, A)`), later the two of S6e [1275]. Both questions and test 1b run over this table, so there is no second list, and a new fact of either sort does not compile until it stands there [1275]. The rules stay in the contract alone. On the real rule, all 1024 combinations of today's ten facts come out right; revision 1 had 60 wrong [1261].
 5. `INSERT … ON CONFLICT DO NOTHING`; no row: read by key, then 409 `conflict`. If not held: event to B. This INSERT can still wait, for an accept that holds A's last request; what slips through there is closed by the sweep [1264].
 
 - The key is stored in lower case (026). The same key at the same moment for two people: the unique key lets one through, the other gets `conflict`.
@@ -140,7 +141,7 @@ After a plain check (404, 401, role, state) one transaction. Step 6 is there bec
 | 3 | **One statement**: facts of `PracticeAcceptFacts`, B's own ones apart, and the time. `withinLimits`: at most 20 and at most 2, **this request included**; the recipient's five do not count, B has seen the card [1265] | B's own: `practice_off`, `email_not_confirmed`, `conflict`; else `not_available`. The request stays open and runs out |
 | 4 | `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now) UPDATE … SET status = 'accepted', closed_at = t.now … AND expires_at > t.now` | run out: `expired`, event, commit, 409 `conflict` |
 | 5 | `INSERT INTO calls (kind 'practice', talk_request_id, caller A, callee B, state 'accepted', created_at = accepted_at = t.now, planned_end_at, accept_session_digest) ON CONFLICT DO NOTHING` | somebody is in another call: **roll back everything**, the request is open again; B's own call `conflict`, else `not_available` |
-| 6 | **The statement of step 3 once more**, leaving out the new call [1263]. It waits for nobody, so step 5 stays the last wait [1263] | **roll back everything**, reply as in step 3 [1263] |
+| 6 | **Read again only the facts about the two people, the switch and other calls** (without the new one) [1273]. State, time, binding and limits of the request keep the values settled in steps 3 and 4: it is `accepted` by now, and a yes that was in time stays valid if step 5 waited past `expiresAt` [1273]. It waits for nobody, so step 5 stays the last wait [1263] | **roll back everything**, reply as in step 3 [1263] |
 | 7 | Events after the commit: `talk.request.updated` (`accepted`, `callId`) to both | |
 
 - One time for steps 4 and 5: with two readings of the clock, `closed_at` could fall behind `expires_at`, and 026's check would make a 500 of it. 600 accepts around the last moment: 464 calls, 136 run out, no error (T).
@@ -184,17 +185,18 @@ Order: account keys, pair key, call key, **`talk_requests`**, call row, `room_cl
 | # | Test | Mutant that must turn it red |
 |---|---|---|
 | 1 | **Twin test:** two fresh pairs, everything A gets (replies, events, reads, a second ask, 429) for an unanswered request against each hidden reason; and block and closing against "not now" | `not_available` for one of them; event to B left in; held closed early |
-| 1b | **All pairs of reasons:** each hidden one alone, and with each seen one; the reply depends on the seen ones only [1261] | the mapping by the first reason |
+| 1b | **All pairs of reasons:** each hidden one alone, and with each seen one; the reply depends on the seen ones only [1261]; runs over the table of section 8 [1275] | the mapping by the first reason; one server fact left out of the decision [1275] |
 | 2 | Every 409 `not_available` has the same body and headers; the log names the reason | reason in the reply |
 | 3 | B of a held request: list, `GET`, three actions, events, after each ending; also when B asks A | `held` missing in one place; 026's pair index |
 | 4 | Own state before B's: each own refusal with a B who would also refuse; A without a profile asks in English: 400; B without one: 409, no row [1267]. `GET /v1/me/practice` in its four cases [1266] | order swapped; `profile_set` left out |
+| 4b | Without a sweep: A's request, or B's to A, has run out; A asks again: 201, the old one is `expired` [1278] | the time left out in step 1 [1278] |
 | 5 | Repeat of the key: same row, also after the end and after a block; other choice 409; the same key twice at once | repeat after the checks |
 | 6 | Limits: 20, 2 and 5; held and cancelled count; over the line; B's new account gives no 429; each limit has its word, `person_limit` the same for a B who is well, blocked or closed [1269] | one ending left out; B's line counted |
 | 7 | Fact changes while the create or accept waits for the key (block, busy, sign-out, barred): the later state counts | facts read before the lock |
 | 8 | Accept: two at once; beside cancel, "not now", sweep, block, closing; friend ring and second accept for a shared person in every role | row lock left out; INSERT without `ON CONFLICT` |
 | 9 | Loser of 027: request still `pending`, no call, B's own call `conflict`, A's `not_available` | commit instead of roll back |
 | 10 | Accept at the last moment. Accept held between step 4 and its commit until the time is over: `GET` and list say `pending`, then `accepted` [1262] | two readings of the clock; `closed` by the clock |
-| 10b | Accept waits at step 5 for a call that is rolled back; meanwhile suspension, restriction, switch off: no call, the request stays open [1263] | step 6 left out |
+| 10b | Accept waits at step 5 for a call that is rolled back; meanwhile suspension, restriction, switch off: no call, the request stays open [1263]. The same wait past `expiresAt` with nothing else changed: the call is made [1273] | step 6 left out; state or time of the request read again [1273] |
 | 10c | B accepts A's second request of the day, A's 20th, and one of five open ones [1265] | the comparison of the create |
 | 11 | Repeated accept: same session, other session, after the end, by A | session not compared |
 | 12 | Sweep: B in a call when asked: the **held** row stays; a shown one made while an accept of B's or A's commits: closes [1264]; B enters a call: held and ordinary close in the same pass; A in a call: the same [1264]; a locked row is skipped and comes again | comparison left out for held ones; used for shown ones, or on A's side [1264] |
@@ -202,7 +204,7 @@ Order: account keys, pair key, call key, **`talk_requests`**, call row, `room_cl
 | 14 | No push and no VoIP for any step | `delivery.standard` added |
 | 15 | Section 11 | each condition of `MUST_END` removed |
 
-For the screens slice: a yes after `expiresAt`, on the screen and after leaving it; no network [1262].
+For the screens slice: a yes after `expiresAt`, on the screen and after leaving it; no network [1262]; restart after joining, and a second phone: neither ends the call [1274]; phone clock five minutes ahead and behind: the same countdown [1277].
 **Existing tests that change on purpose:** `email-confirmed-at.test.ts:20` (its list of files that may read the column gets `talk/facts.ts`), `lock-sites.one-live-call.test.ts:36` (second place), `contracts.test.ts:745` and `unknownFields.test.ts:244` (two events), `talk.test.ts` (new fact), `talk-schema.test.ts` (index, status list). The builder searches for more and names them.
 
 ## 13. Old server, old app, slices
@@ -212,8 +214,8 @@ For the screens slice: a yes after `expiresAt`, on the screen and after leaving 
 | Slice | Content | Lines, estimated | Waits for |
 |---|---|---|---|
 | S6-0 | Section 6 | 140 | - |
-| S6a1 [1272] | 031, facts, decision in two steps, create, own refusals; tests 1 (replies and events), 1b, 2, 4, 5, 7 (create) | 300 | S6-0, T-048 S4 and S6, S5a on main |
-| S6a2 [1272] | Both reads, limits, own state; tests 3 (reads), 4 (own state), 6 | 300 | S6a1 |
+| S6a1 [1272] | 031, facts, decision in two steps, create, own refusals, **the three counts and the limits for each minute** [1276]; tests 1 (replies and events), 1b, 2, 4, 4b, 5, 7 (create) | 340 | S6-0, T-048 S4 and S6, S5a on main |
+| S6a2 [1272] | Both reads, own state, the wide tests of the limits [1276]; tests 3 (reads), 4 (own state), 6 | 260 | S6a1 |
 | S6b | "Not now", cancel, sweep, events of block and closing, `USED`; tests 1 and 3 (all endings), 12, 14 | 390 | S6a2, T-048 S3b |
 | S6c | Accept, `practice-start.ts`, lock scan; tests 7 (accept), 8 to 11, 13 | 430 | S6b; D-409 [1270] |
 | S6d | The proof of section 11, README | 300 | S6c, S5b, S5c1, S5c2, S5c3 |
