@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "b0c9cdb2788b5bdc895f8925bac4f6c94b3e3e3b",
+  "base": "15400159b5a829c2eae829e45526ebe4245641a6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3ae2e43a-a4d4-4fea-8503-0aafe8800af0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:19:16.945888+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at b0c9cdb2788b5bdc895f8925bac4f6c94b3e3e3b against 15400159. 12 new MAJOR and 1 new MINOR. Hold the two-phone trial. The launch link splits in the remote shell, cleanup can affect later work, and Ctrl-C can still allow an install on phone 2. All 13 checks reproduced with stand-ins, a local shell and scratch notes. Real Docker success was reported by the orchestrator. No real devices, adb, services, full suite, terminal hangup or reboot exercised here. Before the trial verify the device-side health probe, full launch intent and USB reconnect behavior on both phones. The later screen and measurement are outside this review.",
+    "findings": [
+      {
+        "id": "F-T-039-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 257,
+        "title": "The phone shell splits the launch link and step 6 reports failure",
+        "evidence": "[ordinary mistake] Design §3 specifies a full deep link and package. adb shell joins arguments with spaces without escaping them (https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/commandline.cpp#792). The double in phone-call-test.test.ts:134 accepts any am start. Feeding the actual joined arguments to /bin/sh with an am stand-in gave exit 127. The shell backgrounded am with a URL ending in 8081 and tried to run the package name as a second command. The runner then tears down the test. Quote the URI for the remote shell and assert the arguments received by am.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 901, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-902",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 302,
+        "title": "Ordinary cleanup deletes a replacement reverse mapping",
+        "evidence": "[ordinary mistake] S4.3 requires removing only mappings made by this run. After a successful add, the test changes phone port 8081 to point to host 9999 before cleanup, as after reconnecting and remapping. The added branch removes tcp:8081 unconditionally and the replacement disappears. Check the current target before removing even a previously successful mapping.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 902, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-903",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 87,
+        "title": "A delayed second --stop closes the next run’s recovery note",
+        "evidence": "[ordinary mistake] S4.4a promises one run per folder and S4.3 requires crash recovery. Stop bypasses acquireRunGuard. Pause one stop at the database, let another finish, start a new run, then resume the first stop at step 7. phone-test-stop.ts:239 overwrites the active note with the old stopped marker. A crash then leaves no recovery record. Serialize stop with other stops and starts from before reading the note through its last write.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 903, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-904",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 391,
+        "title": "Retrying a database failure stops a later app and removes its mapping",
+        "evidence": "[ordinary mistake] S4.3 requires each cleanup once and only for this run. Let all phone cleanup succeed and only the database drop fail. The saved note still says appOpened and lists all old ports. Open the app again and restore a separate 8081 to 8081 mapping on that phone. The recommended --stop issues both am force-stop and reverse --remove tcp:8081. Persist only outstanding phone work, including on partial --stop retries.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 904, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-905",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 338,
+        "title": "Ctrl-C during the first install still installs on the second phone",
+        "evidence": "[ordinary mistake] Design §3 says Ctrl-C stops the test at any time. Invoke the handler twice during phone 1's install. After acknowledging both interrupts, the runner launches phone 1, installs on phone 2 and launches phone 2. The install persists. runSteps checks the signal only outside step.run(). Check cancellation between operations and before touching each new phone while still running cleanup.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 905, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-906",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 235,
+        "title": "A failed package lookup is treated as permission to install",
+        "evidence": "[ordinary mistake] S4.3 permits installation only when the app is missing. Simulate a failed pm path with device offline, then a responding phone. The runner immediately issues install without establishing absence. Only one literal stderr phrase prevents this. A compatible installed build can be replaced (https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/pm/PackageManagerShellCommand.java#3420). Require a successful presence check that distinguishes absence from transport failure.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 906, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-907",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 191,
+        "title": "An untracked live backend does not prevent database deletion",
+        "evidence": "[ordinary mistake] PR #204 promises the database stays while the backend is running. With an untracked Backend entry and processExists true, --stop warns the PID is still present but calls dropDatabase anyway. The untracked loop never sets backendStillRunning. Retain the database until the backend can be ruled out.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 907, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-908",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 175,
+        "title": "The port conflict check rejects free ports and suggests removing the wrong mapping",
+        "evidence": "[ordinary mistake] Design §3 step 5 checks the four phone ports. A list containing only tcp:30001 to tcp:9000 rejects 3000, and tcp:9000 to tcp:8081 rejects 8081. Substring matching checks both columns and prefixes. Neither suggested removal targets the listed mapping, so retries fail even after replacing the literal <serial> placeholder. Match the exact device-side endpoint and give actionable guidance that preserves unrelated mappings.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 908, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-909",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 114,
+        "title": "Slow USB checks falsely reject a synchronized phone",
+        "evidence": "[ordinary mistake] Design §3 requires the phone clock to be within ten seconds of the computer. Advance both clocks together by 11 seconds during device queries. Step 1 reports clock drift because phone-call-test.ts:196 sampled host time before listing either phone. Sample per device around its date request and distinguish excessive request delay from clock skew.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 909, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-910",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test-messages.ts",
+        "line": 80,
+        "title": "Metro startup failure prints the user’s absolute home path",
+        "evidence": "[ordinary mistake] Review brief point 5 excludes home paths from the screen. Simulate an early Metro exit with the default log path. The emitted step 4 failure contains the entire absolute path under /home/, including the account and checkout. The timeout message does the same. sanitizeText does not apply filterLogLine's path rule. Show data/phone-test-metro.log relative to the documented working directory.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 910, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-911",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 316,
+        "title": "A failed recovery note write still allows new mappings",
+        "evidence": "[ordinary mistake] PR #204 documents recording intent before each mapping so --stop can recover after a crash. Make the note unwritable after a successful step 2 and before the first add. The warning appears but the runner continues issuing --no-rebind while the last readable note has no phone ports. A crash there leaves --stop unable to find them. Check saveNote's result before proceeding, including before opening the app at line 343.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 911, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-912",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 70,
+        "title": "An unreadable tracked PID is reported gone and recovery is closed",
+        "evidence": "[ordinary mistake] PR #204 requires waiting for actual process exit and retaining the database while the backend runs. For a previously tracked backend, return null on the later start-time read while processExists is true. --stop skips the PID, invokes dropDatabase, writes stopped and returns 0. Distinguish unknown identity from a confirmed exit or different start time at every poll. Leave the process unsignalled and recovery pending when identity is unknown.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 912, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-913",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 324,
+        "title": "A missing phone-side curl gives no way forward",
+        "evidence": "[ordinary mistake] With exit 127 from shell curl, step 5 reports only that the phone could not reach /health. This is indistinguishable from a failed mapping or an unhealthy backend. Check probe availability and give a fixed diagnostic or use a supported alternative. Actual curl availability on the two phones remains unknown.",
+        "test": "data/phone-command-astra-r1/checks.mjs (case 913, run node data/phone-command-astra-r1/checks.mjs from the worktree root)",
+        "decision": null
+      }
+    ]
+  }
+}

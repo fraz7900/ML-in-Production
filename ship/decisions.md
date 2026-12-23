@@ -5898,3 +5898,9 @@ six are the recommended options"). The operator's message, quoted:
 - S4.1 at 1a6da150 (601 lines, accepted; more than half tests): pairing of two phones, also run with two clients against the real backend. Fresh Opus (F-T-039-1061 to 1080), fresh Astra (1081 to 1100).
 - S4.2a: the call; after it two people can hear each other. S4.2b: statistics and the reading line (needed for measuring, S4.4d2).
 - callRuntimeFor gets an option captureEnabled whose default stays the constant false (captureConfig.ts); only the test screen passes it, nothing in src/ does, and a test holds that. No switch for users changes.
+
+## D-428 (2026-12-23, 14:19 EST): orchestrator (spec owner): the phone test command after its Astra review: fix pass 1
+
+- Fresh Astra 3ae2e43a (codex-personal): FAIL at b0c9cdb2 for the whole command (15400159..b0c9cdb2): 12 MAJOR, 1 MINOR (F-T-039-901 to 913), all reproduced with stand-ins. No test with real phones before they are repaired.
+- Why the Opus reviews had passed it: each looked at one slice, and the doubles in the tests were kinder than the real tools (for example adb shell joins its arguments with spaces, so an unquoted & cuts the link that opens the app). From now on the double of adb shell hands the joined words to a real shell.
+- Fix pass 1 = S4.4f by the author (6ce79c9b, claude3, brief T-039/s4-4f-brief.md), all thirteen. Then a fresh Opus (F-T-039-1161 to 1180) and a fresh Astra (1181 to 1200) on the whole command. 1041 to 1045 follow as S4.4g; they do not keep a person from starting.
