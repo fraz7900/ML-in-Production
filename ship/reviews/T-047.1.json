@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "81af5c13aa3a67b571f4125a2d85be316e1a635b",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "ef006ef0-78c3-4e59-9365-5a82b898b69c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:48:20.838483+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 81af5c13 (round 1, Opus second reviewer). One open MAJOR: the poll added to accept-marker.test.ts waits for a ring push that the server rightly may never send, so the test now fails with a correct server in two orders in which it passed on the base. The rest of the slice holds: the config is read by the CI command, no test is lost, I found no test whose only proof was the old 5 s limit, and I found no way in which neighbouring files disturb each other. The 503 was a 1 s lock wait on the pair key, not the 2 s total; load is plausible but not proven. Not verified: behaviour on a GitHub runner with Postgres inside the 2 cores; the full suite (not run by me); why the pair key was held for more than 1 s in run4.",
+    "findings": [
+      {
+        "id": "F-T-047-1",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 474,
+        "title": "The new poll waits for a ring push that may never come, so the test fails with a correct server",
+        "evidence": "[ordinary mistake] scripted() creates the call, opens a WebSocket, empties `voip` (line 464), accepts, and only then polls for call.ringing. Two legal orders make the poll fail after its 1 s default. LATE: the accept commits before the push job reads the call; deliverRing (calls/routes.ts) then returns no payload because the call no longer rings, which backend README line 51 documents (eligibility is checked immediately before dispatch). EARLY: the push arrives before line 464 empties the list. Reproduced with a 300 ms delay in each place: base 3 passed in both cases, head 2 failed in both cases. The second test ('keeps every identifier, hash, digest and canary out of ...') compares no runs and could not fail this way before; it now fails too. Broken criterion: ci-time-s1-brief.md and the PR text (a race fix that weakens nothing; a suite that stays green with four files at once, D-317). The author's proof delays the push provider, after the server has decided to send, so it covers neither order. In run1 the first pass recorded no push at all; the test's provider stub records synchronously after the read, so run1 most likely was one of these two orders and would still fail at head (inference). Natural margin: the push came 5 to 14.5 ms after the clear when idle and 3.7 to 79.3 ms on one shared core, and at least 11.5 ms before the accept reply; neither order occurred in 120 undelayed passes. Smallest fix, tried: move `voip.length = 0;` to before `const scenario = await ringing();`, and directly after ringing() add `await expect.poll(() => voip.some((push) => push.payload.callId === scenario.callId)).toBe(true);`, and drop the poll at line 474. Whole file with this fix: 23 of 23, also with the late and the early delay (69 of 69), and 10 of 10 repeats of the A4 group on one core. The ring stays in what both tests inspect (checked: exactly one push, of this call), and a push caused by the accept is still seen.",
+        "test": "data/t047-s1-opus-r1/repro/repro-late-head.test.ts and repro-early-head.test.ts (red); repro-late-base.test.ts and repro-early-base.test.ts (green); repro-fixed.test.ts, repro-fixed-late.test.ts, repro-fixed-early.test.ts (green). Copy to services/backend/src and run: npx vitest run src/<file> -t 'A4 privacy'",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 94,
+        "title": "The 503 of run4 was the 1 s lock limit on the pair key; that load caused it is plausible but not shown",
+        "evidence": "[missing context] The sixth reply was the v3 ON of one friend racing the legacy ON of the other (round 2). The local Postgres log has 'canceling statement due to lock timeout' for SELECT pg_advisory_xact_lock_shared($1, $2) at 09:05:54.748 UTC. The test ran from 09:05:43.589 to 09:05:55.754, and a v3 reply is held for 2 s, so the request arrived at about 09:05:53.75: exactly the 1 s lock limit (CONSENT_CAPS, consent/v3.ts:41), not the 2 s total. In the author's run1, run2, run3b and run4 the test consent-receipts '1402' was running at one such timeout per run; the one at 09:05:54.748 is extra and fits only this test. So another writer, by the code the legacy ON, kept the pair key for more than 1 s. No deadlock was logged at that moment, and by reading the lock order I see no cycle. Neighbouring tests at that moment took their usual time, which does not support a general stall. I could not reproduce it: 72 legacy writes against v3 writes on one core with a neighbour, all 200, slowest 294 ms. Note that Postgres' deadlock_timeout is also 1 s, so a real deadlock on this path could appear as the same 503. Keeping the test strict, with no retry, is right. Suggested for the backlog item of D-329: also set log_lock_waits=on in the compose Postgres, so that the next case names the holder.",
+        "test": "data/t047-s1-opus-r1/repro/probe-pairkey.test.ts (does not reproduce); attribute.py; docker logs yaarian-postgres-1",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Four statements in the pull request text are not right",
+        "evidence": "[ordinary mistake] (1) 'Fix the pre-existing voip push race': not fixed, see F-T-047-1. (2) 'expect.poll/vi.waitFor with explicit timeouts': at least 42 expect.poll calls have no timeout and use Vitest's 1 s default, which this change does not raise; these are the likeliest next failures under load, so the text should say so. (3) 'vitest list --json skips describe.skipIf suites': the cause is that vitest list in 5.1.2 reads files statically by default. With --staticParse=false it loads them. (4) The 503 is described only as 'under load', see F-T-047-2. The run numbers I checked against the logs (files, tests, failures, times, connection peaks) are correct.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/vitest.config.ts",
+        "line": 5,
+        "title": "The new config file is outside the type check",
+        "evidence": "[missing context] services/backend/tsconfig.json includes only src, so npm run typecheck does not read vitest.config.ts. A later misspelt or renamed option (S3 edits this line) could be missed, and CI could go back to one worker with only the run time showing it. Adding the file to the type check would close it.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-5",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 264,
+        "title": "A ring push can leave for a call that has just been accepted",
+        "evidence": "[missing context] The push job reads 'still ringing' and then hands the push to the provider. An accept that commits between the two is not seen. Reproduced: read held, second session accepts (200, state accepted), read released, then one call.ringing push goes out. Old: this pull request changes no server code, and README line 51 documents that a push cannot be recalled. Today nobody can meet it, because no push sender is connected. Once one is, a person who answers very quickly could have a phone (the same one, or another one signed in to the account) ring for a call that is already running; a second session that then accepts gets 409 conflict. For the push-sending task: the app must check the call's state before or right after it shows the ring, and stop it.",
+        "test": "data/t047-s1-opus-r1/repro/probe-stale-ring.test.ts, test 'STALE RING' (green = the push is sent after the accept)",
+        "decision": null
+      }
+    ]
+  }
+}
