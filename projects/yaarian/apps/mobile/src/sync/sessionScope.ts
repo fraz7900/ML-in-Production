@@ -1,7 +1,7 @@
 /**
  * The session scope (design: docs/client-sync.md sections 1 and 6). It opens when a session becomes signed in and
- * closes when it ends. `AppRoot` owns it (through `ScopeOwner`), NOT the `SignedInApp` tree, so unmounting a screen
- * cancels nothing. It holds the session-pinned `ApiClient`, the `EventBus`, one object per synced thing (created lazily
+ * closes when it ends. The app's owner holds it (`session/appOwner.ts`, through `ScopeOwner`), NOT a screen, so
+ * unmounting a screen cancels nothing. It holds the session-pinned `ApiClient`, the `EventBus`, one object per synced thing (created lazily
  * through `owned`, kept until the scope closes), and a generation that guards late completions.
  */
 import type { ApiClient } from "../api/client";
@@ -129,7 +129,7 @@ export function openScope(options: {
   return scope;
 }
 
-/** What `AppRoot` keeps next to the `AuthController`: at most one scope that is not closed. */
+/** What the app's owner keeps next to the `AuthController`: at most one scope that is not closed. */
 export class ScopeOwner implements SessionHooks {
   private scope: SessionScope | null = null;
 

@@ -7,9 +7,12 @@ T-018.2 (fix pass 2, D-034), PROJECT.md "Accepted limitation: M1 delivery model"
 ## 1. One owner: the session scope
 
 A `SessionScope` opens when a session becomes signed in and closes when it ends. It lives next to `AuthController` in
-`AppRoot`, NOT in the `SignedInApp` tree (that unmounts when the state leaves `signedIn`). Per session it holds the
-session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus` and socket, one `Resource` per synced object
-(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. Screens read with
+the app's owner (`session/appOwner.ts`, one for the running app, D-342), NOT in a screen: `AppRoot` and the
+`SignedInApp` tree only show it, and unmounting them closes nothing in it. Per session it holds the
+session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus`, one `Resource` per synced object
+(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. The event socket is NOT the
+scope's: it belongs to the screen (`SignedInApp`), which opens it, publishes what arrives into the scope's `EventBus`,
+and closes it when it goes away. Without a screen there is no socket and no event arrives. Screens read with
 `useSyncExternalStore(resource.subscribe, resource.getSnapshot)` and call `resource.intend(field, value)`. Unmounting
 only unsubscribes; nothing a screen does cancels a mutation. Screens get a synced object only through
 `scope.owned(key, create)`: one object per key until the scope closes, and none from a draining or closed scope. The
@@ -132,7 +135,7 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
      to that session's token with a 5-second timeout (no-op `onUnauthorized`). The 10-second bound applies to the drain
      (5 s) and the DELETE (5 s) only; the phone's own storage (`SessionStore.clear`) has no deadline. Registration is
      shown only after cleanup AND drain + DELETE settle; a cleanup failure keeps its warning with retry, and any DELETE
-     outcome other than 204 or 401 keeps an unconfirmed notice until `signedOut` is shown.
+     outcome other than 204 or the server's own 401 (body `unauthorized`) keeps an unconfirmed notice until `signedOut` is shown.
 - **A 401** outside sign-out closes the scope with no drain: the token is dead, pending entries are dropped.
 - **Restart guarantee (narrowed, F-T-018-6):** a restart never restores the account ONCE the cleanup intent is durable.
   The intent is best effort and queues behind earlier saves; a restart before it lands may restore the account (a

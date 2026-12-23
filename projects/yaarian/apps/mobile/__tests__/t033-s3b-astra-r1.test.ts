@@ -1,6 +1,8 @@
 /**
  * Cases 401 and 410 of the stopped Astra review of T-033 S3b (D-338), taken over with only the types changed (lint).
  * All transport and storage are in memory.
+ * S3c (D-342): one store and one fetch for both screens, as in the running app; the second screen sends no renewal
+ * of its own, so the record of which screen sent one is gone. "Nobody signed out comes back" is unchanged.
  */
 import { AppState } from "react-native";
 import { AppRoot } from "../App";
@@ -33,31 +35,29 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
   jest.useFakeTimers({now:BASE,doNotFake:["nextTick","setImmediate","queueMicrotask"]});
   jest.spyOn(AppState,"addEventListener").mockImplementation(() => ({remove() {}}) as ReturnType<typeof AppState.addEventListener>);
   const storage = memoryStorage({"yaarian.installId": INSTALL_ID, [KEY]:JSON.stringify(seed(DAY))});
-  const mounts:number[]=[];
   let online=false, deleted=false;
-  async function mount(id:number) {
-    const store = new SessionStore(storage, () => INSTALL_ID);
-    const root = mountShimmed(AppRoot as unknown as (props: object) => Element, {origins:{http:"https://api.example.test",ws:"wss://api.example.test"},store,
-      fetchImpl: async (url:string,init:RequestInit) => {
+  const store = new SessionStore(storage, () => INSTALL_ID);
+  const fetchImpl = async (url:string,init:RequestInit) => {
         if(init.method==="DELETE") {
           deleted=true;
           if(confirmed) return status(204);
           throw new Error("offline");
         }
         if(url.endsWith("/renew")){
-          mounts.push(id);
           if(!online) throw new Error("offline");
           return confirmed ? status(401) : ok();
         }
         return jsonResponse({...sessionOf("B"),handle:"chai_liker",expiresAt:iso(BASE+30*DAY),ageAssurance:"declared"},201);
-      }});
+  };
+  async function mount() {
+    const root = mountShimmed(AppRoot as unknown as (props: object) => Element, {origins:{http:"https://api.example.test",ws:"wss://api.example.test"},store,fetchImpl});
     root.render(); await flush();
     return {root, element:root.render()};
   }
-  await mount(1);
+  await mount();
   mockCleanup.splice(0).reverse().forEach(cleanup=>cleanup());
   jest.advanceTimersByTime(5000);
-  const current=await mount(2);
+  const current=await mount();
   current.element.props.onSignOut(); await flush();
   expect(storage.data.has(KEY)).toBe(false);
   expect(deleted).toBe(true);
@@ -70,7 +70,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
   jest.advanceTimersByTime(14000); await flush();
   const saved=storage.data.get(KEY);
   const who = saved === undefined ? "none" : JSON.parse(saved).accountId===sessionOf("A").accountId ? "old" : "new";
-  expect({mounts,who}).toEqual({mounts:[1,2],who:replacement?"new":"none"});
+  expect(who).toEqual(replacement?"new":"none");
 });
 
 test("410 ten-second timeout at start, sixty-five seconds left",async()=>{

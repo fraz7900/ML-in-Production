@@ -27,6 +27,7 @@ describe("storage across session generations (M3)", () => {
     const accounts = [accountFor("A"), accountFor("B")];
     const register = jest.fn(async () => ({ ...sessionOf("A"), sessionToken: tokens.shift()!, accountId: accounts.shift()!, ageAssurance: "declared" }) as never);
     const auth = new AuthController(store, register);
+    await auth.load();
     await auth.register(FORM);
     await auth.settled();
     const gate = deferred();

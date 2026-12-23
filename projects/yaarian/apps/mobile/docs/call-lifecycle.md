@@ -359,6 +359,12 @@ The REST session credential stays in the authorization header or the app event s
 
 ## Call runtime and session ownership
 
+**To settle before calls are switched on (T-033 S3c, D-342):** the call runtime lives in the session scope, which lives
+as long as the running app and not as long as a screen. Taking the screen down therefore ends no call: it would go on
+with no screen until a screen returns or the app's process ends. The event socket belongs to the screen, so without a
+screen no events arrive either: a hang-up or a block by the other person is not heard. A microphone that is on with no
+screen must not happen. Neither capture nor calls may be switched on until that is settled and tested.
+
 Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the call API, the room adapter and one
 `CallController` for one signed-in session and subscribes it to the session event bus. It implements `ScopeOwned`: a
 scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,

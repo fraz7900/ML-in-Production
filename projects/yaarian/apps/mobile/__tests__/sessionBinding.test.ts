@@ -37,6 +37,7 @@ async function controllerSignedInAs(...tokens: string[]) {
   const queue = [...tokens];
   const register = jest.fn(async () => ({ ...sessionFor(queue.shift()!), ageAssurance: "declared" }) as never);
   const controller = new AuthController(new SessionStore(storage, () => INSTALL_ID), register);
+  await controller.load();
   return { controller, storage };
 }
 

@@ -430,6 +430,7 @@ describe("a dropped key named like private data", () => {
     const storage = memoryStorage();
     const client = clientFor(everywhere(REPLIES.register!.reply));
     const app = new AuthController(new SessionStore(storage, () => INSTALL_ID), (body) => client.register(body));
+    await app.load();
     await app.register(REGISTER_FORM);
     await app.settled();
     expect(app.getView().state.kind).toBe("signedIn");

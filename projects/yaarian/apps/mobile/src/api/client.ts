@@ -57,7 +57,7 @@ export interface RequestSpec<T> {
   response: z.ZodType<T> | null;
   /** Require this exact HTTP status on a 2xx reply (e.g. 200 for session renewal). */
   expectedStatus?: number;
-  /** Decide from the HTTP status alone without reading any response body (204 resolves, anything else throws). */
+  /** Decide from the HTTP status (204 resolves, anything else throws); only a 401's body is read, for its code. */
   statusOnly?: boolean;
   authenticated?: boolean;
   /** Extra request headers (a call adapter's `Call-View`); never overrides Accept, Content-Type or Authorization. */
@@ -158,7 +158,8 @@ export class ApiClient {
         this.options.onUnauthorized?.(token);
       }
       if (response.status === NO_CONTENT) return undefined as T;
-      throw new ApiError(response.status === HTTP_UNAUTHORIZED ? "unauthorized" : "invalid_response", response.status);
+      const code = response.status === HTTP_UNAUTHORIZED ? errorCodeFromBody(await readJson(response)) : "invalid_response";
+      throw new ApiError(code, response.status);
     }
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
     if (!response.ok) {
