@@ -42,6 +42,7 @@ async function joinedChain() {
   const capture: CaptureBridge = { requestPermission: () => Promise.resolve("granted"), acquire: () => Promise.resolve(t.track) };
   const media = createLiveKitMedia({
     sessionId: "S1",
+    environment: "test",
     createRoom: () => t.wrapper,
     audio: createAudioQueue(new FakeAudioBridge([])),
     capture,
@@ -347,7 +348,8 @@ describe("transport statistics of the publishing connection", () => {
   const ADDRESS = "203.0.113.7";
   const entries = [
     ["T01", { type: "transport", selectedCandidatePairId: "CP1" }],
-    ["CP1", { type: "candidate-pair", remoteCandidateId: "R1", state: "succeeded" }],
+    ["CP1", { type: "candidate-pair", localCandidateId: "L1", remoteCandidateId: "R1", state: "succeeded" }],
+    ["L1", { type: "local-candidate", candidateType: "host" }],
     ["R1", { type: "remote-candidate", protocol: "tcp", port: 7881, address: ADDRESS, ip: ADDRESS }],
   ];
 

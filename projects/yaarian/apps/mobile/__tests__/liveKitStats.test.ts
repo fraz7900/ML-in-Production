@@ -72,4 +72,15 @@ describe("selected transport from a stats report", () => {
     for (const value of unknown) expect(readSelectedTransport(value)).toBeNull();
     expect.assertions(unknown.length);
   });
+
+  test("a missing or unknown local candidate is null, never treated as a non-relay", () => {
+    const cases: unknown[] = [
+      report({ pair: { localCandidateId: undefined } }),
+      report({ pair: { localCandidateId: "L9" } }),
+      report({ extra: [["L1", { type: "local-candidate", id: "L1", protocol: "tcp", port: 40000 }]] }),
+      report({ extra: [["L1", { type: "local-candidate", id: "L1", protocol: "tcp", port: 40000, candidateType: 123 }]] }),
+    ];
+    for (const value of cases) expect(readSelectedTransport(value)).toBeNull();
+    expect.assertions(cases.length);
+  });
 });

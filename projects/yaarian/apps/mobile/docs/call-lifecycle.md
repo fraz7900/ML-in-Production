@@ -381,7 +381,9 @@ Fix pass (F-T-015-601, 602): a (un)mute that settles after teardown stops the ow
 owned publication by identity. `refreshTriggers` re-reads the live call (`controller.refresh()`) on every socket
 `open` (the handler in `SignedInApp`) and on every app foreground (`CallLayer` through `AppState`), including during
 joining and active. Known follow-ups, none reachable while the rollout switches are off: mute, speakerphone and
-speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607); the
+speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607), and
+a mute requested while `publishAudio` is still pending returns early in `liveKitMedia.ts` before the raw track is
+disabled and is applied only after the publish resolves (F-T-039-61; fix before S5); the
 native audio queue must be process-wide when the flag-on bridges land (F-T-015-604); the call overlay should also
 mount on the profile-setup and profile-wait screens (F-T-015-606).
 

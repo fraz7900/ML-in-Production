@@ -16,7 +16,8 @@ export interface SdkRoomLike extends Pick<PublicationRoom, "on" | "off"> {
 export interface SdkMediaRoom extends MediaRoom {
   /**
    * The transport and remote port of the connection this phone publishes on, or null when unknown. It says nothing about
-   * the receiving connection.
+   * the receiving connection. A transport reading is not proof that audio flows: bytes sent and received are checked
+   * separately.
    */
   readPublishTransport(): Promise<SelectedTransport | null>;
 }
@@ -33,7 +34,7 @@ const noop = (): void => undefined;
 /** A live raw audio track, or null: nothing else (least of all a camera) may reach the SDK. */
 function rawAudio(track: CaptureTrack): MediaStreamTrack | null {
   const raw = (track as Partial<PublishableCaptureTrack>).mediaStreamTrack;
-  return raw !== undefined && raw.kind === "audio" && raw.readyState === "live" ? raw : null;
+  return raw !== undefined && raw !== null && raw.kind === "audio" && raw.readyState === "live" ? raw : null;
 }
 
 /** A stop that throws must not keep the other tracks running or the connection open. */

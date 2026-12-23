@@ -66,6 +66,9 @@ export function createSdkPublication({ room, track, local, isClosed, stopTrack }
     get sdkTrackMuted(): boolean {
       return local.isMuted || local.isUpstreamPaused || !isPublished();
     },
+    // Known limit (F-T-039-61): a mute requested before publishAudio finishes returns early in `liveKitMedia.ts`
+    // (`applyMute` sees `publication === null`) and reports done while the raw track is still open; the mute applies
+    // only after `publishTrack` resolves. Fix in `liveKitMedia.ts` before shipping a mute button (T-039 S5).
     setMuted: async (muted) => {
       wantMuted = muted;
       if (muted) await local.mute();

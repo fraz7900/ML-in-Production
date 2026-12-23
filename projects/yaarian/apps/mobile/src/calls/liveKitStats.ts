@@ -44,13 +44,17 @@ function selectedPair(report: ReportLike): Entry | null {
 const referenced = (report: ReportLike, id: unknown, type: string): Entry | null =>
   typeof id === "string" ? entry(report.get(id), type) : null;
 
-/** Null whenever the report does not say: an unknown transport is never reported as a known one. */
+/**
+ * Null whenever the report does not say: an unknown transport is never reported as a known one. A transport reading
+ * names the selected path only and is not proof that audio flows; bytes sent and received are checked separately.
+ */
 export function readSelectedTransport(report: unknown): SelectedTransport | null {
   if (!isReport(report)) return null;
   const pair = selectedPair(report);
   if (pair === null || pair["state"] !== "succeeded") return null;
-  // Through a relay the remote port is not the one this phone connects to.
-  if (referenced(report, pair["localCandidateId"], "local-candidate")?.["candidateType"] === "relay") return null;
+  const local = referenced(report, pair["localCandidateId"], "local-candidate");
+  // Through a relay the remote port is not the one this phone connects to; a missing or unknown local candidate may be a relay.
+  if (local === null || typeof local["candidateType"] !== "string" || local["candidateType"] === "relay") return null;
   const remote = referenced(report, pair["remoteCandidateId"], "remote-candidate");
   if (remote === null) return null;
   const protocol = typeof remote["protocol"] === "string" ? remote["protocol"].toLowerCase() : null;
