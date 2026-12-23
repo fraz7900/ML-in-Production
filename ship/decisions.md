@@ -5648,3 +5648,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus 3e38cb3d (claude5): PASS at d7419d23, 8 MINOR (F-T-039-721 to 728). Nothing foreign is touched and nothing is left behind, tried with the real backend and database. #203 does not change now; Astra reviews this version (741 to 760).
 - 721 to 725, 727 and 728 go into #204, which uses these functions and takes in #203 anyway; 726 (what the text filter lets through) must be closed before S4.4, when raw lines pass through it for the first time.
+
+## D-389 (2026-12-23, 10:21 EST): orchestrator (spec owner): T-048 S3a after its fix pass
+
+- Fresh Opus cb12cb44 (claude2): PASS at 4dbb3157, 5 MINOR (F-T-048-241 to 245). S3a does not change now; Astra reviews this version (261 to 280).
+- 241, 242 (two gaps of the scan) and 244 (one half-sentence in the contract: an account that only filed a report is asked about too) are taken in when the stack goes onto main; 245 is corrected in the text.
+- 243 and the reviewer's note for T-041 S5: after an account is closed during a call, the friend's room token says "suspended" and the call stays "accepted", which differs from a block. S5b (one word for every reason) and S5c1 (the closing ends the live call) close this; it stays a condition before calls are switched on.

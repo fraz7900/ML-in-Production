@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "4dbb31574d4b461e0f31dd20353c025f52f62c9d",
+  "base": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "cb12cb44-bafe-40a5-9108-79839992532a"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.close-account.test.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-23T15:21:24.959213+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for S0 + S3a at 4dbb31574d4b461e0f31dd20353c025f52f62c9d (47455062..4dbb3157). No BLOCKER, no MAJOR; five MINOR (241 to 245), none of which has to hold the slice. F-T-048-141: fixed; every spelling of the earlier reviews is refused, production passes, shared account keys stay allowed. F-T-048-142: fixed for the own profile and the own call settings; an account without a profile still gets 404. A sweep of 25 signed-in routes, with the account closed and its handle taken over right after the sign-in check, gave no 5xx and no internal name (in 24 of them the closing really happened; my discovery request was malformed, that route was only read). I found no order of ordinary events in which a used account is closed without a request that names it. Open point S0-1 (shared account key in a file read before db.ts): no finding; it refuses loudly, and only for files directly in src that sort before db.ts (chat.ts trips it, auth/routes.ts and friends.ts do not). Open point room token: F-T-048-243, MINOR. New tests: 12 sampled breakages each turned a fitting test red (fsModuleCache false; unchanged copy green, 21 and 64 tests). Races repeated on this head: my round-1 file, 8 of 8 ordered races pass; its random load (seven workers, six phones, 9 s) gave no deadlock and no 500, one living account for each phone and no sign-in of a closed account, but a few 503 (3 in one run, 7 in another; four timed ones ended after 55 to 98 ms, so by the documented limit of two restarts and not by a hang). Astra's order tests: 4 of 5 pass; the fifth no longer applies because its hook looks for query text that the fix removed (the repository's own test and my sweep cover the case). Also passed: account-lines and created-at privacy (12), the shared contract test (4), backend typecheck. Not verified: the full backend suite, lint and check.sh (the author's figures were read, not repeated), own profile of a suspended account mid-request (read only), the WebSocket path, real LiveKit or push.",
+    "findings": [
+      {
+        "id": "F-T-048-241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 69,
+        "title": "In db.ts, an exclusive key written just after a helper counts as inside it, and the comment does not name this",
+        "evidence": "[ordinary mistake] The scan counts keys for each text segment, and a segment runs until the next `function`, `const x = (` or route. A constant holding a statement, or a class, placed directly after lockAccountForStatus or lockPairKeys therefore belongs to that helper: `export const TAKE_ACCOUNT = \"SELECT pg_advisory_xact_lock(0, $1)\"` after the status helper, a class method with the same key, and a constant with ($1, $2) after the pair helper all give no violation. After lockCallKey and lockNoticeKey the older rules S0-6 and S0-7 catch it, and an ordinary function in the same place is refused. A second exclusive ($1, $2) inside lockPairKeys is silent too. Also unseen and unnamed: a session lock whose name and bracket stand on two lines. The fix brief asked for the unseen spellings to be named, and pr-t048-s3a-fix1.md says they are. MINOR: only db.ts, only right after these two helpers, and production is correct. Smallest repair: name them in the comment; or end a segment at every top-level `const`, `class` and `export`.",
+        "test": "data/t048-s3a-opus-r2/F-T-048-241-242.test.ts (three red lines named 241; control green); the full table is printed by scan.test.ts in the same folder",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-242",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 76,
+        "title": "The rule against taking a key on the pool still reads lower case only",
+        "evidence": "[ordinary mistake] This pass made the session half of S0-5 independent of letter case, but POOL_KEY has no `i`. `pool.query(\"SELECT PG_ADVISORY_XACT_LOCK_SHARED(0, $1)\")` in friends.ts gives no violation; the same line in lower case is refused by S0-5. Such a shared account key is released at once, so a replacement would not wait for that action. Exclusive keys in upper case are caught by the new rules wherever they stand. Not used in production. Repair: add the flag `i`.",
+        "test": "data/t048-s3a-opus-r2/F-T-048-241-242.test.ts (the upper-case line named 242 is red, the lower-case one green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-243",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 44,
+        "title": "Room token: an account closed after its sign-in check reads 403 suspended instead of 401; its friend reads the same word until T-041 S5",
+        "evidence": "[missing context] Tried, not only read. (1) The requester's own account is closed between the sign-in check and the precheck: 403 `suspended`, while every other route that refuses in the sweep answers 401 (or 404 for its own id as a profile). It tells nobody else anything. The app treats any 4xx of this route as final and shows its general connection text, not the word (tokenProvider.ts, classify), and the next request of that sign-in gets 401. Harmless. (2) The friend in a running call with an account that was closed: token 403 `suspended` and the call still reads `accepted`; after a block the token gives 403 `not_friends` and the call reads `ended`. So in the phone's own traffic a closing differs from a block, lastingly and not only for a moment. New call and chat are 404 in both cases. A suspension gives exactly the same replies as a closing, so the word itself is older than this slice. The end of a live call at a closing is settled as T-041 S5, and calls are off; this is the measured state that S5 has to remove (D-345). Nothing to change here.",
+        "test": "data/t048-s3a-opus-r2/probe-r2.test.ts, B1 (room token) and B2 (closing, suspension, block); it prints the replies",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-244",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 76,
+        "title": "The comment leaves out that an account which only filed a report is asked about too",
+        "evidence": "[ordinary mistake] The comment says that an account \"that nobody has met and that has no profile\" is replaced without a question. accountUsed also counts a filed report, so an account without a profile and without any contact that filed one gets 409 with the question; the README says so and replace.test.ts tests it. The server is on the protecting side; only the sentence is short. The order in the next paragraph (403, then 429, then the question) and the time for which the app keeps the value agree with the design; the 429 comes with S3b, as settled. Repair: add \"and that filed no report\".",
+        "test": "none needed; read against auth/replace.ts accountUsed",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-245",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/pr-t048-s3a-fix1.md",
+        "line": 14,
+        "title": "The text names one comment change in the contract; there are three, in two commits",
+        "evidence": "[ordinary mistake] The section \"Contract\" says the branch takes in one comment of auth.ts, the order in which a registration is judged (b0bc4028). ed995c0c..4dbb3157 also holds 72674f92: when an unused account is replaced and its sign-in ends, and how long the app keeps the value. It is right that no schema or behaviour changes. The sentence that the unseen spellings are named in the comment is not complete either (241). Otherwise both texts agree with what I read and ran. Correct it before the pull request is opened.",
+        "test": "git diff ed995c0c..4dbb3157 -- projects/yaarian/packages/shared/src/auth.ts",
+        "decision": null
+      }
+    ]
+  }
+}
