@@ -1,0 +1,25 @@
+# T-048 S3a + S0 (a phone may close its old account and make a new one): first review
+
+**Read-back first (D-283).** Answer five lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- The head `ed995c0c` is checked out in your folder (branch `agent/T-048-s3a-replace`); packages installed, shared code built. **Your object is `47455062..ed995c0c`**: about 690 added lines, 411 of them one new test file. It holds two parts: S0, the contract the orchestrator wrote (`packages/shared/src/auth.ts` and `auth.close-account.test.ts`, commit `7ccd786e`), and S3a. S1+S2 below it are reviewed separately. CRITICAL area (`packages/shared/**`, `auth/**`, `db.ts`). No pull request yet (GitHub checks are stopped for a billing reason; not a finding).
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only; tracked files with `git show origin/main:<path>`), folder `ship/reports/review-artifacts/T-048/`: the design `design.md`, **revision 3**, sections 3 (all), 4.3, 9 (S3a), 10; the brief `s3a-brief.md`; the text `pr-t048-s3a-body.md`; the two checks of the design in `data/reviews/t048-design-opus-r1.json` and `-r2.json` with their SQL and races in `design-opus-r1/` and `design-opus-r2/`. D-341, D-342, D-345, D-349, D-350, D-353, D-357, D-358 in `ship/decisions.md`; `docs/threat-model.md`, `docs/review-protocol.md`.
+- Settled after the brief, by the orchestrator: ending the old account's pending requests moves to S3b, with the copy of blocks and the limit of three. S3a must not reach testers without S3b. One pull request although it is over the 400-line guide.
+
+## Judge
+1. **The worst mistake: an account is closed that its owner still wanted.** Go through every way to reach the closing: a reply that got lost, two registrations at once, an old request that arrives late, a sign-in or a saved profile between the first read and the keys, a wrong, old or foreign value, the same value sent twice, two phones with the same install id (a restored backup), an app that knows nothing of the header.
+2. **"Used" (`accountUsed`):** is there anything a person would miss that does not count as used? Look at every table that points to an account. What does an account look like whose traces were deleted by a clean-up?
+3. **Suspended and banned:** can such a person get a new account through this path, at any moment of a race? Is the single 403 right, and does it tell anybody else something?
+4. **The transaction:** the nine steps, the order of the keys against every other place that locks accounts, friendships and calls; ROLLBACK and restart; the five seconds and what the client gets then; what the database-wide key `(0, 0)` does to other registrations when one is slow. Run the important races with two real connections.
+5. **What stays behind of the closed account:** sign-ins, open WebSocket, push token, a call that is ringing or running, a friend's view, its handle. Is what the text says about the time in between true?
+6. **The value in the header:** only in that one reply and nowhere else (logs, errors, Redis); can somebody without the phone's install id get or use it; is a malformed one refused before the database is read?
+7. **S0:** do the names, the pattern and the comments say what the server does? Does an older app still work?
+8. **`lock-sites.ts`:** does the rule really catch a second place that takes these keys?
+9. Do the tests fail when their line is taken out (samples, not all 22)? Four existing tests were changed; the text gives a reason for each: is it true that none got weaker? Is the text true as a whole?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt.
+- Change no file in place; changed copies only in this folder's git-ignored `data/`. Single test files, at most 2 workers, about a minute per run, your own schema on the local compose Postgres, about 10 connections at most (others use it too). Run independent parts at the same time. Repeat a time-out by itself.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave the data of earlier agents alone, and leave your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.
