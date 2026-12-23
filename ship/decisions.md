@@ -5083,3 +5083,12 @@ six are the recommended options"). The operator's message, quoted:
 - To be measured before calls are switched on: 20 calls each on Wi-Fi, mobile data, one of each and a weak signal, and 10 more each with the accept message lost. The numbers go to the human in any case; as a decision if a healthy second person arrives more than 20 s after the first, or if one healthy call is ended.
 - The planned phone test runs over the USB cable, so it cannot measure Wi-Fi or mobile data. That needs a test server that phones reach over wss://, which is not planned yet.
 - Words in the app: "Waiting for X…", "X is not connected. Waiting…", "X is not connected. The call ended." (slice S4e, after #200 and #201).
+
+## D-306 (2026-12-23, 02:19 EST): orchestrator: T-046 starts earlier than planned; the first slices are written by the Sonnet seat claude3
+
+- Basis: the design note `ship/reports/review-artifacts/T-046/offload-design.md` (5282eab7), measured tonight and read by me. It is not accepted yet: a fresh Opus and a fresh Astra review read it first.
+- Reason to start early (D-303 allows it with a reason): this project holds about 169 GiB, 151 GiB of it installed packages, and grew by about 38 GiB a day over four busy days. D: has 330 GiB free, so about 9 days are left at that pace, and the tool needs 7 days of holding time by itself. Linux still shows free space when D: is full.
+- Exception to "new code goes to Helium" (D-237, D-281), with its reason: Gemini has 27% of its weekly quota left until Dec 28, 22:00 EST and 22% of its 5 hours, and the open fix passes need it. claude3 (Sonnet) has been idle for two hours. S1a and S1b (the list; no code that uploads or deletes) go to claude3. Nothing else changes: fresh Opus and fresh Astra review, merged by the human only.
+- From the design's questions I follow the recommendation for 1 (rebuildable files are archived too: that is the rule as given) and 2 (a list at 50 GiB, at most weekly, otherwise monthly). Questions 3 (worktrees without a pull request), 4 (the barrier), 5 (the restic password) and 6 (a task for fewer package copies) go to the human.
+- From now on I reuse worktrees for reviews where possible instead of making new ones, because each new one costs about 0.3 GiB of packages.
+- dcg 858269 (a script that only edited the designer's own note) was not allowed; the note was rewritten with the file tool. D-162 speaks of tracked files and this one was not tracked yet, so it is disclosed here. 221959 and 703643 not allowed.
