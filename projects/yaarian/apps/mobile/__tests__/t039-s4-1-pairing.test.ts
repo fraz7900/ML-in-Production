@@ -252,6 +252,13 @@ test("F-T-039-1263: a lost reply between two refusals starts the count anew", as
   expect(saved.mock.calls.length).toBeGreaterThanOrEqual(4);
 });
 
+test("F-T-039-1263, 1365: an ordinary answer between two refusals starts the count anew", async () => {
+  const api = server().api(A);
+  const refused = new ApiError("conflict" as never, 409);
+  jest.spyOn(api, "discover").mockRejectedValueOnce(refused).mockResolvedValueOnce({ items: [], nextCursor: null } as never).mockRejectedValueOnce(refused);
+  expect(await run(api, A, { stepLimitMs: 60 })).toMatchObject({ step: "search", reason: "timeout" });
+});
+
 test("closed in the middle and opened again: it goes on from what the server holds", async () => {
   const s = server();
   const closing = new AbortController();
