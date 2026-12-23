@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1f4d8835-10a2-435b-b628-8069a0910544"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:52:36.431897+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6 against 95e56380. Five fixed, one residual MINOR omission (F-T-041-25), no new findings. Only documentation comments and one negative timestamp value changed. Shared build and all 364 tests passed. The new case alone caught the offset mutant. Session renewal checked statically against the S2 branch because the routes are absent from this head. No backend, database or live media tests. [Orchestrator: the tool takes one task per record; also in the original file: F-T-033-61 fixed, F-T-033-62 fixed.]",
+    "findings": [
+      {
+        "id": "F-T-041-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 339,
+        "title": "Friend route checklist omits delivery, retry and mint safeguards",
+        "evidence": "First accept now names the cleanup fence and identifies expiry as the UPDATE recheck (calls/routes.ts:495–521). The token checklist still omits the independent room_provisioned_once requirement. rooms/routes.ts:63–64 refuses with 503 even after the cleanup check passes, before generation handling at 81–99. Add that the room must have been provisioned at least once. The listed checks are accurate. No runtime change.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 137,
+        "title": "The binding helper describes only part of the live-call fact",
+        "evidence": "The comment now distinguishes the four ordered comparisons at first acceptance from the additional accepted status and link to the same call for token and join. Matches talk.ts:142–143,175–176,204–205.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-71",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 335,
+        "title": "The list of what the friend routes check understates ring delivery and leaves out the clean-up check at accept",
+        "evidence": "calls/routes.ts:247–263,285–292,387–432 rechecks ring eligibility with fresh facts. Lines 491–521 guard first acceptance, a winning-session retry and ring expiry. calls/terminal.ts refuses an accept after end. rooms/routes.ts:103,122–126 bounds and verifies the signed expiry. A permitted retry may still encounter a provisioning error (calls/routes.ts:536–540).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 20,
+        "title": "'join' does not cover every reconnect",
+        "evidence": "The join decision is driven by participant_joined (rooms/webhook.ts:76, rooms/join-check.ts:110–141,188–220). A resume without an event triggers no join decision. Ending queues room cleanup (calls/routes.ts:129–134). The optional development/test sweep can independently synthesize a later check (rooms/sweep.ts:99, config.ts:78–89).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

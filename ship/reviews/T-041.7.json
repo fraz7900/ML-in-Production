@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e071502b-f4d5-420c-b766-7e0ae5d63bab"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:52:36.324625+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Review of PR #198 at 3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6, base 95e56380. PASS: all six findings are fixed, one new MINOR on wording. The code of talk.ts and auth.ts is identical to the base, token by token, comments skipped; contracts.test.ts gains one array entry. The new case fails when the renewal reply, or UtcTimestamp itself, accepts an offset, and is the only shared test that does. 364 shared tests, typecheck and lint pass. [Orchestrator: the tool takes one task per record; also in the original file: F-T-033-61 fixed, F-T-033-62 fixed.]",
+    "findings": [
+      {
+        "id": "F-T-041-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 335,
+        "title": "Friend route checklist omits delivery, retry and mint safeguards",
+        "evidence": "Both points left open at 1985088b are answered: accept names the pending room clean-up (calls/routes.ts:509), and only the ring window is said to be checked again at the UPDATE. The list still does not name room_provisioned_once at token (rooms/routes.ts), which refuses with 503 when no room was ever made; that is a readiness check, not a permission, so it is left as a note.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 137,
+        "title": "The binding helper describes only part of the live-call fact",
+        "evidence": "The comment now calls the helper the comparison every stage needs, the whole fact only at accept, and says that at token and join the request must also be accepted and name this call. This agrees with the comments on requestBindingValid in both groups of facts.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-71",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 335,
+        "title": "The list of what the friend routes check understates ring delivery and leaves out the clean-up check at accept",
+        "evidence": "Ring: the rule runs in decideRing at creation, in eligibleRing before the event and again when it is authorized, and in the voip callback, each time with ringIsLive at delivery. Accept: clean-up is named, and a repeat works only while the call is running (after its end calls/routes.ts and calls/terminal.ts answer 409). Token: the signed expiry may not pass the deadline (rooms/routes.ts:126).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 20,
+        "title": "'join' does not cover every reconnect",
+        "evidence": "The comment now ties join to participant_joined, says a connection that resumes without it is not checked, and draws the right conclusion: ending a call must delete its room, which finishCall and expireCall do through queueRoomCleanup. One wording point remains as F-T-041-91.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-91",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 21,
+        "title": "'Not checked at all' leaves out the inventory sweep",
+        "evidence": "The comment says a connection that resumes without the event 'is not checked at all'. That holds in staging and production, where config.ts refuses LIVEKIT_SWEEP_ENABLED (D-188). In development and test the sweep can be on, and rooms/sweep.ts then sends every listed participant through the same join decision at startup and at each interval. The conclusion (delete the room) is right either way, and the wording followed the fix proposed in F-T-041-72. Optional fix: 'is not checked by this event (only the inventory sweep, off in staging and production, would find it)'.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
