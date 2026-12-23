@@ -24,7 +24,9 @@ function fakeLiveKit() {
   const failing = new Set<string>();
   const removed: string[] = [];
   const asked: string[] = [];
-  const state = { down: false, closeFails: false, onAsk: (async () => undefined) as (id: string) => Promise<void> };
+  const unhooked = (async () => undefined) as (id: string) => Promise<void>;
+  // `onAsk` runs before LiveKit reads the room, `onAnswer` after it has, while the answer is on its way.
+  const state = { down: false, closeFails: false, onAsk: unhooked, onAnswer: unhooked };
   const media: Media = {
     probe: async (id) => rooms.get(id) ?? null,
     open: async (id, nonce) => { rooms.set(id, { sid: `RM_${id}`, nonce }); return `RM_${id}`; },
@@ -44,7 +46,9 @@ function fakeLiveKit() {
       asked.push(id);
       await state.onAsk(id);
       if (state.down || failing.has(id)) throw new Error("LiveKit unreachable");
-      return (present.get(id) ?? []).map((identity) => ({ identity, sid: `PA_${identity}` }));
+      const answer = (present.get(id) ?? []).map((identity) => ({ identity, sid: `PA_${identity}` }));
+      await state.onAnswer(id);
+      return answer;
     },
     remove: async (id, identity) => {
       removed.push(identity);
@@ -286,7 +290,8 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     lk.failing.add(unreachable.id);
     lk.rooms.delete(unlisted.id);
     lk.present.set(unlisted.id, ["a"]);
-    for (let second = 0; second <= 3600; second += 30) await expect(at(second)).rejects.toThrow();
+    // Every 9 s: looks far enough apart to start the wait again would prove nothing.
+    for (let second = 0; second <= 3600; second += 9) await expect(at(second)).rejects.toThrow();
     lk.state.down = true;
     for (let second = 3601; second <= 3700; second += 9) await expect(at(second)).rejects.toThrow();
     expect([await stateOf(unreachable.id), await stateOf(unlisted.id)]).toEqual(["accepted", "accepted"]);
@@ -407,6 +412,157 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(await stateOf(w.id)).toBe("accepted");
   });
 
+  // F-T-041-842: LiveKit may have read the room right after the question, so that is how old the picture is.
+  it("an end does not rest on a picture of the room that was asked for more than 3 s ago", async () => {
+    const w = await world();
+    const [a, b] = [w.identity.caller, w.identity.callee];
+    lk.present.set(w.id, [a]);
+    await passes(0, 9, 18, 27);
+    const other = await world();
+    lk.present.set(other.id, ["x", "y"]);
+    // B is in just after LiveKit read the room, and B's webhook is lost. The end starts 4.8 s after the question.
+    lk.state.onAnswer = async (id) => {
+      if (id === w.id) { lk.present.set(w.id, [a, b]); now += 1_900; return; }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      now += 2_900;
+    };
+    await at(30);
+    expect(now).toBe(34_800);
+    expect(await stateOf(w.id)).toBe("accepted");
+  });
+
+  // The age counts from the question: asked first, this call's picture would be too old in every pass.
+  it("asks a call that may be due last, so other rooms' slow answers do not keep it open for good", async () => {
+    const w = await world();
+    for (const other of [await world(), await world()]) lk.present.set(other.id, ["x", "y"]);
+    lk.state.onAsk = async (id) => { if (id !== w.id) now += 1_900; };
+    await passes(0, 9, 18, 27, 36);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  // F-T-041-846: a state is about LiveKit's answers, so a pass that asked nothing says nothing.
+  it("a pass without accepted calls changes neither state", async () => {
+    const w = await world();
+    lk.state.down = true;
+    await expect(at(0)).rejects.toThrow();
+    await db.pool.query("UPDATE calls SET state = 'ended' WHERE id = $1", [w.id]);
+    await at(3); // LiveKit is still down
+    expect(codes).toEqual(["call_occupancy_failed"]);
+    lk.state.down = false;
+    const next = await world();
+    lk.present.set(next.id, ["a", "b"]);
+    lk.state.onAsk = async () => { now += 10_001; };
+    await at(100);
+    await db.pool.query("UPDATE calls SET state = 'ended' WHERE id = $1", [next.id]);
+    await at(200);
+    expect(codes).toEqual(["call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow"]);
+  });
+
+  // F-T-041-844: what closing has not started yet, it does not start.
+  it("closing starts no new end", async () => {
+    const calls = [await world(), await world()];
+    await passes(0, 9, 18, 27);
+    const closing = new AbortController();
+    const close = lk.media.close;
+    lk.media.close = async (...args) => { closing.abort(); await close(...args); };
+    now = 30_000;
+    await occupancy.pass(services(), clock, closing.signal);
+    const states = await Promise.all(calls.map((call) => stateOf(call.id)));
+    expect(states.sort()).toEqual(["accepted", "ended"]);
+  });
+
+  // F-T-041-841: the answer on its way may miss anybody, also somebody the look before it showed.
+  describe("people who are back while the deciding look is on its way", () => {
+    let scenario: PairLockScenario;
+
+    beforeEach(() => { scenario = new PairLockScenario(db, {}, lk.media); });
+
+    const enters = (w: World, identity: string) =>
+      lk.present.set(w.id, [...(lk.present.get(w.id) ?? []).filter((other) => other !== identity), identity]);
+    // LiveKit lets the person in, and the join check allows it.
+    const allowed = async (w: World, identity: string, on = services()) => {
+      const event = await insertJoin(db.pool, w, { identity });
+      expect(await processInboxEvent(on, event.id)).toBe("allowed");
+      await drainDetached(on);
+    };
+    const joins = async (w: World, identities: string[]) => {
+      for (const identity of identities) { enters(w, identity); await allowed(w, identity); }
+    };
+    const onceAnswering = (id: string, action: () => Promise<void>) => {
+      lk.state.onAnswer = async (asked) => {
+        if (asked !== id) return;
+        lk.state.onAnswer = async () => undefined;
+        await action();
+      };
+    };
+
+    // A and B talked; from second 3 on fewer than two are there, so the look at second 33 decides.
+    const before = async (who: "A" | "B" | "both") => {
+      const w = await world();
+      const [a, b] = [w.identity.caller, w.identity.callee];
+      lk.present.set(w.id, [a, b]);
+      await at(0);
+      lk.present.set(w.id, who === "both" ? [] : [a]);
+      await passes(3, 6, 9, 12, 15, 18, 21, 24, 27, 30);
+      // For A's return the two changed places first: A dropped, B is back and was allowed before the question.
+      if (who === "A") { lk.present.set(w.id, []); await joins(w, [b]); }
+      return { w, back: who === "A" ? [a] : who === "B" ? [b] : [a, b] };
+    };
+
+    const moments = {
+      "before the question": async (w: World, back: string[]) => {
+        await joins(w, back);
+        await at(33);
+      },
+      "between the question and the answer": async (w: World, back: string[]) => {
+        onceAnswering(w.id, () => joins(w, back));
+        await at(33);
+      },
+      "between the answer and the lock": async (w: World, back: string[]) => {
+        const other = await world();
+        lk.present.set(other.id, ["x", "y"]);
+        onceAnswering(other.id, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          await joins(w, back);
+        });
+        await at(33);
+      },
+      "while the lock is awaited": async (w: World, back: string[]) => {
+        const [holder, loop] = [scenario.role("holder"), scenario.role("loop")];
+        const held = await scenario.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]]]);
+        let behind = holder;
+        const decisions = [];
+        for (const [index, identity] of back.entries()) {
+          const role = scenario.role(`join${index}`);
+          const ahead = behind;
+          decisions.push(await scenario.park(role, () => allowed(w, identity, services(role.pool)), ahead));
+          behind = role;
+        }
+        now = 33_000;
+        const pass = await scenario.park(loop, () => occupancy.pass(services(loop.pool), clock), behind);
+        for (const identity of back) enters(w, identity);
+        await held.release();
+        await Promise.all(decisions.map((decision) => decision.promise));
+        await pass.promise;
+      },
+    };
+
+    const cases = Object.keys(moments).flatMap((moment) =>
+      (["A", "B", "both"] as const).map((who) => [who, moment as keyof typeof moments] as const));
+
+    it.each(cases)("%s back %s: the call lives", async (who, moment) => {
+      try {
+        const { w, back } = await before(who);
+        expect(await stateOf(w.id)).toBe("accepted");
+        await moments[moment](w, back);
+        expect(lk.present.get(w.id)).toHaveLength(2);
+        expect(await stateOf(w.id)).toBe("accepted");
+      } finally {
+        await scenario.finish();
+      }
+    }, 15_000);
+  });
+
   describe("after the last wait (parked behind a lock)", () => {
     let scenario: PairLockScenario;
 
@@ -467,6 +623,40 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
         expect(await stateOf(w.id)).toBe("accepted");
         await at(33);
         expect(await stateOf(w.id)).toBe("ended");
+      } finally {
+        await scenario.finish();
+      }
+    }, 15_000);
+
+    // F-T-041-844: an end that only waits for the row has not started yet.
+    it("does not end it when the server began to close during the lock wait", async () => {
+      const w = await world();
+      await passes(0, 9, 18, 27);
+      const [loop, holder] = [scenario.role("loop"), scenario.role("holder")];
+      const held = await scenario.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]]]);
+      const closing = new AbortController();
+      try {
+        now = 30_000;
+        const pass = await scenario.park(loop, () => occupancy.pass(services(loop.pool), clock, closing.signal), holder);
+        closing.abort();
+        await held.release();
+        await pass.promise;
+        expect(await stateOf(w.id)).toBe("accepted");
+      } finally {
+        await scenario.finish();
+      }
+    });
+
+    // F-T-041-846: a hang-up or a join check holding the row says nothing about LiveKit.
+    it("a row that stayed locked is not logged as a failed pass", async () => {
+      const w = await world();
+      await passes(0, 9, 18, 27);
+      const [loop, holder] = [scenario.role("loop"), scenario.role("holder")];
+      await scenario.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]]]);
+      try {
+        now = 30_000;
+        await expect(occupancy.pass(services(loop.pool), clock)).rejects.toMatchObject({ code: "55P03" });
+        expect(codes).toEqual([]);
       } finally {
         await scenario.finish();
       }
@@ -582,6 +772,104 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
 });
 
 describe("occupancy timer", () => {
+  // Stand-ins only: no database is needed to see what is asked, and when.
+  const standIn = (ids: string[], participants: Media["participants"]) => ({
+    pool: { query: async () => ({ rows: ids.map((id) => ({ id, room_sid: `RM_${id}` })) }) },
+    media: { rooms: async () => ids.map((name) => ({ name, sid: `RM_${name}`, metadata: "" })), participants },
+    warnOccupancy: () => undefined,
+  }) as unknown as Services;
+
+  // F-T-041-846: only a locked row is quiet, also when it is the first thing that went wrong.
+  it("logs a failed end behind a locked row", async () => {
+    const errors = [Object.assign(new Error("lock"), { code: "55P03" }), new Error("no database")];
+    const codes: string[] = [];
+    const services = standIn(["c", "other"], async () => []);
+    services.pool.connect = (async () => { throw errors.shift(); }) as never;
+    services.warnOccupancy = (code) => { codes.push(code); };
+    const occupancy = createOccupancy();
+    for (const second of [0, 9, 18, 27]) await occupancy.pass(services, () => second * 1000);
+    await expect(occupancy.pass(services, () => 30_000)).rejects.toThrow("no database");
+    expect(codes).toEqual(["call_occupancy_failed"]);
+  });
+
+  // F-T-041-845: what the loop remembers of a call goes with the call, or it would grow for as long as the server runs.
+  it("forgets a call that is no longer accepted", async () => {
+    const ids = ["c", "other"];
+    let ends = 0;
+    const services = standIn(ids, async (id) =>
+      (id === "c" ? ["a"] : ["a", "b"]).map((identity) => ({ identity, sid: identity })));
+    services.pool.connect = (async () => { ends += 1; throw new Error("no database"); }) as never;
+    const occupancy = createOccupancy();
+    const passes = async (...seconds: number[]) => {
+      for (const second of seconds) await occupancy.pass(services, () => second * 1000);
+    };
+    await passes(0, 9, 18, 27);
+    ids.shift();
+    await passes(30);
+    ids.unshift("c");
+    await passes(33); // 33 s after its first short answer, if that were still remembered
+    expect(ends).toBe(0);
+  });
+
+  // F-T-041-844
+  it("once closing, a pass puts no further question, starts no second end and logs nothing", async () => {
+    let [questions, ends, down] = [0, 0, true];
+    let closing = new AbortController();
+    let closeOn: "read" | "answer" | "end" = "end";
+    const codes: string[] = [];
+    const services = standIn(["c", "other"], async () => {
+      if (down) throw new Error("LiveKit unreachable");
+      if (closeOn === "answer") { await null; closing.abort(); } // both questions are on their way
+      return [];
+    });
+    const query = services.pool.query as unknown as () => Promise<unknown>;
+    services.pool.query = (async () => { if (closeOn === "read") closing.abort(); return query(); }) as never;
+    services.pool.connect = (async () => { ends += 1; closing.abort(); throw new Error("no database"); }) as never;
+    const rooms = services.media.rooms;
+    services.media.rooms = async (names) => { questions += 1; return rooms(names); };
+    services.warnOccupancy = (code) => { codes.push(code); };
+    const occupancy = createOccupancy();
+    const at = (seconds: number) => occupancy.pass(services, () => seconds * 1000, closing.signal);
+    await expect(at(0)).rejects.toThrow();
+    down = false;
+    closeOn = "answer";
+    await at(3); // cut short: nothing says that LiveKit is back
+    closing = new AbortController();
+    closeOn = "read";
+    await at(6);
+    expect({ questions, codes }).toEqual({ questions: 2, codes: ["call_occupancy_failed"] });
+    closeOn = "end";
+    for (const second of [12, 21, 30, 33]) {
+      closing = new AbortController();
+      await at(second).catch(() => undefined);
+    }
+    expect(ends).toBe(1); // both calls were due at second 33
+  });
+
+  // F-T-041-844
+  it("closing with 48 hanging rooms asks no more and waits only for the eight answers on their way", async () => {
+    vi.useFakeTimers();
+    try {
+      let asked = 0;
+      const hanging = () => new Promise<never>((_, reject) => {
+        asked += 1;
+        setTimeout(() => reject(new Error("timeout")), 2_000);
+      });
+      const loop = startOccupancy(standIn(Array.from({ length: 48 }, (_, i) => `h${i}`), hanging), createOccupancy());
+      await vi.advanceTimersByTimeAsync(10);
+      let closed = false;
+      const closing = loop.close().then(() => { closed = true; });
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(closed).toBe(false); // F-T-041-845: what is on its way is awaited
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect({ closed, asked }).toEqual({ closed: true, asked: 8 });
+      await vi.advanceTimersByTimeAsync(60_000);
+      await closing;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks every 3 s and never runs two passes at once", async () => {
     vi.useFakeTimers();
     try {
