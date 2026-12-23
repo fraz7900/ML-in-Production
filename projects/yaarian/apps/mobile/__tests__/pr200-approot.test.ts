@@ -33,6 +33,7 @@ it("AppRoot renews at start, again on foreground after an hour, and signs out wi
   }) as unknown as typeof fetch;
   const now = jest.spyOn(Date, "now");
   try {
+    jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
     const root = mountShimmed(AppRoot as unknown as (props: object) => Element, { origins: { http: "https://api.example.test", ws: "wss://api.example.test" }, store: new SessionStore(storage, () => INSTALL_ID), fetchImpl });
     root.render();
     await flush();
@@ -40,7 +41,7 @@ it("AppRoot renews at start, again on foreground after an hour, and signs out wi
     for (const run of active) run("active");
     await flush();
     expect(sent).toHaveLength(1);
-    jest.useFakeTimers({ now: new Date().getTime() + 60 * 60 * 1000 + 1000, doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
+    jest.advanceTimersByTime(60 * 60 * 1000 + 1000);
     for (const run of active) run("active");
     await flush();
     expect(sent).toHaveLength(2);

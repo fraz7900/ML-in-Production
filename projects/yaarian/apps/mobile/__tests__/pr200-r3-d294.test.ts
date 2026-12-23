@@ -61,7 +61,7 @@ test("245 hour-sized wall-clock corrections with no elapsed monotonic time do no
   const h = app({ seed, reply: offline });
   await h.auth.load();
   await flush();
-  for (const jump of [-HOUR, 0, -HOUR, 0]) {
+  for (const jump of [-HOUR, 0, HOUR, -HOUR, 0]) {
     h.clock.nowMs = BASE + jump;
     h.auth.onForeground();
     await flush();

@@ -254,7 +254,7 @@ describe("sign-out and renewal limits", () => {
     }
   });
 
-  it("S3 clock jumps: forward an hour allows one more attempt, backward never locks renewal out", async () => {
+  it("S3 clock jumps (D-294 elapsed clock): a 400-day wall-clock rollback does not bypass the hourly limit", async () => {
     const h = app({ seed: A, reply: async () => new Response(null, { status: 503 }) });
     await h.auth.load();
     await flush();
@@ -264,14 +264,11 @@ describe("sign-out and renewal limits", () => {
     h.clock.nowMs -= 400 * DAY;
     h.auth.onForeground();
     await flush();
-    expect(h.renewals()).toBe(2);
+    expect(h.renewals()).toBe(1);
+    h.clock.advance(HOUR);
     h.auth.onForeground();
     await flush();
     expect(h.renewals()).toBe(2);
-    h.clock.nowMs += HOUR;
-    h.auth.onForeground();
-    await flush();
-    expect(h.renewals()).toBe(3);
     expect(h.auth.token()).toBe(A.sessionToken);
   });
   it("S4 exact limits on foreground (after start always tries once, F-T-033-204): 20 d no, 20 d - 1 ms yes, 31 d no, 31 d + 1 ms yes", async () => {

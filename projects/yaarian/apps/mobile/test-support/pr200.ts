@@ -13,7 +13,7 @@ export const iso = (ms: number): string => new Date(ms).toISOString();
 
 /** Fires every due timer in order, including the ones a fired timer adds. */
 export class Clock {
-  constructor(public nowMs = BASE) {}
+  constructor(public nowMs = BASE, public monotonicMs = 0) {}
   private id = 0;
   private timers = new Map<number, { at: number; run: () => void }>();
   now = (): Date => new Date(this.nowMs);
@@ -24,6 +24,7 @@ export class Clock {
   };
   advance(ms: number): void {
     this.nowMs += ms;
+    this.monotonicMs += ms;
     for (const [id, timer] of [...this.timers].sort((a, b) => a[1].at - b[1].at)) {
       if (timer.at > this.nowMs || !this.timers.has(id)) continue;
       this.timers.delete(id);
@@ -50,10 +51,14 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
   const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => controller?.token() ?? null, onUnauthorized: rejected, fetchImpl });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
   const api: SessionApi = {
-    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: rejected }).renewSession(signal),
+    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
     deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
   };
-  const auth = new AuthController(store, async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never, clock.now, owner, { api, schedule: clock.schedule });
+  const auth = new AuthController(store, async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never, clock.now, owner, {
+    api,
+    schedule: clock.schedule,
+    monotonicNow: () => clock.monotonicMs,
+  });
   controller = auth;
   return { clock, storage, store, sent, client, owner, auth, renewals: () => sent.filter((r) => r.url.endsWith("/v1/session/renew")).length, deletes: () => sent.filter((r) => r.method === "DELETE").length };
 }

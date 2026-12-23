@@ -29,6 +29,7 @@ const FORM = { ...EMPTY_REGISTER_FORM, handle: "chai_lover", declaredAdult: true
 
 class FakeClock {
   nowMs = BASE_MS;
+  monotonicMs = 0;
   private nextId = 1;
   private readonly timers = new Map<number, { at: number; run: () => void }>();
 
@@ -44,6 +45,7 @@ class FakeClock {
 
   advance(ms: number): void {
     this.nowMs += ms;
+    this.monotonicMs += ms;
     const due = [...this.timers.entries()].filter(([, t]) => t.at <= this.nowMs).sort((a, b) => a[1].at - b[1].at);
     for (const [id, timer] of due) {
       if (!this.timers.has(id)) continue;
@@ -99,11 +101,15 @@ function makeHarness(options: {
   });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
   const sessionApi: SessionApi = {
-    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: rejected }).renewSession(signal),
+    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
     deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
   };
   const register = options.register ?? (async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never);
-  controller = new AuthController(store, register, clock.now, owner, { api: sessionApi, schedule: clock.schedule });
+  controller = new AuthController(store, register, clock.now, owner, {
+    api: sessionApi,
+    schedule: clock.schedule,
+    monotonicNow: () => clock.monotonicMs,
+  });
   return { clock, requests, storage, store, client, owner, controller };
 }
 
