@@ -104,7 +104,7 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     });
   }
 
-  it("1. renews a session close to expiry to 30 days from database now and keeps the same token usable", async () => {
+  it("1. renews a session close to expiry to 365 days from database now and keeps the same token usable", async () => {
     const user = await registerUser("renew_ok");
     const tokenHash = sha256(user.sessionToken);
     await db.pool.query(

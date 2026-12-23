@@ -24,9 +24,9 @@ When you upgrade a database that is below migration 022, stop the old server bef
 
 ## Install ids
 
-The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds.
+The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one (T-048 S3) takes the id itself, sent by the phone. Migration 029 rewrites the column, so afterwards the table, its indexes and its planner statistics hold no old id.
 
-**Before the replacement of an account on the same phone (T-048 S3) is switched on, a human deletes every database dump and backup that still holds plain ids.** Those are all copies taken before migration 029. A copy of the database files or of the write-ahead log taken after it can also still hold them, because Postgres keeps old row versions and column statistics for a while.
+**Before the replacement of an account on the same phone (T-048 S3) is switched on, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log keeps the ids for a while.
 
 ## HTTP and signaling
 

@@ -27,6 +27,12 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let old: Awaited<ReturnType<typeof schemaBeforeFile>>;
   let app: ReturnType<typeof buildApp>;
+  let statisticsBeforeFile: string;
+
+  // What the planner statistics of `accounts` hold, as text.
+  const statistics = async () => (await old.pool.query<{ held: string }>(`
+    SELECT coalesce(string_agg(concat_ws(' ', most_common_vals::text, histogram_bounds::text), ' '), '') AS held
+    FROM pg_stats WHERE schemaname = $1 AND tablename = 'accounts'`, [old.schema])).rows[0]!.held;
 
   async function schemaBeforeFile() {
     const url = new URL(db.config.DATABASE_URL);
@@ -64,6 +70,8 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
     await oldInsert("acct_known", known.toUpperCase());
     await oldInsert("acct_banned", banned);
     await old.pool.query("UPDATE accounts SET status = 'banned' WHERE id = 'acct_banned'");
+    await old.pool.query("ANALYZE accounts");
+    statisticsBeforeFile = await statistics();
     await migrate(old.pool);
     app = buildApp({ config: { ...db.config, DATABASE_URL: old.url }, pool: old.pool,
       redisPrefix: `${db.redisPrefix}:lines`, log: (line) => logs.push(line) });
@@ -82,6 +90,15 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
       { id: "acct_banned", install_id: null, install_hash: hashOf(banned) },
       { id: "acct_known", install_id: null, install_hash: hashOf(known) },
     ]);
+  });
+
+  it("leaves no old id in the table's rows or in its planner statistics", async () => {
+    const rows = (await old.pool.query("SELECT accounts::text AS held FROM accounts")).rows.map((row) => row.held);
+    const after = `${rows.join(" ")} ${await statistics()}`;
+    for (const installId of [known, banned]) {
+      expect(statisticsBeforeFile).toContain(installId);
+      expect(after).not.toContain(installId);
+    }
   });
 
   it("lets an old server refuse a known and a banned phone, and store a new one only as a hash", async () => {

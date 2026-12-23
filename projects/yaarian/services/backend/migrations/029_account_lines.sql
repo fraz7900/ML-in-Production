@@ -1,8 +1,12 @@
 -- T-048: the id of the installed app is kept only as a hash. Locks accounts first, then sessions (the last statement).
 ALTER TABLE accounts ADD COLUMN install_hash text;
 -- The same value as the server's SHA-256 of the lower-case id: the uuid type prints lower case.
-UPDATE accounts SET install_hash = encode(sha256(convert_to(install_id::text, 'UTF8')), 'hex'), install_id = NULL
+UPDATE accounts SET install_hash = encode(sha256(convert_to(install_id::text, 'UTF8')), 'hex')
   WHERE install_id IS NOT NULL;
+-- Empties install_id by rewriting the column. An UPDATE to NULL would leave the ids in planner statistics, old row
+-- versions and old index entries; the rewrite makes a new table and new indexes and drops the column's statistics.
+-- No new lock: ADD COLUMN already holds accounts exclusively. It does not clear the write-ahead log (README).
+ALTER TABLE accounts ALTER COLUMN install_id TYPE uuid USING NULL::uuid;
 
 -- A rolled-back server still writes install_id: it is hashed before the row is stored or checked for a conflict.
 CREATE FUNCTION hash_install_id() RETURNS trigger LANGUAGE plpgsql AS $$
