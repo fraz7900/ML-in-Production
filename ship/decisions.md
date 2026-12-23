@@ -5533,3 +5533,9 @@ six are the recommended options"). The operator's message, quoted:
   - (a) Recommended: this one condition and its test, nothing else; then a fresh Opus and a fresh Astra review. The two MINORs (a report that is doubted once too often; the box that comes back once after "Close") are written down as known.
   - (b) Accept it as a known limit and go on to the Astra review.
   - (c) Take the whole notice out again; then nobody is told when a block or a report fails after they left the screen.
+
+## D-371 (2026-12-23, 08:45 EST): orchestrator (spec owner): T-041 S5d passed its second review; one follow-up slice
+
+- Fresh Opus e8619dc2 (claude2): PASS at 28ba52a5, 3 MINOR (F-T-041-1041 to 1043). S5d does not change any more; Astra reviews this commit (1021 to 1040).
+- 1041: together with T-033 S3c (the sign-in and the call outlive a rebuilt screen) the name can be lost again when the phone rebuilds the screen during a call. The reviewer would call it MAJOR once both are together. New small slice S5e: the name is kept with the call's runtime, not in the component (about 9 lines, tried; test s5dOpusR2S3c.test.ts). It is built on main after both S3c of T-033 and S5d are merged, gets its own two reviews, and is a condition before calls are switched on, for friends too.
+- 1042: the unseen kind of reload on the call screen is accepted for now; before calls are switched on the real test renderer is declared as a development package (a package change, so the user merges it). 1043: the PR text is corrected; the test is renamed in S5e.

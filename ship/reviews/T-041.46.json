@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "28ba52a508f37cc8dfcf17cd6b13b357b4e33fb7",
+  "base": "5c6cf724c900dc05ae4a8d437df6c89d48582bbf",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e8619dc2-528b-48ad-a1c3-3de27078d1d0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T13:45:50.595077+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 28ba52a5 (5c6cf724..28ba52a5, above all 9b207f7f..28ba52a5). F-T-041-1001, 1002 and 1003 are fixed. All 12 tests of the first reviewer pass with the real renderer. The call layer is no longer built anew when a chat opens or closes. The waiting screens and profile setup cannot replace the signed-in views during a shown call: profile.data never goes back to null and nothing reloads the profile once it is there. A sign-out and a 401 throw the name away, and another account never sees it (real AppRoot). Keeping the layer does no harm I could find: one foreground listener instead of a new one per chat, none left at the end; the notice about a failed block now survives a chat that closes (without the key it was lost) and is gone at the next call. The author's hand-written rule for keeping a component is right: it agreed with the real renderer on every breakage. B2 differs because the test's faked reload answers at once, not because of the rule (1043). Three MINOR findings. The important one is 1041: at this head nobody can reach it, but as soon as this slice and T-033 S3c are together, a block shows through again when the screen is built anew during a call. I would rate it MAJOR there, so it should be settled before the two meet on main.",
+    "findings": [
+      {
+        "id": "F-T-041-1001",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 81,
+        "title": "The kept name is lost when the call layer is mounted again during the same call",
+        "evidence": "[missing context] Fixed by key=\"calls\" on the one <CallLayer> element. The first reviewer's A, A2 and B pass with the real renderer and turn red again when the key is removed, when it differs between the two views, or when one view puts the layer one level deeper. The author's own A, A2 and B turn red for the same three breakages.",
+        "test": "data/s5d-opus-r2/apps/mobile/__tests__/s5dOpusR1.test.ts; breakages no-key, key-changes, one-level-deeper in data/s5d-opus-r2/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1002",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts",
+        "line": 226,
+        "title": "Test 12 stays green when a friend list reload is added where the app really reloads it",
+        "evidence": "[ordinary mistake] Test 12 now runs SignedInApp's real onEvent, with a positive control. Adding call.ended, call.declined and call.cancelled to the condition there turns all three cases red. The second breakage (an effect) is still unseen; I judge that rest as MINOR and list it separately as 1042.",
+        "test": "breakage resync-in-app in data/s5d-opus-r2/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1003",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s5d-body.md",
+        "line": 8,
+        "title": "The PR text promises the name until the screen is dismissed and does not name the limits",
+        "evidence": "[ordinary mistake] The text now says how the name survives a chat that opens or closes, where test 12 runs, and that nothing is kept when the phone has ended the app. What is still inexact is in 1041 and 1043.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1041",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 35,
+        "title": "Together with T-033 S3c, a screen built anew during a call turns 'sam' into 'Your friend' again after a block",
+        "evidence": "[missing context] The brief did not name T-033 S3c. The name lives in a ref of the component; the key protects it only below SignedInApp. AT THIS HEAD NOT REACHABLE: AppRoot owns the sign-in, a rebuilt AppRoot opens a new scope with a new call runtime, and the old call screen does not come back (tested with the real AppRoot). That is why it is MINOR here. In T-033 S3c (0b0bbcef, src/session/appOwner.ts, D-342) the sign-in, its scope and so the call runtime live as long as the running app and outlive the screen. I put this slice's source changes on top of that branch in a scratch copy (they apply; packages/shared is identical) and ran the real AppRoot: call from sam, screen shows 'sam', AppRoot is taken down and shown again, the call screen comes back. If sam hung up it says 'sam'; if sam blocked it says 'Your friend', because the new screen loads the list without sam. That is the difference D-345 and row 9 of the design forbid. How a person gets there: the phone takes the app's screen down while the app itself keeps running, and the person returns to it with the call or its ended screen still open. D-342 says this can happen, that Android's 'back' is probably not a cause, and that nobody knows how often; I tried no phone. Calls are switched off, so nobody meets it today. In the combination I would rate it MAJOR: settle it before or with whichever of the two is merged second. Tried repair: keep the label per call runtime (a WeakMap from runtime to label in CallLayer.tsx, about 9 lines) instead of in a ref. The combined test turns green, and so do all 52 tests I ran with it at this head. The name still goes when the call screen closes, and a sign-out ends the runtime and so the name.",
+        "test": "data/s5d-opus-r2/apps/with-s3c/__tests__/s5dOpusR2S3c.test.ts (T-033 S3c plus this slice: 'sam blocks' red, 'sam hangs up' green); the same with a kept scope at this head: data/s5d-opus-r2/apps/mobile/__tests__/s5dOpusR2.test.ts, describe 'the whole screen is built anew for the SAME scope'; not reachable at this head: __tests__/s5dOpusR2Root.test.ts; repair: try-name-with-runtime in data/s5d-opus-r2/mutants.py and data/s5d-opus-r2/apps/with-s3c-repair",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1042",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts",
+        "line": 226,
+        "title": "A reload at the end of a call that is written as an effect is seen by no committed test",
+        "evidence": "[missing context] The brief asked for both breakages to turn red, but the shared hook shim runs effects only once and the real renderer is not a declared package. The author says so openly. My judgement: acceptable for this slice. (1) The product is right today; only a guard is incomplete. (2) The effect in CallLayer calls api.listFriends() and its answer goes nowhere, so the person sees nothing; it is only one request more. (3) The harmful form is an effect in SignedInApp that reloads the list the person sees. I tried it: the author's tests stay green, the real-renderer tests turn red. To write it, somebody must first make SignedInApp redraw on call changes, which it does not do today; the natural place, onEvent, is guarded. (4) Even then the call screen keeps the name; what is left is the friend list under it, which row 17 of the design accepts as today's product as long as no call event causes the read. It should still be closed before calls are switched on, best with the real renderer as a declared development package in its own change: that would also replace the hand-written rule for keeping a component. The PR text says 'Covered when the reviewer runs their real-renderer test'; that is one run, not a lasting guard, and should be named as a limit.",
+        "test": "breakages resync-effect-in-layer and resync-effect-in-app in data/s5d-opus-r2/mutants.py: s5dOpusR1.test.ts red, signedInAppCallLayer.test.ts and peerLabel.test.ts green",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1043",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts",
+        "line": 216,
+        "title": "The author's B2 does not test the order its name states",
+        "evidence": "[ordinary mistake] B2 is called 'chat closes before reload'. The faked friend list changes inside reload(), at once, and leaveChat calls setChatWith(null) and reloadFriends() one after the other, so the next drawing already has the chat closed AND the list without sam. In the app the answer comes later: the chat closes with the old list still there, a new layer would find 'sam' again, and the name survives even without the key. So the copied React rule is right and the order of steps is wrong. Proof: with the answer given after the drawing, the same B2 is green without the key, as in the first reviewer's run. What it can still catch: it is stricter than the app, it needs the key, and it turned red for all three breakages of the key; it can hide no fault. Nothing in the product is wrong. Repair: rename it (for example 'chat closes and the list is already new in the same drawing') and correct the two places in the PR text ('case B2 (chat closes before reload)' and 'A, A2, B, and B2 ... all failed', which reads as if the app lost the name in B2).",
+        "test": "data/s5d-opus-r2/apps/mobile/__tests__/authorB2Late.test.ts with breakage no-key in data/s5d-opus-r2/mutants.py",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -16,7 +16,7 @@ No new migration and no dependency. Migration 026 (T-041 S2) and the corrected c
 ## Choices to check
 
 - **"Used" for a closed account** does not count `declined`: closing declines what it had received, and an account that only declined or blocked reached nobody, which is what the limit is about. For a living account declining still counts, so it is never closed without a question. No migration was needed.
-- **D-356 is still open.** The copy is design 4.1, answer (a); answer (b) changes the second half of one statement.
+- **D-356 is answered (D-367):** the user accepted (a), the copy as in design 4.1. Known limit: somebody with a second account can notice that a new account is missing from the first one's list.
 - **Accounts from before migration 023** have no creation time and do not count towards the limit.
 - **The sweep that lets requests run out takes no account key** and may hold rows while a closing ends requests. There is no deadlock because the sweep skips locked rows and never waits for one; the closing waits for it and then judges the row again. No tidying deletes requests.
 - **A scan rule** refuses an exclusive key passed as two values outside `lockPairKeys`, also in upper case (F-T-048-124). An int built into the SQL text is not seen.
