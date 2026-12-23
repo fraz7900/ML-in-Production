@@ -414,6 +414,16 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(codes).toEqual(["call_occupancy_slow", "call_occupancy_slow_over"]);
   });
 
+  // The check for a slow pass runs before an end, not during one (F-T-041-863).
+  it("an end that was right can be followed by the slow warning", async () => {
+    const w = await world();
+    await passes(0, 9, 18, 27);
+    const close = lk.media.close;
+    lk.media.close = async (...args) => { now += 10_001; await close(...args); };
+    await at(30);
+    expect({ state: await stateOf(w.id), codes }).toEqual({ state: "ended", codes: ["call_occupancy_slow"] });
+  });
+
   it("a slow pass breaks the count also of a call that answered late in it", async () => {
     const w = await world();
     const other = await world();

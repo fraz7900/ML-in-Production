@@ -1,3 +1,4 @@
+import { Redis } from "ioredis";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -36,8 +37,17 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await db?.close(); }, 15_000);
 
-  // An app over an accepted call, its timers in the test's hand. `sweeps` is what the orphan sweep's room list waits for.
-  const started = async (flags: { CALL_OCCUPANCY_ENABLED: boolean; LIVEKIT_SWEEP_ENABLED?: boolean }, sweeps?: Promise<void>) => {
+  // A promise and the function that keeps it.
+  const gate = () => {
+    let open = () => {};
+    const passed = new Promise<void>((resolve) => { open = resolve; });
+    return { open: () => open(), passed };
+  };
+  // An app over an accepted call, its timers in the test's hand. `sweeps` is what the orphan sweep's room list waits for;
+  // `ready: false` leaves the start to the test.
+  interface Start { sweeps?: Promise<void>; ready?: boolean }
+  const started = async (flags: { CALL_OCCUPANCY_ENABLED: boolean; LIVEKIT_SWEEP_ENABLED?: boolean },
+    { sweeps, ready = true }: Start = {}) => {
     const w = await createWorld(db.pool);
     const asked: string[] = [];
     const media = { ...idleMedia,
@@ -46,7 +56,7 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const app = buildApp({ config: { ...db.config, ...flags }, pool: db.pool, redisPrefix: db.redisPrefix, media,
       maintenance: true });
-    await app.ready();
+    if (ready) await app.ready();
     return { w, asked, app };
   };
   // Three of the loop's intervals, each with real time for a pass to reach LiveKit.
@@ -81,9 +91,9 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
   }, 15_000);
 
   it("closing stops the loop at once, not only after the sweep has finished", async () => {
-    let finish = () => {};
-    const sweeps = new Promise<void>((resolve) => { finish = resolve; });
-    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true, LIVEKIT_SWEEP_ENABLED: true }, sweeps);
+    const sweeps = gate();
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true, LIVEKIT_SWEEP_ENABLED: true },
+      { sweeps: sweeps.passed });
     await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
     const closing = app.close();
     try {
@@ -92,8 +102,56 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
       await threeIntervals();
       expect(asked).toHaveLength(before);
     } finally {
-      finish();
+      sweeps.open();
       await closing;
+    }
+  }, 15_000);
+
+  // F-T-041-862: Fastify runs onClose only once the open requests are answered.
+  it("closing stops the loop before the server drains its open requests", async () => {
+    const [entered, answer] = [gate(), gate()];
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true }, { ready: false });
+    app.get("/busy", async () => { entered.open(); await answer.passed; return { ok: true }; });
+    const url = await app.listen({ host: "127.0.0.1", port: 0 });
+    await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
+    const response = fetch(`${url}/busy`, { headers: { connection: "close" } });
+    await entered.passed;
+    const closing = app.close();
+    try {
+      await vi.waitFor(() => expect(app.server.listening).toBe(false));
+      const before = asked.length;
+      await threeIntervals();
+      expect(asked).toHaveLength(before);
+    } finally {
+      answer.open();
+      await response;
+      await closing;
+    }
+  }, 15_000);
+
+  // close() waits for the onReady hooks, except for one that Fastify gave up on: that one runs on beside the close.
+  it("a loop that a late onReady hook reaches after the close does not start", async () => {
+    const [pinged, pong] = [gate(), gate()];
+    const ping = vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(async () => {
+      pinged.open();
+      await pong.passed;
+      return "PONG";
+    });
+    try {
+      const { asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true }, { ready: false });
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+      const ready = Promise.resolve(app.ready()).then(() => "ready", () => "given up");
+      await pinged.passed; // the app's onReady hook is under way, the loop not yet started
+      await vi.advanceTimersByTimeAsync(11_000);
+      expect(await ready).toBe("given up");
+      vi.useRealTimers();
+      vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+      await app.close();
+      pong.open();
+      await threeIntervals();
+      expect(asked).toEqual([]);
+    } finally {
+      ping.mockRestore();
     }
   }, 15_000);
 });

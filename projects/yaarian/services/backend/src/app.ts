@@ -212,6 +212,13 @@ export function buildApp(options: Options = {}) {
   let sweep: ReturnType<typeof startSweep> | undefined;
   let noticeTimer: NodeJS.Timeout | undefined;
   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+  let occupancyClosed: Promise<void> | undefined;
+  // onClose waits for the open requests first, so the loop is stopped here (F-T-041-862): no question and no end from
+  // now on, and an onReady hook that is still under way does not start it. Awaited in onClose.
+  app.addHook("preClose", async () => {
+    closing = true;
+    occupancyClosed = occupancyLoop?.close();
+  });
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping();
@@ -233,7 +240,7 @@ export function buildApp(options: Options = {}) {
       if (config.LIVEKIT_SWEEP_ENABLED) {
         sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
-      if (maintenanceServices.occupancy) {
+      if (maintenanceServices.occupancy && !closing) {
         occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
       }
     });
@@ -241,8 +248,6 @@ export function buildApp(options: Options = {}) {
   app.addHook("onClose", async () => {
     closing = true;
     await startup?.catch(() => undefined);
-    // The loop stops at once: no new question or end while the rest closes. Awaited below.
-    const occupancyClosed = occupancyLoop?.close();
     clearInterval(timer);
     clearInterval(noticeTimer);
     await notice.close();
