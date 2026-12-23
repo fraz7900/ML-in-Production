@@ -5803,3 +5803,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - S4.4a (claude3, 6ce79c9b): 921 to 926, about 440 lines, accepted. S4.4b: the text filter (726, 746). S4.4c: tests only for the breakages of 927 and 894; phone-call-test.ts is split there. S4.4d: watching and measuring (step 7), with 841 and 842.
 - A person uses the command with real phones after S4.4a and S4.4b; the measured result comes with S4.4d. This changes D-406, which put all points into one first commit.
+
+## D-415 (2026-12-23, 12:15 EST): orchestrator (spec owner): T-047 S3 after its first review: fix pass 1
+
+- Fresh Opus 555890ba (claude4): FAIL at e976f289: F-T-047-161 MAJOR (one repaired test can pass without having seen the lock wait that it watches), 162 to 167 MINOR; 141 and 142 are fixed.
+- Fix pass 1 by the author (7237a718, claude3): 161, 162, 163, 166, 167 in the tests; 164 and 165 in the text. Then a short fresh Opus (201 to 220) and a fresh Astra (181 to 200).

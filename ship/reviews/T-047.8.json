@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "e976f2894cfc3305e3df808381e84b3b0ed89a4c",
+  "base": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "555890ba-ead4-47c7-999b-a136a97b365b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T17:15:17.216552+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at e976f289 (097613cf..e976f289), because of one MAJOR regression with a small fix. The round-2 1141 test used to insist on seeing the first two lock waits. It now passes when it has seen none, and it also passes with its original fault in place if the first wait is noticed 1.8 s late; the old test was red in both cases. consent-era.test.ts still catches both faults, so the suite as a whole is not blind. All other old faults put back turn old and new tests red for the right reason. 141 and 142 are fixed. The author's late-start, late-request, late-read and late-migration delays are green on correct code. Three loaded rounds of the five files were green (78 tests each). Four further MINOR findings are new and two are pre-existing. Not verified: full suite, typecheck, lint, check.sh, CI, the author's ten rounds and the before/after file times.",
+    "findings": [
+      {
+        "id": "F-T-047-161",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 46,
+        "title": "Round-2 1141 passes without having seen the lock waits it is about",
+        "evidence": "[ordinary mistake] Breaks the S3 brief (no test made weaker; the old fault still turns it red) and docs/review-protocol.md section 4. The old loop threw 'wait not observed' unless a wait was seen on each of the first two holders, and the file header (lines 4-5) says only the THIRD wait is optional. `if (!running()) break;` drops that silently and nothing counts the waits. (1) Fault 'every lock wait gives up after 1 ms': old red (wait not observed), new green in 0.8 s with no wait seen. (2) Original fault F-T-030-1141 (full budget per wait) with the first wait noticed 1.8 s late: old red (wait not observed), new green in 5.9 s, because the first wait alone uses up 5 s and prints the expected code. So on a busy computer the test goes quiet instead of red. Without a delay the original fault still turns it red (startup_failed). Mitigation: consent-era.test.ts goes red for both faults. The PR text says 'both red' and does not mention this. The round-3 1141 test has the same late-look blindness, but there old and new behave alike. Suggested fix: count the waits seen and fail with a clear message if the first two were not both seen; to keep that from failing on a slow computer, time the 3.4 s hold from pg_locks.waitstart instead of from the look.",
+        "test": "data/t047-s3-opus-r1/go.sh nowait 1141 src/pr139-r2-repro.test.ts src/old-r2.test.ts; go.sh perwait 1141 src/d-new-r2.test.ts src/d-old-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 35,
+        "title": "When the wait never comes, the failure names a broken database client, not the missing wait",
+        "evidence": "[missing context] The new 30 s child limit equals the pool's idle_in_transaction_session_timeout of 30 s (app.ts:70). With the barrier removed from app.ts the test does end and is red, but at 30.1 s Postgres has already closed the idle holders. The ROLLBACK in `finally` then throws 'Client has encountered a connection error and is not queryable', which hides the real assertion. Vitest also reports 4 unhandled errors and a 15 s afterAll timeout, and the file takes about 46 s. The old test said 'wait not observed' after 9.5 s. The comment and PR text ('it only ends a hang') are true but leave this out. pr139-r3-repro.test.ts:27 has the same limit and also holds idle clients in 1141 (read, not run). A limit of about 25 s plus an explicit 'no lock wait seen' message would do.",
+        "test": "data/t047-s3-opus-r1/go.sh nobarrier successive src/pr139-r2-repro.test.ts src/old-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-163",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 127,
+        "title": "The 2 s limit lets the plain read use almost four budgets",
+        "evidence": "[ordinary mistake] The limit went from 1.7 to 4 times the 500 ms budget. Giving the plain read 1.9 budgets turned the old 1421 red (955 ms against 850) and leaves the new one green. 1401 also stays green, at 10.3 s for the whole test. With the real 5 s budget that is a 9.5 s wait, just inside Fastify's 10 s, so the operator could get startup_failed on a slightly slower start. From about two budgets up, 1401 should catch it. The documented old fault (the read waits for the holder) is still red in both. A larger budget with the same absolute allowance, for example 2 s and a limit of 3.5 s, would keep the room and the sharpness. The other widened limits hide nothing I could find: 1161 is an any-wait check, and 40 s and 30 s measure no product time.",
+        "test": "data/t047-s3-opus-r1/go.sh doubled '1401|1421' src/pr139-r3-repro.test.ts src/old-r3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-164",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 59,
+        "title": "Slow migrations in the child still turn the 1141 and 1401 tests red on correct code",
+        "evidence": "[missing context] The comment says Fastify's deadline does not cover the start of the process and tsx. That is true, but the 10 s do cover the migration pass that runs before the barrier (app.ts, start()), and the barrier then needs its 5 s. With the migration pass 5.5 s slower and the product otherwise unchanged, round-2 1141 and round-3 1401 were red with startup_failed; round-3 1141 has the same exposure (not run). The schema is already migrated, so normally this pass is short and the case is unlikely. The PR text does not name it among the remaining risks.",
+        "test": "data/t047-s3-opus-r1/go.sh slowmigrate '1401|successive' src/pr139-r2-repro.test.ts src/pr139-r3-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "data/pr-t047-s3-body.md",
+        "line": 58,
+        "title": "The list of tests that stay at risk misses some of the tightest ones",
+        "evidence": "[ordinary mistake] Missing: consent-era.test.ts:133,173,174 (200 ms budgets, tighter than the 300 ms just repaired in round-2 1161) and :159 (elapsed under budget + 350 ms, the same check as the repaired 1421). With the author's own 400 ms late read, the tests at :133 and :173 were red on correct code while the repaired 1161 was green. Also missing: budget.test.ts:47 (300 ms budget, elapsed under 430 ms, so 130 ms of room), cleanup-lock-mode.test.ts:70 (reply under 1 s), friend-request-expiry.test.ts:39,51 (1.5 s), admission-review-901.test.ts:80 (1.5 s), backend.test.ts:370-377 (0.5 and 1 s), and the 15 s beforeAll limits, which cover the same migrations that consent-migration now gets 40 s for. The first two files belong at 'medium' or higher. Apart from consent-era these were read, not run.",
+        "test": "data/t047-s3-opus-r1/go.sh slowread 'budget|equal era|1161|consent write' src/consent-era.test.ts src/pr139-r2-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-166",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 486,
+        "title": "The new poll has no end of its own when the request neither waits nor answers",
+        "evidence": "[ordinary mistake] The loop ends only on a seen wait or on `answered`. With a request that never answers, the test ends through vitest's 5 s limit ('Test timed out in 5000ms', nothing about the missing wait), but the loop keeps polling and holds both locks and clients. afterAll then runs into its own limit and the file takes 21.0 s, against 6.3 s for the old test, whose timers always let the locks go. Red in both cases, so nothing is hidden. A bounded loop with a message would close it, as the S2 helper does.",
+        "test": "data/t047-s3-opus-r1/go.sh head 'uncertain listing' src/d-hang-new.test.ts (and src/d-hang-old.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-167",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 489,
+        "title": "The uncertain-listing test sees its old fault only if the wait is noticed within about 200 ms",
+        "evidence": "[missing context] The first lock is held for 450 ms after the look and the decision budget is 650 ms. With the old fault in place (budget per wait, no deadline check) and the look 300 ms late, the first wait alone uses up 650 ms and the new test is green. Without the delay old and new are both red (state done, work check). The 450/900/650 ms schedule is unchanged from the base, where a late timer should have the same effect (not run), so this is not a regression. Holding the first lock for a shorter time would widen the margin.",
+        "test": "data/t047-s3-opus-r1/go.sh joinperwait 'uncertain listing' src/d-late-look.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-141",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 486,
+        "title": "The uncertain-listing test can return 204 after a delayed webhook start",
+        "evidence": "[ordinary mistake] Fixed. With the request 450 ms late on correct code, the old test is red (204 instead of 503) and the new one is green. The release schedule now starts when a backend is seen waiting for this connection's own lock, so the second lock always outlives the 650 ms budget. The old fault still turns it red.",
+        "test": "data/t047-s3-opus-r1/go.sh head 'uncertain listing' src/d-new-removal.test.ts src/d-old-removal.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+        "line": 253,
+        "title": "Elapsed time alone cannot identify why retries stopped",
+        "evidence": "[ordinary mistake] Fixed. The name and the comment now claim only the lower time bound and more than one look, and the comment says that neither shows why the retries ended. The assertions are unchanged.",
+        "test": "Read the diff at join-check.test.ts:242-259; the file is green on head.",
+        "decision": null
+      }
+    ]
+  }
+}
