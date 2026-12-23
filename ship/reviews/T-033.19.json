@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "825d2610616ca1cbbeded8d11f51cb3c56a02d3e",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "efdbcc94-e9a7-4ced-a227-4c6a348348ba"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:23:14.282699+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 825d2610616ca1cbbeded8d11f51cb3c56a02d3e. Both previous MAJORs fixed. No open MAJOR or BLOCKER. Known MINORs 283, 301 and 302 reproduced. Other deferred IDs were outside this delta. From merge base 95e56380, added and removed lines matched in both directions across the merge, including main SDK text and the PR drain wording. Mobile Jest 124 suites passed initially, 2 failed due to Node EPERM and incomplete Expo JSON and passed on approved rerun (126 suites combined, 1637 passed, 10 todo). Mobile typecheck, workspace lint and 9 focused checks passed. All 5 isolated guard removals detected. No device, live backend or GitHub checks.",
+    "findings": [
+      {
+        "id": "F-T-033-245",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 227,
+        "title": "Wall clock changes no longer grant extra attempts",
+        "evidence": "[ordinary mistake] The AppRoot test used the default performance.now clock at line 145. After timeout, repeated jumps of plus and minus one and two hours and foreground at elapsed 3,599,999 ms left one attempt. At 3,600,000 ms there were two. See 302 for sleep.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-281",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 239,
+        "title": "Timed-out renewal replies cannot end or overwrite a renewed session",
+        "evidence": "[ordinary mistake] App.tsx:38 suppresses the client callback only for this pinned renewal. The deadline covers the whole reply. With the first request aborted at 10 s and a later renewal saved, late 401 and 200 replies left both copies intact. A subsequent timely 401 erased once. Concurrent ordinary and renewal 401s also produced one scope ending and one erase. See 301 for a stalled body.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-282",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 175,
+        "title": "Overlapping loads join and a synchronous storage-error retry starts a fresh read",
+        "evidence": "[ordinary mistake] A listener and an immediate caller received the same promise for one held read. Rejecting it triggered a listener retry with one new read, also shared. Signing out before releasing it left signedOut and zero renewals. Lines 197 and 203 release the slot before terminal notifications. A completed load followed by a new load is a separate read.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-283",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 279,
+        "title": "A throwing registration hook still strands an overlapping restore",
+        "evidence": "[ordinary mistake] With a valid read paused, registering B increments sessionEpoch before opened throws. The old read then exits at line 185 and the view remains loading with the record on disk. Reproduced with an injected exception and overlapping controller calls. App.tsx:53-86 shows only a spinner during loading and offers registration only from signedOut. No normal screen sequence demonstrated.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-284",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 107,
+        "title": "Branch tests detect all four restore guard removals",
+        "evidence": "[ordinary mistake] In-memory Jest transformations separately removed the registration epoch increment, save liveEpoch increment, post-open check and failed-read check. The checked-in suite failed 3, 3, 1 and 3 tests respectively. The named 284 cases failed for each removal.",
+        "test": "data/astra200r3/check.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-285",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 178,
+        "title": "The older successful reply is tested after a newer one",
+        "evidence": "[ordinary mistake] Two completed loads with the first renewal still pending produce two requests. P4 resolves the older reply last and checks memory and storage. Removing only the generation comparison at authController.ts:241 failed P4 alone. This ordering is a controller probe. AppRoot has no ordinary reload button while signed in.",
+        "test": "data/astra200r3/check.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 240,
+        "title": "A 401 status with a stalled body times out",
+        "evidence": "[ordinary mistake] A synthetic response returned 401 immediately and held text() beyond 10 seconds. client.ts:166 awaits the body before throwing. The timeout won and the view stayed signed in. A timely complete 401 ends it. No device transport delivering this split was demonstrated.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 226,
+        "title": "Sleep can consume the remaining renewal window after a failed attempt",
+        "evidence": "[missing context] React Native 0.88.2 Performance.js:57,409 calls NativePerformance.cpp:145-149 and timing/primitives.h:336-370 (mach_absolute_time or steady_clock). Device awake time outside the app counts. After success the server gives 30 days. With correct wall time and unchanged process, the cooldown alone could suppress every eligible return only if all those returns occur before an hour of total awake time since that attempt. A failed attempt at line 235 resets the hour without extending expiry. In AppRoot with 2 hours left, offline startup and online return 90 minutes later, 10 awake minutes suppressed renewal. Next foreground after expiry got 401 and erased once. With 60 awake minutes the same return renewed. Server auth/routes.ts:77-82 refuses expired sessions. A restart forces a new attempt. No recovery exists. The brief sets a maximum frequency and no sleep or minimum retry guarantee.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 352,
+        "title": "The drain orders dispatch but cannot guarantee server completion before DELETE",
+        "evidence": "[ordinary mistake] callRuntime.ts:92-100 starts hang-up and waits for tracked actions. sessionScope.ts:88-96 bounds the wait, not the action. With accept enabled in the test and end held pending, local disconnect was immediate, DELETE count was zero at 4,999 ms and one at 5,000 ms before the end reply. The merged wording can imply stronger ordering than the documented timeout permits. Say DELETE follows settlement or the five-second cutoff. Call start and accept are disabled in the shipped UI. The code follows the brief.",
+        "test": "data/astra200r3/pr200-r3.test.js",
+        "decision": null
+      }
+    ]
+  }
+}
