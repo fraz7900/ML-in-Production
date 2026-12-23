@@ -1,7 +1,7 @@
 // Regression tests for assertTcpTransportStable (Opus R2 F-T-039-6/2, Astra R1 F-T-039-224/228/229).
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -290,8 +290,13 @@ test("F-T-039-228/761: live flow with fake-rtc passes good, exits 2 on silent an
   try {
     writeFileSync(join(runDir, "package.json"), JSON.stringify({ type: "module" }));
     copyFileSync(join(scriptsDir, "e2e-media.ts"), join(runDir, "e2e-media.ts"));
-    mkdirSync(join(runDir, "node_modules", "@livekit"), { recursive: true });
-    cpSync(join(scriptsDir, "test-support", "fake-rtc"), join(runDir, "node_modules", "@livekit", "rtc-node"), { recursive: true });
+    const fakeRtcDir = join(runDir, "node_modules", "@livekit", "rtc-node");
+    mkdirSync(fakeRtcDir, { recursive: true });
+    copyFileSync(join(scriptsDir, "test-support", "fake-rtc", "index.js"), join(fakeRtcDir, "index.js"));
+    writeFileSync(
+      join(fakeRtcDir, "package.json"),
+      JSON.stringify({ name: "@livekit/rtc-node", version: "0.0.0-double", type: "module", main: "index.js", exports: "./index.js" }),
+    );
 
     const runCase = (mode: "good" | "silent" | "lost") => new Promise<{ code: number | null; output: string }>((resolve) => {
       const child = fork(join(runDir, "e2e-media.ts"), [], {
