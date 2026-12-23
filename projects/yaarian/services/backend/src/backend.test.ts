@@ -268,12 +268,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(rows[0].token_hash).toMatch(/^[a-f0-9]{64}$/);
     expect(rows[0].token_hash).not.toBe(account.sessionToken);
     expect((await send("POST", "/v1/accounts", undefined, requestBody("GROVE_MOTH"))).statusCode).toBe(409);
-    expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
     expect((await send("GET", `/v1/me/profile?sessionToken=${account.sessionToken}`)).statusCode).toBe(401);
     expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "not_found" });
     const updated = await profile(account, [], ["en"]);
     expect(ProfileCard.parse(updated.json())).toEqual({ accountId: account.accountId, handle: account.handle,
       interests: [], languages: ["en"] });
+    // Since T-048 S3a the same phone replaces an account only while it is unused; this one now has a profile.
+    expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
     expect((await send("GET", "/v1/me/profile", account)).json()).toEqual(updated.json());
     for (const status of ["suspended", "banned"]) {
       await db.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [account.accountId, status]);
@@ -2073,8 +2074,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
 
   it("rate-limits repeated registration attempts through Redis", async () => {
     const body = requestBody("grove_tulip");
-    expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
-    for (let attempt = 0; attempt < 4; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(409);
+    // Since T-048 S3a a repeat replaces the unused account, as after a lost reply; the limit per phone still counts it.
+    for (let attempt = 0; attempt < 5; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
     expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
   });
 
