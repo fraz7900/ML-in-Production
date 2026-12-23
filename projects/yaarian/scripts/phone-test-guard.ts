@@ -42,6 +42,15 @@ export async function stopOwnLiveKit(deps: LiveKitStopDeps, owner?: string): Pro
   }
 }
 
+export const BY_HAND_STOP = "bash scripts/phone-test-livekit.sh stop";
+
+/** Something runs that the script did not take for ours; said by the clean-up of a run and by --stop. */
+export function notOursLine(res: ExecResult): string | null {
+  return /^Nothing of this run .*not recognised/m.test(res.stdout)
+    ? `A LiveKit that was not recognised as this run's is running; it was left alone. To stop it by hand: ${BY_HAND_STOP}`
+    : null;
+}
+
 export function liveKitStoppedLine(res: ExecResult): string {
   return /^Nothing /m.test(res.stdout) ? "stop LiveKit ... nothing of this run was running" : "stop LiveKit ... done";
 }

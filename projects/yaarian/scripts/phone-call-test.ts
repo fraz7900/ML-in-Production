@@ -27,7 +27,7 @@ import {
   type RunNote,
 } from "./phone-test-cleanup.js";
 import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
-import { acquireRunGuard, liveKitStoppedLine, stopOwnLiveKit } from "./phone-test-guard.js";
+import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit } from "./phone-test-guard.js";
 import {
   PHONE_PORTS,
   addReverseMapping,
@@ -117,7 +117,7 @@ async function runGuarded(
     return 1;
   }
   if (!guarded) {
-    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af phone-call-test, then kill -INT and kill -CONT on its number.");
+    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number.");
     return 1;
   }
 
@@ -223,6 +223,8 @@ async function runGuarded(
               say(`Step 8: stop LiveKit ... failed: ${why}.`);
               throw new Error("LiveKit stop failed");
             }
+            const notOurs = notOursLine(res);
+            if (notOurs) say(notOurs);
             const warned = liveKitTokenWarning(res);
             if (warned) say(warned);
             say(`Step 8: ${liveKitStoppedLine(res)}`);

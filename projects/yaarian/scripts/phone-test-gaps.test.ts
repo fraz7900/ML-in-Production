@@ -85,7 +85,7 @@ describe("LiveKit start and stop (F-T-039-921, 922)", () => {
     delete process.env.PHONE_TEST_LOCK_WAIT_SECONDS;
     const abort = new AbortController();
     setTimeout(() => abort.abort(), 200);
-    assert.equal((await stop(OWNER, abort.signal)).ok, false);
+    assert.equal((await stop(OWNER, abort.signal)).interrupted, true);
     assert.deepEqual(trace(), []);
     // By hand nothing changed: no wait.
     assert.match((await stop()).stdout, /^Nothing runs\./m);
@@ -123,7 +123,7 @@ describe("two runs at once (F-T-039-923)", () => {
     const code = await runPhoneCallTest({ mode: "run", proof: "a", apkPath: "x" }, deps as unknown as PhoneCallTestDeps);
     await release();
     assert.equal(code, 1);
-    assert.match(output.join("\n"), /another phone-test run.*pgrep -af phone-call-test/);
+    assert.match(output.join("\n"), /another phone-test run.*pgrep -af 'require\.\*phone-call-test'/);
     assert.equal(statSync(notePath).mtimeMs, before);
     const again = await acquireRunGuard(notePath);
     assert.ok(again, "released guard can be taken again");
@@ -275,7 +275,7 @@ describe("only this run's container is stopped, and a stop that began ends (F-T-
   it("leaves another container alone and stops its own despite Ctrl-C", async () => {
     writeFileSync(join(dir, "up"), "");
     record("c");
-    assert.match((await stop(OWNER)).stdout, /not started by it/);
+    assert.match((await stop(OWNER)).stdout, /not recognised as its own/);
     assert.deepEqual(trace(), ["ps"]);
     record("b");
     process.env.STOP_SECONDS = "1";
@@ -353,5 +353,24 @@ describe("only known text reaches the screen or the file (F-T-039-726, 746, 963)
     assert.match(out, /^12:34:56 @livekit\/react-native @expo\/metro-config 127\.0\.0\.1$/m);
     assert.match(out, /^1 line\(s\) left out$/m);
     assert.doesNotMatch(out, /Zq8f/);
+  });
+});
+
+describe("what a start and a clean-up say (F-T-039-1001, 1003)", () => {
+  const two = `printf "%064d\n" 1 2`;
+  const start = async (ps: string) => {
+    writeFileSync(join(dir, "docker"), `#!/usr/bin/env bash\ncase "$*" in "ps -a"*) ${ps} ;; ps*) [[ ! -f "$FAKE_DIR/began" ]] || printf "%064d\\n" 1 ;; *" up "*) touch "$FAKE_DIR/began"; exit 1 ;; esac\n`);
+    return (await execLiveKitScript("start", undefined, script, undefined, OWNER)).stderr;
+  };
+
+  it("the script names two existing containers, and the one that did not become healthy", async () => {
+    assert.match(await start(two), /More than one yaarian-phone-test container exists: 0+1 0+2;/);
+    assert.match(await start(`printf "%064d\\n" 1`), /Container 000000000000 did not become healthy/);
+  });
+
+  it("the clean-up of a run says that a LiveKit was left alone", async () => {
+    const stdout = "Nothing of this run is running; the LiveKit that runs now is not recognised as its own.\n";
+    const result = await run({ execLiveKit: async () => ({ ok: true, stdout, stderr: "", code: 0 }) });
+    assert.match(result.text, /left alone\. To stop it by hand/);
   });
 });

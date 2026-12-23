@@ -163,13 +163,19 @@ cmd_start() {
       || fail "docker compose create did not finish; nothing was started."
     raw="$(docker ps -a --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
       || fail "Could not list running containers for ${PROJECT_NAME}; nothing was started."
+    [[ "${raw}" != *$'\n'* ]] \
+      || fail "More than one ${PROJECT_NAME} container exists: ${raw//$'\n'/ }; nothing was started."
     cid="$(parse_single_id "${raw}" 0)"
     (umask 077 && printf '%s %s\n' "$1" "${cid}" > "${OWNER_FILE}") \
       || fail "Could not write ${OWNER_FILE}; nothing was started."
   fi
 
-  docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}" \
-    || fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
+  if ! docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}"; then
+    raw=""
+    if [[ -n "${1:-}" ]]; then raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}")" || raw=""; fi
+    [[ -z "${raw}" ]] || echo "ERROR: Container ${raw:0:12} did not become healthy." >&2
+    fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
+  fi
 
   raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
     || fail "Started ${PROJECT_NAME} but could not read its container ID."
@@ -200,7 +206,7 @@ cmd_stop() {
   if [[ -n "${1:-}" && -n "${cid}" ]]; then
     read -r owner owned 2>/dev/null < "${OWNER_FILE}" || true
     if [[ "${owner:-}" != "$1" || "${owned:-}" != "${cid}" ]]; then
-      echo "Nothing of this run is running; the LiveKit that runs now was not started by it and was not changed. By hand: bash scripts/phone-test-livekit.sh stop"
+      echo "Nothing of this run is running; the LiveKit that runs now is not recognised as its own and was not changed. By hand: bash scripts/phone-test-livekit.sh stop"
       return 0
     fi
   fi

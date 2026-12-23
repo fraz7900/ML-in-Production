@@ -14,6 +14,7 @@ export interface ExecResult {
   stdout: string;
   stderr: string;
   code: number | null;
+  interrupted?: boolean;
 }
 
 export type ExecAdb = (adb: string, args: string[]) => Promise<ExecResult>;

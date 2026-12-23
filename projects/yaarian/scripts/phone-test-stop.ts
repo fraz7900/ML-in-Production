@@ -11,7 +11,7 @@ import {
   type RunNote,
 } from "./phone-test-cleanup.js";
 import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
-import { liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
+import { BY_HAND_STOP, liveKitStoppedLine, notOursLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
 import {
   APP_PACKAGE,
   hasReverseMapping,
@@ -217,14 +217,15 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
     }
   }
 
-  if (note.livekitStarted) {
+  if (note.livekitStarted && !note.livekitOwner) {
+    deps.print(`This unfinished run is from an older version: it cannot be known whose LiveKit runs, so none was stopped. If it is yours, stop it by hand: ${BY_HAND_STOP}`);
+  } else if (note.livekitStarted) {
     const res = await stopOwnLiveKit(deps, note.livekitOwner);
     if (res.ok) {
       const warned = liveKitTokenWarning(res);
       if (warned) deps.print(warned);
-      if (/^Nothing of this run .*not started by it/m.test(res.stdout)) {
-        deps.print("A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop");
-      }
+      const notOurs = notOursLine(res);
+      if (notOurs) deps.print(notOurs);
       deps.print(`S${liveKitStoppedLine(res).slice(1)}`);
     } else {
       const problem = liveKitProblem(res) ?? { line: "it was not stopped", wayOut: "Start Docker if it is stopped" };

@@ -18,6 +18,7 @@ const livekitScript = fileURLToPath(new URL("./phone-test-livekit.sh", import.me
 const host = "127.0.0.1";
 export const METRO_LOG_PATH = join(yaarianDir, "data", "phone-test-metro.log");
 export const METRO_LOG_MAX_LINES = 200;
+export const METRO_LOG_HEADER = "Made for the person who runs the test. Do not pass it on without looking through it.";
 
 export interface MetroHandle {
   pid: number;
@@ -43,7 +44,7 @@ export function writeFilteredMetroLog(
   const dropped = lines.length - kept.length;
   const filtered = [...kept, ...(dropped ? [`${dropped} line(s) left out`] : [])].join("\n");
   mkdirSync(dirname(logPath), { recursive: true });
-  writeFileSync(logPath, `${filtered}\n`, { encoding: "utf8", mode: 0o600, flag: "w" });
+  writeFileSync(logPath, `${METRO_LOG_HEADER}\n${filtered}\n`, { encoding: "utf8", mode: 0o600, flag: "w" });
   chmodSync(logPath, 0o600);
 }
 
@@ -88,6 +89,7 @@ export async function execLiveKitScript(
     let stdout = "";
     let stderr = "";
     let waiting = false;
+    let interrupted = false;
     child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
     child.stderr?.on("data", (chunk: Buffer) => {
       const text = chunk.toString("utf8");
@@ -104,6 +106,7 @@ export async function execLiveKitScript(
 
     let killTimer: NodeJS.Timeout | undefined;
     const stopGroup = (sig: NodeJS.Signals) => {
+      if (sig === "SIGINT") interrupted = true;
       killGroup(child.pid, sig);
       if (killTimer === undefined && child.pid !== undefined) {
         killTimer = setTimeout(() => killGroup(child.pid, "SIGKILL"), 2_000);
@@ -125,7 +128,7 @@ export async function execLiveKitScript(
       clearTimeout(timer);
       if (killTimer !== undefined) clearTimeout(killTimer);
       signal?.removeEventListener("abort", onAbort);
-      resolve({ ok: code === 0, stdout, stderr, code });
+      resolve({ ok: code === 0, stdout, stderr, code, ...(interrupted && code !== 0 ? { interrupted } : {}) });
     };
     child.once("error", () => finish(1));
     child.once("close", (code) => finish(code));

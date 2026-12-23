@@ -306,7 +306,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
 
     const crashed = createHarness("stop-crash", {
       noteContent: {
-        version: 1, startedAt: "2026-12-23T00:00:00.000Z", livekitStarted: true, database: GOOD_DB,
+        version: 1, startedAt: "2026-12-23T00:00:00.000Z", livekitStarted: true, livekitOwner: "a".repeat(32), database: GOOD_DB,
         backend: { pid: 4001, startTime: "100", port: 43210 }, metro: { pid: 4002, startTime: "200", port: 8081 },
       },
       procStartTimes: { 4001: "999", 4002: "200" },
@@ -383,7 +383,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     const activeNote: RunNote = {
       version: 1,
       startedAt: "2026-12-23T00:00:00.000Z",
-      livekitStarted: true,
+      livekitStarted: true, livekitOwner: "a".repeat(32),
       database: GOOD_DB,
     };
     const active = createHarness("active-note", { proof: "a", noteContent: activeNote });
@@ -583,7 +583,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         version: 1,
         startedAt: "2026-12-23T00:00:00.000Z",
         runner: { pid: 4001, startTime: "100", port: 0 },
-        livekitStarted: true,
+        livekitStarted: true, livekitOwner: "a".repeat(32),
       },
       procStartTimes: { 4001: "100" },
     });
@@ -724,11 +724,11 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     assert.equal(statSync(logPath).mode & 0o777, 0o600);
     const content = readFileSync(logPath, "utf8");
     const lines = content.trimEnd().split("\n");
-    assert.ok(lines.length === 200);
+    assert.ok(lines.length === 201 && /Do not pass it on/.test(lines[0]!));
     assert.ok(!content.includes(SERIAL_1));
     assert.ok(!content.includes(FAKE_TOKEN));
     writeFilteredMetroLog("fresh line", [SERIAL_1], logPath);
-    assert.equal(readFileSync(logPath, "utf8"), "fresh line\n");
+    assert.match(readFileSync(logPath, "utf8"), /^Made for [^\n]+\nfresh line\n$/);
   });
 
   it("guards mutate.mjs checks: existing mapping, port 8081, clock drift, /health, and --stop DB skip", async () => {
@@ -768,7 +768,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         startedAt: "2026-12-23T00:00:00.000Z",
         database: GOOD_DB,
         backend: { pid: 4001, startTime: "100", port: 43210 },
-        livekitStarted: true,
+        livekitStarted: true, livekitOwner: "a".repeat(32),
       },
       procStartTimes: { 4001: "100" },
     });
