@@ -48,7 +48,7 @@ export interface SessionApi {
 export interface AuthControllerOptions {
   api?: SessionApi;
   schedule?: (run: () => void, delayMs: number) => () => void;
-  /** Elapsed time clock (ms) for the hourly renewal cooldown; defaults to `performance.now()`. */
+  /** Elapsed time clock (ms) for the hourly renewal limit; defaults to `performance.now()`. */
   monotonicNow?: () => number;
 }
 
@@ -121,8 +121,8 @@ export class AuthController {
   private pending: Promise<unknown> = Promise.resolve();
   /** Tracks the in-flight renewal attempt identity (single-flight per controller). */
   private renewAttempt: object | null = null;
-  /** Monotonic elapsed timestamp (ms) of the last renewal attempt for the current session. */
-  private lastRenewAttemptMs: number | null = null;
+  /** When the last renewal attempt for the current session was made, on the elapsed clock and on the phone's date. */
+  private lastRenewAttempt: { elapsedMs: number; dateMs: number } | null = null;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
   /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
@@ -168,18 +168,26 @@ export class AuthController {
   load(): Promise<void> {
     if (this.loading !== null) return this.loading;
     let resolveDone!: () => void;
-    const run = new Promise<void>((resolve) => {
+    let rejectDone!: (error: unknown) => void;
+    const run = new Promise<void>((resolve, reject) => {
       resolveDone = resolve;
+      rejectDone = reject;
     });
     // Set before `performLoad` publishes `loading` so a synchronous retry joins this load (F-T-033-282).
     this.loading = run;
-    void this.performLoad(run).finally(resolveDone);
+    void this.performLoad(run).then(resolveDone, rejectDone);
     return run;
   }
 
   private async performLoad(run: Promise<void>): Promise<void> {
     const epoch = (this.sessionEpoch += 1);
-    this.update({ state: { kind: "loading" } });
+    try {
+      this.update({ state: { kind: "loading" } });
+    } catch (error) {
+      // A throwing subscriber fails this load only: the next one reads again (F-T-033-304).
+      if (this.loading === run) this.loading = null;
+      throw error;
+    }
     try {
       const session = await this.store.load(this.now());
       if (this.sessionEpoch !== epoch) return;
@@ -192,7 +200,7 @@ export class AuthController {
       if (this.sessionEpoch !== epoch) return;
       this.saveGeneration += 1;
       this.renewAttempt = null;
-      this.lastRenewAttemptMs = null;
+      this.lastRenewAttempt = null;
       this.signOutUnconfirmed = false;
       if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "signedIn", session }, saveStatus: "saved" }); // restored from disk: it is saved
@@ -222,9 +230,11 @@ export class AuthController {
     if (this.renewAttempt !== null) return;
     const nowMs = this.now().getTime();
     const elapsedMs = this.monotonicNow();
-    // Measure the hourly limit by elapsed time, not the phone's wall clock (F-T-033-245, D-294).
-    // This clock may stand still while the phone sleeps; then a renewal comes later, and the margin is 20 days.
-    if (this.lastRenewAttemptMs !== null && elapsedMs - this.lastRenewAttemptMs < RENEW_COOLDOWN_MS) {
+    // An hour on EITHER clock allows a new attempt (F-T-033-302, D-330). The elapsed clock can stand still while the
+    // phone sleeps, so the date counts too: without it a mostly sleeping phone can miss its last renewal. A date set
+    // back cannot block (the elapsed clock still counts, F-T-033-245); one set forward allows one attempt more.
+    const last = this.lastRenewAttempt;
+    if (last !== null && elapsedMs - last.elapsedMs < RENEW_COOLDOWN_MS && nowMs - last.dateMs < RENEW_COOLDOWN_MS) {
       return;
     }
     const { session } = this.view.state;
@@ -232,7 +242,7 @@ export class AuthController {
 
     const attempt = {};
     this.renewAttempt = attempt;
-    this.lastRenewAttemptMs = elapsedMs;
+    this.lastRenewAttempt = { elapsedMs, dateMs: nowMs };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     try {
@@ -280,7 +290,7 @@ export class AuthController {
       this.hooks.opened(session);
       const generation = (this.saveGeneration += 1);
       this.renewAttempt = null;
-      this.lastRenewAttemptMs = null;
+      this.lastRenewAttempt = null;
       this.signOutUnconfirmed = false;
       this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
       this.track(

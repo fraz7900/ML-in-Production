@@ -3,7 +3,6 @@ import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, iso, KEY } from "../test-support/pr200";
 import { jsonResponse } from "../test-support/fixtures";
 import { deferred, sessionOf } from "../test-support/storageFakes";
-import { AuthController } from "../src/session/authController";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
