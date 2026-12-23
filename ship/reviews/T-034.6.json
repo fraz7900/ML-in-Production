@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "verdict": "PASS",
+  "reviewed_head": "f269ff22de79f17d3e04f621a1274ef2e68a8b07",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e1c05b8e-f66b-402d-ba8d-aa93123caf43"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T01:36:35.160985+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for T-034 S1 at f269ff22de79f17d3e04f621a1274ef2e68a8b07. All three acceptance tests passed. Old accounts retained NULL and a new row received now(). Registration and profile updates rejected both date spellings with HTTP 400. The tested responses omitted the date. All four index definitions match the profile/discovery block checks and request and active friendship lists. All eight mutations failed at the intended assertions. Stopping the old server first is sound advice. The precise cutoff and startup/seed error labels were outside the permitted verification scope.",
+    "findings": [
+      {
+        "id": "F-T-034-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 15,
+        "title": "Qualify which transaction fails during a deadlock",
+        "evidence": "The paragraph says the upgrading server then exits and the migration rolls back. PostgreSQL can instead abort the old server's conflicting request, allowing migrate() to commit. Keep the stop-first advice and qualify the failure and retry description with “If PostgreSQL aborts the migration transaction”.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
