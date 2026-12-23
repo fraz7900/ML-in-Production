@@ -6,7 +6,6 @@ import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
-import * as sessionLookup from "./auth/session-lookup.js";
 import { RateLimiter } from "./limits.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -180,12 +179,6 @@ describe.skipIf(skipDbTests)("read rate limits (T-034 S2; requires compose; YAAR
     const viewer = await registerUser("pre_v");
     const target = await registerUser("pre_t");
     const querySpy = vi.spyOn(db.pool, "query");
-    const originalLookup = sessionLookup.lookupSession;
-    const lookupSpy = vi.spyOn(sessionLookup, "lookupSession").mockImplementation(async (...args) => {
-      const session = await originalLookup(...args);
-      querySpy.mockClear();
-      return session;
-    });
     const evalSpy = vi.spyOn(Redis.prototype, "eval").mockResolvedValue(999);
     try {
       const discoveryRes = await send("GET", "/v1/discovery?languages=en", viewer);
@@ -197,7 +190,6 @@ describe.skipIf(skipDbTests)("read rate limits (T-034 S2; requires compose; YAAR
       expect(querySpy).not.toHaveBeenCalled();
     } finally {
       evalSpy.mockRestore();
-      lookupSpy.mockRestore();
       querySpy.mockRestore();
     }
   });
