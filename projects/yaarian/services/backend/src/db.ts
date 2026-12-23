@@ -228,23 +228,29 @@ export async function dbNow(db: Db): Promise<Date> {
   return row!.now;
 }
 
-// Two accounts (SQL expressions) are connected: friends, or a pending request between them whose time is not over.
-// `requests` says which count: `seen` leaves a held one out, whose recipient does not know of it.
-const connectedSql = (a: string, b: string, requests: "seen" | "all") => `(EXISTS (
-    SELECT 1 FROM friendships f WHERE f.removed_at IS NULL
-    AND ((f.account_a = ${a} AND f.account_b = ${b}) OR (f.account_a = ${b} AND f.account_b = ${a})))
-  OR EXISTS (SELECT 1 FROM friend_requests p WHERE p.status = 'pending' AND p.expires_at > statement_timestamp()
-    ${requests === "seen" ? "AND NOT p.held" : ""}
-    AND ((p.sender = ${a} AND p.recipient = ${b}) OR (p.sender = ${b} AND p.recipient = ${a}))))`;
+// The rules below about who sees whom ask whether `other` is IN a set that does not depend on `other`: PostgreSQL reads
+// such a set once for a statement, however many people discovery looks through (F-T-048-201). `viewer` and `other` are
+// SQL expressions, and `viewer` is never a column of the person looked at.
+
+// Whether the two are connected: friends, or a pending request between them whose time is not over. `requests` says
+// which count: `seen` leaves a held one out, whose recipient does not know of it.
+const connectedSql = (viewer: string, other: string, requests: "seen" | "all") => `(${other} IN (
+    SELECT CASE WHEN f.account_a = ${viewer} THEN f.account_b ELSE f.account_a END FROM friendships f
+    WHERE f.removed_at IS NULL AND (f.account_a = ${viewer} OR f.account_b = ${viewer}))
+  OR ${other} IN (
+    SELECT CASE WHEN p.sender = ${viewer} THEN p.recipient ELSE p.sender END FROM friend_requests p
+    WHERE p.status = 'pending' AND p.expires_at > statement_timestamp() ${requests === "seen" ? "AND NOT p.held" : ""}
+    AND (p.sender = ${viewer} OR p.recipient = ${viewer})))`;
 
 // Line-blocked (T-048 S4, design 4.2): a block, in either direction, between a closed account of `viewer`'s line and
 // `other`, while the two are not connected: friends, or a pending request that both see. So a block that comes after
 // its target was closed still holds for the account that followed it. It counts only for the one who acts or would be
 // shown something: the two arguments, SQL expressions, do not change places.
-export const lineBlockedSql = (viewer: string, other: string) => `(EXISTS (
-    SELECT 1 FROM accounts mine
+export const lineBlockedSql = (viewer: string, other: string) => `(${other} IN (
+    SELECT CASE WHEN b.blocker = old.id THEN b.target ELSE b.blocker END
+    FROM accounts mine
     JOIN accounts old ON old.line_id = mine.line_id AND old.status = 'closed'
-    JOIN blocks b ON (b.blocker = old.id AND b.target = ${other}) OR (b.blocker = ${other} AND b.target = old.id)
+    JOIN blocks b ON b.blocker = old.id OR b.target = old.id
     WHERE mine.id = ${viewer})
   AND NOT ${connectedSql(viewer, other, "seen")})`;
 
