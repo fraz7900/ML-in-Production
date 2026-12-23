@@ -1,3 +1,16 @@
+# The phone screens as a whole (T-039 S4.1, S4.2a, S4.2b, S4.2c, S4.2d): SECOND round (read this first)
+
+- **The head is now `34b097c3`** (branch `agent/T-039-s4-2d-tests`; `git rev-parse HEAD` shows the full number). **One object and one result: `bcad6ac3..34b097c3`**, the test screen as it is now, about 1,700 lines, more than half of them tests. Read the program as it is, not commit by commit. New since round 1: S4.2b, what the screen reports to the computer (`ca5c53a4..36c7f5ff`, not reviewed by anybody yet), the repairs S4.2c (`..1744068e`) and the tests S4.2d (`..34b097c3`). Texts: `pr-t039-s4-2b-body.md`, `pr-t039-s4-2c-body.md`, `pr-t039-s4-2d-body.md` beside this file.
+- **Round 1:** F-T-039-1081 to 1086 and 1141 to 1144 (`data/reviews/s4-1-astra-r1.json`, `s4-2a-astra-r1.json`), 1061 to 1064 and 1121 to 1125 (`s4-1-opus-r1.json`, `s4-2a-opus-r1.json`), with their tests in `s4-1-2a-astra-r1/` and `s4-1-2a-opus-r1/`. D-429, D-435.
+- **Judge first:** is each of them closed, tried by yourself? Then the report to the computer against the locked format (`t039-s4-line-format.md` with its clarification): exactly these lines, at the right moment, nothing private in them, a reading that hangs or throws never disturbs the call. Then: what did the pass break? Then the points of the brief below, as a sample.
+- **The author's choices to check:** a read of the consent is given up after 2.5 s; pairing stops at the second refusal in a row, not at the first; three existing tests were changed (named in the text of S4.2c).
+- **The lesson of round 1:** fakes that are kinder than the real thing (the room always had the other person in it; a lost answer came back as an error at once). Ask that at each fake.
+- **Last question: the table of words and taps** in the text of S4.2c goes to the person as their instructions. Is every line right against the code, in the first run and in the second?
+- Known, not findings: an existing account and a server fault show the same sentence; nothing has run on a real phone; the app in the background, the kept room and track, and the line of the Start tap have no test.
+- After this round an open MAJOR goes to the user as a question; judge neither harder nor softer because of it.
+
+---
+
 # T-039 S4.1 and S4.2a: the app's test screen for two real phones (pairing, and the call): first review
 
 **Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then go on or stop as your prompt says.
