@@ -70,6 +70,12 @@ test("245 hour-sized wall-clock corrections with no elapsed monotonic time: only
     attempts.push(h.renewals());
   }
   expect(attempts).toEqual([1, 1, 2, 2, 2]);
+  // With the date behind the last attempt an elapsed hour still counts: a rule that reads the date alone fails here.
+  h.clock.nowMs = BASE - HOUR;
+  h.clock.monotonicMs = HOUR;
+  h.auth.onForeground();
+  await flush();
+  expect(h.renewals()).toBe(3);
 });
 
 test("282 a retry from a loading subscriber shares the ongoing read", async () => {
