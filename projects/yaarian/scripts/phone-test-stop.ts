@@ -10,6 +10,7 @@ import {
   type ProcessRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
+import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
 import { liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
 import {
   APP_PACKAGE,
@@ -105,7 +106,7 @@ async function cleanPhonesFromNote(
   }
   const listed = await deps.execAdb(adb, ["devices"]);
   if (!listed.ok) {
-    leftovers.push(`Phones: could not list connected phones. Replug them and run: ${PHONE_WAY_OUT}`);
+    leftovers.push(`Phones: could not list connected phones. First make 'adb devices' answer (adb kill-server, replug), then run: ${STOP_CMD}`);
     return;
   }
   const byFingerprint = new Map<string, string>();
@@ -219,11 +220,15 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
   if (note.livekitStarted) {
     const res = await stopOwnLiveKit(deps, note.livekitOwner);
     if (res.ok) {
-      const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
-      if (warned) deps.print(sanitizeText(warned[0]));
+      const warned = liveKitTokenWarning(res);
+      if (warned) deps.print(warned);
+      if (/^Nothing of this run .*not started by it/m.test(res.stdout)) {
+        deps.print("A LiveKit that this run did not start is running; it was left alone. To stop it by hand: bash scripts/phone-test-livekit.sh stop");
+      }
       deps.print(`S${liveKitStoppedLine(res).slice(1)}`);
     } else {
-      leftovers.push(`LiveKit: start Docker if it is stopped, then run: ${STOP_CMD}`);
+      const problem = liveKitProblem(res) ?? { line: "it was not stopped", wayOut: "Start Docker if it is stopped" };
+      leftovers.push(`LiveKit: ${problem.line}. ${problem.wayOut}, then run: ${STOP_CMD}`);
     }
   }
 

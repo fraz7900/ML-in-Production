@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { dropIsolatedDatabase, sanitizeText } from "./phone-test-cleanup.js";
+import { dropIsolatedDatabase } from "./phone-test-cleanup.js";
+import { filterLogLine } from "./phone-test-filter.js";
 import type { ExecResult } from "./phone-test-phones.js";
 import { stopFromNote, type StopDeps } from "./phone-test-stop.js";
 
@@ -38,7 +39,9 @@ export function writeFilteredMetroLog(
   logPath: string = METRO_LOG_PATH,
 ): void {
   const lines = rawText.split(/\r?\n/).slice(-METRO_LOG_MAX_LINES);
-  const filtered = lines.map((line) => sanitizeText(line, secrets)).join("\n");
+  const kept = lines.map((line) => filterLogLine(line, secrets)).filter((line) => line !== null);
+  const dropped = lines.length - kept.length;
+  const filtered = [...kept, ...(dropped ? [`${dropped} line(s) left out`] : [])].join("\n");
   mkdirSync(dirname(logPath), { recursive: true });
   writeFileSync(logPath, `${filtered}\n`, { encoding: "utf8", mode: 0o600, flag: "w" });
   chmodSync(logPath, 0o600);
@@ -84,12 +87,19 @@ export async function execLiveKitScript(
     });
     let stdout = "";
     let stderr = "";
+    let waiting = false;
     child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
     child.stderr?.on("data", (chunk: Buffer) => {
       const text = chunk.toString("utf8");
       stderr += text;
-      const waiting = /^LiveKit is still starting.*$/m.exec(text);
-      if (waiting) onNotice?.(waiting[0]);
+      const sentence = "LiveKit is still starting; waiting for it to finish ...";
+      if (text.includes(sentence)) {
+        waiting = true;
+        onNotice?.(sentence);
+        // A press before the wait began counts now.
+        if (signal?.aborted) stopGroup("SIGINT");
+      }
+      if (text.includes("LiveKit start has finished.")) waiting = false;
     });
 
     let killTimer: NodeJS.Timeout | undefined;
@@ -101,7 +111,10 @@ export async function execLiveKitScript(
       }
     };
 
-    const onAbort = () => stopGroup("SIGINT");
+    // A stop that has begun finishes; Ctrl-C ends it only while it waits for a running start.
+    const onAbort = () => {
+      if (cmd === "start" || waiting) stopGroup("SIGINT");
+    };
     if (signal?.aborted) onAbort();
     signal?.addEventListener("abort", onAbort, { once: true });
 

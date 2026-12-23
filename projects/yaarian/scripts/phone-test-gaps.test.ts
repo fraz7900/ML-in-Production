@@ -10,10 +10,11 @@ import { fileURLToPath } from "node:url";
 
 import { runPhoneCallTest, type PhoneCallTestDeps } from "./phone-call-test.js";
 import { readRunNote, writeRunNote, writeStoppedNote } from "./phone-test-cleanup.js";
+import { liveKitProblem } from "./phone-test-filter.js";
 import { phoneFingerprint } from "./phone-test-phones.js";
 import { UNREADABLE_NOTE_HINT, stopFromNote } from "./phone-test-stop.js";
 import { acquireRunGuard, stopOwnLiveKit } from "./phone-test-guard.js";
-import { execLiveKitScript } from "./phone-test-servers.js";
+import { execLiveKitScript, writeFilteredMetroLog } from "./phone-test-servers.js";
 
 const OWNER = "a".repeat(32);
 let dir: string;
@@ -23,8 +24,12 @@ const savedEnv = { ...process.env };
 // Stand-in docker: records each call; `ps` shows a container while the file `up` exists.
 const DOCKER = `#!/usr/bin/env bash
 echo "$1" >> "$FAKE_DIR/trace"
-if [[ "$1" == ps && -f "$FAKE_DIR/up" ]]; then printf 'b%.0s' {1..64}; echo; fi
-[[ "$1" != compose ]]
+if [[ "$1" == ps && ( -f "$FAKE_DIR/up" || "$*" == "ps -a"* ) ]]; then printf 'b%.0s' {1..64}; echo; fi
+if [[ "$1" == compose && "$*" == *" up "* ]]; then sleep "\${UP_SECONDS:-0}"; exit 1; fi
+if [[ "$1" == inspect ]]; then
+  case "$3" in *project*) echo '"yaarian-phone-test"' ;; *service*) echo '"livekit"' ;; *) echo '"2026-01-01T00:00:00Z"' ;; esac
+fi
+if [[ "$1" == stop ]]; then echo began > "$FAKE_DIR/stopping"; sleep "\${STOP_SECONDS:-0}"; rm "$FAKE_DIR/up"; fi
 `;
 
 beforeEach(() => {
@@ -34,6 +39,8 @@ beforeEach(() => {
   script = join(dir, "scripts", "phone-test-livekit.sh");
   copyFileSync(fileURLToPath(new URL("./phone-test-livekit.sh", import.meta.url)), script);
   writeFileSync(join(dir, "docker"), DOCKER, { mode: 0o755 });
+  const probe = `[[ "$1" == -e && "$2" == *createServer* ]] && exit 10\nexec "${process.execPath}" "$@"`;
+  writeFileSync(join(dir, "node"), `#!/usr/bin/env bash\n${probe}\n`, { mode: 0o755 });
   writeFileSync(join(dir, "trace"), "");
   Object.assign(process.env, { PATH: `${dir}:${process.env.PATH}`, FAKE_DIR: dir, PHONE_TEST_LOCK_FILE: join(dir, "lock") });
 });
@@ -43,7 +50,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const ownerFile = () => join(dir, "data", "phone-test-livekit.owner");
+const ownerFile = () => join(dir, "lock.owner");
 const trace = () => readFileSync(join(dir, "trace"), "utf8").split("\n").filter(Boolean);
 
 /** A start whose parent was killed while its child still holds the lock. */
@@ -61,7 +68,7 @@ const stop = (owner?: string, signal?: AbortSignal, notices: string[] = []) =>
 
 describe("LiveKit start and stop (F-T-039-921, 922)", () => {
   it("waits for a start whose parent was killed, says so, and only then looks", async () => {
-    writeFileSync(ownerFile(), OWNER);
+    writeFileSync(ownerFile(), `${OWNER} ${"b".repeat(64)}`);
     await orphanedStart(1);
     const notices: string[] = [];
     const began = performance.now();
@@ -90,16 +97,17 @@ describe("LiveKit start and stop (F-T-039-921, 922)", () => {
     const res = await stop(OWNER);
     assert.ok(res.ok);
     assert.match(res.stdout, /^Nothing of this run/m);
-    assert.deepEqual(trace(), []);
+    assert.deepEqual(trace(), ["ps"]);
   });
 
   it("notes the owner just before compose, and a start by hand clears it", async () => {
     await execLiveKitScript("start", undefined, script, undefined, OWNER);
-    assert.equal(readFileSync(ownerFile(), "utf8"), OWNER);
+    assert.equal(readFileSync(ownerFile(), "utf8"), `${OWNER} ${"b".repeat(64)}\n`);
     assert.equal(statSync(ownerFile()).mode & 0o777, 0o600);
     await execLiveKitScript("start", undefined, script);
     assert.throws(() => statSync(ownerFile()), /ENOENT/);
-    assert.equal(trace().filter((verb) => verb === "compose").length, 2);
+    // With an owner: create, then up. By hand: up alone, as before.
+    assert.equal(trace().filter((verb) => verb === "compose").length, 3);
   });
 });
 
@@ -115,7 +123,7 @@ describe("two runs at once (F-T-039-923)", () => {
     const code = await runPhoneCallTest({ mode: "run", proof: "a", apkPath: "x" }, deps as unknown as PhoneCallTestDeps);
     await release();
     assert.equal(code, 1);
-    assert.match(output.join("\n"), /another phone-test run/);
+    assert.match(output.join("\n"), /another phone-test run.*pgrep -af phone-call-test/);
     assert.equal(statSync(notePath).mtimeMs, before);
     const again = await acquireRunGuard(notePath);
     assert.ok(again, "released guard can be taken again");
@@ -207,6 +215,9 @@ describe("each failure names its step and the way out (F-T-039-924, 925)", () =>
     };
     assert.equal(await stopFromNote(stopDeps), 1);
     assert.match(output.join("\n"), /nothing of this run was running[\s\S]*Allow USB debugging/);
+    const silent = { ...stopDeps, execAdb: async () => ({ ok: false, stdout: "", stderr: "", code: 1 }) };
+    assert.equal(await stopFromNote(silent), 1);
+    assert.match(output.join("\n"), /First make 'adb devices' answer/);
     state = "device";
     assert.equal(await stopFromNote(stopDeps), 0);
     assert.ok(output.includes("Clean up a phone ... done"));
@@ -254,5 +265,93 @@ describe("a failed write of the note (F-T-039-922, 926)", () => {
     assert.equal(note.status === "ok" && note.note.stopped, true, result.text);
     let writes = 0;
     assert.equal(writeStoppedNote(result.notePath, "s", () => { if (++writes === 1) throw new Error("once"); }), true);
+  });
+});
+
+const record = (id: string) => writeFileSync(ownerFile(), `${OWNER} ${id.repeat(64)}\n`);
+const appears = async (check: () => boolean) => { while (!check()) await delay(20); };
+
+describe("only this run's container is stopped, and a stop that began ends (F-T-039-961, 962)", () => {
+  it("leaves another container alone and stops its own despite Ctrl-C", async () => {
+    writeFileSync(join(dir, "up"), "");
+    record("c");
+    assert.match((await stop(OWNER)).stdout, /not started by it/);
+    assert.deepEqual(trace(), ["ps"]);
+    record("b");
+    process.env.STOP_SECONDS = "1";
+    const abort = new AbortController();
+    const stopping = stop(OWNER, abort.signal);
+    await appears(() => trace().includes("stop"));
+    abort.abort();
+    assert.ok((await stopping).ok);
+    assert.throws(() => statSync(join(dir, "up")), /ENOENT/);
+  });
+});
+
+describe("the script itself keeps the guarantees (F-T-039-965)", () => {
+  it("compose inherits the lock of a start that was killed", async () => {
+    const start = spawn("/bin/bash", [script, "start", OWNER], { stdio: "ignore", env: { ...process.env, UP_SECONDS: "1" } });
+    await appears(() => trace().filter((verb) => verb === "compose").length === 2);
+    start.kill("SIGKILL");
+    const notices: string[] = [];
+    await stop(OWNER, undefined, notices);
+    assert.equal(notices.length, 1);
+  });
+
+  it("a refused start claims nothing", async () => {
+    writeFileSync(join(dir, "up"), "");
+    assert.equal((await execLiveKitScript("start", undefined, script, undefined, OWNER)).code, 3);
+    assert.throws(() => statSync(ownerFile()), /ENOENT/);
+  });
+
+  it("the guard holds against another process", async () => {
+    const source = `import { acquireRunGuard } from ${JSON.stringify(new URL("./phone-test-guard.ts", import.meta.url).href)};
+      void acquireRunGuard(${JSON.stringify(join(dir, "note"))}).then(() => { console.log("held"); setInterval(() => {}, 1000); });`;
+    writeFileSync(join(dir, "hold.mts"), source);
+    const tsx = fileURLToPath(new URL("../node_modules/.bin/tsx", import.meta.url));
+    const other = spawn(tsx, [join(dir, "hold.mts")], { stdio: ["ignore", "pipe", "inherit"], detached: true });
+    await once(other.stdout!, "data");
+    const second = await acquireRunGuard(join(dir, "note"));
+    process.kill(-other.pid!, "SIGKILL");
+    assert.equal(second, null);
+  });
+});
+
+describe("only known text reaches the screen or the file (F-T-039-726, 746, 963)", () => {
+  const failed = (stderr: string) => ({ ok: false, stdout: "", stderr, code: 1 });
+
+  it("shows the script's known refusals with their own way out", async () => {
+    const cases: Array<[string, RegExp]> = [
+      ["ERROR: Could not save logs for container 0123456789ab before stopping; x", /container 0123456789ab.*disk space/],
+      ["ERROR: LiveKit was still starting after 100 s; nothing was changed.", /still starting.*in a minute/],
+      ["ERROR: Could not list running containers for x; nothing was changed.", /Docker/],
+    ];
+    for (const [stderr, shown] of cases) assert.match(Object.values(liveKitProblem(failed(stderr))!).join(" "), shown);
+    assert.equal(liveKitProblem(failed("ERROR: secret 10.0.0.1")), null);
+    const step = await run({ execLiveKit: async () => failed("ERROR: Host port 127.0.0.1:17880 is already taken; /home/x") });
+    assert.match(step.text, /start LiveKit \.\.\. failed: port 17880 is already taken/);
+    assert.doesNotMatch(step.text, /\/home\/x/);
+  });
+
+  it("filters the Metro file and counts what it leaves out", () => {
+    const hidden = [
+      "fe80::1c2d:3eff:fe4a:5b6c", "2001:db8::42", "aa:bb:cc:dd:ee:ff", "10.1.2.3", "opaque-value", "tok-in-json",
+      "enc-token", "s3cr3tvalue", "alice_user", "bob@example.com", "/home/someone", "serialAbc", "Pixel 7", "Sam's iPhone", "basicValue",
+    ];
+    const lines = [
+      "at fe80::1c2d:3eff:fe4a:5b6c [2001:db8::42]:17881 aa:bb:cc:dd:ee:ff 10.1.2.3",
+      'Authorization: Bearer opaque-value {"access_token":"tok-in-json"} access_token%3Denc-token authorization=Basic basicValue',
+      "secret=s3cr3tvalue handle=alice_user bob@example.com /home/someone/x.js serialAbc",
+      "on Pixel 7 and Sam's iPhone",
+      "key Zq8fLm2Xv9Rt4Kp7Wd3N",
+      "12:34:56 @livekit/react-native @expo/metro-config 127.0.0.1",
+    ];
+    const logPath = join(dir, "metro.log");
+    writeFilteredMetroLog(lines.join("\n"), ["SERIALABC"], logPath);
+    const out = readFileSync(logPath, "utf8");
+    for (const value of hidden) assert.ok(!out.includes(value), `${value} in ${out}`);
+    assert.match(out, /^12:34:56 @livekit\/react-native @expo\/metro-config 127\.0\.0\.1$/m);
+    assert.match(out, /^1 line\(s\) left out$/m);
+    assert.doesNotMatch(out, /Zq8f/);
   });
 });
