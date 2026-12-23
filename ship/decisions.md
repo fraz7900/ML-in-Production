@@ -5187,3 +5187,13 @@ six are the recommended options"). The operator's message, quoted:
 - Allowed since about 03:00: in `rooms/media.ts` the INSERT becomes a small function of its own (`recordRoomCleanup`), with every other caller of `queueRoomCleanup` unchanged; in `calls/routes.ts` one line in `expireRingingCalls` and the import.
 - "About 2 seconds" holds while LiveKit does not answer and a connection of the maintenance pool is free. With all three taken, a sweep fails after 2.5 s, is logged, and the next one comes a second later. That is accepted as long as normal work does not keep the pool full.
 - Merge order: #197, #205, S3c, #206. Each later one takes in main and is checked at its new head.
+
+## D-319 (2026-12-23, 03:41 EST): orchestrator (spec owner), applying D-269: the offload tool never packs installed packages
+
+- Basis: the second design review of T-046 (fresh Opus 7099854c, FAIL at 45ea3718: 1 BLOCKER, 3 MAJOR, 9 MINOR; `data/reviews/t046-s0-opus-r2.json`). No way to lose local work was found. The BLOCKER: a key saved inside `node_modules` could have been uploaded.
+- 1. A worktree that still holds a `node_modules` folder is refused and listed with its size. It replaces "rebuildable files are archived too" in D-306. The packages go first, by the agents' own clean-up (D-316) or by a list like D-309. The rule that judged packages, and the parts F-T-046-33 names, are dropped, so less code can delete.
+- 2. Only files that were compared may be deleted, by name, and never a whole tree (F-T-046-23).
+- 3. Until the copy that agents cannot change is installed (S5), every run uses made-up folders and a stand-in for Drive. The first real upload is made by the installed copy (F-T-046-24).
+- 4. Little free space starts the same run at once (guarantee 6 as written); the warning also reaches the human in a way they see.
+- 5. The fixed review folders are never packed, and a folder whose branch names another task than its name is refused (F-T-046-31).
+- Protocol: this was the second round. Under D-269 one narrow pass on exactly these findings follows, then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.

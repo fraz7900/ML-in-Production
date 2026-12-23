@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-046",
+  "verdict": "FAIL",
+  "reviewed_head": "45ea3718167b1afc63427d173d414837678e0192",
+  "base": "d4d5b1c1e56f54a01f84c840a45171b6c21ec13b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "7099854c-1f4f-442b-8590-2bc656ae5c8c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T08:41:26.418163+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 45ea3718 (docs/offload.md, revision 2, a design note; no code exists). 1 BLOCKER, 3 MAJOR, 9 MINOR. I found no path that loses local work. The BLOCKER breaks G4 (a key is never packed): the package rule accepts a protected name when the install record agrees with the lockfile and no FILE is newer than the record. A later ordinary 'npm install' rewrites that record, so a key saved before it passes; a folder moved in passes too. Round 1: F-1 FIXED (8 stop points times 7 intruders in made-up repositories: a new worktree at the old path kept its ignored file and its commit every time). F-2 FIXED as reported (178 of 182 real installs pass), but the new rule causes F-T-046-21. F-3 FIXED (the five named worktrees are now refused). F-4, F-5, F-6, F-8, F-10, F-11, F-12, F-13, F-14, F-15 FIXED in the text. F-7 FIXED in the note and in D-316; the spec file still has the old wording of G1 and H1. F-9 MOSTLY FIXED, rest in F-T-046-26. After D-316 the tool still moves about 234 worktrees and 3.3 GiB, of which data/ is 0.22 GiB; the rest is mostly source that GitHub has. Suggested way out for the BLOCKER, with less code: a worktree that still holds node_modules is refused and named in the report; the whole package rule goes away. S1a should wait for F-T-046-21 and 22, because it builds these rules.",
+    "findings": [
+      {
+        "id": "F-T-046-21",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 85,
+        "title": "A key inside node_modules passes the new package rule and would be uploaded",
+        "evidence": "[missing context] Breaks G4. Steps: (1) a worktree is installed. (2) Someone saves .env inside node_modules/<package>/. The date rule would catch it now. (3) An agent runs 'npm install', or 'npm install --save-exact <pkg>', which PROJECT.md prescribes for a new package, and commits the lockfile. npm keeps the extra file and writes node_modules/.package-lock.json again, so the key is now OLDER than the record. (4) git is clean (the folder is ignored), the record equals the committed lockfile, no file is newer: rule 3 says that the protected name 'belongs to a package and is accepted'. (5) pack uploads it. Reproduced with real npm 11.19.0, made-up packages and a fake key, using the author's own published functions: accepted after 'npm install' and after 'npm install --save-exact'. Third way: a folder that holds an old id_rsa is moved in; only the folder's own ctime is new, and the rule and the published check look at files only: accepted. The control (key added, no later install) is refused. Needs: a person or agent that puts a key there, then an ordinary command. Among 182 real installs I found no such file by name. Fix, simplest: refuse a worktree that still holds node_modules, and say so in the report (see F-T-046-33). Otherwise: accept a protected name only if its path is on a fixed list. A full install has exactly 13 of them (the note says 12), the same in 177 of 182 installs; the list belongs into the hashed path list, with the SHA-256 of each file.",
+        "test": "data/review-r2/key_in_packages.py. For S1a: key, then npm install; key, then npm install of another package; moved-in folder: each refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-22",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 79,
+        "title": "The list of protected names misses common key and login files, Apple's .p8 first",
+        "evidence": "[missing context] Tried against the note's patterns: AuthKey_AB12CD34EF.p8, app.mobileprovision, key.ppk, .pgpass, token.txt, service-account.json and cookies.sqlite are NOT refused. A .p8 file is the private key for Apple push, and this is an iOS app with VoIP push. Steps: someone saves AuthKey_*.p8 in data/; data/ is a known ignored name; no pattern matches; it is packed. The note admits the danger of 'a secret under an ordinary name', but these are not ordinary names. Folders of agents other than Claude and Codex (.gemini, .cursor, .copilot) are missing too, although G4 names agent transcripts. Not a BLOCKER, because none of the 241 cold worktrees has such a file in data/ today (names only), and no file in docs/ or projects/yaarian mentions a .p8. Needs: a person or agent that saves the file. Fix: add *.p8, *.mobileprovision, *.ppk, .pgpass, *token* (not only .json), *service*account*.json, *cookie*, *private*key*, .docker, .kube, .config, .gemini, .cursor, .copilot; compare without regard to upper and lower case, and say so.",
+        "test": "data/review-r2/rest_scan.py (names in real worktrees). For S1a: one made-up file per pattern, also in capital letters, inside data/",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-23",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 108,
+        "title": "The text does not say that only the compared files may be deleted",
+        "evidence": "[missing context] Order in the note: rename, process check, then minutes of reading and comparing, ctimes unchanged, 'delete by open folder handle'. There is no process check after the comparison, and nothing says WHICH names are deleted. One implementer removes the whole tree (shutil.rmtree does this with folder handles), another removes the names of the comparison. Steps with the first: a program opens the set-aside folder during the comparison; the ctime check passes; the deletion starts and takes seconds for tens of thousands of files; the program writes a new file; the tree removal takes it. It was never archived or approved, against G2. In a made-up folder rmtree removed such a late file; deleting only the compared names kept it and the final rmdir failed, which is the right outcome. Needs: a program inside the set-aside folder at an odd moment. Fix: process check again after the comparison, memory maps included; delete exactly the compared names, each only if its inode, size, mtime and ctime are still those of the comparison; folders only with rmdir; anything else stops the item and is reported.",
+        "test": "data/review-r2/small_gaps.py, part 2. For S4b: write a file after the comparison and one during the deletion: both survive",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-24",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 229,
+        "title": "The slice order allows real uploads before the protected copy exists",
+        "evidence": "[missing context] 'H4 comes before the first real upload in S2a' and 'S3: Rehearsal on real data', but the root-owned copy with its hash check comes in S5, after both. So the real runs of S2a, S2b and S3 start from a folder that every agent can edit, against G7 ('Agents cannot change the tool that runs, its path list'). Steps: S2a is merged; an agent edits the list of names in its checkout, by accident or on its own idea; the real pack runs from there and uploads what G4 forbids. Needs: an agent's edit plus a real run before S5. Nothing is deleted, because S4 comes later and trusts no marker. Fix: one sentence: before S5 is installed every run uses made-up folders and the stand-in for Drive; the first real pack, verify and restore rehearsal are made by the installed copy. The order of the slices can stay.",
+        "test": "S2a: the program refuses the real remote unless it runs from /opt/yaarian-offload/<commit>/ with the right hash",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 120,
+        "title": "A 'git worktree prune' while an item is set aside breaks the item that is renamed back",
+        "evidence": "[missing context] The note says that prune removes only entries whose folder is missing and that the orchestrator runs it when wanted. A set-aside folder counts as missing. In a made-up repository: rename, prune, rename back. Git then answers 'not a git repository' in the folder, and 'git worktree list' no longer names it, so it fails rule 1 of section 2 for ever, although the state table says 'held again'. No file is lost: all commits are on GitHub by rule and the entry is in the archive. Needs: someone runs prune during a deletion or after a crash. The other cases are harmless: a plain 'git worktree add' at the old path is refused until a prune, 'add -f' and prune-then-add both work, and 'git gc --prune=now' changed nothing. Fix: say 'never prune while an .offload-* folder exists', and let the delete command report a missing entry in plain words.",
+        "test": "data/review-r2/f1_crash.py (who=prune) and small_gaps.py, part 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-26",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 227,
+        "title": "The read-only sandbox does not make S1 harmless by construction",
+        "evidence": "[missing context] Measured with made-up targets: inside 'bwrap --ro-bind / /' a direct write and a removal fail, but a service outside, reached through a socket, still changed a file for the program, even with --unshare-net; and a network connection works without that flag. The Docker and Paseo services are reached that way, gh over the network. So S1 cannot delete or change files itself; that it cannot do so through docker, gh or paseo, or upload, rests on the fixed argument lists. The stand-ins test those lists, but only in the tests. Needs: a mistake in the program. Fix: two programs. A small collector, about 50 lines, runs the fixed gh, git ls-remote, docker and paseo commands and writes their answers as files. The classifier runs in bwrap with --unshare-net and an empty /run, and starts only git. Also fix the format of 'docker inspect' to the mounts: its full output holds the passwords in the environment of other projects' containers, against G3 and G4.",
+        "test": "data/review-r2/sandbox.py. For S1a: the classifier runs with no network and no socket and gives the same list",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-27",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 105,
+        "title": "A restored copy is still tied to the real worktree's git entry",
+        "evidence": "[missing context] The archive holds the item's .git file, which names the entry in the main repository. In a made-up repository a commit made in a restored copy moved the HEAD of the real worktree and left it with staged changes. The rehearsal makes such a copy every month, while the original may still be held or a new worktree may use the entry. A set-aside folder that is left beside a new worktree has the same tie. git status alone changed nothing in the entry. Needs: someone works in the copy. Fix: restore writes that file as 'git-pointer.txt', compares it with the archive under that name, and says how to attach the copy by hand.",
+        "test": "data/review-r2/entry_takeover.py, case A. For S3: git in the restored folder finds no repository",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-28",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 102,
+        "title": "After a crash the text asks for things that cannot both hold",
+        "evidence": "[ordinary mistake] (1) A half-deleted folder may be finished only by the same command, which first applies 'rules of sections 2 and 3 again'. Its .git file may be gone and its path is not the registered one, so it can never pass; likewise a set-aside folder whose old path is taken. An implementer would have to invent an exception. (2) It is not said who renames back: the timer runs as uid 1000 and cannot write root's log. (3) 'What is left must match the archive' and 'nothing missing' (line 109) need two different comparisons. (4) The log tells 'set aside' only before the rename, so 'log says set aside, folder still at its place' needs its own line. Nothing is lost, because the text stops in each case. Needs: only a crash. Fix: only the delete command repairs; it renames back or reports, and never finishes a half-deleted item; the human gets the path and the archive's name. That is less code that deletes.",
+        "test": "S4b: kill after each of the eight steps in f1_crash.py; the expected outcome of each is written in the brief",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-29",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 195,
+        "title": "Little free space no longer starts a run, but G6 and acceptance test 5 still ask for it",
+        "evidence": "[ordinary mistake] G6: 'Little free space makes a run start earlier. It never makes more files eligible.' Acceptance test 5: 'the same list, only earlier.' Revision 2 made it a warning only, as the first review suggested. The safe half of G6 holds, but the guarantees are fixed, and no slice in section 11 names a test for G6. The warning also has no stated way to reach the human: a line in a report under ~/.local/state is not seen; the same is true for 'weekly check older than 10 days'. Needs: only the program. Fix: the spec's owner says that the daily run covers G6, or S5 starts the same run at once; name the channel of the warnings.",
+        "test": "S5: free space below the floor gives an equal list, and a visible warning",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-30",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 218,
+        "title": "Facts and tests that an implementer has to guess",
+        "evidence": "[missing context] (1) 'Task accepted 7 days ago' has no source. ship/status.json has only state and updated_at, which any later edit moves; that errs on the safe side but must be said. (2) The Date header of a Google reply comes from no program on the list of allowed calls. (3) The exact Paseo command is not named; the measured fields (hasMore, total) come from an agent tool that a timer does not have. (4) The record must be compared in one direction: 181 of 182 real records lack packages that the lockfile names (98 in each of 178 installs, 1,271 in 3 partial installs; 1 has no record), so an equality test refuses every worktree. (5) 'No deleting code' is tested for S1 only; G1 needs the same test in S2a to S4a. (6) No test for 'a guard such as dcg blocks a step: stop' (G7). (7) The archive holds the git entry, which is not in the folder, so 'nothing extra' needs that exception, and the entry's HEAD and log must be read as plain files and compared. (8) git status must run with all untracked files shown, whatever the user's settings say. (9) os.rename replaces an empty folder without a word; renameat2 with RENAME_NOREPLACE does not.",
+        "test": "data/review-r2/small_gaps.py, part 1, and real_packages.py; the rest belongs into the briefs",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 73,
+        "title": "Reused worktrees: the folder name no longer says which task is inside",
+        "evidence": "[missing context] D-312 made review folders permanent and gives them to any pull request. The note takes the task number from the folder name, for 'the task has an open pull request' and for 'task accepted 7 days ago'. This very folder shows it: t-046-offload has the branch agent/runner-design checked out. A folder called t-019-..., reused for an unfinished task without a pull request, would count as finished with T-019. The 48 hours, the 7 days and the comparison still stand behind it, so nothing is lost. The review folders are also not on the keep list, so each quiet week they would be packed for nothing. Needs: only the program. Fix: the keep list names the fixed review folders; if the branch name holds another task number than the folder, the item is refused.",
+        "test": "S1a: folder t-019-x on branch agent/T-046-y is refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-32",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 237,
+        "title": "Text that D-310, D-312 and D-316 have overtaken",
+        "evidence": "[ordinary mistake] Could mislead someone who starts from this text: section 12 question 5 recommends S1 only and section 4 of docs/fewer-package-copies.md says 'S2 to S4: not now', but D-316 says build everything; question 4 is settled by D-312 and D-316; section 5.1 still asks for the protect.txt lines that D-310 confirms (the new scan before a repair of the cleaner is still needed); line 168 says that G1 and H1 need new wording, D-316 gives it, tasks/T-046.md does not have it yet. Fix: one paragraph 'Decided since' at the top of the note, and a pull request for the spec.",
+        "test": "none",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-33",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 83,
+        "title": "What can be left out after D-316, so that less code can delete",
+        "evidence": "[missing context] Measured over the author's 241 cold worktrees: 55 hold packages; outside node_modules there are 5.3 GiB, 2.0 of them .venv in 7 worktrees that are refused anyway. So about 234 worktrees and 3.3 GiB remain: 2.6 source and other, 0.5 caches, 0.2 data/. Git status is clean and HEAD is on GitHub for all of them, so what exists only here is mostly the 0.2 GiB in data/. Can go: (1) the package rule and its two cache exceptions: refuse while node_modules is there; this also settles F-T-046-21; (2) finishing a half-deleted item (F-T-046-28); (3) the label 'regenerable'; (4) the trigger '50 GiB ready, at most weekly', which would never fire: monthly is enough; (5) the limit of 100 GiB per run. Until the operator has changed agent-scratch-clean, and for agents that are stopped before they clean, such worktrees stay and are listed; the human removes their packages by a list like D-309, or they wait. This changes 'installed packages too' (section 0, D-306), so the orchestrator decides it. Keep: the full comparison, the rename, 7 days, the restore rehearsal, the weekly check, S5 before S4.",
+        "test": "data/review-r2/rest_scan.py; S1a: a worktree with node_modules is refused with its size and the reason 'packages still installed'",
+        "decision": null
+      }
+    ]
+  }
+}
