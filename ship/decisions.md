@@ -5922,3 +5922,9 @@ six are the recommended options"). The operator's message, quoted:
 - Facts: if the server's first look falls into the short moment in which the call's room is just being made, somebody visits for a moment right then, leaves, and comes back later, an EMPTY call ends after about 60 instead of about 33 seconds. By the Opus reviewer's estimate about one accept in a hundred meets the first condition; the visit and the return have to come on top. No call ends too early. Calls are switched off, and this loop has its own switch, which is off. A second new point (1321, MINOR) concerns only a server started without its maintenance.
 - Options: (a, recommended) accept it as a known limit for now; the repair (a few lines: remember who has arrived for the call, not for the room) goes into the next server slice S5c3 with its reviews, and it must be in before the switch of this loop may go on. (b) One more small correction now, then a fresh Opus and a fresh Astra again.
 - Why (a): the first group of finished work waits for this slice; nothing a person can use today depends on it.
+
+## D-432 (2026-12-23, 14:26 EST): orchestrator (spec owner): T-041 S4c has both reviews
+
+- Fresh Astra e276d480 (codex-personal): PASS at ec2fb1fe, 2 MINOR (F-T-041-921, 922); the Opus review had passed before. S4c can go into group P1 as it is.
+- 921 (a test that would miss a slightly wrong limit) and 922 (one row that stays locked can hold up the closing batch) are repaired with 961 and 962 in the next server slice, 922 before practice calls are switched on.
+- Still missing for P1: the answer to D-431 (S4d), the closing message of the Opus review of S4d, and Astra for T-047 S3.

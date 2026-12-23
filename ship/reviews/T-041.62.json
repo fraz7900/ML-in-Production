@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ec2fb1fef13d7ce1ecfa5061e1bc0cddd7ca6418",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e276d480-a0de-4afb-8a12-3e72b94a1d3e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-23T19:26:24.895096+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ec2fb1fef13d7ce1ecfa5061e1bc0cddd7ca6418. S4c can go in as it is from this review. Two new MINOR findings, no gating findings. Reviewed b006ea5a..ec2fb1fe with emphasis on 554886fd..ec2fb1fe. All 25 attendance and 7 S4c-6 refusal tests passed on isolated local Postgres schemas. git diff --check passed. Each of three independent lock-limit removals made the existing assertion fail with 57014 instead of 55P03. With about 1200 ms left, a 500 ms insert timeout, rollback and a 950 ms deferred commit kept the join allowed with one warning and no row. Both checks use joinClock and the commit has its own 2 s window once gated. The 1000 ms cutoff is a margin, not a bound on total network or scheduling delay. Friend joins bypass attendance. Friend leaves still try an UPDATE and can warn on database failure as documented. Missing, open and unknown rows must not count. Later readers must cap event times at the call end. No attendance reader in this diff. Known 961 and 962 deferred separately. No full suite, live LiveKit, friend byte comparison, sustained load or downstream S6 run. Scratch from services/backend: ../../node_modules/.bin/vitest run src/attendance.test.ts --maxWorkers=1 --no-cache --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/s4c-astra-r1/review.mjs --configLoader runner -t 'review |900 ms left' --reporter=verbose (four expected mutant failures).",
+    "findings": [
+      {
+        "id": "F-T-041-921",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 334,
+        "title": "The 900 ms case passes even when the join attempts a write",
+        "evidence": "[ordinary mistake] With the cutoff lowered to 800 ms in memory, the 900 ms locked-table test still passed. A write that times out after 250 ms produces the same warning, allowed decision and empty table as skipping the write. The free-table case at 600 ms also falls below 800 ms. A free-table check near 900 ms or an assertion that the INSERT was never attempted would catch this. The production comparison is correct.",
+        "test": "data/s4c-astra-r1/review.mjs and extra.txt. The original locked case passed in 4430 ms while the added 900 ms free-table assertion detected one row under the same mutant.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-922",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 73,
+        "title": "One persistently locked attendance row can hold up an entire closing batch",
+        "evidence": "[ordinary mistake] Holding one of three eligible rows FOR UPDATE caused two successive passes to abort with 55P03. Both unlocked rows stayed open too. LIMIT 200 bounds batch size but the selection does not skip busy rows. After release, two concurrent passes completed and all three rows were unknown. This requires prolonged or repeated contention and open rows already do not count. Consider FOR UPDATE OF o SKIP LOCKED in the candidate selection so other rows can progress.",
+        "test": "data/s4c-astra-r1/review.mjs and extra.txt, review independent row progress and concurrent closing. Lock and cutoff mutants are inactive for this check.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+
+  it("review independent row progress and concurrent closing", async () => {
+    const call = await practice();
+    await sql(`INSERT INTO call_attendance (call_id, account_id, room_sid, participant_sid, joined_at)
+      SELECT $1, $2, $3, 'PA_progress_' || n, clock_timestamp() - interval '100 minutes' FROM generate_series(1, 3) n`,
+      [call.callId, call.caller, call.sid]);
+    await endedAnHourAgo(call);
+    await holding("SELECT 1 FROM call_attendance WHERE call_id=$1 AND participant_sid='PA_progress_1' FOR UPDATE",[call.callId],async()=>{
+      for (let n=0;n<2;n++) {
+        await expect(closeUnknownAttendance(suite.pool)).rejects.toMatchObject({code:"55P03"});
+        expect((await rows(call)).map(r=>r.left_source)).toEqual([null,null,null]);
+      }
+    });
+    await Promise.all([closeUnknownAttendance(suite.pool),closeUnknownAttendance(suite.pool)]);
+    expect((await rows(call)).map(r=>r.left_source)).toEqual(["unknown","unknown","unknown"]);
+  });
+  it("review slow insert then separate commit window", async () => {
+    const call = await practice();
+    const who = await seat(call,"caller");
+    await sql("CREATE FUNCTION slow_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.95); RETURN NEW; END $$");
+    await sql("CREATE CONSTRAINT TRIGGER slow_commit AFTER UPDATE ON livekit_inbox DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.state='done') EXECUTE FUNCTION slow_commit()");
+    try {
+      await slowly(async () => {
+        const event = await joinsLate(1200,call,who);
+        expect(await verdict(event)).toEqual({work:"check", state:"done"});
+        expect(logged()).toEqual([{error:"attendance_unwritten"}]);
+        expect(await rows(call)).toEqual([]);
+        expect(removed).toEqual([]);
+      });
+    } finally { await sql("DROP TRIGGER slow_commit ON livekit_inbox"); }
+  });
+  it("review a free table with 900 ms left should be skipped", async () => {
+    globalThis.short=true;
+    const call = await practice();
+    const who = await seat(call,"callee");
+    await joinsLate(900,call,who);
+    expect(await rows(call)).toEqual([]);
+  });
+
