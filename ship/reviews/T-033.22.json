@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "base": "825d2610616ca1cbbeded8d11f51cb3c56a02d3e",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8a739730-29b7-483d-bd68-cf26736b3889"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:40:40.012512+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 9ff34574267986b02d409b2c9181dd36da8d6369 against 825d2610. No new or regressed gating finding. Two pre-existing MAJOR findings and four MINOR findings. D-338's stale retry and late renewal writes are fixed. Shared storage queues a started save ahead of the new load. Scope close and sign-out drain pass. The socket effect returns its disconnect. The PR overstates cleanup, rate limits and registration recovery (441–446). F-T-033-361 through 365 and 381 through 385 are addressed for this slice, with the accepted iOS clock case and ordinary-request 401 policy outstanding. The renewal path matches the current backend's exact 401 error body. Seven response cases passed, including extra fields, wrong code/status, HTML and empty content. A subsequent proper 401 ended the session at the 16-second check when due. An unreadable reply with 29–31 days left does not schedule a retry until another eligible trigger or start. Shape alone cannot distinguish an identical gateway reply. A phone two days behind with hourly triggers made 49 requests over 48 hours including start. Acceptable under D-339 with this qualification. Success sets a minimum wait, never an hourly timer. Mobile Jest passed 139 suites, 1792 tests, 10 todo. On copies, 19/21 lifecycle and 7/7 schedule and response changes detected. Base comparison covers the first five root cases only, since base lacks stop(). All four existing test files retain the relevant assertions with updated fixtures or boundaries. Test 245 and pr200-approot previously used 503, not 429 as the PR implies, and one simultaneous-trigger case rejected offline. Opus J1 also changed loading to storageError correctly. P1/W1 follow D-339, P7 retains the clock cases, P6 omission is disclosed, R4 gaps adds A3, R5 is byte-identical, Opus R2 adjusts the count and late success. Did not independently repeat the builder's exact 24 mutations, phone testing, live server, lint, typecheck, repo checks or CI. Reproductions are local only per the brief.",
+    "findings": [
+      {
+        "id": "F-T-033-441",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 236,
+        "title": "A rebuilt root can run a second renewal and exceed four attempts per minute",
+        "evidence": "[ordinary mistake] The one-at-a-time and four-per-minute requirements in the S3b fix brief hold within one uninterrupted controller with stable clocks. On both 825d2610 and 9ff34574, mount with a deferred renewal, unmount, then mount again after 2 seconds with the same store. Two request signals remain un-aborted. Six mounts 9 seconds apart with 503 replies send six requests in 45 seconds. stop() discards the local attempt and its timestamps without cancelling the request. The new controller forces a start each time. Old responses are ignored correctly at head. Coordinate pending work across roots or explicitly exempt starts from the rate promise. D-330 also permits extra attempts on forward clock jumps.",
+        "test": "data/astra442.py — lines 33–45, overlap across two roots and outage across rebuilt roots, both versions. Lines 75–81 also reproduce overlap on stop/load at head.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-442",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 426,
+        "title": "The rebuilt screen loses the warning when server sign-out fails",
+        "evidence": "[ordinary mistake] D-289 requires a warning for a sign-out response other than 204 or 401. On both versions, sign out, wait for the local erase and DELETE to start, rebuild before the reply and return 503. DELETE is sent once and storage stays empty, but the new registration screen has error=null. The original controller alone receives the warning. Carry the pending result through the shared owner until the current signed-out screen can show it.",
+        "test": "data/astra442.py — lines 46–53, warning after signout across roots, both versions.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-443",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 365,
+        "title": "Dropping a completed registration can prevent any new account on this installation",
+        "evidence": "[ordinary mistake] After Continue starts the request, unmount before a successful 201. The base saved the result and head drops it as the D-338 brief directs. The PR mentions the handle only. The server commits the account before sending 201 and enforces unique install_id (auth/routes.ts:47–62 and migrations/001_core.sql:3). Retrying with another handle therefore still conflicts. The window requires leaving during the request, plausible on a slow connection but unmeasured. Acceptable only for internal testing pending D-341. Document the full consequence and give registration a process-level owner or recovery path before outside use. Do not restore unconditional writes from a retired screen.",
+        "test": "data/astra442.py — lines 54–66, registration response after unmount and already queued save before new load. Install uniqueness checked in source only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-444",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 385,
+        "title": "A restarted controller stays busy until an old registration finishes",
+        "evidence": "[ordinary mistake] In the same controller, start registration, wait until sent, stop and load again with no saved session. The new signed-out view still has busy=true. RegisterScreen.tsx:47 disables Continue, and register has no deadline here. The retired request's finally still publishes busy=false when it settles, contrary to the PR's blanket claim about late memory changes. Clear busy on stop and guard the final update by the stop count. This requires effect reuse after submission. A fresh root has a fresh controller and initial development effect replay normally precedes input.",
+        "test": "data/astra442.py — lines 67–74, pending registration across effect restart, head only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-445",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sessionRemount.test.ts",
+        "line": 125,
+        "title": "The remount tests miss a retained renewal and a leaked foreground subscription",
+        "evidence": "[ordinary mistake] All 13 tests pass after removing this.renewAttempt = null from resetRenewal. The delayed 401 test checks the old reply but never checks that the second load actually renewed. All 13 also pass when the foreground effect discards the unsubscribe returned by watchForeground. Assert a new attempt before resolving the old response under the current start rule, and spy on remove at unmount. The other 19 lifecycle changes each failed at least one test, including removing stop, skipping scope close, closing during a drain, dropping store sharing, and removing each of the five stop actions.",
+        "test": "data/astra442.py — variants attempt and watch versus clean in lines 115–139. These results concern sessionRemount.test.ts alone.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-446",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 287,
+        "title": "A short online visit can still miss renewal after an offline start",
+        "evidence": "[ordinary mistake] With one day left, the first attempt gets 503, the connection opens at 5 seconds, and the user leaves at 14 seconds. There has been no second request. Staying to 16 seconds succeeds. A 10-second timeout can push that check to about 26 seconds after opening. If the app stops running before the check and the user comes back after expiry, the account is lost despite the online visit. This follows D-339. State the residual limit in the PR. Similarly, exactly 29 days left is outside the renewal window, so a visit need not buy 30 more days.",
+        "test": "data/astra442.py — lines 91–96, short visit after reconnect. The hypothetical later absence was inferred. pr200-proofs S4 covers the exact threshold.",
+        "decision": null
+      }
+    ]
+  }
+}
