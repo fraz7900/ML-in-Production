@@ -26,7 +26,7 @@ function fakeLiveKit() {
   const failing = new Set<string>();
   const removed: string[] = [];
   const asked: string[] = [];
-  const state = { down: false, closeFails: false, onAsk: async (_id: string): Promise<void> => undefined };
+  const state = { down: false, closeFails: false, onAsk: (async () => undefined) as (id: string) => Promise<void> };
   const media: Media = {
     probe: async (id) => rooms.get(id) ?? null,
     open: async (id, nonce) => { rooms.set(id, { sid: `RM_${id}`, nonce }); return `RM_${id}`; },
@@ -293,6 +293,25 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     const lines: string[] = [];
     createLogging((line) => lines.push(line)).warnOccupancySlow();
     expect(lines.join("")).toContain("call_occupancy_slow");
+  });
+
+  it("a slow pass breaks the count also of a call that answered late in it", async () => {
+    const w = await world();
+    const other = await world();
+    lk.present.set(other.id, ["a", "b"]);
+    await passes(0, 9, 18, 27);
+    const rooms = lk.media.rooms;
+    lk.media.rooms = async (names) => { now += 5_000; return rooms(names); };
+    lk.state.onAsk = async (id) => {
+      if (id !== other.id) return;
+      await new Promise((resolve) => setImmediate(resolve));
+      now += 6_000;
+    };
+    await at(30); // w answers at 35 s, the pass ends at 41 s
+    lk.media.rooms = rooms;
+    lk.state.onAsk = async () => undefined;
+    await at(41.5); // only 6.5 s after w's last look
+    expect(await stateOf(w.id)).toBe("accepted");
   });
 
   describe("after the last wait (parked behind a lock)", () => {
