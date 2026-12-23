@@ -4759,3 +4759,11 @@ six are the recommended options"). The operator's message, quoted:
 - Answer, verbatim: "Yes to both".
 - Channel: as D-261.
 - What it changes: the repository is private (checked by the orchestrator at 19:21). GitHub no longer enforces `protect-main` on this plan, but the `PROJECT.md` rule is unchanged: nobody pushes to `main`, force-pushes or deletes it. Actions minutes are limited, so agents batch their pushes. The hold on strategy text in the ledger and in PRs is lifted. Text that was public before may have been copied.
+
+## D-263 (2026-12-22 19:27 EST): operator, under the user's standing approval: leftover Astra credits for #174
+
+- This is the operator's answer, not the user's own words. It extends D-254.
+- Asked by: orchestrator claude2. Options: (a, recommended) use leftover codex-academic credits on #174, keeping 80 for S5d-2; (b) wait until Dec 26.
+- Answer: "yes, use what is left for #174, keeping 80 back for S5d-2. The 300 cap stands."
+- What it changes: an Astra review of #174 now. Balance before it: 1,199.94 of the starting 1,367.7 (168 spent).
+- Also from the operator: the standing merge rule now skips any PR that touches `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock` or `DEPENDENCIES.md`.
