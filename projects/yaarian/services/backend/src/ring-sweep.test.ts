@@ -107,7 +107,7 @@ describe.skipIf(skipDbTests)("T-041 S3c ring sweep (requires compose; YAARIAN_DB
     // The room of each expired ring is left to the clean-up pass.
     expect([await cleanups(first.id), await cleanups(second.id), h.closing]).toEqual([1, 1, [old.id]]);
     h.release();
-    await expect.poll(async () => await cleanups(first.id) + (await cleanups(second.id))!, { timeout: 4_000 }).toBe(0);
+    await expect.poll(async () => (await cleanups(first.id))! + (await cleanups(second.id))!, { timeout: 4_000 }).toBe(0);
   });
 
   it("waits for no row that a clean-up holds, while a cancel waits for that row", async () => {
