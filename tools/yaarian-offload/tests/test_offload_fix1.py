@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -66,7 +67,7 @@ def gitlink(farm):
     folder = farm.worktree()
     git(folder, "update-index", "--add", "--cacheinfo", f"160000,{git(other, 'rev-parse', 'HEAD')},inner")
     git(folder, "commit", "-q", "-m", "adds a nested clone by accident")
-    farm.heads["agent/T-001-x"] = git(folder, "rev-parse", "HEAD")
+    farm.prs[0]["headRefOid"] = farm.heads["agent/T-001-x"] = git(folder, "rev-parse", "HEAD")
     (folder / "inner").mkdir(exist_ok=True)
     return folder
 
@@ -124,6 +125,7 @@ def test_settings_that_trust_old_dates_are_overruled(farm):
     file = folder / "code.txt"
     os.utime(file, ns=(10**18, 10**18))
     git(folder, "update-index", "--refresh")
+    time.sleep(1.1)  # git compares the change time of a file to the second
     file.write_text("mode up\n")
     os.utime(file, ns=(10**18, 10**18))
     assert verdict(farm)[1] == ["changed"]

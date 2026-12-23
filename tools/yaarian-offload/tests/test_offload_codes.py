@@ -87,7 +87,7 @@ def test_an_untracked_protected_file_is_changed_and_protected(farm):
 
 def test_a_tracked_file_with_a_protected_name_is_on_github_already(farm):
     folder = farm.worktree()
-    farm.heads["agent/T-001-x"] = farm.commit(folder, "api_key.py")
+    farm.prs[0]["headRefOid"] = farm.heads["agent/T-001-x"] = farm.commit(folder, "api_key.py")
     assert farm.reasons() == []
 
 

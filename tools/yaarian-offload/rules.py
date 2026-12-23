@@ -32,14 +32,30 @@ NO_COMMIT = "0" * 40
 NAME = re.compile(r"[a-z0-9-]+")
 HOLD_MAX_AGE = timedelta(hours=24)
 LEFT_OVER = ".offload-"
-VOLUME_LIMIT = (
-    "container: a named volume that is bound to a folder cannot be recognised (docker inspect shows only the "
-    "volume's own path), so a folder used in that way is not refused for it"
+# The known limits, said in every list.
+VOLUME_LIMIT = "a named volume of Docker that points at a folder cannot be recognised"
+LIMITS = (
+    VOLUME_LIMIT,
+    "a program that works in a folder above these folders (such as the home folder) does not count",
+    "a password or key in a file with an ordinary name, or inside an archive, cannot be recognised",
+    "the date of a file is only taken as a sign of use, never as proof that nobody uses it",
 )
+# What an unfinished git operation leaves in the folder's git entry.
+UNFINISHED = frozenset(
+    "rebase-merge rebase-apply sequencer MERGE_HEAD MERGE_AUTOSTASH CHERRY_PICK_HEAD REVERT_HEAD "
+    "BISECT_LOG".split()
+)
+# Files that tools write by themselves; a fresh one says nothing about use.
+TOOL_CACHES = frozenset("__pycache__ .pytest_cache .hypothesis .ruff_cache .mypy_cache .coverage".split())
+BARE_REPOSITORY = frozenset(("HEAD", "objects", "refs"))
+# Settings of a repository that can hide work from git, or make git run a program.
+FORBIDDEN_SETTING = re.compile(r"core\.worktree|filter\..*\.(clean|process)")
 
 
 def git(folder: str, *args: str, stdin: str = "", accept: tuple = (0,)) -> tuple[int, bytes]:
-    argv = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]
+    argv = ["git", "--no-optional-locks", "--no-replace-objects"]
+    argv += ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.trustCtime=true"]
+    argv += ["-c", "core.checkStat=default", "-c", "core.ignoreCase=false"]
     env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     env |= {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
     try:
@@ -205,6 +221,7 @@ def read_hold(state: Path) -> tuple[frozenset, str | None]:
 
 def survey(paths: dict, facts: dict, good: bool, uid: int, mounts: frozenset, held: frozenset) -> Known:
     repo = paths["repo"]
+    refuse_settings(repo)
     records = git(repo, "worktree", "list", "--porcelain", "-z")[1].decode("utf-8", "surrogateescape")
     registered = frozenset(field[9:] for field in records.split("\0") if field.startswith("worktree "))
     origin = git(repo, "config", "--get", "remote.origin.url")[1].decode("utf-8", "replace").rstrip("\n")
@@ -278,6 +295,24 @@ class Tree:
     tracked: set
     folders: set  # folders that hold a tracked file
     patterns: list  # protected names
+    named: set | None  # what `git status` names as untracked or ignored; None where git was not asked
+    since: float | None  # a file changed after this moment is a sign of use
+    fresh: dict  # path -> time of change, of the files that are one
+
+
+def covered(path: str, named: set) -> bool:
+    """The path, or a folder above it, is one that `git status` named."""
+    parts = path.split("/")
+    return any("/".join(parts[:end]) in named for end in range(1, len(parts) + 1))
+
+
+def not_tracked(tree: Tree, relative: str, info: os.stat_result, found: Findings) -> None:
+    """A file on disk that `ls-files` does not name: git must name it, and a fresh one is a sign of use."""
+    if tree.named is not None and not covered(relative, tree.named):
+        found.add("hidden", [relative])
+    fresh = tree.since is not None and info.st_mtime > tree.since
+    if fresh and not TOOL_CACHES & set(relative.split("/")):
+        tree.fresh[relative] = info.st_mtime
 
 
 def is_protected(name: str, patterns: list) -> bool:
@@ -310,6 +345,8 @@ def look_at(tree: Tree, relative: str, found: Findings) -> bool:
             found.add("packages", [relative])  # nothing inside is read or named
             return False
         return True
+    if relative not in tree.tracked:
+        not_tracked(tree, relative, info, found)
     if stat.S_ISLNK(info.st_mode):
         if not common.below(os.path.realpath(path), os.path.realpath(tree.item)):
             found.add("link_out", [relative])
@@ -318,16 +355,26 @@ def look_at(tree: Tree, relative: str, found: Findings) -> bool:
     return False
 
 
-def walk(item: str, tracked: set, found: Findings, patterns: list) -> None:
-    """Every entry on disk, package folders excepted. No file is opened and no link followed."""
+def walk(
+    item: str,
+    tracked: set,
+    found: Findings,
+    patterns: list,
+    named: set | None = None,
+    since: float | None = None,
+) -> dict:
+    """Every entry on disk, package folders excepted. No file is opened and no link followed.
+
+    Returns the files that are a sign of use, with their times.
+    """
     folders = {name[:index] for name in tracked for index, letter in enumerate(name) if letter == "/"}
     try:
-        tree = Tree(item, os.lstat(item).st_dev, tracked, folders, patterns)
+        tree = Tree(item, os.lstat(item).st_dev, tracked, folders, patterns, named, since, {})
         if os.listxattr(item, follow_symlinks=False):
             found.add("xattr", ["."])
     except OSError:
         found.add("read_error", ["."])
-        return
+        return {}
     pending = [""]
     while pending:
         folder = pending.pop()
@@ -336,6 +383,8 @@ def walk(item: str, tracked: set, found: Findings, patterns: list) -> None:
         except OSError:
             found.add("read_error", [folder or "."])
             continue
+        if BARE_REPOSITORY <= set(names):
+            found.add("nested", [folder or "."])
         for name in names:
             relative = f"{folder}/{name}" if folder else name
             try:
@@ -343,6 +392,7 @@ def walk(item: str, tracked: set, found: Findings, patterns: list) -> None:
                     pending.append(relative)
             except OSError:
                 found.add("read_error", [relative])
+    return tree.fresh
 
 
 def worktree_entry(item: str, repo: str) -> str | None:
@@ -381,11 +431,27 @@ def head_log(entry: str) -> tuple[set[str], datetime | None]:
     return commits, datetime.fromtimestamp(max(times), UTC) if times else None
 
 
-def file_states(item: str, found: Findings, ignored_names: list) -> set[str]:
-    """`changed`, `hidden` and `unknown_ignored`; returns the tracked names."""
+def refuse_settings(folder: str) -> None:
+    """A setting that would make git's answers untrue, or run a program, stops the whole run."""
+    # The whole list, not `--get-regexp`: that says "none" with exit 1, as a failing git can too.
+    listed = git(folder, "config", "--list", "--name-only", "-z")[1].decode("utf-8", "replace")
+    found = sorted({name for name in listed.split("\0") if FORBIDDEN_SETTING.fullmatch(name)})
+    if found:
+        raise common.Stop(f"{folder} has a git setting that is not allowed: {', '.join(found)}")
+
+
+def file_states(item: str, found: Findings, ignored_names: list) -> tuple[set[str], set[str]]:
+    """`changed`, `hidden`, `unknown_ignored` and gitlinks.
+
+    Returns the tracked names, and the names that `git status` gives as untracked or ignored.
+    """
+    refuse_settings(item)
     status = git(item, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored=matching")[1]
     fields = iter(status.decode("utf-8", "surrogateescape").split("\0"))
+    named = set()
     for field in fields:
+        if field.startswith(("!!", "??")):
+            named.add(field[3:].rstrip("/"))
         if field.startswith("!!"):
             # What lies in a package folder has its own reason, `packages`.
             known_name = set(field[3:].rstrip("/").split("/")) & set(ignored_names)
@@ -397,11 +463,16 @@ def file_states(item: str, found: Findings, ignored_names: list) -> set[str]:
         if "R" in field[:2] or "C" in field[:2]:
             next(fields, None)  # the old name of a rename or copy
         found.add("changed", [field[3:]])
-    listed = git(item, "ls-files", "-v", "-z")[1].decode("utf-8", "surrogateescape").split("\0")
-    hidden = [line[2:] for line in listed if line and (line[0].islower() or line[0] == "S")]
+    # One line for each tracked file: "<letter> <mode> <object> <stage>\t<path>".
+    listed = git(item, "ls-files", "-v", "-s", "-z")[1].decode("utf-8", "surrogateescape").split("\0")
+    rows = [(line.split(" ", 2)[:2], line.split("\t", 1)[1]) for line in listed if line]
+    hidden = [path for (letter, _), path in rows if letter.islower() or letter == "S"]
     if hidden:
         found.add("hidden", hidden)
-    return {line[2:] for line in listed if line}
+    gitlinks = [path for (_, mode), path in rows if mode == "160000"]
+    if gitlinks:
+        found.add("nested", gitlinks)
+    return {path for _, path in rows}, named
 
 
 def accepted(task: str | None, known: Known) -> bool:
@@ -414,10 +485,39 @@ def accepted(task: str | None, known: Known) -> bool:
         return False
 
 
-def git_reasons(item: str, entry: str, number: int | None, found: Findings, known: Known) -> tuple[dict, set]:
-    """The reasons that need git in the item itself; what the list shows of it, and the tracked names."""
-    tracked = file_states(item, found, known.paths["ignored_names"])
-    head = git(item, "rev-parse", "--verify", "HEAD")[1].decode().strip()
+def entry_reasons(entry: str, found: Findings) -> None:
+    """What the folder's git entry says by the names in it: a lock, or a git operation not finished."""
+    try:
+        names = set(os.listdir(entry))
+    except OSError:
+        found.add("read_error", [".git"])
+        return
+    if "locked" in names:
+        found.add("hold")
+    if UNFINISHED & names:
+        found.add("in_progress", sorted(UNFINISHED & names))
+
+
+def finished_by(item: str, head: str, pull: dict) -> bool:
+    """A closed or merged pull request finishes the folder only if it holds everything up to HEAD."""
+    tip = pull["headRefOid"]
+    if pull["state"] not in ("MERGED", "CLOSED"):
+        return False
+    return tip == head or bool(present(item, {tip})) and not beyond(item, {head}, {tip})
+
+
+def git_reasons(item: str, entry: str, number: int | None, found: Findings, known: Known) -> tuple:
+    """The reasons that need git in the item itself.
+
+    Returns what the list shows of it, the tracked names and the names that `git status` gives.
+    """
+    entry_reasons(entry, found)
+    tracked, named = file_states(item, found, known.paths["ignored_names"])
+    # Exit 1 is a branch without a commit: a normal state, and nothing to compare with.
+    code, out = git(item, "rev-parse", "-q", "--verify", "HEAD", accept=(0, 1))
+    head = out.decode().strip() if code == 0 else None
+    if head is None:
+        found.add("unpublished")
     code, ref = git(item, "symbolic-ref", "-q", "HEAD", accept=(0, 1))
     branch = ref.decode("utf-8", "surrogateescape").strip().removeprefix("refs/heads/") if code == 0 else None
     own_refs = git(item, "for-each-ref", "--format=%(objectname)", "refs/worktree", "refs/bisect")[1].decode()
@@ -427,7 +527,7 @@ def git_reasons(item: str, entry: str, number: int | None, found: Findings, know
     except (OSError, ValueError, OverflowError):
         found.add("read_error", ["logs/HEAD"])
         logged, last_use = set(), None
-    commits = {head, *logged, *own_refs.split()}
+    commits = {*([head] if head else []), *logged, *own_refs.split()}
     here = present(item, commits)
     if commits - here or beyond(item, here, known.published):
         found.add("unpublished")
@@ -438,7 +538,7 @@ def git_reasons(item: str, entry: str, number: int | None, found: Findings, know
         found.add("task_mismatch")
     if head in known.open_only or any(one["state"] == "OPEN" and one["headRefName"] == branch for one in own):
         found.add("open_pr")
-    finished = any(one["state"] in ("MERGED", "CLOSED") for one in own)
+    finished = head is not None and any(finished_by(item, head, one) for one in own)
     task = None if number is None else f"T-{number:03d}"
     if pulls is not None and not finished and not accepted(task, known):
         found.add("not_finished")
@@ -449,9 +549,22 @@ def git_reasons(item: str, entry: str, number: int | None, found: Findings, know
         "head": head,
         "branch": branch,
         "prs": sorted(one["number"] for one in own),
-        "last_use": last_use and last_use.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "last_use": last_use and stamp(last_use),
     }
-    return shown, tracked
+    return shown, tracked, named
+
+
+def stamp(value: datetime) -> str:
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def signs_of_use(shown: dict, fresh: dict, found: Findings) -> dict:
+    """A fresh file holds the folder back like fresh work, and counts as its last use."""
+    if not fresh:
+        return shown
+    found.add("idle", fresh)
+    newest = stamp(datetime.fromtimestamp(max(fresh.values()), UTC))
+    return {**shown, "last_use": max(newest, shown["last_use"] or newest)}
 
 
 def place_reasons(name: str, item: str, found: Findings, known: Known) -> None:
@@ -505,11 +618,14 @@ def judge(name: str, known: Known) -> dict:
         found.add("pointer")
     if not known.origin_ok:
         found.add("origin")
-    shown, tracked = {"head": None, "branch": None, "prs": [], "last_use": None}, set()
+    shown, tracked, named = {"head": None, "branch": None, "prs": [], "last_use": None}, set(), None
     if entry and item in known.registered:
-        shown, tracked = git_reasons(item, entry, number, found, known)
+        shown, tracked, named = git_reasons(item, entry, number, found, known)
     if real_folder:
-        walk(item, tracked, found, known.paths["protected_names"])
+        google = known.facts["google"]
+        since = (google - QUIET).timestamp() if google else None
+        fresh = walk(item, tracked, found, known.paths["protected_names"], named, since)
+        shown = signs_of_use(shown, fresh, found)
     if not known.sound:
         found.add("facts")
 
@@ -534,7 +650,7 @@ def classify(paths: dict, header: dict, state: Path, uid: int, mountinfo: str) -
     known = survey(paths, facts, sound(facts, expected), uid, mounts, held)
     in_use = facts["in_use"] or {"unreadable": None, "own_unreadable": []}
     names = sorted(os.listdir(paths["root"]))
-    warnings = [VOLUME_LIMIT]
+    warnings = [*LIMITS]
     if hold_warning:
         warnings.append(hold_warning)
     if in_use["own_unreadable"]:

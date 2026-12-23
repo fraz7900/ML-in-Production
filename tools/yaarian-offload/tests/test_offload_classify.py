@@ -108,7 +108,9 @@ def test_one_change_gives_one_reason(farm, spoil, code):
     folder = farm.worktree()
     spoil(farm, folder)
     item = farm.judge()[1]["t-001-x"]
-    assert (item["class"], item["reasons"]) == ("hot", [code])
+    # A new commit that is not in the merged pull request is unfinished work as well (F-T-046-104).
+    also = ["not_finished"] if spoil in (_unpushed, _amended) else []
+    assert (item["class"], item["reasons"]) == ("hot", [*also, code])
 
 
 def test_an_open_pull_request_of_the_branch_counts_without_a_task_number_in_it(farm):
@@ -122,7 +124,8 @@ def test_two_reasons_are_both_shown(farm):
     _unpushed(farm, folder)
     _edit(farm, folder)
     item = farm.judge()[1]["t-001-x"]
-    assert (item["reasons"], item["detail"]) == (["changed", "unpublished"], {"changed": ["code.txt"]})
+    reasons = ["changed", "not_finished", "unpublished"]
+    assert (item["reasons"], item["detail"]) == (reasons, {"changed": ["code.txt"]})
 
 
 def test_no_name_from_inside_a_package_folder_is_written(farm):
