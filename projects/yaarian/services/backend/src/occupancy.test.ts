@@ -576,6 +576,20 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(await stateOf(w.id)).toBe("ended");
   });
 
+  // Their frozen waits (29 s) are longer than the live one; only their age (12 s at second 39) puts them first.
+  it("a wait that no answer has carried for 10 s is none, however long it was", async () => {
+    const stuck = [await world(), await world()];
+    stuck.forEach((room) => lk.present.set(room.id, ["x"]));
+    const w = await world();
+    lk.present.set(w.id, ["a", "b"]);
+    await passes(-2, 7);
+    lk.present.set(w.id, ["a"]);
+    await passes(9, 18, 27);
+    hangsAfterwards(w.id);
+    for (const second of [33, 39]) await expect(at(second)).rejects.toThrow();
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
   it("a younger wait is asked before an older one, so a young room that hangs does not keep the older one open", async () => {
     const w = await world();
     const young = [await world(), await world()];
