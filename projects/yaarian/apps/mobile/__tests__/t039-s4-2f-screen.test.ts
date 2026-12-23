@@ -127,7 +127,8 @@ async function world(order: "event" | "room" = "event") {
         const aborted = new Promise<never>((_resolve, reject) => spec.signal?.addEventListener("abort", () => reject(new ApiError("network", 0))));
         return Promise.race([api.consent(spec.signal), aborted]);
       },
-      consent: async (_signal?: AbortSignal) => {
+      consent: async (signal?: AbortSignal) => {
+        if (signal?.aborted) throw new ApiError("network", 0);
         if (!friends) throw new ApiError("not_found", 404);
         return { friendshipId: FRIENDSHIP, mine: true, mutual: true, warmedUp: true };
       },
@@ -435,7 +436,7 @@ test("the words and the button never contradict each other, in any state", () =>
             for (const callable of checking === null && !refusedByServer ? [false, true] : [false]) {
               const offer = offerOf({ block, blocking }, refusedByServer, free, callable);
               const view = { ...offer, calledBefore: false, seconds: null, heard: false, askAgain: false, checking: offer.refused ? null : checking, lost: false };
-              const panel = { subscribe: () => () => undefined, getSnapshot: () => view, call: () => undefined, heard: () => undefined };
+              const panel = { subscribe: () => () => undefined, getSnapshot: () => view, call: () => undefined, heard: () => undefined, start: () => () => undefined };
               const tree = mountShimmed(CallControls, { panel, friendship: {} as never }).render();
               const [words, offered] = [textsOf(tree), findAll(tree, Button).length === 1];
               const said = [READY_TEXT, REFUSED_TEXT, BLOCKING_TEXT, BLOCK_UNKNOWN_TEXT, CHECKING_TEXT, STILL_CHECKING_TEXT].filter((text) => words.includes(text));
