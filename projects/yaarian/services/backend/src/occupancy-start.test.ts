@@ -46,14 +46,15 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
   };
   // An app over an accepted call, its timers in the test's hand. `sweeps` is what the orphan sweep's room list waits for;
   // `ready: false` leaves the start to the test.
-  interface Start { sweeps?: Promise<void>; ready?: boolean }
+  // `answers` is what the loop's question about a room's participants waits for.
+  interface Start { sweeps?: Promise<void>; answers?: Promise<void>; ready?: boolean }
   const started = async (flags: { CALL_OCCUPANCY_ENABLED: boolean; LIVEKIT_SWEEP_ENABLED?: boolean },
-    { sweeps, ready = true }: Start = {}) => {
+    { sweeps, answers, ready = true }: Start = {}) => {
     const w = await createWorld(db.pool);
     const asked: string[] = [];
     const media = { ...idleMedia,
       rooms: async (names: string[]) => { if (names.length === 0) await sweeps; else asked.push("rooms"); return []; },
-      participants: async (id: string) => { asked.push(id); return []; } };
+      participants: async (id: string) => { asked.push(id); await answers; return []; } };
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const app = buildApp({ config: { ...db.config, ...flags }, pool: db.pool, redisPrefix: db.redisPrefix, media,
       maintenance: true });
@@ -108,6 +109,23 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
       expect(asked).toEqual([]);
     } finally {
       await app.close();
+    }
+  }, 15_000);
+
+  // F-T-041-1064: what a pass has under way is waited for, so nothing of the loop runs on after the close.
+  it("a close waits for the pass of the loop that is under way", async () => {
+    const answers = gate();
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true }, { answers: answers.passed });
+    vi.advanceTimersByTime(3_000);
+    await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
+    let closed = false;
+    const closing = Promise.resolve(app.close()).then(() => { closed = true; });
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(closed).toBe(false);
+    } finally {
+      answers.open();
+      await closing;
     }
   }, 15_000);
 

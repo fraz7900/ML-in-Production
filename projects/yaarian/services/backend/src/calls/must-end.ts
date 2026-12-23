@@ -12,8 +12,9 @@ const LOCK_TIMEOUT_MS = 250;
 const LOCK_NOT_AVAILABLE = "55P03";
 
 // One row for each live call that must end. Causes in the order block, account, restriction, switch; `by` is the person
-// concerned, the caller if both fit, and null for a switch. `closed` comes with T-048: only the word is compared. An open
-// or unknown kind has no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
+// concerned, the caller if both fit, and null for a switch. A closing ends its account's call itself (T-041 S5c3), so
+// `closed` is seen here for a call whose row it could not take, because another writer held it. An open or unknown kind has
+// no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
 // $1: the list goes on after this id. $2: this one call, or null.
 // The live calls are read first, from their own index, so that the ended ones cost nothing (F-T-041-1221).
 const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM calls
