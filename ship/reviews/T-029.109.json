@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a015ef64f0c0461ce0699ce4437c2208fedd65bd",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "476a9304-b120-47c4-8175-7059873371d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T00:49:48.694004+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus review of PR #184 (T-029 S5d-2) at a015ef64f0c0461ce0699ce4437c2208fedd65bd against main 7dc2b3da. PASS: no BLOCKER or MAJOR, two MINOR. (1) Production: db.ts, friends.ts and safety/routes.ts are unchanged since 5c094164. On main the only account FOR UPDATE was in lockAccounts, reached only by helpers with no production caller, so the removed KEY SHARE excluded nothing; a status UPDATE is granted while that share is held. Block, request create and request respond re-read under A shared and P exclusive; report, lockCall, call creation and the join check re-read under A shared and P shared. Call decisions also hold the call row FOR UPDATE. Account status is still a plain read: no production code writes it, and OQ-6 (a suspension must take A exclusive) is unchanged by this PR. A stress run through the real routes and the join check gave 0 deadlocks on head and on main; a control mutant gave 20. (2) Scan: 22 of 22 real locking statements read the same with the main, 5c094164 and head scanners, with no violations. In 11152 generated statements that lock accounts, head caught 11030 and lost nothing that either earlier reader caught. All 33 shapes it misses have a comma join after JOIN ... ON or USING; the limits list names the ON form (D-207). (3) Every S5d-2 rule is on the right side; the table of sides is in the comment at lock-sites.ts:274-280, not in the PR body. (4) S5d-2 flags a new lockAccounts caller in all 45 production files in 11 shapes (direct, aliased, wrapped, passed as a value, in a deliver callback). A plain UPDATE accounts outside calls/** and rooms/** is allowed by design, as on main. (5) The removed test cases asserted the share that is now forbidden; mutants turn the edited database tests red. F-T-029-2621, 2622 and 2623 are fixed as described in the PR.",
+    "findings": [
+      {
+        "id": "F-T-029-2701",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr162-astra-scan.test.ts",
+        "line": 8,
+        "title": "The PR body does not list the existing tests and reviewer tests it changes or removes",
+        "evidence": "By reading. docs/review-protocol.md section 4 item 2 asks for every change to existing or reviewer tests to be listed and justified in the PR body, and section 6 for the number of rounds and fix passes. The body has neither. Changes it should list: the shareAccountRows case removed from pr162-astra-scan.test.ts and pr162-r2-astra-ids.test.ts; the anchors changed in pr162-opus-2322-s011-gaps.test.ts; two cases removed from lock-sites.safety-s5a.test.ts (route without the share, share before the keys); the three-account schedule replaced in pair-lock-deadlock.test.ts; the lock-order test re-pointed in call-refs-reports.test.ts. The changes themselves are justified: the share those cases required is now forbidden, and a new case rejects it. The body also has no table of rule sides; that is only in lock-sites.ts:274-280. Fix: add the list, the reason and the round count to the body.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2702",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 202,
+        "title": "Docs, a production comment and test labels still describe the deleted account locks",
+        "evidence": "By search. finish-on-ineligibility.md:47, 202-206 and 221 give lockAccounts and lockActiveFriendship as the current global lock order, but this PR deletes both. chat.ts:20-21 says legacy consent can hold the viewer's account row. The mutant label 'lockMembership (account key share)' remains in lock-sites.rooms-s4.test.ts:33 and lock-sites.calls-s5c.test.ts:37, and consent-s5b-keyed.test.ts:91 says 'a transitional holder'. docs/revision-design.md:135 also names lockAccounts. T-029.103 noted these under F-T-029-2606 without giving them an ID. No behaviour is affected. Fix: a docs follow-up that states the current order (A shared, P, then the rows; no account row lock).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
