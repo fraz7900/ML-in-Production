@@ -52,7 +52,7 @@ Revision 1 said "no contract change"; that is no longer so. New: `EXISTING_ACCOU
 
 ### 3.3 Migration of S2, `NNN_account_lines.sql` (029 or later)
 On `accounts`, in this order:
-- `install_hash text`; backfill `encode(sha256(convert_to(install_id::text, 'UTF8')), 'hex')`, the same as Node's hash of the lower-case id (P-ok, R-ok); then `install_id` becomes NULL.
+- `install_hash text`; backfill `encode(sha256(convert_to(install_id::text, 'UTF8')), 'hex')`, the same as Node's hash of the lower-case id (P-ok, R-ok); then `install_id` becomes NULL by a plain UPDATE, followed by `ANALYZE accounts` (no rewrite of the column: with an old server running it gave false 401s, F-T-048-31) and `CHECK (install_id IS NULL)`; the human runs `VACUUM accounts` once afterwards.
 - **A `BEFORE INSERT` trigger**: if `install_id` is given, store its hash and set `install_id` to NULL (R-ok).
 - Unique index on `install_hash` `WHERE install_hash IS NOT NULL`. Partial on purpose: changing a column of a full unique index takes the strongest row lock and stops every insert that refers to the account.
 - `line_id uuid`; unique index `WHERE status <> 'closed'` (**one living account for each line**); plain index `accounts_by_line` `WHERE line_id IS NOT NULL`.
