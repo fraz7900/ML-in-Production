@@ -1,0 +1,43 @@
+Head 47455062, base 8b8ba26e, later migrations 026-028 from b006ea5a, Postgres 16.16 (compose), 2026-12-23.
+
+How to run: <copy>/services/backend = services/backend of the head, <copy>/services/base-backend = that of the base, node_modules linked into
+<copy>, tsconfig.base.json in <copy>; the two *.test.ts files in <copy>/services/backend/src/auth/. In <copy>/services/backend:
+  ../../node_modules/.bin/vitest run src/auth/F-T-048-31-upgrade-401.test.ts --maxWorkers=1 --disable-console-intercept
+  R_LATER=<folder with 026 to 028> ../../node_modules/.bin/vitest run src/auth/probe-r2.test.ts --maxWorkers=1
+  node mutants-r2.mjs <a copy of the backend beside it> <0 or 1>
+  cat copy-1-before.sql 029_account_lines.sql copy-2-after.sql | docker exec -i yaarian-postgres-1 psql -U yaarian -d yaarian_t009_test
+
+F-T-048-31-upgrade-401 (the first reviewer's file, unchanged), three runs, each 2 passed. Counts of the third:
+  held request 204, the same sign-in afterwards 200; load, 6 upgrades: {"204":1583}, no 401   (at 7b5bd018: 401; 12 x 401 in 2143)
+
+probe-r2:
+  A 029 after 001-025, after 001-028, and stopped halfway then run again; each run twice: same columns, indexes, constraints, triggers;
+    accounts (active, banned, suspended, without install_id, capital letters), sessions and blocks all kept; every hash right
+  B registrations of the old server held by 029: known 409, banned 409, new 201 and stored only as a hash
+  C a REPEATABLE READ snapshot older than 029 sees 300 of 300 accounts by scan, by primary key and joined from sessions
+  D ids whose raw 16 bytes are still in the files (pg_read_binary_file after CHECKPOINT):
+                          accounts   old index   pg_statistic
+      300 accounts
+        after 029            300        300          101
+        after VACUUM         300        270          101
+        after VACUUM FULL      0          0          101
+      10 accounts
+        after 029             10         10           10
+        after VACUUM           8          3           10
+        after VACUUM FULL      0          0           10
+    ("deadRows 0" in the output is a statistics view that was not flushed yet; it means nothing.)
+  E VACUUM VERBOSE with an older snapshot open: "tuples: 0 removed, 900 remain, 600 are dead but not yet removable", no error;
+    after that snapshot ended: "600 removed, 300 remain"
+  F 409, 50 each, interleaved, medians: known phone 3.42 ms old / 3.50 ms new; taken handle 3.28 / 3.24; status, body, headers the same
+  G accounts of 300 seen by an older snapshot: after VACUUM FULL 300, after a rewriting ALTER TABLE 0
+  (The first run of D failed through a mistake in the probe, an open transaction given back to the pool; corrected and run again.)
+
+COPY: with triggers on, the id is stored only as the right hash. With triggers off it is refused, and the server log then holds
+  DETAIL: Failing row contains (silent, 0a0b0c0d-1111-4222-8333-a48a48a48a49, ...)   and the same id again in CONTEXT.   (a made-up id)
+
+Mutants (13 and a control): control green; 12 red: rewrite put back, no ANALYZE, no CHECK, hash index not partial, hash index not unique,
+  no accounts_by_line, no sessions_by_account, trigger drops the hash, registration 30 days, constant 30 days, no lower case, plain id
+  stored as the hash. GREEN: CHECK ... NOT VALID, which changes nothing here (the rows are checked by other tests).
+
+22 related files (auth/session, auth/pr116, auth/pr185, auth/F-T-033, consent-migration, lock-sites, migration tests): 356 passed.
+Backend typecheck and lint of the changed files: clean.

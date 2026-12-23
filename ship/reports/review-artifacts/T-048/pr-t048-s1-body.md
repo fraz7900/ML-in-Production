@@ -35,3 +35,9 @@ A second registration from the same phone still gets the ordinary 409. No new co
 - The new guards were each broken on purpose (rewrite put back, no `ANALYZE`, no `CHECK`, a full hash index, a missing index, no trigger); each turned the tests red.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Before the merge (orchestrator)
+- Head 47455062: fresh Opus PASS (two rounds, one pass). Astra: see the ledger.
+- Correction (F-T-048-71, measured): one `VACUUM accounts` does not take the old ids out of the database files; it only marks the space as free. SQL no longer shows them; reading them takes the files or a superuser. Only `VACUUM FULL accounts` empties the table and its indexes, not the statistics. So the first database with real people is created after 029 and never holds a plain id (D-358). README and the comment in 029 are corrected in S3a.
+- F-T-048-72: when the new check refuses a row, Postgres writes the plain id into its log (only when an old dump is restored with triggers off, or by an UPDATE by hand).

@@ -5443,3 +5443,8 @@ six are the recommended options"). The operator's message, quoted:
 - The second fresh Opus check: FAIL on the text, 3 MAJOR and 7 MINOR, each settled by one or two sentences; the structure stays. F-T-048-1 is settled.
 - Decided: when a closed account is deleted after 30 days, its empty row and the blocks on it stay as long as a living account of the same line exists (91); the texts say that deleting the app loses the account on Android (93); taking the same handle again moves into S3a (94); requests that a closed account had received are answered like after a block, so that a closing cannot be told from a block (95).
 - No third full check of the design: revision 3 only takes these sentences over, each slice gets its own two reviews, and S3a's reviewers are told to look at 91 to 95.
+
+## D-358 (2026-12-23, 07:36 EST): orchestrator (owner of T-048): the first database with real people is created after migration 029
+
+- The second short review of T-048 S1+S2 measured that neither the update nor VACUUM takes the old install ids out of the database files (only VACUUM FULL does, and not from the statistics). There is no real database yet, so the simple way is a condition: the first database with real people is made new, after 029. It never holds a plain id and needs no clean-up. This becomes a condition of the first outside tester.
+- F-T-048-71 and 72 (the README and a comment in 029 promise too much) are corrected in S3a, which changes the same README; the text of the pull request is corrected now. So the reviewed version 47455062 stays as it is.

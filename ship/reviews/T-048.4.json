@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "a51070ee-49c0-4df1-aeb1-8c7ac3beed1b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T12:36:57.197234+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 47455062 (T-048 S1+S2, round 2, delta 7b5bd018..47455062 plus samples of 8b8ba26e..HEAD): no BLOCKER, no MAJOR. F-T-048-31 to 35 are fixed. The first reviewer's test of the old server under the upgrade passes unchanged: the held request gets 204, and 1583 replies under load hold no 401 (before: 12 in 2143). Two new MINOR, both one or two sentences of text. IS THE VACUUM ENOUGH? No: a plain VACUUM, and so autovacuum too, makes the old rows unreachable by SQL but leaves the bytes of the ids in the files; VACUUM FULL clears accounts and its indexes. Since no production exists, the simplest answer is that the first real database is created after 029, so that it never holds a plain id. Not verified: full suite, scripts/check.sh, the 460 tests of the PR text, write-ahead log, VACUUM FULL of pg_statistic, a phone.",
+    "findings": [
+      {
+        "id": "F-T-048-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/029_account_lines.sql",
+        "line": 9,
+        "title": "The table rewrite made a still-serving old server answer 401 to valid sign-ins",
+        "evidence": "[missing context] Fixed. The first reviewer's file, unchanged, against this head: 2 of 2 pass in three runs; held request 204, load 1583 x 204 and no 401. Also tried: a snapshot older than 029 finds 300 of 300 accounts by scan, by primary key and joined from sessions; registrations of the old server held by 029 get 409 (known), 409 (banned) and 201 (new, stored only as a hash). The author's own test turns red when the rewrite is put back.",
+        "test": "data/t048-s1-opus-r2/F-T-048-31-upgrade-401.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-32",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/029_account_lines.sql",
+        "line": 12,
+        "title": "Nothing refused a plain install_id written by UPDATE or with triggers off",
+        "evidence": "[missing context] Fixed by accounts_no_install_id. UPDATE and INSERT without triggers are refused (author's test, red without the CHECK). COPY tried: with triggers it is stored as the right hash, without triggers it is refused.",
+        "test": "data/t048-s1-opus-r2/copy-2-after.sql",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-33",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 31,
+        "title": "Database logs made after a rollback can hold plain ids",
+        "evidence": "[missing context] Fixed: the README now names logs from any time an older server ran after 029, and why.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-048-34",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 35,
+        "title": "What gets worse with a year was not said",
+        "evidence": "[ordinary mistake] Fixed: the README names the copied token and the phone given away; the pull request text also names the sign-out the server did not hear of, and that the app on main does not renew yet. I searched again for other uses of 30 days: only reports and test data.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-048-35",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 232,
+        "title": "No test noticed a hash index that is not partial, or a missing accounts_by_line",
+        "evidence": "[ordinary mistake] Fixed: both breakages now turn the test of the three index definitions red. Of 13 breakages 12 turn red; the green one (CHECK added NOT VALID) changes nothing that matters.",
+        "test": "data/t048-s1-opus-r2/mutants-r2.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-71",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 27,
+        "title": "One VACUUM accounts does not take the old ids out of the data files, although the README reads as if it did",
+        "evidence": "[missing context] README line 27: 'Run VACUUM accounts once after the upgrade: until then the old row versions, with their ids, stay in the data files' (also the comment in 029, line 8, and the Limits of the pull request text). Measured on 300 accounts by reading the files: after 029 the raw bytes of 300 ids are in the table's file, 300 in the old index and 101 in pg_statistic; after VACUUM accounts still 300, 270 and 101; after VACUUM FULL accounts 0, 0 and 101. A plain VACUUM only marks the space as free, and the bytes stay until something overwrites them, which on a quiet table may be never. So autovacuum is not enough either; it also starts only above 50 + 20% dead rows, which by calculation a table under about 28 accounts does not reach with the two updates of 029. And VACUUM accounts never touches pg_statistic, where ANALYZE left the old statistics rows as dead rows. Second trap: with an older snapshot open (a pg_dump, a forgotten session) VACUUM ends without an error and removes nothing ('0 removed, 600 are dead but not yet removable'). WHY MINOR: SQL no longer shows the ids, reading them takes the database files or a superuser, and line 31 does say that freed space can keep the ids 'for a while' and that copies of the files must go. SUGGESTION, text only: (1) No production exists, so write as the condition for S3: the first real database is created after 029; it then never stores a plain id and needs no clean-up. (2) For a database that did hold ids: stop the server, run VACUUM (FULL, VERBOSE) accounts and VACUUM FULL pg_statistic, and check that no row is 'not yet removable'. VACUUM FULL is safe for a running server in the sense of F-T-048-31 (an older snapshot still sees 300 of 300 accounts), but it locks the table while it runs. I did not run it on pg_statistic, because the test database is shared.",
+        "test": "data/t048-s1-opus-r2/probe-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 31,
+        "title": "The new CHECK writes the plain id it refuses into the database log; the README's list of logs leaves this out",
+        "evidence": "[ordinary mistake] The README lists two kinds of logs to delete: from before 029, and from any time an older server ran after it. A third comes with accounts_no_install_id: when it refuses a row, Postgres logs 'DETAIL: Failing row contains (...)' with the plain id. Seen in the log of the local server after a COPY with triggers off (a made-up id, twice: DETAIL and CONTEXT). No server code can cause this: the new server sends only the hash, and the old server's INSERT is hashed first. It takes a person who restores an old dump with --disable-triggers, or an UPDATE by hand. Refusing is still right. Half a sentence is enough: 'and from any refused restore of an old dump'.",
+        "test": "data/t048-s1-opus-r2/copy-2-after.sql",
+        "decision": null
+      }
+    ]
+  }
+}
