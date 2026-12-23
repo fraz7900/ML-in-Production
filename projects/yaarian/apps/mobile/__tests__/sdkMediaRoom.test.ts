@@ -64,6 +64,27 @@ describe("SDK room wrapper (audio-only Room)", () => {
     await expect(wrapper.unpublish({} as never)).resolves.toBeUndefined();
   });
 
+  test("F-T-039-105 a room without an engine event source refuses to publish and stops the track", async () => {
+    const f = fakeRoom();
+    const wrapper = createSdkMediaRoom(f.room);
+    await wrapper.connect("wss://rtc.example.test", "tok", { maxRetries: 0, websocketTimeout: 1000 });
+    let stopped = false;
+    const track = {
+      id: "no-engine",
+      mediaStreamTrack: { kind: "audio", readyState: "live" },
+      live: true,
+      enabled: true,
+      nativeMuted: false,
+      stop: () => {
+        stopped = true;
+      },
+      setEnabled: () => undefined,
+      onChange: () => () => undefined,
+    };
+    await expect(wrapper.publishAudio(track as never)).rejects.toThrow("capture_unavailable");
+    expect(stopped).toBe(true);
+  });
+
   test("works over the real pinned SDK Room: not connected before connect, subscribe and unsubscribe, disconnect is safe", async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const lk = require("livekit-client") as typeof import("livekit-client");

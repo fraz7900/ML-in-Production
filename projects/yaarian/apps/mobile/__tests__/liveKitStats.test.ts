@@ -56,6 +56,10 @@ describe("selected transport from a stats report", () => {
     expect(readSelectedTransport(report({ pair: { state: "in-progress" } }))).toBeNull();
     const relay: [string, object][] = [["L1", { type: "local-candidate", id: "L1", protocol: "udp", port: 40000, candidateType: "relay" }]];
     expect(readSelectedTransport(report({ extra: relay }))).toBeNull();
+    const srflx: [string, object][] = [["L1", { type: "local-candidate", id: "L1", protocol: "udp", port: 40000, candidateType: "srflx" }]];
+    expect(readSelectedTransport(report({ extra: srflx }))).toEqual({ transport: "tcp", remotePort: 7881 });
+    const prflx: [string, object][] = [["L1", { type: "local-candidate", id: "L1", protocol: "udp", port: 40000, candidateType: "prflx" }]];
+    expect(readSelectedTransport(report({ extra: prflx }))).toEqual({ transport: "tcp", remotePort: 7881 });
   });
 
   test("anything unknown is null, never a guess", () => {

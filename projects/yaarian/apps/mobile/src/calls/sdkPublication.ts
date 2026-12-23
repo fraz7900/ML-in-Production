@@ -28,33 +28,54 @@ const UNPUBLISHED_EVENT = "localTrackUnpublished";
 
 const noop = (): void => undefined;
 
+export interface MuteIntent {
+  wantMuted: boolean;
+}
+
 export interface SdkPublicationDeps {
   room: PublicationRoom;
   track: CaptureTrack;
   local: SdkLocalTrack;
   isClosed(): boolean;
   stopTrack(): void;
+  muteIntent?: MuteIntent;
+  onUnpublished?(): void;
 }
+
+export const isLocalTrackPublished = (room: PublicationRoom, local: SdkLocalTrack): boolean =>
+  [...room.localParticipant.trackPublications.values()].some((item) => item.track === local);
 
 /**
  * The app's `RoomPublication` over one published SDK track. It looks the SDK publication up by the track each time,
  * because the SDK replaces the publication object when it republishes. A track that is no longer published reads as
  * muted, so the `connected` check can never be true for it.
  */
-export function createSdkPublication({ room, track, local, isClosed, stopTrack }: SdkPublicationDeps): RoomPublication {
-  let wantMuted = false;
-  const isPublished = (): boolean => [...room.localParticipant.trackPublications.values()].some((item) => item.track === local);
+export function createSdkPublication({ room, track, local, isClosed, stopTrack, muteIntent = { wantMuted: false }, onUnpublished }: SdkPublicationDeps): RoomPublication {
+  const isPublished = (): boolean => isLocalTrackPublished(room, local);
 
-  // A server may unmute a participant (the SDK applies it at once). The user's own mute wins: close the microphone in
-  // the same turn, then tell the SDK again.
+  // A server unmute goes through `LocalParticipant.ts:260-269` -> `LocalTrackPublication.ts:71` -> `local.unmute()`,
+  // which awaits `muteLock` (`LocalAudioTrack.ts:76-94`) and then enables the raw track (`LocalTrack.ts:484`) before
+  // emitting `unmuted`. Gate `unmute` on this instance in the same turn `publishTrack` resolves; `sdkMediaRoom.ts` also
+  // gates `enabled` on the raw track itself so an unmute already waiting on the lock cannot reopen the microphone.
+  const rawUnmute = local.unmute.bind(local);
+  local.unmute = async () => {
+    if (muteIntent.wantMuted || isClosed()) return local;
+    return rawUnmute();
+  };
+
+  // Further net if anything emits `unmuted` past the gates (or while `enabled` was blocked after `isMuted` flipped to
+  // false in `LocalTrack.ts:483`), keeping `publication.muted` true to the track.
   local.on("unmuted", () => {
-    if (!wantMuted) return;
+    if (!muteIntent.wantMuted && !isClosed()) return;
     track.setEnabled(false);
     void local.mute().catch(noop);
   });
   // A server unpublish stops the raw track without an `ended` event, so the owned track is stopped here too.
   room.on(UNPUBLISHED_EVENT, (publication) => {
-    if (publication?.track === local) stopTrack();
+    if (publication?.track === local) {
+      stopTrack();
+      onUnpublished?.();
+    }
   });
 
   return {
@@ -70,9 +91,14 @@ export function createSdkPublication({ room, track, local, isClosed, stopTrack }
     // (`applyMute` sees `publication === null`) and reports done while the raw track is still open; the mute applies
     // only after `publishTrack` resolves. Fix in `liveKitMedia.ts` before shipping a mute button (T-039 S5).
     setMuted: async (muted) => {
-      wantMuted = muted;
-      if (muted) await local.mute();
-      else if (!isClosed()) await local.unmute();
+      muteIntent.wantMuted = muted;
+      if (muted) {
+        track.setEnabled(false);
+        await local.mute();
+      } else if (!isClosed()) {
+        if (!local.isMuted) track.setEnabled(true);
+        await local.unmute();
+      }
     },
     onChange: (listener) => {
       const notify = (): void => listener();
