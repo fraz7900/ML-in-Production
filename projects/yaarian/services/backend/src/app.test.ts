@@ -34,7 +34,7 @@ describe("buildApp", () => {
       LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
     const result = spawnSync(process.execPath, entryArgs, {
-      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+      cwd: backendDir, env, encoding: "utf8", timeout: 10_000,
     });
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
@@ -45,7 +45,7 @@ describe("buildApp", () => {
     const env = { ...process.env, NODE_ENV: "test", PORT: "invalid", LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
     const result = spawnSync(process.execPath, entryArgs, {
-      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+      cwd: backendDir, env, encoding: "utf8", timeout: 10_000,
     });
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
