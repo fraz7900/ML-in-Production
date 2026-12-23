@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "939b2efc0918a729cfeb1cdc53ffa2fa3cfdb8ac",
+  "base": "5a9c83ef1295740d312229f358ec9846e885e597",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "63f0475d-c27a-4676-9449-bf17f4f8380f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts"
+  ],
+  "written_at": "2026-12-23T21:22:22.630657+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for S5c3c (5a9c83ef..939b2efc). No BLOCKER, no MAJOR; 3 MINOR, all about texts (one of them pre-existing). All seven named earlier findings are fixed, and each new or changed test goes red with its own fault and only it. (1) SKIP LOCKED: a practice call cannot end without ended_at (calls_talk_end_check), so every ended call reaches the pass. In the real app with its own timers a held row was left and closed later after a hang-up, a block, the closing of the account, a restriction (must-end loop) and the planned end; the 30-second loop was read only, it uses the same finishCall. 250 held rows, more than the limit of 200, did not keep the pass from running in 5 ms, also while the call rows were held FOR UPDATE: only attendance rows are locked, so the order of locks is unchanged. No row can be skipped for ever unless somebody holds it for ever. (2, 3) No existing test was softened: the limit of 2,000 ms still goes red without the record's own limits (3,050 to 5,058 ms), and the retitled leave test still goes red when both guards are gone. (4) The measured seconds in the README are right: 4.9 and 9.6 s with 1.6 s answers, 5.7 to 5.9 and 11.4 to 11.5 s with 1.9 s answers.",
+    "findings": [
+      {
+        "id": "F-T-041-1501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 54,
+        "title": "The corrected pool comment leaves out the webhook's own writes, above all the leaves",
+        "evidence": "[ordinary mistake] The comment lists who draws on the maintenance pool, and the PR text says it names everything. Missing is the webhook listener: buildWebhookApp gets maintenancePool (app.ts:233), and every participant_left takes a connection in closeAttendance (rooms/webhook.ts:130), as does storing an event. attendance.test.ts says so itself ('The pool that the join check, the maintenance pass and every leave share has 3 connections'), and join-check.md accepts that about 70 leaves at once can cost a friend's join its check. This is the comment that whoever measures the pool again (D-422) starts from. Test 13 had no leaves and did not use the HTTP listener. Suggestion: 'join checks, the leaves that the webhook writes, and the room sweep'.",
+        "test": "Read: app.ts:233, rooms/webhook.ts:130, pr-t041-s5c1-body.md 'Test 13' (not measured: the webhook's HTTP listener).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "When the ring sweep holds the row, the sweep itself ends the call, not the loop",
+        "evidence": "[ordinary mistake] 'If a room repair or the ring sweep holds the call's row just then, the loop that ends what may not go on ends it a few seconds later' is right for the repair. The ring sweep holds the row because it is writing 'expired' (calls/routes.ts expireRingingCalls), so with its commit the call is over at once as an unanswered ring; the loop looks only at ringing and accepted calls and finds nothing. The loop is needed only if the sweep rolls back. The effect is harmless. For the repair I measured the end 2.2 s after the closing with 0.3 s answers and 8.0 s with 1.9 s answers (one valid round each), so 'a few seconds' is fair in these cases; the later section of the README names about 20 s as the long case.",
+        "test": "data/t041-s5c3c-opus-r1/own-closing-held.test.ts with MS=300 and MS=1900, round 0 only (in rounds 1 and 2 the clean-up of the call before was seen as the repair, so they say nothing). The ring sweep part is read, not run.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1503",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 367,
+        "title": "Test A4c still needs one person in two accepted calls, which migration 027 forbids",
+        "evidence": "[missing context] The corrected cause (a block) is right, but the set-up 'B in accepted calls A-B and B-C' cannot be stored any more: calls_one_live_per_person excludes a second ringing or accepted call of the same person, whatever its kind. The same holds for A3 and A3b (B in several live calls). The document is older than that rule. One sentence at the head of the test list would do.",
+        "test": "Read: migrations/027_one_live_call.sql, constraint calls_one_live_per_person; finish-on-ineligibility.md A3, A3b, A4c.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-921",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 335,
+        "title": "The 900 ms case with a free table notices a write that was tried",
+        "evidence": "[ordinary mistake] With the cutoff at 800 ms exactly this new case goes red (1 of 27); unchanged 27 of 27 green.",
+        "test": "run-mutants.mjs src/attendance.test.ts -- none cutoff800",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-922",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 75,
+        "title": "A held attendance row no longer holds up the others",
+        "evidence": "[ordinary mistake] Without SKIP LOCKED, and without the row lock at all, exactly the new test goes red. My own test in the real app: 7 of 7 green, 6 of 7 red without SKIP LOCKED.",
+        "test": "own-attendance.test.ts; run-mutants.mjs src/attendance.test.ts -- noSkip noLock noLimit overwrites blind. 'overwrites' alone stays green because the locked pick already looks at the row again; with both guards gone ('blind') the leave test goes red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-961",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 216,
+        "title": "The time limit is 2,000 ms and still notices the fault",
+        "evidence": "[ordinary mistake] Without the record's own limits all three S4c-7 cases go red (3,050, 5,035 and 5,058 ms). Green in every unchanged run here at a load of about 7 to 9.",
+        "test": "run-mutants.mjs src/attendance.test.ts -- noRecordLimits",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-962",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 728,
+        "title": "The document says what a failing closing pass logs",
+        "evidence": "[ordinary mistake] True against app.ts:284 and logging.ts:42 (every error line is the plain 'internal'). README line 187 still says only 'could not be opened or closed'; the finding asked for the one sentence in join-check.md, which is there.",
+        "test": "Read; join-check-doc.test.ts green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 116,
+        "title": "The README says when a block does wait, with the right seconds",
+        "evidence": "[missing context] Measured again in the real app, two blocks each: with 1.6 s answers stored after 4.86 and 4.87 s, answered after 9.63 and 9.64 s (README 4.9 and 9.7); with 1.9 s answers stored after 5.72 and 5.86 s, answered after 11.43 and 11.54 s (README 5.7 and 11.4).",
+        "test": "own-app.test.ts with SCENE=token, MS=1600 and MS=1900.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 274,
+        "title": "All three breakages go red now",
+        "evidence": "[ordinary mistake] Unchanged 49 of 49 green. ringFree: only 'a ringing call'. clockBeforeWait: only 'counts the 4 s from the moment the row is taken'. listNotThisOne: only 'beside a call that must end' in calls-must-end.test.ts.",
+        "test": "run-mutants.mjs src/calls-held-row.test.ts src/calls-must-end.test.ts -- none ringFree clockBeforeWait listNotThisOne",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1344",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 368,
+        "title": "A4c ends the call by a block and agrees with A4",
+        "evidence": "[missing context] A block row is the first cause the must-end loop looks for (calls/must-end.ts). The set-up of the test has an older problem of its own: F-T-041-1503.",
+        "test": "Read.",
+        "decision": null
+      }
+    ]
+  }
+}
