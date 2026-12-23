@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "40d481bf1b590ef08f962b5063c0a1983311b7e8",
+  "base": "6175897352bb082504acfa916433be1839274108",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "39813fed-7fb0-426e-b46d-b0dbf5134866"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T07:34:50.549216+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 40d481bf1b590ef08f962b5063c0a1983311b7e8 (delta review of fbc48aad..40d481bf). F-T-039-481 to 484 are fixed. No order was found in which stop says 'stopped' against D-307. Two new MINOR findings (501, 502), none gating; 443 stays open for S5. Full mobile Jest: 120 suites, 1,626 passed, 10 todo; typecheck and lint exit 0. Broken copies: 14, 12 killed by the PR's own tests, 2 survived (M3, M9: F-T-039-502). The old test files on the new code: one red, the changed count of F-T-039-482. CI IS RED at this head, not because of the code: GitHub did not start the jobs (account payments or spending limit), so no CI result exists. One command blocked by dcg (031348, core.filesystem:redirect-truncate-dynamic-path); not repeated, the files were written with the Write tool. NOT VERIFIED: anything on a phone, Gradle, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-039-445",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 18,
+        "title": "The tests of the development-only gate pass with the gate removed",
+        "evidence": "[ordinary mistake] Round 3: carried, nativeBridges.ts and its tests are not in the delta; the suite is green.",
+        "test": "data/pr201-opus-r2/mutate2.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-441",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 116,
+        "title": "A pause of the JS thread during start fails a start that worked, and then blocks every call",
+        "evidence": "[missing context] Round 3: carried; the last read is unchanged, and its missing case now has a test (copy M7 is red).",
+        "test": "data/pr201-opus-r2/bridge2.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 138,
+        "title": "A start that never reached the native start still blocks every later call",
+        "evidence": "[ordinary mistake] Round 3: carried; the narrow case left over is closed by F-T-039-481.",
+        "test": "data/pr201-opus-r2/bridge2.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-443",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 159,
+        "title": "Speaker off asks for the earpiece even when a headset is connected",
+        "evidence": "[missing context] Round 3: unchanged and still open, deferred to S5 as agreed (comment at setRoute).",
+        "test": "data/pr201-opus-r1/bridge.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-444",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 68,
+        "title": "A stop that throws once is never tried again",
+        "evidence": "[missing context] Round 3: a stop that throws is still tried again, with the library's real track class.",
+        "test": "data/pr201-opus-r2/capture2.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-446",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/androidCapture.test.ts",
+        "line": 146,
+        "title": "Other lines that no test protects",
+        "evidence": "[ordinary mistake] Round 3: carried; the tests are still there and green.",
+        "test": "data/pr201-opus-r2/mutate2.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-447",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 3,
+        "title": "The comment no longer states the rule for shipped builds",
+        "evidence": "[missing context] Round 3: carried; not in the delta.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-448",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 97,
+        "title": "After a JS reload during a call the new bridge cannot see the old audio session",
+        "evidence": "[missing context] Round 3: carried; the header note is still there after the rewrite.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-449",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 61,
+        "title": "nativeMuted can never be true on Android, and nothing says so",
+        "evidence": "[missing context] Round 3: carried; the comment is still there.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 162,
+        "title": "The start mark is set although startAudioSession was not called",
+        "evidence": "[ordinary mistake] Round 3: fixed. The mark is set inside the work given to bounded(), as the statement before the call, and bounded() does not run that work when no time is left. All 36 pairs of configure and start outcomes (ok, reject, throw, hang, freeze, late): the mark is there exactly when startAudioSession was entered; edge at 1,999 and 2,000 ms right. 3,000 random runs of 4 calls: 13,063 stops, all judged, no 'stopped' outside the two cases of D-307 and none with a session running in the model. The PR test is red on the old source and with the mark moved back.",
+        "test": "data/pr201-opus-r3/bridge3.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-482",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 71,
+        "title": "A listener can hear about the wrong stop, or about none",
+        "evidence": "[missing context] Round 3: both orders fixed, shown with the library's real track class. A stop that throws while the track is live says nothing, the retry tells once; a track ended silently by someone else is told once. The call session loses nothing: fail and onRoomDisconnected tell their listeners themselves, and state() reads the track freshly. Left over: F-T-039-501.",
+        "test": "data/pr201-opus-r3/capture3.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-483",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/androidAudioBridge.test.ts",
+        "line": 586,
+        "title": "Four new rules of the bridge have no test that protects them",
+        "evidence": "[ordinary mistake] Round 3: fixed. B05, B03, B06, B07 and A08, redone as copies M4 to M8, each turn exactly one new test red. The PR text now says that A08 was not harmless.",
+        "test": "data/pr201-opus-r3/mutate3.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-484",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 99,
+        "title": "The header still says an empty list is the only proof of 'stopped', and D-307 is not cited",
+        "evidence": "[missing context] Round 3: fixed. The header names both cases and the 250 ms read and cites D-307; the PR text does too. Both match the wording of D-307.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 71,
+        "title": "After a native 'ended' event, stop tells the listener a second time",
+        "evidence": "[missing context] The 'ended' event tells the listener, but does not set stopNotified, so the next stop tells it again (heard twice, both times with live false; fbc48aad told once). The comment and the PR text say 'once'. No harm: on Android the event never comes for the microphone (F-T-039-449), and the session only reads its state again. Fix, tried on a copy (all PR tests and probes green): in notify(), set stopNotified when raw.readyState is not 'live'.",
+        "test": "data/pr201-opus-r3/findings3.probe.test.ts (F-T-039-501, red on this head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/androidAudioBridge.test.ts",
+        "line": 559,
+        "title": "No test protects the start mark when startAudioSession fails or never answers",
+        "evidence": "[ordinary mistake] Copy M3 sets the mark only after startAudioSession has answered. All PR tests stay green, yet a start that rejects or hangs after native began is then followed by a false 'stopped', against D-307 (2); in the random model a session was still running in over 500 stops. The code at this head is right, only the test is missing. Ready test: three cases, green here, red for M3.",
+        "test": "data/pr201-opus-r3/findings3.probe.test.ts (F-T-039-502, green on this head), data/pr201-opus-r3/mutate3.py",
+        "decision": null
+      }
+    ]
+  }
+}

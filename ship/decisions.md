@@ -5098,3 +5098,15 @@ six are the recommended options"). The operator's message, quoted:
 - 1. The 2 seconds per command may be followed by one last read of at most 250 ms. Without it, a phone that paused the app during the wait reports a running session as failed and refuses all later calls.
 - 2. "Stopped" may also be confirmed without a filled list when `startAudioSession` was never called since the last confirmed stop, because then nothing of ours can be running. If it was called and is not confirmed, D-272 stands as written: "stopped" only after a filled list was seen.
 - Both hold for development builds only, like D-272 itself. Nothing changes for shipped builds.
+
+## D-308 (PENDING) (2026-12-23, 02:35 EST): question to the human: GitHub no longer starts our checks
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. Found by the reviewer of #201.
+- Fact: since between 02:22 and 02:27 EST GitHub refuses every new check run: "recent account payments have failed or your spending limit needs to be increased". I cannot see the billing page, so I do not know which of the two it is.
+- Likely cause, from the run list: the repository is private since Dec 22, and private repositories have a monthly allowance of check minutes. Since 19:00 EST our 109 yaarian runs took about 1,420 minutes and the check runs about 130 more (each with two jobs). One full yaarian run takes about 20 minutes. Most of these runs came from my agents' pushes.
+- Question: how do the checks get going again?
+  - (a) (recommended) The human looks at GitHub, Settings, Billing and plans: repair the payment, or set a small monthly spending limit that they choose.
+  - (b) Wait until the monthly allowance starts again. Until then only pull requests that are already green can merge.
+  - (c) Make the repository public again (checks are then free). Not recommended: the human made it private on purpose.
+- No agent changes billing, and no check is skipped or waived. Until the answer: #197 and #202 are green at their heads and need only Astra; #200, #201 and everything after them wait for new checks.
+- From now on fewer runs: agents test on this computer and push to an open pull request only when a version is ready for review.
