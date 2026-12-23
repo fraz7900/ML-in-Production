@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "verdict": "PASS",
+  "reviewed_head": "86f18b4824897aa31b57cae4c43a53a49a35931d",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "9d9fa0a5-b98b-4aee-8d21-d656aca5cb40"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:11:25.887234+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 86f18b4824897aa31b57cae4c43a53a49a35931d (delta 5336d471..86f18b48, read-limits.test.ts only, +68/-6). F-T-034-22 and F-T-034-24 are fixed. F-T-034-23 is only partly fixed: the round-1 mutant is now red, but through the expiry test, and the new 'counts separately' test cannot detect a shared bucket. One new MINOR, F-T-034-25: the reworked query test clears its spy after the session lookup and so misses a read placed before it, which the old assertion caught. No BLOCKER or MAJOR. All three round-1 survivors now fail a named test. No new timing or shared-key risk found. The CI job 'yaarian' was still running at this head when this was written.",
+    "findings": [
+      {
+        "id": "F-T-034-21",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+        "line": 25,
+        "title": "A 429 on a profile read shows the requester as 'Someone' until the Requests tab is reopened, and beyond 120 pending requests the same names can fail every time",
+        "evidence": "Not touched by this delta. The orchestrator moved it to its own app task, T-045. Details are in the round-1 record.",
+        "test": "data/pr176-opus/repro/pr176OpusHandles.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-034-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 176,
+        "title": "The 'before querying other accounts' test matches SQL text, so a different read placed before the check passes",
+        "evidence": "The test now asserts that no pool.query call follows the session check. The round-1 mutant (a blocks read before the profile check) and the same mutant on discovery both turn 'rejects rate-limited reads before issuing any database query after the session check' red. Moving either limit check after its read is still red. See F-T-034-25 for a side effect of the rewrite.",
+        "test": "data/pr176-opus/repro/pr176-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-034-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 132,
+        "title": "The test that discovery and profile reads are counted separately cannot detect a shared bucket",
+        "evidence": "Partly fixed. The round-1 mutant (operation name removed from the Redis key) is now red, but only in the expiry test, because the exact key it looks up no longer exists. 'counts discovery and profile reads separately' stays green under it: it makes 31 discovery requests and then one profile read, so a shared count is about 32, far below 120. The direction described in round 1 still survives the whole file: a mutant where each profile read also uses up the discovery limit leaves all 7 tests green. Fix: at the start of that test make 31 profile reads (all 200), then run the existing discovery loop. Verified: the changed test is green on the real code and red under that mutant.",
+        "test": "data/pr176-opus/repro/pr176-fixed-limits.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-034-24",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/limits.ts",
+        "line": 12,
+        "title": "No assertion in this file that a limit ever ends",
+        "evidence": "Both the round-1 mutant (EXPIRE removed) and a new one (EXPIRE on every request, so refusals extend the window) turn 'sets a 60-second expiry on limit keys and does not extend it on refused requests' red.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-034-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 183,
+        "title": "The reworked query test forgets every query made before the session lookup, which the old assertion caught",
+        "evidence": "The new lookupSession mock calls querySpy.mockClear() after the lookup, so a pool.query issued earlier in the handler is erased. A mutant that reads the target account from accounts before viewer() is red with the test file of 5336d471 and green with the one of 86f18b48. The clearing is not needed: on a refused read neither route makes any pool.query call, because the session check uses its own client. Fix: delete the lookupSession mock and its import and keep both expect(querySpy).not.toHaveBeenCalled() assertions. Verified: green on the real code and red under that mutant. MINOR because the shipped code is correct and no acceptance criterion is broken.",
+        "test": "data/pr176-opus/repro/pr176-fixed-limits.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
