@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "verdict": "PASS",
+  "reviewed_head": "f269ff22de79f17d3e04f621a1274ef2e68a8b07",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "7ce6364c-2b8c-4f50-94f2-12449d17caed"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:10:38.430208+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at f269ff22de79f17d3e04f621a1274ef2e68a8b07. The delta from dd91824a is one README paragraph; no code, migration or test changed, so no tests were run. F-T-034-1 is fixed: the README tells the operator to stop the old server before starting the new one or running seed:m1 on a database below 022, names both failure lines, and gives the recovery. Each sentence matches db.ts, app.ts, index.ts and seed.ts. The PR body's blocks_by_target row now matches the round-1 EXPLAIN results. No new findings.",
+    "findings": [
+      {
+        "id": "F-T-034-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 15,
+        "title": "The stop-the-old-process rule for upgrades from below 022 is only in the PR body, and the seed command also migrates",
+        "evidence": "Fixed in f269ff22. Checked by reading: seed.ts calls the same migrate() before seeding and prints seed_failed on any error; index.ts prints startup_failed and exits 1 for any startup error that is not a missing DEPLOY_ENV or a consent era code; app.ts runs migrate() before it listens; db.ts runs all pending migrations in one transaction, so a deadlocked migration is rolled back whole. Round 1 (data/pr175/race.mts, part B) measured the deadlock from 021 and a successful second migrate() after the old transaction ended. The paragraph describes the case where the migration is the deadlock victim; if a request is the victim instead, the upgrade goes through and the instruction to the operator is unchanged.",
+        "test": "data/pr175/race.mts",
+        "decision": null
+      }
+    ]
+  }
+}
