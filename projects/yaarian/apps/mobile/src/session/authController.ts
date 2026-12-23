@@ -55,12 +55,13 @@ export interface AuthControllerOptions {
 const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.resolve() };
 const TIMEOUT = Symbol("timeout");
 const DAY_MS = 24 * 60 * 60 * 1000;
-const RENEW_BELOW_MS = 20 * DAY_MS;
+/** Fewer days left than this: renew, so about once a day of use (D-339). */
+const RENEW_BELOW_MS = 29 * DAY_MS;
 const RENEW_ABOVE_MS = 31 * DAY_MS;
-/** How long an attempt blocks the next one after the server answered: a success, or a 4xx such as 429. */
+/** How long an attempt blocks the next one after a success. */
 const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
-/** The same after no useful answer: no network, a time-out, a 5xx (F-T-033-362, D-335). */
-const RENEW_RETRY_MS = 60 * 1000;
+/** The same after anything else: no answer, a time-out, a 4xx or 5xx, an unreadable reply (D-339). */
+const RENEW_RETRY_MS = 15 * 1000;
 /** When the app checks again by itself: a second after the retry wait, so a timer that fires early is not held back. */
 const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
@@ -276,8 +277,8 @@ export class AuthController {
   }
 
   /**
-   * After an attempt without a useful answer the controller looks again by itself (D-335): a phone that comes online
-   * within the minute, with the app open, may give no other trigger. One check at a time, only while the sign-in needs
+   * After an attempt without a success the controller looks again by itself (D-335, D-339): a phone that comes online
+   * within the wait, with the app open, may give no other trigger. One check at a time, only while the sign-in needs
    * renewing; `maybeRenew` checks every condition when it fires, so a timer that is late does no harm.
    */
   private checkAgainLater(): void {
@@ -286,7 +287,7 @@ export class AuthController {
     this.cancelCheck = this.schedule(() => void this.maybeRenew(false), RENEW_CHECK_MS);
   }
 
-  /** The server answered this attempt: it blocks for the hour, unless a newer session has replaced it. */
+  /** This attempt succeeded: it blocks for the hour, unless a newer session has replaced it. */
   private holdForTheHour(attempt: object): void {
     if (this.renewAttempt !== attempt || this.lastRenewAttempt === null) return;
     this.lastRenewAttempt = { ...this.lastRenewAttempt, waitMs: RENEW_COOLDOWN_MS };
@@ -337,15 +338,17 @@ export class AuthController {
       );
     } catch (failure) {
       if (this.stops !== stops) return;
-      if (failure instanceof ApiError && failure.status >= 400 && failure.status < 500) this.holdForTheHour(attempt);
-      if (failure instanceof ApiError && failure.status === 401) {
+      // Only our own server's word ends the session here (D-339): a 401 from a proxy or a captive portal, or one whose
+      // body never ends, is no useful answer. A dead session that lives on a little does no harm; a live one that is
+      // erased is lost. Every other request still ends the session on any 401.
+      if (failure instanceof ApiError && failure.status === 401 && failure.code === "unauthorized") {
         await this.sessionRejected(token);
       }
     } finally {
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
         this.checkAgainLater();
-        // Not made superfluous by the check above: a return during an attempt is used at once, not a minute later.
+        // Not made superfluous by the check above: a return during an attempt is used at once, not after the wait.
         if (this.returnedDuringAttempt) void this.maybeRenew(false);
       }
     }

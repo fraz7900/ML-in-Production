@@ -4,20 +4,19 @@
  */
 import { jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
-import { app, BASE, Clock, DAY, HOUR, iso, KEY, type Sent } from "../test-support/pr200";
+import { app, BASE, Clock, DAY, HOUR, iso, KEY } from "../test-support/pr200";
 import { sessionOf } from "../test-support/storageFakes";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
 const SECOND = 1000;
-const MINUTE = 60_000;
 const html = (status: number) => new Response("<html>gateway</html>", { status });
 
 /** A server with one session: it renews to 30 days from the real time and answers 401 once the session ran out. */
 function server(leftMs: number, clock: Clock, network: (realMs: number, count: number) => Response | "offline" | "ok", dateOffsetMs = 0) {
   const state = { expiry: BASE + leftMs, count: 0 };
-  const reply = async (_sent: Sent): Promise<Response> => {
+  const reply = async (): Promise<Response> => {
     const realMs = clock.nowMs - dateOffsetMs;
     state.count += 1;
     const answer = network(realMs, state.count);

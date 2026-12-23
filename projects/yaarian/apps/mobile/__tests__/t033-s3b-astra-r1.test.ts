@@ -1,6 +1,6 @@
 /**
- * Cases 401 and 410 of the stopped Astra review of T-033 S3b (D-338), taken over unchanged. All transport and storage
- * are in memory.
+ * Cases 401 and 410 of the stopped Astra review of T-033 S3b (D-338), taken over with only the types changed (lint).
+ * All transport and storage are in memory.
  */
 import { AppState } from "react-native";
 import { AppRoot } from "../App";
@@ -13,6 +13,7 @@ import { sessionOf, memoryStorage } from "../test-support/storageFakes";
 
 import { REGISTER_FORM } from "../test-support/scopeHarness";
 const mockCleanup: Array<() => void> = [];
+type Element = { props: { onSignOut: () => void; onSubmit: (form: typeof REGISTER_FORM) => void } };
 jest.mock("react", () => {
   const hooks = jest.requireActual("../test-support/reactShim").shimmedReact(jest.requireActual("react"));
   return {...hooks, useEffect: (effect: () => unknown) => hooks.useEffect(() => {
@@ -30,13 +31,13 @@ afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); mockCleanup.leng
 
 test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirmed=%s, registered again=%s", async (confirmed,replacement) => {
   jest.useFakeTimers({now:BASE,doNotFake:["nextTick","setImmediate","queueMicrotask"]});
-  jest.spyOn(AppState,"addEventListener").mockImplementation(() => ({remove() {}}) as any);
+  jest.spyOn(AppState,"addEventListener").mockImplementation(() => ({remove() {}}) as ReturnType<typeof AppState.addEventListener>);
   const storage = memoryStorage({"yaarian.installId": INSTALL_ID, [KEY]:JSON.stringify(seed(DAY))});
   const mounts:number[]=[];
   let online=false, deleted=false;
   async function mount(id:number) {
     const store = new SessionStore(storage, () => INSTALL_ID);
-    const root = mountShimmed(AppRoot as any, {origins:{http:"https://api.example.test",ws:"wss://api.example.test"},store,
+    const root = mountShimmed(AppRoot as unknown as (props: object) => Element, {origins:{http:"https://api.example.test",ws:"wss://api.example.test"},store,
       fetchImpl: async (url:string,init:RequestInit) => {
         if(init.method==="DELETE") {
           deleted=true;
@@ -51,7 +52,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
         return jsonResponse({...sessionOf("B"),handle:"chai_liker",expiresAt:iso(BASE+30*DAY),ageAssurance:"declared"},201);
       }});
     root.render(); await flush();
-    return {root, element:root.render() as any};
+    return {root, element:root.render()};
   }
   await mount(1);
   mockCleanup.splice(0).reverse().forEach(cleanup=>cleanup());
@@ -62,7 +63,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
   expect(deleted).toBe(true);
   online=true;
   if(replacement) {
-    (current.root.render() as any).props.onSubmit({...REGISTER_FORM,handle:"chai_liker"}); await flush();
+    current.root.render().props.onSubmit({...REGISTER_FORM,handle:"chai_liker"}); await flush();
     expect(JSON.parse(storage.data.get(KEY)!).accountId===sessionOf("B").accountId).toBe(true);
   }
   jest.advanceTimersByTime(56000); await flush();

@@ -124,18 +124,18 @@ async function simulate(awakeMin: number, opens: number, offlineDays: number, le
 }
 
 // F-T-033-302, D-330: the reviewer's table with its results turned round. Every case is kept, with the same number of
-// renewals as a clock that runs all day.
+// renewals as a clock that runs all day. D-339: renewal under 29 days, so one every second day at one visit a day.
 test.each([
-  [1, 1, 0, 30, 11],
-  [2, 1, 0, 30, 11],
-  [3, 1, 0, 30, 11],
-  [5, 1, 0, 30, 11],
-  [60, 1, 0, 30, 11],
-  [5, 1, 0.5, 10, 12],
-  [15, 1, 0.5, 5, 12],
-  [60, 2, 0.4, 2, 13],
-  [60, 4, 0.2, 1, 13],
-  [120, 4, 0.2, 1, 13],
+  [1, 1, 0, 30, 61],
+  [2, 1, 0, 30, 61],
+  [3, 1, 0, 30, 61],
+  [5, 1, 0, 30, 61],
+  [60, 1, 0, 30, 61],
+  [5, 1, 0.5, 10, 61],
+  [15, 1, 0.5, 5, 61],
+  [60, 2, 0.4, 2, 81],
+  [60, 4, 0.2, 1, 97],
+  [120, 4, 0.2, 1, 97],
 ])(
   "P7 awake %d min a day, opened %d a day, offline first %d d, %d d left: the sign-in is kept",
   async (awake, opens, offline, left, renewals) => {

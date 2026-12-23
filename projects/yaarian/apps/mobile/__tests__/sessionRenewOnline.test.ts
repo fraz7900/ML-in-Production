@@ -84,7 +84,8 @@ test("offline at the start, online after 20 seconds: a renewal follows within ab
   const app = await mountSignedIn(async () =>
     online ? jsonResponse({ expiresAt: fresh }, 200) : Promise.reject(new Error("offline")),
   );
-  await passes(20_000);
+  await passes(16_000); // in two steps: the check sets the next one only after its attempt has ended
+  await passes(4_000);
   online = true;
   app.socket.onopen!();
   await flush();

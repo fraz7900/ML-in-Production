@@ -68,8 +68,6 @@ export interface RequestSpec<T> {
   exposeRetryAfter?: boolean;
   /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
   errorBody?: ErrorBodySchema;
-  /** Throw a 401 from the status alone, without waiting for a body that may never end (F-T-033-301). */
-  unauthorizedFromStatus?: boolean;
 }
 
 const NO_CONTENT = 204;
@@ -163,9 +161,6 @@ export class ApiClient {
       throw new ApiError(response.status === HTTP_UNAUTHORIZED ? "unauthorized" : "invalid_response", response.status);
     }
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
-    if (response.status === HTTP_UNAUTHORIZED && spec.unauthorizedFromStatus === true) {
-      throw new ApiError("unauthorized", response.status);
-    }
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
       const code = errorCodeFromBody(await readJson(response), spec.errorBody);
@@ -205,7 +200,6 @@ export class ApiClient {
       path: PATHS.sessionRenew,
       response: RenewSessionResponse,
       expectedStatus: 200,
-      unauthorizedFromStatus: true,
       ...(signal === undefined ? {} : { signal }),
     });
   }
