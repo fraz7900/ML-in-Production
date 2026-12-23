@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "d823bc461cee213e72800f14a87585418f0f58af",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6673fd4e-e0a1-46f5-a3a2-37ce9975ade5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T04:54:47.425187+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at d823bc461cee213e72800f14a87585418f0f58af (delta 19638312..d823bc46: routes.ts +2, one README sentence, F-T-033-81.test.ts, session-routes.test.ts). F-T-033-81, 83 and 84 are fixed. Two new MINOR findings, nothing gating. Body check: 29 raw-socket framings on each route (58 cases) covered missing, zero-length and chunked bodies, JSON null/false/0/empty string, text, form, octet-stream, vendor and malformed content types, gzip, an over-limit length, Expect: 100-continue, conflicting framings and WebSocket upgrade headers. The 54 cases that send a body or a content type or use chunked framing were all refused, with no database query, no pool checkout, no limiter call, the session row unchanged and no body content in a reply or log line. The 4 correct cases (no body, or content-length 0, without a content type) still answer 200 or 204. The app's client sets a content type only when it has a body, and React Native's source (read, not run on a device) adds none for an empty POST. Tests checked with planted defects in copies under data/: a truthy-only body check, a check after the session lookup, a check after the limiter, a missing check on DELETE, a token hash in a reply header, a token hash in a socket frame and a stale cached expiry each make a new or changed test fail. No existing assertion is weaker: test 7 keeps the same three replies and statuses and all its body and log checks, and adds headers, socket frames and the subprotocol. Astra's reproduction is included with no line removed. F-T-033-25, -41, -61, -62 and -82 are unchanged and not carried over.",
+    "findings": [
+      {
+        "id": "F-T-033-81",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 66,
+        "title": "Both bodyless routes accept unexpected JSON fields",
+        "evidence": "Both handlers now throw 400 invalid_request as their first statement when request.body is not undefined (lines 66 and 89). Every parsed body, also null, false, 0, an empty string and an empty text body, is not undefined; bodies Fastify cannot parse are refused before the handler. All 17 committed cases pass with inject and, for the six body kinds, over a real connection. The raw-socket probe refuses 54 of 54 bad framings with zero database, checkout and limiter calls and an unchanged row.",
+        "test": "data/pr185-opus-r4/repro/pr185-opus-r4.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 357,
+        "title": "Privacy assertions omit response headers and socket message contents",
+        "evidence": "Test 7 now checks serialized reply headers, every received socket frame and the selected subprotocol for the token and its hash, and waits until at least one frame has arrived. Adding the token hash to a renewal reply header makes test 7 fail; sending it as an extra socket frame makes test 7 fail too. It waits for events with a 5 s limit and does not depend on their order or speed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 138,
+        "title": "The REST check runs before the original expiry",
+        "evidence": "Test 1b reads the original expiry from the database, renews, waits until the database clock has passed that expiry, and only then makes the REST read. With a planted auth cache that renewal does not refresh, test 1b fails with 401 and the other nine tests pass, so it proves something the others do not. It cannot pass too early. Its setup has a 1 s limit, see F-T-033-121.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 141,
+        "title": "Test 1b fails on a correct server if the renewal takes more than one second",
+        "evidence": "The session gets 1 second to live, and the renewal must finish its session check and UPDATE within it. With a 1.1 s pause added before the renewal's transaction in a copy, test 1 passes and test 1b fails with 401 instead of 200, although the server is right to refuse. Normally the request takes a few ms, so this is a small risk of a false failure on a stalled CI runner, never a false pass. Suggested fix: give the session 3 s and raise the wait limit to 6 s, with an explicit test timeout above vitest's default of 5 s.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 19,
+        "title": "The README says every body is refused with 400, but some get 415 or 413",
+        "evidence": "The new sentence says a request that sends a body 'is refused with 400 before anything is read or written'. The second half is true for the session, the limit and the database. The status is not always 400: a body without a content type, or with a form, octet-stream, vendor or malformed one, gets 415 bad_request, and one over the body limit gets 413 bad_request. The README also does not say that a JSON content type without a body gets 400 bad_request; that is harmless (nothing is touched) but only a test comment records it. Suggested text: 'Neither of these two session routes takes a request body or a content type; a request that sends either is refused with a 4xx status (usually 400, or 415 for a content type the server does not read) before the session is looked up or anything is written.'",
+        "test": "data/pr185-opus-r4/repro/pr185-opus-r4.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
