@@ -4840,3 +4840,9 @@ six are the recommended options"). The operator's message, quoted:
 - The test harness gets no session token from outside: it signs in and accepts through the normal API client. The plan's hand-over on port 8089 is dropped.
 - Under D-269: shipped capture stays off until iOS is measured too; Bluetooth waits; the placeholder Android package id stays for local builds. The permanent id needs the human, because it follows the brand and cannot change after release.
 - Not decided, needs the human: which phones, Android versions and headsets.
+
+## D-273 (2026-12-22 22:50 EST): orchestrator, applying D-269: #190 (T-039 S0) after round 2
+
+- Facts: round 1 passed. The pass for its five MINOR findings brought in one MAJOR, F-T-039-6: the rule "exactly one path selection", which the reviewer had suggested, refuses good runs (9 of 20 under load). It cannot cause a false pass, and the S0 result (audio both ways over TCP only) stands.
+- Options under review protocol 4.4: (a) RECOMMENDED: replace that rule with the reviewer's corrected one, with the saved test first, then one check of those lines; (b) go back to the round-1 check and keep only fixes 1, 3, 4 and 5; (c) stop, and use the S0 result without merging the script.
+- Answer: (a), under the standing instruction of D-269. Last pass on this PR: if a MAJOR is still open after it, (b).
