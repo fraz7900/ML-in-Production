@@ -245,6 +245,9 @@ export class Delivery {
 
 const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
 const pushPools = new WeakMap<Pool, Pool>();
+// The pool a push is checked on when it goes out: the one made for pushes, so that busy requests or a busy sweep do not
+// cost a push (F-T-041-1421). A pool that no app registered is its own.
+export const pushPool = (pool: Pool): Pool => pushPools.get(pool) ?? pool;
 
 /**
  * `stamps` (the notice job, F-T-029-1542): the exact generation pair (the two owners' write stamps, side a then side b) the push
@@ -253,7 +256,7 @@ const pushPools = new WeakMap<Pool, Pool>();
  */
 export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
   requireMutual: boolean, warmup: WarmupPolicy, stamps?: { a: string; b: string }): Promise<boolean> {
-  return Boolean(await one(pushPools.get(pool) ?? pool, `
+  return Boolean(await one(pushPool(pool), `
     SELECT clock_timestamp()
     FROM friendships f
     JOIN accounts a ON a.id = $2 AND a.status = 'active'

@@ -3,7 +3,7 @@
 // is left to the loop, and a closing that rolls back leaves the call as it was.
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { buildApp, startServer } from "./app.js";
+import { buildApp, createAppPool, startServer } from "./app.js";
 import { mustEndPasses } from "./calls/must-end.js";
 import { expireRingingCalls } from "./calls/routes.js";
 import { Delivery } from "./delivery.js";
@@ -141,6 +141,80 @@ describe.skipIf(skipDbTests)("T-041 S5c3 the closing of an account ends its call
     await expireRingingCalls(services);
     await settle();
     expect(pushes).toEqual([{ account: call.callee.accountId, kind: "call.missed" }]);
+  });
+
+  it("still pushes the missed call to a suspended callee", async () => {
+    const call = await made("ringing");
+    await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [call.callee.accountId]);
+    await people.ringOut(suite.pool, call.id);
+    await expireRingingCalls(services);
+    await settle();
+    expect(pushes).toEqual([{ account: call.callee.accountId, kind: "call.missed" }]);
+  });
+
+  // F-T-041-1421: the push is checked on the delivery pool, as the other pushes are, so busy requests do not cost it. Four
+  // pools as in production, and the app's own ring sweep.
+  it("pushes the missed call while the requests' pool is used up, and none to a closed callee", async () => {
+    const pool = (max: number) => createAppPool(suite.config.DATABASE_URL, max);
+    const pools = { foreground: pool(2), maintenance: pool(3), delivery: pool(2), preAuth: pool(2) };
+    const asked = vi.spyOn(pools.delivery, "query");
+    const own = buildApp({ config: { ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60 }, pools, redisPrefix: suite.redisPrefix,
+      media: idleMedia, push: { standard: push, voip: push as never }, maintenance: true });
+    try {
+      await own.ready();
+      const theirs = callPeople(own, suite.pool);
+      const ringing = async () => {
+        const call = await theirs.friendCall("ringing");
+        await expect.poll(() => pushes.some((sent) => sent.account === call.callee.accountId)).toBe(true);
+        await settle();
+        pushes.length = 0;
+        return call;
+      };
+      const expired = (id: string) => expect.poll(async () => (await stored(id)).state, { timeout: 10_000 }).toBe("expired");
+
+      const closed = await ringing();
+      const holder = await suite.pool.connect();
+      try {
+        await holder.query("BEGIN");
+        await theirs.ringOut(holder, closed.id);
+        expect(await close(closed.callee)).toBe(201);
+        await holder.query("COMMIT");
+      } finally {
+        await holder.query("ROLLBACK");
+        holder.release();
+      }
+      await expired(closed.id);
+      await settle();
+      expect(pushes).toEqual([]);
+
+      const missed = await ringing();
+      const taken = [await pools.foreground.connect(), await pools.foreground.connect()];
+      try {
+        await theirs.ringOut(suite.pool, missed.id);
+        await expired(missed.id);
+        await expect.poll(() => pushes).toEqual([{ account: missed.callee.accountId, kind: "call.missed" }]);
+      } finally {
+        for (const client of taken) client.release();
+      }
+      expect(asked.mock.calls.some(([sql]) => String(sql).startsWith("SELECT 1 FROM accounts WHERE id = $1 AND status"))).toBe(true);
+    } finally {
+      await own.close();
+      await Promise.all(Object.values(pools).map((one) => one.end()));
+    }
+  });
+
+  // F-T-041-1423: the call's row is taken after everything else that can wait (a rule that S6 builds on).
+  it("takes the call's row only after the friend requests are ended", async () => {
+    const call = await made("accepted");
+    await people.askFriend(call.caller, await people.person());
+    const reply = await people.whileHeld(
+      (db) => db.query("SELECT 1 FROM friend_requests WHERE sender = $1 AND status = 'pending' FOR UPDATE",
+        [call.caller.accountId]),
+      () => close(call.caller),
+      // Refused at once if the closing already had the row.
+      () => suite.pool.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOWAIT", [call.id]));
+    expect(reply).toBe(201);
+    expect((await stored(call.id)).state).toBe("ended");
   });
 
   it("does not wait for a held call row, and the loop ends that call", async () => {

@@ -11,9 +11,6 @@ import type { RateLimiter } from "./limits.js";
 
 export interface Services {
   pool: Pool;
-  // Where a push is checked when it goes out: the requests' pool, also for a sweep that works on another one. buildApp
-  // always sets it; it is optional only so that test doubles need not.
-  sendPool?: Pool;
   config: Config;
   delivery: Delivery;
   rate: RateLimiter;

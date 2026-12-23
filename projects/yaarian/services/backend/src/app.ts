@@ -172,7 +172,7 @@ export function buildApp(options: Options = {}) {
   });
   app.decorate("notice", notice);
   const services: Services = {
-    pool, sendPool: pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped),
+    pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped),
     rate: new RateLimiter(redis, options.redisPrefix),
     notice,
     media: options.media ?? liveKitMedia(config),

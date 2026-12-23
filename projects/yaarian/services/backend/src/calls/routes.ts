@@ -10,7 +10,7 @@ import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
 import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, snapshot, transact, type Account, type Db } from "../db.js";
-import { change, type Deliver, keyedAuthorize } from "../delivery.js";
+import { change, type Deliver, keyedAuthorize, pushPool } from "../delivery.js";
 import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
@@ -174,7 +174,7 @@ function acceptRefusal(reason: CallIneligibleReason): HttpError {
 
 function expired(services: Services, deliver: Deliver, row: FriendCallRow): void {
   const { delivery } = services;
-  const pool = services.sendPool ?? services.pool;
+  const pool = pushPool(services.pool);
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
   // Never to a closed account: its phone has the new account by then (T-041 S5c3). Asked when the push goes out, so a
   // closing after the expiry counts too.
