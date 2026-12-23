@@ -5770,3 +5770,15 @@ six are the recommended options"). The operator's message, quoted:
 - Design: T-041/t041-s6-design.md (revision 1). Rulings so far: no push in the first version, a request lives 60 seconds; the server never joins two people by itself; if the other person cannot or does not want to be asked for a reason that the asker cannot see (busy, receiving off, quiet hours, barred, no confirmed email), the request is stored, never shown to them, and runs out like an unanswered one, instead of a refusal that could be used to find out when somebody is on the phone or asleep. This changes the comment at talk.ts:59.
 - An independent Opus (claude5) checks the design now (F-T-041-1261 to 1280), a fresh Astra after it. S6-0 (contract) and S6a start only after that.
 - To be settled before the switch is turned on: how long talk requests are kept (they say who asked whom; proposal 30 days), and talk/** joins ship/critical_paths.txt.
+
+## D-409 (PENDING, 2026-12-23, 11:54 EST): question to the user: may the first version of practice-call requests do without push messages?
+
+- PROJECT.md, the user's rule for practice and open calls, says: "Requests use ordinary push." The design of T-041 S6 sends none in the first version (found by the checker, F-T-041-1270).
+- Options: (a, recommended) no push at first: a request lives 60 seconds, too short for a push, an unlock and a decision; it reaches only somebody who has the app open. The sentence in PROJECT.md gets "the first version sends none". (b) An ordinary push, silent in quiet hours; a request then lives 180 seconds, so the asker waits longer.
+- Nothing waits for the answer until the slice with the accept (S6c).
+
+## D-410 (2026-12-23, 11:54 EST): orchestrator (spec owner): T-041 S6 design after the independent check
+
+- Opus bbad20f0 (claude5): sound, 2 MAJOR and 10 MINOR points in the text (F-T-041-1261 to 1272). Storing instead of refusing is right; no deadlock in 120 mixed rounds with friend calls, the loops and the real closing order.
+- Rulings: 1261 first everything the asker can see, then the hidden reasons; 1262 the server says "closed" only for a stored end and the app waits for the server's word; 1266 a read of the own state; 1268 an own setting "practice requests" and a daily number for each recipient, as a slice before the switch; 1269 the words day_limit and person_limit; 1272 S6a is split. The others as proposed.
+- Revision 2 by 91c3cd25 (claude2); the same checker looks at the changed sentences; a fresh Astra after that. Then S6-0 (contract, by me).
