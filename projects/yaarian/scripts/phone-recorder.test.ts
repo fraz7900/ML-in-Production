@@ -199,6 +199,8 @@ describe("the recording of a measured call", () => {
     const lost = r.run.said.filter((line) => /port mappings.*start again/.test(line));
     assert.equal(lost.length, 1);
     assert.match(lost[0]!, /^Phone 1/);
+    // The person is told that the cable is out, and that the phone is back.
+    assert.equal(r.run.said.filter((line) => /^Phone 1 (does not answer|answers again)/.test(line)).length, 2);
   });
 
   it("ends a dump that hangs and only then begins the next one", async () => {
