@@ -68,6 +68,26 @@ export const RegisterResponse = z.strictObject({
 export type RegisterResponse = z.infer<typeof RegisterResponse>;
 
 /**
+ * One phone has one living account (T-048). If the phone that registers already has an account that other people have met,
+ * the server closes nothing by itself: it answers 409 `conflict` and names that account in `Existing-Account`. The app asks
+ * the person, and only after a yes sends the same registration again with that value in `Close-Account`; the server then
+ * closes the old account for good and makes the new one. A 409 without the header means that the handle is taken.
+ *
+ * So a registration that arrives late names an older account, or none, and can never close the one in use.
+ */
+export const EXISTING_ACCOUNT_HEADER = "Existing-Account";
+export const CLOSE_ACCOUNT_HEADER = "Close-Account";
+
+/**
+ * Names one account to the phone it lives on: a keyed hash (HMAC-SHA256, base64url) that only the server can make. It is not
+ * the account id, says nothing about the account, and is neither shown nor logged nor kept once the question is answered.
+ */
+export const ExistingAccountValue = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{43}$/, "must be the value of an Existing-Account header");
+export type ExistingAccountValue = z.infer<typeof ExistingAccountValue>;
+
+/**
  * `POST /v1/session/renew` (no request body): moves the expiry of the session that made the request.
  * The token does not change and is not repeated here: a lost reply must never lock a person out while there is
  * no account recovery, and an accepted call is bound to the session that accepted it. `DELETE /v1/session` ends
