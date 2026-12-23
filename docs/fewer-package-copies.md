@@ -98,9 +98,8 @@ At the end the reviewer saves the evidence and clears `data/` and `.review-scrat
 (b) No, only by lists like the quick relief.
 
 ## 4. What this means for T-046
-- **S1 (the list): yes.** It shows what is left over, and its check for `node_modules` is written and tested.
-- **S2 to S4 (pack, verify, delete): not now.** All worktrees together hold 17 GiB without packages, a tenth of the space. Six more reviewed slices (with S3 and S5) and code that deletes are too much for that today.
-- **Look again** when S1 shows more than 50 GiB without packages. The user's wish from D-303 stays open until then: the cold rest does not move to Drive by itself. **That is the user's decision, not ours.**
+**Decided since:** D-312 made the review folders fixed. D-316 answered the question above with yes, and the user wants the whole tool built, S1 to S6; my advice to wait with S2 to S4 is overtaken. By D-319 the tool never packs
+installed packages: a worktree that still holds them is refused and listed with its size. So packages go first, by `agent-scratch-clean` (once its owner has changed it) or by a list like D-309, and the tool moves what is left.
 
 ## 5. Not verified
 - The growth table is arithmetic from one busy week; that 26 folders are enough rests on start times, not on how long reviews ran.
