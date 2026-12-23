@@ -96,20 +96,20 @@ describe("S0-10: join check prelock and mint probe", () => {
     const sources = production();
     const original = sources.get("rooms/routes.ts")!;
     const probe = "await services.media.probe(id).catch(() => undefined)";
-    const moved = original.replace(probe, "undefined").replace("const { call, accounts, friendship, now } = await lockCall(db, id, me);",
-      "const { call, accounts, friendship, now } = await lockCall(db, id, me);\n      await services.media.probe(id);");
-    expect(moved).not.toBe(original);
+    const lock = "const { call, accounts, friendship, now } = locked;";
+    const moved = original.replace(probe, "undefined").replace(lock, `${lock}\n      await services.media.probe(id);`);
+    expect(moved).toContain("await services.media.probe(id);"); // the fault is planted, not only the probe removed
     expect(roomRules(new Map(sources).set("rooms/routes.ts", moved))).not.toEqual([]);
   });
 
   // F-T-029-1823: the scan judged only the first probe. A second probe kept under the call lock (the pre-lock probe stays) is a violation.
   it("rejects a second probe inside the locked callback while the pre-lock probe stays", () => {
-    const lock = "const { call, accounts, friendship, now } = await lockCall(db, id, me);";
+    const lock = "const { call, accounts, friendship, now } = locked;";
     expect(roomRules(mutate("rooms/routes.ts", lock, `${lock}\n      await services.media.probe(id);`))).not.toEqual([]);
   });
 
   it("rejects a second probe with another argument and a catch", () => {
-    const lock = "const { call, accounts, friendship, now } = await lockCall(db, id, me);";
+    const lock = "const { call, accounts, friendship, now } = locked;";
     expect(roomRules(mutate("rooms/routes.ts", lock, `${lock}\n      await services.media.probe(call.id).catch(() => undefined);`))).not.toEqual([]);
   });
 });

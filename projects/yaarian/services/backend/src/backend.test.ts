@@ -24,6 +24,7 @@ import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from ".
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { capturedLog } from "./test-log-lines.js";
 
 function latch() {
   let resolve!: () => void;
@@ -68,6 +69,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
 
   const sockets = new Set<WebSocket>();
   const logLines: string[] = [];
+  const logged = capturedLog();
 
   beforeAll(async () => {
     db = await isolatedDatabase();
@@ -98,7 +100,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
         return onStandard?.(account, payload, signal, canSend);
       },
       voip(account, payload) { voip.push({ account, payload }); return onVoip?.(payload); },
-    }, media, log: (line) => logLines.push(line) });
+    }, media, log: (line) => { logLines.push(line); logged.log(line); } });
     fixtureRegistration = buildApp({ ...db, redisPrefix: `${db.redisPrefix}_delivery`, media });
     origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
   }, 15_000);
@@ -171,6 +173,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const ring = (from: User, id: string) => send("POST", "/v1/calls", from, { friendshipId: id });
   const action = (from: User, id: string, action: string) => send("POST", `/v1/calls/${id}/actions`, from, { callId: id, action });
   const token = (from: User, id: string) => send("POST", `/v1/calls/${id}/token`, from);
+  // A refused token says no reason (D-345); the request's log line does.
+  async function expectRefusedToken(from: User, id: string, reason: string) {
+    logged.skip();
+    const response = await token(from, id);
+    expect([response.statusCode, response.json()]).toEqual([403, { error: "not_accepted" }]);
+    expect(await logged.refusals()).toEqual([reason]);
+  }
   const block = (from: User, to: User) => send("POST", "/v1/blocks", from, { accountId: to.accountId });
   const profile = (from: User, interests: string[], languages: string[]) => send("PUT", "/v1/me/profile", from, {
     interests, languages,
@@ -707,12 +716,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       expect((await action(b, next.id, "accept")).statusCode).toBe(200);
       expect(await claims(a, next.id)).not.toBe(aliceIdentity);
       await toggle(a, id, false);
-      expect((await token(b, next.id)).json()).toEqual({ error: "no_mutual_consent" });
+      await expectRefusedToken(b, next.id, "no_mutual_consent");
       await toggle(a, id, true);
       const [blocker, blocked] = reverse ? [b, a] : [a, b];
       expect((await block(blocker, blocked)).statusCode).toBe(204);
-      expect((await token(a, next.id)).json()).toEqual({ error: "not_friends" });
-      expect((await token(b, next.id)).json()).toEqual({ error: "not_friends" });
+      // The block ended the call, so it is refused as any ended call, before anything about the two is read.
+      await expectRefusedToken(a, next.id, "not_accepted");
+      await expectRefusedToken(b, next.id, "not_accepted");
       expect((await chat(a, id)).statusCode).toBe(404);
       expect((await send("GET", messagePath(id), b)).statusCode).toBe(404);
       expect((await send("POST", "/v1/friend-requests", blocked, {
@@ -761,12 +771,16 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const callee = call.callee === a.accountId ? a : b;
     expect((await action(callee, call.id, "accept")).statusCode).toBe(200);
 
+    logged.skip();
     const [mint, blocked] = await Promise.all([token(a, call.id), block(b, a)]);
     expect(blocked.statusCode).toBe(204);
     // A mint can win the pair lock before the block. An operation started after the block cannot win it.
     expect([200, 403]).toContain(mint.statusCode);
-    if (mint.statusCode === 403) expect(mint.json()).toEqual({ error: "not_friends" });
-    expect((await token(a, call.id)).json()).toEqual({ error: "not_friends" });
+    if (mint.statusCode === 403) {
+      expect(mint.json()).toEqual({ error: "not_accepted" });
+      expect(await logged.refusals()).toEqual(["not_accepted"]);
+    }
+    await expectRefusedToken(a, call.id, "not_accepted");
     expect((await send("GET", `/v1/calls/${call.id}`, b)).json()).toMatchObject({ state: "ended" });
   });
 
@@ -2003,9 +2017,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       VALUES ($1,$2,$3,$4,clock_timestamp(),clock_timestamp() + interval '2 seconds','accepted')
     `, [forcedId, id, a.accountId, b.accountId]);
     async function refused(reason: string) {
-      const response = await token(a, forcedId);
-      expect(response.statusCode).toBe(403);
-      expect(response.json()).toEqual({ error: reason });
+      await expectRefusedToken(a, forcedId, reason);
       expect((await db.pool.query("SELECT 1 FROM call_participants WHERE call_id = $1", [forcedId])).rowCount).toBe(0);
     }
 
@@ -2029,7 +2041,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       room_nonce = $2, room_sid = $3 WHERE id = $1`, [forcedId, forcedRoom.metadata, forcedRoom.sid]);
     expect((await token(a, forcedId)).statusCode).toBe(200);
     await db.pool.query("INSERT INTO blocks VALUES ($1,$2)", [b.accountId, a.accountId]);
-    expect((await token(a, forcedId)).json()).toEqual({ error: "blocked" });
+    await expectRefusedToken(a, forcedId, "blocked");
   });
 
   it("validates reports and retains preserved rows both before and after their retention date", async () => {

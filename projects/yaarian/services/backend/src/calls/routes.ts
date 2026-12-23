@@ -1,6 +1,6 @@
 import {
   CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, TalkCallView, callRingEligibility, isWithinQuietHours,
-  newOpaqueId, ringIsLive,
+  newOpaqueId, ringIsLive, type CallIneligibleReason,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
@@ -162,6 +162,14 @@ async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: 
     calleeReceivesCalls: target.receive_calls,
     calleeInQuietHours: isWithinQuietHours(target.quiet_hours, now.getUTCHours() * 60 + now.getUTCMinutes()),
   });
+}
+
+// A refused accept says nothing about the other person or the pair: one word, and only the log says which (D-345). Not
+// `conflict`: the app then reads the call again and waits, and a withdrawn consent does not end a ring (F-T-041-995). The
+// callee's own settings are named.
+function acceptRefusal(reason: CallIneligibleReason): HttpError {
+  return reason === "receiving_off" || reason === "quiet_hours"
+    ? new HttpError(409, reason, true) : new HttpError(409, "not_accepted", true, reason);
 }
 
 function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
@@ -606,7 +614,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
       const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
       const eligibility = await ringEligibility(db, locked.friendship!, accounts, call.caller, call.callee, now, warmed);
-      if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
+      if (!eligibility.eligible) throw acceptRefusal(eligibility.reason);
       const changed = await one<CallRow>(db, `
         UPDATE calls SET state = 'accepted', accepted_at = clock_timestamp(), accept_session_digest = $2
         WHERE id = $1
