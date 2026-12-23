@@ -1,0 +1,162 @@
+/** T-039 S4.1: `dev/pairing.ts` against a small in-memory server that keeps the product rules the steps rely on. */
+import type { AccountId, FriendRequest, Friendship, FriendshipId } from "@yaarian/shared";
+
+import { pairPhones, type PairingApi, type PairingOptions } from "../dev/pairing";
+import { ApiError } from "../src/api/errors";
+
+const A = "acct_AAAAAAAAAAAAAAAAAAAAAA" as AccountId;
+const B = "acct_BBBBBBBBBBBBBBBBBBBBBB" as AccountId;
+const C = "acct_CCCCCCCCCCCCCCCCCCCCCC" as AccountId;
+
+function server() {
+  const profiles = new Set<AccountId>();
+  const requests: FriendRequest[] = [];
+  const friends: { pair: AccountId[]; id: FriendshipId }[] = [];
+  const messages: { from: AccountId }[] = [];
+  const consent = new Set<AccountId>();
+  const writes: string[] = [];
+  const warm = () => new Set(messages.map((message) => message.from)).size >= 2;
+  const mutual = () => consent.size >= 2;
+
+  /** The API as one signed-in phone sees it. */
+  const api = (me: AccountId): PairingApi => {
+    const state = () => ({ friendshipId: "f" as FriendshipId, mine: consent.has(me), mutual: mutual(), warmedUp: warm() });
+    const written = (name: string) => void writes.push(`${name} ${me === A ? "A" : "B"}`);
+    const friendship = (other: AccountId, id: FriendshipId) => ({ id, friend: other, friendHandle: "x", since: "" }) as Friendship;
+    return {
+      getCatalog: async () => ({ interests: ["chess", "music"], languages: ["ur", "en"] }) as never,
+      saveMyProfile: async () => {
+        profiles.add(me);
+        return {} as never;
+      },
+      discover: async () => ({ items: [...profiles].filter((id) => id !== me).map((accountId) => ({ accountId })), nextCursor: null }) as never,
+      listFriends: async () => ({ items: friends.filter((f) => f.pair.includes(me)).map((f) => friendship(f.pair.find((id) => id !== me)!, f.id)) }),
+      listFriendRequests: async () => ({ items: requests.filter((r) => r.from === me || r.to === me) }),
+      sendFriendRequest: async (input) => {
+        written("request");
+        const request = { id: `r${requests.length}`, from: me, to: (input as { to: AccountId }).to, status: "pending" } as FriendRequest;
+        requests.push(request);
+        return request;
+      },
+      actOnFriendRequest: async (input) => {
+        written("accept");
+        const index = requests.findIndex((r) => r.id === (input as { requestId: string }).requestId);
+        requests[index] = { ...requests[index]!, status: "accepted" };
+        friends.push({ pair: [requests[index]!.from, me], id: "f" as FriendshipId });
+        return requests[index]!;
+      },
+      listMessages: async () => ({ items: messages as never }),
+      sendMessage: async () => {
+        written("message");
+        messages.push({ from: me });
+        return {} as never;
+      },
+      getCallConsent: async () => state(),
+      setCallConsent: async () => {
+        written("consent");
+        if (!warm()) throw new ApiError("not_warmed_up" as never, 403);
+        consent.add(me);
+        return state();
+      },
+    };
+  };
+  return { api, profiles, writes };
+}
+
+const granted = async () => "granted" as const;
+const run = (api: PairingApi, me: AccountId, extra: Partial<PairingOptions> = {}) =>
+  pairPhones({ api, me, requestMicrophone: granted, pollMs: 2, stepLimitMs: 400, ...extra });
+const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const ONCE_EACH = ["accept B", "consent A", "consent B", "message A", "message B", "request A"];
+
+test("both phones at the same moment end as friends with mutual consent, each write once", async () => {
+  const s = server();
+  const results = await Promise.all([run(s.api(A), A), run(s.api(B), B)]);
+  expect(results.map((result) => result.ok)).toEqual([true, true]);
+  expect([...s.writes].sort()).toEqual(ONCE_EACH);
+});
+
+test("the other phone starting later is waited for", async () => {
+  const s = server();
+  const results = await Promise.all([run(s.api(A), A), later(60).then(() => run(s.api(B), B))]);
+  expect(results.map((result) => result.ok)).toEqual([true, true]);
+});
+
+test.each([
+  "getCatalog", "saveMyProfile", "listFriends", "discover", "listFriendRequests", "sendFriendRequest",
+  "actOnFriendRequest", "getCallConsent", "listMessages", "sendMessage", "setCallConsent",
+] as const)("a lost reply to %s stops nothing", async (name) => {
+  const s = server();
+  const lost = new Set<AccountId>();
+  const losing = (me: AccountId): PairingApi => {
+    const real = s.api(me);
+    const call = real[name] as (input?: unknown) => Promise<unknown>;
+    return {
+      ...real,
+      // The server does it; the first answer to each phone never arrives.
+      [name]: async (input?: unknown) => {
+        const answer = await call(input);
+        if (lost.has(me)) return answer;
+        lost.add(me);
+        throw new ApiError("network", 0);
+      },
+    };
+  };
+  const results = await Promise.all([run(losing(A), A), run(losing(B), B)]);
+  expect(results.map((result) => result.ok)).toEqual([true, true]);
+});
+
+test("a consent refused because the friendship is not warmed up yet is asked again", async () => {
+  const s = server();
+  const early = (me: AccountId): PairingApi => {
+    const real = s.api(me);
+    let refused = false;
+    return {
+      ...real,
+      setCallConsent: async (input) => {
+        if (refused) return real.setCallConsent(input);
+        refused = true;
+        throw new ApiError("not_warmed_up" as never, 403);
+      },
+    };
+  };
+  const results = await Promise.all([run(early(A), A), run(early(B), B)]);
+  expect(results.map((result) => result.ok)).toEqual([true, true]);
+});
+
+test("two other accounts: it stops and writes nothing to either", async () => {
+  const s = server();
+  s.profiles.add(B).add(C);
+  expect(await run(s.api(A), A)).toEqual({ ok: false, step: "search", reason: "ambiguous" });
+  expect(s.writes).toEqual([]);
+});
+
+test("a denied microphone is the last step's stop", async () => {
+  const s = server();
+  const [a] = await Promise.all([run(s.api(A), A, { requestMicrophone: async () => "denied" }), run(s.api(B), B)]);
+  expect(a).toEqual({ ok: false, step: "microphone", reason: "microphone_denied" });
+});
+
+test("signed out in the middle: it stops at once", async () => {
+  const s = server();
+  const api = { ...s.api(A), discover: async () => Promise.reject(new ApiError("unauthorized", 401)) };
+  expect(await run(api, A)).toEqual({ ok: false, step: "search", reason: "signed_out" });
+});
+
+test("nobody else, and an answer that never comes, both end at the step's limit", async () => {
+  const s = server();
+  expect(await run(s.api(A), A, { stepLimitMs: 30 })).toEqual({ ok: false, step: "search", reason: "timeout" });
+  const hanging = { ...s.api(A), getCatalog: () => new Promise<never>(() => undefined) };
+  expect(await run(hanging, A, { stepLimitMs: 30 })).toEqual({ ok: false, step: "profile", reason: "timeout" });
+});
+
+test("closed in the middle and opened again: it goes on from what the server holds", async () => {
+  const s = server();
+  const closing = new AbortController();
+  const b = run(s.api(B), B);
+  const first = await run(s.api(A), A, { signal: closing.signal, onStep: (step) => void (step === "message" && closing.abort()) });
+  expect(first).toMatchObject({ ok: false, reason: "cancelled" });
+  const again = await run(s.api(A), A);
+  expect([again.ok, (await b).ok]).toEqual([true, true]);
+  expect([...s.writes].sort()).toEqual(ONCE_EACH);
+});

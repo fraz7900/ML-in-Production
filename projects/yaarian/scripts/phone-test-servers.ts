@@ -147,6 +147,8 @@ export async function startMetroProcess(
     env: {
       ...process.env,
       EXPO_PUBLIC_CALL_HARNESS: "1",
+      // The app's Android microphone and audio bridges stay off unless the build names its environment.
+      EXPO_PUBLIC_APP_ENV: "development",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

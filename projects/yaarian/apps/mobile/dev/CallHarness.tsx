@@ -1,0 +1,106 @@
+/**
+ * T-039 S4.1: the test screen for two real phones. `index.ts` loads it only in a development build with
+ * `EXPO_PUBLIC_CALL_HARNESS=1`. It shows no handle, id, address or token, and logs nothing.
+ */
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
+import { Text } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { AppRoot, type AppScreens } from "../App";
+import { createAndroidDevNative } from "../src/calls/nativeBridges";
+import { loadBackendOrigins, resolveAppEnvironment } from "../src/config";
+import type { RegisterScreen } from "../src/screens/RegisterScreen";
+import { deviceSessionStore } from "../src/session/appOwner";
+import type { SignedInAppProps } from "../src/SignedInApp";
+import { Button, Notice, Screen } from "../src/ui/kit";
+import { pairPhones, type PairingResult, type PairingStep, type PairingStop } from "./pairing";
+
+export const START_TEXT =
+  "I am 18 or older and accept the terms. This phone becomes friends with the other test phone, sends it one message and allows calls with it.";
+export const NEW_RUN_TEXT = "On the computer, stop the command and start it again: it makes a new database.";
+export const READY_TEXT = "Ready. The two phones are friends and may call each other.";
+export const STEP_TEXT: Record<PairingStep, string> = {
+  profile: "Setting up this phone…",
+  search: "Looking for the other phone. Tap Start on it.",
+  friends: "Connecting the two phones…",
+  message: "Sending one message…",
+  consent: "Allowing calls…",
+  microphone: "Allow the microphone when asked.",
+};
+export const STOP_TEXT: Record<PairingStop, string> = {
+  ambiguous: `More than one other phone was found. ${NEW_RUN_TEXT}`,
+  timeout: "This took too long. Check the cable, the computer and that Start was tapped on the other phone. Then tap Try again.",
+  microphone_denied: "The microphone is off. Allow it for Yaarian in the phone's Settings, then tap Try again.",
+  // These two are not normally seen: a lost sign-in shows Start again, and a cancelled run belongs to a screen that left.
+  signed_out: "Signed out. Tap Try again.",
+  cancelled: "Stopped. Tap Try again.",
+};
+
+/** Letters only, so that it is a valid nickname and names nobody. */
+export function randomHandle(random: () => number = Math.random): string {
+  return `Tester${Array.from({ length: 10 }, () => String.fromCharCode(97 + Math.floor(random() * 26))).join("")}`;
+}
+
+/** Only the microphone is used in this slice; the call parts come with S4.2 and until then fail closed. */
+const requestMicrophone = () =>
+  createAndroidDevNative({
+    guard: { isInstalled: () => false, protect: () => undefined },
+    sdk: { setLogLevel: () => undefined },
+    createRoom: () => {
+      throw new Error("native_unavailable");
+    },
+  }).capture.requestPermission();
+
+export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof RegisterScreen>) {
+  return (
+    <Screen title="Phone test">
+      <Text>{START_TEXT}</Text>
+      <Button label="Start" disabled={busy} onPress={() => onSubmit({ handle: randomHandle(), declaredAdult: true, acceptedTerms: true })} />
+      <Notice text={error === null ? null : `${error} ${NEW_RUN_TEXT}`} tone="error" />
+    </Screen>
+  );
+}
+
+export function HarnessPairing({ api: rootApi, session, scope, notice = null, noticeTone = "error" }: SignedInAppProps) {
+  // The session's own client, as in `SignedInApp`: its 401 closes the scope and brings Start back.
+  const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
+  const [step, setStep] = useState<PairingStep>("profile");
+  const [result, setResult] = useState<PairingResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setResult(null);
+    void pairPhones({ api, me: session.accountId, requestMicrophone, onStep: setStep, signal: controller.signal }).then((done) => {
+      if (!controller.signal.aborted) setResult(done);
+    });
+    return () => controller.abort();
+  }, [api, session.accountId, attempt]);
+
+  const text = result === null ? STEP_TEXT[step] : result.ok ? READY_TEXT : STOP_TEXT[result.reason];
+  return (
+    <Screen title="Phone test">
+      <Notice text={notice} tone={noticeTone} />
+      <Notice text={text} tone={result?.ok === false ? "error" : "info"} />
+      {result?.ok === false ? <Button label="Try again" onPress={() => setAttempt(attempt + 1)} /> : null}
+    </Screen>
+  );
+}
+
+const SCREENS: AppScreens = { signedOut: HarnessStart, signedIn: HarnessPairing };
+
+export default function CallHarness() {
+  const origins = useMemo(loadBackendOrigins, []);
+  const environment = useMemo(() => resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__), []);
+  return (
+    <SafeAreaProvider>
+      {origins.ok ? (
+        <AppRoot origins={origins} store={deviceSessionStore} environment={environment} screens={SCREENS} />
+      ) : (
+        <Screen title="Phone test">
+          <Notice text={`This build can't start: ${origins.reason}.`} tone="error" />
+        </Screen>
+      )}
+    </SafeAreaProvider>
+  );
+}

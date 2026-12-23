@@ -10,8 +10,8 @@ function sourceFiles(dir: string): string[] {
 
 // Permissions and usage strings are asserted on the GENERATED Expo config in generatedConfig.test.ts.
 describe("privacy", () => {
-  it("never logs: no console calls in app source", () => {
-    const files = sourceFiles(join(__dirname, "../src")).concat(join(__dirname, "../App.tsx"));
+  it("never logs: no console calls in app source, the development harness included", () => {
+    const files = sourceFiles(join(__dirname, "../src")).concat(join(__dirname, "../App.tsx"), sourceFiles(join(__dirname, "../dev")));
     const offenders = files.filter((file) => /console\.\w+\(/.test(readFileSync(file, "utf8")));
     expect(offenders).toEqual([]);
   });

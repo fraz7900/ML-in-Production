@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type ComponentProps, type ComponentType } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -8,7 +8,7 @@ import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { appOwnerFor, deviceSessionStore } from "./src/session/appOwner";
 import { STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
 import type { SessionStore } from "./src/session/sessionStore";
-import { SignedInApp } from "./src/SignedInApp";
+import { SignedInApp, type SignedInAppProps } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 
 export interface AppRootProps {
@@ -17,10 +17,20 @@ export interface AppRootProps {
   fetchImpl?: typeof fetch;
   /** The build environment (null when unknown: call credentials then fail closed). */
   environment?: AppEnvironment | null;
+  /** What is shown signed out and signed in; only the development test harness (T-039 S4.1) passes its own. */
+  screens?: AppScreens;
 }
 
+export interface AppScreens {
+  signedOut: ComponentType<ComponentProps<typeof RegisterScreen>>;
+  signedIn: ComponentType<SignedInAppProps>;
+}
+
+const APP_SCREENS: AppScreens = { signedOut: RegisterScreen, signedIn: SignedInApp };
+
 /** The signed-in or signed-out app for an already validated backend origin. */
-export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
+export function AppRoot({ origins, store, fetchImpl, environment = null, screens = APP_SCREENS }: AppRootProps) {
+  const { signedOut: SignedOut, signedIn: SignedIn } = screens;
   // The sign-in belongs to the running app, not to this screen (D-342): appearing shows it, and going away takes only
   // this screen's own listeners with it.
   const { auth, api, scopes, retryLoad, screenShown } = appOwnerFor(store, { origins, fetchImpl });
@@ -63,11 +73,11 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   }
   if (state.kind === "signedOut") {
-    return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
+    return <SignedOut busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
   }
   const scope = scopes.current();
   return (
-    <SignedInApp
+    <SignedIn
       api={api}
       session={state.session}
       wsOrigin={origins.ws}
