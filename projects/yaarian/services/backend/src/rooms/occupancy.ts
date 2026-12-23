@@ -40,8 +40,8 @@ interface Accepted { id: string; room_sid: string | null }
 // The run of looks, without a break, that showed fewer than two people. `since` and `last` are when the first and the last
 // answer of the run arrived, `asked` is when the last question was put.
 interface Alone { since: number; asked: number; last: number }
-// One call in one room. `seen` is everybody an answer or an allowed join ever named, `shown` is who the last answer had,
-// `newcomers` were first named by a join since the last question.
+// One call in one room: the count of the 30 s. `seen` is everybody an answer or an allowed join named in this room,
+// `shown` is who the last answer had, `newcomers` were first named here by a join since the last question.
 interface Watch {
   sid: string | null;
   seen: ReadonlySet<string>;
@@ -75,19 +75,25 @@ export function createOccupancy(): Occupancy {
   const watches = new Map<string, Watch>();
   // Calls with an allowed join since their last question that the answer to it may not have seen.
   const arrivals = new Set<string>();
-  // Who was allowed into a call before its first look (F-T-041-1081). The watch takes them over as seen.
-  const unwatched = new Map<string, ReadonlySet<string>>();
+  // Who has arrived, for the CALL: everybody an answer or an allowed join ever named. A look without a room, or a new room,
+  // forgets nobody, so only a first arrival begins the 30 s anew (F-T-041-1081, 1301; D-431). Gone with the call.
+  const arrived = new Map<string, ReadonlySet<string>>();
+  const note = (callId: string, people: Iterable<string>) => {
+    arrived.set(callId, new Set([...(arrived.get(callId) ?? []), ...people]));
+  };
 
   // Notes one answer and returns whether the call has now been alone long enough.
   function record(call: Accepted, people: ReadonlySet<string>, asked: number, answered: number): boolean {
     const watch = watches.get(call.id) as Watch; // look() set it down before the question
     // Being alone begins anew with each person's first arrival, never with a return.
-    const firstArrival = [...people].some((identity) => !watch.seen.has(identity));
-    // An answer without a newcomer was read before they came: no wait starts with it.
-    const tooOld = [...watch.newcomers].some((identity) => !people.has(identity));
+    const firstArrival = [...people].some((identity) => !arrived.get(call.id)?.has(identity));
+    // An answer without a newcomer was read before they came: no wait starts with it. A wait that runs is left alone:
+    // somebody new to the call has ended it already, and a return into a new room moves nothing.
+    const tooOld = !watch.alone && [...watch.newcomers].some((identity) => !people.has(identity));
     const running = watch.alone && !firstArrival && answered - watch.alone.last <= MAX_LOOK_GAP_MS
       ? watch.alone : undefined;
     const alone = people.size >= 2 || tooOld ? undefined : { since: running?.since ?? answered, asked, last: answered };
+    note(call.id, people);
     watches.set(call.id, { ...watch, seen: new Set([...watch.seen, ...people]), shown: people, alone });
     return alone !== undefined && asked - alone.since >= ALONE_LIMIT_MS - ALONE_TOLERANCE_MS;
   }
@@ -99,11 +105,11 @@ export function createOccupancy(): Occupancy {
     // the call. Only a mark from before this question is dropped.
     const before = watches.get(call.id);
     const kept = before?.sid === call.room_sid ? before : undefined;
+    // The first watch of a call takes over who arrived before it.
     watches.set(call.id, {
-      sid: call.room_sid, seen: kept?.seen ?? unwatched.get(call.id) ?? new Set(), alone: kept?.alone,
+      sid: call.room_sid, seen: kept?.seen ?? new Set(before ? [] : arrived.get(call.id)), alone: kept?.alone,
       shown: new Set(), newcomers: new Set(),
     });
-    unwatched.delete(call.id);
     arrivals.delete(call.id);
     const rooms = listed.filter((room) => room.name === call.id).length;
     const asked = clock();
@@ -134,13 +140,13 @@ export function createOccupancy(): Occupancy {
     const live = new Set(calls.map((call) => call.id));
     for (const id of watches.keys()) if (!live.has(id)) watches.delete(id);
     for (const id of arrivals) if (!live.has(id)) arrivals.delete(id);
-    for (const id of waiting) if (!live.has(id)) unwatched.delete(id);
+    for (const id of waiting) if (!live.has(id)) arrived.delete(id);
   }
 
   // Returns whether it asked LiveKit about calls and was not cut short: only then does it say something about LiveKit.
   async function visit(services: Services, clock: () => number, overran: () => boolean, stopped: () => boolean): Promise<boolean> {
     // Only what was there before the read: a call accepted and joined while it is under way is not in it.
-    const waiting = [...unwatched.keys()];
+    const waiting = [...arrived.keys()];
     const { rows } = await services.pool.query<Accepted>("SELECT id, room_sid FROM calls WHERE state = 'accepted'");
     forgetAllBut(rows, waiting);
     if (rows.length === 0 || stopped()) return false;
@@ -173,15 +179,14 @@ export function createOccupancy(): Occupancy {
     arrived(callId, identity) {
       const watch = watches.get(callId);
       if (!watch?.shown.has(identity)) arrivals.add(callId);
-      // Before the first question there is no wait to begin anew, but they have arrived (F-T-041-1081).
-      if (!watch) unwatched.set(callId, new Set([...(unwatched.get(callId) ?? []), identity]));
+      const first = !arrived.get(callId)?.has(identity);
+      note(callId, [identity]);
+      if (!watch || watch.seen.has(identity)) return;
       // Somebody new to the call: being alone begins anew now, also when no answer ever shows them (F-T-041-861).
-      else if (!watch.seen.has(identity)) {
-        watches.set(callId, {
-          ...watch, alone: undefined,
-          seen: new Set([...watch.seen, identity]), newcomers: new Set([...watch.newcomers, identity]),
-        });
-      }
+      watches.set(callId, {
+        ...watch, alone: first ? undefined : watch.alone,
+        seen: new Set([...watch.seen, identity]), newcomers: new Set([...watch.newcomers, identity]),
+      });
     },
     async pass(services, clock = () => performance.now(), closing) {
       const started = clock();

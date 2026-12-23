@@ -179,8 +179,9 @@ export function buildApp(options: Options = {}) {
     warnAttendanceUnwritten: logging.warnAttendanceUnwritten,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
     warnOccupancy: logging.warnOccupancy,
-    // Shared by the loop and the join check's arrival hook (T-041 S4d).
-    ...(config.CALL_OCCUPANCY_ENABLED ? { occupancy: createOccupancy() } : {}),
+    // Shared by the loop and the join check's arrival hook (T-041 S4d). Without maintenance no loop runs, and nothing may
+    // be remembered for one (F-T-041-1321).
+    ...(config.CALL_OCCUPANCY_ENABLED && options.maintenance ? { occupancy: createOccupancy() } : {}),
   };
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
