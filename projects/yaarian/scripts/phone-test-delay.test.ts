@@ -296,6 +296,72 @@ describe("phone-test-delay (T-039 S4.6)", () => {
     between((await last) - end, 50, 95);
   });
 
+  // F-T-039-661 to 663: what a hold books again, with the settings that hold then.
+  async function throughOne(count: number, options: Partial<DelayOptions>) {
+    const fars: Socket[] = [];
+    const running = await delay(await target((socket) => void fars.push(socket)), options);
+    const nears = Array.from({ length: count }, () => client(running.port));
+    while (fars.length < count) await sleep(2);
+    return { running, nears, fars };
+  }
+
+  it("counts the booked pieces once around a hold", LIMIT, async () => {
+    const { running, nears, fars } = await throughOne(8, slowLink);
+    const all = fars.map((far) => received(far, 800));
+    for (const near of nears) near.write(Buffer.alloc(800)); // booked for 400 ms in all
+    await sleep(10);
+    const end = performance.now() + 20;
+    running.hold(0.02);
+    between(Math.max(...(await Promise.all(all))) - end, 400, 650);
+  });
+
+  for (const moment of ["just before", "during"]) {
+    it(`books again at a rate that was lowered ${moment} a hold, in both directions`, LIMIT, async () => {
+      const { running, near, far } = await pair(slowLink);
+      const both = [received(far, 800), received(near, 800)];
+      near.write(Buffer.alloc(800));
+      far.write(Buffer.alloc(800));
+      await sleep(10);
+      if (moment === "just before") running.set({ bytesPerSecondPerDirection: 1000 });
+      const end = performance.now() + 200;
+      running.hold(0.2);
+      if (moment === "during") running.set({ bytesPerSecondPerDirection: 1000 });
+      for (const time of await Promise.all(both)) between(time - end, 800, 1800);
+    });
+  }
+
+  it("charges the others nothing for connections cut off during a hold", LIMIT, async () => {
+    const { running, nears, fars } = await throughOne(9, slowLink);
+    const all = fars.map((far) => received(far, 800));
+    for (const near of nears) near.write(Buffer.alloc(800, nears.indexOf(near)));
+    await sleep(10);
+    const end = performance.now() + 300;
+    running.hold(0.3);
+    for (const near of nears.slice(0, 8)) near.resetAndDestroy();
+    between((await Promise.race(all)) - end, 50, 300);
+  });
+
+  it("books again with the delay that was lowered before a hold", LIMIT, async () => {
+    const { running, near, far } = await pair({ bytesPerSecondPerDirection: 2, delayMsPerDirection: 500, handshakeDelay: false });
+    const last = received(far, 1);
+    near.write("x"); // booked from 500 to 1,000 ms
+    await sleep(700);
+    running.set({ delayMsPerDirection: 0 });
+    const end = performance.now() + 100;
+    running.hold(0.1);
+    between((await last) - end, 500, 850);
+  });
+
+  it("uses the delay that was raised during a hold, for the handshake too", LIMIT, async () => {
+    const { running, near, far } = await pair({ delayMsPerDirection: 10 });
+    const last = received(far, 1);
+    running.hold(0.2);
+    const end = performance.now() + 190;
+    near.write("x");
+    running.set({ delayMsPerDirection: 200 });
+    between((await last) - end, 600, 950);
+  });
+
   it("opens the ports it checked, whatever the caller changes meanwhile", LIMIT, async () => {
     const ports = [{ listenPort: 0, targetPort: 9 }, { listenPort: 0, targetPort: 9 }];
     const starting = startDelay({ ports });
