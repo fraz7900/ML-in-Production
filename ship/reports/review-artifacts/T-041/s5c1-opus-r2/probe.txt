@@ -1,0 +1,152 @@
+
+  describe("opus r2", () => {
+    const hold = async (ids: string[]) => {
+      const client = await suite.pool.connect();
+      await client.query("BEGIN");
+      await client.query("SELECT 1 FROM calls WHERE id = ANY($1) FOR UPDATE", [ids]);
+      return async () => { await client.query("ROLLBACK"); client.release(); };
+    };
+    const timed = async (run: () => Promise<unknown>) => { const t = performance.now(); await run(); return Math.round(performance.now() - t); };
+
+    it("probe: 30 held rows over two pages, two free ones at the end", async () => {
+      const { ids, live, suspend } = await many(32);
+      await suspend();
+      const free = await hold(ids.slice(0, 30));
+      const { pool, seen } = watched();
+      let ms = 0;
+      try { ms = await timed(() => pass(pool)); } finally { await free(); }
+      console.log("PROBE held", { ms, ...seen, live: (await live()).length });
+      expect([await live(), seen.connects, seen.lists, seen.most]).toEqual([ids.slice(0, 30), 32, 2, 1]);
+      await pass();
+      expect(await live()).toEqual([]);
+    });
+
+    it("probe: failing calls first, in the middle, at both page borders and last", async () => {
+      const { ids, live, suspend } = await many(52);
+      await suspend();
+      const bad = [0, 12, 24, 25, 49, 50, 51].map((n) => ids[n]!);
+      const repair = await failing(bad);
+      const { pool, seen } = watched();
+      await expect(pass(pool)).rejects.toThrow("failing");
+      console.log("PROBE failing", seen);
+      expect([await live(), seen.connects, seen.lists]).toEqual([bad, 52, 3]);
+      await repair();
+      await pass();
+      expect(await live()).toEqual([]);
+    });
+
+    it("probe: exactly one full page, and an empty list", async () => {
+      const { live, suspend } = await many(25);
+      await suspend();
+      const { pool, seen } = watched();
+      await pass(pool);
+      expect([await live(), seen.lists]).toEqual([[], 2]);
+      await pass(pool);
+      expect(seen.lists).toBe(3);
+    });
+
+    it("probe: calls that appear during the pass end in it or in the next one", async () => {
+      const { suspend } = await many(26);
+      await suspend();
+      const added: TestCall[] = [];
+      const adding: Promise<void>[] = [];
+      const { pool, seen } = watched((connects) => {
+        if (connects > 25 || connects % 3) return;
+        adding.push((async () => { const call = await people.practiceCall(); await status(call.caller, "suspended"); added.push(call); })());
+      });
+      await pass(pool);
+      await Promise.all(adding);
+      const left = async () => (await Promise.all(added.map(row))).filter(({ state }) => state === "accepted").length;
+      console.log("PROBE appearing", { added: added.length, leftAfterOne: await left(), ...seen });
+      await pass();
+      expect(await left()).toBe(0);
+    });
+
+    it("probe: a stop in the middle of the second page", async () => {
+      const { ids, live, suspend } = await many(30);
+      await suspend();
+      const stop = new AbortController();
+      const { pool, seen } = watched((connects) => { if (connects === 27) stop.abort(); });
+      await passes(pool, stop.signal)();
+      expect([await live(), seen.connects, seen.lists]).toEqual([ids.slice(27), 27, 2]);
+      await pass();
+    });
+
+    it("probe: close during a pass over held rows waits for one call only, with the real timer", async () => {
+      const { ids, suspend } = await many(30);
+      await suspend();
+      const free = await hold(ids);
+      const { pool, seen } = watched();
+      let failures = 0;
+      const loop = startMustEnd(services(pool), () => { failures++; });
+      try {
+        await expect.poll(() => seen.connects, { timeout: 6_000, interval: 5 }).toBeGreaterThan(3);
+        const before = seen.connects;
+        const ms = await timed(() => loop.close());
+        console.log("PROBE close", { ms, before, after: seen.connects, failures });
+        expect(seen.connects - before).toBeLessThanOrEqual(1);
+        expect(ms).toBeLessThan(700);
+        const at = seen.lists;
+        await new Promise((resolve) => setTimeout(resolve, 3_300));
+        expect(seen.lists).toBe(at);
+      } finally { await loop.close(); await free(); }
+      await pass();
+    });
+
+    // The real driver against a database that goes away: a small relay in front of Postgres.
+    it.each(["refuses", "is silent"])("probe: the database %s after 20 calls of the first page", async (how) => {
+      const { createServer, connect } = await import("node:net");
+      const { createAppPool } = await import("./app.js");
+      const { live, suspend } = await many(26);
+      await suspend();
+      const url = new URL(suite.config.DATABASE_URL);
+      const target = { host: url.hostname, port: Number(url.port || 5432) };
+      const sockets = new Set<import("node:net").Socket>();
+      let away = false;
+      const relay = createServer((socket) => {
+        sockets.add(socket);
+        socket.on("error", () => undefined);
+        if (away) return;
+        const up = connect(target);
+        sockets.add(up);
+        up.on("error", () => undefined);
+        socket.pipe(up).pipe(socket);
+      });
+      await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
+      url.hostname = "127.0.0.1";
+      url.port = String((relay.address() as { port: number }).port);
+      const own = createAppPool(url.href, 3);
+      own.on("error", () => undefined);
+      let calls = 0;
+      let lists = 0;
+      const pool = { query: (...args: [string, unknown[]]) => { lists++; return own.query(...args); }, connect: async () => {
+        if (++calls === 21) {
+          away = true;
+          for (const socket of sockets) socket.destroy();
+          if (how === "refuses") relay.close();
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        return own.connect();
+      } } as unknown as Pool;
+      let outcome = "";
+      const ms = await timed(() => pass(pool).then(() => { outcome = "ok"; }, (error: Error) => { outcome = error.message; }));
+      console.log("PROBE database", how, { ms, calls, lists, outcome, live: (await live()).length });
+      expect([outcome === "ok", (await live()).length]).toEqual([false, 6]);
+      for (const socket of sockets) socket.destroy();
+      if (how !== "refuses") relay.close();
+      await own.end();
+      await pass();
+    });
+
+    it("probe: the time for 51 calls", async () => {
+      const times: number[] = [];
+      for (let n = 0; n < 3; n++) {
+        const { live } = await many(51);
+        await practiceSwitch(false);
+        times.push(await timed(() => pass()));
+        expect(await live()).toEqual([]);
+        await practiceSwitch(true);
+      }
+      console.log("PROBE 51 calls", times);
+    });
+  });

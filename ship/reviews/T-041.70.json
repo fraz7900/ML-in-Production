@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "9750a987d7a37525cbe3cdda05db6ecdeac37b9b",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d9aa5d6b-c353-486e-b072-7e01de38735d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts"
+  ],
+  "written_at": "2026-12-23T21:16:55.404794+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 9750a987 (delta c7c03b5d..9750a987). F-T-041-1241, 1242 and 1243 are fixed. No BLOCKER, no MAJOR; two new MINOR, both about words, not behaviour. The first reviewer's 51-call script with the real timer now shows 0 live calls at 4 s (26 before). A pass always ends: the id only goes up and each call is tried once. Tried with the real loop: 30 held rows over two pages (each tried once, both free calls behind them ended, 7.8 s), failing calls first, in the middle, at both page borders and last, exactly 25 calls, calls that appear during the pass (2 of 8 ended in it, the rest in the next), a stop in the middle of page 2, close over held rows (252 ms, no further call and no further pass), and a database that refuses or goes silent after 20 calls of a page. Never more than one connection, never two passes at once. Time: 51 free calls took 362, 470 and 479 ms here; a held row costs about 0.26 s, a silent database 2.5 s per call left in the page. While a long pass runs, ticks are skipped, and the next pass begins at most 3 s after its end; close waits for the one call or list on its way only. Thirteen deliberate faults in the loop or the row lock, one changed timeout and the swapped starting order all turned tests red, with the disk cache off. No existing test was softened: the 25-failing-calls test now asks for more, and the longer lock wait is limited to the four forced orders, must be seen to be used, and the 250 ms limit keeps its own tests. All 80 tests of the four files, typecheck and lint of the three changed code files pass. Not run: full backend suite, e2e, scripts/check.sh, real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 63,
+        "title": "Switching practice off takes another three seconds per 25 calls",
+        "evidence": "[ordinary mistake] Fixed. One pass reads page after page until a page is not full. The first reviewer's batch.mts, unchanged, from a copy, with the real timer: 0 accepted at 4 s, 0 failures, exit 0. Also holds with 30 held rows and with failing calls in every place. With one page for each pass, 7 tests go red.",
+        "test": "data/t041-s5c1-opus-r2/batch.mts; data/t041-s5c1-opus-r2/probe.txt; MUT=onePage with data/t041-s5c1-opus-r2/mutate.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-must-end.test.ts",
+        "line": 151,
+        "title": "The changed-cause test cannot detect reuse of the original person",
+        "evidence": "[ordinary mistake] Fixed. The ringing friend call, with the suspension moved from caller to callee right after the list, goes red when the person of the first query is used (cancelled instead of declined): 3 of 3 runs.",
+        "test": "MUT=stalePerson with data/t041-s5c1-opus-r2/mutate.mjs (the same fault as stale.mjs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1243",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 173,
+        "title": "Race tests use sleeps and never require both orders",
+        "evidence": "[ordinary mistake] Fixed as far as D-442 asks: a hang-up and a block beside the loop. The test holds the call row and starts the second one only after the database shows the first one waiting. Both orders are real: with the two starts swapped, all four cases go red, each with the other side's end_kind. The other pairs keep their 20 mixed rounds, as decided, and the text of the pull request names only these two pairs as forced.",
+        "test": "MUT=swapped, skipLocked, noRowLock, otherTimeout with data/t041-s5c1-opus-r2/mutate.mjs, -t \"that queues\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "The measured time holds only when no call row is held",
+        "evidence": "[ordinary mistake] The sentence is true, but its only number (51 calls, 0.3 s) is for free rows. A held row costs its whole wait of about 0.25 s, and the calls behind it wait too: with 30 held rows, two free calls at the end of the list ended after 7.8 s of work. An operator who reads only 0.3 s expects less. Still better than before the fix. Suggestion: add that each held row adds about a quarter of a second.",
+        "test": "data/t041-s5c1-opus-r2/probe.txt, case \"30 held rows over two pages\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 66,
+        "title": "A database that goes silent in the middle of a page ends the pass only after the rest of the page",
+        "evidence": "[ordinary mistake] The brief asks that a database that is down ends the pass at once. That holds between two pages and when the database refuses (242 ms for the whole pass). If it does not answer, each call left in the page waits 2.5 s for a connection, then the list does too: 5 calls left took 15.3 s, so by calculation up to about 62 s, and call_must_end_failed is logged only at the end. One page behaved the same at c7c03b5d. No harm seen: no call can be ended then anyway, there is no overlap, and close waits for one attempt only. The code comment says it correctly. Nothing needs to change; a note is enough.",
+        "test": "data/t041-s5c1-opus-r2/probe.txt, case \"the database is silent after 20 calls of the first page\"",
+        "decision": null
+      }
+    ]
+  }
+}
