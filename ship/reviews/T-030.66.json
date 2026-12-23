@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "15874a5d5aea4072aaed9f3aec997a8afb4c9d8a",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "e3a84a28-7308-4750-8057-fa10f17e1fc5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-23T00:59:46.346149+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Delta check of PR #183 at 15874a5d5aea4072aaed9f3aec997a8afb4c9d8a, since 198cac3c. PASS: F-T-030-2021 and F-T-030-2022 are fixed, no new finding. The merge 36cc019c brought in only main's PR #174 (same patch ID as a93c4fe0..7dc2b3da, no manual conflict edits). consent/, delivery.ts, packages/ and the lockfile are identical to 198cac3c. 15874a5d changes two test files only and weakens no assertion. The gate in consent-s5b-dispatch.test.ts can hold only the dispatcher: delivery.ts:420 is the only production code that runs that query. It also holds the right event: in 10 of 10 runs the parked transaction went on to run readNotice, and the case fails 10 of 10 when the generation is taken from the queued row. On head, consent-receipts (32), consent-s5b-dispatch (6) and consent-v3-mint-facts (7) pass; backend typecheck passes, and eslint passes on the two changed files. Not run: full suite, CI, check.sh, the tests that #174 changed.",
+    "findings": [
+      {
+        "id": "F-T-030-2021",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 293,
+        "title": "The moved gate of case 601 parks the notice job, not the dispatcher, so the case passes only by winning a race",
+        "evidence": "gateDispatcherRead takes only a readNotice whose transaction has already locked a session row. In 40 of 40 runs the parked call was the dispatcher's and never the notice job's. On head the case is green 10 of 10 as committed and 10 of 10 with 50 ms before the socket closes. Without the readyState check before the send it is red 10 of 10 both ways. The marker cannot leak to a later transaction, because db.ts and budget.ts create a new client object for each transaction.",
+        "test": "data/pr183-opus-artifacts/delta_r2.py (r2-601)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-2022",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts",
+        "line": 220,
+        "title": "The F-T-030-2001 test misses a warm-up fact read separately before the snapshot",
+        "evidence": "The new case passes on head and fails for a separate warm-up read on either side of the snapshot. Read before: the mint throws a ZodError, because mine=true with warmedUp=false is not a valid offer; only the new case catches this. Read after: warmedUp is true instead of false; the F-T-030-2001 case fails too.",
+        "test": "data/pr183-opus-artifacts/delta_r2.py (mutants warmbefore and warmafter)",
+        "decision": null
+      }
+    ]
+  }
+}
