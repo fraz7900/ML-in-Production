@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ed995c0cfa7fdaf17fd25e0c65866837f0fafb13",
+  "base": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "01b716ce-520e-4baf-85bf-17fd5ce4344d"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.close-account.test.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-23T13:19:09.941654+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ed995c0c (T-048 S0 + S3a, round 1, range 47455062..ed995c0c): no BLOCKER, no MAJOR, 6 MINOR. I found no way to close a used account that the request does not name. Tried with two real connections: a friend request, a report and a block sent while the replacement holds the keys (401, nothing stored); a request and a report already under way (the replacement waits, then asks); the confirmed request twice at once, and once more after the new account is used (409, the new account lives); a ban by plain SQL before and after the replacement's own UPDATE (403, or the ban fails loudly on accounts_closed_check; no new account for a banned phone). A mixed load of 9 s on six phones: no deadlock, no 500, one living account for each phone, no sign-in on a closed account; 8 replies were 503, and none in one run that allowed 50 restarts instead of 2, so they come from the restart limit. 'Used' covers every table that points to an account except blocks (S3b copies them) and an account's own call settings; only reports are ever deleted, and the text says so. Nothing that S3b needs is lost at closing: blocks, requests, line_id and profile_set stay. The README's sentences about pending requests are true (tried). The four changed tests are not weaker. Of 10 sample breakages the author's tests catch 7; the three survivors are in F-T-048-121 and 126. F-T-048-71 and 72 are corrected in the README and the comment of 029.",
+    "findings": [
+      {
+        "id": "F-T-048-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 83,
+        "title": "No test protects `status = 'active'` in the closing UPDATE, the last guard against a banned phone getting a new account",
+        "evidence": "[ordinary mistake] The code is right; the test is missing. With `status = 'active'` taken out of the UPDATE all 19 tests of replace.test.ts pass. My test A1 then shows the harm: the replacement has judged the account and waits for its sign-in row, staff set the account to 'banned' by plain SQL (there is no suspension function yet, so nobody takes the account key), and the phone gets 201 with a new account while the banned one becomes 'closed'. On the real code A1 gives 403 and 'banned'. The pull request text relies on this repetition ('the final UPDATE repeats status and profile_set') but its list of 22 breakages has only the profile_set half. Repair: take A1 into replace.test.ts; it is the existing test 'begins again when a profile is saved...' with a ban in place of the profile.",
+        "test": "data/t048-s3a-opus-r1/probe-races.test.ts (A1); breakage m1_status_not_repeated in data/t048-s3a-opus-r1/prepare.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 63,
+        "title": "Replacements that wait for (0, 0) each hold a database connection, so one slow replacement can stop every request for up to 5 seconds",
+        "evidence": "[missing context] The design accepts that one replacement holds up other replacements for 5 s. It does not say that it can hold up everybody. Measured with one pool of 8 connections: one account's key was held by another transaction, so its replacement waited 5.0 s and got 503; 7 replacements of other phones queued behind it on (0, 0) and used up the pool. Three GET /v1/me/call-settings of an uninvolved person and one first registration of a new phone all got 500 after 2.8 s (the 2.5 s wait for a connection). The default foreground pool is 10 and 120 registrations a minute are allowed, so 9 waiting ones within 5 s are possible, but only just. Something must hold an account key or a sign-in row for seconds: today a slow delivery to a socket (up to 3 s), later a call while LiveKit is slow (lockCall holds the keys while it waits for cleanRoom, up to about 10 s). Calls are off, so it is unlikely now. Repair before calls are switched on: let only one or two replacements at a time take a connection (the Admission class already does this for sockets), with the same 5 s; the others wait without a connection.",
+        "test": "data/t048-s3a-opus-r1/probe-behind.test.ts (B3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 51,
+        "title": "README and pull request text do not say that a ringing or running call of the closed account goes on, and that the friend can tell it from a block",
+        "evidence": "[ordinary mistake] Both texts say that the closed account is gone for its friends 'as after a block' and name pending requests as the one difference. Calls are a second one. Tried with a friend's call, once after a closing and once after a block by the same person. Ringing: the friend still reads 'ringing', and accepting answers 409 `suspended`; after a block it reads 'ended' and accepting answers 409 `conflict`. Accepted: the friend still reads 'accepted' (until the longest call time is over); after a block 'ended'. So the code `suspended` tells a friend that the account is gone, which D-345 wants nobody to be able to tell apart from a block. Design 3.5 plans the ending of the call for T-041 S5, before calls are switched on, so only the text is wrong here. Repair: one sentence in both texts ('A ringing or running call is not ended until T-041 S5; a friend who accepts gets 409 `suspended`'), and this case in the list for S5.",
+        "test": "data/t048-s3a-opus-r1/probe-behind.test.ts (B1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 62,
+        "title": "The new scan rule does not see the two keys when the 0 is passed as a value, the way lockPairKeys writes its key",
+        "evidence": "[ordinary mistake] The rule reads only a first number written as 0 in the SQL. I added a function to chat.ts and ran the scan. Seen: `pg_advisory_xact_lock(0, $1)`. Not seen: `pg_advisory_xact_lock($1, $2)` with [0, seq] or [0, 0], which is the statement text of lockPairKeys in db.ts and so the likeliest thing to be copied; also a constant in a template, and upper case. The comment at the rule is honest ('written as 0'), but the comment at lockAccountForStatus ('lock-sites.ts allows the exclusive mode nowhere else') and the pull request text promise more. No such second place exists today. Repair: also refuse an exclusive `($1, $2)` key outside lockPairKeys (one more pattern), or say the limit in both places, as the other rules do for theirs (D-207).",
+        "test": "data/t048-s3a-opus-r1/probe-behind.test.ts (B4, prints what the rule finds)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 76,
+        "title": "The contract comment says a late registration can never close the account in use, but an account that was never used is replaced without a question",
+        "evidence": "[ordinary mistake] Names, pattern and the rest of the comment match the server. Three points do not. (1) 'a registration that arrives late ... can never close the one in use': true only for a used account. If the new account has no profile, request or report yet, a late registration without the header closes it and ends its sign-in; the author's own test shows it (five repeats, the earlier sign-in gets 401). Design 3.1 names this as the small case that remains. The comment never says that an unused account is replaced without asking, and whoever builds the app reads this file: after such a reply the phone must save the NEW sign-in and forget the old one. (2) It does not mention 403 `suspended`, a reply that is new for a registration. (3) 'nor kept once the question is answered' contradicts design section 6: the app keeps the value after the yes, so that a taken handle does not lead to the same question again. Repair: three half-sentences, by the owner of the contract.",
+        "test": "projects/yaarian/services/backend/src/auth/replace.test.ts ('replaces a never-used account without a question...')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.test.ts",
+        "line": 291,
+        "title": "Two more properties have no test: the 5 seconds count for all attempts together, and the own handle is found in any letter case",
+        "evidence": "[ordinary mistake] (1) With 5 s for EACH attempt instead of for all together, all 19 tests pass; one replacement could then hold up others for 15 s. The pull request text lists what is not tested but not this. (2) With `handle = $2` instead of `lower(handle) = lower($2)`, all 19 pass; a person who types the old handle with a capital letter would then be told that it is taken. Both are right in the code. Repair: for (1) one restart inside a short budget, with a check of the total time; for (2) use another letter case in one of the five repeats. Also worth half a sentence in the README: 503 comes not only after 5 seconds but also at once when the account changes under the replacement three times.",
+        "test": "breakages m8_budget_per_attempt and m9_handle_case in data/t048-s3a-opus-r1/prepare.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -5493,3 +5493,16 @@ six are the recommended options"). The operator's message, quoted:
 - Question: how should the call end for the other person when staff suspend or ban somebody?
   - (a) Recommended: like an ordinary hang-up, cancel or decline, so that nobody can guess that staff acted.
   - (b) Keep "ended", as in D-054.
+
+## D-365 (2026-12-23, 08:18 EST): orchestrator (spec owner): T-041 S5 design, revision 2, and one older fault it found
+
+- Revision 2 (Opus be921d4d) follows D-363; read by me. The block now skips a held call row and answers 204; the loop ends the call. S5c is split: S5c1 the loop, S5c2 the held row. The same checker (53af719b) looks at the changed sentences only and runs its two scripts again with the changed prototype; then S5-0 and S5a may start.
+- Accepted cost of the 4-second rule: with LiveKit answers slower than about 1.3 seconds, the repair of a live call's stale room does not finish and starts again; the call then ends by the 30-second loop or by the operator.
+- Fault on main, not part of S5: when a block is stored but the room of the ended call is not yet closed, the server answers 503 and the app says "Couldn't block this person", which is false. It gets its own item, together with the backlog point on 503 reason codes, and must be closed before calls are switched on. T-048 S3a goes in without the end of a live call; S5c1 adds it to the closing.
+
+## D-366 (2026-12-23, 08:19 EST): orchestrator (spec owner): T-048 S3a after its first review
+
+- Opus 01b716ce (claude3): PASS at ed995c0c, with S0; 6 MINOR (F-T-048-121 to 126). S3a does not change any more; Astra reviews the same commit. The MINORs go into S3b, which testers cannot do without anyway: 121 (a test for a ban in the middle), 122 (waiting replacements must not use up the connections), 123 and 126 (text, tests), 124 (scan rule).
+- 125 was an inaccurate comment of mine in the contract; corrected on agent/T-048-s0-contract, reviewed with S3b.
+- S3b: copies of blocks and restrictions, the limit of three, and the end of the old account's requests. Built by 152e42b8 on S3a plus migration 026.
+- For the app slice S5b: 403 "suspended" at registration needs its own words; today the app would say "This call can't be made right now".
