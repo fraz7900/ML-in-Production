@@ -45,7 +45,9 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
     const sources = production();
     expect(sources.get("consent/routes.ts")).toContain("FOR NO KEY UPDATE");
     expect(sources.get("profiles.ts")).toContain("UPDATE accounts SET interests");
-    expect(sources.get("auth/routes.ts")).toContain("INSERT INTO accounts");
+    // One place inserts the account of a person (T-048 S3a moved it); the other two seed and test data.
+    expect([...sources].filter(([, text]) => text.includes("INSERT INTO accounts")).map(([file]) => file).sort())
+      .toEqual(["auth/replace.ts", "join-fixtures.ts", "seed.ts"]);
     expect(sources.get("db.ts")).toContain("export async function lockMembership(");
     expect(pStatic(sources)).toEqual([]);
   });
@@ -214,5 +216,28 @@ describe("S5d-2 (P-static): a lock that mentions accounts is refused", () => {
   await one(db, "${OWN_ROW}", [me]);
 }`;
     expect(pStatic(append(file, copy)).map((violation) => violation.file)).toEqual([file]);
+  });
+});
+
+describe("T-048 S3a: the replacement key and the exclusive account key", () => {
+  const found = (sources: Map<string, string>) =>
+    s0Violations(sources).filter(({ rule }) => rule.startsWith("T-048")).map(({ file }) => file);
+  const taking = (key: string, call = "pg_advisory_xact_lock") =>
+    `export async function other(db: never) { await db.query("SELECT ${call}(${key})", [1]); }`;
+
+  it.each([
+    ["an exclusive account key in a route", "chat.ts", taking("0, $1")],
+    ["an exclusive account key in a second helper", "db.ts", taking("0, lock_seq")],
+    ["the try form", "calls/routes.ts", taking("0, $1", "pg_try_advisory_xact_lock")],
+    ["casts", "calls/routes.ts", taking("0::int, $1::int")],
+    ["an exclusive account key beside the replacement key", "auth/replace.ts", taking("0, $1")],
+    ["the replacement key elsewhere", "db.ts", taking("0, 0")],
+  ])("rejects %s", (_, file, code) => {
+    expect(found(append(file, code))).toEqual([file]);
+  });
+
+  it("rejects the replacement key in the status helper, and allows the shared account key anywhere", () => {
+    expect(found(mutate("db.ts", "xact_lock(0, lock_seq)", "xact_lock(0, 0)"))).toEqual(["db.ts"]);
+    expect(found(append("chat.ts", taking("0, $1", "pg_advisory_xact_lock_shared")))).toEqual([]);
   });
 });

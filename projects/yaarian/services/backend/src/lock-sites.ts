@@ -57,6 +57,9 @@ const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
 const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+// T-048 S3a: every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is
+// the replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
+const EXCLUSIVE_ZERO = /pg_(?:try_)?advisory_xact_lock\s*\(\s*0(?:::\w+)?\s*,\s*([^),:]+)/g;
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -556,6 +559,19 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       if (named || globalSql || locksAccounts(prefix) ||fileSegments.some((segment) => reaches(segment, violatesGlobal, stripComments))) {
         out.push({ rule: "S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper", file, line: 0, text: file });
       }
+    }
+  }
+  // T-048 S3a: the replacement key only in auth/replace.ts, an exclusive account key only in db.ts lockAccountForStatus.
+  const zeroKeys = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_ZERO)].map((found) => found[1]!.trim());
+  const statusHelper = all.find((segment) => segment.file === "db.ts" && segment.name === "lockAccountForStatus");
+  for (const [file, source] of sources) {
+    const taken = zeroKeys(source);
+    const inHelper = file === "db.ts" && statusHelper ? zeroKeys(statusHelper.text).filter((key) => key !== "0").length : 0;
+    if (taken.filter((key) => key !== "0").length > inHelper) {
+      out.push({ rule: "T-048 exclusive account key outside lockAccountForStatus", file, line: 0, text: file });
+    }
+    if (taken.includes("0") && file !== "auth/replace.ts") {
+      out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
