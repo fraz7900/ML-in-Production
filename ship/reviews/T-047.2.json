@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "a46b520caa4032d1801c32150001b3b143ac48ca",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0d60357e-c6e0-475a-b9d3-a23f26ab131e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:01:56.573959+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at a46b520c against 8b8ba26e. F-T-047-1's original early-clear and fast-accept cases are addressed. Each scripted call now sees its own single ring before accepting, so the first scripted ring cannot first arrive in the second run. The preceding test can still contribute a late ring in a newly exposed interval (F-T-047-41). The comparison and canary checks remain intact. Unmodified one-worker samples passed 23 marker, 2 startup, 1 migration and 4 pool tests. No lost timing proof or cross-file interference found in samples. Startup still checks exact streams and status, migration checks rows, pool isolation retains its 2 s bound and consent route limits remain explicit. The workflow runs test:m1 in workspaces. Vitest resolved 4 workers in CI, default locally (15 here), 15 s tests/hooks and isolation on. The author's run5 covers all 139 files, 1512 passed and 10 skipped in the stated two files. Opus's runtime collection method checks names and modes independently of static parsing. F-T-047-4 is acceptable under the fix brief, adding the config to include reproduced TS6059. The 503 caveat reflects F-T-047-2. F-T-047-5 remains pre-existing. Did not rerun the full suite, four-way load, GitHub checks, historical measurements or 503 diagnosis. Reproduction saved locally per the worktree-only brief.",
+    "findings": [
+      {
+        "id": "F-T-047-41",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 460,
+        "title": "A late ring from the preceding test breaks the first A4 comparison during setup",
+        "evidence": "[ordinary mistake] The shared recorder at lines 35 and 61 survives across tests. The test at line 438 can finish after its ring eligibility SELECT sees ringing but before that result reaches the delivery job (calls/routes.ts:264, delivery.ts:202-205). Hold only that result until scripted(false) starts ringing(). On head the clear has already happened. The poll checks the current ID but line 481 copies every push. In two separate one-worker runs the SELECT was held 150.7 and 152.4 ms, well within the 1500 ms push limit. Both had [old, own] versus [own] and failed line 500. The base cleared after watch() and passed the same schedule. This breaks the S1 race-fix requirement with a correct server, independently of worker load. Isolate the recorder from previous tests or exclude only known earlier calls, preserving detection of unexpected pushes and duplicates during accept.",
+        "test": "data/t047-s1-astra-probe.py — run python3 data/t047-s1-astra-probe.py in this worktree. The head and base cases select the preceding rooms test and the A4 comparison. Only the query return is delayed. Head failed twice, base passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "PR summary overstates the race fix and misstates the assertion diff",
+        "evidence": "[ordinary mistake] The old comparison could also pass with zero pushes in both runs. The current fix synchronizes the current ring only (F-T-047-41). Against 8b8ba26e the diff adds expect.poll at line 462. The post-accept poll existed only at the intermediate head. The unchanged byte comparison is now at line 500. Replace 'No expect lines changed' with 'One poll added, all existing assertions retained' and distinguish the intermediate fix from the base diff.",
+        "test": "git diff 8b8ba26e a46b520c -- projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
