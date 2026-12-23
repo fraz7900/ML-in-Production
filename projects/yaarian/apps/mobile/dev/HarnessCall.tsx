@@ -17,6 +17,8 @@ import { Button, Notice, Row } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { createCallPanel } from "./callPanel";
+import { report } from "./harnessReport";
+import { readSample, type Probed } from "./harnessStats";
 
 export const READY_TEXT = "Ready. One of you taps Call, the other taps Accept.";
 export const REFUSED_TEXT =
@@ -27,7 +29,7 @@ const NO_FRIENDS: readonly never[] = [];
 
 export interface HarnessCallProps extends Pick<SignedInAppProps, "api" | "session" | "wsOrigin" | "environment" | "onOnline"> {
   scope: SessionScope;
-  native: NativeCallDeps;
+  native: NativeCallDeps & { probed?: () => Probed };
   friendship: Friendship | null;
 }
 
@@ -50,6 +52,12 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
         },
       }),
     [scope, session.sessionToken, wsOrigin],
+  );
+
+  // Once for the session's runtime: lines for the call's phases, the readings and the taps on the call screen.
+  useEffect(
+    () => (runtime === null ? undefined : report.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }))),
+    [runtime],
   );
 
   if (runtime === null) return null;
@@ -80,7 +88,15 @@ export function CallControls(props: PanelProps) {
   return (
     <View style={{ padding: 24, gap: 12 }}>
       <Notice text={view.refused ? REFUSED_TEXT : READY_TEXT} tone={view.refused ? "error" : "info"} />
-      {view.canCall ? <Button label={view.calledBefore ? "Call again" : "Call"} onPress={panel.call} /> : null}
+      {view.canCall ? (
+        <Button
+          label={view.calledBefore ? "Call again" : "Call"}
+          onPress={() => {
+            report.tap("call");
+            panel.call();
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -94,7 +110,10 @@ export function CallNotices({ scope, ...props }: PanelProps & { scope: SessionSc
       {view.seconds === null ? null : (
         <Row>
           <Text>{clockText(view.seconds)}</Text>
-          {view.heard ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={panel.heard} />}
+          {view.heard ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={() => {
+            report.tap("hear");
+            panel.heard();
+          }} />}
         </Row>
       )}
       {outbox === null ? null : <SafetyNotices outbox={outbox} blockPeer={(peer) => props.runtime.controller.blockPeer(peer)} />}

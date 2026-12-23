@@ -7,12 +7,14 @@ import { Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppRoot, type AppScreens } from "../App";
+import { errorText } from "../src/viewmodel/errorText";
 import { loadBackendOrigins, resolveAppEnvironment } from "../src/config";
 import type { RegisterScreen } from "../src/screens/RegisterScreen";
 import { deviceSessionStore } from "../src/session/appOwner";
 import type { SignedInAppProps } from "../src/SignedInApp";
 import { Button, Notice, Screen } from "../src/ui/kit";
 import { HarnessCall } from "./HarnessCall";
+import { report } from "./harnessReport";
 import { createHarnessNative } from "./harnessNative";
 import { pairPhones, type PairingResult, type PairingStep, type PairingStop } from "./pairing";
 
@@ -36,17 +38,44 @@ export const STOP_TEXT: Record<PairingStop, string> = {
   cancelled: "Stopped. Tap Try again.",
 };
 
+/** What has been reached when a pairing step begins, in the words of the reading line. */
+const REACHED: Partial<Record<PairingStep, "profile" | "found" | "friends" | "warm" | "consent">> = {
+  search: "profile",
+  friends: "found",
+  message: "friends",
+  consent: "warm",
+  microphone: "consent",
+};
+
 /** Letters only, so that it is a valid nickname and names nobody. */
 export function randomHandle(random: () => number = Math.random): string {
   return `Tester${Array.from({ length: 10 }, () => String.fromCharCode(97 + Math.floor(random() * 26))).join("")}`;
+}
+
+/** Draws nothing: writes the line for a registration that failed. */
+function ReportedFailure({ error }: { error: string | null }) {
+  useEffect(() => {
+    if (error === null) return;
+    report.phase("stopped", error === errorText("conflict") ? "existing_account" : error === errorText("network") ? "no_connection" : "refused");
+  }, [error]);
+  return null;
 }
 
 export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof RegisterScreen>) {
   return (
     <Screen title="Phone test">
       <Text>{START_TEXT}</Text>
-      <Button label="Start" disabled={busy} onPress={() => onSubmit({ handle: randomHandle(), declaredAdult: true, acceptedTerms: true })} />
+      <Button
+        label="Start"
+        disabled={busy}
+        onPress={() => {
+          report.tap("start");
+          report.phase("start");
+          onSubmit({ handle: randomHandle(), declaredAdult: true, acceptedTerms: true });
+        }}
+      />
       <Notice text={error === null ? null : `${error} ${NEW_RUN_TEXT}`} tone="error" />
+      <ReportedFailure error={error} />
     </Screen>
   );
 }
@@ -62,8 +91,19 @@ export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environ
   useEffect(() => {
     const controller = new AbortController();
     setResult(null);
-    void pairPhones({ api, me: session.accountId, requestMicrophone: native.capture.requestPermission, onStep: setStep, signal: controller.signal }).then((done) => {
-      if (!controller.signal.aborted) setResult(done);
+    report.phase("registered");
+    const onStep = (next: PairingStep) => {
+      setStep(next);
+      const reached = REACHED[next];
+      if (reached !== undefined) report.phase(reached);
+    };
+    void pairPhones({ api, me: session.accountId, requestMicrophone: native.capture.requestPermission, onStep, signal: controller.signal }).then((done) => {
+      if (controller.signal.aborted) return;
+      setResult(done);
+      if (done.ok) {
+        report.phase("microphone");
+        report.phase("ready");
+      } else if (done.reason !== "cancelled") report.phase("stopped", done.reason === "ambiguous" ? "pairing_ambiguous" : done.reason);
     });
     return () => controller.abort();
   }, [api, session.accountId, attempt]);
