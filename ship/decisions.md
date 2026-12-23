@@ -5197,3 +5197,7 @@ six are the recommended options"). The operator's message, quoted:
 - 4. Little free space starts the same run at once (guarantee 6 as written); the warning also reaches the human in a way they see.
 - 5. The fixed review folders are never packed, and a folder whose branch names another task than its name is refused (F-T-046-31).
 - Protocol: this was the second round. Under D-269 one narrow pass on exactly these findings follows, then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
+
+## D-320 (2026-12-23, 03:46 EST): orchestrator: T-041 S4a (migration 028) is written by claude3
+
+- Exception to "new code goes to Helium" (D-237, D-281), reason as in D-306 and D-311: Gemini has 25% of its week left until Dec 28. claude3 is idle until the design of T-046 has passed. About 100 lines, mostly tests. Reviews stay: fresh Opus and fresh Astra.
