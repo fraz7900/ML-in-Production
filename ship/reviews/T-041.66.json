@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5a9c83ef1295740d312229f358ec9846e885e597",
+  "base": "8c4819a1dfbd908b610b7e3107941ac1f147c510",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "19e73545-9bb8-4fc3-a7c3-7f219cdc10cf"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts"
+  ],
+  "written_at": "2026-12-23T20:48:21.272295+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5a9c83ef for B = S5c3b (8c4819a1..5a9c83ef). No BLOCKER, no MAJOR; 3 MINOR (1441, 1442 in the change; 1443 outside it). 1081, 1301 and 1321 are fixed. RULE: the S4d reviewers' own cases (real Postgres, real join check) are green, and on the old loop the two that show 1081/1301 fail (60 and 63 s instead of 33). The author's table was run again (10,000 schedules each): seed 1 before and after, seed 2 after, all figures as written. MODEL OF MY OWN (rooms-model.test.ts: the real loop, virtual time, 0 to 3 room changes, with or without a time without a room, both rooms listed for up to 7 s, people who come back by themselves, joins during a question, errors, slow answers, outages): new loop, seed 7 x 20,000 in each of three settings, seed 8 x 20,000 likewise: never an end with two let-in people in; shortest seen time in seed 7 29.92 s. Quiet: at most 35.9 s after the last of first arrival, pair, or room change (time with both rooms listed counted as a reason), 0 over 36.5 s; the old loop on the same schedules: 3,066 over 36.5 s, longest 87.1 s. So the long waits that remain with a replaced room really are the new count and nothing else. The few schedules without an end have two people in for good. My first run showed 198 over 36.5 s; that was my model, which did not count the time with both rooms listed. GUARD PER ROOM: right there, and it cannot keep a wait from ever starting: each person can hold it back once in a room (two joins in two questions: 6 s). One order in which it does not hold: 1441. A CONSEQUENCE, no finding: a reunion of under 3 s between two answers in a NEW room no longer begins the 30 s anew, as in the same room before; by the README and 843 this is settled. In my quiet model 1,834 instead of 1,498 of 20,000 ends come less than 29.7 s after such a short reunion. MEMORY: read and tried: forgotten at the first successful read without the call, whatever ended it; an arrival during that read is kept; a late answer that notes a call already over goes with the next read; without maintenance nothing is made. After a restart it is empty, as before. TEXTS: true except for 1441; no existing test is changed. RUN: rooms-arrivals (8), occupancy, occupancy-orders, occupancy-start, calls-end-races (one case red once, 1443); 12 breakages; typecheck of the backend and lint of the three changed files clean. NOT VERIFIED: a real LiveKit, the full suite, test:e2e, scripts/check.sh, the lock scans.",
+    "findings": [
+      {
+        "id": "F-T-041-1441",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 92,
+        "title": "After more than 10 s without an answer, an answer that misses somebody just let into the new room does start a wait",
+        "evidence": "[ordinary mistake] The guard now asks `!watch.alone`, but line 93 can discard that same wait as too old (MAX_LOOK_GAP_MS). Then the guard is off and a NEW wait starts with the answer it was meant to refuse. Order: a and b have been in the call; new room; looks at 3 and 6 s show a alone; no answer from 9 to 18 s; at 21 s b is let in while the question is on its way and the answer shows a alone. The wait starts at 21 and the call is due at 51 s; the old loop gives 54. This contradicts the comment above the line ('no wait starts with it') and the text of the change ('starts no wait'). WHY MINOR: if b is still in at the next look, two people are seen and the wait is gone; it matters only if b leaves again before that look. Then a waits up to 3 s less than 30 (longer only if the next looks fail too), which the README already allows for a short return. My model found no end with two people in. Repair, tried as mutant trial_gap: compute `running` first and ask `!running` instead of `!watch.alone`. The case then passes, with all 90 tests of rooms-arrivals, occupancy and occupancy-orders.",
+        "test": "data/t041-s5c3b-opus-r1/orders.test.ts, case 'GAP: ...' (red on 5a9c83ef: 51 instead of 54; green on the old loop and with trial_gap)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms-arrivals.test.ts",
+        "line": 70,
+        "title": "No test notices when the new half of the guard, or the hand-over of early arrivals to the first watch, is taken out",
+        "evidence": "[ordinary mistake] In the new file every visit is over before a look, so nothing joins during a question. Two breakages of new lines stay green in rooms-arrivals, occupancy and occupancy-orders together: (1) guard_stops_running_wait: `!watch.alone && ` removed from line 92, so a return into the new room during a question ends the wait that runs there (48 instead of 36 s in my case; this is the promise 'it never ends one that runs'); (2) seen_of_room_only: `new Set(before ? [] : arrived.get(call.id))` at line 110 replaced by an empty set; its only effect is one look more for a return during the very first question, so it may also simply be dropped. The other breakages are noticed: guard_off, seen_of_call, forget_during_read and answer_not_noted by the older files; never_forgotten, return_begins_anew, first_moves_nothing, only_last_noted, count_over_rooms and always_made by the new one. One case with a join during a question in the new room closes (1); mine can be taken over.",
+        "test": "data/t041-s5c3b-opus-r1/orders.test.ts, case 'a return into the new room during a question does not end the wait that runs there'; mutants.mjs, run-mutants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1443",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 177,
+        "title": "'the closing beside the clean-up pass' failed once and passed seven times; cause not known",
+        "evidence": "[missing context] It belongs to S5c3a, not to this change, and this writer does not use the loop's memory. It failed once without any breakage, after 8.3 s, in a run of four files with 2 workers while other reviewers' suites ran on the same machine. I had not kept the error text, so I cannot say which expectation failed. Seven later runs passed: two of all 'the closing beside' cases, one of the whole file beside occupancy.test.ts, four of this case alone. Load is a possible cause (the test waits at most 5 s for the events), but I have not shown it. For the reviewers of A: keep the error text if it comes back.",
+        "test": "services/backend/src/calls-end-races.test.ts -t 'the closing beside the clean-up pass' (not reproduced)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1081",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 80,
+        "title": "A first visit is no longer forgotten when the first room becomes ready across a look",
+        "evidence": "[ordinary mistake] The Astra case passes in all three orders: 30, 33, 33 s. On the old loop the same case gives 30, 60, 60.",
+        "test": "data/t041-s5c3b-opus-r1/arrival.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 80,
+        "title": "A look while the call has no room yet uses up nothing any more",
+        "evidence": "[missing context] room.test.ts: ended at 33 s, on the old loop at 63. S4d model with a late room, 10,000 schedules, seed 1: longest 34.9 s and 0 over 36.5 s; on the old loop 62.4 s and 300.",
+        "test": "data/t041-s5c3b-opus-r1/room.test.ts, model.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 184,
+        "title": "Without maintenance nothing is made that would remember anybody",
+        "evidence": "[ordinary mistake] The memory is made only with the flag AND maintenance, the same condition under which the loop starts. The new test goes red when the condition is taken out. index.ts sets maintenance: true, so the real server is unchanged.",
+        "test": "projects/yaarian/services/backend/src/rooms-arrivals.test.ts (1321); mutant always_made",
+        "decision": null
+      }
+    ]
+  }
+}

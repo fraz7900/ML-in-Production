@@ -6,11 +6,12 @@ Base: `c7c03b5d` (S5c1). Design: `t041-s5-design.md` section 5, tests 9 and 10.
 A block waited when the row of the running call was held, for example while the server repaired a room that LiveKit answered slowly. The app then said "Couldn't block this person", which was false.
 
 ## What changes
-- **The block** reads its live call with `FOR UPDATE SKIP LOCKED`. It is stored at once and answers 204. A held row is left to the loop of S5c1, which ends the call. Open talk requests, the friendship and the consent end in the same transaction as before.
+- **The block** reads its live call with `FOR UPDATE SKIP LOCKED`. It is stored at once and answers 204. A held row is left to the loop of S5c1, which ends the call. Open talk requests, the friendship and the consent end in the same transaction as before. The block does not wait for the repair itself, but it does wait when another request for the call (a token request, a hang-up, a join check) already waits for the row and so holds the pair key: then it can take about 6 s to be stored, and longer to be answered.
 - **Clean-up and repair** of a call that is still live start no new LiveKit request once they have held the row for 4 s. The time counts from taking the row, and the question is asked before every request (probe, remove, list, delete). A request already on its way is not cut off. The pass then pauses 5 s and counts no attempt, so the alert by attempts comes no sooner; the alert by age is unchanged. Nothing changes for ended calls.
 
 ## In between, from the block's commit until the loop's end
-- The blocker gets 204 and `block.applied`. No event and no push goes to the other person.
+- The blocker gets 204 and `block.applied`. No push goes to the other person, and no event about the call. With an open friend request between the two (practice call) they do get `friend.request.updated` at once (`cancelled` or `declined`), seconds before the call ends, while GET still reads `accepted`; their chat and a new call to the blocker answer 404 meanwhile.
+- The call still counts for the blocker: until the loop has ended it, their own call to somebody else answers 409.
 - A join of a practice call is refused.
 - The later end reads as a hang-up, a cancel or a decline.
 - **The token and the accept need S5b**, which is not in this base: here the token request still waits for the held row. The case is in `calls-held-row.test.ts` and shows as skipped. To switch it on, set `S5B_MERGED = true` there after the merge. On a throwaway merge of this branch with `c0be3fae` it passed, with the ending, loop and lock-scan files (444 tests).
@@ -29,7 +30,7 @@ A repair needs up to five answers in a row. With answers slower than about 1.3 s
 | list | 12.3 ms, 42,233 buffers, `calls_pkey` scan, 40,000 rows removed | 1.9 ms, 1,813 buffers, bitmap scan of the live calls |
 | one call | 0.7 ms, `calls_id_kind_key` | 0.7 ms, `calls_id_kind_key` |
 
-- **1222:** the README says 25 calls a pass (500 take about a minute), about 20 s for a call under repair, and that a block does not wait.
+- **1222:** the README says 25 calls a pass (500 take about a minute), about 20 s for a call under repair, and that a block does not wait for the repair.
 - **1223:** tests for two passes at once, a close that does not wait (in the loop and in the app) and a missing switch row. Each of the four breakages turns one red.
 - **1225:** tests A3 and A4 of section 6 in `finish-on-ineligibility.md` ask for the new end.
 
