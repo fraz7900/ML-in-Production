@@ -5400,3 +5400,8 @@ six are the recommended options"). The operator's message, quoted:
 - Accepted, each on the protecting side of the user's answer (D-349): the old account's own blocks and its practice-call restrictions carry over too; at most three used accounts for each phone in 30 days; a closed account is deleted after 30 days, by the later deletion task.
 - To be told to the user plainly: blocks and bans carry over only for the same installed app. On another phone, or on Android after deleting and installing the app again, they do not.
 - Because this closes accounts, a fresh Opus looks for mistakes in the design before any code; Astra after its reset. S1 and S2 (one year, hash) are built as one pull request.
+
+## D-351 (2026-12-23, 06:43 EST): orchestrator: a block or a report that fails must reach the person, wherever they are in the app
+
+- F-T-033-541 (older, on main): when somebody blocks or reports a person and leaves the screen before the request fails, nobody tells them. They may believe that somebody is blocked who is not. This is a matter of safety, so it is closed before the first outside tester, as an app slice of its own after T-033 S3d (T-033 S3e): the message stays until it is seen, also after a change of the screen, with "Try again".
+- Also into T-048 S5: an app that lies open and untouched after our server has ended the sign-in gets no messages and does not say so (T-033 S3d, accepted limit).

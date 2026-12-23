@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "9449668df1a5491c1ef23a73f8fab0a1b4c11ec0",
+  "base": "0b0bbcefdc8f0fea575bbd6f3a4b07d5ee00d27a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "64ef07d2-b5aa-432c-b8a7-47df06eb5aab"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:43:27.571056+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 9449668d (object 0b0bbcef..9449668d): no BLOCKER, no MAJOR, two MINOR (one pre-existing). 384, 501, 502, 503 and 521 to 523 are closed. WRITES behind a 401 that is not our server's: (1) Block: 'Couldn't block this person. Please try again.', on a call after the call has been stopped locally; one request, no retry by the app. (2) Report: 'Can't reach Yaarian. Check your connection.', panel stays open; one request, no retry. (3) 'Calls off' (screen not mounted today): the same text, the switch stays on; no retry, and the next change in the queue goes on. (4) Consent withdrawn (toggle not mounted today): the same text plus 'Checking with the server', the switch goes back to on; the write is not repeated, only reads (1 s doubling to 30 s) until one answers, then the real state is shown. (5) Accept a call (switched off today): 'Connecting', one POST, reads until the ring is over; joins if a read shows the accept won. (6) End, cancel, decline: stopped on the phone at once, the one request is not repeated and its failure is not shown, exactly as with a lost connection before. (7) Friend request, request action, chat message, profile: the unreachable text, no retry, a chat draft is kept. (8) First loads: the text with 'Try again'. Nothing is sent twice by the app. TEN SECONDS: no existing limit grows. Sign-out stays within 5 s drain + 5 s DELETE with both answers stalled; call reads (5 s) and the room token (10 s in all) abort earlier; the end of a call waits for no reply. Before S3d the body read of a 401 had no limit. The limit matters on a phone: Expo 58 installs its own fetch, which resolves at the headers. OLD SIGN-IN DURING THE WAIT: its other requests carry the token the server has ended, so the server refuses them; the screen stays as it is, with no sign that a request waits; a late body (ours or foreign) after a sign-out and a new registration touches neither the new account nor its stored sign-in, and asks no renewal; a body later than 10 s, or a read cancelled while the body is on its way, still ends the sign-in through the renewal. ASKING ONCE: an hour of foreign 401s with a request every second gives 240 renewals, never closer than 15 s, one at a time. 501/502: with storage that keeps failing there is one read per return, both buttons come back and 'Sign in again' works. TURNED TESTS: each reason is right; the only rule given up is 'closes before the body is read', deliberately replaced by 'before the caller has the reply'. The text is true, also 'there is no longest time' for an app left open and untouched: acceptable for this slice, since nothing can be done with the ended sign-in and the first touch that sends a request finds out, but such a person gets no live messages and is not told; worth a line in T-048 (for example ask once when the socket keeps failing).",
+    "findings": [
+      {
+        "id": "F-T-033-541",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 63,
+        "title": "A block or report that fails after the person has left the screen is not told to anyone",
+        "evidence": "[ordinary mistake] The failure is only put into the panel's own state (setNotice), so on a chat or profile it is lost when the person goes back before the answer; on a call it is lost when the ended call is closed first (CallLayer.tsx, stillShown). There is also no sign that the request is still running. The person can then believe that somebody is blocked who is not. This was already so for every slow failed request, which has no time limit. S3d adds one case: a foreign 401, held for up to 10 seconds by a slow body, used to end in the sign-out screen and now ends here. SettingsScreen.tsx:56 has the same pattern for 'calls off', but that screen is not mounted. Suggestion for the backlog: keep the result of a block with the session and show it on whatever screen is there, and show that the request is running.",
+        "test": "By reading only; no screen test was written for it. That a foreign 401 makes the block fail with one request and no retry: data/t033-s3d-opus-r1/s3d-opus-r1.test.ts, W3.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 125,
+        "title": "Two small things of this slice are held by no test I found",
+        "evidence": "[ordinary mistake] (a) Without `clearTimeout(timer)` in readJsonWithin the 67 session, client and scope test files that ran still pass; the effect would only be a 10-second timer left behind by every answered 401. (b) The text says that a sign-out drain no longer drops what is left after a foreign 401. That is true (probe D1: the pending OFF is still sent; with our server's 401 it is not), but the new test file has no sign-out case and the existing drain test (s2AstraGuards 307) covers only our server's 401. D1 can be taken over as it is.",
+        "test": "data/t033-s3d-opus-r1/mutate.cjs, case 7 (not noticed); data/t033-s3d-opus-r1/s3d-opus-r1-drain.test.ts, D1 (passes at this head).",
+        "decision": null
+      }
+    ]
+  }
+}
