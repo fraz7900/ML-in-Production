@@ -36,7 +36,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
   /** F-T-015-710: a failed Block ends the call locally and unmounts the panel, so its notice lives here, fenced to that ended slot. */
   const [blockFailure, setBlockFailure] = useState<{ runtime: CallRuntime; gen: number } | null>(null);
-  if (runtime === null || snapshot === null) return notices;
+  if (runtime === null || snapshot === null) return null;
 
   const peerHandle = friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle ?? null;
   const peerLabel = peerHandle ?? UNKNOWN_FRIEND;

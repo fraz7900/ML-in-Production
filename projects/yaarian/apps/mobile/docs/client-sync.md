@@ -20,6 +20,13 @@ owned object, not the screen, subscribes to the scope's `EventBus`. Detaching a 
 entries, in-flight requests and owed reads still complete, and failed reads keep their backoff. A detached resource with
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
+The scope also owns the box for a block or a report that failed where no screen could say so (`viewmodel/safetyOutbox.ts`,
+F-T-033-541, D-351). A failed request is kept there only if its screen is gone (or, on a call, the ended call is closed
+or replaced). It is shown by one `SafetyNotices` on whatever screen is there, until the person taps "Try again" or
+"Close", or the same request succeeds. It is memory only, is emptied when a sign-out drain starts or the scope closes,
+and sends nothing by itself. "Calls off" (`SettingsScreen`) and the consent toggle are not mounted today; their failed
+writes need the same before they are switched on.
+
 ## 2. Resource state and ordering
 
 Each change produces a new immutable snapshot:

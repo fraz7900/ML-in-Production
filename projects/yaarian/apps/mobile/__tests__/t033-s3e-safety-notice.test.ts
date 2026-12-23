@@ -16,7 +16,12 @@ import { CallOverlay } from "../src/ui/CallOverlay";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { Row } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
+import { ChatScreen } from "../src/screens/ChatScreen";
+import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
+import { FriendsScreen } from "../src/screens/FriendsScreen";
+import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { consentSyncFor } from "../src/viewmodel/consentSync";
+import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { safetyOutboxFor, unsentText, type SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { CALL_B, FakeClock, incoming, ringing } from "../test-support/callFakes";
 import { FRIEND, FRIENDSHIP, jsonResponse, ME } from "../test-support/fixtures";
@@ -259,8 +264,12 @@ describe("541 the result belongs to the session, not to the screen", () => {
     screen.block();
     screen.leave();
     const retry = w.outbox.retry(KIM);
-    await w.scope.drain();
-    expect(w.outbox.getSnapshot()).toEqual([]);
+    const slow = deferred<void>();
+    w.scope.owned("slow", () => ({ finish: () => slow.promise, close: () => undefined }));
+    const drained = w.scope.drain();
+    expect(w.outbox.getSnapshot()).toEqual([]); // at once, not only when the drain ends
+    slow.resolve();
+    await drained;
     await w.fail(0);
     await w.fail(1);
     await retry;
@@ -368,6 +377,18 @@ describe("541 a block on a call", () => {
     expect(held(t.outbox)).toEqual([]);
   });
 
+  test("a report from a call that fails after the call's screen is gone is kept, with the name", async () => {
+    const t = call();
+    const screen = mountShimmed(SafetyPanel, (t.render().props.safety as React.ReactElement<PanelProps>).props);
+    const before = mockCleanups.length;
+    press(screen.render(), "Report");
+    press(screen.render(), "Harassment");
+    press(screen.render(), "Send report");
+    mockCleanups.splice(before).forEach((cleanup) => cleanup());
+    await t.fail(0);
+    expect(held(t.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
+  });
+
   test("the box is drawn inside the call's screen, after its buttons, and alone when there is no call", () => {
     const t = call();
     expect(t.render().props.notices).toBe("the box");
@@ -401,6 +422,18 @@ describe("541 the signed-in app", () => {
     expect(notices(setUp.render())).toHaveLength(1);
   });
 
+  test("the chat, the discovery screen and the box get what they need", () => {
+    const t = signedIn();
+    const only = (type: unknown) => find(t.render(), (element) => element.type === type)[0]!.props;
+    const layer = only(CallLayer);
+    expect((layer.notices as Found).props.blockPeer).toEqual(expect.any(Function));
+    press(t.render(), "Find friends");
+    expect(only(DiscoveryScreen).outbox).toBe(t.outbox);
+    press(t.render(), "Friends");
+    (only(FriendsScreen).onOpen as (friendship: unknown) => void)({ id: FRIENDSHIP, friend: SAM, friendHandle: "Sam" });
+    expect(only(ChatScreen).outbox).toBe(t.outbox);
+  });
+
   test("a block that succeeds from the box reads the friends again, whatever screen is shown", async () => {
     const t = signedIn();
     t.render();
@@ -408,6 +441,41 @@ describe("541 the signed-in app", () => {
     void t.outbox.retry(SAM);
     await t.succeed(0);
     expect(t.reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("541 every screen with Report and Block hands over the name and the box", () => {
+  const handed = (tree: unknown) => {
+    const { name, outbox } = find(tree, (element) => element.type === SafetyPanel)[0]!.props;
+    return [name, outbox];
+  };
+  const card = { accountId: SAM, handle: "Sam", languages: ["en"], interests: ["chess"] };
+
+  test("the chat", () => {
+    const w = world();
+    setLoaders([loaderOf([])]);
+    const friendship = { id: FRIENDSHIP, friend: SAM, friendHandle: "Sam" };
+    const chat = mountShimmed(ChatScreen, { api: w.api as never, me: ME as AccountId, friendship: friendship as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn(), outbox: w.outbox });
+    expect(handed(chat.render())).toEqual(["Sam", w.outbox]);
+  });
+
+  test("a profile", () => {
+    const w = world();
+    const screen = mountShimmed(ProfileScreen, { api: w.api as never, profile: card as never, own: null, onBack: jest.fn(), outbox: w.outbox });
+    expect(handed(screen.render())).toEqual(["Sam", w.outbox]);
+  });
+
+  test("discovery hands the box on to the profile it shows", async () => {
+    const w = world();
+    const api = { discover: async () => ({ items: [card], nextCursor: null }) };
+    const catalog = { interests: ["chess"], languages: ["en"] };
+    const screen = mountShimmed(DiscoveryScreen, { api: api as never, catalog: catalog as never, own: card as never, outbox: w.outbox });
+    press(screen.render(), "chess");
+    press(screen.render(), DISCOVERY_LABELS.search);
+    await flush();
+    (find(screen.render(), (element) => element.props.accessibilityRole === "button")[0]!.props.onPress as () => void)();
+    expect((screen.render() as Found).type).toBe(ProfileScreen);
+    expect((screen.render() as Found).props.outbox).toBe(w.outbox);
   });
 });
 
