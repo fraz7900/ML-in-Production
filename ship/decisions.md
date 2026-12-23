@@ -5180,3 +5180,10 @@ six are the recommended options"). The operator's message, quoted:
 - Not done: shorter waits in tests, skipped or repeated tests, moving tests to the night, shared state between test files.
 - Cost for D-315: a week like the last one would take about 17,200 minutes (103 dollars) today and about 7,000 (42 dollars) after slices 1 to 3; half as many runs halve that. The limit of 50 dollars a month in the runner plan would therefore stop the checks early in a busy month.
 - Built by Helium (its 5-hour quota is new), in a reused folder.
+
+## D-318 (2026-12-23, 03:35 EST): orchestrator: the brief of T-041 S3c is widened by two files
+
+- The brief allowed only `src/app.ts`. The author showed, and I checked, that a timer alone does not help: `expireRingingCalls` itself waits for LiveKit, because `queueRoomCleanup` closes the room after the commit and the transaction's caller waits for it.
+- Allowed since about 03:00: in `rooms/media.ts` the INSERT becomes a small function of its own (`recordRoomCleanup`), with every other caller of `queueRoomCleanup` unchanged; in `calls/routes.ts` one line in `expireRingingCalls` and the import.
+- "About 2 seconds" holds while LiveKit does not answer and a connection of the maintenance pool is free. With all three taken, a sweep fails after 2.5 s, is logged, and the next one comes a second later. That is accepted as long as normal work does not keep the pool full.
+- Merge order: #197, #205, S3c, #206. Each later one takes in main and is checked at its new head.
