@@ -165,6 +165,13 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     for (const call of calls) await status(call.caller, "suspended");
     return calls as [TestCall, TestCall];
   };
+
+  // F-T-041-1343: the second look is at its own call only, also when another one still has to end.
+  it("a cause that is gone under the locks ends nothing, beside a call that must end", async () => {
+    const [spared, due] = await two();
+    await pass(hooked("FOR UPDATE", () => status(spared.caller, "active")));
+    expect([(await row(spared)).state, (await row(due)).state]).toEqual(["accepted", "ended"]);
+  });
   // Every write to these calls fails.
   const failing = async (ids: string[]) => {
     await suite.pool.query(`CREATE TABLE failing AS SELECT unnest($1::text[]) AS id`, [ids]);

@@ -271,8 +271,13 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     }
   });
 
-  it.each(["a stale room", "a whole close", "a create not yet seen"])("no time left (%s): nothing asked, no attempt, a pause", async (kind) => {
-    const call = await seeded();
+  it.each(["a stale room", "a whole close", "a create not yet seen", "a ringing call"])("no time left (%s): nothing asked, no attempt, a pause", async (kind) => {
+    const ringing = async () => {
+      const made = await people.friendCall("ringing");
+      await rung(made); // the ring's push holds the row for a moment
+      return { ...made, sid: "RM_ring" };
+    };
+    const call = kind === "a ringing call" ? await ringing() : await seeded();
     await due(call, kind === "a stale room" ? call.sid : null);
     if (kind === "a create not yet seen") {
       await suite.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1,'room_x','repair','sending')", [call.id]);
@@ -282,6 +287,31 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
     await clean(livekit.media); // at once again: not due, so no tight loop
     expect(livekit.asked).toEqual([]);
+  });
+
+  // F-T-041-1343: a pass that had to wait for the row still has its whole time once it holds it.
+  it("counts the 4 s from the moment the row is taken, not from the wait for it", async () => {
+    const call = await seeded();
+    await due(call, null);
+    const livekit = await liveKit(call.id, call.sid, 0);
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.id]);
+      const pass = clean(livekit.media);
+      await expect.poll(async () => waiting(await own(holder)), { timeout: 10_000 }).toBeDefined();
+      now = 10_000; // ten seconds went by in the wait
+      await holder.query("COMMIT");
+      await pass;
+    } finally {
+      clock.mockRestore();
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(livekit.asked).toEqual(["RemoveParticipant", "RemoveParticipant", "DeleteRoom", "ListRooms"]);
+    expect(await record(call.id)).toBeUndefined();
   });
 
   it("a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails", async () => {
