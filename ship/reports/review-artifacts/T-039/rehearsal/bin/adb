@@ -1,0 +1,180 @@
+#!/usr/bin/python3 -I
+"""Stand-in for `adb`: two (or one) pretend Android phones for the T-039 dress rehearsal.
+
+It never starts or talks to a real adb or a device. State (installed app, open app, port mappings) is one JSON file.
+The only thing that reaches the computer is `shell curl`, which asks 127.0.0.1 through the mapping the command made.
+
+REHEARSAL_PHONES  1 or 2 (default 2)
+REHEARSAL_STATE   folder of state.json and calls.log (default: ../state beside this folder)
+"""
+import fcntl
+import json
+import os
+import shlex
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+SERIALS = ["REHEARSALA01", "REHEARSALB02"]
+PACKAGE = "com.anonymous.yaarian"
+PROPS = {"ro.build.version.release": "14", "ro.build.version.sdk": "34", "ro.product.cpu.abi": "arm64-v8a"}
+SHELL_OPERATORS = {"&", "&&", ";", "|", "||", "<", ">", ">>", "(", ")"}
+STATE_DIR = Path(os.environ.get("REHEARSAL_STATE") or Path(__file__).resolve().parents[1] / "state")
+
+
+class Reply(Exception):
+    def __init__(self, code=0, out="", err="", note=""):
+        super().__init__(note)
+        self.code, self.out, self.err, self.note = code, out, err, note
+
+
+def connected():
+    return SERIALS[: int(os.environ.get("REHEARSAL_PHONES", "2"))]
+
+
+def fresh_phone():
+    return {"installed": False, "open": False, "openedLink": None, "reverse": {}}
+
+
+def load_state():
+    path = STATE_DIR / "state.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def save_state(state):
+    (STATE_DIR / "state.json").write_text(json.dumps(state, indent=2) + "\n")
+
+
+def locked(change):
+    """Read, change and write the state under one lock; `change` gets the state and returns a Reply."""
+    with open(STATE_DIR / "state.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = load_state()
+        reply = change(state)
+        save_state(state)
+    return reply
+
+
+def reverse(serial, args):
+    def change(state):
+        phone = state.setdefault(serial, fresh_phone())
+        table = phone["reverse"]
+        if args == ["--list"]:
+            return Reply(out="".join(f"UsbFfs {near} {far}\n" for near, far in table.items()))
+        if len(args) == 2 and args[0] == "--remove":
+            if args[1] not in table:
+                return Reply(1, err=f"adb: error: listener '{args[1]}' not found\n")
+            del table[args[1]]
+            return Reply()
+        if len(args) == 3 and args[0] == "--no-rebind":
+            if args[1] in table:
+                return Reply(1, err="adb: error: cannot rebind existing socket\n")
+            table[args[1]] = args[2]
+            return Reply()
+        return Reply(1, err="adb: unsupported reverse\n", note="UNSUPPORTED")
+
+    return locked(change)
+
+
+def curl(serial, args):
+    url = urlsplit(args[-1])
+    far = load_state().get(serial, {}).get("reverse", {}).get(f"tcp:{url.port}")
+    if far is None:
+        return Reply(7, err=f"curl: (7) Failed to connect to 127.0.0.1 port {url.port}\n", note="no mapping")
+    target = f"http://127.0.0.1:{int(far.removeprefix('tcp:'))}{url.path}"
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(target, timeout=10) as answer:
+            body = answer.read().decode("utf-8", "replace")
+            return Reply(out=body, note=f"asked {target}: {answer.status} {body.strip()}")
+    except urllib.error.HTTPError as error:
+        return Reply(22, err=f"curl: (22) {error.code}\n", note=f"asked {target}: {error.code}")
+    except (urllib.error.URLError, OSError) as error:
+        return Reply(7, err="curl: (7) Failed to connect\n", note=f"asked {target}: {error}")
+
+
+def app(serial, words):
+    def change(state):
+        phone = state.setdefault(serial, fresh_phone())
+        if words[:3] == ["pm", "list", "packages"]:
+            return Reply(out=f"package:{PACKAGE}\n" if phone["installed"] else "")
+        if words == ["am", "force-stop", PACKAGE]:
+            phone["open"] = False
+            return Reply()
+        if words[:2] == ["am", "start"] and "-d" in words[:-1]:
+            link = words[words.index("-d") + 1]
+            if not phone["installed"]:
+                return Reply(out="Starting: Intent\nError: Activity not started, unable to resolve Intent\n")
+            phone["open"], phone["openedLink"] = True, link
+            return Reply(out=f"Starting: Intent {{ act=android.intent.action.VIEW dat={link} pkg={words[-1]} }}\n")
+        return Reply(1, err="stand-in: unsupported command\n", note="UNSUPPORTED")
+
+    return locked(change)
+
+
+def shell(serial, args):
+    # The real adb joins the words with spaces and the phone's shell reads them again.
+    lexer = shlex.shlex(" ".join(args), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    words = list(lexer)
+    if not words or SHELL_OPERATORS & set(words):
+        return Reply(1, err="stand-in: not one plain command\n", note="UNSUPPORTED")
+    if words[0] == "getprop" and len(words) == 2:
+        return Reply(out=PROPS.get(words[1], "") + "\n")
+    if words == ["date", "+%s"]:
+        return Reply(out=f"{int(time.time())}\n")
+    if words[0] == "curl":
+        return curl(serial, words[1:])
+    if words[0] in ("pm", "am"):
+        return app(serial, words)
+    return Reply(127, err=f"/system/bin/sh: {words[0]}: not found\n", note="UNSUPPORTED")
+
+
+def install(serial, args):
+    apk = Path(args[-1])
+    if not apk.is_file():
+        return Reply(1, err="adb: failed to stat the file\n")
+
+    def change(state):
+        state.setdefault(serial, fresh_phone())["installed"] = True
+        return Reply(out="Performing Streamed Install\nSuccess\n", note=f"{apk.stat().st_size} bytes")
+
+    return locked(change)
+
+
+def answer(args):
+    if args == ["devices"]:
+        rows = "".join(f"{serial}\tdevice\n" for serial in connected())
+        return Reply(out=f"List of devices attached\n{rows}\n")
+    if len(args) < 3 or args[0] != "-s":
+        return Reply(1, err="stand-in: unsupported command\n", note="UNSUPPORTED")
+    serial, verb, rest = args[1], args[2], args[3:]
+    if serial not in connected():
+        return Reply(1, err=f"adb: device '{serial}' not found\n")
+    handler = {"reverse": reverse, "shell": shell, "install": install}.get(verb)
+    if handler is None:
+        return Reply(1, err="stand-in: unsupported command\n", note="UNSUPPORTED")
+    return handler(serial, rest)
+
+
+def main():
+    args = sys.argv[1:]
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        reply = answer(args)
+    except (OSError, ValueError, IndexError) as error:
+        reply = Reply(1, err="stand-in: failed\n", note=f"STAND-IN FAILED {type(error).__name__}: {error}")
+    stamp = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+    with open(STATE_DIR / "calls.log", "a") as log:
+        log.write(f"{stamp} exit={reply.code} adb {shlex.join(args)}{'  # ' + reply.note if reply.note else ''}\n")
+    sys.stdout.write(reply.out)
+    sys.stderr.write(reply.err)
+    return reply.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
