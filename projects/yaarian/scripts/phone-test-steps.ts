@@ -75,9 +75,8 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
               return `could not map port ${phonePort} on phone ${phone.index}.`;
             }
           }
-          if (!(await checkPhoneHealth(adb, phone, deps.execAdb))) {
-            return `phone ${phone.index} could not reach /health.`;
-          }
+          const health = await checkPhoneHealth(adb, phone, deps.execAdb);
+          if (health) return health;
         }
         return null;
       },

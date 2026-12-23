@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import { likeAdb } from "./phone-adb-double.js";
 import { runPhoneCallTest, type PhoneCallTestDeps } from "./phone-call-test.js";
 import { readRunNote, writeRunNote, writeStoppedNote } from "./phone-test-cleanup.js";
 import { liveKitProblem } from "./phone-test-filter.js";
@@ -141,13 +142,13 @@ async function run(change: Partial<PhoneCallTestDeps> = {}, adbFails = "none") {
     env: {}, nowMs: () => 1_000_000, notePath, expectedApkSha256: "x",
     print: (line) => output.push(line),
     resolveAdb: () => "adb",
-    execAdb: async (_adb, args) => {
+    execAdb: likeAdb(async (_adb, args) => {
       const joined = args.join(" ");
       if (joined.includes(adbFails)) return { ...ok(), ok: false, code: 1 };
       if (joined === "devices") return ok("S1\tdevice\n");
       if (joined.includes("date")) return ok("1000\n");
-      return ok(joined.includes("/health") ? "{\"ok\":true}" : joined.includes("pm path") ? "package:x" : "");
-    },
+      return ok(joined.includes("/health") ? "{\"ok\":true}" : joined.includes("pm list") ? "package:com.anonymous.yaarian" : "");
+    }),
     execLiveKit: async (cmd) => { calls.push(cmd); return ok(); },
     checkPort: async () => false,
     runWithBackend: async (body) => body(new URL("http://127.0.0.1:4000")),

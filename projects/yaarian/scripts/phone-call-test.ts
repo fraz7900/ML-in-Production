@@ -184,7 +184,7 @@ async function runGuarded(
         num: 1,
         name: "check phones",
         run: async () => {
-          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, deps.execAdb, deps.nowMs());
+          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, deps.execAdb, deps.nowMs);
           if ("error" in check) return check.error;
           phones = check.phones;
           for (const phone of phones) secrets.push(phone.serial);

@@ -2,12 +2,21 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 import type { PhonePortRecord } from "./phone-test-cleanup.js";
+import { STOP_CMD } from "./phone-test-stop.js";
 
 export const APP_PACKAGE = "com.anonymous.yaarian";
 export const APP_LAUNCH_URL =
   "exp+yaarian://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&disableOnboarding=1";
 export const PHONE_PORTS = [3000, 8081, 17880, 17881] as const;
 export const MAX_CLOCK_DRIFT_SECONDS = 10;
+/** A clock answer slower than this says nothing about the clock. */
+const SLOW_ANSWER_MS = 5_000;
+/** Toybox is in every Android; its nc since before Android 12. Input stays open until the reply is in. */
+const HEALTH_BY_NC =
+  "(printf 'GET /health HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n'; sleep 3) | toybox nc -w 5 -W 5 127.0.0.1 3000";
+
+/** One word for the phone's shell, which reads the arguments of `adb shell` a second time. */
+const shellWord = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
 export interface ExecResult {
   ok: boolean;
@@ -80,7 +89,7 @@ export async function checkPhones(
   adb: string,
   expectedCount: 1 | 2,
   execAdb: ExecAdb,
-  nowMs: number,
+  nowMs: () => number,
 ): Promise<{ phones: PhoneInfo[] } | { error: string }> {
   const listed = await execAdb(adb, ["devices"]);
   if (!listed.ok) {
@@ -106,13 +115,20 @@ export async function checkPhones(
     const release = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.build.version.release"]);
     const sdk = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.build.version.sdk"]);
     const abi = await execAdb(adb, ["-s", serial, "shell", "getprop", "ro.product.cpu.abi"]);
+    const asked = nowMs();
     const clock = await execAdb(adb, ["-s", serial, "shell", "date", "+%s"]);
+    const answered = nowMs();
     if (!release.ok || !sdk.ok || !abi.ok || !clock.ok) {
       return { error: `Could not read details from phone ${index}. Replug it and try again.` };
     }
+    if (answered - asked > SLOW_ANSWER_MS) {
+      const took = Math.round((answered - asked) / 1000);
+      return { error: `Phone ${index} took ${took} s to answer; that is too slow to compare the time. Replug it and try again.` };
+    }
     const phoneSec = Number.parseInt(clock.stdout.trim(), 10);
-    const hostSec = Math.floor(nowMs / 1000);
-    if (!Number.isFinite(phoneSec) || Math.abs(phoneSec - hostSec) > MAX_CLOCK_DRIFT_SECONDS) {
+    const early = Math.floor(asked / 1000) - MAX_CLOCK_DRIFT_SECONDS;
+    const late = Math.floor(answered / 1000) + MAX_CLOCK_DRIFT_SECONDS;
+    if (!Number.isFinite(phoneSec) || phoneSec < early || phoneSec > late) {
       return { error: `Phone ${index} clock is more than 10 seconds off from this computer.` };
     }
     phones.push({
@@ -171,9 +187,11 @@ export async function verifyReversePortsFree(
   if (!res.ok) {
     return `Could not check existing port mappings on phone ${phone.index}.`;
   }
+  // A line is "transport phone-side computer-side".
+  const taken = res.stdout.split(/\r?\n/).map((line) => line.trim().split(/\s+/).at(-2));
   for (const port of PHONE_PORTS) {
-    if (res.stdout.includes(`tcp:${port}`)) {
-      return `Port ${port} is already mapped on phone ${phone.index}. Remove that mapping with: adb -s <serial> reverse --remove tcp:${port}`;
+    if (taken.includes(`tcp:${port}`)) {
+      return `Port ${port} is already mapped on phone ${phone.index}. If an earlier test left it, run ${STOP_CMD}; otherwise unplug that phone and plug it in again.`;
     }
   }
   return null;
@@ -209,20 +227,20 @@ export async function removeReverseMapping(
   }
 }
 
+/** null when the phone gets a good answer through the mapping, otherwise the sentence for the step. */
 export async function checkPhoneHealth(
   adb: string,
   phone: PhoneInfo,
   execAdb: ExecAdb,
-): Promise<boolean> {
-  const res = await execAdb(adb, [
-    "-s",
-    phone.serial,
-    "shell",
-    "curl",
-    "-fsS",
-    "http://127.0.0.1:3000/health",
-  ]);
-  return res.ok;
+): Promise<string | null> {
+  const shell = ["-s", phone.serial, "shell"];
+  const res = await execAdb(adb, [...shell, "curl", "-fsS", "http://127.0.0.1:3000/health"]);
+  if (res.ok) return null;
+  // 127: the phone's shell found no curl. Android does not promise one.
+  if (res.code !== 127) return `phone ${phone.index} could not reach /health.`;
+  const other = await execAdb(adb, [...shell, HEALTH_BY_NC]);
+  if (other.ok && /^HTTP\/1\.[01] 200\b/.test(other.stdout)) return null;
+  return `phone ${phone.index} has no curl, and /health gave no good answer through toybox nc. Report the phone's model and Android version.`;
 }
 
 export async function prepareAppOnPhone(
@@ -231,11 +249,13 @@ export async function prepareAppOnPhone(
   apkPath: string,
   execAdb: ExecAdb,
 ): Promise<string | null> {
-  const existing = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "path", APP_PACKAGE]);
-  if (!existing.ok || !existing.stdout.includes("package:")) {
-    if (existing.stderr.includes("pm failed")) {
-      return `Could not check whether the app is installed on phone ${phone.index}.`;
-    }
+  const listed = await execAdb(adb, ["-s", phone.serial, "shell", "pm", "list", "packages", APP_PACKAGE]);
+  // The name matches parts of names too, so a whole line has to be ours.
+  const rows = listed.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (!listed.ok || !rows.every((row) => row.startsWith("package:"))) {
+    return `Could not check whether the app is installed on phone ${phone.index}. Replug it and try again.`;
+  }
+  if (!rows.includes(`package:${APP_PACKAGE}`)) {
     const install = await execAdb(adb, ["-s", phone.serial, "install", apkPath]);
     if (!install.ok) {
       return `App install refused on phone ${phone.index}. Check the APK and ABI.`;
@@ -254,7 +274,7 @@ export async function prepareAppOnPhone(
     "-a",
     "android.intent.action.VIEW",
     "-d",
-    APP_LAUNCH_URL,
+    shellWord(APP_LAUNCH_URL),
     APP_PACKAGE,
   ]);
   if (!launched.ok) {

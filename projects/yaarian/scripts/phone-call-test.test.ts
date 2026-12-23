@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { likeAdb } from "./phone-adb-double.js";
 import {
   DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
   EXPECTED_APK_SHA256,
@@ -99,7 +100,7 @@ function createHarness(
     expectedApkSha256: EXPECTED_APK_SHA256,
     print: (line) => output.push(line),
     resolveAdb: () => "/usr/bin/adb",
-    execAdb: async (_adb, args): Promise<ExecResult> => {
+    execAdb: likeAdb(async (_adb, args): Promise<ExecResult> => {
       adbCommands.push([...args]);
       const joined = args.join(" ");
       if (joined === "devices") {
@@ -123,18 +124,18 @@ function createHarness(
         if (overrides.secondCtrlCDuringCleanup && !secondFired) { secondFired = true; ctrlCHandler?.(); }
         return { ok: true, stdout: "", stderr: "", code: 0 };
       }
-      if (joined.includes("shell pm path")) {
+      if (joined.includes("shell pm list")) {
         maybeCtrlC(6);
         if (overrides.failAtStep === 6) return { ok: false, stdout: "", stderr: `pm failed${leak}`, code: 1 };
         const installed = overrides.appInstalled !== false;
-        return { ok: installed, stdout: installed ? `package:/data/app/${APP_PACKAGE}/base.apk\n` : "", stderr: "", code: installed ? 0 : 1 };
+        return { ok: true, stdout: installed ? `package:${APP_PACKAGE}\n` : "", stderr: "", code: 0 };
       }
       if (args.includes("install")) { events.push("adb:install"); return { ok: true, stdout: "Success\n", stderr: "", code: 0 }; }
       if (joined.includes(`shell am force-stop ${APP_PACKAGE}`)) { events.push("adb:force-stop"); return { ok: true, stdout: "", stderr: "", code: 0 }; }
       if (joined.includes("shell am start")) { events.push("adb:launch"); return { ok: true, stdout: "Starting\n", stderr: "", code: 0 }; }
       if (joined.includes("/health")) return { ok: true, stdout: '{"ok":true}', stderr: "", code: 0 };
       return { ok: false, stdout: "", stderr: `unexpected adb: ${joined}`, code: 99 };
-    },
+    }),
     execLiveKit: async (cmd, signal) => {
       dockerCommands.push(`phone-test-livekit.sh ${cmd}`);
       if (cmd === "start") {
@@ -225,7 +226,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       ["-s", s, "shell", "curl", "-fsS", "http://127.0.0.1:3000/health"],
     ];
     const app = (s: string) => [
-      ["-s", s, "shell", "pm", "path", APP_PACKAGE],
+      ["-s", s, "shell", "pm", "list", "packages", APP_PACKAGE],
       ["-s", s, "install", h.apkPath],
       ["-s", s, "shell", "am", "force-stop", APP_PACKAGE],
       ["-s", s, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", APP_LAUNCH_URL, APP_PACKAGE],
