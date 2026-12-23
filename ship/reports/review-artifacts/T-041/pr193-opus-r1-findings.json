@@ -1,0 +1,101 @@
+{
+  "summary": "Round 1 Opus review of PR #193 (T-041 S1, practice-call contract) at 187a5253a9270a5f20afd7bd8a8b5cd69595c01b, base 20e28779. FAIL on one MAJOR: the accept stage does not recheck the shared language or the request's binding, although PROJECT.md says accepting rechecks eligibility and the design table lists both; its strict facts leave a server no way to pass them, and the PR text does not list the change. Everything else is MINOR. No unknown kind or stage, malformed value or thrown error ended in eligible. Friend calls are unchanged. No existing app or server code found that this breaks. 353 shared tests, typecheck and lint pass. 33 mutations were tried: of 30 in talk.ts and notifications.ts, 18 are caught by a named talk test and 12 survive; 3 in calls.ts are caught only by contracts.test.ts.",
+  "findings": [
+    {
+      "id": "F-T-041-1",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 149,
+      "title": "The accept stage does not recheck the shared language, the limits or the request's binding",
+      "evidence": "PROJECT.md: accepting happens 'in one transaction that rechecks eligibility', and the request's id, kind, caller and recipient are bound to the call. Design section 3, practice/accept: 'Same + requestStatus, !requestExpired, actorIsRecipient, bindingMatches (id, kind, caller, callee)', where 'Same' is the request column (sharedPracticeLanguage, withinLimits). PracticeAcceptFacts has none of languageShared, withinLimits or a binding fact, and it is strict, so a server that passes one gets a ZodError. With all the facts it does accept, the answer is eligible for a pair the request stage refuses with language_not_shared, or for a stored request of another kind (threat model TB2: 'a request used for another kind'). The database key planned for S2 would back up the binding, but nothing backs up the language. The PR body says all differences from the design are 'on the stricter side' and does not list this one. Fix: add languageShared and requestBindingValid to PracticeAcceptFacts with their existing reasons. For withinLimits, either add it or state in a comment why a limit counted at request time is not counted again.",
+      "test": "ship/reports/review-artifacts/T-041/pr193-opus-r1-accept-recheck.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-041-2",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 273,
+      "title": "'The one rule for every kind of call at every stage' is not complete for friend calls, and the comment does not say so",
+      "evidence": "For practice, accept includes who is acting, pending and expired, and token includes the session and the deadline. For friend, accept is only the ring rule and token/join only the token rule. Today's server checks the rest beside them: actor is the callee, state ringing and accept session (calls/routes.ts:495-509), the ring window in the UPDATE there, accept session and deadline (rooms/routes.ts:46-73), identity and room generation (rooms/join-check.ts:112-130). The closing comment names only 'state changes, one live call per person, the single use of a request' as left to the server. An S3 or S4 author who replaces the server's checks with this function would let the caller accept their own ringing call. The design table put callState, ringExpired, actorIsCallee, pastDeadline and acceptSessionMatches in the friend row; the PR body does not list that they were left out. Fix: list these friend checks in the comment on friendDecision.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-3",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 117,
+      "title": "The facts and reasons do not say whose state refused",
+      "evidence": "eitherSuspended, eitherRestricted and bothEmailConfirmed merge both people, and callerDeclaredAdult and calleeDeclaredAdult both give not_adult. The comment at line 172 says the other person's reasons are never sent to a client, but from email_not_confirmed or restricted a server cannot tell whether it is the asker's own state (which the app should explain, design section 3 rule 1) or the partner's (which must stay hidden). A route that maps email_not_confirmed to 'confirm your email' would reveal the partner's email state. Today's token route already sends eligibility.reason to the client (rooms/routes.ts:61). Fix before S3 to S6 build on it: split these facts into caller and callee, or state that a route must decide the asker's own state separately and never map these reasons to a reply.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-4",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 144,
+      "title": "Several facts can be filled in differently by two implementers",
+      "evidence": "withinLimits (144): no comment, constant or decision says which limits, whose, or over what period. eitherInLiveCall (145, 154): no comment on whether a ringing friend call counts (the design's live_slots says yes) or whether the call these two already share counts. On a repeated accept the request is no longer pending, so the accept stage answers request_closed; the design (5.2) wants the token stage for that, after checking that the actor is the recipient, because the token stage also passes for the caller. Nothing in the contract says this. identityBound (168) merges two checks the design keeps apart, identityBoundToParticipant and currentGeneration, so a server that checks only the call_participants row would report true for an old room. requestBindingValid (135) is explained only in the comment above the group. sessionAllowed and eitherSuspended are clear. Fix: one comment line per fact, and split identityBound.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-5",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 49,
+      "title": "'cancelled' and 'closed' do not match the design's stored statuses, and timing shows more than the comment claims",
+      "evidence": "The contract says cancelled is the asker's own act. The design (4.2 and 5.1, marked fixed) stores status 'cancelled' also when the recipient accepts someone else's request and the server closes the others. From that row S6 cannot tell the two apart: the asker would read that they cancelled, and so learn that the other person has just entered a call. S2 needs a stored cause, or another status for closures by the server. Also, the asker can infer more than 'cannot infer which' suggests: closed before expiresAt means a decline, block, busy or switch-off, closed at expiresAt means no answer, and an immediate refusal at creation excludes a decline. The recipient reads the same closed for a request they declined, one they missed and one the server withdrew, so the app cannot say 'you missed a request'. Fix: soften the comment, state what the recipient sees, and settle the stored cause in the S2 brief.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-6",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 276,
+      "title": "Three PROJECT.md rules are in no fact, no schema and no comment",
+      "evidence": "(a) 'A block in either direction, a suspension, or switching the feature off ... ends live calls of that kind': the comment at line 116 covers only the next token, join or rejoin, and LiveKit refreshes tokens for people already connected, so refusing the next join does not end the call. (b) 'A retry returns the same call only': only the retry of a create is described (line 44). (c) 'The request's id, kind, caller and recipient ... never change': requestBindingValid compares them, but nothing says a stored request may not be altered while pending (Carbon H-3). All three are in the spec or the design; the contract's closing comment should name them as the server's duty.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-7",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.ts",
+      "line": 63,
+      "title": "The contract does not say how the asker gets from an accepted request to its call",
+      "evidence": "TalkRequest has no callId, no reply shape is named for TalkRequestAction, and there is no talk event. After an acceptance the asker reads status accepted but has no call id for GET /v1/calls/:callId or the token route. TalkCallView carries requestId, so a read by request would work without changing a shape. Adding callId to the strict TalkRequest later is a contract change. Fix now, while nothing uses it: add an optional callId that is valid only when accepted, or name the route and reply in a comment.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-041-8",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+      "line": 87,
+      "title": "Twelve mutations survive the shared tests",
+      "evidence": "No shared test fails after any of these changes: status closed removed; status cancelled removed; TalkCallView state ended removed; action decline removed; action end added; MAX_TALK_REQUEST_TTL_SECONDS 300 to 86400; MAX_PRACTICE_CALL_MINUTES 60 to 600 (both tests use the constant they check); idempotencyKey any string; idempotencyKey optional; relationship reasons before not_participant at token and join; relationship reasons before not_recipient at accept; an optional, never-checked fact added to the accept stage. Fix: assert the exact option lists of the enums, the literal limits, one case with two wrong facts per stage, and that the keys of each facts schema equal the keys in the test table. Script: ship/reports/review-artifacts/T-041/pr193-opus-r1-mutate.mjs (run from data/<name>/ in the worktree).",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
