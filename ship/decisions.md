@@ -5513,3 +5513,9 @@ six are the recommended options"). The operator's message, quoted:
 - The session's reading, verbatim: "D-359 = (b) stop here; keep the design and the list code in their branches, no further reviews, no merge. D-360 = (a) one more small correction ('Back' no longer counts as read, plus the two small points and clearer wording), then fresh Opus and fresh Astra. D-356 = (a) accept it."
 - What it changes: T-046 stops; its branches stay as they are and nothing is deleted. T-033 S3e gets one last pass (brief T-033/s3e-fix3-brief.md, author eea53484). T-048 copies blocks in both directions as designed (4.1); F-T-048-92 is an accepted limit.
 - Still NOT answered, in the session's words: "D-309, D-315 question 1 (billing) and my question about merging #202 by hand are still unanswered. The two security steps of D-315 question 2 are with the user, not done as far as I know." Also open: D-352, D-364.
+
+## D-368 (2026-12-23, 08:27 EST): orchestrator (spec owner): the design of T-041 S5 is final; building starts
+
+- Second check by 53af719b (data/reviews/t041-s5-design-opus-r2.json, files in T-041/s5-design-opus-r2/): all 14 earlier findings are settled. New: F-T-041-995 MAJOR (the refused accept would have left the other person on "Connecting…"), caused by the checker's own earlier suggestion; 996 and 997 MINOR. I wrote the three sentences into revision 3: a refused accept answers 409 "not_accepted", one word for every reason.
+- Measured with a slow LiveKit: a block is stored after 0.2 s, or 5.8 s if the other person's hang-up already waits; a blocked call stays live 2.5 to 13.2 s, at worst about 25 s. Accepted; with a normal LiveKit it ends in the same request.
+- Order: S5d (app) now, by Helium (small, independent). S5-0 (my contract comments) and S5a after 09:21, by the author of S4d; S5b and S5c1 after S5a, S5c2 last. Each server slice gets a fresh Opus and a fresh Astra review.

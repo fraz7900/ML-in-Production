@@ -1,0 +1,13 @@
+
+=== row held, nobody else waits; 4-second rule on
+0.2 s block: 204, stored: 1, call: accepted
+0.2 s the other person meanwhile: GET accepted, token 403
+0.5 s the loop, row held: 55P03
+5.7 s the repair has let the row go
+5.8 s in the end: ended
+
+=== row held, the other person's hang-up already waits; 4-second rule on
+5.7 s the repair has let the row go
+5.8 s block: 204, stored: 1, call: ended
+11.5 s the other person's hang-up: 200
+11.5 s in the end: ended
