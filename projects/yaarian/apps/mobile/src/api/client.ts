@@ -43,12 +43,14 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
 }
 
+type QueryValue = string | readonly string[];
+
 export interface RequestSpec<T> {
   method: "GET" | "POST" | "PUT";
   path: string;
   /** Already validated with the shared request schema. */
   body?: unknown;
-  query?: Readonly<Record<string, string>>;
+  query?: Readonly<Record<string, QueryValue>>;
   /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
   authenticated?: boolean;
@@ -78,12 +80,14 @@ function extraHeaders(headers: Readonly<Record<string, string>> | undefined): Re
   return Object.fromEntries(byName.values());
 }
 
-function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
-  if (query === undefined || Object.keys(query).length === 0) return path;
-  const search = Object.entries(query)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join("&");
-  return `${path}?${search}`;
+function withQuery(path: string, query: Readonly<Record<string, QueryValue>> | undefined): string {
+  if (query === undefined) return path;
+  const pairs = Object.entries(query).flatMap(([key, value]) => {
+    const encodedKey = encodeURIComponent(key);
+    const values = typeof value === "string" ? [value] : value;
+    return values.map((item) => `${encodedKey}=${encodeURIComponent(item)}`);
+  });
+  return pairs.length === 0 ? path : `${path}?${pairs.join("&")}`;
 }
 
 const offerFor = (friendshipId: FriendshipId) => CallConsentOffer.refine((offer) => offer.friendshipId === friendshipId);
@@ -173,8 +177,8 @@ export class ApiClient {
       method: "GET",
       path: PATHS.discovery,
       query: {
-        ...(query.interests.length > 0 ? { interests: query.interests.join(",") } : {}),
-        ...(query.languages.length > 0 ? { languages: query.languages.join(",") } : {}),
+        ...(query.interests.length > 0 ? { interests: query.interests } : {}),
+        ...(query.languages.length > 0 ? { languages: query.languages } : {}),
         ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
         limit: String(query.limit),
       },
