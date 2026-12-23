@@ -5024,3 +5024,25 @@ six are the recommended options"). The operator's message, quoted:
 - Effect, checked in the diff: only its own uncommitted text in its own worktree was concerned; the pushed file holds only the intended addition. Nothing of anybody else was changed or lost. The agent has been told.
 - dcg also stopped my own first try to write this entry (code 268623), because the text quoted that git command. No git command was involved. I wrote the entry with the edit tool, my normal way to write this log, and did not use the code. D-162 covers source and test files in a worktree, not this log, so it is reported here.
 - #205 has 646 added lines, above the 450 at which the agent should have stopped to ask (about 100 are production code, the rest tests). It stays one pull request, because the tests prove one rule and a split would separate the rule from its proof.
+
+## D-299 (2026-12-23, 01:34 EST): orchestrator, applying D-269: the design of T-041 S4 is accepted
+
+- Basis: `ship/reports/review-artifacts/T-041/t041-s4-rooms.md` (e01bf951, by Opus a37ab60c). I read all of it. No code of it was run yet; the note says so.
+- 1. Token and join check decide by the kind of the call through one function; friend calls stay as they are; an unknown kind is refused.
+- 2. The server ends an accepted call after LiveKit has answered for at least 120 seconds, without a break, that fewer than two people are in it. An error, a new token, an allowed join or a server restart starts the 120 seconds again. This carries out D-292 point 5 and widens "empty" to "one person alone", which needs the human's answer (D-300).
+- 3. Attendance is written for practice calls only. How long it is kept is not decided; that is due before practice calls are switched on.
+- 4. Migration 028 adds `accounts.email_confirmed_at`: a time, never an address. Nothing writes it before the email task, so practice calls stay refused until then (D-252).
+- 5. Four pull requests: S4a (028), S4b (kinds), S4c (attendance), S4d (the loop, off by a flag and refused in staging and production until D-300 question 2 is answered).
+
+## D-300 (PENDING) (2026-12-23, 01:34 EST): two questions to the human about calls in which somebody is missing
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. Full text: section 10 of the design named in D-299.
+- Question 1: two people accepted a call, but only one is in it. What should happen?
+  - (a) (recommended) The server ends the call after 2 minutes alone; the app shows "Waiting for ..." and then "... is not connected. The call ended."
+  - (b) The same after 5 minutes.
+  - (c) Only a call with nobody in it is ended. One person can wait until the limit (friend call 120 minutes, practice call 30), and the missing person cannot be called by anybody for as long.
+- Question 2: may the new check "is anybody in this call?" run on the real servers (staging and production)? D-188 keeps the older sweep off there. The new check removes nobody; it only ends a call after two minutes of clear answers that fewer than two people are in it.
+  - (a) (recommended) Yes, for this check only, after both reviews and one test against a real LiveKit.
+  - (b) No. An abandoned call can then block both people for up to 120 minutes, so calls should not be switched on.
+- Answer: (open)
+- It holds back only: building S4d with other values than (a), and switching calls on. S3b, S4a, S4b and S4c go on.
