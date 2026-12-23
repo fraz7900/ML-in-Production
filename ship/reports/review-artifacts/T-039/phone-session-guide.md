@@ -7,11 +7,12 @@
 ## Three rules
 1. Only this one test: no second test folder, no other program that uses the phones.
 2. Both USB cables stay plugged in from the first Start to the end.
-3. If anything is strange or you still hear sound when you should not: press **Ctrl-C once** in the window on the computer. It closes the app on both phones, and the microphones stop. Wait until it says that it is finished, then write to the orchestrator.
+3. If anything is strange or you still hear sound when you should not: press **Ctrl-C once** in the window on the computer. It closes the app on both phones, and the microphones stop. No last line says "finished": it is finished when you can type in the window again. Then write to the orchestrator.
 
 ## Before you begin
 - Two people are best. The app does not ring: phone B only shows the call, for 60 seconds.
 - Bluetooth off, no headset, volume up, both screens awake. The phones as far apart as the cables allow, otherwise you hear each other through the air.
+- After you start the command, about ten seconds may pass after "Step 1" without a new line. That is normal.
 - During a call do not press Back or Home, and do not lock the phone.
 
 ## The steps (phone A calls, phone B answers)

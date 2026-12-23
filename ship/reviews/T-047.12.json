@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "8fc93ab207680537132a636b507beaa2045afcaf",
+  "base": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7b95d26-175d-4e54-911a-0f1171e4f56a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T20:35:14.985866+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8fc93ab2 (object 097613cf..8fc93ab2, mainly 3dd5dbea..8fc93ab2). No BLOCKER or MAJOR. 181 and 182 are fixed: every fresh or enlarged limit from the first review turns its test red, also with the second lock let go 160 ms or 1 s late, and so do my own variants (budget 100 ms too large, limit left out, one second more on the statement limit or on the barrier locks). 184 and 186 are fixed. 185 is answered in the text; I did not repeat the load rounds. 183 stays open as the text says. Three new MINOR: a look about 0.45 s late turns the new join-removal check red on correct code (261), a limit of 0, which Postgres reads as no limit, passes the new checks (262), and one sentence of the text is not true (263). Run: the three unchanged files at head in a scratch copy, 35 of 35 green in 54 s; then single tests with faults and delays, one worker per run, at most two runs at once; tsc for the backend and eslint for five changed files clean. The recording pool did not change the pool's behaviour in anything the server uses: instanceof Client, release and errors pass through, and closing the listener drains the recorded pool. Clocks: the server's deadline starts before the Postgres wait that is measured, so rounding and clock offsets do not matter; only a clock step during the test could. Not verified: load rounds, the time table, the child-process faults other than extra seconds, scripts/check.sh, the full suite.",
+    "findings": [
+      {
+        "id": "F-T-047-181",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 521,
+        "title": "A 160 ms late second release hides the per-wait deadline fault",
+        "evidence": "[ordinary mistake] Closed. A fresh 650 ms per wait is red with the overall deadline intact (650 against 480 allowed), also with b 1 s late, and with the overall deadline moved by 5 s and b 160 ms or 1 s late (650 against 491 and 495). With that fault and the look 300 ms late it is red with 204. My variants: 100 ms too much is red (564 against 493), a left out limit is red. The version at 3dd5dbea is still green with the fault and b 160 ms late, so the new check is what catches it.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/join-removal.test.ts \"timeout with an uncertain listing\" \"FAULT=perWait LATE_B=1000\" \"FAULT=perWaitNoDeadline LATE_B=160\" \"FAULT=perWaitNoDeadline LATE_B=1000\" \"FAULT=plus100\" \"FAULT=skip\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 127,
+        "title": "1421 accepts an extra second on the initial read",
+        "evidence": "[ordinary mistake] Closed. The reviewer's fault is red in 1421 (2993 against 2000) and in r2 1161 (5966 against 5000). One second more on the barrier locks is red in the reset test (2498 against 1500). One second more on the statement limit alone is red in all three. The child-process tests are not covered; see 263 for what the text says about them.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/pr139-r3-repro.test.ts \"1421\" \"FAULT=plainPlus\" \"FAULT=statementPlus\"; bash try.sh src/pr139-r3-repro.test.ts \"the reset statements\" \"FAULT=barrierPlus\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-183",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 46,
+        "title": "A late second observation can still fail on correct code",
+        "evidence": "[ordinary mistake] Known and stated truthfully in the text. On correct code a second look 2.0 s late is green and 2.6 s late is red with \"no lock wait seen on friendships\".",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/pr139-r2-repro.test.ts \"1141\" \"SECOND=2000\" \"SECOND=2600\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-184",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 524,
+        "title": "Poll errors can bypass lock and listener cleanup",
+        "evidence": "[ordinary mistake] Closed. With a look that rejects, the test is red after 180 ms, the listener is closed and the file ends normally, which needs both connections back in the pool. With a server that never answers it is red after 10.9 s with the message \"no answer, or not 503\", the listener closed and no connection left. The setup before the try (two connects, BEGIN, the two locks) is still outside it, as at the base.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/join-removal.test.ts \"timeout with an uncertain listing\" \"LOOKFAIL=1\" \"FAULT=hang\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-185",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 60,
+        "title": "Five revised tests lack ten reported loaded passes on their current schedules",
+        "evidence": "[ordinary mistake] The text now reports ten rounds of the three files on the final version. git diff e976f289..8fc93ab2 confirms that consent-migration and join-check have not changed since their earlier rounds. I read the claim and did not repeat the rounds (no load runs allowed).",
+        "test": "git diff --stat e976f289..8fc93ab2",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-186",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 89,
+        "title": "The timing inventory misses short limits in files already listed",
+        "evidence": "[ordinary mistake] All three places are in the list, and the lines and numbers match the code at head: backend.test.ts:1986 (1500 ms), consent-v3-routes.test.ts:323 to 326 (150 ms), consent-era.test.ts:159 (1200 ms plus 350 ms). Repairing them belongs to a later slice.",
+        "test": "Read the three places at 8fc93ab2.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 520,
+        "title": "A look about 0.45 s late turns the new limit check red on correct code",
+        "evidence": "[ordinary mistake] Lock a is held 150 ms after the look, inside a budget of 650 ms. If the look comes about 450 ms late, the first wait uses up the whole budget, the server correctly answers 503 without a second wait, and the test fails with \"no lock limit set for the second wait: expected 0 to be greater than 0\". Measured on unchanged server code: 300 and 400 ms green, 450 and 500 ms red, 600 ms red with \"no lock wait seen\". The version at 3dd5dbea is green at 450, 500 and 550 ms, so this pass made the room smaller. The room is much smaller than the 2.4 s of 183, and the text neither lists it under the remaining risks nor fits it: it says a busy computer can only make the limit smaller. MINOR like 141, whose room was 250 ms; the ten reported rounds did not hit it. Possible repair, not tried: since the limit is now judged directly, use a budget of some seconds and let b go only after the answer. Otherwise name the room in the text.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/join-removal.test.ts \"timeout with an uncertain listing\" \"LOOK=400\" \"LOOK=450\" \"LOOK=500\"; the same with src/prev-join-removal.test.ts for 3dd5dbea",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 47,
+        "title": "A limit of 0 means no limit in Postgres and passes the new checks",
+        "evidence": "[ordinary mistake] Both checks ask only for \"at most\". lock_timeout = 0 switches the limit off, so the worst value counts as the best. Setting 0 for the second wait leaves the uncertain-listing test green, also with b 1 s late (LIMITS 0, ALLOWED 419), because the overall deadline still answers 503. A lock limit of 0ms leaves 1421, 1161 and the reset test green; both limits at 0ms leave 1161 green, while 1421 catches that by its time limit. Such a 0 can really arise: rounding down in limitWaits gives it if the guard \"left < 1\" is lost. As far as I can read, the base would not have noticed it either, so nothing got weaker. Repair: also require every limit to be greater than 0, at recording-pool.ts:47 and 48 and join-removal.test.ts:521.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/join-removal.test.ts \"timeout with an uncertain listing\" \"FAULT=zero\" \"FAULT=zero LATE_B=1000\"; bash try.sh src/pr139-r3-repro.test.ts \"1421\" \"FAULT=zeroLock\"; bash try.sh src/pr139-r2-repro.test.ts \"1161\" \"FAULT=zeroBoth\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 16,
+        "title": "The text says a 10 s check would notice an extra second in the child-process tests; it does not",
+        "evidence": "[ordinary mistake] With one second more on the whole budget (6 s instead of 5 s) in the child, r3 1141, r3 1401 and r2 1141 all stay green. r3 1401 stays green with three seconds more, r2 1141 with two. r2 1141 has no 10 s check of its own, only Fastify's deadline in the child. The base versions of r3 1141 and 1401 are green with one second more as well, so the tests did not get weaker; only the sentence is wrong. The brief (point 2) asked what notices an extra second there. The true answer is nothing in these tests: they notice only a total that passes 10 s.",
+        "test": "In data/t047-s3-opus-r3: bash try.sh src/pr139-r3-repro.test.ts \"1141: three|1401\" \"EXTRA=1000\"; bash try.sh src/pr139-r2-repro.test.ts \"1141\" \"EXTRA=1000\" \"EXTRA=2000\"; bash try.sh src/base-r3.test.ts \"1141: three|1401\" \"EXTRA=1000\"",
+        "decision": null
+      }
+    ]
+  }
+}
