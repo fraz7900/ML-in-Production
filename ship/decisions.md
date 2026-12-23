@@ -5069,3 +5069,8 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: task T-046 (spec `tasks/T-046.md`, basis section 6 of the plan in `ship/reports/review-artifacts/T-046/`). Folder `mlship/yaarian-offload/`.
 - Order: code after the present batch (#197, #200 to #206). Only the read-only design note (S0) starts now, on an idle Opus seat: it needs no Gemini quota and holds nothing up.
 - Choice of the orchestrator: pull requests that touch `tools/yaarian-offload/**` are merged by the human only, so the standing merge script must skip them.
+
+## D-304 (2026-12-23, 02:03 EST): orchestrator: two large pull requests stay whole
+
+- #201 (T-039 S3, Android bridges, 1,009 added lines) and #206 (T-041 S3b, calls know their kind, 511 added lines) are above the target of about 400 lines. Most of it is tests: in #206 about 180 lines are production code.
+- They stay one pull request each, because a split would separate the code from its proof. No review rule changes: each gets its fresh Opus and fresh Astra review.
