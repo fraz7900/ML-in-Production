@@ -26,7 +26,13 @@ function recording(lines: readonly string[], pack: string): Answer {
   let unread = false;
   for (at += 1; at < lines.length && lines[at] !== ""; at += 2) {
     const active = RECORDER.exec(lines[at]!)?.[1];
-    const config = CONFIG.exec(lines[at + 1] ?? "");
+    const next = lines[at + 1] ?? "";
+    // A recorder that was made and never started has this line instead. An active one like it could be ours.
+    if (active !== undefined && next === "no config") {
+      if (active === "true") unread = true;
+      continue;
+    }
+    const config = CONFIG.exec(next);
     if (active === undefined || !config) {
       unread = true;
       break;

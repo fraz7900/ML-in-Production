@@ -1,6 +1,8 @@
 /**
  * The reader of the phone's line, format version 1 (ship/reports/review-artifacts/T-039/t039-s4-line-format.md).
  * Strict: what is not a valid line is dropped unread; only its number is counted.
+ * It takes the MESSAGE of a log line, so the caller passes only messages of the tag ReactNativeJS from our own
+ * app's process (`adb logcat -v raw` prints exactly the message).
  */
 import { z } from "zod";
 
@@ -54,15 +56,14 @@ export interface PhoneStream {
   invalid: number;
   /** Lines lost before the line with this place in `lines`. */
   gaps: Array<{ before: number; missing: number }>;
-  /** The numbers went back: the app was started anew and the attempt ended. Nothing after that is kept. */
+  /** The numbers or the phone's time went back: the app was started anew and the attempt ended. Nothing after that is kept. */
   restarted: boolean;
 }
 
 /** undefined: not a line of ours. null: ours but invalid. */
 export function parseHarnessLine(raw: string): HarnessLine | null | undefined {
-  const at = raw.indexOf(PREFIX);
-  if (at < 0) return undefined;
-  const text = raw.slice(at).trimEnd();
+  if (!raw.startsWith(PREFIX)) return undefined;
+  const text = raw.trimEnd();
   if (text.length > MAX_LINE) return null;
   try {
     return harnessLine.safeParse(JSON.parse(text.slice(PREFIX.length))).data ?? null;
@@ -81,7 +82,10 @@ export function readPhoneStream(received: ReadonlyArray<{ at: number; text: stri
       stream.invalid += 1;
       continue;
     }
-    if (last !== undefined && line.n <= last) {
+    // The same line again (the log was read twice) says nothing new.
+    const same = JSON.stringify(line);
+    if (stream.lines.some((kept) => kept.line.n === line.n && JSON.stringify(kept.line) === same)) continue;
+    if (last !== undefined && (line.n <= last || line.t < stream.lines.at(-1)!.line.t)) {
       stream.restarted = true;
       break;
     }
