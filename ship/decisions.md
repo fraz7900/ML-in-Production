@@ -4923,3 +4923,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - The WSL backup finished at 23:30 EST with all 138 items verified. The hold on local full suites and Gradle builds is lifted.
 - claude5 was reset by the human and gets Opus reviews and design consults. Implementation stays on Helium (D-237, D-281). claude4 is not counted on until its own reset (Dec 23, 10:00).
+
+## D-285 (2026-12-22 23:58 EST): orchestrator, applying D-269: one last narrow pass on #167, by removing the risky steps
+
+- Situation: #167 (two-phone LiveKit setup) failed again after its fix pass, on one new MAJOR: F-T-020-401, a retried step can leave the shared LiveKit stopped. The review protocol then allows: accept as a limitation, one narrow extra pass, split, or stop.
+- Choice: one narrow extra pass (recommended), with a simpler design. The test's LiveKit runs beside the shared one on ports 17880 and 17881, which #190 proved to work. The runbook then never stops, restores or removes anything shared, and never removes a container at all.
+- Also accepted: `infra/docker-compose.two-phone.yml` belongs to T-020 although the task named only apps/mobile (F-T-020-394).
+- If this pass fails on a BLOCKER or MAJOR, there is no further pass: the runbook is parked and the phone test gets its own small setup in T-039 S4.
