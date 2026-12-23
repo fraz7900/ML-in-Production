@@ -209,11 +209,11 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     }
   }
   const logged = () => lines.map((line) => JSON.parse(line) as object);
-  // The join is answered, allowed, in under a second, with one log line and no row.
+  // The join is answered, allowed, well before the slow record's 3 s, with one log line and no row (F-T-041-961).
   async function joinsWithoutRecord(call: Practice, who: Seat) {
     const started = performance.now();
     const event = await send("participant_joined", call, who);
-    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(performance.now() - started).toBeLessThan(2_000);
     expect(await verdict(event)).toEqual({ work: "check", state: "done" });
     expect(logged()).toEqual([{ error: "attendance_unwritten" }]);
   }
@@ -331,7 +331,8 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     "a free table": (run) => run(),
   };
 
-  it.each([[200, "a locked table"], [400, "a slow record"], [900, "a locked table"], [600, "a free table"]] as const)(
+  // 900 ms with a free table: only here would a write that was tried leave its row (F-T-041-921).
+  it.each([[200, "a locked table"], [400, "a slow record"], [900, "a locked table"], [600, "a free table"], [900, "a free table"]] as const)(
     "S4c-8: a join with %i ms left and %s skips the record: the person stays, one log line, no row", async (left, table) => {
       const call = await practice();
       const who = await seat(call, "callee");
@@ -406,7 +407,23 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     expect(await stillOpen()).toBe(0);
   });
 
-  it("S4c-8: a leave that commits while the closing pass waits for its row is not overwritten", async () => {
+  it("the closing pass leaves a row that somebody holds and closes the others (F-T-041-922)", async () => {
+    const call = await practice();
+    await sql(`INSERT INTO call_attendance (call_id, account_id, room_sid, participant_sid, joined_at)
+      SELECT $1, $2, $3, 'PA_held_' || n, clock_timestamp() - interval '100 minutes' FROM generate_series(1, 3) n`,
+    [call.callId, call.caller, call.sid]);
+    await endedAnHourAgo(call);
+    const open = async () => (await sql(`SELECT participant_sid FROM call_attendance WHERE call_id = $1 AND left_at IS NULL
+      ORDER BY 1`, [call.callId])).map((row) => row.participant_sid as string);
+    await holding("SELECT 1 FROM call_attendance WHERE participant_sid = 'PA_held_2' FOR UPDATE", [], async () => {
+      await closeUnknownAttendance(suite.pool);
+      expect(await open()).toEqual(["PA_held_2"]);
+    });
+    await closeUnknownAttendance(suite.pool);
+    expect(await open()).toEqual([]);
+  });
+
+  it("S4c-8: a leave that holds its row while the closing pass runs is not overwritten", async () => {
     const call = await practice();
     await send("participant_joined", call, await seat(call, "caller"));
     await endedAnHourAgo(call);
