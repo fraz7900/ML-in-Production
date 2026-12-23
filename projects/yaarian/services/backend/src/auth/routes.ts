@@ -17,7 +17,7 @@ import { lookupSession, type Session } from "./session-lookup.js";
 
 export type { Session };
 
-const SESSION_TTL_SECONDS = (30 * DAY_MS) / 1000;
+const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
@@ -44,15 +44,18 @@ export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter
     const body = parse(RegisterRequest, request.body);
     if (containsObviousNameOrPlace(body.handle)) throw new HttpError(400, "invalid_request");
     await rate.check("registerGlobal", "all");
-    await rate.check("register", body.installId.toLowerCase());
+    const installId = body.installId.toLowerCase();
+    await rate.check("register", installId);
+    // Only the hash goes to the database, so no statement, error or log of it can show the id.
+    const installHash = digest(installId);
     const result = await transact(pool, async (db) => {
       const accountId = newOpaqueId("acct");
       const sessionToken = `yr1_${randomBytes(32).toString("base64url")}`;
-      const expiresAt = new Date((await dbNow(db)).getTime() + 30 * DAY_MS);
+      const expiresAt = new Date((await dbNow(db)).getTime() + SESSION_TTL_SECONDS * 1000);
       const inserted = await one(db, `
-        INSERT INTO accounts (id, install_id, handle, client_version, terms_version, declared_adult)
+        INSERT INTO accounts (id, install_hash, handle, client_version, terms_version, declared_adult)
         VALUES ($1, $2, $3, $4, $5, true) ON CONFLICT DO NOTHING RETURNING id
-      `, [accountId, body.installId, body.handle, body.clientVersion, body.acceptedTermsVersion]);
+      `, [accountId, installHash, body.handle, body.clientVersion, body.acceptedTermsVersion]);
       if (!inserted) throw new HttpError(409, "conflict");
       await db.query("INSERT INTO sessions VALUES ($1, $2, $3)", [digest(sessionToken), accountId, expiresAt]);
       return RegisterResponse.parse({

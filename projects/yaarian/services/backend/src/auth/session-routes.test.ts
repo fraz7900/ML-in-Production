@@ -124,8 +124,8 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     const body = RenewSessionResponse.parse(raw);
 
     const renewedAt = new Date(body.expiresAt).getTime();
-    expect(renewedAt).toBeGreaterThanOrEqual(before.getTime() + 30 * DAY_MS - 1_000);
-    expect(renewedAt).toBeLessThanOrEqual(after.getTime() + 30 * DAY_MS + 1_000);
+    expect(renewedAt).toBeGreaterThanOrEqual(before.getTime() + 365 * DAY_MS - 1_000);
+    expect(renewedAt).toBeLessThanOrEqual(after.getTime() + 365 * DAY_MS + 1_000);
     expect(renewedAt).toBeGreaterThan(oldExpiry.getTime() + 28 * DAY_MS);
 
     const stored = await sessionExpiry(tokenHash);
