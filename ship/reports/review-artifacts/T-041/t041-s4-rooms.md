@@ -140,6 +140,7 @@ They read "The call ended." if the `call.ended` event comes first, otherwise tod
 | LiveKit unreachable | the loop ends nothing; more than 10 s without an answer starts the wait again. At the deadline `expireCall` ends the call; clean-up and provisioning records stay until reconciled (D-001) | connected audio goes on (D-004) |
 | missed webhook; server restart | no effect; the wait starts again | nothing |
 | room never created (uncertain create) | LiveKit answers "no such room": ends. The provisioning record is not touched; the clean-up handles it as after a hang-up | "ended" |
+| somebody comes back again and again, each time for less than 3 s | can end although they came back: only a look that sees two people starts the wait again, an allowed join does not. To be decided before the app learns to rejoin (F-T-041-843) | today the app ends the call on a full drop (D-280), so it should hardly happen |
 
 **It cannot end a talk:** two people in one answer delete the count. **What is left:** between the last look and the commit (normally milliseconds, at most 3 s) the second person can arrive while their join event is lost or still waiting. Then the call ends although both have been there for up to 3 s.
 The end is `finishCall(..., "ended", "lost")`, so S0-12 of S3a needs no exception. Friend rows keep `end_kind` NULL (S3 note). The wire reason stays `ended`.
