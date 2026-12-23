@@ -11,7 +11,8 @@ Stacked on #204. Two new files in `projects/yaarian/scripts/`; no existing file 
 - **Handshake (on by default).** The first bytes towards the target on a new connection wait one round trip more.
 - **Rate limit.** One per direction for all ports and connections, which take turns in pieces of 1/20 s. A message of n bytes never arrives sooner than n / rate. Measured: 80,000 bytes at 16,000 bytes/s took 5,044 ms (ideal 5,000).
 - **Hold.** The model is a dead link: whatever had not arrived when the hold began, or is sent during it, sets out when it ends and takes its full delay from then, and an unfinished handshake starts over. A new hold is accepted when the last one is over. With a rate limit, the time that pieces had booked before the hold is booked again from its end, in the same order, so a hold shorter than a piece costs its time too.
-- **Settings around a hold.** What had not arrived takes the rate and the delay that hold when it sets out again, also when they are changed just before the hold or during it. A connection cut off during a hold costs the others nothing. Outside a hold, a piece already booked keeps its rate (at most 1/20 s of bytes), and bytes already sent keep their delay; a rate raised while they wait for their turn applies to them.
+- **Change settings only between two measurements, with no traffic running.** A rate that is **raised** while traffic is running makes the link look better than it is, by up to about one delay (about half a second measured, up to about one second possible).
+- **Settings around a hold.** What had not arrived takes the rate that holds when it sets out again, also when it is changed just before the hold or during it. A connection cut off during a hold costs the others nothing. A delay lowered around a hold does not reach waiting bytes that have no booking yet, and with a rate limit a hold on a quiet link keeps the link busy for one old delay: both make it look worse than it is, the safe direction.
 - **Memory.** About 1 MiB per direction per connection waits in the program, then the sender is paused. Above that, a body takes longer than one delay (5 MB at 150 ms: about 760 ms). For the messages of a call this does not matter.
 
 ## What it does not imitate
@@ -32,7 +33,7 @@ Stacked on #204. Two new files in `projects/yaarian/scripts/`; no existing file 
 4. For a hold, call `slow.hold(seconds)` on each phone's instance.
 
 ## Tests
-`cd projects/yaarian && node_modules/.bin/tsx --test scripts/phone-test-delay.test.ts` (about 12 s). GitHub typechecks and lints these files but does not run the tests in `scripts/`.
+`cd projects/yaarian && node_modules/.bin/tsx --test scripts/phone-test-delay.test.ts` (about 17 s). GitHub typechecks and lints these files but does not run the tests in `scripts/`.
 
 ## Dependency report
 No package added or changed.
