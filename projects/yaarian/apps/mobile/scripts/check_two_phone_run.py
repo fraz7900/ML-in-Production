@@ -15,8 +15,13 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+
+java = tempfile.TemporaryDirectory()  # fake JAVA_HOME: CI must not depend on a system java
+(Path(java.name) / "bin").mkdir()
+(Path(java.name) / "bin/java").touch(mode=0o755)
 
 mobile = Path(__file__).resolve().parent.parent
 root = mobile.parent.parent
@@ -70,7 +75,7 @@ source "$0"
 def invoke(*args, fault="", **env):
     result = subprocess.run(
         ["/bin/bash", "-c", STUBS, SCRIPT, *args, "fakeA", "fakeB"],
-        env=dict(PATH="/usr/bin:/bin", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault, **env),
+        env=dict(PATH="/usr/bin:/bin", JAVA_HOME=java.name, ANDROID_HOME="/usr", FAULT=fault, **env),
         capture_output=True,
         text=True,
         timeout=10,
@@ -86,7 +91,7 @@ def invoke_logged(*args, fault=""):
     """Like invoke, but also returns the full log (needs the message, not only the reverse trace)."""
     result = subprocess.run(
         ["/bin/bash", "-c", STUBS, SCRIPT, *args, "fakeA", "fakeB"],
-        env=dict(PATH="/usr/bin:/bin", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault),
+        env=dict(PATH="/usr/bin:/bin", JAVA_HOME=java.name, ANDROID_HOME="/usr", FAULT=fault),
         capture_output=True,
         text=True,
         timeout=10,
@@ -101,7 +106,6 @@ def writes(trace):
 
 class Helper(unittest.TestCase):
     def test_controls(self):
-        self.assertTrue(Path("/usr/bin/java").exists(), "fixture requires /usr/bin/java")
         self.assertEqual(invoke("--check-only"), (0, []))
         self.assertEqual(invoke(fault="offline"), (1, []))
         self.assertEqual(invoke(fault="reverse", LISTMODE="other")[0], 1)
