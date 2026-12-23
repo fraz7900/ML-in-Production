@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "b4519a2feac0b51545808a9ffe072aadb62798ca",
+  "base": "3dd5dbea7d273e117f1dedb421a5c9d79e1daea4",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "bafc6525-a708-4762-a5d3-1f1559dad0ee"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:36:46.345648+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b4519a2f (3dd5dbea..b4519a2f), five new findings, all MINOR. Every old fault put back turns the changed tests red for the right reason without a delay. With the look late, round-3 1141 and the uncertain listing (up to 2 s) stay red on the fault and green on correct code. One blind spot is left: consent-era 'ONE budget' is green with its fault in place when the ANSWER of the look is handled 1.2 s late (221). budget.test 47 no longer sees a 250 ms statement slack that the old test caught (222). The 5 s connect limit is right but does not help alone, because the third connection of each suite keeps a 2.5 s limit (223). A startup child that never says 'up' is ended after 30 s and the test is red, but the message does not say why (224). 165, 201 and 202 are fixed. One loaded round of the six files was green (77 tests); backend typecheck and eslint on the seven files pass. Not verified: full suite, scripts/check.sh, CI, the author's three loaded rounds, the 12 s late start of round 3.",
+    "findings": [
+      {
+        "id": "F-T-047-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-era.test.ts",
+        "line": 160,
+        "title": "The ONE-budget test passes with its old fault when the answer of the look is handled more than about 1 s late",
+        "evidence": "[ordinary mistake] The hold is 2 s minus the age of the wait at the moment Postgres looked, counted from the moment the test handles the answer. With the answer 1.2 s late the fence is let go at 3.2 s, after the 3 s budget, so the first wait alone uses up the budget and the second wait never happens. Measured with a budget per wait in place: no delay red (5046 ms), look 1.5 s late red (5025 ms), answer 0.8 s late red (5817 ms), answer 1.2 s late GREEN (3223 ms). Correct code is green in the same case, so nothing shows that the test proved nothing. The comment 'let go 2 s after it started, however late it is seen' is therefore not true, and the text names only the late look. Round-3 1141 does not have this gap, because it insists on seeing the second wait. MINOR: it needs a stall of over 1 s at one spot, and the round-3 test guards the shared budget too. Fix tried: lockWait returns the age plus the time from asking to having the answer (Date.now() before the query). Then the fault is red (5031 ms) and correct code green (3005 ms) with the same 1.2 s delay; it helps every user of lockWait.",
+        "test": "data/t047-s4-opus-r1/batch2a.sh (LATE_REPLY=1200 go.sh f2 'ONE budget' src/consent-era.test.ts); the fix: fix.py and batch3b.sh. Copies come from build.py.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-222",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/budget.test.ts",
+        "line": 47,
+        "title": "A statement slack of 250 ms in the budget helper is no longer noticed",
+        "evidence": "[ordinary mistake] The room above the budget grew from 130 to 400 ms. With statement_timeout set to the remaining time plus 250 ms, the old test is red (556 ms, limit 430) and the new one green (2256 ms, limit 2400). pr122-astra-501, -502, -503 and pool-isolation are green with it too. 250 ms is the margin that consent/era.ts uses, so it is a likely thing to copy. The faults named in the text (no statement timeout; 500 ms slack) are still red, the latter by only 106 ms. On the other side, correct code is red when the outcome is seen 450 ms late, so moving the limit only trades one error for the other. MINOR: a 250 ms overrun of budgets of 1.5 to 10 s does little harm. Suggested, tried and independent of time: inside transactWithin read the setting (SELECT setting::int FROM pg_settings WHERE name = 'statement_timeout') and expect at most the budget: 1999 on correct code, 2248 with the slack. The elapsed limit can then be wider.",
+        "test": "data/t047-s4-opus-r1/batch1a.sh (go.sh f3 'waits twice' src/budget.test.ts src/old-budget.test.ts); the suggestion: slack.py, go.sh f3 'slack probe' src/d-slack.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "data/pr-t047-s4-body.md",
+        "line": 58,
+        "title": "The recommended 5 s connect limit covers two of the three connections a suite opens",
+        "evidence": "[ordinary mistake] After the two pools in test-db.ts, isolatedDatabase connects a third time: migrate(pool) through createAppPool, whose limit is the product constant POOL_CHECKOUT_TIMEOUT_MS = 2500 (db.ts:18). Behind a local proxy that makes each connect 3 s late: today the suite fails after 2.5 s at test-db.ts:19; with 5 s in a copy of test-db.ts it still fails, after 8.6 s, now in db.ts:60 called from migrate. So 5 s helps when only the first or second connect is slow. The rest holds: with Postgres silent the suite fails after 5.0 s and the error names the connection, and 10 s each would leave too little of the 15 s. The text should name the third connection, and the later change should decide on it (for example a limit for the suite's pool only). The product constant should not change for this.",
+        "test": "data/t047-s4-opus-r1/connect.sh with head/services/backend/src/d-connect.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-224",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.test.ts",
+        "line": 35,
+        "title": "A startup child that was killed gives a message that does not say so",
+        "evidence": "[ordinary mistake] The test always ended: a child that never says 'up' is killed after 30.0 s, one that hangs after 'up' after 10.1 s, both inside the 40 s limit. Both give only \"expected '' to be 'deploy_env_required\\n'\", which looks like a wrong output and not like a hang or a slow computer. The old test had the same message, so nothing got worse. Suggested: also return the signal and whether 'up' was seen, and expect them first with a message. Read, not run: a child that is up only after 20 s gets less than the promised 10 s, because the outer 30 s still counts.",
+        "test": "data/t047-s4-opus-r1/batch3b.sh (APP_PRE=100000) and batch3a.sh (APP_POST=100000)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "data/pr-t047-s4-body.md",
+        "line": 14,
+        "title": "The text leaves out one changed test and one limit",
+        "evidence": "[ordinary mistake] (1) The F-T-029-502 test (budget.test.ts:84) uses the same constant, so its budget also went from 300 ms to 2 s and it takes 2.0 s instead of 0.3 s. The table and the proof do not name it. It still catches its fault: 409:conflict instead of 503:internal, old and new. (2) The uncertain-listing test is green with its fault in place when the look comes 2.6 s late, because the first lock is then let go after the 3 s budget. The code comment says 'about 2 s late', the text does not name the limit. The other statements that I checked are true: 62 and 39 lines, 77 tests, the old-test columns that I repeated, and the file times within about 2.5 s.",
+        "test": "data/t047-s4-opus-r1/batch1a.sh (go.sh f4 'F-T-029-502' ...) and batch2b.sh (JOIN_LATE=2600 go.sh f1 'uncertain listing' src/join-removal.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-era.test.ts",
+        "line": 134,
+        "title": "The list of tests that stay at risk misses some of the tightest ones",
+        "evidence": "[ordinary mistake] Listed since S3; the tightest ones are now repaired. With the read 400 ms late, consent-era 133 and 173 are green on correct code and the old versions red. budget 47 is green with the outcome 200 ms late, the old version red. Their old faults are red without a delay.",
+        "test": "data/t047-s4-opus-r1/batch1a.sh, batch1b.sh, batch2a.sh (READ_LATE=400), batch2b.sh (OUT_LATE=200)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 495,
+        "title": "The uncertain-listing test is red on correct code when the look comes after its 650 ms budget",
+        "evidence": "[ordinary mistake] With the look 0.7 s and 2 s late the new test is green on correct code; the old one is red at 0.7 s. With a budget per wait and no deadline check the new test is red without a delay and with the look 2 s late. Limit beyond that: see 225.",
+        "test": "data/t047-s4-opus-r1/batch2b.sh (JOIN_LATE=700 and 2000 on head, 2000 on f1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-202",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 55,
+        "title": "Round-3 1141 can still pass with its old fault, and more than the first wait can be required there",
+        "evidence": "[missing context] Both waits are now required. Without a statement timeout the new test is red (startup_failed) with no delay, with the first look 1.8 s late and with its answer 1.8 s late; the old test is green with the look 1.8 s late. Correct code is green with the first answer 1.8 s late and the second look 2 s late. With the first answer 2.7 s late it is red, with and without the fault, and says 'no lock wait seen on holder 2': a clear limit, never a silent pass.",
+        "test": "data/t047-s4-opus-r1/batch4a.sh and batch4b.sh",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -5952,3 +5952,8 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). F-T-041-1081 (with 1301 of the Opus review, the same case) is a known limit for now: an empty call can end after about 60 instead of about 33 seconds, if somebody visited for a moment just while the room was being made and came back later.
 - CONDITION: the repair goes into S5c3 with its reviews, and it must be in before the switch of this loop (CALL_OCCUPANCY_ENABLED) may go on anywhere outside tests. 1321 goes with it.
 - So S4d goes into group P1 with the loop at 19377682 and the wiring at caa0299e, as soon as the Opus reviewer has confirmed its two results (15:52). The FAIL of Astra for the loop stands in the record and is settled by this decision; the text of the group names the limit.
+
+## D-436 (2026-12-23, 14:36 EST): orchestrator (spec owner): T-047 S4 after its Opus review
+
+- Fresh Opus bafc6525 (claude-default): PASS at b4519a2f; 165, 201, 202 fixed; 5 MINOR (F-T-047-221 to 225). S4 does not change now; a fresh Astra reviews it (241 to 260).
+- 221, 222, 224, 225 and the connect limit (223: test-db.ts AND the third connection that each suite opens in migrate) become T-047 S5, one small slice. S4 and S5 are not part of group P1.
