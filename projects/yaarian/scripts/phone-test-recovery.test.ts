@@ -88,6 +88,14 @@ describe("cleanup and --stop only touch what is still this run's", () => {
     assert.deepEqual([...r.ports], [["FAKE_ONE tcp:8081", "tcp:9999"]]);
   });
 
+  it("1625: after a run that was recording, --stop does not say that everything is stopped", async () => {
+    const r = rig();
+    r.seed({ database: DB, recording: true });
+    assert.equal(await runPhoneCallTest(STOP, r.deps), 0);
+    assert.match(r.lines.join("\n"), /was recording.*adb logcat.*may still run.*[Uu]nplug/s);
+    assert.match(r.lines.at(-1)!, /this computer can stop is stopped\. Still to do: unplug each phone once\./);
+  });
+
   it("903: a second --stop, or one beside a run, says so and does nothing", async () => {
     const r = rig();
     r.seed({ database: DB });

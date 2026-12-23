@@ -343,10 +343,16 @@ async function runGuarded(
 
           say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
           say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
+          // From here a run that ends without its clean-up may leave log readers, which --stop then says.
+          note.recording = true;
+          saveNote();
           const result = await deps.measureStep({
             proof: options.proof, phones, backendBase, signal: abortController.signal,
             adb, execAdb: adbCalls.exec, database: plannedDb, launched, say,
           });
+          // It came back, so it has ended its readers.
+          delete note.recording;
+          saveNote();
           if (result === "not_measured") {
             say("Step 7: not measured yet (exiting non-zero so it is not read as PASS).");
             exitCode = 2;

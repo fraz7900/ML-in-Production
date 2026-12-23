@@ -37,7 +37,7 @@ interface Written { at: number; msg: string; uid?: number }
 interface Phone { ahead: number; log: Written[]; out: Array<[number, number]>; speaker: boolean; api: string; dumpTakes: (at: number) => number }
 
 const ready = (at: number, n: number): Written => ({ at, msg: `YHARNESS1 ${JSON.stringify({ v: 1, n, t: at + 400, k: "phase", p: "ready", c: null, why: null })}` });
-const usual = () => [ready(-300, 1), ready(30_000, 2), ready(60_000, 3)];
+const usual = () => [ready(1_000, 1), ready(30_000, 2), ready(60_000, 3)];
 
 const dumpText = (speaker: boolean) => [
   "- Actual mode = MODE_IN_COMMUNICATION", "Devices of Alice Example, +49 151 2345678",
@@ -55,6 +55,7 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
     since: [] as string[], mappingsGone: new Set<number>(), busy: new Set<number>(), uid: true,
     disk: (() => null) as (at: number) => string | null,
     onCall: (() => {}) as (words: string) => void,
+    argv: [] as string[][], deaf: new Set<number>(), portsTake: 0, closes: true, broken: false,
   };
   const gone = (i: number) => phones[i]!.out.some(([from, to]) => v.now() >= from && v.now() < to);
   const ok = (stdout: string) => ({ ok: true, stdout, stderr: "", code: 0 });
@@ -74,8 +75,13 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
         await v.sleep(20);
         return ok(`${stamp}\n`);
       }
-      if (words.startsWith("shell pm list packages -U")) return ok(run.uid ? `package:com.anonymous.yaarian uid:${UID}\n` : "");
+      if (words === "get-state") return ok("device\n");
+      if (words.startsWith("shell pm list packages -U")) {
+        run.argv.push(args);
+        return ok(run.uid ? `package:com.anonymous.yaarian uid:${UID}\n` : "");
+      }
       if (words === "reverse --list") {
+        if (run.portsTake) await v.sleep(run.portsTake);
         return ok(run.mappingsGone.has(i) ? "" : [[3000, 4000], [8081, 8081], [17880, 17880], [17881, 17881]].map(([a, b]) => `usb tcp:${a} tcp:${b}`).join("\n"));
       }
       assert.equal(words, "shell dumpsys audio");
@@ -105,7 +111,11 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
       const i = SERIALS.indexOf(args[1]!);
       const phone = phones[i]!;
       const since = args[args.indexOf("-T") + 1]!;
+      run.argv.push(args);
       run.since.push(`${i} ${since}`);
+      if (run.broken) throw new Error("no such program");
+      // A reader that ends at once, every time.
+      if (run.deaf.has(i)) return { done: Promise.resolve(), stop: () => {} };
       run.follows += 1;
       const stop = new AbortController();
       const sent = new Set<Written>();
@@ -127,7 +137,7 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
       assert.equal(database, "yaarian_e2e_1");
       return {
         query: async (sql) => (await v.sleep(5), sql.includes("blocks") ? [{ n: v.now() < 90_000 ? 0 : 1 }] : calls()),
-        end: async () => {},
+        end: () => (run.closes ? Promise.resolve() : new Promise<void>(() => {})),
       };
     },
   };
@@ -165,7 +175,7 @@ describe("the recording of a measured call", () => {
     for (const [i, phone] of record.phones.entries()) {
       // The line of an earlier start of the app is not read.
       assert.deepEqual(phone.lines.map((l: { line: { n: number } }) => l.line.n), [1, 2, 3]);
-      for (const [j, at] of [-0.3, 30, 60].entries()) {
+      for (const [j, at] of [1, 30, 60].entries()) {
         const span = phone.lines[j].at;
         assert.ok(span.from <= at && at <= span.to && span.to - span.from <= 0.1, `${at} in ${span.from}..${span.to}`);
       }
@@ -199,6 +209,55 @@ describe("the recording of a measured call", () => {
     const lost = r.run.said.filter((line) => /port mappings.*start again/.test(line));
     assert.equal(lost.length, 1);
     assert.match(lost[0]!, /^Phone 1/);
+    // When we were really looking: not while the cable was out, and why each stretch ended.
+    const readers = one.log.readers as Array<{ from: number; to: number; lines: number; end: string }>;
+    assert.deepEqual(readers.map((reader) => [reader.end, reader.lines > 0]), [["cable", true], ["ended by us", true]]);
+    assert.ok(readers[0]!.to >= 40 && readers[0]!.to < 41 && readers[1]!.from >= 60 && readers[1]!.to >= 99);
+    assert.equal(two.log.readers.length, 1);
+    assert.deepEqual(r.run.said.filter((line) => /reading of its log|log is read again/.test(line)).map((line) => line.slice(0, 40)),
+      ["Phone 1: the reading of its log ended (i", "Phone 1: its log is read again."]);
+  });
+
+  it("tells the person at once when a reader keeps ending, or no line comes, and does not call that log read", async () => {
+    const r = rig([{ log: usual() }, { log: usual() }]);
+    r.run.deaf.add(0);
+    const [one, two] = (await r.record(30_000)).phones;
+    const readers = one.log.readers as Array<{ lines: number; end: string }>;
+    assert.ok(readers.length > 5 && readers.every((reader) => reader.lines === 0 && reader.end === "ended by itself"));
+    assert.equal(r.run.said.filter((line) => /^Phone 1: the reading of its log ended \(by itself\)/.test(line)).length, 1);
+    assert.equal(r.run.said.filter((line) => /^Phone 1: no line of the app has come/.test(line)).length, 1);
+    assert.deepEqual(r.run.said.filter((line) => /^Phone 2/.test(line)), []);
+    assert.deepEqual(two.log.readers.map((reader: { end: string }) => reader.end), ["ended by us"]);
+  });
+
+  it("gives the last lines a time, by one more answer of the clock after they were read", async () => {
+    const r = rig([{ log: [...usual(), ready(99_500, 4)] }, {}]);
+    const [one] = (await r.record()).phones;
+    assert.ok(one.lines[3].at && one.lines[3].at.from <= 99.5 && 99.5 <= one.lines[3].at.to);
+    assert.ok(one.clock.samples.at(-1).at >= 100);
+  });
+
+  it("waits neither for a look at the ports that hangs nor for a database that does not close", async () => {
+    const r = rig([{ log: usual() }, {}]);
+    r.run.portsTake = 600_000;
+    r.run.closes = false;
+    const record = await r.record(45_000);
+    assert.equal(record.end, "ended by hand");
+    assert.ok(record.phones[0].clock.samples.length >= 5, "the clock was still asked");
+  });
+
+  it("asks exactly this of logcat and of pm, and records a fault as a fault", async () => {
+    const r = rig();
+    await r.record(5_000);
+    const of = (word: string) => r.run.argv.find((args) => args[1] === "SERIAL-ONE" && args.includes(word));
+    assert.deepEqual(of("logcat"), ["-s", "SERIAL-ONE", "logcat", "-v", "threadtime", "-v", "epoch", "-v", "usec", "-v", "uid",
+      // From the app's launch on the phone's clock, at the early end of what the clock answer allows.
+      "-T", ((EPOCH - 520) / 1000).toFixed(3), "ReactNativeJS:V", "*:S"]);
+    assert.deepEqual(of("pm"), ["-s", "SERIAL-ONE", "shell", "pm", "list", "packages", "-U", "--user", "current", "com.anonymous.yaarian"]);
+    const broken = rig();
+    broken.run.broken = true;
+    assert.equal((await broken.record(5_000)).end, "stopped by a fault");
+    assert.match(broken.run.said.join("\n"), /because of a fault/);
   });
 
   it("ends a dump that hangs and only then begins the next one", async () => {
@@ -221,15 +280,15 @@ describe("the recording of a measured call", () => {
     assert.equal(record.phones[0].log.invalidLines, 1);
   });
 
-  it("begins nothing after Ctrl-C, wherever it comes, and ends everything it began", async () => {
+  it("begins nothing after Ctrl-C but the last look at the clocks, and ends everything it began", async () => {
     const places = ["pm list", "date", "dumpsys", "reverse --list"].map((place) => [place, 30_000] as const);
     for (const [place, ms] of [...places, ["", 0] as const, ["", 1] as const, ["", 130] as const, ["", 12_003] as const]) {
       const r = rig([{ log: usual() }, {}]);
       let after = -1;
       r.run.onCall = (words) => { if (place && words.includes(place) && after < 0) { r.stop.abort(); after = r.run.calls.length; } };
       const record = await r.record(ms);
-      if (place) assert.equal(r.run.calls.length, after, `${place}: a command after Ctrl-C`);
-      else assert.ok(r.run.calls.every((call) => call.at <= ms), `${ms}: a command after Ctrl-C`);
+      const late = place ? r.run.calls.slice(after) : r.run.calls.filter((call) => call.at > ms);
+      assert.ok(late.every((call) => call.words === "shell date +%s.%N") && late.length <= 6, `${place}${ms}: a command after Ctrl-C`);
       assert.deepEqual([r.run.open, r.run.follows, record.end], [0, 0, "ended by hand"], `${place}${ms}`);
     }
   });
@@ -254,7 +313,7 @@ describe("the recording of a measured call", () => {
     const record = await r.record(30_000);
     assert.match(r.run.said[0]!, /^Phone 1: .*cannot be judged for the earpiece/);
     assert.equal(r.run.said.filter((line) => /earpiece/.test(line)).length, 1);
-    assert.equal(record.phones[0].log.read, "not read: the app's user id on the phone is not known");
+    assert.deepEqual([record.phones[0].log.notRead, record.phones[0].log.readers], ["the app's user id on the phone is not known", []]);
     assert.equal(record.phones[0].lines.length, 0);
     assert.deepEqual([record.server.asked, record.server.reason], ["not asked", "the run's database is not known"]);
     const down = rig();

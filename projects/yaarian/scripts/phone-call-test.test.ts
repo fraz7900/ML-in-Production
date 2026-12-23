@@ -37,6 +37,8 @@ interface Harness {
   events: string[];
   adbCommands: string[][];
   dockerCommands: string[];
+  /** What each step 7 was given: the database, whether every launch was noted, and the note's `recording`. */
+  measured: unknown[][];
   deps: PhoneCallTestDeps;
   options: PhoneCallTestOptions;
 }
@@ -70,6 +72,7 @@ function createHarness(
   const events: string[] = [];
   const adbCommands: string[][] = [];
   const dockerCommands: string[] = [];
+  const measured: unknown[][] = [];
   let secondFired = false;
   const mapped = new Map<string, string>(); // "serial tcp:port" to the computer's side
   let ctrlCHandler: (() => void) | undefined;
@@ -195,15 +198,17 @@ function createHarness(
     dropDatabase: async (dbName) => { events.push(`dropdb:${dbName}`); },
     onSigint: (handler) => { ctrlCHandler = handler; return () => { ctrlCHandler = undefined; }; },
     sleep: async () => {},
-    measureStep: async () => {
+    measureStep: async (ctx) => {
       assert.equal(livekitUp && backendUp && metroUp, true);
+      // What step 7 is given, and whether the note says by then that the run records.
+      measured.push([ctx.database, ctx.launched.size === ctx.phones.length, JSON.parse(readFileSync(notePath, "utf8")).recording]);
       return "not_measured";
     },
   };
 
   // checkPort returns true if IN USE for 8081, true if reachable for 5432/6379.
   deps.checkPort = async (port) => port === 5432 || port === 6379;
-  return { notePath, apkPath, output, events, adbCommands, dockerCommands, deps, options: { mode: "run", proof: overrides.proof ?? "b", apkPath } };
+  return { notePath, apkPath, output, events, adbCommands, dockerCommands, measured, deps, options: { mode: "run", proof: overrides.proof ?? "b", apkPath } };
 }
 
 beforeEach(() => mkdirSync(scratchRoot, { recursive: true }));
@@ -215,6 +220,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     const code = await runPhoneCallTest(h.options, h.deps);
     assert.notEqual(code, 0);
     assert.ok(h.output.some((l) => /not measured/i.test(l)));
+    assert.deepEqual(h.measured, [[GOOD_DB, true, true]]);
     assert.deepEqual(h.dockerCommands, ["phone-test-livekit.sh start", "phone-test-livekit.sh stop"]);
 
     const info = (s: string) => [

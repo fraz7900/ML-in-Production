@@ -25,33 +25,51 @@ const envelope = (samples: readonly ClockSample[]): Span => ({
   to: Math.max(...samples.map((s) => s.offset.to)),
 });
 
-/** No one offset fits all answers: a clock was set, or drifted, while the record ran. */
-export const clockJumped = (samples: readonly ClockSample[]) =>
-  samples.length > 0 && Math.max(...samples.map((s) => s.offset.from)) > Math.min(...samples.map((s) => s.offset.to));
+/** What a clock may drift between two answers and still be the same clock: 500 millionths. */
+const DRIFT = 0.0005;
 
-/** `stamp`: Android's time of the log line, in ms of the phone's clock. */
-export interface ReadLine { stamp: number; line: HarnessLine }
+const fit = (a: ClockSample, b: ClockSample) =>
+  Math.max(a.offset.from, b.offset.from) - Math.min(a.offset.to, b.offset.to) <= Math.abs(b.at - a.at) * DRIFT;
+
+/** Between which two answers a clock was set, on the computer's clock. */
+export const clockJumps = (samples: readonly ClockSample[]): Span[] =>
+  samples.slice(1).flatMap((after, i) => (fit(samples[i]!, after) ? [] : [{ from: samples[i]!.at, to: after.at }]));
+
+/** No jump between two answers, and yet no one offset fits them all. */
+export const clockDrifted = (samples: readonly ClockSample[]) =>
+  samples.length > 0 && clockJumps(samples).length === 0
+  && Math.max(...samples.map((s) => s.offset.from)) > Math.min(...samples.map((s) => s.offset.to));
+
+/** `stamp`: Android's time of the log line, ms of the phone's clock. `arrived`: when it reached the computer. */
+export interface ReadLine { stamp: number; arrived: number; line: HarnessLine }
 
 /**
- * Where on the computer's clock each line's event lies, or null when the phone's clock was never read. The log
- * stamps a line at or after the event: how much later than the fastest line of the same app start (stamp minus
- * `t`) widens the span's early end, so that no delay is assumed.
+ * Where on the computer's clock each line's event lies, or null when that is not known: a time is given only to a
+ * line with an answer of the phone's clock before and after it (by that clock), where the two fit together.
+ * The log stamps a line at or after the event, so how much later than the fastest line of the same app start
+ * (stamp minus `t`) widens the early end: the app writes a line at once, and a few ms of that are inside the
+ * error of the answers. A line that stands LOWER than others of its start may have been written while the clock
+ * was set back: its late end reaches that much further, never past its arrival.
+ * Not noticed: a clock set back and forth between two answers while EVERY line of an app start lies in between.
  */
 export function lineSpans(lines: readonly ReadLine[], samples: readonly ClockSample[]): Array<Span | null> {
   let start = 0;
   // A new start of the app: line 1 again, or `t` going back (line 1 was lost).
   const starts = lines.map(({ line }, i) => (line.n === 1 || line.t < (lines[i - 1]?.line.t ?? 0) ? (start = i) : start));
   const fastest = new Map<number, number>();
+  const slowest = new Map<number, number>();
   for (const [i, { stamp, line }] of lines.entries()) {
     fastest.set(starts[i]!, Math.min(fastest.get(starts[i]!) ?? Infinity, stamp - line.t));
+    slowest.set(starts[i]!, Math.max(slowest.get(starts[i]!) ?? -Infinity, stamp - line.t));
   }
-  const jumped = clockJumped(samples);
-  return lines.map(({ stamp, line }, i) => {
-    if (samples.length === 0) return null;
-    const late = stamp - line.t - fastest.get(starts[i]!)!;
-    // The answers just before and after the line; after a jump nobody knows which hold, so all of them.
-    const around = [samples.findLast((s) => s.phone <= stamp), samples.find((s) => s.phone >= stamp)].filter((s) => s !== undefined);
-    const offset = envelope(jumped || around.length === 0 ? samples : around);
-    return { from: stamp - late - offset.to, to: stamp - offset.from };
+  return lines.map(({ stamp, arrived, line }, i) => {
+    const k = samples.findLastIndex((s) => s.phone <= stamp);
+    const [before, after] = [samples[k], samples[k + 1]];
+    if (!before || !after || after.phone < stamp || !fit(before, after)) return null;
+    const offset = envelope([before, after]);
+    const behind = stamp - line.t;
+    const from = stamp - (behind - fastest.get(starts[i]!)!) - offset.to;
+    const to = Math.min(stamp - offset.from + slowest.get(starts[i]!)! - behind, arrived);
+    return from <= to ? { from, to } : null;
   });
 }

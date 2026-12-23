@@ -321,6 +321,11 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
   const off = deps.onSigint?.(() => deps.print("--stop is cleaning up the phones and ends by itself; each command has a time limit."));
   const noted = await cleanPhonesFromNote(note, deps, leftovers, byHand).finally(() => off?.());
 
+  if (note.recording) {
+    deps.print("That run was recording, so an `adb logcat` that reads a phone's log may still run. It only reads; unplugging that phone ends it.");
+    byHand.push("unplug each phone once");
+  }
+
   if (noted && leftovers.length === 0) {
     if (!writeStoppedNote(deps.notePath, note.startedAt)) {
       deps.print("Could not update the phone-test run note. Check permissions on data/ and try --stop again.");

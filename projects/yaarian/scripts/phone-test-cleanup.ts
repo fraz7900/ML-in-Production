@@ -47,6 +47,8 @@ export interface RunNote {
   phoneSalt?: string;
   phones?: PhoneNoteRecord[];
   reversePorts?: number[];
+  /** Step 7 has begun: its log readers outlive a run that ends without its clean-up. */
+  recording?: boolean;
 }
 
 export type ReadRunNoteResult =

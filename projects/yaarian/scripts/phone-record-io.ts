@@ -40,30 +40,42 @@ export const followAdb: RecordDeps["follow"] = (adb, args, onLine) => {
 };
 
 /** The run's own database, read only, with the connection data of its backend. */
+export const runDatabaseConfig = (database: string) => ({
+  connectionString: isolatedStorage(database).DATABASE_URL,
+  connectionTimeoutMillis: 2_500,
+  query_timeout: 2_500,
+  options: "-c default_transaction_read_only=on",
+});
+
 export async function openRunDatabase(database: string): Promise<RunDatabase> {
-  const client = new Client({
-    connectionString: isolatedStorage(database).DATABASE_URL,
-    connectionTimeoutMillis: 2_500,
-    query_timeout: 2_500,
-    options: "-c default_transaction_read_only=on",
-  });
+  const client = new Client(runDatabaseConfig(database));
   client.on("error", () => {});
   await client.connect();
   return {
     query: async (sql) => (await client.query(sql)).rows,
-    end: () => client.end(),
+    // A server that has stopped answering never says goodbye: the connection is then cut.
+    end: async () => {
+      const cut = setTimeout(() => (client as unknown as { connection: { stream: { destroy: () => void } } }).connection.stream.destroy(), 1_500);
+      try {
+        await client.end();
+      } finally {
+        clearTimeout(cut);
+      }
+    },
   };
 }
 
-function commit(): string {
+/** Metro serves the app from the working files, so a record says when they differ from the commit. */
+export function commitOf(dir: string): string {
+  const git = (...args: string[]) => execFileSync("git", ["--no-optional-locks", ...args], { cwd: dir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
   try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: yaarianDir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    return `${git("rev-parse", "--short", "HEAD")}${git("status", "--porcelain", "--", ".") ? " with local changes" : ""}`;
   } catch {
     return "unknown";
   }
 }
 
-export function defaultRecordDeps(): RecordDeps {
+export function defaultRecordDeps(dir = `${yaarianDir}data/phone-runs`): RecordDeps {
   return {
     now: () => performance.now(),
     wallMs: () => Date.now(),
@@ -71,7 +83,7 @@ export function defaultRecordDeps(): RecordDeps {
     follow: followAdb,
     openDatabase: openRunDatabase,
     write: writeRecord,
-    dir: `${yaarianDir}data/phone-runs`,
-    commit,
+    dir,
+    commit: () => commitOf(yaarianDir),
   };
 }

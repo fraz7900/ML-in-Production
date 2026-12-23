@@ -76,6 +76,8 @@ export function createDefaultDeps(defaults: {
   notePath: string;
   expectedApkSha256: string;
   adbCallTimeoutMs: number;
+  /** Where the records of runs are written; tests give their own. */
+  recordDir?: string;
 }): PhoneCallTestDeps {
   return {
     env: process.env,
@@ -88,8 +90,10 @@ export function createDefaultDeps(defaults: {
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
     execAdb: (adb, args) => {
-      const look = args[3] === "dumpsys" || args[4] === "+%s.%N";
-      return defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : look ? LOOK_TIMEOUT_MS : defaults.adbCallTimeoutMs);
+      const look = args[3] === "dumpsys" || args[4] === "+%s.%N" || args[2] === "get-state"
+        || (args[2] === "reverse" && args[3] === "--list") || (args[3] === "pm" && args.includes("-U"));
+      const limit = look ? Math.min(LOOK_TIMEOUT_MS, defaults.adbCallTimeoutMs) : defaults.adbCallTimeoutMs;
+      return defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : limit);
     },
     execLiveKit: (cmd, signal, owner, onNotice) => execLiveKitScript(cmd, signal, undefined, undefined, owner, onNotice),
     checkPort: isPortInUse,
@@ -116,7 +120,7 @@ export function createDefaultDeps(defaults: {
     },
     // Records until Ctrl-C. Two people judge the record, so the program itself measures nothing (D-450).
     measureStep: async (ctx) => {
-      await recordCall(ctx, defaultRecordDeps());
+      await recordCall(ctx, defaultRecordDeps(defaults.recordDir));
       return "not_measured";
     },
   };

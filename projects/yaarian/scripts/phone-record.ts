@@ -9,7 +9,7 @@ import { dirname } from "node:path";
 import type { AudioAnswers } from "./phone-audio-dump.js";
 import type { Span } from "./phone-fact.js";
 import { parseHarnessLine } from "./phone-line.js";
-import { clockJumped, lineSpans, type ClockSample, type ReadLine } from "./phone-record-time.js";
+import { clockDrifted, clockJumps, lineSpans,type ClockSample, type ReadLine } from "./phone-record-time.js";
 import { APP_PACKAGE, type PhoneInfo } from "./phone-test-phones.js";
 
 /** Android 12 is the first that names the actual sound mode and the active device in its dump. */
@@ -20,8 +20,17 @@ const SAME_GAP_MS = 3_000;
 
 type Dump = Span & (AudioAnswers | { failed: string; times: number });
 
+/** A stretch in which a log reader was running, and how many log lines it brought. `end`: null while it runs. */
+export interface Reader {
+  from: number;
+  to: number;
+  lines: number;
+  end: "cable" | "ended by itself" | "ended by us" | null;
+}
+
 /** What was seen of one phone. Times are ms on the computer's clock, `stamp` on the phone's. */
 export interface Track {
+  readonly readers: Reader[];
   readonly phone: PhoneInfo;
   /** The app's user id on the phone; without it no line of the log can be told to be ours. */
   uid: number | undefined;
@@ -37,7 +46,8 @@ export interface Server {
   reason: string;
   lastRead: Span | null;
   /** `created` and `accepted` are times of the computer's wall clock, or null. */
-  readonly changes: Array<{ at: Span; calls: Array<{ call: number; state: string; created: number | null; accepted: number | null }>; blockStands: boolean }>;
+  /** `asFound`: what the first read saw; it may have been so for any time before. */
+  readonly changes: Array<{ at: Span; asFound?: true; calls: Array<{ call: number; state: string; created: number | null; accepted: number | null }>; blockStands: boolean }>;
 }
 
 export interface Recording {
@@ -48,10 +58,13 @@ export interface Recording {
   proof: "a" | "b";
   tracks: readonly Track[];
   server: Server;
+  /** The two clocks once more, at the moment of writing. */
+  now: number;
+  nowWall: number;
 }
 
 export const newTrack = (phone: PhoneInfo): Track =>
-  ({ phone, uid: undefined, samples: [], lines: [], seen: new Set(), invalid: 0, dumps: [], portsLost: [] });
+  ({ phone, uid: undefined, samples: [], lines: [], seen: new Set(), invalid: 0, dumps: [], portsLost: [], readers: [] });
 
 /** From the answer of `pm list packages -U`. */
 export const appUid = (listed: string) => {
@@ -60,7 +73,7 @@ export const appUid = (listed: string) => {
 };
 
 /** One line of `logcat -v threadtime -v epoch -v usec -v uid`. */
-export function takeLogLine(track: Track, text: string): void {
+export function takeLogLine(track: Track, text: string, arrived: number): void {
   const found = LOG_LINE.exec(text.replace(/\r$/, ""));
   if (!found) {
     if (text.includes("YHARNESS1 ")) track.invalid += 1;
@@ -75,7 +88,7 @@ export function takeLogLine(track: Track, text: string): void {
   if (line === undefined || track.seen.has(`${stamp} ${message}`)) return;
   track.seen.add(`${stamp} ${message}`);
   if (line === null) track.invalid += 1;
-  else track.lines.push({ stamp: Number(stamp) * 1000, line });
+  else track.lines.push({ stamp: Number(stamp) * 1000, arrived, line });
 }
 
 export function takeDump(track: Track, at: Span, result: AudioAnswers | { failed: string }): void {
@@ -99,13 +112,13 @@ export function takeServerRead(server: Server, at: Span, rows: ReadonlyArray<Rec
   const before = server.changes.at(-1);
   // A change happened between the read before and this one.
   if (JSON.stringify([before?.calls, before?.blockStands]) !== JSON.stringify([calls, blockStands])) {
-    server.changes.push({ at: { from: server.lastRead?.from ?? at.from, to: at.to }, calls, blockStands });
+    server.changes.push({ at: { from: server.lastRead?.from ?? at.from, to: at.to }, ...(before ? {} : { asFound: true as const }), calls, blockStands });
   }
   server.lastRead = at;
 }
 
 /** The file: every time in seconds since the start of the record, a span rounded outwards. */
-export function recordText({ startWall, start, commit, proof, tracks, server }: Recording, end: string): string {
+export function recordText({ startWall, start, commit, proof, tracks, server, now, nowWall }: Recording, end: string): string {
   const s = (ms: number, round: (x: number) => number = Math.round) => round(ms - start) / 1000;
   const span = <T extends Span>(of: T) => ({ ...of, from: s(of.from, Math.floor), to: s(of.to, Math.ceil) });
   const sinceStart = (wall: number | null) => (wall === null ? null : (wall - startWall) / 1000);
@@ -114,6 +127,9 @@ export function recordText({ startWall, start, commit, proof, tracks, server }: 
     const { samples, lines } = track;
     const at = lineSpans(lines, samples);
     const widths = at.flatMap((of) => (of ? [of.to - of.from] : []));
+    const jumps = clockJumps(samples);
+    const notRead = track.uid === undefined ? "the app's user id on the phone is not known"
+      : samples.length === 0 ? "the phone's clock could not be read" : undefined;
     const { androidVersion, apiLevel } = track.phone;
     return {
       phone: track.phone.index,
@@ -121,7 +137,9 @@ export function recordText({ startWall, start, commit, proof, tracks, server }: 
       api: /^\d{1,3}$/.test(apiLevel) ? apiLevel : "unknown",
       soundModeAndSpeaker: Number(apiLevel) < FIRST_API_THAT_SAYS ? "this Android does not say" : "reported",
       clock: {
-        jumped: clockJumped(samples),
+        jumped: jumps.length > 0,
+        drifted: clockDrifted(samples),
+        untrustedFrom: jumps[0] ? s(jumps[0].from) : null,
         // By how many seconds the phone's clock was ahead of the computer's wall clock.
         samples: samples.map((sample) => ({
           at: s(sample.at),
@@ -129,12 +147,14 @@ export function recordText({ startWall, start, commit, proof, tracks, server }: 
         })),
       },
       log: {
-        read: track.uid === undefined ? "not read: the app's user id on the phone is not known"
-          : samples.length === 0 ? "not read: the phone's clock could not be read" : "read",
         invalidLines: track.invalid,
+        ...(notRead ? { notRead } : {}),
+        // When the log was really being read. Outside these stretches nobody looked.
+        readers: track.readers.map((reader) => ({ ...span({ ...reader, to: reader.end ? reader.to : now }), end: reader.end ?? "still reading" })),
       },
       widestLine: widths.length ? Math.ceil(Math.max(...widths)) / 1000 : null,
-      lines: lines.map(({ line }, i) => ({ at: at[i] ? span(at[i]) : null, line })),
+      // `at` is null where the time is not known. `stamp` (the phone's clock) and `arrived` let it be worked out again.
+      lines: lines.map(({ stamp, arrived, line }, i) => ({ at: at[i] ? span(at[i]) : null, stamp: (stamp - startWall) / 1000, arrived: s(arrived), line })),
       dumps: track.dumps.map(span),
       portsLost: track.portsLost.map((time) => s(time)),
     };
@@ -143,14 +163,16 @@ export function recordText({ startWall, start, commit, proof, tracks, server }: 
   const { reason, lastRead, changes } = server;
   return `${JSON.stringify({
     record: 1, start: new Date(startWall).toISOString(), commit, proof, end,
-    times: "seconds since the start, on one clock of the computer",
+    times: "seconds since the start, on one clock of the computer that never jumps; createdWall and acceptedWall are by its wall clock, stamp by the phone's clock",
+    // Both clocks of the computer once more: where they differ, its wall clock was set.
+    lasted: { seconds: s(now), byWallClock: (nowWall - startWall) / 1000 },
     phones: tracks.map(phone),
     server: {
       ...(lastRead ? { asked: "yes", lastRead: span(lastRead) } : { asked: "not asked", reason }),
       changes: changes.map((change) => ({
         ...change,
         at: span(change.at),
-        calls: change.calls.map((call) => ({ ...call, created: sinceStart(call.created), accepted: sinceStart(call.accepted) })),
+        calls: change.calls.map(({ created, accepted, ...call }) => ({ ...call, createdWall: sinceStart(created), acceptedWall: sinceStart(accepted) })),
       })),
     },
   })}\n`;
