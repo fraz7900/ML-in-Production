@@ -260,7 +260,8 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
     [SHARED, "0, 0"], [SHARED, "0 ::int, 0:: int"], ["PG_ADVISORY_XACT_LOCK_SHARED", "0, 0"],
     ["pg_try_advisory_xact_lock", "0, 0"], ["pg_try_advisory_xact_lock_shared", "0, 0"],
     ["PG_TRY_ADVISORY_XACT_LOCK", "0, $1"], ["pg_catalog.pg_advisory_xact_lock", "0, 0"],
-    [EXCLUSIVE, "$1, $2"], ["pg_try_advisory_xact_lock", "$1, $2"], [EXCLUSIVE, "${ZERO}, 0"],
+    [EXCLUSIVE, "$1, $2"], ["PG_ADVISORY_XACT_LOCK", "$1, $2"], ["pg_try_advisory_xact_lock", "$1, $2"],
+    [EXCLUSIVE, "${ZERO}, 0"],
     [EXCLUSIVE, "${a}, ${b}"], [EXCLUSIVE, "${f(a, b)}, 0"], [EXCLUSIVE, "a.lock_seq, b.lock_seq"],
     [EXCLUSIVE, "0, a.lock_seq"], [EXCLUSIVE, "$1, a.lock_seq"], [EXCLUSIVE, "CAST($1 AS int), $2"],
     [EXCLUSIVE, "least($1, $2), 5"], [EXCLUSIVE, "(0), 0"], [EXCLUSIVE, "/* c */ 0, 0"], [EXCLUSIVE, "'0', '0'"],
@@ -276,8 +277,17 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
   // A session lock shares its keys with the transaction locks, so S0-5 has to read it in any letter case too.
   it.each(["PG_ADVISORY_LOCK", "PG_ADVISORY_LOCK_SHARED", "PG_TRY_ADVISORY_LOCK", "Pg_Advisory_Unlock_All"])(
     "refuses the session form %s", (call) => {
-      expect(s0Violations(appended("chat.ts", call, "0, 0")).map(({ rule }) => rule.slice(0, 4))).toContain("S0-5");
+      // On a line of its own: S0-5 passes over the line of a function declaration.
+      const code = `export async function other(db: never) {\n  await db.query("SELECT ${call}(0, 0)");\n}`;
+      expect(s0Violations(append("chat.ts", code)).map(({ rule }) => rule.slice(0, 4))).toContain("S0-5");
     });
+
+  it("reads the one media send fence in any letter case too", () => {
+    const fence = (from: string, to: string) => s0Violations(mutate("rooms/media.ts", from, to))
+      .filter(({ rule }) => rule.startsWith("S0-5")).map(({ file }) => file);
+    expect(fence("pg_advisory_unlock(", "PG_ADVISORY_UNLOCK(")).toEqual([]);
+    expect(fence("pg_advisory_lock(", "PG_TRY_ADVISORY_LOCK(")).toEqual(["rooms/media.ts"]);
+  });
 
   it.each([
     ["chat.ts", SHARED, "0, $1"], ["chat.ts", SHARED, "0 ::int, lock_seq"], ["chat.ts", SHARED, "$1, $2"],

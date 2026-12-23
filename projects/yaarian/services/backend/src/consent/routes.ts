@@ -110,8 +110,10 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
 
   app.get("/v1/me/call-settings", async request => {
     const me = await viewer(pool, request);
-    return CallSettingsState.parse(await one(pool,
-      `SELECT ${SETTINGS_COLUMNS} FROM accounts WHERE id = $1 AND status = 'active'`, [me]));
+    const row = await one(pool, `SELECT ${SETTINGS_COLUMNS} FROM accounts WHERE id = $1 AND status = 'active'`, [me]);
+    // F-T-048-142: no longer active since the sign-in was checked. It ends as the sign-in itself now does.
+    if (!row) throw new HttpError(401, "unauthorized");
+    return CallSettingsState.parse(row);
   });
 
   app.put("/v1/me/call-settings", async request => {
