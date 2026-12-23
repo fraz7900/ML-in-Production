@@ -50,6 +50,40 @@ describe("the table of a record", () => {
     assert.doesNotMatch(out, /SERIAL/);
   });
 
+  it("keeps a line whose time is not known, and places nothing by it", () => {
+    const record = JSON.parse(recordOf(good()));
+    for (const entry of record.phones[1].lines) entry.at = null;
+    record.phones[1].clock.untrustedFrom = 12.5;
+    const out = shown(JSON.stringify(record));
+    assert.match(row(out, 2, "clock"), /lines without a known time [1-9]\d*; the clock could not be trusted from 12\.5/);
+    assert.match(row(out, 2, "1 "), /call 1: 306\.0 s from "connected" to "ended"/);
+    assert.match(row(out, 2, "3 "), /60 readings/);
+    assert.match(row(out, 2, "4 "), /nothing: the time of the start or the end of the call is not known/);
+    // Phone 1's own lines still say when it tapped End.
+    assert.match(row(out, 2, "5 "), /End tapped at 1315\.0 on phone 1; this phone ended, how long after it is not known/);
+    assert.match(row(out, 2, "7 "), /call 1: the time of its end is not known/);
+    assert.match(out, /The program gives no hint: the time of [1-9]\d* lines on the computer's clock is not known/);
+    assert.doesNotMatch(out, /rule \d: PASS|overall:|\d{9,}/);
+    for (const entry of record.phones[0].lines) entry.at = null;
+    const neither = shown(JSON.stringify(record));
+    assert.match(row(neither, 1, "5 "), /End tapped at a time not known on phone 1.*cannot be placed/);
+    assert.doesNotMatch(neither, /\d{9,}/);
+  });
+
+  it("shows when the log was read and the two words of the clock, and says so where a file cannot tell", () => {
+    const record = JSON.parse(recordOf(good()));
+    const old = shown(JSON.stringify(record));
+    assert.match(row(old, 1, "reading"), /not recorded: this file cannot tell a silent app from a log that was not read/);
+    assert.match(row(old, 1, "clock"), /jumped or drifted: no/);
+    record.phones[0].log.readers = [{ from: 0.4, to: 100, lines: 2000 }, { from: 120, to: 450, lines: 0 }];
+    record.phones[1].log.readers = [];
+    Object.assign(record.phones[0].clock, { jumped: false, drifted: true });
+    const out = shown(JSON.stringify(record));
+    assert.match(row(out, 1, "reading"), /from 0\.4 to 100\.0 \(2000 log lines\), from 120\.0 to 450\.0 \(0 log lines\); lines of the app between \d+\.\d and \d+\.\d/);
+    assert.match(row(out, 2, "reading"), /the log was not read at any time/);
+    assert.match(row(out, 1, "clock"), /jumped: no, drifted: YES/);
+  });
+
   it("shows what the hint cannot see: a connection dead before the tap, a microphone off just before it", () => {
     const world = good();
     const [one] = world.phones;
@@ -90,6 +124,8 @@ describe("the table of a record", () => {
     const none = shown(recordOf(good(), { asked: null }));
     assert.match(none, /Server: not asked \(the run's database could not be read\)/);
     assert.equal(hint(none, 5), "UNKNOWN");
+    // The first look is how it was found, not a change in that moment; accepted is another clock.
+    assert.match(shown(recordOf(good())), /accepted at 1010\.0 by the computer's wall clock, ended already at the first look \(1445\.0\).*a block stands, already at the first look \(1445\.0\)/);
     const open = shown(recordOf(good(), { blocks: 0 }));
     assert.equal(hint(open, 6), "FAIL");
     const world = good();
