@@ -89,7 +89,7 @@ async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyRepl
   return withMarker(callView(row, req.language), row, session, wantsCallView(request));
 }
 
-export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow; now: Date }
+export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow | null; now: Date }
 
 // The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
 // No account row lock (T-029 S5c): the status is a plain read, and the pair keys and the call row carry all exclusion. The foreign-key
@@ -318,7 +318,7 @@ export async function deliverRing(services: Services, callId: string) {
     if (!ringIsLive(view, now)) return;
     // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
     const warmed = await warmedProjection(db, call.friendship_id, services.config.warmup, now);
-    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
+    const eligibility = await ringEligibility(db, friendship!, accounts, call.caller, call.callee, now, warmed);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
     return view;
   };
@@ -587,7 +587,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         if (call.kind !== "friend") throw new HttpError(409, "conflict");
         if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
         const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
-        const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
+        const eligibility = await ringEligibility(db, locked.friendship!, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       }
       if (action === "end") return finishCall(db, deliver, services, fresh, "hangup", "hangup");

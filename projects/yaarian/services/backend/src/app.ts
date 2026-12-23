@@ -126,7 +126,7 @@ export function buildApp(options: Options = {}) {
   app.setErrorHandler(async (error: unknown, request, reply) => {
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
-    errorCodes.set(request, code);
+    errorCodes.set(request, (error instanceof HttpError ? error.logCode : undefined) ?? code);
     return reply.code(statusCode).send({ error: code });
   });
 

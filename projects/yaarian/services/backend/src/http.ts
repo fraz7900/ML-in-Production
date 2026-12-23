@@ -1,4 +1,4 @@
-import type { CallIneligibleReason } from "@yaarian/shared";
+import type { CallIneligibleReason, CallRefusalReason } from "@yaarian/shared";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -14,7 +14,9 @@ export function listResponse<S extends z.ZodType>(item: S, items: unknown) {
 
 export class HttpError extends Error {
   constructor(readonly status: number, readonly code: (typeof ERROR_CODES)[number] | CallIneligibleReason,
-    readonly commit = false) {
+    readonly commit = false,
+    /** A fixed code for the log, where the reply must not say why. */
+    readonly logCode?: CallRefusalReason) {
     super(code);
   }
 }

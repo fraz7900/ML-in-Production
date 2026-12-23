@@ -1,13 +1,12 @@
 import { createHash } from "node:crypto";
 
-import { roomTokenEligibility } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
-import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
-import { warmedProjection } from "../consent/warmup.js";
+import { callDeadline, expireCall, lockCall } from "../calls/routes.js";
 import { dbNow, lockPairKeys, one, setStatementTimeout, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
+import { roomDecision } from "./eligibility.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
 import { isStaleRoom, queueRoomCleanup, type RoomInfo } from "./media.js";
 
@@ -116,14 +115,11 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   const party = await one<{ account_id: string }>(db,
     "SELECT account_id FROM call_participants WHERE call_id = $1 AND identity = $2", [call.id, row.identity]);
   const isParty = party !== undefined && [call.caller, call.callee].includes(party.account_id);
-  const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
-  const eligible = roomTokenEligibility({
-    ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
-    requesterIsParticipant: isParty, callState: live.state,
-  }).eligible;
   const currentGeneration = live.room_ready_at !== null && retained.sid !== null && retained.nonce !== null
     && retained.provisioning === null && !retained.cleanup
     && room?.sid === retained.sid && room.metadata === retained.nonce && row.room_sid === retained.sid;
+  const { eligible } = await roomDecision(db, services, "join", { call: live, friendship, accounts, now,
+    callState: live.state, requesterIsParticipant: isParty, roomCurrent: currentGeneration });
   let allowed = isParty && eligible && live.state === "accepted" && currentGeneration;
   if (allowed) {
     const checked = await dbNow(db);

@@ -1,9 +1,13 @@
-import type { CallDecision, CallStage } from "@yaarian/shared";
+import {
+  callEligibility, talkRequestBindsCall, type CallDecision, type CallIneligibleReason, type CallRefusalReason, type CallStage,
+} from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
-import type { CallRow } from "../calls/routes.js";
-import type { Account } from "../db.js";
+import { relationship, type CallRow, type PracticeCallRow } from "../calls/routes.js";
+import { warmedProjection } from "../consent/warmup.js";
+import { one, type Account } from "../db.js";
 import type { FriendRow } from "../friends.js";
+import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
 
 /** The token route and the join check: the two places that let somebody into a room. */
@@ -25,6 +29,91 @@ export interface RoomContext {
   precheck?: true;
 }
 
-export async function roomDecision(_db: PoolClient, _services: Services, _stage: RoomStage, _context: RoomContext): Promise<CallDecision> {
-  throw new Error("not built");
+interface PracticeRow {
+  state: string;
+  past_deadline: boolean;
+  kind_enabled: boolean;
+  blocked: boolean;
+  suspended: boolean;
+  restricted: boolean;
+  caller_adult: boolean;
+  callee_adult: boolean;
+  emails_confirmed: boolean;
+  request_id: string | null;
+  request_kind: string;
+  requester: string;
+  recipient: string;
+  request_status: string;
+}
+
+// One statement, so that every fact is read at one moment, after the caller's last lock wait. The email times stay in the
+// database: only whether both are set comes out.
+const PRACTICE_FACTS = `
+  SELECT c.state,
+    COALESCE(c.planned_end_at <= clock_timestamp(), true) AS past_deadline,
+    COALESCE((SELECT enabled FROM call_kind_switches WHERE kind = c.kind), false) AS kind_enabled,
+    EXISTS (SELECT 1 FROM blocks WHERE (blocker = c.caller AND target = c.callee)
+      OR (blocker = c.callee AND target = c.caller)) AS blocked,
+    a.status <> 'active' OR b.status <> 'active' AS suspended,
+    EXISTS (SELECT 1 FROM call_kind_restrictions WHERE account_id IN (c.caller, c.callee) AND kind = c.kind
+      AND (restricted_until IS NULL OR restricted_until > clock_timestamp())) AS restricted,
+    a.declared_adult AS caller_adult, b.declared_adult AS callee_adult,
+    a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed,
+    r.id AS request_id, r.kind AS request_kind, r.requester, r.recipient, r.status AS request_status
+  FROM calls c
+  JOIN accounts a ON a.id = c.caller
+  JOIN accounts b ON b.id = c.callee
+  LEFT JOIN talk_requests r ON r.id = c.talk_request_id
+  WHERE c.id = $1`;
+
+async function practiceDecision(db: PoolClient, stage: RoomStage, call: PracticeCallRow, context: RoomContext): Promise<CallDecision> {
+  const row = await one<PracticeRow>(db, PRACTICE_FACTS, [call.id]);
+  if (!row) return { eligible: false, reason: "binding_invalid" };
+  const bound = row.request_id !== null && row.request_status === "accepted" && talkRequestBindsCall(
+    { id: row.request_id, kind: row.request_kind, requester: row.requester, recipient: row.recipient },
+    { requestId: call.talk_request_id, kind: call.kind, caller: call.caller, callee: call.callee });
+  const facts = {
+    kindEnabled: row.kind_enabled,
+    blockedEitherWay: row.blocked,
+    eitherSuspended: row.suspended,
+    eitherRestricted: row.restricted,
+    callerDeclaredAdult: row.caller_adult,
+    calleeDeclaredAdult: row.callee_adult,
+    bothEmailConfirmed: row.emails_confirmed,
+    requesterIsParticipant: context.requesterIsParticipant,
+    requestBindingValid: bound,
+    callAccepted: context.precheck === true || row.state === "accepted",
+    pastDeadline: context.precheck !== true && row.past_deadline,
+  };
+  return callEligibility({ kind: call.kind, stage, facts: stage === "token"
+    ? { ...facts, sessionAllowed: context.sessionAllowed === true }
+    : { ...facts, identityBound: context.requesterIsParticipant, roomCurrent: context.roomCurrent === true } });
+}
+
+/**
+ * The one decision of the token route and the join check, by the kind of the call (T-041 S4b). A friend call keeps the
+ * facts it always had. A kind this version has no facts for, or a friend call without its friendship, is refused with
+ * nothing read.
+ */
+export async function roomDecision(db: PoolClient, services: Services, stage: RoomStage, context: RoomContext): Promise<CallDecision> {
+  const { call, friendship, accounts, now, callState, requesterIsParticipant } = context;
+  if (call.kind === "practice") return practiceDecision(db, stage, call, context);
+  // The contract refuses "open" and every unknown kind before it looks at any fact.
+  if (call.kind !== "friend") return callEligibility({ kind: (call as { kind: string }).kind, stage, facts: null });
+  if (!friendship) return { eligible: false, reason: "not_friends" };
+  const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
+  return callEligibility({ kind: call.kind, stage, facts: {
+    ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
+    requesterIsParticipant, callState,
+  } });
+}
+
+/**
+ * The token route's reply to a refusal. A friend call says why, as before. Every other kind answers as an ended call does,
+ * the same for each reason, and only the log names it, as a fixed code.
+ */
+export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason): HttpError {
+  return kind === "friend"
+    ? new HttpError(403, reason as CallIneligibleReason, true)
+    : new HttpError(403, "not_accepted", true, reason);
 }
