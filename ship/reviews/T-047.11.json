@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "3dd5dbea7d273e117f1dedb421a5c9d79e1daea4",
+  "base": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "52502ce4-b67c-4c31-8839-cfe3052d1c18"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T20:06:49.094865+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 3dd5dbea against 097613cf. Two MAJOR regressions break S3's no-weaker-tests rule. F-T-047-141 fixed for a late request because releases start only after a wait is seen. F-T-047-142 fixed because the name and comment describe only observations. Three one-worker Vitest runs in scratch, 15 selected cases. On ordinary schedules both 1141 startup faults and 1401 produced startup_failed, 1161 hit 55P03, reset hit 57014, the stale probe resolved denied, the unrestricted plain read exceeded 3.5 s and the per-wait join returned 204. Migration assertions are unchanged, reviewed only. Polling has named missing-wait assertions and 10 s or child-exit bounds in ordinary operation. No load runs, full suite or independent verification of historical timings and checks. Excluded 201 and 202 as requested.",
+    "findings": [
+      {
+        "id": "F-T-047-181",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 494,
+        "title": "A 160 ms late second release hides the per-wait deadline fault",
+        "evidence": "[ordinary mistake] With an on-time observation, 700 minus 150 leaves just 100 ms before the second wait alone can consume a fresh 650 ms. Delaying only b by 160 ms makes that gap 710 ms. The faulty server then times out and satisfies both assertions. The unmodified head test and the base with the same 160 ms delay both caught this fault with 204 instead of 503. This is independent of 201. Preserve a check of the remaining budget on the second wait so a single lock timeout cannot stand in for cumulative expiry.",
+        "test": "data/t047-s3-astra-r1/review.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 120,
+        "title": "1421 accepts an extra second on the initial read",
+        "evidence": "[ordinary mistake] Giving readStoredEra deadline + 1000 instead of deadline violates the single budget documented in consent/era.ts. The base failed at 1503 ms against 850 ms. Head passed because a 3 s wait fits its 3.5 s limit despite a 2 s budget. The old unrestricted wait still goes red. Check the timeout assigned to the plain read against the remaining budget separately from the generous limit for observing completion.",
+        "test": "data/t047-s3-astra-r1/review.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-183",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 45,
+        "title": "A late second observation can still fail on correct code",
+        "evidence": "[ordinary mistake] Delaying only the parent by 2600 ms after its first COMMIT produced “no lock wait seen on friendships” at 6024 ms with the normal era barrier. The child has at most about 2400 ms left to wait. Base required both observations with even less time. List this residual risk. To remove it, record the second wait independently of the parent’s polling schedule.",
+        "test": "data/t047-s3-astra-r1/review.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-184",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 504,
+        "title": "Poll errors can bypass lock and listener cleanup",
+        "evidence": "[ordinary mistake] If a.query at line 491 rejects, released rejects before either rollback. Awaiting the same rejected promise in finally skips both listener close calls. The PR's unconditional release claim is too strong. Also, after a wait is seen, a silent response at line 499 leaves only the runner timeout. Put cleanup in an independent finally and bound the response explicitly.",
+        "test": "Inspect join-removal.test.ts:487-509 with a rejected pg_locks query or a handler that stops after the first wait. Static review only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-185",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 47,
+        "title": "Five revised tests lack ten reported loaded passes on their current schedules",
+        "evidence": "[ordinary mistake] The three rounds are described accurately. The reported ten at e976f289 cover unchanged cases. The later diff changes uncertain listing, r2 1141, and r3 writer 1141, 1401 and 1421. For those five, document ten consecutive loaded passes on the final versions. At least seven more are needed if three qualify, with additional runs for cases outside the load window. Restart the count for any test changed again.",
+        "test": "Compare git diff e976f289..3dd5dbea with t047-s3-brief.md and the reported 13 of 15 file starts under load.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-186",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 65,
+        "title": "The timing inventory misses short limits in files already listed",
+        "evidence": "[ordinary mistake] backend.test.ts:1986 races two replies against 1500 ms. consent-v3-routes.test.ts:323-326 allows only 150 ms between the timestamp before setup and sealing a 60 s offer at ingress. Either can fail under scheduling delay. Also the budget at consent-era.test.ts:159 is 1200 ms, distinct from the 200 ms examples.",
+        "test": "Inspect backend.test.ts:1984-1991, consent-v3-routes.test.ts:321-327 and consent-era.test.ts:150-159.",
+        "decision": null
+      }
+    ]
+  }
+}
