@@ -10,7 +10,12 @@ Two reviewers judge each measured run with the recorded numbers. Every sentence 
 - A reading proves a moment only if it is at most 12 s from it, with no unknown value on the way (1403). The reading after `ended` only judges a tap in the last 5 s (1407). The earlier End tap ends the talking (1408).
 - "lost" on the phone that did not tap, certainly within 5 s after the tap, is an ordinary end, and the sentence says so; perhaps within it, UNKNOWN (1406).
 
-**Known weak points of the hint, not repaired:** 1405 (a proven fault can disappear when the end of that call was not recorded), 1409 (two sentences say something that is not so), 1410 (many deliberate faults stay green in the tests), 1411 (the list of what part 2 must supply has gaps, and its one number is too generous).
+**Known weak points of the hint, not repaired:** 1405 (a proven fault can disappear when the end of that call was not recorded), 1409 ("neither phone was surely connected for 300 s" can be false when one phone's time was not judged; rule 4 does not look at the first 3 s after "connected", which its sentence does not say), 1410 (many deliberate faults stay green in the tests), 1411 (the list of what part 2 must supply has gaps, and its one number is too generous).
+- 1562: "lost" just after End is called ordinary even if that phone's connection was already dead before the tap; with "lost", check that its bytes and energy still grew in its last two readings before the tap.
+- 1563: with the End tap's record missing, "lost" on the other phone is FAIL "the connection was lost".
+- 1564: what happens in the last 2 to 3 s before End may go unseen (the normal release is excused, and a falling byte count there is dropped).
+
+**How long may a dump be:** dumps up to 2 s with 0.5 s between them passed in 98 % of healthy runs before the repair and now in 38 %, because two looks are measured honestly. Part 2 needs dumps of at most 1.5 s and pauses of at most 1 s. A closing reading after `ended` without energy now judges nothing (1561).
 
 **How wide may the times be**, 300 healthy runs each, dumps 0.4 to 1.5 s with 0.5 s between them, lines known to plus or minus: 0.2 s all PASS, 0.5 s 298, 0.75 s 284, 1 s 236, 1.5 s 11. Up to 0.75 s this is the same as before the repair; from 1 s rule 4 now adds UNKNOWNs. The runs that are not PASS at 0.75 s are "no clear sign within 5 s that the microphone was released" (rules 5 and 6).
 
@@ -50,7 +55,7 @@ The dump fixtures in `phone-reading.test.ts` now carry both mode lines, as Andro
 - Rule 2 counts readings at least 1 s apart, so that one late timer loses none.
 
 ### Checks
-All script tests of the phone command and the verdict (191), jest `__tests__/phone` (20), the table among them with three properties: 300 healthy runs with timers 300 ms late, dumps of 0.4 to 1.5 s and 200 ms clock error are all PASS; wider spans, and values that are not known, never turn a rule into PASS or FAIL over the table. 30 breakages all turned the table red before the repair; they were not run again. `npm run typecheck`, `npm run lint`, `eslint scripts/phone-*.ts`, `bash scripts/check.sh`: pass. The type check of the scripts passes apart from one untracked file in the worktree that is not part of the branch.
+All script tests of the phone command and the verdict (192), jest `__tests__/phone` (20), the table among them with three properties: 300 healthy runs with timers 300 ms late, dumps of 0.4 to 1.5 s and 200 ms clock error are all PASS; wider spans, and values that are not known, never turn a rule into PASS or FAIL over the table. 30 breakages all turned the table red before the repair; they were not run again. `npm run typecheck`, `npm run lint`, `eslint scripts/phone-*.ts`, `bash scripts/check.sh`: pass. The type check of the scripts passes apart from one untracked file in the worktree that is not part of the branch.
 
 ### Not covered
 - The earlier separate model of the rules was not adapted and run.
