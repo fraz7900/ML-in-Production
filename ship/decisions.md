@@ -4890,3 +4890,10 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: the 200 additional Astra credits of D-277 are NOT approved and never were. The cap stays at 300 credits (D-254 to D-268). Nothing runs on paid credits or extra usage without asking first. D-277 stays in the log as a record of the misreading and has no effect.
 - The weekly resets seen in D-278 were the human's own free resets.
 - Rule for the orchestrator: before each Astra launch, check that the account has plan quota left. Never send a request to an account that is at its limit, not even a test.
+
+## D-280 (2026-12-22 23:25 EST): orchestrator, applying D-269: a lost connection ends the call in the first audio version (T-039 S2)
+
+- Question: when the phone's connection to the call drops and the SDK reconnects, should the call go on or end? Options: (a) end the call, the two people call again (recommended by the design consultant); (b) go on after a reconnect.
+- Choice: (a), for the two-phone audio test. A full reconnect in the SDK publishes the microphone again by itself, and the app must first prove that it can stop that. It is the stricter side: no microphone comes back without a new accepted call.
+- What it costs: a short Wi-Fi drop ends the call. The microphone is still off for users (NATIVE_CAPTURE_ENABLED is false).
+- Review before beta, with the measurements from the phones. The human can change it at any time.
