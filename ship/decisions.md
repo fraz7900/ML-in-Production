@@ -5311,3 +5311,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - At a46b520c: fresh Opus PASS, fresh Astra FAIL (F-T-047-41). Both found the same weak spot in one test and rate it differently: a late ring notification of an earlier test can spoil the comparison. The cause is the order of lines that I gave in the last brief.
 - As in D-294, D-296 and D-325: ONE narrow pass on exactly this (three lines in one test, one waiting limit, the text), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
+
+## D-338 (2026-12-23, 05:09 EST): orchestrator: the Astra review of T-033 S3b counts as not run; its test shows a real fault, which I count as MAJOR
+
+- The Astra review (agent ac9080e3, codex-academic, head 90e52064) was stopped by its provider with "This content was flagged for possible cybersecurity risk". It gave no verdict, so it counts as not run, as with #200 before (see the entry on agent 93e0f860). A fresh Astra gets the same task in plain words after the next pass.
+- Its test had already run and I read the results (copies in ship/reports/review-artifacts/T-033/s3b-astra-stopped/). When the app's screen is built anew inside the running app, the old copy keeps its waiting retry. If the person has signed out by then, the old copy can still renew the old sign-in and write it back to the phone, even over a newly registered account, which would lose that account. 3 of 3 cases fail at 90e52064 and pass at 825d2610 (#200).
+- On Android this can happen in ordinary use: leaving the app with "back" and opening it again can build the screen anew while the app keeps running. So it is fixed before anything else in this slice. #200 is not affected by the waiting retry; the pass also closes the smaller older gap of a renewal that is under way at that moment.
+- The fix starts when the fresh Opus review (68512e78) of the same head is in, so that everything goes into one pass. Its reviewer is not told about this point, so that its view stays its own.
