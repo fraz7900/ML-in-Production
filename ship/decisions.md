@@ -5145,3 +5145,11 @@ six are the recommended options"). The operator's message, quoted:
 - Question 1: may an agent remove the installed packages (`node_modules`) of its OWN worktree when its task is finished, through `agent-scratch-clean`? (a) (recommended) Yes, once for the rule; they come back in about 10 seconds. (b) No, only by lists such as D-309.
 - Question 2: the automatic move to Google Drive (T-046). Without installed packages all work folders together hold only about 17 GiB. (a) (recommended) Build the list now and decide on packing and deleting when it shows more than 50 GiB. (b) Build everything now.
 - Until it is answered: no agent removes packages, and only the list (S1) is prepared.
+
+## D-314 (2026-12-23, 03:12 EST): the user wants a plan for running our GitHub checks on this computer
+
+- Channel: relayed by a Claude session on claude2. Its question to the user: "Should I ask the orchestrator to plan a self-hosted runner under a separate account on this computer, with any install steps left for you to approve?" The user's answer: "Yes".
+- Scope given with it: a plan first. The user approves every install, account and registration step and runs the privileged ones. A separate Linux user without access to the agents' files, sudo or secrets; as clean as practical for each job; no collision with the development database or its ports; this private repository only, with something that stops the runner if the repository ever becomes public; limits for disk and memory and a clean-up, so that it does not fill D:; the change under .github is merged by the human; what happens when the computer is off; the way back to GitHub's machines.
+- No agent registers or installs anything. No check is weakened or skipped.
+- D-308 stays open: the billing choice remains until the runner works.
+- What it changes: a design note (docs/self-hosted-runner.md) by the Opus seat on claude2, then a fresh Opus and a fresh Astra review, then the steps go to the user.
