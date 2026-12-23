@@ -14,7 +14,13 @@ The server applies the SQL migrations on startup. The seed command adds 32 pseud
 
 Each migration file runs in its own transaction, in number order. A file whose name is not `NNN_lower_case_words.sql` (dot-files included), or two files with the same number, stop startup before the database is touched. If a file fails, the files before it stay applied, the failing one is rolled back whole and later ones are not tried. Starting again continues from the failed file.
 
-When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again.
+Startup prints only `startup_failed` (the seed command prints `seed_failed`) and names no file. To find a bad migration, run from `services/backend`:
+
+- A refused name: `ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\.sql$'`
+- A duplicate number: `ls migrations | cut -c1-3 | uniq -d`
+- A file that failed: it is the first file in `migrations/` that is not in `SELECT filename FROM schema_migrations` (if that table does not exist, it is the first file). The cause is in the Postgres log.
+
+When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again, with one exception: if the old server kept serving after a failed upgrade from below 022, call-consent changes made in that time may be announced to a friend a second time, so stop it at once. Consent itself stays correct.
 
 ## HTTP and signaling
 
