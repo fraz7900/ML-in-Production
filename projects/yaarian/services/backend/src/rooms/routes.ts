@@ -42,7 +42,11 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       return { snapshot, room };
     };
     const mintOnce = ({ snapshot, room }: Awaited<ReturnType<typeof probeBeforeLocks>>, repair: boolean) => change(pool, async (db, deliver) => {
-      const { call, accounts, friendship, now } = await lockCall(db, id, me);
+      const locked = await lockCall(db, id, me, true);
+      // The call ended after the plain read. A request that has not locked the row yet must not wait for the clean-up of its
+      // room (F-T-041-1143): it starts again, and the plain read refuses it.
+      if (!locked) return { outdated: true as const };
+      const { call, accounts, friendship, now } = locked;
       const current = await readMintSnapshot(db, id);
       if (!current || !sameMintSnapshot(snapshot, current)) return { outdated: true as const };
       const fresh = await expireCall(db, services, deliver, call, now);
