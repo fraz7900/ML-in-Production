@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-038",
+  "verdict": "PASS",
+  "reviewed_head": "05eb76e391827074603eb2c7d074a164c7756013",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "74f19eb4-0500-48ab-8c92-3a517c071d71"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T02:04:19.043682+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 1 full review of PR #187 (T-038) at 05eb76e391827074603eb2c7d074a164c7756013, base 01562026. No BLOCKER or MAJOR; four MINOR (one regression, one new, two pre-existing). Stopping after every file from seed levels 001, 004 and 015 gives the same rows, constraints, indexes, views and triggers as one transaction. Friendship inserts in flight during 018 and 021 are not missed. Head+head and head+old loader applied every file exactly once in 12 rounds. A failed file is rolled back whole, the only pool connection comes back clean, and the next start continues. All 11 mutants of migrate() are killed by migration-loader.test.ts. webhook-close and webhook-close-barrier pass.",
+    "findings": [
+      {
+        "id": "F-T-038-1",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 17,
+        "title": "README calls a restart after a failed upgrade safe, but the 018 and 021 backfills are not repeated if the old server kept serving in between",
+        "evidence": "Reproduced. Database at 017; 018 to 021 commit and 022 fails (the documented deadlock case); the old server keeps serving and a user turns consent ON (it writes only friendships.consent_write_stamp_* and consents, checked in c19b9511 consent/routes.ts); the old server is stopped and the new one started. Base loader: 018 to 021 were rolled back, so the restart backfills current values: owner stamp 3, announced (1,3), findNoticePairs returns []. Head: 018 and 021 stay applied and are not repeated: consent_owners.write_stamp 2 against legacy 3, announced (0,0), and findNoticePairs returns the pair. By reading runNoticeJob, the pair then gets a second friend hint and consent.mutual push, which 021 line 199 says must not happen. Rated MINOR: the operator must first ignore 'stop the old server first', the upgrade must then fail between 018 and 022, the consents rows themselves stay correct, and spec change 2 asks for the earlier files to stay applied, so the loader is as specified and only the README sentence overclaims. Smallest fix: say in README line 17 that if the old server kept serving after a failed upgrade from below 022, consent changes made in that time may be announced a second time, so stop it at once.",
+        "test": "data/pr187-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 15,
+        "title": "An operator cannot tell from the output which migration file was refused or failed",
+        "evidence": "With notes.txt in migrations/, src/index.ts printed only 'startup_failed' and src/seed.ts only 'seed_failed' (exit 1 each): index.ts:24 maps every other error to the fixed code and seed.ts has a bare catch. The name in the thrown error reaches nobody. The PR adds a new cause of startup failure (a stray .DS_Store or editor backup) with the same line as an unreachable database. The spec allows this output, so MINOR. Smallest safe change, no code: two README commands. (1) refused names: ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\\.sql$' and, for duplicates, ls migrations | cut -c1-3 | uniq -d. (2) failed file: the first file in migrations/ that is not in SELECT filename FROM schema_migrations; the cause is in the Postgres log. If code is preferred: add a fixed startup code such as migration_name_invalid through the existing startupCode list, and print a file name only when it matched the pattern, because a refused name can contain any text.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-038-3",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 191,
+        "title": "The server's 10 s plugin timeout ends a migration long before the 60 s statement limit",
+        "evidence": "migrate() runs inside app.register, so Fastify's 10 s plugin timeout covers all pending files plus the wait for another server's advisory lock. webhook-close-barrier.test.ts holds migrate() and asserts that ready() rejects with TIMEOUT; index.ts then exits. The 60 s limit is therefore reachable only from the seed command, which refuses to run outside development (seed.ts: 'development only'). A single file that needs more than about 10 s can never be applied by a staging or production server. The PR improves this: finished files are now kept, so repeated starts make progress, where base lost everything. Backlog: a separate migration command or a longer startup limit (both out of scope for T-038).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-038-4",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 116,
+        "title": "An empty or incomplete migrations folder still starts without a word",
+        "evidence": "Probe Q4: migrate() on an empty folder resolves and applies nothing, as on base. A build that leaves out the .sql files, or an old build against a newer database, is not noticed on a database that already has tables. A missing folder does fail (ENOENT, by reading). Related edge: a directory named 002_folder.sql passes the name check and fails with EISDIR only at its turn, after earlier files were applied. Possible hardening: refuse zero files, and refuse a schema_migrations row that has no file. Not required by the spec.",
+        "test": "data/pr187-opus-probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
