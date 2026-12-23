@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "d823bc461cee213e72800f14a87585418f0f58af",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "91639727-55a3-495b-a5b7-ffe77d2bcd00"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T04:53:30.382368+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Delta 19638312..d823bc461cee213e72800f14a87585418f0f58af. F-T-033-81, 83 and 84 fixed. F-T-033-82 is unchanged as specified by T-033 and does not gate. No new findings. All 68 tests in the five requested files passed. The scan recorded zero violations. Every changed-copy filter executed tests. Results in data/r2/results.json and data/r2/scan-count.json.",
+    "findings": [
+      {
+        "id": "F-T-033-81",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 66,
+        "title": "Both bodyless routes accept unexpected JSON fields",
+        "evidence": "Both handlers reject a defined body before authentication (routes.ts:66,89). All 17 committed regression cases passed. Removing the checks restored 200 and 204 on the original cases. Moving checks after lookup and charging failed all three order and budget tests. Real loopback fetch without a body or Content-Type returned 200 with a valid renewal reply, 204 with an empty sign-out reply, then 401 on repeat. See data/r2/{F-T-033-81,without-guards,late-guard,bodyless-http}.json.",
+        "test": "ship/reports/review-artifacts/T-033/F-T-033-81.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 77,
+        "title": "Renewal can shorten an expiry already more than 30 days away",
+        "evidence": "By design, T-033 requires exactly 30 days from the database clock. The unchanged assignment met that rule even for a 31-day fixture. The stored timestamp matched the response and fell between the surrounding database reads plus 30 days (data/r2/exact-ttl.json). No code change requested.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 379,
+        "title": "Privacy assertions omit response headers and socket message contents",
+        "evidence": "Test 7 retains the 200, 204 and 401 sequence and checks bodies and nonempty logs. It adds serialized headers, selected socket protocol and received frames after waiting for a message and socket closure. All ten synthetic marker copies failed at the corresponding token or digest assertion (data/r2/results.json).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 138,
+        "title": "The REST check runs before the original expiry",
+        "evidence": "Test 1b waits for the database clock to pass the exact original timestamp before the protected profile read. It passed on the head. Keeping the expiry unchanged while returning renewal success caused 401 at the final profile assertion on line 155 (data/r2/no-extension.json).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
