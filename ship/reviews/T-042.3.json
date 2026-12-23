@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "verdict": "PASS",
+  "reviewed_head": "190dea0efe96fc431ef8339ebc59d46288238c31",
+  "base": "0364e93820d2c58d4211f9c1ca4154c816e64ecb",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "2229f48a-eea6-40b9-afeb-006c1f26d923"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:52:50.441563+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 190dea0efe96fc431ef8339ebc59d46288238c31: no BLOCKER or MAJOR, two MINOR. Old and new call parsing were compared through the real client on 40,000 generated JSON replies (create, get, act in turn): the new result always equals the old parser's result on the same reply with its unknown keys removed (16,704 accepted, 23,296 refused; 11,842 accepted only because keys were dropped). Covered: marker missing, true, false, wrong type, duplicated; all six states; wrong or missing known fields; __proto__, constructor and marker look-alikes. No unknown key set, hid or changed the marker. One difference exists only for an own marker key holding undefined, which JSON cannot carry: old refused, new reads it as no marker. 30 refused room-token replies left the token in no error (hidden properties, stack and cause included) and no console output; by reading, a refused reply returns no data that could reach state. Changed assertions follow D-260 or are stricter. New comments are true; the size figure recomputes to 1,516,036 characters. 14 of 15 changed copies were caught; the survivor is F-T-042-41. The PR's red run was reproduced: 15 failed, 281 passed with the old callApi.ts. CI job yaarian was still pending when checked.",
+    "findings": [
+      {
+        "id": "F-T-042-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 417,
+        "title": "The room-token leak test does not look at an error's cause",
+        "evidence": "The test joins message, stack and JSON of the enumerable fields. An Error's `cause` is not enumerable, so it is skipped. Changed copy: the client attaches the refused reply as a non-enumerable cause and asTokenError copies it to RoomTokenError; the token is then on the error, yet all 15 importing test files stay green (506 passed). The saved test 'refused token replies: nothing carries the token' fails on that copy and passes on this head (copy it to apps/mobile/__tests__/ to run). The shipped code sets no cause, so nothing leaks today. Proposed: check util.inspect(error, { showHidden: true, depth: 20 }) instead.",
+        "test": "data/pr196-opus-r1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 350,
+        "title": "The new design line says D-260 replaces the whole second test group, but only its revision half changed",
+        "evidence": "The second group is 'wrong version or revision-bearing offer fails closed'. The wrong-version half still holds and is still tested (consentContract.test.ts: a v1 frame gives update_required, a wrong subprotocol is closed). Read literally, the line retires that requirement too. Proposed: 'D-260 (later) changes the revision half of the second group: the app drops a `revision` on an offer and accepts the offer; a wrong version still fails closed.'",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
