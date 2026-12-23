@@ -6,7 +6,7 @@ import { z } from "zod";
  * shared schemas stay strict and check the known part unchanged. Dropped keys and their names go nowhere.
  */
 
-/** Longest reply read, in characters. The largest valid one (200 messages, fully escaped) is about 1.25 M. */
+/** Longest reply parsed, in characters. The largest valid one (200 messages, fully escaped) is about 1.52 M. */
 export const MAX_REPLY_CHARS = 2 * 1024 * 1024;
 /** Longest socket frame read, in characters. A frame carries at most one message. */
 export const MAX_FRAME_CHARS = 64 * 1024;

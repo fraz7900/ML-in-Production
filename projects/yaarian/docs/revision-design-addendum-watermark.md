@@ -347,6 +347,7 @@ Keep the ordered writes, two reads total and final verified value 2 with checkin
 - `consentContract.test.ts` — “v2 fixtures round-trip through REST and socket”, “wrong version or
   revision-bearing offer fails closed”, “wrong friendship never confirms” and “errors parse strictly”.
   Assert exact paths, negotiated protocol, request keys and no receipt in URLs or logs.
+  D-260 (later) replaces the second group: the app drops a `revision` on an offer and accepts the offer.
 
 All other H1 exclusions stand. In particular retain delta “4 OFF pending at timeout is sent even when
 it equals cache” and “3 ignored ON while detached can erase the queued OFF”, A2b, A3h, F12, F13,
