@@ -130,6 +130,11 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       const signedAt = await requireTime();
       const expiresAt = exp * 1000;
       if (expiresAt <= signedAt || expiresAt > deadline) throw new HttpError(403, "not_accepted", true);
+      // The sign-in was read before the probe and the locks. It is read once more after the last wait, with no row lock:
+      // one that has ended meanwhile gets no token, and nothing of this attempt is stored (F-T-041-1201).
+      const signedIn = await one(db, "SELECT 1 FROM sessions WHERE token_hash = $1 AND expires_at > clock_timestamp()",
+        [session.tokenHash]);
+      if (!signedIn) throw new HttpError(401, "unauthorized");
       await db.query("UPDATE calls SET latest_token_exp_at = GREATEST(latest_token_exp_at, to_timestamp($2)) WHERE id = $1",
         [id, exp]);
       return { credentials: response.parse({
