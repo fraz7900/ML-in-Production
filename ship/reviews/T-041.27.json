@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3849048e9aa32cbb1c868f45d522752ff34be237",
+  "base": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "18f5dbd5-c854-42a2-a123-c09f3ad0658e"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-23T10:09:38.609790+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3849048e: no BLOCKER or MAJOR, five MINOR (four new, one pre-existing). Row locks: every caller of finishCall and expireCall holds the call row FOR UPDATE in the same transaction (lockCall in calls/routes.ts, rooms/routes.ts and rooms/join-check.ts; the previous-call SELECT in POST /v1/calls; the SELECT in safety/routes.ts), and none passes on a stale row after a state change of its own, so I found no way to reach the 0-row error. If it did happen, it is a plain Error: the whole transaction rolls back, a request answers 500, a block would not be stored, and the maintenance pass stops until the next second. Its message holds a call id, but no path logs it. Races run through the app: 8 rounds of two ends at once and of end against block, 6 rounds of end against two sweeps: no 500, one cause each. Friend calls: the same flows (ring, accept, decline, cancel, end, repeated end, expiry by read, action and sweep, deadline, replacement, block) were recorded with the calls code of 0e6d2018 and of the head; statuses, reply headers and bodies and stored rows agree except for random ids, and the only changed SQL is the five intended statements, with no extra query and no new lock. Practice calls: read, hang-up, planned end and block work; strangers get the same 404 as for an absent call on GET and all four actions; no id, language or request in 66 log lines. The real maintenance pass ends an overdue practice call and still deletes an expired report. Block cause: 'lost' is right here. Migration 026 allows 'blocked', but the S3 design note (section 1, safety/routes.ts row) gives passing it to S5, which must change safety/routes.ts:63. The token route answers 500 to a member of a practice call; that is S4 by the same note. The other SQL rules see the same as before, because the new 'prepare' argument of sqlStatements defaults to the identity. Mutants: 6 of 6 chosen killed; of 6 extra, 4 killed and 2 survived (F-T-041-642).",
+    "findings": [
+      {
+        "id": "F-T-041-641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 73,
+        "title": "A practice call without planned_end_at is ended correctly, but GET and end answer 500",
+        "evidence": "[ordinary mistake] callDeadline, readCall and the sweep all handle a missing planned_end_at (due now), but callView calls row.planned_end_at.toISOString() without a check. Probe with calls_talk_stage_check dropped in my own schema: GET 500; end 500 although the row is stored as ended/lost; the sweep ends such a row correctly. A missing request row gives 404 for both, also after the end was stored. Neither state can be stored today (calls_talk_stage_check, calls_talk_request_binding_fkey), so no user is affected; hence MINOR. A 404 as for a missing request would match the other branches.",
+        "test": "data/pr206-opus-r1-probes/zz-practice.test.ts, 'a practice row without a planned end, and one without its request'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-642",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 224,
+        "title": "The 'unknown kind is due now' branch of readCall and of the sweep has no test",
+        "evidence": "[ordinary mistake] Removing only ELSE '-infinity'::timestamptz in readCall (routes.ts:128) or in reconcileAcceptedCalls (routes.ts:301) leaves calls-kind and lock-sites.one-live-call green (two surviving mutants). Without the sweep's ELSE, a live call of an unknown kind whose room is ready is never picked up and keeps both people busy. The test only passes a faked object to expireCall. A real row is possible: the table accepts kind 'open' with an 'open' request. The code itself is right: in my probe the sweep ended such a row as lost although its planned end was 20 minutes ahead. The brief's 'the later steps of the pass still run' is also tested only as a second call inside reconcileAcceptedCalls, not as later steps; the real pass did run them in my probe.",
+        "test": "data/pr206-opus-r1-probes/zz-practice.test.ts, 'an open row...' and 'the real maintenance pass...'; data/pr206-opus-r1-probes/mutate.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-643",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 593,
+        "title": "S0-12b: a later WHERE of the same statement still stands in for the UPDATE's own WHERE, and the limit is not listed",
+        "evidence": "[ordinary mistake] 601, 602, 621 and 622 are closed for the reported forms. But each UPDATE is judged by everything up to the next UPDATE calls, so inside a CTE without RETURNING a WHERE that follows it counts as its own. Both of these give no violation in calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'; and the same CTE followed by UPDATE room_cleanup ... WHERE state = 'x'. From reading the base code, it was hidden there too. No production statement has this form. Either stop at the closing bracket of the CTE or add it to the list of known limits.",
+        "test": "data/pr206-opus-r1-probes/zz-scan.test.ts, first two forms",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-644",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 254,
+        "title": "The test for unchanged friend calls covers less than the S3b brief asks",
+        "evidence": "[ordinary mistake] s3b-brief.md asks for replies and rows 'the same as before, byte by byte, for ring, accept, end and expiry'. The test parses the replies with the schemas, checks only ended_at and end_kind of the row, and has no expiry. The test for the end by block (line 220) shows that one of the two people is free for a third call, not both. Behaviour is right: my recording of both versions agrees, and backend.test.ts, which the PR text lists as not re-run on this head, passes here.",
+        "test": "data/pr206-opus-r1-probes/zz-friend-diff.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-645",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 36,
+        "title": "The row type of end_kind leaves out 'legacy', which the table allows and migration 027 writes",
+        "evidence": "[ordinary mistake] calls_end_kind_check in 026 allows 'legacy' and 027 stores it for an accepted call it ends. CallRowBase.end_kind is CallEndKind | null, without it. Leaving it out of the causes that finishCall accepts is right; only the type of a stored row is too narrow. Nothing reads end_kind yet, so there is no effect today; a later exhaustive switch would miss it.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
