@@ -17,6 +17,8 @@ Every line has: `v: 1`; `n`: whole number from 1, one more with each line since 
 **Phases, in order:** `start`, `registered`, `profile`, `found`, `friends`, `warm`, `consent`, `microphone`, `ready`; then for each call `calling` or `ringing`, `connecting`, `connected`, `ended`; `blocked` after a block; `stopped` when the screen cannot go on.
 **`why`:** `null` except with `ended` (`local`, `remote`, `lost`, `refused`, `missed`) and `stopped` (`pairing_ambiguous`, `not_found`, `refused`, `microphone_denied`, `signed_out`, `no_connection`, `existing_account`, `timeout`).
 
+**Clarification (D-435, same version):** `connected` is written when this phone is connected AND the other person is in the room; `s` and the readings count from there. If the other person drops out for a moment, no new phase is written; the bytes and the energy show it.
+
 **Meaning for the reader:**
 - `null` is "not known": neither good nor bad. A sum that falls makes that window unknown.
 - A gap in `n` means lost lines. More than 3 missing in one call: the verdict is UNKNOWN, not PASS.

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "ca5c53a46459a59b5a09ed57b379ed4a2047472d",
+  "base": "1a6da15093560671bd0d51ce9853f52a61cea56f",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "3c757c91-a18a-4879-9f15-1f6ad00664c7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:30:12.800423+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-039 S4.2a (1a6da150..ca5c53a4), fresh Opus review, round 1: FAIL, 1 MAJOR and 4 MINOR. Against the real backend with the app's own client, socket, call runtime and panel (only sound, microphone and room were fakes), End from either side, a second and third call and Block all worked: the other side ended within 45 ms and no track stayed live. Nothing accepts a call but the tap; the runtime is shared with CallLayer; nobody else passes captureEnabled. The gate: after a call that nobody answered, neither phone offers Call again and nothing on the screen says what to do. Nothing ran on a real phone.",
+    "findings": [
+      {
+        "id": "F-T-039-1121",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/callPanel.ts",
+        "line": 49,
+        "title": "After a call that nobody answered, neither phone offers Call again",
+        "evidence": "[ordinary mistake] Broken criterion: s4-2-brief.md, Build 3 (after the call 'Call again') and Tests ('the other side does not answer'). The panel offers Call only in phase 'idle'. A ring that runs out leaves the controller in phase 'ended' with reason 'expired' and overlay false (CallController.ts:121), so the call screen with its Close button is hidden and nothing brings the phase back to 'idle'. BOTH phones then show 'Ready. One of you taps Call, the other taps Accept.' with no Call button, for good. The way out is to close and reopen the app, which no text says. Reproduced with the fakes (10 minutes later still no button) and against the real backend with a 4-second ring (7 s later: phase ended, overlay false, canCall false on both). In the real run the ring lasts 60 s, so this needs only one person who is slow to accept. The slice's test 'nobody answers' stops at phase 'ended' and never looks at the panel. Repair tried in a copy: canCall also when phase is 'ended' and overlay is false (controller.start clears the ended slot itself); the probe and the slice's own matching tests are then green. A sentence such as 'No answer.' would help, because the app's own text for it is never shown.",
+        "test": "data/s4-1-2a-opus-r1/call.probe.test.ts (test 1121, red); data/s4-1-2a-opus-r1/real-server.ts (line '7 s after a ring nobody answered'); repair: data/s4-1-2a-opus-r1/try-fix.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/callPanel.ts",
+        "line": 46,
+        "title": "The clock runs and 'I hear the other side' is offered while the other phone is not in the room",
+        "evidence": "[missing context] The controller's 'connected' means only that this phone's own microphone is published (connectedPredicate.ts); whether the other person is there is a separate field, peerAbsence. So the call screen can say 'Waiting for Your friend...' while the row under it counts the seconds and offers the hear button. FakeRoom.hasPeer is false in every test of the slice, so all its 'connected' calls are calls with nobody else in the room and the tests are green. Harmless today, but S4.2b makes that tap evidence of sound. Repair: seconds only while connected and peerAbsence is null; the fakes should set hasPeer.",
+        "test": "data/s4-1-2a-opus-r1/call.probe.test.ts (test 1122, red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/HarnessCall.tsx",
+        "line": 21,
+        "title": "One slow first start of the sound refuses every later call, and the screen only offers 'Call again'",
+        "evidence": "[missing context] The rule itself is a documented limit (androidAudioBridge.ts:111-114): if the device list fills after the 2-second limit, the sound session stays uncertain and all later calls are refused until the app is restarted. The harness loads LiveKit early to make that rarer, but does not tell the person. With the app's real bridge and a list that fills after 2.6 s, the first call ends with 'The call lost its connection.' and so does every later one, although the later starts would be quick; Call again stays on offer. A missing microphone permission on the called phone gives the same sentence. Repair: after a call that ended with connection_error, one line under Call: 'If this happens twice, close the app and open it again.' The control with a quick start connects twice.",
+        "test": "data/s4-1-2a-opus-r1/call.probe.test.ts (test 1123, red; control green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/HarnessCall.tsx",
+        "line": 81,
+        "title": "The Call button sits at the very bottom edge, where Android's buttons and the development warning toast are",
+        "evidence": "[missing context] Read, not seen on a phone. The row has 24 dp below it and no safe-area inset. The React Native build targets SDK 36 (gradle/libs.versions.toml:4), where Android 15 and later draw the app behind the navigation bar; the classic three-button bar is 48 dp high and would cover about the lower half of the 43 dp button. In a development build React Native also puts its warning toast 20 dp above the bottom (LogBoxNotificationContainer.js:115), on top of this button. A person can still hit the upper part or close the toast, but it is the one button they need. Repair: put Call directly under the text at the top, or add the bottom inset.",
+        "test": "none; look at it on the first phone",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t039-s4-2a-wiring.test.ts",
+        "line": 29,
+        "title": "The tests stay green when the Call button does nothing, the call part is not shown, or the Android parts are left out",
+        "evidence": "[ordinary mistake] Sixteen breakages of the call part, one at a time in a copy whose unchanged control was green. Noticed (7): Call offered during a call; Call without the server's word; the clock carried into the next call; consent read once only; capture not passed; accepting not passed; no refresh when the socket opens. NOT noticed (9): the Call button does nothing; no Call button at all; no clock and hear button; no box for a failed block; a consent refusal without its sentence; harnessNative.ts returning the unavailable parts (no sound at all); LiveKit not loaded before the call; HarnessPairing never showing the call part; HarnessPairing never handing it the friendship. Only the status line, Try again and AppRoot were announced as untested. harnessNative.ts, the file that decides whether there is sound, has no test at all.",
+        "test": "data/s4-1-2a-opus-r1/mutate.cjs",
+        "decision": null
+      }
+    ]
+  }
+}

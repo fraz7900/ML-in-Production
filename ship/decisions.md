@@ -5934,3 +5934,14 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus c0a99c6b (claude5): the readers PASS at 2b1a1221 (5 MINOR, F-T-039-1101 to 1105); the verdict FAIL at bf3f1b21 (4 MAJOR, 1111 to 1114; 6 MINOR, 1115 to 1120): it could say PASS when End or Block was tapped after the call was over, when one phone was missing, or when a call was interrupted.
 - Rulings: 1112 the verdict is told how many phones belong to the run, and the tone peer has an input of its own; 1118 the received sound energy and the phone's own mic field are used.
 - Fix pass 1 by the author (6ce79c9b) after S4.4f, brief T-039/s4-4d1-fix1-brief.md. Then a fresh Opus (F-T-039-1281 to 1300) and a fresh Astra (1301 to 1320) for both parts together.
+
+## D-434 (2026-12-23, 14:30 EST): orchestrator (spec owner): T-041 S5b has both reviews, with a limit named
+
+- Fresh Astra 0782ed0a (codex-personal): PASS at c0be3fae, no findings; both deliberate mistakes were noticed, with the cache off. Its first answer was "incomplete", because it does not search for ways round the protection and did not compare every decision with the version before; told that the protocol wants a functional verdict with its limits listed, it gave PASS itself.
+- That part is covered by the fresh Opus reviews only (805 combinations of moment, cause and person; the times of the answers), as for T-048 S3a, S3b and S4 (D-383). S5b can go into group P2. Still missing for P2: Astra for S5c1.
+
+## D-435 (2026-12-23, 14:30 EST): orchestrator (spec owner): the phone screens after the Opus review; the word "connected"
+
+- Fresh Opus 3c757c91 (claude-default): FAIL for S4.1 (1061 MAJOR, 1062 to 1064 MINOR) and for S4.2a (1121 MAJOR, 1122 to 1125 MINOR); it would let a person try after 1121, 1061 and 1123. The findings join the running pass S4.2c (09dc037a).
+- 1121: after a call that nobody answered no phone offers Call again. 1061: from the second run on, the start screen tells the person to restart the command although Start is right.
+- Clarification of the locked line format (no change of the format): the phase "connected", the seconds and the readings begin when the other person is in the room too, not when only this phone's own microphone is published (1122).

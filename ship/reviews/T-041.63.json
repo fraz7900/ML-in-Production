@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c0be3fae9b5fd2dfa453220ed8b6b677abacdd90",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0782ed0a-396e-422c-bf3a-f75729594880"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T19:30:12.659769+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for the functional review of dfe0e94d..c0be3fae9b5fd2dfa453220ed8b6b677abacdd90 under docs/review-protocol.md. No open BLOCKER or MAJOR findings. The second group can proceed as is on this review.\n\nUncached, one worker, isolated local schemas. calls-end-neutral.test.ts passed 16/16 and calls-end-twin.test.ts passed 10/10. The initial sandboxed database connection was denied. The approved local run succeeded. No full suite or end-to-end rerun.\n\nObserved cases\n- Live accepted friend call, six refusal causes, callee token 403 not_accepted. Ringing friend call, same causes, accept 409 not_accepted. The tests compare parsed bodies and headers excluding Date, assert unchanged call state and check one exact refusal code per case.\n- Friend call ended by hang-up or block, token 403 not_accepted while cleanup was held, including a request already in the room probe. The twin suite compares both participant roles for ringing and accepted friend calls and accepted practice calls, including token and accept after the end.\n- Expired friend ring, 403 ring_expired before and after expiry is stored. Block within the ring window, 403 not_accepted. Own suspension during a friend token request, 403 suspended then 401 on repeat. Peer suspension, 403 not_accepted then 403. Own receiving_off and quiet_hours keep their 409 codes.\n- Against S5a the accept change maps a failed eligibility result to a different error. The token changes refuse terminal states or request another snapshot when no live row is locked. The locked path retains the accepting-session check, pending cleanup 503, eligibility decision and provisioning checks. No new success branch in the diff.\n- app.ts uses logCode in the response hook with the route template. Changed warm-up and live refusal assertions keep the specific log code. API-ended calls expect not_accepted in both places, with not_friends covered separately on a live fixture. Unknown and unsupported kinds check the first refusal reason before the generic repeat.\n- Mobile code inspection. Accept 409 not_accepted retires the call with “This call can't continue.” Token 403 responses end token acquisition with connection_error, displayed as “The call lost its connection.” No retry for those responses.\n- Two independent response changes in one scratch copy, confirmed by diff and uncached Vitest actual values. Accept conflict failed at calls-end-neutral.test.ts:91 and expired token not_accepted failed at :204. Both failed again after resolving the copied tsconfig base path. Scratch retained per request.\n\nNot verified. No independent vulnerability discovery or authorization bypass testing. No exhaustive S5a decision equivalence, statement-count or latency analysis. The barrier tests check completion during the hold. No closed account in this base, suspension used instead. No mobile runtime check. Other reviewers' data files were left unread.",
+    "findings": []
+  }
+}
