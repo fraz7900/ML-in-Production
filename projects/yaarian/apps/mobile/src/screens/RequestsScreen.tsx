@@ -6,12 +6,22 @@ import type { ApiClient } from "../api/client";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import type { EventBus } from "../events/bus";
 import { useHandles } from "../hooks/useHandles";
+import type { SessionScope } from "../sync/sessionScope";
 import { Button, Notice, Row, Screen } from "../ui/kit";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
 
 const ACTION_LABEL: Record<RequestAction, string> = { accept: "Accept", decline: "Decline", cancel: "Cancel request" };
 
-export function RequestsScreen({ api, me, bus, onFriendsChanged }: { api: ApiClient; me: AccountId; bus: EventBus; onFriendsChanged: () => void }) {
+export interface RequestsScreenProps {
+  api: ApiClient;
+  me: AccountId;
+  bus: EventBus;
+  onFriendsChanged: () => void;
+  /** Owns the session's handle book; without one, requests show a generic name. */
+  scope: SessionScope | undefined;
+}
+
+export function RequestsScreen({ api, me, bus, onFriendsChanged, scope }: RequestsScreenProps) {
   const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
   const [notice, setNotice] = useState<string | null>(null);
   const { set } = inbox;
@@ -39,7 +49,7 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged }: { api: ApiCli
   };
 
   const rows = inboxRows(inbox.data ?? [], me);
-  const handleOf = useHandles(api, [...rows.incoming, ...rows.outgoing].map((row) => row.counterpart));
+  const handleOf = useHandles(scope, [...rows.incoming, ...rows.outgoing].map((row) => row.counterpart));
   const renderRows = (list: RequestRow[]) =>
     list.map((row) => (
       <View key={row.id} style={{ gap: 6 }}>
