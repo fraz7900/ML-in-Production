@@ -11,6 +11,7 @@ import { EVENT_PROTOCOL } from "./delivery.js";
 import { PairLockScenario, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { capturedLog } from "./test-log-lines.js";
 
 const rooms = new Map<string, { nonce: string; sid: string }>();
 const media: Media = {
@@ -25,7 +26,8 @@ describe.skipIf(skipDbTests)("F-T-029-1423 single warm-up consumer (requires com
   let s: PairLockScenario;
   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
-  beforeEach(() => { s = new PairLockScenario(suite, {}, media); });
+  const logged = capturedLog();
+  beforeEach(() => { s = new PairLockScenario(suite, {}, media, logged.log); });
   afterEach(async () => { await s.finish(); });
 
   const post = (user: User, friendshipId: string) => s.send(s.role("setup"), "POST", "/v1/calls", user, { friendshipId });
@@ -75,9 +77,12 @@ describe.skipIf(skipDbTests)("F-T-029-1423 single warm-up consumer (requires com
     const id = await s.callEnabled(f!, v!);
     const callId = (await post(v!, id)).json<{ id: string }>().id;
     await makeCold(id);
+    logged.skip();
     const reply = await act(f!, callId, "accept");
     expect(reply.statusCode).toBe(409);
-    expect(reply.json()).toMatchObject({ error: "not_warmed_up" });
+    // The accept names no reason (D-345); the request's log line does.
+    expect(reply.json()).toEqual({ error: "not_accepted" });
+    expect(await logged.refusals()).toEqual(["not_warmed_up"]);
   });
 
   // The single-consumer rule, statically: calls/** reads no `warmed_up_at` and writes warm-up only in POST /v1/calls.
