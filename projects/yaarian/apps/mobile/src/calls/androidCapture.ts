@@ -37,9 +37,15 @@ function stopAll(tracks: readonly MediaStreamTrackLike[]): void {
 
 function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
   let stopped = false;
+  let attached = false;
   let listeners: (() => void)[] = [];
   const notify = (): void => {
     for (const listener of listeners) listener();
+  };
+  const detachIfEmpty = (): void => {
+    if (!attached || listeners.length > 0) return;
+    attached = false;
+    for (const event of TRACK_EVENTS) raw.removeEventListener(event, notify);
   };
 
   return {
@@ -72,11 +78,20 @@ function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
       notify();
     },
     onChange: (listener: () => void) => {
-      listeners = [...listeners, listener];
-      for (const event of TRACK_EVENTS) raw.addEventListener(event, notify);
+      let active = true;
+      const entry = (): void => {
+        if (active) listener();
+      };
+      listeners = [...listeners, entry];
+      if (!attached) {
+        attached = true;
+        for (const event of TRACK_EVENTS) raw.addEventListener(event, notify);
+      }
       return () => {
-        listeners = listeners.filter((item) => item !== listener);
-        for (const event of TRACK_EVENTS) raw.removeEventListener(event, notify);
+        if (!active) return;
+        active = false;
+        listeners = listeners.filter((item) => item !== entry);
+        detachIfEmpty();
       };
     },
   };
@@ -117,12 +132,13 @@ export function createAndroidCapture(deps: AndroidCaptureDeps = defaultDeps()): 
     acquire: async ({ signal }) => {
       if (signal.aborted) return null;
       let stream: MediaStreamLike;
+      let tracks: readonly MediaStreamTrackLike[];
       try {
         stream = await deps.getUserMedia({ audio: true, video: false });
+        tracks = stream.getTracks();
       } catch {
         return null; // never log track id or library error text
       }
-      const tracks = stream.getTracks();
       if (signal.aborted || tracks.length !== 1 || tracks.some((track) => track.kind !== "audio")) {
         stopAll(tracks);
         return null;

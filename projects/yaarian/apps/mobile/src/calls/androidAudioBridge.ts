@@ -1,5 +1,6 @@
 import type { AudioConfiguration } from "@livekit/react-native";
 
+import { defaultSchedule } from "../sync/resource";
 import { createAudioQueue, type AudioAck, type AudioBridge, type AudioQueue, type AudioRoute } from "./audioQueue";
 
 /**
@@ -26,12 +27,54 @@ export interface AndroidAudioSession {
 export interface AndroidAudioBridgeDeps {
   session: AndroidAudioSession;
   now?: () => number;
-  sleep?: (ms: number) => Promise<void>;
+  schedule?: (run: () => void, delayMs: number) => () => void;
   timeoutMs?: number;
   pollIntervalMs?: number;
 }
 
-const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+const defaultNow = (): number => performance.now();
+
+type StepResult<T> = { ok: true; value: T } | { ok: false };
+
+/**
+ * Runs one native step bounded by the remaining time budget using the injected cancellable timer.
+ * Any throw or late settlement after timeout is ignored so it cannot reject or mutate bridge state.
+ */
+function bounded<T>(
+  work: () => Promise<T>,
+  remainingMs: number,
+  schedule: (run: () => void, delayMs: number) => () => void,
+): Promise<StepResult<T>> {
+  if (remainingMs <= 0) return Promise.resolve({ ok: false });
+  return new Promise<StepResult<T>>((resolve) => {
+    let settled = false;
+    let cancel = (): void => undefined;
+    const finish = (result: StepResult<T>): void => {
+      if (settled) return;
+      settled = true;
+      cancel();
+      resolve(result);
+    };
+    cancel = schedule(() => finish({ ok: false }), remainingMs);
+    let pending: Promise<T>;
+    try {
+      pending = work();
+    } catch {
+      finish({ ok: false });
+      return;
+    }
+    pending.then(
+      (value) => finish({ ok: true, value }),
+      () => finish({ ok: false }),
+    );
+  });
+}
+
+function waitTimer(ms: number, schedule: (run: () => void, delayMs: number) => () => void): Promise<void> {
+  return new Promise<void>((resolve) => {
+    schedule(resolve, Math.max(0, ms));
+  });
+}
 
 const COMMUNICATION_AUDIO_TYPE = {
   manageAudioFocus: true,
@@ -51,32 +94,27 @@ const COMMUNICATION_AUDIO_TYPE = {
  * deadline expires. Because the output list is also empty right after `start()` before the first device callback, an
  * empty list after `stop()` proves "stopped" ONLY when this bridge saw a non-empty list after its last `start()`.
  *
+ * Known limit (fail closed): if `start()` times out after native actually started the session, `sawOutputsSinceStart`
+ * remains `false`, so the next `stop()` cannot confirm an empty list as stopped and returns `applied: false`. The
+ * queue keeps ownership uncertain and refuses later calls until the app is restarted.
+ *
  * `selectAudioOutput` resolves before the main-thread work runs (`LivekitReactNativeModule.kt:137-140`,
  * `AudioSwitchManager.java:185`), and no JS getter exposes the selected route, so `setRoute` always answers
  * `applied: false` with the last confirmed `sessionActive` value.
  */
 export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBridge {
-  const { session, now = Date.now, sleep = defaultSleep, timeoutMs = AUDIO_CONFIRM_TIMEOUT_MS, pollIntervalMs = AUDIO_POLL_INTERVAL_MS } = deps;
+  const { session, now = defaultNow, schedule = defaultSchedule, timeoutMs = AUDIO_CONFIRM_TIMEOUT_MS, pollIntervalMs = AUDIO_POLL_INTERVAL_MS } = deps;
   let confirmedActive = false;
   let sawOutputsSinceStart = false;
 
-  const readOutputs = async (): Promise<readonly string[] | null> => {
-    try {
-      return await session.getAudioOutputs();
-    } catch {
-      return null; // never log device names or library error text
-    }
-  };
-
-  const waitFor = async (predicate: (outputs: readonly string[]) => boolean): Promise<boolean> => {
-    const deadline = now() + timeoutMs;
+  const waitFor = async (deadline: number, predicate: (outputs: readonly string[]) => boolean): Promise<boolean> => {
     while (true) {
-      const outputs = await readOutputs();
-      if (outputs === null) return false;
-      if (predicate(outputs)) return true;
+      const read = await bounded(() => session.getAudioOutputs(), deadline - now(), schedule);
+      if (!read.ok) return false; // timed out or threw; never log device names or library error text
+      if (predicate(read.value)) return true;
       const remaining = deadline - now();
       if (remaining <= 0) return false;
-      await sleep(Math.min(pollIntervalMs, remaining));
+      await waitTimer(Math.min(pollIntervalMs, remaining), schedule);
     }
   };
 
@@ -85,18 +123,22 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
   return {
     start: async () => {
       sawOutputsSinceStart = false;
-      try {
-        await session.configureAudio({
-          android: {
-            preferredOutputList: [...EARPIECE_FIRST_OUTPUTS],
-            audioTypeOptions: { ...COMMUNICATION_AUDIO_TYPE },
-          },
-        });
-        await session.startAudioSession();
-      } catch {
-        return ack(false, confirmedActive);
-      }
-      const filled = await waitFor((outputs) => outputs.length > 0);
+      const deadline = now() + timeoutMs;
+      const configured = await bounded(
+        () =>
+          session.configureAudio({
+            android: {
+              preferredOutputList: [...EARPIECE_FIRST_OUTPUTS],
+              audioTypeOptions: { ...COMMUNICATION_AUDIO_TYPE },
+            },
+          }),
+        deadline - now(),
+        schedule,
+      );
+      if (!configured.ok) return ack(false, confirmedActive);
+      const started = await bounded(() => session.startAudioSession(), deadline - now(), schedule);
+      if (!started.ok) return ack(false, confirmedActive);
+      const filled = await waitFor(deadline, (outputs) => outputs.length > 0);
       if (!filled) return ack(false, confirmedActive);
       sawOutputsSinceStart = true;
       confirmedActive = true;
@@ -104,13 +146,10 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
     },
     stop: async () => {
       const hadFilled = sawOutputsSinceStart;
-      try {
-        await session.stopAudioSession();
-      } catch {
-        return ack(false, confirmedActive);
-      }
-      if (!hadFilled) return ack(false, confirmedActive);
-      const emptied = await waitFor((outputs) => outputs.length === 0);
+      const deadline = now() + timeoutMs;
+      const stopped = await bounded(() => session.stopAudioSession(), deadline - now(), schedule);
+      if (!stopped.ok || !hadFilled) return ack(false, confirmedActive);
+      const emptied = await waitFor(deadline, (outputs) => outputs.length === 0);
       if (!emptied) return ack(false, confirmedActive);
       sawOutputsSinceStart = false;
       confirmedActive = false;

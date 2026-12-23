@@ -181,4 +181,49 @@ describe("androidCapture", () => {
       errSpy.mockRestore();
     }
   });
+
+  test("acquire returns null without leaking error text when stream.getTracks throws", async () => {
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => ({
+        getTracks: () => {
+          throw new Error("SECRET_GET_TRACKS_ERROR");
+        },
+      }),
+    });
+
+    await expect(capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+  });
+
+  test("onChange registers notify once on the raw track, removes once on last unsubscribe, and double unsubscribe is a no-op", async () => {
+    const raw = makeFakeTrack("audio");
+    const addSpy = jest.spyOn(raw, "addEventListener");
+    const removeSpy = jest.spyOn(raw, "removeEventListener");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track).not.toBeNull();
+    if (track === null) return;
+
+    const first = jest.fn();
+    const second = jest.fn();
+    const offFirst = track.onChange(first);
+    const offSecond = track.onChange(second);
+    // Three events ("ended", "mute", "unmute"), registered once total even with two listeners.
+    expect(addSpy).toHaveBeenCalledTimes(3);
+
+    offFirst();
+    offFirst(); // double unsubscribe must be a no-op
+    expect(removeSpy).toHaveBeenCalledTimes(0);
+
+    raw.emit("mute");
+    expect(first).toHaveBeenCalledTimes(0);
+    expect(second).toHaveBeenCalledTimes(1);
+
+    offSecond();
+    expect(removeSpy).toHaveBeenCalledTimes(3);
+  });
 });
