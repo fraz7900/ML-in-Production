@@ -5727,3 +5727,10 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus 6048c6ea (claude4): PASS at c7e2ce5b, 7 MINOR (F-T-033-701 to 707); 561, 562, 601, 602 and 683 are fixed. Because Astra cannot start before 14:11, one small pass is done first (author 09dc037a, claude3, thinking medium): 701, 702, 705, 706. Then a short fresh Opus (741 to 760) and a fresh Astra (721 to 740).
 - 702: the same failure IS heard again: the line is emptied when a new attempt of its kind starts. The author's two tests that say otherwise change for this reason.
 - 703 (iOS, "Thanks" may cut off another announcement) goes to the iOS list; 704 (the first failed block in a call is not read out) becomes a condition before calls are switched on; 707 is older, backlog.
+
+## D-402 (2026-12-23, 11:09 EST): orchestrator (spec owner): #204 after its first review: fix pass 1
+
+- Fresh Opus e4ae2069 (claude4): FAIL at 20a42e63: 6 MAJOR (F-T-039-881 to 886), 9 MINOR (887 to 895), all about what remains after a crash, Ctrl-C or a failed start. The ordinary run is right and nothing foreign is touched.
+- Fix pass 1 by Helium 7efa0527 (brief T-039/s4-3b-fix2-brief.md), all fifteen points. Then a fresh Opus (921 to 940) and a fresh Astra (901 to 920).
+- Ruling for 883: so that --stop can clean the phones after a crash, the note holds a fingerprint of each phone (random salt of the run, first 16 hex digits of SHA-256 of salt and serial), never the serial. The note is git-ignored, stays on this computer and is readable by its owner only. A phone that is not connected has no port mappings any more, so it is no leftover.
+- The size of the pull request (about 1,500 lines, then about 1,950 with tests) is accepted: development tooling, one command, split into files by job.

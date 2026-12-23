@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "20a42e63d6936fef6a014690fa207d5fcf30d623",
+  "base": "15400159b5a829c2eae829e45526ebe4245641a6",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e4ae2069-1a9b-41c8-aa8a-e6bf4f82f2d4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T16:08:38.708009+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 20a42e63 (15400159..20a42e63 without bd3d3ee4): 6 MAJOR, 9 MINOR, all new. The normal way through (start, Ctrl-C once, stop in the right order, note says stopped) works, no command or signal was found that touches something foreign in a normal run, and no serial, token or key was found on the screen or in the note. The gaps are in 'nothing is left behind silently' and in recovery: --stop says done and clears the note while the process still runs (881); a crash during the start of LiveKit or Metro leaves it unrecorded and the screen sends the person in a circle (882); --stop leaves the app and the port mappings on the phones and still writes stopped (883); the printed adb commands are refused by adb with two phones (884); a failure of step 3 or 4 names neither the step nor what to do (885); a mapping that adb made before it was interrupted is dropped silently (886). Reproductions: data/pr204-opus-r1/probe.mts (P1 to P12), group-probe.mts with group-driver.mts and fake-adb.sh (G1 to G3), mutate.mjs (19 breakages, 14 stay green). Not verified: anything with a real phone, adb, Docker, Metro or LiveKit; the run without a phone was left out because `adb devices` starts an adb server; real outputs and exit codes of `am start`, `pm path`, `adb install` and whether `curl` exists on the phones; whether 60 s is enough for `adb install`; the full jest run and scripts/check.sh (shared computer).",
+    "findings": [
+      {
+        "id": "F-T-039-881",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 166,
+        "title": "--stop says 'done' and clears the note while Metro or the backend is still running",
+        "evidence": "[ordinary mistake] Broken criterion: s4-3-brief.md, 'A leftover is named, with the command that ends it'. stopFromNote sends one SIGTERM and takes 'signal sent' for 'process ended' (lines 166-170 and 179-184). It neither waits, nor looks again, nor sends SIGKILL, although the normal run does all three (startMetroProcess stop, e2e-backend stop). P1 with a real small process that ignores SIGTERM: output 'Stop Metro ... done', exit code 0, note stopped:true, and the process still runs 3 s later. Nothing names it any more, and the next run only says that port 8081 is in use. P1b, the same for the backend: 'Stop backend ... done', then only 'Database ...: drop failed; drop it manually'; the backend that holds the database is not named. Direction: wait for the recorded process (same pid AND start time) to go, then SIGKILL, then name it with its command and keep the note.",
+        "test": "data/pr204-opus-r1/probe.mts (P1, P1b)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-882",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 319,
+        "title": "A crash while LiveKit or Metro is starting leaves it running and unrecorded, and the screen leads in a circle",
+        "evidence": "[ordinary mistake] Broken criterion: s4-3-brief.md, 'every start puts its own stop on a list BEFORE it begins' and the note for --stop. livekitStarted is written only after the start script has ended (it may run up to 90 s), and Metro's pid only after it listens (up to 30 s, line 353). The database does it right (onDatabasePlanned). P2a, tool gone during the LiveKit start: no note; --stop says 'No previous phone-test run to stop.' with exit 0 while LiveKit is up; a new run says 'another run is active. Wait for it to finish or run --stop.' Both sentences point at each other and neither names `bash scripts/phone-test-livekit.sh stop`. By reading, closing the terminal window is enough: there is no SIGHUP handler and the start script runs detached, so it finishes without the tool. P2b, tool gone during the Metro start: --stop does not mention Metro, exit 0, stopped:true, the stand-in still runs; the next run fails at step 4 with 'port 8081 is already in use.' and no hint. Direction: write the intention before each start (LiveKit planned; Metro's pid straight after spawn, as onProcessStarted does for the backend).",
+        "test": "data/pr204-opus-r1/probe.mts (P2a, P2b)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-883",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 219,
+        "title": "--stop leaves the app and the port mappings on the phones, but writes 'stopped' and exits 0",
+        "evidence": "[ordinary mistake] Broken documented behaviour: t039-s4-harness.md section 3, '--stop does step 8 from a git-ignored note', and step 8 begins with force-stop of the app and removal of the run's own mappings; also 'a leftover is named with the command that ends it'. stopFromNote has no adb at all. P3, crash in step 7 with two phones, then --stop: 8 mappings and the app on both phones remain. The app is not mentioned with one word (the note does not even record that it was opened). The mappings get 'Remove manually if still mapped' without a command. The note is then stopped:true and the exit code 0. The next run starts LiveKit, database, backend and Metro and then fails at step 5 with 'Port 3000 is already mapped on phone 1. Remove that mapping first.', again without a command. The same happens after a normal run whose only leftover was a mapping: --stop erases the record of it. Because the note may hold no serial, --stop cannot know which phone it was; it can still name both things with a command that works, and count them as leftovers until they are gone.",
+        "test": "data/pr204-opus-r1/probe.mts (P3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-884",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 370,
+        "title": "The commands for leftovers on a phone do not work when two phones are connected",
+        "evidence": "[ordinary mistake] Broken criterion: s4-3-brief.md, 'A leftover is named, with the command that ends it'. Lines 370 and 395 print `adb reverse --remove tcp:<port>` and `adb shell am force-stop com.anonymous.yaarian` without choosing a phone. P4, two phones: 'Leftover: Remove port 3000 on phone 2. Run: adb reverse --remove tcp:3000'. adb refuses every such command while two devices are connected ('more than one device/emulator'; the text is in the installed adb binary, found by a search in the file, adb was not started). Proof b always has two phones. The person also cannot tell which connected phone is 'phone 2'. If adb was found through ANDROID_HOME or ~/Android/Sdk, a shell without it on PATH does not know the word adb either. Direction: say in words that the serial is the one that `adb devices` shows, and print `adb -s <serial> ...` with that placeholder, or print a command that does it for all connected phones; no serial on the screen.",
+        "test": "data/pr204-opus-r1/probe.mts (P4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-885",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 429,
+        "title": "When the backend or Metro does not start, the screen names neither the step nor what to do",
+        "evidence": "[ordinary mistake] Broken criterion: s4-3-brief.md, 'one line for each step, what I do and then done or failed: what to do now'; design table, step 4, 'last Metro lines, filtered'. runSteps does not catch a step that throws, and startMetroProcess and withBackend report every failure by throwing. P5: backend never ready: the lines are 'Step 2 ... done', 'Stopped after an unexpected error.', 'Step 8: stop LiveKit ... done'. Metro never ready: the same single sentence after 'Step 3 ... done'. So the main ways in which steps 3 and 4 can fail look alike and give no next step; Metro's output goes to stdio 'ignore', so nothing can be looked up either. The test for step 4 checks only the order of the stops and not the sentence.",
+        "test": "data/pr204-opus-r1/probe.mts (P5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-886",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 369,
+        "title": "A port mapping that adb had already made when it was interrupted stays without a word",
+        "evidence": "[ordinary mistake] Broken criterion: s4-3-brief.md, clean-up is registered before the start and 'a leftover is named'. The clean-up entry does nothing unless `added` is true, and `added` is false for every result that is not ok. That includes 'the outcome is unknown': adb ended by the 60 s limit, or by Ctrl-C, because adb runs in the same process group as the tool and gets the terminal's signal too. G1 with the real defaultExecAdb, the real SIGINT handler and a stand-in script for adb, SIGINT to the process group after the mapping was made: the mapping of 8081 stays, no leftover line, note stopped:true. P6a, the same for a call that hangs. The next run is then refused at step 5 (see 883). Unknown is treated as 'not added' (lessons.md Part D, 10). A removal without looking would not be safe either, because the mapping could be foreign. Direction: after a result that is not ok, ask `reverse --list` again; the ports were checked as free just before, so tcp:<port> to our own host port is ours; if that cannot be read, name it.",
+        "test": "data/pr204-opus-r1/group-probe.mts (G1); data/pr204-opus-r1/probe.mts (P6a)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-887",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 92,
+        "title": "A second Ctrl-C breaks off the adb clean-up call that is just running",
+        "evidence": "[ordinary mistake] execLiveKitScript starts its child detached for this reason, defaultExecAdb does not. G2: the second Ctrl-C during `reverse --remove tcp:17881` prints 'Already stopping; please wait', but it also ends that adb call, so the mapping stays (it is named as a leftover, and the next run is refused until --stop). G3, one Ctrl-C, is clean. The unit tests call only the handler and cannot see this. MINOR because the leftover is named.",
+        "test": "data/pr204-opus-r1/group-probe.mts (G2, G3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-888",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 433,
+        "title": "Every leftover of Metro, mappings and app is printed twice",
+        "evidence": "[ordinary mistake] innerCleanup.runAll() is called at line 414 and again at line 433. The second call returns the same finished list, which is added to allLeftovers a second time. The entries themselves run only once. P4: 10 leftovers, 20 lines; G2: one leftover, two lines.",
+        "test": "data/pr204-opus-r1/probe.mts (P4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-889",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 411,
+        "title": "The exit code can be 0 although something was left over",
+        "evidence": "[ordinary mistake] exitCode is taken from the measurement and leftovers never change it. P4 with a measurement that returns 'pass' and a phone clean-up that fails: 10 leftovers, exit code 0. It cannot happen today, because step 7 always ends with 2; it becomes real with S4.4.",
+        "test": "data/pr204-opus-r1/probe.mts (P4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-890",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 319,
+        "title": "With Docker switched off, LiveKit is reported as left over and the next run is refused",
+        "evidence": "[ordinary mistake] Every exit code other than 3 counts as 'started', also when the script says that nothing was changed. P8: 'Step 2 failed: check Docker ...', then 'Leftover: Stop LiveKit', and the next run says 'a previous phone-test run has not finished stopping'. The person gets out by starting Docker and running --stop, but nothing on the screen says that Docker must come first. The script's exit 1 does not tell 'nothing changed' from 'may be running', so to be careful is right; the sentence should say it.",
+        "test": "data/pr204-opus-r1/probe.mts (P8)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-891",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 239,
+        "title": "The hint '--stop' is also given when the other run is alive",
+        "evidence": "[ordinary mistake] The note does not hold the pid of the tool itself, so a run that is going on in another window looks like a crashed one: 'has not finished stopping. Run --stop first.' By reading: --stop then ends the backend and Metro of the live run, drops its database and stops its LiveKit under it. For exit code 3 (line 317) the other run can also belong to another folder or to phone-test-livekit.sh by hand, where --stop correctly answers 'No previous phone-test run to stop.' and the person is stuck (seen in P2a). Direction: record the tool's own pid and start time, and say 'still running in another window, press Ctrl-C there' when it is alive.",
+        "test": "data/pr204-opus-r1/probe.mts (P2a); the rest by reading",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-892",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 190,
+        "title": "Ctrl-C during a step is shown as a fault of that step, with wrong advice",
+        "evidence": "[ordinary mistake] P10: after 'Stopping on Ctrl-C ...' comes 'Step 2: start LiveKit ... failed: check Docker and ports 17880/17881.' G1: 'Step 5: map ports ... failed: could not map port 8081 on phone 1.' runSteps should print neither 'failed' nor advice when the signal is already aborted.",
+        "test": "data/pr204-opus-r1/probe.mts (P10); data/pr204-opus-r1/group-probe.mts (G1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-893",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 437,
+        "title": "If the note cannot be written at the end, the tool ends with an unhandled error",
+        "evidence": "[ordinary mistake] writeRunNote in the last finally is not guarded, and the call at line 452 has no catch. P12, folder no longer writable: the promise is rejected with EACCES and a full path. Started as a command, by reading, Node prints a stack trace, which the brief forbids ('No stack trace'), and unsubscribeSigint is skipped. Everything had been stopped by then; only the old note remains and refuses the next run. stopFromNote line 224 has the same gap.",
+        "test": "data/pr204-opus-r1/probe.mts (P12)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-894",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.test.ts",
+        "line": 271,
+        "title": "14 of 19 deliberate breakages leave the tests green, among them protections of foreign things",
+        "evidence": "[ordinary mistake] Red: exit 3 no longer skips the stop, reused pid in --stop, --no-rebind, order of the two lists, note says stopped despite leftovers. Green: an existing mapping is not noticed; a mapping is removed although the add was refused; a failed removal, a failed force-stop and a failed LiveKit stop are not leftovers; --stop drops the database while the backend runs; --stop does not name a LiveKit that did not stop; say() does not filter; port 8081, phone clock and /health are not checked; Metro without --localhost; Metro without EXPO_PUBLIC_CALL_HARNESS; Ctrl-C reaches only bash and not the start script's group. The doubles never let an adb clean-up call fail, and killProcess always succeeds, which is why 881, 884 and 888 were not seen. execLiveKitScript and startMetroProcess have no test at all; a small stand-in process would do.",
+        "test": "data/pr204-opus-r1/mutate.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-895",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 203,
+        "title": "--stop names its leftovers without the command that ends them",
+        "evidence": "[ordinary mistake] 'stop it manually' (168, 182), 'drop it manually' (203), 'drop only after stopping the backend' (197), 'end it if it is ours' (158). Only LiveKit gets a command. For the database it would be enough to say: end the backend with `kill <pid>`, then run --stop again. The unreadable note (140, and phone-call-test.ts:235) asks the person to confirm that no process, database or container is running and does not say how to look. Seen in P1b.",
+        "test": "data/pr204-opus-r1/probe.mts (P1b)",
+        "decision": null
+      }
+    ]
+  }
+}
