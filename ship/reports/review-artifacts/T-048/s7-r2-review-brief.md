@@ -1,0 +1,23 @@
+# T-048 S7 (the server survives a lost database connection): second review at 0ad6e3e7
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- Head `0ad6e3e7f88224efea6f259293b5f8b04de11309`, checked out in your folder (branch `agent/T-048-s7-lost-connection`); packages installed, shared code built. The author used the same folder and is finished; leave the branch and other files in `data/` as they are. **Your object is `8b8ba26e..0ad6e3e7`**, above all the fix pass `dbceb1b3..0ad6e3e7` (308 added lines, 249 of them tests). No pull request yet (GitHub checks are stopped for a billing reason; not a finding).
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only), folder `ship/reports/review-artifacts/T-048/`: the briefs `s7-brief.md` and `s7-fix1-brief.md`, **and the change of its rule 1** in D-384 and below; the text `pr-t048-s7-body.md`; the findings before the pass: `data/reviews/t048-s7-astra-r1.json` (301, 302 MAJOR, 303, 304) with scripts in `s7-astra-r1/`, `data/reviews/t048-s7-opus-r1.json` (281 to 283) with scripts in `s7-opus-r1/` (a proxy that cuts and refuses connections, a whole restart with the real start file). D-372, D-378, D-384 in `ship/decisions.md`; `docs/review-protocol.md`.
+- **The rule as it is now:** a connection is thrown away only when PostgreSQL itself says that it is ending it: SQLSTATE 57P01, 57P02, 57P03 or class 08. Not after a failed BEGIN, COMMIT or ROLLBACK as such, and not after a lock time-out: an earlier decision (R13, `join-schedule.test.ts`) keeps those connections. An error without a SQLSTATE: the driver marks the client as unusable, and the pool drops it by itself.
+- Settled: 283 (the listener for ended sign-ins can be lost in a few milliseconds while a socket opens) is older and in the backlog.
+
+## Judge
+1. **301:** can a dying connection still reach another request in any way: `transact`, `transactWithin` (`budget.ts`), `snapshot`, single `pool.query` calls, the other places that release by hand; a statement, BEGIN, COMMIT, ROLLBACK, a savepoint, a commit after an `HttpError`? Is the claim about the driver and the pool true for the installed versions?
+2. **`transact` carries every write of the server.** Is anything else different now: which error the caller gets (some places map codes), hooks before and after the commit, a lost COMMIT that must stay "not known" and never be tried again, the client-side expiry, double or missing `release`, a connection that is kept too long?
+3. **302:** one loss, one line, in every case of the author's table and of both reviewers' lists; no line for an ordinary error; what remains (a new connection that cannot be opened gives none) is said in the README.
+4. **303, 304:** are the tests red without the repair? The listener for connections that existed before `buildApp`; listeners do not pile up.
+5. The whole restart once more with the real start file (`s7-opus-r1/opus-restart.ts` or `s7-astra-r1/restart.mjs`).
+6. Is the text true, also about the full runs?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- Change no file in place; changed copies only in this folder's git-ignored `data/<name>`. Single test files, at most 2 workers, about a minute per run, independent parts side by side. The test Postgres is shared: **end only connections of your own, chosen by a unique `application_name`; never restart or stop PostgreSQL, Redis or a container**; a proxy only inside your own process on 127.0.0.1.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave your own scratch until the orchestrator has copied it; a schema that you made by hand you drop yourself, by its full name. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.

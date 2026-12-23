@@ -5664,3 +5664,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus f418569a (claude-default): PASS at ec2fb1fe, 961 and 962 MINOR. S4c does not change now; Astra reviews this version (921 to 940) after 14:11.
 - 961 (a time limit of 1 s in a test that a busy computer can break) and 962 (one half-sentence in the documents about the log line of the closing pass) are taken in when the stack goes onto main. 961 belongs to the same kind as T-047 S2.
+
+## D-392 (2026-12-23, 10:38 EST): orchestrator (spec owner): T-048 S7, the rule for throwing a connection away (changes D-384)
+
+- My rule in the brief of the fix pass was too wide: it threw a connection away after every failed BEGIN, COMMIT or ROLLBACK and clashed with R13 (a lock time-out or a late COMMIT is an ordinary failure). The author stopped and asked. Now only what PostgreSQL itself calls the end of the connection counts: SQLSTATE 57P01 to 57P03 and class 08. No existing test had to change.
+- At 0ad6e3e7 the reviewer's two scripts show that the uninvolved request succeeds; the full suite is green (1518). Fresh Opus (321 to 340), then a fresh Astra (341 to 360).
