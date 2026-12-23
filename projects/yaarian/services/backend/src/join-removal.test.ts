@@ -83,7 +83,8 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     const id = join.id;
     roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
     members = [{ room: w.id, identity: w.identity.callee, sid: "PA_cleanup" }];
-    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 800 };
+    // The budget is not under test: a slow machine must not use it up before the denial commits.
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 5_000 };
     // Give a second transaction time to queue for the call row before decision commit.
     await sql(`CREATE FUNCTION pause_deny() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN PERFORM pg_sleep(0.35); RETURN NEW; END $$`);
@@ -211,7 +212,10 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     try {
       await listener.listen({ host: "127.0.0.1", port: 0 });
       const reply = postSigned((listener.server.address() as AddressInfo).port, event).then((r) => r.status);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Wait until the decision is asleep inside its held COMMIT (it then holds the call row), not for a fixed time.
+      await expect.poll(async () => (await sql(`SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
+        AND application_name = current_setting('application_name') AND application_name <> ''
+        AND query = 'COMMIT' AND wait_event = 'PgSleep'`)).rowCount, { timeout: 5_000, interval: 10 }).toBe(1);
       await holder.query("BEGIN");
       // Queued behind the decision transaction, so the post-commit cleanup (P5) queues behind it too.
       const held = holder.query("SELECT id FROM calls WHERE id = $1 FOR UPDATE", [w.id]);
