@@ -5119,3 +5119,9 @@ six are the recommended options"). The operator's message, quoted:
 - The human runs the command in their own terminal; no agent runs it. The lists stop working on Dec 24 at 02:48 EST; then a new one is made.
 - Answer: (open)
 - Until it is answered no agent starts in one of these 55 worktrees.
+
+## D-310 (2026-12-23, 02:52 EST): the Drive cleaner now leaves our folders alone (T-046, part of H4)
+
+- Channel: relayed by a Claude session on claude2: "The user said 'Yes' to adding the folders to the Drive cleaner's protected list. Done". The session made the change; no agent of this project did.
+- Checked by me by reading the file: `mlship/*`, `restic-wsl/*` and `archive/*` are on the list.
+- What it changes: this condition for the first upload of T-046 is met. Still open under H4: the user's nightly restic job. If the cleaner is ever repaired, it needs a new scan first, because an old report does not read the list again.
