@@ -5669,3 +5669,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - My rule in the brief of the fix pass was too wide: it threw a connection away after every failed BEGIN, COMMIT or ROLLBACK and clashed with R13 (a lock time-out or a late COMMIT is an ordinary failure). The author stopped and asked. Now only what PostgreSQL itself calls the end of the connection counts: SQLSTATE 57P01 to 57P03 and class 08. No existing test had to change.
 - At 0ad6e3e7 the reviewer's two scripts show that the uninvolved request succeeds; the full suite is green (1518). Fresh Opus (321 to 340), then a fresh Astra (341 to 360).
+
+## D-393 (2026-12-23, 10:40 EST): orchestrator (spec owner): #203 after its second review: one narrow pass (D-269)
+
+- Fresh Opus b05dc8c4 (claude-default): FAIL at be8a0e96: all earlier findings are closed, F-T-039-801 MAJOR is new (when the run and the clean-up both fail, the leftover database is named nowhere), 802 and 803 MINOR; 804 is for #204. My answer in the plan ("the run's failure first") was read as "only"; I should have been clearer.
+- One narrow pass by the author (Helium), then a fresh Opus (861 to 880) and a fresh Astra (821 to 840). An open MAJOR after that goes to the user.
+- T-033 S3f (two messages side by side, 561, 562, 601, 602, 683) is built at c7e2ce5b, 378 lines, reviews follow: fresh Opus (701 to 720), fresh Astra (721 to 740). It stands on S3e, whose last point is with the user (D-387).
+- For the user to delete: three small files of the S3f author, untracked: .s3f-tc.log, .s3f-lint.log and projects/yaarian/apps/mobile/.s3f-keep in t-039-194-review-opus.
