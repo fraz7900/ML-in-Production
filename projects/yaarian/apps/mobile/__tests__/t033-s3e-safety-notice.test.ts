@@ -25,7 +25,7 @@ import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { consentSyncFor } from "../src/viewmodel/consentSync";
 import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { safetyOutboxFor, unsentText, type SafetyOutbox } from "../src/viewmodel/safetyOutbox";
-import { blockEvent, CALL_B, FakeClock, incoming, ringing } from "../test-support/callFakes";
+import { blockEvent, CALL_B, callEvent, FakeClock, incoming, ringing } from "../test-support/callFakes";
 import { FRIEND, FRIENDSHIP, jsonResponse, ME } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, iso, type Sent } from "../test-support/pr200";
@@ -595,6 +595,72 @@ describe("586 a late success leaves only the screen of that person", () => {
     onCall.leave();
     await w.succeed(0);
     expect(told).toHaveBeenLastCalledWith(block(SAM), false);
+  });
+});
+
+describe("621 a failure that a screen says is not yet read", () => {
+  const places = ["chat", "profile", "call"] as const;
+
+  // A block on a call is the session's already (582, below).
+  test.each(["chat", "profile"] as const)("%s, block: the screen goes away without the person: the box says it", async (context) => {
+    const w = world();
+    const screen = panel(w, { target: { accountId: SAM, context } });
+    screen.block();
+    await w.fail(0);
+    expect(held(w.outbox)).toEqual([]); // while it is there, the screen says it
+    screen.leave();
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+  });
+
+  test.each(places)("%s, report: the same", async (context) => {
+    const w = world();
+    const screen = panel(w, { target: { accountId: SAM, context } });
+    screen.sendReport();
+    await w.fail(0);
+    screen.leave();
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
+  });
+});
+
+describe("622 block.applied came before the failure: the screen says no failure either", () => {
+  test.each([
+    ["the request of the screen", false],
+    ["the call controller's Block", true],
+  ])("%s", async (_name, throughController) => {
+    const w = world();
+    const reply = deferred<"ok" | "failed">();
+    const screen = panel(w, { target: { accountId: SAM, context: "chat" }, ...(throughController ? { blockPeer: () => reply.promise } : {}) });
+    screen.block();
+    w.scope.bus.publish(blockEvent(SAM));
+    if (throughController) reply.resolve("failed");
+    else await w.fail(0);
+    await flush();
+    expect(texts(screen.render())).not.toMatch(/may not|Can.t reach/);
+    expect(screen.onBlocked).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** The reviewer's own test, which needs no renderer. */
+describe("623 a request that never gets an answer", () => {
+  test("the client sets a time limit on a block", async () => {
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
+    const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => "t", fetchImpl: (() => new Promise(() => undefined)) as unknown as typeof fetch });
+    let ended = false;
+    void client.block({ accountId: FRIEND }).then(() => (ended = true), () => (ended = true));
+    await jest.advanceTimersByTimeAsync(60 * 60 * 1000);
+    jest.useRealTimers();
+    expect(ended).toBe(true);
+  });
+});
+
+describe("624 another person's call gets its own Report and Block", () => {
+  test("Sam's call ends and Kim rings: nothing of Sam's controls stays", () => {
+    const t = call([{ friend: FRIEND, friendHandle: "Sam" }, { friend: KIM, friendHandle: "Kim" }]);
+    const controls = () => t.render().props.safety as React.ReactElement;
+    expect(controls().key).toBe(SAM);
+    t.scope.bus.publish(callEvent("call.cancelled"));
+    t.scope.bus.publish(ringing(incoming(t.clock, { id: CALL_B, caller: KIM })));
+    expect(controls().key).toBe(KIM); // another key: React drops the open form and the message
   });
 });
 
