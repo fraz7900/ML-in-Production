@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-6",
+    "agent_id": "fa3d8990-3663-4003-b9b6-77c74d505488"
+  },
+  "branch": "agent/T-034-account-date-indexes",
+  "head_commit": "f269ff22de79f17d3e04f621a1274ef2e68a8b07",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-034-account-date-indexes",
+  "files_changed": [
+    "projects/yaarian/services/backend/migrations/023_account_created_at.sql (+5)",
+    "projects/yaarian/services/backend/migrations/024_social_indexes.sql (+8)",
+    "projects/yaarian/services/backend/src/account-created-at-migration.test.ts (+83)",
+    "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts (+62)",
+    "projects/yaarian/services/backend/README.md (+2)"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts: ok",
+    "red run, 2 new test files before the migrations: 3/3 failed",
+    "new + 7 existing migration test files, --no-file-parallelism: 57/57 passed (at dd91824a)",
+    "same 9 files in parallel: 56/57, consent-ordering-migration over the 5 s default (base 661dff31 with the same files: 4.6-5.7 s on that test)",
+    "npm run typecheck: exit 0; npm run lint: exit 0 (at dd91824a)",
+    "PR #175 CI at f269ff22: check (3.11), check (3.12), yaarian pass",
+    "not run locally: full suite, scripts/check.sh; f269ff22 is README only"
+  ],
+  "test_output_tail": "serial: Test Files 9 passed (9), Tests 57 passed (57)",
+  "metrics_files": [],
+  "assumptions": [
+    "Slice S1 only; head f269ff22de79f17d3e04f621a1274ef2e68a8b07; PR #175. S2 not started.",
+    "F-T-034-1 fixed: README states the stop-old-server rule for databases below 022, for server start and seed:m1. startup_failed and seed_failed were read from index.ts and seed.ts, not run end to end.",
+    "PR body corrected: blocks_by_target helps discovery only; the profile read and exact-pair checks use the blocks primary key (EXPLAIN with rows loaded).",
+    "Design consult (design-opus-claude5, agent f39a868e): ship 023/024 as written, no lock preamble; record the below-022 limit. Measured from 021: migration was the deadlock victim and rolled back; a request as victim is possible but not tested. No lock cycle found from 022.",
+    "Scratch kept in data/ (about 1.1 GB): nothing deleted and agent-scratch-clean not run, per the operator's no-deletes instruction."
+  ],
+  "open_questions": [
+    "Follow-up for the orchestrator: should db.ts migrate() run one transaction per file (after the open PRs that own db.ts merge, and before any rolling or multi-instance deployment)?",
+    "dcg blocks from the first pass, nothing run and no allow-once requested: 685465 (for f in the two new migrations; do mv \"$f\" \"$f.off\"; inside a test script); 093265 (printf of a psql \\watch query piped to docker exec -i yaarian-postgres-1 sh -c 'psql ...' > data/samples.log); consultant's 412433 (cat heredoc to $B/src/consult-probe.test.ts under data/baseline, then vitest)."
+  ],
+  "written_at": "2026-12-23T00:12:58.878400+00:00"
+}

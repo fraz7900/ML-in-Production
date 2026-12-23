@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "task": "T-038",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-6",
+    "agent_id": "b98caaf7-b752-4778-b2a8-b0f5e6986461"
+  },
+  "branch": "agent/T-038-migration-loader",
+  "head_commit": "80cb83c7a1dfee560407de28119c8c4e498a977f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-038-migration-loader",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/migration-loader.test.ts",
+    "projects/yaarian/services/backend/README.md"
+  ],
+  "commands_run": [
+    "ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\\.sql$'",
+    "ls migrations | cut -c1-3 | uniq -d",
+    "tsx check script: migrate() on a copy with a failing 025, then SELECT filename FROM schema_migrations"
+  ],
+  "test_output_tail": "Docs-only follow-up, no tests rerun. Code unchanged since 05eb76e3 (migration-loader 13/13, migration files, backend 86/86, lock-sites 287/287, typecheck, lint).",
+  "metrics_files": [],
+  "assumptions": [
+    "PR #187 head 80cb83c7. README only: F-T-038-1 and F-T-038-2. Added one clause beyond the brief: if schema_migrations does not exist, the failed file is the first one (the CREATE TABLE rolls back with it). origin/main had not moved, so nothing was merged. F-T-038-3 and -4 are backlog."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T02:05:10.757696+00:00"
+}

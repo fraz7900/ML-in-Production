@@ -4938,3 +4938,16 @@ six are the recommended options"). The operator's message, quoted:
 - Held as drafts until fresh reviewers have checked them: #185 and #198. #194 gets a fresh Opus check before it may merge.
 - Already merged, where a FAIL became a PASS from the same reviewer: #171 and #184 (T-029), #193 (T-041). Each gets one fresh check of that delta now. A BLOCKER or MAJOR there gets its own fix PR. Other merged deltas had a reused reviewer but no FAIL in between; they are not repeated.
 - This is a disclosure, not a waiver. The human can ask for more checks.
+
+## D-287 (2026-12-23 00:20 EST): orchestrator, under D-285: #167 is parked; the phone test gets its own small setup
+
+- #167 failed its last pass on one MAJOR (F-T-020-421): the clean-up step uses a value that exists only in another terminal, so the test's own LiveKit would keep running. Nothing shared can be touched any more. D-285 said that there is no further pass, so there is none.
+- #167 stays open as a draft; its branch is kept. Nothing is deleted.
+- Instead: T-039 S4 gets a small script that starts, checks and stops the test's LiveKit and remembers the container's ID in a file, so that no person has to copy it between terminals. The proven parts are reused: the LiveKit configuration and ports 17880 and 17881 (#190), and the helper's checks from #167.
+- #190 (the TCP proof) no longer builds on #167: it gets its own complete configuration file.
+
+## D-288 (2026-12-23 00:30 EST): orchestrator: seven finished tasks accepted
+
+- T-029, T-032, T-034, T-036, T-038, T-042 and T-045.
+- Evidence: every PR was merged with an Opus and an Astra PASS at its head. At 95e56380, locally: `scripts/check.sh` exit 0, shared 364 and mobile 1382 tests passed; backend 1475 passed and 1 timed out under load (it passes alone, 3 of 3). GitHub's full `yaarian` run is green at bef63843, which also holds #196. The fresh check of T-029's merged deltas passed (D-286).
+- The tasks had never been marked as started in the ledger. That was done now, together with the acceptance; the reports are unchanged.

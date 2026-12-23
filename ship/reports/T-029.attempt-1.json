@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "status": "done",
+  "agent": {
+    "role": "implementer",
+    "provider": "claude3/claude-sonnet-5-6",
+    "agent_id": "1997f3f8-dc48-47ad-8d4f-e108497f2ae8"
+  },
+  "branch": "agent/T-029-s5d2-drop-ks-safety",
+  "head_commit": "520cb173b39901d2c3ebc5e9a8a1d42384c1501f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d2",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.aliases.test.ts"
+  ],
+  "commands_run": [
+    "npx vitest run <file>, one file per run: every lock-sites*.test.ts and pr162-*.test.ts",
+    "npm run typecheck",
+    "npm run lint"
+  ],
+  "test_output_tail": "S5d-2 fix pass 1, head 520cb173, pushed, PR #184 body updated. Red before fix: 12 failed, 52 passed. After: 13 lock-sites files and 5 pr162 files pass (pstatic-s5d2 69, aliases 27); typecheck and lint pass. Full suite not rerun; CI not yet verified.",
+  "metrics_files": [],
+  "assumptions": [
+    "F-T-029-2721 fixed: S5d-2 fails closed (design consult 6ca19c6f; stricter reading and limits wording accepted by the orchestrator). Two rows at lock-sites.aliases.test.ts now expect S5d-2 alone, approved by the orchestrator as spec owner (stricter expectation). Fix pass not yet reviewed by Opus or Astra."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T01:09:21.868401+00:00"
+}

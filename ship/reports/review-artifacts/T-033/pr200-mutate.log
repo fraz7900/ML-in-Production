@@ -1,0 +1,95 @@
+BASE ['Tests:       312 passed, 312 total']
+
+M01 load deletes a passed expiry again
+  branch tests: KILLED ['Tests:       5 failed, 307 passed, 312 total'] ['T-033 S3: stored expiry is only a hint › ends the session when renewal answers 401', 'T-033 S3: stored expiry is only a hint › keeps an expired stored session when there is no network', 'T-033 S3: stored expiry is only a hint › keeps an expired stored session, renews it at start, and updates stored expiry']
+  my probes: KILLED ['late store writes › W2 updateExpiry held, then clear(A) and ', 'late store writes › W3 updateExpiry still queued when A ends', 'late store writes › W6 fuzz: ended sessions never return, li']
+
+M02 no live check in updateExpiry
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['late store writes › W3 updateExpiry still queued when A ends', 'late store writes › W6 fuzz: ended sessions never return, li']
+
+M03 no guard after the renewal reply
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: SURVIVES []
+
+M04 updateExpiry bypasses the queue
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['late store writes › W1 sign-out while the expiry write is he', 'late store writes › W3 updateExpiry still queued when A ends', 'late store writes › W6 fuzz: ended sessions never return, li']
+
+M05 finish does not wait for act
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: sign-out ordering, timeout, and offline notice › waits for the call runtime hang-up request to settle before sending DELETE, while erasing immediately']
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+M06 local teardown waits for act
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+M07 DELETE does not wait for the drain
+  branch tests: KILLED ['Tests:       2 failed, 310 passed, 312 total'] ['5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 5 a 401 reply to the enable during the drain closes the scope first: the pending disable is never sent', 'T-033 S3: sign-out ordering, timeout, and offline notice › waits for the call runtime hang-up request to settle before sending DELETE, while erasing immediately']
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+M08 erase waits for the server
+  branch tests: KILLED ['Tests:       3 failed, 309 passed, 312 total'] ['5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 5 a 401 reply to the enable during the drain closes the scope first: the pending disable is never sent', 'T-033 S3: sign-out ordering, timeout, and offline notice › aborts DELETE after 5 seconds when the server hangs and shows the offline line', 'T-033 S3: sign-out ordering, timeout, and offline notice › waits for the call runtime hang-up request to settle before sending DELETE, while erasing immediately']
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+M09 no DELETE timeout
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: sign-out ordering, timeout, and offline notice › aborts DELETE after 5 seconds when the server hangs and shows the offline line']
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+M10 no hourly limit
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: renewal schedule and guards › sends once for two simultaneous triggers and at most once an hour']
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ', 'sign-out and renewal limits › S3 clock jumps: forward an hou']
+
+M11 not single flight
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: SURVIVES []
+
+M12 no 31-day rule
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: renewal schedule and guards › renews under 20 days and over 31 days ahead, not at 21 days']
+  my probes: KILLED ['sign-out and renewal limits › S3 clock jumps: forward an hou', 'sign-out and renewal limits › S4 exact limits: 20 d no, 20 d']
+
+M13 backward clock locks renewal
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['sign-out and renewal limits › S3 clock jumps: forward an hou']
+
+M14 retry sends DELETE again
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 6 retrySignOut after a failed clear re-runs only the clear: no second drain, no new PUT']
+  my probes: KILLED ['sign-out and renewal limits › S1 a failed erase that is retr']
+
+M15 no DELETE sent
+  branch tests: KILLED ['Tests:       4 failed, 308 passed, 312 total'] ['T-033 S3: request shape and privacy › sends POST /v1/session/renew and DELETE /v1/session with Authorization only, no body, no content-type', 'T-033 S3: sign-out ordering, timeout, and offline notice › aborts DELETE after 5 seconds when the server hangs and shows the offline line', 'T-033 S3: sign-out ordering, timeout, and offline notice › sends only one DELETE request when sign-out is pressed twice']
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ', 'a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a', 'late store writes › W1 sign-out while the expiry write is he']
+
+M16 App.tsx: no foreground trigger
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ']
+
+M17 App.tsx: session api not passed
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ']
+
+M18 renewal sends a JSON body
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: request shape and privacy › sends POST /v1/session/renew and DELETE /v1/session with Authorization only, no body, no content-type']
+  my probes: SURVIVES []
+
+M19 updateExpiry skips the record pin
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: SURVIVES []
+
+M20 failed expiry write ends the session
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['late store writes › W5 a failed expiry write keeps the token']
+
+M21 a 5xx on renewal ends the session
+  branch tests: SURVIVES ['Tests:       312 passed, 312 total'] []
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ', 'sign-out and renewal limits › S3 clock jumps: forward an hou']
+
+M22 offline line also on 401
+  branch tests: KILLED ['Tests:       1 failed, 311 passed, 312 total'] ['T-033 S3: sign-out ordering, timeout, and offline notice › shows no offline line on 401 and lets erase failure message win']
+  my probes: KILLED ['AppRoot renews at start, again on foreground after an hour, ']
+
+M23 erase only starts after the drain
+  branch tests: KILLED ['Tests:       3 failed, 309 passed, 312 total'] ['5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 6 retrySignOut after a failed clear re-runs only the clear: no second drain, no new PUT', '5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › an ending that rejects counts as settled: sign-out still reaches signed out', 'T-033 S3: sign-out ordering, timeout, and offline notice › waits for the call runtime hang-up request to settle before sending DELETE, while erasing immediately']
+  my probes: KILLED ['a hanging act against the real scope and a fake clock › H1 a', 'a hanging act against the real scope and a fake clock › H1 a']
+
+After tightening S2 and adding W7: M03 and M19 are killed by pr200-proofs (branch tests: not rerun, they survived above).

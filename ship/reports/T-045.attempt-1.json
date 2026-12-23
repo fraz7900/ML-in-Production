@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-045",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-6",
+    "agent_id": "a0e13830-8f47-4e3d-a9a1-166f86715505"
+  },
+  "branch": "agent/T-045-handle-lookups",
+  "head_commit": "189e335e4d7eefe6259da4678a49b6ef1b003d5a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-045-handle-lookups",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+    "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+    "projects/yaarian/apps/mobile/src/hooks/useHandles.ts",
+    "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+    "projects/yaarian/apps/mobile/src/SignedInApp.tsx"
+  ],
+  "commands_run": [
+    "npx jest handleBookSession + 6 touched suites: 102 passed, 10 todo",
+    "npm run typecheck: ok",
+    "npm run lint: ok",
+    "bash scripts/check.sh: exit 0"
+  ],
+  "test_output_tail": "Correction tests red on 5b9def59: 14 failed, 17 passed, 31 total. Green at 189e335e: handleBookSession 31 passed; 7 suites, 102 passed, 10 todo. Mutations of the new rules each turned tests red.",
+  "metrics_files": [],
+  "assumptions": [
+    "PR #182, head 189e335e. Orchestrator correction to T-045 point 2 applied and recorded in the PR body: final only for not_found and invalid_request; all else re-asked after 60 s. ApiClient has no request timeout, so a lookup pending 60 s is re-asked (no timeout added). Design consult (design-opus-claude5, agent 426cc5b8), applied: the first handle from any read settles the id, a superseded read's failure is ignored; accepted edge: an older handle that arrives before the newer read's not_found stays. Not verified: full mobile suite (CI), a real React renderer, a device."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T00:27:30.162167+00:00"
+}

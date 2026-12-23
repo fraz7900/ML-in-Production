@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-sonnet-5-6",
+    "agent_id": "bfb4ab42-1443-4e1f-82b8-ef8f18a51e31"
+  },
+  "branch": "agent/T-042-b-call-replies",
+  "head_commit": "190dea0efe96fc431ef8339ebc59d46288238c31",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-b-call-replies",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+    "projects/yaarian/apps/mobile/src/api/client.ts",
+    "projects/yaarian/apps/mobile/src/serverData.ts",
+    "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/consentContract.test.ts",
+    "projects/yaarian/docs/revision-design-addendum-watermark.md"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run build:shared",
+    "jest unknownFields callApi consentContract on old source: 15 failed, 281 passed",
+    "jest, 15 test files importing the changed modules: 506 passed",
+    "jest --findRelatedTests (68 of 106 mobile suites): 1027 passed, 10 todo",
+    "npm run typecheck: clean",
+    "npm run lint: clean",
+    "pr195-astra-r1.sh interest|cursor|revision|privacy|size plus pipe and arrow-endpoint mutants: each caught"
+  ],
+  "test_output_tail": "Test Suites: 68 passed, 68 total; Tests: 10 todo, 1027 passed, 1037 total",
+  "metrics_files": [],
+  "assumptions": [
+    "T-042b: PR https://github.com/fraz7900/ML-in-Production/pull/196 head 190dea0e. Slice a report kept as T-042.slice-a.json.",
+    "Room-token reply needed no code change: its strict object schema already goes through knownPart (#195).",
+    "dcg blocked (code 570232) a heredoc python3 script that edited three test files in this worktree (then ran jest and git diff --stat); the same edits were made with the Edit tool under D-162. allow-once was not run.",
+    "Not run: full mobile suite, backend tests, scripts/check.sh, Gradle, device or simulator. CI was not waited for."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T04:33:59.839174+00:00"
+}
