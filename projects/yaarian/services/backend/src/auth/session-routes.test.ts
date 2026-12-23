@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { RenewSessionResponse, type RegisterResponse } from "@yaarian/shared";
+import { Friendship, RenewSessionResponse, type RegisterResponse } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -354,5 +354,62 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
       expect(line).not.toContain(token);
       expect(line).not.toContain(tokenHash);
     }
+  });
+
+  it("8. keeps room-token minting working for the accepting session after renewal, and refuses it after sign-out", async () => {
+    const caller = await registerUser("call_c");
+    const callee = await registerUser("call_d");
+    const secondToken = await insertSession(callee.accountId, "10 days");
+
+    const friendReq = await send("POST", "/v1/friend-requests", caller.sessionToken, {
+      to: callee.accountId,
+      introPromptId: "new_here",
+    });
+    expect(friendReq.statusCode).toBe(201);
+    const requestId = (friendReq.json() as { id: string }).id;
+    expect((await send("POST", `/v1/friend-requests/${requestId}/actions`, callee.sessionToken, {
+      requestId,
+      action: "accept",
+    })).statusCode).toBe(200);
+
+    const list = (await send("GET", "/v1/friendships", caller.sessionToken)).json() as { items: Friendship[] };
+    const friendshipId = Friendship.parse(list.items.find((f) => f.friend === callee.accountId)).id;
+    await db.pool.query("UPDATE friendships SET since = clock_timestamp() - interval '25 hours' WHERE id = $1", [friendshipId]);
+    for (const who of [caller, callee]) {
+      expect((await send("POST", `/v1/friendships/${friendshipId}/messages`, who.sessionToken, {
+        friendshipId,
+        text: "hello",
+      })).statusCode).toBe(201);
+    }
+    expect((await send("PUT", `/v1/friendships/${friendshipId}/call-consent`, caller.sessionToken, {
+      friendshipId,
+      enabled: true,
+    })).statusCode).toBe(200);
+    expect((await send("PUT", `/v1/friendships/${friendshipId}/call-consent`, callee.sessionToken, {
+      friendshipId,
+      enabled: true,
+    })).json()).toMatchObject({ mutual: true });
+
+    const created = await send("POST", "/v1/calls", caller.sessionToken, { friendshipId });
+    expect(created.statusCode).toBe(201);
+    const callId = (created.json() as { id: string }).id;
+
+    expect((await send("POST", `/v1/calls/${callId}/actions`, callee.sessionToken, {
+      callId,
+      action: "accept",
+    })).statusCode).toBe(200);
+
+    // Before renewal: accepting session can mint its room token; another session of the same account cannot.
+    expect((await send("POST", `/v1/calls/${callId}/token`, callee.sessionToken)).statusCode).toBe(200);
+    expect((await send("POST", `/v1/calls/${callId}/token`, secondToken)).statusCode).toBe(403);
+
+    // After renewal: accepting session can still mint its room token.
+    expect((await send("POST", "/v1/session/renew", callee.sessionToken)).statusCode).toBe(200);
+    expect((await send("POST", `/v1/calls/${callId}/token`, callee.sessionToken)).statusCode).toBe(200);
+
+    // After sign-out: accepting session cannot mint its room token, and the other session still cannot either.
+    expect((await send("DELETE", "/v1/session", callee.sessionToken)).statusCode).toBe(204);
+    expect((await send("POST", `/v1/calls/${callId}/token`, callee.sessionToken)).statusCode).toBe(401);
+    expect((await send("POST", `/v1/calls/${callId}/token`, secondToken)).statusCode).toBe(403);
   });
 });
