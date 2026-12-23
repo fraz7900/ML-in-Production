@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "verdict": "PASS",
+  "reviewed_head": "0af0d6a4d520695476949cbf79211f66a16cb508",
+  "base": "20e28779cee187e10fddab2e12aa49b70165e084",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5b945adf-e67d-4bc4-bc76-7c3b294d984d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:26:15.562632+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0af0d6a4d520695476949cbf79211f66a16cb508 against 20e28779. No additional production defect found in scope. Three MINOR test gaps. All 289 touched tests and seven extra checks passed at head. Both typechecks and repository lint passed. Duplicate JSON keys retain the last value before validation. An over-limit success yields invalid_response and an over-limit frame is ignored. Screen wording was outside scope.",
+    "findings": [
+      {
+        "id": "F-T-042-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 103,
+        "title": "Fixtures miss the interest prompt, non-null cursors and invalid revision ranges",
+        "evidence": "All 289 tests passed for each of three independent changes to serverData.ts. The interest variant drops introInterest, accepting a forbidden placeholder on hi_connect and refusing valid shared_interest requests. The cursor variant replaces any string nextCursor with null, losing pagination and accepting invalid strings. The revision variant converts a settings revision of zero to one. The added assertions catch each change. Run the saved script with interest, cursor or revision. Exercise both placeholder branches, assert expected cursor values and test range violations with extras.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 368,
+        "title": "Console checks miss disclosure of v2 chat field names",
+        "evidence": "The privacy test publishes a v1 chat event. Logging Object.keys(raw) for v2 chat events exposed email and ip in the test run while all 289 tests passed. The saved script with privacy fails the added assertion. Run the console spies across both versions and all rows with extras, including refusals.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-042-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 526,
+        "title": "The largest-list test misses a cap that rejects valid messages",
+        "evidence": "The fixture escapes message text but uses short IDs. With MAX_REPLY_CHARS reduced to 1,250,000 all 289 tests still passed. With 64-character ID suffixes and millisecond timestamps the list takes 1,258,011 characters with ordinary JSON.stringify and 1,516,036 with every string and key escaped. Both fit the current cap. Run the script with size. Use the fully escaped wire text in the boundary test.",
+        "test": "ship/reports/review-artifacts/T-042/pr195-astra-r1.sh",
+        "decision": null
+      }
+    ]
+  }
+}
