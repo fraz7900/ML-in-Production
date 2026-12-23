@@ -5405,3 +5405,17 @@ six are the recommended options"). The operator's message, quoted:
 
 - F-T-033-541 (older, on main): when somebody blocks or reports a person and leaves the screen before the request fails, nobody tells them. They may believe that somebody is blocked who is not. This is a matter of safety, so it is closed before the first outside tester, as an app slice of its own after T-033 S3d (T-033 S3e): the message stays until it is seen, also after a change of the screen, with "Try again".
 - Also into T-048 S5: an app that lies open and untouched after our server has ended the sign-in gets no messages and does not say so (T-033 S3d, accepted limit).
+
+## D-352 (PENDING) (2026-12-23, 06:55 EST): two questions to the user about old and copied sign-in keys; needed before the first outside tester (D-269), not today
+
+- Asked by: orchestrator. Basis: section 7 of ship/reports/review-artifacts/T-048/design.md (revision 2). Deciding is enough; both are built with the email task.
+- D-352-1. Should a sign-in have a maximum age, however often it is used? (a) (recommended) none until accounts can be recovered by email; from then on, whoever has confirmed an email enters a code once a year, and without an email there is no maximum. (b) One year for everybody from now on; people without recovery lose their account after a year. (c) Never.
+- D-352-2. Should the secret key of a sign-in change when it is renewed, so that a copied one stops working? (a) (recommended) yes, together with recovery by email. (b) From now on; if something goes wrong while it changes, the account is lost. (c) Never.
+- Answer: (open).
+
+## D-353 (2026-12-23, 06:55 EST): orchestrator (owner of T-048): design revision 2 accepted; S1+S2 start; a second fresh check before S3a
+
+- Revision 2 works in all 16 findings of the fresh Opus review. The designer differs in two points with good reasons: the value that names the old account is a keyed hash, not a plain one; and a blocked person's new account never sees a request of the one who blocked it.
+- S1+S2 (one year; the number of the installed app only as a hash) are built now, as the reviewer allowed. Migration number 029. Exception to D-237 (Helium first): Gemini has 17% of its week left until Dec 28. A Sonnet on claude4.
+- S3a to S6 wait for a second fresh Opus check of revision 2 and for Astra. S0 (two header names in packages/shared) is written by the orchestrator with S3a.
+- Before the replacement of accounts is switched on, dumps and backups of the database that still hold the plain numbers must be deleted BY THE HUMAN (only test data today). No agent deletes them.
