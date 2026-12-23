@@ -57,16 +57,19 @@ test("281 timely 401 on renewal still ends the session exactly once; other reque
   expect(h2.auth.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT });
 });
 
-test("245 hour-sized wall-clock corrections with no elapsed monotonic time do not bypass the hourly limit", async () => {
+// D-330 changes D-294: an hour on the phone's date now counts, so the step one hour forward allows one more attempt.
+test("245 hour-sized wall-clock corrections with no elapsed monotonic time: only the step forward adds an attempt", async () => {
   const h = app({ seed, reply: offline });
   await h.auth.load();
   await flush();
+  const attempts: number[] = [];
   for (const jump of [-HOUR, 0, HOUR, -HOUR, 0]) {
     h.clock.nowMs = BASE + jump;
     h.auth.onForeground();
     await flush();
+    attempts.push(h.renewals());
   }
-  expect(h.renewals()).toBe(1);
+  expect(attempts).toEqual([1, 1, 2, 2, 2]);
 });
 
 test("282 a retry from a loading subscriber shares the ongoing read", async () => {
