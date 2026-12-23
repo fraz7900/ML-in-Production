@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "58ab1a6b462493e0ebd5333fd8540420d1b876fd",
+  "base": "3872d54232c24bfc6e652816a8aea89c33392ab4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "18a82b06-fd06-4612-9eeb-0d5b2ba9817c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T22:11:53.703558+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 58ab1a6b (3872d542..58ab1a6b): ONE MAJOR, small to repair. 1621: the record says log.read = 'read' as soon as the user id and one clock answer are known, also when logcat never gave a line or ended early for good; the readers of the record cannot tell that from a phone that wrote nothing, and the person is told nothing. 5 MINOR. GOOD: the database part was tried beside the real server with calls made by its own code: writes refused, every call and the block seen in the right window, no id in the record, DROP DATABASE went through right after. With real processes and a stand-in adb no process was left after Ctrl-C in five modes, also with a logcat that ignores SIGTERM (ended after 2 s). The screen filter leaves the new lines and the file name alone. ANDROID, read in the published source through a fetch agent (not run on a phone): -T takes seconds with three decimals; several -v options combine; -T goes on following; the line form (19 wide epoch, 6 decimals, uid without its colon) fits LOG_LINE; toybox date has %N in 10, 11 and 12; adb quotes each logcat argument, so *:S arrives; adb logcat waits for a phone that is not there and ends, without coming back, when the phone goes away. So both cases of the cable are handled as the text says. Branches read: logcat and logprint 10 and 14, logd 10 and 14, date 10 to 12, adb main; 13, 15 and 16 were not read. One point for the sheet of the readers, no finding: if a phone's clock is set BACK and the reader breaks before it has passed the old time, Android 14 gives only lines from the new connection on; the lines between are lost and show only as a gap in n. NOT DONE: my first download of the sources was refused by dcg (code 425946, rule core.filesystem:redirect-truncate-dynamic-path, a variable in a redirect: my mistake); it was not repeated.",
+    "findings": [
+      {
+        "id": "F-T-039-1621",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 143,
+        "title": "A log that was never read, or only at first, is recorded as 'read'",
+        "evidence": "[ordinary mistake] Broken criterion: s4-4d2-brief.md, 'what was not seen must be visible as not seen'. The loop throws away how and when the log reader ended, and phone-record.ts:132 says 'read' once the user id and one clock answer are there. Shown with the real process handling: a logcat that ends at once with an error, started again every second for 8 s, gives log {read:'read', invalidLines:0} and 0 lines, and no word on the screen. A reader that gives one line, ends after 1 s and never works again gives exactly the same log section as one that read to the end. A lost line shows as a gap in n only if a LATER line arrives, so a reader that fails for good, or at the end of the run, shows nowhere. Dumps and clock go on, so they do not show it either. It cannot make a run PASS, but the first run on real phones can be lost (five minutes, two phones) with nobody told, and the record then says something untrue about the cause. The text of a1 leaves out a list of the reader's ends on purpose; its reason (a gap in n) does not cover these cases. Smallest repair: keep for each phone the spans in which a reader was running and whether it ever gave output or ended by itself, write 'read' only from that, and say one line on the screen when a reader ends by itself twice in a row.",
+        "test": "data/s4-4d2-a23-opus-r1/repro.test.ts (2 red); real.ts logcat-fails, real.ts logcat-goes-deaf",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test-deps.ts",
+        "line": 91,
+        "title": "The look at the ports may hang for a minute: Ctrl-C waits, and the clock answers stop",
+        "evidence": "[missing context] Only dumpsys and the clock look end after 5 s. `reverse --list` (every 10 s) and `pm list packages -U` keep the 60 s of the other commands. With a `reverse --list` that hangs, the recorder came back 56 s after Ctrl-C (pressed at 14.0 s, back at 70.4 s); a second Ctrl-C says only 'Already stopping'. In that minute the same loop takes no clock answer, so a jump of the clock shows later and the spans are wider (honest, but worse). Everything does end, so no rule is broken. Repair: the 5 s limit for these two looks while recording.",
+        "test": "data/s4-4d2-a23-opus-r1/real.ts reverse-hangs 14000",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1623",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-io.ts",
+        "line": 54,
+        "title": "If Postgres stops answering just before Ctrl-C, closing its client never comes back",
+        "evidence": "[missing context] query_timeout covers questions, not end(). Through a proxy that goes silent: with a question open the question fails after 2.5 s and end() comes back; with an IDLE client end() was not back after 20 s. In the recorder that is the case when Postgres freezes in the at most 2 s between the last answer and Ctrl-C (paused container). Then askServer never ends, the last write ('ended by hand') is not made, and no clean-up of the phones begins. Rare; the DROP DATABASE of the old code has no limit either. A database that is simply gone is handled. Repair: a limit of about 2 s around end(), then go on.",
+        "test": "data/s4-4d2-a23-opus-r1/frozen.ts idle, frozen.ts asked",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1624",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.test.ts",
+        "line": 104,
+        "title": "The tests do not notice a wrong logcat command, an open database, or a step 7 that records nothing",
+        "evidence": "[ordinary mistake] 19 breakages in a copy, each group with an unbroken control that passes: 5 noticed (m01, m02, m03, m11, m19), 14 not. The logcat command: without `-v uid` (m08), without `-v epoch` (m09), `*:V` instead of the tag (m10), as the stand-in reads only -T from the arguments; without the first two no line of a real phone would be kept. The wiring of step 7, as every test replaces measureStep: recordCall not called at all (m18), no database handed over (m17), the launch not noted (m16). The rest: no `--user current` (m04), the database not closed at the end (m05) or after an error (m06), not read only (m14), a fault recorded as 'ended by hand' (m07), no SIGTERM (m12: the SIGKILL after 2 s hides it), no SIGKILL (m13), a clock look of 60 s (m15). The code is right in all these places today; I tried read-only, closing, SIGTERM and SIGKILL with real processes and a real database. m01 to m11 and m19 ran against phone-recorder and phone-record tests, m12 to m18 against phone-record-io, phone-call-test and phone-test-gate tests. Repair: compare the whole argument list once, count open database clients in the rig, one case in which a source throws, and one run of the command in which step 7 is the real one with a stand-in adb.",
+        "test": "data/s4-4d2-a23-opus-r1/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1625",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 330,
+        "title": "After kill -9, --stop says 'Everything of that run is stopped' while adb logcat may still run",
+        "evidence": "[missing context] The text of a3 names this honestly, the program does not. Shown with real processes: after kill -9 of the program both log readers live on; they end at their next line, and with a phone that writes nothing more they stay. --stop closes the app, so no next line comes, and the note knows nothing of these processes. By reading, --stop then prints that everything is stopped. They only read and disturb no later run. Repair: one sentence there, or the process numbers in the note as for Metro.",
+        "test": "data/s4-4d2-a23-opus-r1/kill9.py; the sentence of --stop by reading",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1626",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-io.ts",
+        "line": 60,
+        "title": "The record names a commit also when the files differ from it",
+        "evidence": "[missing context] `git rev-parse --short HEAD` says nothing about local changes. Metro serves the app from the working files, so a run with an uncommitted change is judged as a run of that commit. Repair: add 'with local changes' when `git status --porcelain` of projects/yaarian is not empty.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}
