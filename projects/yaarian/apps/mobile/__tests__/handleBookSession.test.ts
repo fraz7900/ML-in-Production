@@ -226,12 +226,14 @@ describe("handles after a sign-out or an account change", () => {
     const first = t.signIn("A");
     const mine = openTab(first.api, first, "A", shared);
     expect(t.server.held(tokenFor("A"))).toBe(2);
+    const old = handleBookFor(first)!;
     await t.signOut();
     const second = t.signIn("B");
     const theirs = openTab(second.api, second, "B", shared);
     t.server.release(tokenFor("A"));
     await flush();
     expect(mine.names()).toEqual(hidden);
+    expect(shared.map((id) => old.get(id))).toEqual(hidden);
     expect(theirs.names()).toEqual(hidden);
     expect(shared.map((id) => handleBookFor(second)!.get(id))).toEqual(hidden);
     expect(t.server.held(tokenFor("B"))).toBe(2);
@@ -247,17 +249,19 @@ describe("handles after a sign-out or an account change", () => {
     const scope = t.signIn("A");
     const mine = openTab(scope.api, scope, "A", shared);
     expect(t.server.held(tokenFor("A"))).toBe(2);
+    const old = handleBookFor(scope)!;
     await expect(scope.api.getMyProfile()).rejects.toBeInstanceOf(ApiError);
     expect(scope.state).toBe("closed");
     t.server.release(tokenFor("A"));
     await flush();
     expect(mine.names()).toEqual(hidden);
+    expect(shared.map((id) => old.get(id))).toEqual(hidden);
   });
 });
 
 describe("HandleBook", () => {
   const failingWith = (failure: unknown) =>
-    jest.fn(async (_id: AccountId): Promise<{ handle: string }> => {
+    jest.fn(async (): Promise<{ handle: string }> => {
       throw failure;
     });
 
