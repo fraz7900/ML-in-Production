@@ -1,7 +1,8 @@
 /**
  * One process-wide serialized queue for native audio session start, stop and routing (design: "Native audio lease
- * and completion"). A command advances the queue only after its acknowledgment, which must come from inside the native
- * operation after it was applied (a timer or a bare JS promise is never a barrier). Every command carries a unique
+ * and completion"). A command advances the queue only after its acknowledgment. In development builds only (D-272),
+ * an acknowledgment is the native state read back; it must be measured on a phone before a shipped build uses it.
+ * Every command carries a unique
  * lease; a lease that was closed or transferred is stale even if its numeric generation is reused.
  */
 
@@ -14,7 +15,7 @@ export interface AudioAck {
   route: AudioRoute;
 }
 
-/** The app-local native bridge. Implementations must acknowledge from inside the native operation. */
+/** The app-local native bridge. In development builds only (D-272), an acknowledgment is the native state read back; it must be measured on a phone before a shipped build uses it. */
 export interface AudioBridge {
   start(config: { earpieceFirst: true }): Promise<AudioAck>;
   stop(): Promise<AudioAck>;

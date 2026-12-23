@@ -1,3 +1,6 @@
+import { allowsLoopback, type AppEnvironment } from "../config";
+import { getAndroidAudioQueue } from "./androidAudioBridge";
+import { createAndroidCapture } from "./androidCapture";
 import { createAudioQueue, type AudioBridge, type AudioQueue } from "./audioQueue";
 import type { ConnectDeps } from "./liveKitSignaling";
 import type { CaptureBridge, MediaRoom } from "./mediaTypes";
@@ -31,4 +34,24 @@ const unavailableCapture: CaptureBridge = {
  */
 export function createUnavailableNative(parts: Pick<NativeCallDeps, "guard" | "sdk" | "createRoom">): NativeCallDeps {
   return { ...parts, audio: createAudioQueue(unavailableAudio), capture: unavailableCapture };
+}
+
+export interface AndroidDevNativeEnv {
+  environment: AppEnvironment | null;
+  platform: string;
+}
+
+/**
+ * Gives the JS Android development bridges ONLY when `__DEV__` is true, the environment allows loopback (development
+ * or test), and the platform is Android. Every other case gets `createUnavailableNative`. `__DEV__` is read here and
+ * never passed in, so no caller argument can override a release build.
+ */
+export function createAndroidDevNative(
+  parts: Pick<NativeCallDeps, "guard" | "sdk" | "createRoom">,
+  env: AndroidDevNativeEnv,
+): NativeCallDeps {
+  if (__DEV__ === true && env.environment !== null && allowsLoopback(env.environment) && env.platform === "android") {
+    return { ...parts, audio: getAndroidAudioQueue(), capture: createAndroidCapture() };
+  }
+  return createUnavailableNative(parts);
 }
