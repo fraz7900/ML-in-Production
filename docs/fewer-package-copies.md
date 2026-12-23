@@ -1,6 +1,7 @@
 # Fewer copies of the installed packages
 
-Design note, read only, for the question in `docs/offload.md` section 12. Measured 2026-12-23, 02:50 to 03:10 EST, in throwaway copies of `projects/yaarian` at the commit of this branch.
+Design note, read only, for the question in `docs/offload.md` section 12. Measured 2026-12-23, 02:50 to 03:00 EST, in throwaway copies of `projects/yaarian` at the commit of this branch.
+**Not writing a copy is worth more than deleting one later:** my test copies (6.6 GiB) made the WSL disk file grow by 6.2 GiB although about 47 GiB was free inside, and deleting them did not shrink it.
 Fixed: npm and the reviewed `package-lock.json` stay (D-101), no new package manager, the install guards of `PROJECT.md` stay, reviewers get exactly what the lockfile says.
 
 ## 1. Facts
