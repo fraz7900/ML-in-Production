@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-036",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-sonnet-5-6",
+    "agent_id": "cc54244d-6285-4bf3-8d5c-47778a433903"
+  },
+  "branch": "agent/T-036-report-evidence",
+  "head_commit": "2c72e645c7e2fbfe4f529506d6c76fcd3c1d5a91",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-036-report-evidence",
+  "files_changed": [
+    "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/report-evidence.test.ts",
+    "projects/yaarian/services/backend/src/report-evidence-migration.test.ts",
+    "projects/yaarian/services/backend/README.md"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run build:shared",
+    "npx vitest run <one file at a time>: report-evidence, report-evidence-migration, call-refs-reports, backend, calls-keyed-create, consent-s5b-keyed, calls-s3a-round1, rooms-s4, pr159-opus, app, account-created-at-migration, account-created-at-privacy, call-refs-migration, consent-migration, consent-ordering-migration, pr162-astra-migration, pr162-opus-2321-backfill-concurrent, notice-schema, room-generation, every lock-sites*.test.ts",
+    "npm run typecheck",
+    "npm run lint"
+  ],
+  "test_output_tail": "Red on old code: report-evidence 13/13 failed, report-evidence-migration 1/1 failed. Green at 2c72e645: 13/13, 1/1; backend 86, call-refs-reports 11, other named files and all 14 lock-sites files pass; typecheck and lint exit 0. 9/9 mutants killed. Full suite, scripts/check.sh and CI result: not run/not checked. PR 188.",
+  "metrics_files": [],
+  "assumptions": [
+    "No design consult: the spec fixes the design. The existing check SELECT also returns m.text and m.sent_at::text (text keeps microseconds); the INSERT stores exactly those values. No new statement, lock or shared-interface change.",
+    "Migration backfill joins on reports.message_id only, preserved reports included; retention columns are not written.",
+    "A PostgreSQL server log can print 'Failing row contains' (message text included) if a constraint fails on the reports INSERT; the route cannot cause that with valid input. Noted in the backend README; no Postgres log setting was changed.",
+    "For a later deletion slice: reports.message_id references messages and reports_evidence_check needs message_id with evidence, so deleting a reported message will need the FK or the check changed.",
+    "dcg blocked one of my commands (code 815510: test loop redirecting to a path built from a loop variable). Not allowed-once; reran with no redirect. Nothing had run from the blocked command."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T01:57:24.273707+00:00"
+}
