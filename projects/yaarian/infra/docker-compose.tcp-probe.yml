@@ -1,4 +1,8 @@
 # T-039 S0 TCP-only LiveKit probe override (t039-plan-check.md section 6).
+# Keep this file as the LAST `-f` argument: Docker Compose lets the last file win for top-level
+# `name:` and `ports: !override`. Putting it earlier lets docker-compose.yml win `name: yaarian`
+# (recreating the shared yaarian-livekit-1) or docker-compose.two-phone.yml win ports 7880/7881.
+# Also note COMPOSE_PROJECT_NAME=yaarian overrides `name:`.
 # Runs a second LiveKit instance beside the shared stack on host ports 17880 (signaling) and
 # 17881 (ICE/TCP). The container's own rtc.tcp_port MUST also be 17881 because LiveKit advertises
 # its container port in ICE candidates (mapping host 17881 -> container 7881 would silently send

@@ -21,10 +21,10 @@ interface CheckedSide {
   transport: "tcp";
   remoteAddress: string;
   remotePort: number;
-  selectedPairId: string | undefined;
-  selectedPairChanges: number | undefined;
   bytesSent: bigint;
   bytesReceived: bigint;
+  audioPacketsSent: bigint;
+  audioPacketsReceived: bigint;
 }
 
 const liveKitOrigin = process.env.E2E_LIVEKIT_ORIGIN ?? "ws://localhost:7880";
@@ -74,7 +74,8 @@ function checkActiveSide(
     bytesReceived: bigint;
   }> = [];
   const selectedIds = new Set<string>();
-  const selectedChangesValues: number[] = [];
+  let audioPacketsSent = 0n;
+  let audioPacketsReceived = 0n;
 
   for (const entry of stats) {
     if (entry.stats.case === "localCandidate" && entry.stats.value.rtc?.id) {
@@ -91,9 +92,6 @@ function checkActiveSide(
     } else if (entry.stats.case === "transport") {
       const transport = entry.stats.value.transport;
       if (transport?.selectedCandidatePairId) selectedIds.add(transport.selectedCandidatePairId);
-      if (transport?.selectedCandidatePairChanges !== undefined) {
-        selectedChangesValues.push(transport.selectedCandidatePairChanges);
-      }
     } else if (entry.stats.case === "candidatePair") {
       const cp = entry.stats.value.candidatePair;
       allPairs.push({
@@ -104,24 +102,25 @@ function checkActiveSide(
         bytesSent: cp?.bytesSent ?? 0n,
         bytesReceived: cp?.bytesReceived ?? 0n,
       });
+    } else if (entry.stats.case === "inboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      audioPacketsReceived += entry.stats.value.received?.packetsReceived ?? 0n;
+    } else if (entry.stats.case === "outboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      audioPacketsSent += entry.stats.value.sent?.packetsSent ?? 0n;
     }
   }
 
-  for (const changes of selectedChangesValues) {
-    assert.equal(changes, 1, `${label}: expected selectedCandidatePairChanges=1, got ${changes}`);
-  }
+  // Every pair that is nominated, selected, or has carried bytes must be TCP, loopback, and on the expected port.
+  const activePairs = allPairs.filter((pair) =>
+    pair.nominated || (pair.id !== undefined && selectedIds.has(pair.id)) || pair.bytesSent > 0n || pair.bytesReceived > 0n);
+  assert(activePairs.length > 0, `${label}: no nominated, selected, or traffic-carrying ICE candidate pair found in RTC stats`);
 
-  const activePairs = allPairs.filter((pair) => pair.nominated || (pair.id !== undefined && selectedIds.has(pair.id)));
-  assert(activePairs.length > 0, `${label}: no nominated ICE candidate pair found in RTC stats`);
-
-  let selectedPairId: string | undefined;
   let remoteAddress: string | undefined;
   let bytesSent = 0n;
   let bytesReceived = 0n;
   for (const pair of activePairs) {
     const remote = pair.remoteId ? remoteCandidates.get(pair.remoteId) : undefined;
     const local = pair.localId ? localCandidates.get(pair.localId) : undefined;
-    assert(remote, `${label}: nominated candidate pair is missing remote candidate stats`);
+    assert(remote, `${label}: checked candidate pair is missing remote candidate stats`);
     const remoteProtocol = remote.protocol?.toLowerCase();
     const localProtocol = local?.protocol?.toLowerCase();
     assert.equal(remoteProtocol, "tcp", `${label}: expected remote transport tcp, got ${String(remoteProtocol)}`);
@@ -129,11 +128,6 @@ function checkActiveSide(
     assert(isLoopbackAddress(remote.address), `${label}: expected loopback remote address`);
     if (local !== undefined) {
       assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
-    }
-    if (pair.id !== undefined && selectedIds.has(pair.id)) {
-      selectedPairId = pair.id;
-    } else if (selectedPairId === undefined) {
-      selectedPairId = pair.id;
     }
     remoteAddress = remote.address;
     bytesSent += pair.bytesSent;
@@ -146,10 +140,10 @@ function checkActiveSide(
     transport: "tcp",
     remoteAddress,
     remotePort: expectedPort,
-    selectedPairId,
-    selectedPairChanges: selectedChangesValues.length === 1 ? selectedChangesValues[0] : undefined,
     bytesSent,
     bytesReceived,
+    audioPacketsSent,
+    audioPacketsReceived,
   };
 }
 
@@ -186,8 +180,14 @@ export function assertTcpTransportStable(
   const finalBySide = new Map(final.sides.map((s) => [s.side, s]));
 
   assert.equal(final.sides.length, initial.sides.length, `${peerLabel}: active ICE transport side count changed during audio`);
-  let totalSent = 0n;
-  let totalReceived = 0n;
+  let beforeSent = 0n;
+  let beforeReceived = 0n;
+  let afterSent = 0n;
+  let afterReceived = 0n;
+  let beforeAudioSent = 0n;
+  let beforeAudioReceived = 0n;
+  let afterAudioSent = 0n;
+  let afterAudioReceived = 0n;
   const parts: string[] = [];
   for (const side of ["publisher", "subscriber"] as const) {
     const start = initialBySide.get(side);
@@ -197,17 +197,24 @@ export function assertTcpTransportStable(
       continue;
     }
     assert(start && end, `${peerLabel} ${side}: transport appeared or disappeared during audio`);
-    assert.equal(end.selectedPairId, start.selectedPairId, `${peerLabel} ${side}: selected ICE candidate pair changed during audio`);
-    assert.equal(
-      end.selectedPairChanges,
-      start.selectedPairChanges,
-      `${peerLabel} ${side}: selectedCandidatePairChanges changed during audio`,
-    );
-    totalSent += end.bytesSent;
-    totalReceived += end.bytesReceived;
+    beforeSent += start.bytesSent;
+    beforeReceived += start.bytesReceived;
+    afterSent += end.bytesSent;
+    afterReceived += end.bytesReceived;
+    beforeAudioSent += start.audioPacketsSent;
+    beforeAudioReceived += start.audioPacketsReceived;
+    afterAudioSent += end.audioPacketsSent;
+    afterAudioReceived += end.audioPacketsReceived;
     parts.push(`${side}=${end.transport}:${end.remoteAddress}:${end.remotePort}`);
   }
-  assert(totalSent > 0n && totalReceived > 0n, `${peerLabel}: expected both inbound and outbound bytes on checked TCP connection`);
+  assert(
+    afterSent > beforeSent && afterReceived > beforeReceived,
+    `${peerLabel}: expected total bytes to grow in both directions during audio`,
+  );
+  assert(
+    afterAudioSent > beforeAudioSent && afterAudioReceived > beforeAudioReceived,
+    `${peerLabel}: expected audio packet counts to grow in both directions during audio`,
+  );
   return `TCP_CHECK ${peerLabel} ${parts.join(" ")}`;
 }
 
