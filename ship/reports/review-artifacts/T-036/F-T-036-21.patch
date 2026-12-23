@@ -1,0 +1,23 @@
+--- a/projects/yaarian/services/backend/src/report-evidence-migration.test.ts
++++ b/projects/yaarian/services/backend/src/report-evidence-migration.test.ts
+@@ -46,6 +46,20 @@
+       `);
+       const rows = async () => (await pool.query<{ row: Record<string, unknown> }>(
+         "SELECT to_jsonb(r) - 'evidence_text' - 'evidence_sent_at' AS row FROM reports r ORDER BY id")).rows;
++      await pool.query("BEGIN");
++      await pool.query(`
++        INSERT INTO reports (id, reporter, target, context, category, message_id, created_at, retain_until)
++        VALUES ('rpt_own','acct_b','acct_a','chat','other','msg_one',now(),now()+interval '30 days');
++        INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ('acct_c','ev_c','2026-12-16', true);
++        INSERT INTO reports (id, reporter, target, context, category, message_id, created_at, retain_until)
++        VALUES ('rpt_other','acct_c','acct_b','chat','other','msg_two',now(),now()+interval '30 days');
++      `);
++      await pool.query(await readFile(new URL(MIGRATION, directory), "utf8"));
++      console.log("LOCKS", (await pool.query("SELECT relation::regclass::text,mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation IN ('reports'::regclass,'messages'::regclass) ORDER BY 1,2")).rows);
++      console.log("TRIGGERS", (await pool.query("SELECT tgname,tgenabled,pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid='reports'::regclass AND NOT tgisinternal")).rows);
++      const mismatches = (await pool.query("SELECT id FROM reports WHERE id IN ('rpt_own','rpt_other') AND evidence_text IS NOT NULL ORDER BY id")).rows;
++      await pool.query("ROLLBACK");
++      expect(mismatches).toEqual([]);
+       const before = await rows();
+ 
+       await migrate(pool);

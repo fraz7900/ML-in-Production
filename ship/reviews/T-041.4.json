@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "c4dbf8a9273854625c08bcb643a19d3221c4256e",
+  "base": "20e28779cee187e10fddab2e12aa49b70165e084",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1f4d8835-10a2-435b-b628-8069a0910544"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:17:48.649742+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at c4dbf8a9273854625c08bcb643a19d3221c4256e against 20e28779. Three new MAJOR gaps in the shared contract. No active call bypass demonstrated. Build and 356 shared tests passed. All 21,504 declared practice vectors gave the expected grant bit. Block, suspension, disabled kind, restriction, closed request, ended call (callAccepted=false), deadline and wrong session each deny where applicable. Replay protection still requires the planned transaction, permanent unique binding, recipient check before retry and live termination. Friend rules and backend unchanged. No explicit partner cause in the strict views or ordinary ID-only push. Early closure remains observable. HTTP mapping, storage, timing and media are outside S1. Reproduce from repository root after the shared build with node --test --test-isolation=none data/pr193-astra-r1.test.mjs (4 red, 4 green) and node data/pr193-astra-r1-mutants.mjs (24 detected, 5 survived).",
+    "findings": [
+      {
+        "id": "F-T-041-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 177,
+        "title": "First acceptance omits the action’s request ID from the binding rule",
+        "evidence": "Design §3 requires id, kind, caller and callee. The action has both :id and body.requestId (86–93). The stated binding compares only kind and the two people. In the saved test B submits an action naming a closed request, with a new pending request from A in the path. Loading by path satisfies every stated check, even with ordered roles, and returns eligible for the new request. This is a contract ambiguity for S6, with no deployed route. Specify and test path ID = action.requestId = locked request.id = proposed call.requestId before first accept and retry, and requester = caller, recipient = callee. Use the existing requireSame pattern (calls/routes.ts:480).",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-22",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 156,
+        "title": "Pair exclusion has no representation at request or first accept",
+        "evidence": "Design §3 lists !pairExcluded separately from blocks, staff restrictions and limits. Neither strict schema (156–182) accepts it and neither decision tests it. Projecting an otherwise eligible excluded pair onto the declared facts returns eligible at both stages. Passing the missing flag directly throws. Define the exclusion predicate and require it at both gates, or explicitly identify the existing facts that exhaust it if redundant. Also specify which inputs are guaranteed by construction, including authenticated requester, distinct target and fixed prompt. The reproduction varies the design predicate independently and assumes no particular database source.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-23",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 169,
+        "title": "First accept drops the documented limit recheck",
+        "evidence": "Design §3 requires the request checks again at first acceptance. Lines 169–170 explicitly treat limits as send-only. The saved test varies current withinLimits while keeping the request pending and all other facts valid. Both snapshots map to identical accepted inputs. A lowered cap after creation is one example. Revalidate the limit without charging a second send, defining how the pending request counts, or reconcile the send-only policy with the design before S6. A retry of an already accepted call is separate.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 150,
+        "title": "Define live binding, current state and exact time boundaries",
+        "evidence": "The public request keeps accepted and callId after end (74). Its id (treq_) cannot equal the call id (call_). Spell out request.id = call.requestId, unique bound call.id = request.callId where projected, same kind and ordered roles. Define callAccepted as current state === accepted, never accepted_at present. Define pastDeadline at now >= planned_end_at, fail closed on missing time and settle requestExpired equality explicitly (design §2.1 permits closed_at at expiry). Include live teardown on timeout and unknown kind in the duties at 321 per TB6. No second call follows when the stated one-use transaction and current state are enforced.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 299,
+        "title": "Friend route checklist omits delivery, retry and mint safeguards",
+        "evidence": "calls/routes.ts:252–256,263–285 checks ringIsLive at dispatch and again for socket and VoIP. Lines 501–523 distinguish winning-session retry from first accept, fence cleanup and recheck expiry at UPDATE. rooms/routes.ts:39–53,63–126 also checks the probe snapshot, cleanup, provisioning and generation, and signed expiry. rooms/join-check.ts:114–130 requires readiness, SID and nonce, no pending work and a final time check. Reference these checks and distinguish ring creation from delivery. The underlying routes and friend rules are unchanged.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-26",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 44,
+        "title": "Same-key creation omits payload mismatch and requester scope",
+        "evidence": "The unconditional retry promise conflicts with design §5.2. Specify uniqueness per authenticated requester, same result only on identical kind, recipient, language and prompt, otherwise 409 conflict. This prevents a changed selection being mistaken for a retry to the chosen person.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-27",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 49,
+        "title": "Server cancellations need a distinct internal cause for neutral projection",
+        "evidence": "The public rule reserves cancelled for the asker's action. Design §§2.1 and 5.1 also persist cancelled when another call wins, without a cause column. Mapping that status literally lets an asker who never cancelled distinguish withdrawal from closed. Preserve a private cause or distinct storage state in S2 and test both viewers in S6. Pin generic 409 not_available for partner refusals (§3), since backend http.ts currently lacks that code and existing friend routes forward some reasons. No live response leak demonstrated.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-28",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 281,
+        "title": "Wrong sessions and identities can receive a pair reason internally",
+        "evidence": "For a participant with sessionAllowed=false or identityBound=false and a block, token and join both report blocked. Both deny. The actor-first test covers only account membership. Clarify whether credentials should win, keep own-state refusal before probes or locks and verify neutral external errors independent of partner state. The result is internal per line 201.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-29",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 20,
+        "title": "The reserved stage names disagree with the design on rejoin",
+        "evidence": "Design §3 and B10 allow rejoin. Here join covers both and talk.test.ts explicitly expects unknown_stage for rejoin. Align S4 to pass join on every reconnect and test that path, or support the documented alias. The current mismatch fails closed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-30",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 152,
+        "title": "Mutation tests expose gaps in wire checks, dispatch order and friend baseline",
+        "evidence": "All 22 practice guard deletions failed the suite. The exhaustive friend comparison caught wrapper drift, and existing tests caught deleting quiet hours in the friend rule. Swapping blocked and not_friends precedence in the underlying rule passed because expected values use that same function. The suite also accepted mutants allowing free prompt IDs on reads, arbitrary push IDs, a declineReason field and early facts access. Pin independent multi-failure expectations, exact wire keys, negative ID and prompt examples, and a throwing facts getter. See pr193-astra-r1-mutants.txt beside the script.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1-mutants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 268,
+        "title": "Inherited properties can satisfy every required fact",
+        "evidence": "Object.create(validAcceptFacts) has zero own fields yet passes parsing and returns eligible. Plain missing or mistyped facts throw as intended, and an extra JSON __proto__ key is rejected. This concerns internal objects only. Require own fields or document the plain record assumption if adapters may use prototypes.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r1.test.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

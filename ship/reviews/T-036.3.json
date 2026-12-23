@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-036",
+  "verdict": "PASS",
+  "reviewed_head": "fa629337192d4ca1c60051e36800e00242487169",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8dca4b3d-0c7c-410a-b771-7fd977cdfc6c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T04:17:48.536928+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at fa629337192d4ca1c60051e36800e00242487169 against 01562026. Four open MINOR findings. The existing sender, pair and message checks and the copy share one read. Concurrent edits left both original values intact. Moving the source key before INSERT produced a generic 500 and no report. No evidence reaches a delivery call, application log or response in the reviewed code. PostgreSQL errors can contain the row as documented. Migration 025 filled valid historical rows including preserved ones, left a message-less row empty and retained the original deadlines. Both preservation triggers stayed enabled and clearing preservation failed. The check rejects either half alone and evidence without a message ID. ALTER holds AccessExclusiveLock on reports through backfill and validation. The source read takes AccessShareLock on messages. The probe also held RowShareLock from fixture foreign keys. The route still uses shared pair keys and no explicit account or message row lock. The existing foreign key can wait at INSERT. Evidence is part of the report row and follows its unchanged cleanup and preservation policy. All 52 head tests passed with --no-fsModuleCache, including 45 lock sites with 0 violations. All filters selected tests. Of 30 mutation runs, 23 failed and 7 survived. See data/astra-z4wbwzzs/results.json. No physical deletion, server log inspection or production-scale migration timing was performed.",
+    "findings": [
+      {
+        "id": "F-T-036-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+        "line": 8,
+        "title": "Backfill trusts historical message IDs without checking sender or pair",
+        "evidence": "In the pre-025 schema I seeded two inconsistent reports directly via SQL. One pointed at the reporter's own message and the other at the target's message to a third party. Both acquired evidence during 025 (legacy.log). Neither case is reachable through the reviewed base route. Consider validating historical links against sender and friendship participants before copying, and stopping for reconciliation on a mismatch without logging text.",
+        "test": "ship/reports/review-artifacts/T-036/F-T-036-21.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 217,
+        "title": "Console capture misses evidence inside objects",
+        "evidence": "The spy replaces the real console and maps arguments through String, which turns plain objects into [object Object]. In scratch copies, console.log(evidence) passed the success test and console.error({detail:error.detail}) passed both INSERT failure cases. Both direct string controls failed. Use Node console formatting or inspect the arguments recursively and add an object positive control.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-036-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 214,
+        "title": "Privacy tests do not observe event or push dispatch",
+        "evidence": "The success test passed after separately adding calls to delivery.event and delivery.standard with synthetic evidence in their arguments. These probes demonstrate unobserved calls, not delivery to a device. Spy on event, standard and voip during the report request and assert no calls on success or failure.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-036-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 97,
+        "title": "New report assertions miss changes to retention and the reporter’s note",
+        "evidence": "Increasing the report lifetime by one day passed all 15 evidence tests and all 11 call-refs-reports tests. Replacing the reporter's note with the evidence text also passed all 15 evidence tests. The migration test checks prior rows only. Assert the inserted note and the exact retain_until minus created_at interval alongside the evidence.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

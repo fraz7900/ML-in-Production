@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "79fb2529c0026cf1675c74fcca34948590363f11",
+  "base": "429f8b1e9f458dcfcca5750d09539a222c190cf1",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "bd6db6dc-7ca0-4bd2-8a78-d3b893e18736"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:17:48.781722+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 1, PR #191 (T-039 S1) at 79fb2529c0026cf1675c74fcca34948590363f11, base 429f8b1e. PASS: no BLOCKER or MAJOR, six MINOR (one pre-existing, one out-of-diff). No address was found that a staging, production, unknown-environment or non-__DEV__ build accepts and should not. 354,438 generated addresses gave identical results with Node's URL class and with the two URL classes a phone uses (whatwg-url-without-unicode and whatwg-url-minimum); the same corpus gave no non-loopback ws:// address in development. The app's real release command (expo export:embed --dev false) also refuses ws:// loopback. Staging and production refusing IP addresses, single-label hosts and an explicit :443 matches PROJECT.md, and the backend validates LIVEKIT_URL with the same shared function, so no staging or production backend configuration is newly refused. The 15 edited existing test files were not weakened. The 17 touched jest files pass (261 tests); typecheck and lint pass. Of 21 mutants, 18 were caught, 2 were equivalent and 1 survived (F-T-039-24).",
+    "findings": [
+      {
+        "id": "F-T-039-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/buildReleaseBundle.cjs",
+        "line": 9,
+        "title": "The release proof misses an override added in metro.config.js or behind a new environment variable",
+        "evidence": "The builder calls getDefaultConfig, which does not read a project metro.config.js; the app's release command does. With a temporary metro.config.js that turns the flag on inside the gate, releaseBundle.test.ts still passes 15/15, while `expo export:embed --dev false` produces a bundle that connects to ws://127.0.0.1:7880 when the caller says development. With `process.env.EXPO_PUBLIC_WS_CALLS === \"1\" ||` added to the gate, the test also passes 15/15, while the release bundle built with that variable connects even when the caller says production. The test does catch a removed __DEV__ check, a runtime-global read and a babel.config.js override (4 failures each). Neither missed override exists today, so nothing is broken now. Suggested fix: build with `expo export:embed --dev false` (about 3 s here), and assert that the bundle contains `var allowLocalDev = false`.",
+        "test": "data/repro/release-overrides.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/liveKitSdkContainment.test.ts",
+        "line": 162,
+        "title": "An old test title now states the opposite of the rule",
+        "evidence": "The title says \"a loopback ws:// origin that passes build validation still cannot carry the JWT: the SDK is never entered\". The test now runs with environment production, where that origin does not pass build validation. Where it does pass (development with __DEV__), it now carries the JWT, as the new tests a few lines below assert. The assertions are still correct and strict. Suggested title: \"production: a loopback ws:// origin never enters the SDK\". The table in liveKitSignaling.test.ts (\"refuses ws loopback hostname before any SDK entry\") would also be clearer if it named production.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-23",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitSignaling.ts",
+        "line": 70,
+        "title": "On a LiveKit Cloud host, the SDK can send the token to a ws:// region address the gate never checked",
+        "evidence": "Reproduced with the real livekit-client 2.26.3 in environment production: connectRoom accepts wss://synthetic.livekit.cloud, the first socket fails, and the SDK then opens ws://region.example.test/rtc/v1 with the token, because the region list held that address. The probe seeds the list with the method the SDK calls when a server `leave` message carries regions (CoreRoom.ts:638-644). fetchGuard blocks the HTTP region lookup but does not cover WebSocket. This needs a *.livekit.cloud or *.livekit.run host and a ws:// address from LiveKit's own server. Other hosts, including loopback, have no region provider: the probe saw only the validated address. The connect call is the same on the base commit apart from the canonical address. Rated MINOR because the address must come from the trusted server and the project does not use LiveKit Cloud today. Check every WebSocket address before any move to Cloud (D-004 names that option).",
+        "test": "data/repro/f-t-039-23-region.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 145,
+        "title": "No test notices if callRuntimeFor always tells the gate \"development\"",
+        "evidence": "Changing callScope.ts to pass environment: \"development\" to createCallRuntime leaves all 135 tests in loopbackSignaling, liveKitSignaling and liveKitSdkContainment green. The staging case cannot tell the difference, because the token schema refuses ws:// first; the test comment says so. The schema and __DEV__ would still refuse, so this is a lost layer, not a leak. The same change in callRuntime.ts or liveKitMedia.ts is caught. Suggested fix: for staging, assert the environment that createCallRuntime receives, or use a call API stub that skips the schema.",
+        "test": "data/repro/mutants.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 314,
+        "title": "Rule texts still say the token travels only over wss://",
+        "evidence": "call-lifecycle.md:314 names the new loopback case and then says \"The PROJECT.md exception remains unchanged\". PROJECT.md:131 still allows the room token \"over wss:// only\", which contradicts D-241 Q2(a) and D-269 for development builds. The header of src/calls/fetchGuard.ts (lines 3-4) also says the token may travel only in the wss:// upgrade. The human decision covers the code, so this is a text problem. Suggested fix: correct the doc line and the header here, and put the PROJECT.md sentence in a PR for the human to merge, citing D-269.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-26",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 84,
+        "title": "In a development build, React Native's debugger can show the full signaling address, token included",
+        "evidence": "Read, not run: React Native's WebSocketModule.kt calls InspectorNetworkReporter.reportWebSocketCreated(requestId, url) with the full address, and NetworkHandler.cpp:227 sends it to an attached debugger as Network.webSocketCreated. The runbook starts Metro with --localhost, which keeps that on loopback; Metro on a LAN address would carry it over the network. The T-039 spec says no token on a screen. Suspected and not checked: a Wi-Fi HTTP proxy set on the phone might also receive ws://127.0.0.1 requests, because Android's HTTP client can use the system proxy. Suggested fix for S4: tell the operator to keep the debugger's network panel closed, keep --localhost, and set no Wi-Fi proxy.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
