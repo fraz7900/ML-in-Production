@@ -89,13 +89,18 @@ const COMMUNICATION_AUDIO_TYPE = {
 } as const;
 
 /**
- * Development-only JavaScript `AudioBridge` over `@livekit/react-native`'s `AudioSession` (D-272).
+ * Development-only JavaScript `AudioBridge` over `@livekit/react-native`'s `AudioSession` (D-272, D-307).
  *
  * `startAudioSession` and `stopAudioSession` post work to the main thread and return immediately
  * (`LivekitReactNativeModule.kt:120-127`, `AudioSwitchManager.java:127-158`). This bridge polls `getAudioOutputs()`
  * (`LivekitReactNativeModule.kt:130-134`, `AudioSwitchManager.java:175-181`) until the expected state appears or the
- * deadline expires. Because the output list is also empty right after `start()` before the first device callback, an
- * empty list after `stop()` proves "stopped" ONLY when this bridge saw a non-empty list after its last `start()`.
+ * 2-second deadline expires, followed by at most one final read bounded by 250 ms (D-307 (1)).
+ *
+ * "Stopped" may be confirmed in two cases only:
+ * 1. An empty output list after a filled list was seen for this session (D-272), because right after `start()` before
+ *    the first device callback the list is also empty.
+ * 2. `startAudioSession` was never called since the last confirmed stop, because nothing of ours can be running
+ *    (D-307 (2)).
  *
  * Known limit (fail closed): if `start()` times out after `startAudioSession` was dispatched and native actually
  * started the session, `sawOutputsSinceStart` remains `false`, so the next `stop()` cannot confirm an empty list as
@@ -152,8 +157,14 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
         schedule,
       );
       if (!configured.ok) return ack(false, confirmedActive);
-      startDispatched = true; // F-T-039-442: set only once configureAudio succeeded and startAudioSession is dispatched
-      const started = await bounded(() => session.startAudioSession(), deadline - now(), schedule);
+      const started = await bounded(
+        () => {
+          startDispatched = true; // F-T-039-481: set only when startAudioSession is actually called
+          return session.startAudioSession();
+        },
+        deadline - now(),
+        schedule,
+      );
       if (!started.ok) return ack(false, confirmedActive);
       const filled = await waitFor(deadline, (outputs) => outputs.length > 0);
       if (!filled) return ack(false, confirmedActive);

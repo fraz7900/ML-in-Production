@@ -66,14 +66,11 @@ function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
       return raw as unknown as MediaStreamTrack;
     },
     stop: () => {
-      if (raw.readyState !== "live") return;
-      try {
-        stopSafely(raw);
-      } finally {
-        if (!stopNotified) {
-          stopNotified = true;
-          notify();
-        }
+      if (raw.readyState === "live") stopSafely(raw);
+      // F-T-039-482: notify once when the track stops being live (including if someone else ended it or a prior stop threw).
+      if (raw.readyState !== "live" && !stopNotified) {
+        stopNotified = true;
+        notify();
       }
     },
     setEnabled: (enabled: boolean) => {
