@@ -5110,3 +5110,12 @@ six are the recommended options"). The operator's message, quoted:
   - (c) Make the repository public again (checks are then free). Not recommended: the human made it private on purpose.
 - No agent changes billing, and no check is skipped or waived. Until the answer: #197 and #202 are green at their heads and need only Astra; #200, #201 and everything after them wait for new checks.
 - From now on fewer runs: agents test on this computer and push to an open pull request only when a version is ready for review.
+
+## D-309 (PENDING) (2026-12-23, 02:51 EST): question to the human: remove installed packages from finished work folders
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. This is a deletion without a copy on Drive, an exception to guarantee 2 of T-046; the standing "take the recommendations" does not cover it.
+- The exact lists: `ship/reports/review-artifacts/T-046/quick-relief.md` with quick-relief-1.json (29 finished worktrees of merged pull requests, 90 folders, 23.79 GiB) and quick-relief-2.json (26 review and design worktrees without a pull request, 76 folders, 20.55 GiB). Only `node_modules` folders; their SHA-256 values are in the note.
+- Question: may these folders be removed? (a) both lists (recommended), (b) list 1 only, (c) none.
+- The human runs the command in their own terminal; no agent runs it. The lists stop working on Dec 24 at 02:48 EST; then a new one is made.
+- Answer: (open)
+- Until it is answered no agent starts in one of these 55 worktrees.
