@@ -1,0 +1,16 @@
+GREEN unchanged: 
+RED   note cleared before the look: a refused start keeps the note, so the run that began it can still stop it <- The expression evaluated to a falsy value:
+RED   failed LiveKit stop does not fail the run: a failed LiveKit stop fails the run and keeps the note open <- Expected values to be strictly equal:
+RED   --stop: unreadable list not said: --stop keeps the note open after a failed force-stop, list or removal <- --list
+RED   ports noted only after the add: notes each port and the app before it touches the phone <- Expected values to be strictly deep-equal:
+RED   Metro's number not reported early: reports Metro's number before it is ready, and writes its log when it dies <- Expected values to be strictly equal:
+RED   adb not in its own group: the time limit of adb ends it and its children at once <- Expected values to be strictly equal:
+RED   end of the wait not noticed: Ctrl-C after the wait for a start does not break off the stop <- The expression evaluated to a falsy value:
+RED   salt is a constant: the note's mark of a phone differs from run to run and holds no serial <- Expected "actual" to be strictly unequal to:
+RED   mark is the plain serial with some salt: --stop keeps the note open after a failed force-stop, list or removal <- 'Refusing to write invalid run note (phones).' ## notes each port and the app before it touches the phone <- Expected values to be strictly deep-equal: ## the note's mark of a phone differs from run to run and holds no serial <- `Expected "actual" to be strictly unequal to: ''` ## the token warning of the script comes without its path <- 'Refusing to write invalid run note (phones).' ## in the clean-up of a run and in --stop <- 'Refusing to write invalid run note (phones).'
+RED   token warning as it is: the token warning of the script comes without its path <- The expression evaluated to a falsy value:
+RED   --stop hides the cause: in the clean-up of a run and in --stop <- The input did not match the regular expression /container 0123456789ab/. Input:
+red in older files start time not compared before SIGKILL (47 tests): the guard holds against another process <- 'test timed out after 15000ms'
+red in older files --stop: silent adb not said (47 tests): --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit <- Expected values to be strictly equal: ## the guard holds against another process <- 'test timed out after 15000ms'
+red in older files clean-up does not say that a LiveKit was left (47 tests): the guard holds against another process <- 'test timed out after 15000ms' ## the clean-up of a run says that a LiveKit was left alone <- The input did not match the regular expression /left alone\. To stop it by hand/. Input:
+red in older files docker rm -f (47 tests): names the command for an old or unhealthy container, and blames Docker for neither <- 'runs an unexpected image (x)' ## the guard holds against another process <- 'test timed out after 15000ms'

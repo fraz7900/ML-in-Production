@@ -1,0 +1,54 @@
+#!/bin/bash
+# Stand-in for docker. All state is in $FAKE_DOCKER. Never talks to a real Docker.
+# Like the real one: a stopped container stays (file cid) and "compose create/up --no-recreate" uses it again.
+# Files: cid = the container that exists; up = the id that runs; extra = a second, stopped container.
+D="$FAKE_DOCKER"
+echo "$*" >> "$D/docker.log"
+if [[ -e "$D/docker-off" ]]; then echo "Cannot connect to the Docker daemon" >&2; exit 1; fi
+make_container() {
+  if [[ ! -e "$D/cid" ]]; then
+    node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex")+"\n")' > "$D/cid"
+  fi
+}
+case "$1" in
+  ps)
+    if [[ "$2" == "-a" ]]; then
+      if [[ -e "$D/cid" ]]; then cat "$D/cid"; fi
+      if [[ -e "$D/extra" ]]; then cat "$D/extra"; fi
+    elif [[ -e "$D/up" ]]; then cat "$D/up"; fi ;;
+  compose)
+    if [[ "$*" == *" create "* ]]; then
+      echo x > "$D/at-create"
+      sleep "${FAKE_CREATE_DELAY:-0}"
+      if [[ -e "$D/no-image" ]]; then echo "Error response from daemon: failed to resolve reference" >&2; exit 1; fi
+      make_container
+      sleep "${FAKE_AFTER_CREATE_DELAY:-0}"
+      exit 0
+    fi
+    echo x > "$D/at-compose"
+    sleep "${FAKE_COMPOSE_DELAY:-0}"
+    make_container
+    if [[ -e "$D/exits" ]]; then echo "container yaarian-phone-test-livekit-1 exited (1)" >&2; exit 1; fi
+    cp "$D/cid" "$D/up"
+    if [[ -e "$D/unhealthy" ]]; then echo "container is unhealthy" >&2; exit 1; fi
+    sleep "${FAKE_HEALTH_DELAY:-0}" ;;
+  inspect)
+    case "$3" in
+      *compose.project*) if [[ -e "$D/bad-label" ]]; then echo '"other"'; else echo '"yaarian-phone-test"'; fi ;;
+      *compose.service*) echo '"livekit"' ;;
+      *Config.Image*) if [[ -e "$D/old-image" ]]; then echo '"livekit/livekit-server:v1.13.0"'; else echo '"livekit/livekit-server:v1.14.1"'; fi ;;
+      *Config.Env*)
+        if [[ -e "$D/old-config" ]]; then echo '["LIVEKIT_CONFIG={}"]'
+        else echo '["LIVEKIT_CONFIG={\"rtc\":{\"tcp_port\":17881,\"force_tcp\":true,\"use_external_ip\":false,\"node_ip\":\"127.0.0.1\"},\"room\":{\"auto_create\":false}}"]'; fi ;;
+      *StartedAt*) echo '"2026-12-23T00:00:00Z"' ;;
+      *) echo '"true healthy"' ;;
+    esac ;;
+  port) printf '7880/tcp -> 127.0.0.1:17880\n17881/tcp -> 127.0.0.1:17881\n' ;;
+  logs) if [[ -e "$D/logs-fail" ]]; then echo "logs broken" >&2; exit 1; fi; echo "a log line" ;;
+  stop)
+    echo x > "$D/at-stop"
+    sleep "${FAKE_STOP_DELAY:-0}"
+    if [[ -e "$D/stop-fail" ]]; then exit 1; fi
+    unlink "$D/up" ;;
+esac
+exit 0

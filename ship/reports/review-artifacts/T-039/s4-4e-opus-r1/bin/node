@@ -1,0 +1,4 @@
+#!/bin/bash
+# The real node, except that the script's port check always says "free" (so that two groups can run side by side).
+if [[ "$1" == "-e" && "$2" == *createServer* ]]; then exit 10; fi
+exec "$REAL_NODE" "$@"

@@ -1,0 +1,66 @@
+
+### b6_container_ends_at_once
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: docker compose did not finish. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: docker compose did not finish. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+
+### b7_image_cannot_be_fetched
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: docker compose did not finish. Start Docker if it is stopped.
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+
+### b8_the_named_command_leads_out
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: container f0ec270c5f74 is an old one with another image. Once it is stopped, this removes only it, and nothing of the test is lost: docker rm f0ec270c5f74.
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+   docker rm <id> (stand-in: container and its image gone)
+   the next run starts LiveKit: true; metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### b9_old_container_runs_already
+   started by hand, refused, up: 7c1a33ba
+     | ERROR: Container 7c1a33ba978c runs an unexpected image (expected 'livekit/livekit-server:v1.14.1'); a person decides about the old container.
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... failed: another LiveKit run is active (another window or manual start). Stop it there with Ctrl-C or run: bash scripts/phone-test-livekit.sh stop
+     | exit code 1
+   metro never started; backend never started; database none; LiveKit UP; phones []; note stopped=true
+
+### n1_old_note_nothing_runs
+   --stop (0.6 s):
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | This unfinished run is from an older version: it cannot be known whose LiveKit runs, so none was stopped. If it is yours, stop it by hand: bash scripts/phone-test-livekit.sh stop
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   --stop (0.2 s):
+     | No previous phone-test run to stop.
+     | exit code 0
+   the next run starts LiveKit: true; metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### n2_old_note_something_runs
+   --stop (0.7 s):
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | This unfinished run is from an older version: it cannot be known whose LiveKit runs, so none was stopped. If it is yours, stop it by hand: bash scripts/phone-test-livekit.sh stop
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+   metro gone; backend gone; database none; LiveKit UP; phones []; note stopped=true
+   --stop (0.3 s):
+     | No previous phone-test run to stop.
+     | exit code 0
+   the next run starts LiveKit: false; metro gone; backend gone; database none; LiveKit UP; phones []; note stopped=true
+   by hand stop: up none
+   the next run starts LiveKit: true; metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true

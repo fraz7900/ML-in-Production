@@ -5869,3 +5869,9 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). For this backlog only, a one-time exception to the rule "one slice for each pull request, about 400 lines": 4 grouped pull requests of slices that have EACH passed both reviews. The reviewers read how the slices were joined; the full tests run here before each push.
 - This is NOT an approval to merge anything. Pull requests are opened when the GitHub checks run again (D-315 question 1, still open). A group with a package file, .github or scripts/ at the root is merged by the user.
 - Groups: P1 = T-047 S1 to S3 and T-041 #197 to S4d; P2 = T-041 S5a to S5d; P3 = T-033; P4 = T-048 and the phone test T-039. A slice whose review is still missing or fails stays out of its group or holds the group back.
+
+## D-423 (2026-12-23, 13:55 EST): orchestrator (spec owner): T-039 S4.4e and S4.4c after their review; the run with the real Docker
+
+- Fresh Opus e7621af5 (claude2): PASS for S4.4e at 70880f50 and for S4.4c at b0c9cdb2; 1001 to 1006, 894, 927 fixed; 5 MINOR (F-T-039-1041 to 1045). They go into S4.4d; 1042 (Compose itself may remove a second, stopped container of this test project) is checked in the run and closed in S4.4d by refusing to start when two exist.
+- The run with the real Docker is done now by the reviewer, by its own corrected list, with the project yaarian-phone-test only; no container is removed, the ordinary stack is only looked at.
+- After it: one fresh Astra review of the whole command (901 to 920). Then the user may use the command with their phones.

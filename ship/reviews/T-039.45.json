@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "70880f503dcf17339004474970d9bf56731702f2",
+  "base": "cf805727ee3bc9e4d8f940d90707bcbe08b500f1",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e7621af5-05c1-40e8-8368-623eb0713873"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T18:55:22.007109+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 70880f50 (object cf805727..70880f50). No BLOCKER, no MAJOR; 3 new MINOR (1041 to 1043), none needed before the phones. 1001 to 1005 are fixed. All 24 endings (kill, closed terminal, Ctrl-C at 8 moments) left nothing on the computer or the stand-in phones. By hand the LiveKit script behaves as before (new.mts e1). Would I let the person start tomorrow? Yes, after one run with the real Docker, with the image already on the computer. The author's list of commands for that run is in neither text; a corrected one is in data/s4-4e-opus-r1/real-docker-run.md. Everything ran with stand-ins; no phone, adb, Docker, Metro or LiveKit was started. NOT verified: real Docker and Compose (1042 is from the public source), a real Metro's output, the jest wrapper, typecheck, lint, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-039-1041",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 176,
+        "title": "A container that ends at once, and an image that cannot be fetched, are still blamed on a stopped Docker",
+        "evidence": "[missing context] The three cases of 1001 are closed. Two neighbours are not. b6: the container ends right after its start; then 'docker ps' names none, the new line 'did not become healthy' is skipped, and the screen says 'docker compose did not finish. Start Docker if it is stopped'. The next run says the same, because the same container is used again: a circle without docker rm. b7: 'compose create' cannot fetch the image: the same sentence. By reading: a first download longer than 90 s ends with 'check Docker and ports 17880/17881'. Direction: after a failed up look with 'docker ps -a' when an owner is given and name that container; after a failed create say 'the image could not be fetched or Docker is stopped'. Before the phones it is enough that the image is on the computer (step 0 of the list).",
+        "test": "data/s4-4e-opus-r1/more.mts b6, b7",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1042",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 162,
+        "title": "With two stopped containers Compose itself removes one before the script counts them",
+        "evidence": "[missing context] 'compose create' runs before 'docker ps -a'. In the public source of Compose v5.0.0 (pkg/compose/convergence.go, ensureService, 'Scale Down') every container of the service beyond the wanted number is stopped and removed, also with --no-recreate and --remove-orphans=false; 'up' takes the same way. So 'Never removes a container' (head of the script) and 'The tool removes nothing itself' (text) do not hold there, and the new sentence about two containers can only appear for containers that Compose does not count (one-off ones). NOT tried with a real Docker; the installed plugin is a v5 by its file, exact version not read. MINOR: only containers of the project yaarian-phone-test, and two arise only by hand (--scale). Since cf805727 for the tool; by hand since the first version. Direction: count with 'docker ps -a' before create and refuse, also in a start by hand.",
+        "test": "data/s4-4e-opus-r1/src/convergence-v5.0.0.go lines 153 to 164; data/s4-4e-opus-r1/new.mts b4 (stand-in, which does not remove)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1043",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 5,
+        "title": "The text does not name all forms that the Metro file still lets through",
+        "evidence": "[ordinary mistake] 17 of my 39 new lines let something through. In the text or covered by its words: random words that change rarely, a space in a name. Not in the text: control codes other than colours directly before a value (ESC[2K, ESC[1G, ESC[?25l: '@alice_user' stays) and colour codes written out as text (\\u001b[32m, \\x1b[32m: handle and MAC stay); a password with '/' or a quote in an address, and an address that is encoded as a whole (postgres%3A%2F%2F...); IPv6 with %3A; home paths as \\/home\\/name, %252Fhome, C%3A%5CUsers, ~name; from the older list: '--token value', 'using token value', 'Cookie: sid=value', ['x-api-key', 'value'], the second word of a password, ip-192-168-1-42, \"X’s Buds\". The text says 'Not caught by the filter' as if complete. MINOR: the first line of the file asks not to pass it on unread, which is right; none of these was seen from a real Metro. Direction: take out all ESC[ codes (one character class) and complete the text or call it 'examples'.",
+        "test": "data/s4-4e-opus-r1/filter3.mts, filter2.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1001",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 65,
+        "title": "Refused start: real cause and way out",
+        "evidence": "[ordinary mistake] b1 (old image), b2 (old configuration), b3 (unhealthy), b4 (two): each names its cause and the 12-digit id. The clean-up stops the container first, so 'docker rm <id>' works when it is typed; without -f it refuses a running one, and it names only that id. b8: after the removal the next run starts LiveKit. The tool has no removing command of its own (but see 1042); neighbours in 1041.",
+        "test": "data/s4-4e-opus-r1/new.mts b1 to b5; more.mts b8, b9",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1002",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-filter.ts",
+        "line": 9,
+        "title": "Metro file: the named forms",
+        "evidence": "[ordinary mistake] All forms of 1002 are removed; the older list went from 23 to 8 of 51 lines. Ordinary error lines stay readable. Long lines take as long as before (40,000 characters about 2 s, before and now). What is left: 1043.",
+        "test": "data/s4-4e-opus-r1/filter2.mts, filter3.mts, slow.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1003",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 226,
+        "title": "A lost note beside the lock is said",
+        "evidence": "[ordinary mistake] a1: 'A LiveKit that was not recognised as this run's is running; it was left alone. To stop it by hand: ...'. The next run names the same command.",
+        "test": "data/s4-4e-opus-r1/new.mts a1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1004",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 120,
+        "title": "pgrep hint and Ctrl-C during the wait",
+        "evidence": "[ordinary mistake] The command shows one line for a run started with npx tsx, and kill -INT, kill -CONT on it lead to a complete clean-up. Runs of other folders and a --stop would be shown too (known). d2: 'the wait for the running start was broken off. Try again in a minute'; the next --stop ends LiveKit.",
+        "test": "data/s4-4e-opus-r1/pgrep2.mts; new.mts d2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1005",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 220,
+        "title": "A note without an owner stops no LiveKit",
+        "evidence": "[missing context] n1, n2: Metro, backend, database and phones are still cleaned; LiveKit is left, and the screen says so with the command. The note is closed, exit code 0. What stays is said once; a second --stop says 'No previous run', but the next run names the command again, and after it the run starts. So nothing stays behind without being said. When nothing runs, the sentence appears too; the command then says 'Nothing runs.'",
+        "test": "data/s4-4e-opus-r1/more.mts n1, n2",
+        "decision": null
+      }
+    ]
+  }
+}

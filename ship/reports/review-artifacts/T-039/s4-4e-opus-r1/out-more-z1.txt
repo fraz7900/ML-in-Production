@@ -1,0 +1,150 @@
+
+### z_SIGKILL
+LOOK  SIGKILL 1 devices: metro never started; backend never started; database none; LiveKit down; phones []; note none; --stop exit code 0
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGKILL 2 create: metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | LiveKit is still starting; waiting for it to finish ...
+     | Stop LiveKit ... done
+     | exit code 0
+LOOK  SIGKILL 2 up: metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | LiveKit is still starting; waiting for it to finish ...
+     | Stop LiveKit ... done
+     | exit code 0
+LOOK  SIGKILL 3 backend: metro never started; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+LOOK  SIGKILL 4 Metro: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+LOOK  SIGKILL 5 ports: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | Clean up a phone ... done
+     | exit code 0
+LOOK  SIGKILL 6 app: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+LOOK  SIGKILL 7 watch: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Step 6: prepare app ... done
+     | Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)
+     | Stop Metro ... done
+     | Stop backend ... done
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | Clean up a phone ... done
+     | Clean up a phone ... done
+     | exit code 0
+
+### z_SIGINT
+LOOK  SIGINT 1 devices: metro never started; backend never started; database none; LiveKit down; phones []; note none; --stop exit code 0
+     | Stopping on Ctrl-C ...
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 2 create: metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop LiveKit ... nothing of this run was running
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 2 up: metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 3 backend: metro never started; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 4 Metro: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 5 ports: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop Metro ... done
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 6 app: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Stopping on Ctrl-C ...
+     | Step 8: stop Metro ... done
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... done
+     | exit code 1
+     | No previous phone-test run to stop.
+     | exit code 0
+LOOK  SIGINT 7 watch: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true; --stop exit code 0
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Step 6: prepare app ... done
+     | Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)
+     | Stopping on Ctrl-C ...
+     | Step 7: not measured yet (exiting non-zero so it is not read as PASS).
+     | Step 8: stop Metro ... done
+     | Step 8: stop backend and drop database ... done
+     | Step 8: stop LiveKit ... done
+     | exit code 2
+     | No previous phone-test run to stop.
+     | exit code 0

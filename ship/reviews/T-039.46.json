@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "b0c9cdb2788b5bdc895f8925bac4f6c94b3e3e3b",
+  "base": "70880f503dcf17339004474970d9bf56731702f2",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e7621af5-05c1-40e8-8368-623eb0713873"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T18:55:22.065324+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b0c9cdb2 (object 70880f50..b0c9cdb2, tests only). No BLOCKER, no MAJOR; 2 new MINOR (1044, 1045). 1006, 894 and 927 are fixed. 31 breakages: 21 turn the new file red (one of them only because the note refuses such a mark), 7 an older file, 3 stay green everywhere (1044). The red run that the author could not explain is found and repeated (1045). All 60 tests of the four files are green. NOT verified: the jest wrapper, typecheck, lint, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-039-1044",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 228,
+        "title": "The list of breakages without a test is not complete",
+        "evidence": "[ordinary mistake] The text names one (exit code 3); that one is green and its reason is right. Two more stay green in all four files: (1) --stop does not print the line 'A LiveKit ... was left alone' any more (phone-test-stop.ts:228): only the function and the clean-up of a run are tested, though 1003 is about exactly this sentence. (2) The start time is not compared again before SIGKILL (item of 927): the loop has compared it a moment earlier, so nothing can be noticed, but the text should say so. Also: the test 'the note's mark ... holds no serial' only compares two marks; a mark with the serial as hex stays green there and is red in an older test only because its fixed marks no longer fit. And the older table 'recovers via --stop after a crash at each step' still writes notes without an owner, so since 1005 it no longer reaches the LiveKit stop. MINOR: tests only, the code is right.",
+        "test": "data/s4-4e-opus-r1/breaks3.mts, out-b3-0.txt, out-b3-1.txt (entries 23, 24, 29; repeated with a normal temporary folder)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1045",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.test.ts",
+        "line": 21,
+        "title": "Two checks side by side turn the older tests red: fixed scratch folder, fixed port, one race",
+        "evidence": "[ordinary mistake] The red run that the author could not explain. (1) In one folder: line 21 uses the fixed folder projects/yaarian/data/s4-3-test-scratch, and afterEach deletes it, also under the other copy: 18 of 35 runs red, in changing tests. (2) Also from different folders: line 821 starts a dead stand-in on the fixed port 18081; isPortInUse tries the port by listening on it, so the other copy's try looks like a ready Metro: 'Missing expected rejection.' (2 to 3 of 100 side by side, 0 of 60 alone). (3) Once in 32 runs: line 697 reads /proc right after the process was killed, when it is dead but not yet collected; 8 of 8 green alone. From different folders 2 of 32 runs were red. No fault of the tool. Direction: mkdtemp as in the newer files, a free port, a short wait. Small too: phone-test-before-phones.test.ts:81 deletes its folder only when the test is green; /tmp/phone-before-wzmkGr from 13:23 is such a rest (not mine, left there).",
+        "test": "data/s4-4e-opus-r1/side.mts (one folder), side2.mts (two folders), port.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1006",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-more.test.ts",
+        "line": 113,
+        "title": "Owner comparison and wiring have tests",
+        "evidence": "[ordinary mistake] All six breakages turn the right test red: owner, note cleared before the look, end of the wait, token warning, cause in the clean-up and in --stop.",
+        "test": "data/s4-4e-opus-r1/breaks3.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-894",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-more.test.ts",
+        "line": 128,
+        "title": "The two last breakages of 894",
+        "evidence": "[ordinary mistake] Removing a mapping that is not ours, and say() without the filter, both turn the right test red. The text says honestly what the second test can show.",
+        "test": "data/s4-4e-opus-r1/breaks3.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-927",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-more.test.ts",
+        "line": 138,
+        "title": "Breakages of the newer protections",
+        "evidence": "[ordinary mistake] Group and time limit of adb, failed force-stop, list and removal, ports, app, Metro's number and log, salt: red for the right reason in the new file. Silent adb and a failed note write: red in the older files. Exit code 3 and the start time before SIGKILL stay green, both without an effect that can be noticed (1044).",
+        "test": "data/s4-4e-opus-r1/breaks3.mts",
+        "decision": null
+      }
+    ]
+  }
+}
