@@ -5546,3 +5546,12 @@ six are the recommended options"). The operator's message, quoted:
 - 161 to 164 and 166 (tests that would miss a fault, half of the events going to the closed account, the scan rule) go into S4, which testers cannot do without anyway.
 - 165: a rate limit for blocks and the measured numbers in the README are a condition before the beta (up to 60,000 blocks a replacement works, at 100,000 it does not).
 - 167, older than this slice: when PostgreSQL ends a connection that is in use (a restart of the database), the whole server process ends. Not tried with the real start file. Own small item before the first outside tester: the server survives it, or a supervisor that starts it again is documented and tested.
+
+## D-373 (2026-12-23, 09:17 EST) PENDING: #201 (Android audio, development builds only): what happens with the last point?
+
+- Asked by: the orchestrator. #201 at 3e6ac79e: fresh Opus PASS, fresh Astra (7dc20ab0) FAIL with one MAJOR (F-T-039-641) and two MINOR about tests (642, 643). The user had allowed one last correction (D-334, D-349), so this goes to the user.
+- Facts: the correction works while the app runs. What is left: on a developer's own computer, with a development build that was made without naming its purpose, somebody would have to change that purpose by hand inside the running app and then have the changed code loaded into it live. Then the microphone parts could be switched on. Nothing in the app does this. Release, staging, production and iPhone builds stay closed; the reviewer tested that again. My brief had asked for this case too, which is why it counts as MAJOR.
+- Question:
+  - (a) Recommended: accept it as a known limit. Whoever can load changed code into the running app could just as well change the lock itself, so the extra lock would protect nothing. The code stays as it is; the text says so; a fresh, short Astra review then judges this same version with this decision. The two test repairs go into the next audio slice.
+  - (b) One more small correction (the first value is kept outside the part that is loaded again), then a fresh Opus and a fresh Astra review.
+  - (c) Stop the phone audio work here.

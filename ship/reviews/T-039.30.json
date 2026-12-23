@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "3e6ac79e390b5cbe76b2d381fb7de7b7c853d0f8",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7dc20ab0-72b8-41af-b4a0-10c17f41c4f6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T14:17:29.687601+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 3e6ac79e390b5cbe76b2d381fb7de7b7c853d0f8. Open MAJOR 641 requires human review under D-349. MINOR 642 and 643 concern tests. The six previous reproductions are fixed within a module instance. The PR's unconditional missing-environment claim fails across Metro hot updates. Android development and test controls worked. Release, staging, production and iOS refused. NATIVE_CAPTURE_ENABLED remains false. Reviewed 05a5e06c..3e6ac79e line by line and sampled the rest against origin/main 8b8ba26e. Checked PR body, diff --check, eight Expo Metro builds with stub native bindings, installed WebRTC JS with Java source inspection, mutations and all mobile Jest suites (118 initially passed, two passed on offline rerun outside sandbox, 1640 passed and 10 todo total). GitHub checks did not run due to billing. No phone, Gradle, typecheck, lint or repo-wide check run by this reviewer. Reproduce from the worktree root with node data/pr201-astra-r5/metro.cjs and python3 data/pr201-astra-r5/mutations.py.",
+    "findings": [
+      {
+        "id": "F-T-039-641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/nativeBridges.ts",
+        "line": 50,
+        "title": "A Metro hot update can reopen an initially unnamed Android development bundle",
+        "evidence": "[ordinary mistake] D-334(a), approved in D-349, makes the initial purpose the limit for everything later. Fix3 §1 and the R5 brief §1 require a missing value to stay closed, including when this module reloads. The PR description and lines 46–48 overstate the fix. Run node data/pr201-astra-r5/metro.cjs from the prepared worktree. In Expo dev with no key, the first factory refused. Reflect.set on the runtime environment succeeded. Old parts and a second call through the same factory still refused. With an accepting test entry, Metro __accept re-evaluated the unchanged nativeBridges factory in that same VM. Line 50 read development this time. The new factory reached permission, getUserMedia, configure, start, route and stop mocks (exit 1, twice reproduced). Preserve the initial value across module evaluations and test that transition. This needs a local JS write and a hot update, with no such caller found in the app. No shipped capture or actual phone access demonstrated.",
+        "test": "data/pr201-astra-r5/metro.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-642",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 106,
+        "title": "The shared queue test no longer compares development with test on one module",
+        "evidence": "[ordinary mistake] Fix3 §1 requires preserving the earlier tests. At 05a5e06c one module served a development call then a test call and the queues had to be identical. Now each pair uses one value. In python3 data/pr201-astra-r5/mutations.py, splitting the queue by the current environment failed the old assertion (splitOld) but passed all 17 current tests (splitNow). Changing the runtime value between calls without reloading caught it in both directions (splitRestored). The actual code still shares a queue within a module.",
+        "test": "data/pr201-astra-r5/mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-643",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/androidCapture.test.ts",
+        "line": 482,
+        "title": "The abort test needs the previous success test to initialize WebRTC",
+        "evidence": "[ordinary mistake] Running androidCapture.test.ts alone with -t F-T-039-542 fails before acquire. NativeModules.LKRNWebRTCModule is undefined at the first mockReset. Only the preceding 464 test installs the mock. Both pass together. Install the mock before the first MediaStream import in shared setup and reset its calls per test.",
+        "test": "data/pr201-astra-r5/mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-541",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/nativeBridges.ts",
+        "line": 50,
+        "title": "Late writes no longer open the original module instance",
+        "evidence": "[ordinary mistake] The original same-import reproduction is fixed. The head test fails against 05a5e06c. Expo dev emits a runtime env read, release inlines the literal. Both retained parts and fresh calls on the original import refused after the write. The separate reload case remains open under 641.",
+        "test": "data/pr201-astra-r5/metro.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-521",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/nativeBridges.ts",
+        "line": 50,
+        "title": "Late writes no longer open the original module instance",
+        "evidence": "[missing context] The original same-import reproduction is fixed. The head test fails against 05a5e06c. Expo dev emits a runtime env read, release inlines the literal. Both retained parts and fresh calls on the original import refused after the write. The separate reload case remains open under 641.",
+        "test": "data/pr201-astra-r5/metro.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 151,
+        "title": "Abort and refusal detach tracks before disposal",
+        "evidence": "[ordinary mistake] Six installed WebRTC JS cases passed with modeled native calls for abort, two tracks, video, empty, already ended and success. getTracks returns a copy. release(false) detaches each track and releases the stream before stop disposes each track once. Success keeps the track live until stopped. WebRTCModule.java:945–1004 and ThreadUtils.java serialize removal before disposal, avoiding the missing-track log.",
+        "test": "data/pr201-astra-r5/cleanup.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-543",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 210,
+        "title": "The closed environment lasts through the async assertions",
+        "evidence": "[ordinary mistake] Removing await or dropping the permission, getUserMedia or configure gate failed the second-line test. Returning the shared queue on refusal or removing the factory check failed all nine refusal and both identity tests. Individual start, stop, output-read and route gate removals still survive as before because configure refuses first. The specific async and identity defects are fixed.",
+        "test": "data/pr201-astra-r5/mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-544",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 132,
+        "title": "Refused queues are checked directly",
+        "evidence": "[ordinary mistake] Removing await or dropping the permission, getUserMedia or configure gate failed the second-line test. Returning the shared queue on refusal or removing the factory check failed all nine refusal and both identity tests. Individual start, stop, output-read and route gate removals still survive as before because configure refuses first. The specific async and identity defects are fixed.",
+        "test": "data/pr201-astra-r5/mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/nativeBridges.test.ts",
+        "line": 210,
+        "title": "The closed environment lasts through the async assertions",
+        "evidence": "[ordinary mistake] Removing await or dropping the permission, getUserMedia or configure gate failed the second-line test. Returning the shared queue on refusal or removing the factory check failed all nine refusal and both identity tests. Individual start, stop, output-read and route gate removals still survive as before because configure refuses first. The specific async and identity defects are fixed.",
+        "test": "data/pr201-astra-r5/mutations.py",
+        "decision": null
+      }
+    ]
+  }
+}

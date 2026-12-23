@@ -1,0 +1,691 @@
+FAIL ../../../../data/pr201-astra-r5/splitRestored.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › returns the shared process-wide audio queue for development on Android
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+    Received: serializes to the same string
+
+      108 |       process.env.EXPO_PUBLIC_APP_ENV = env === "test" ? "development" : "test";
+      109 |       const second = mod.createAndroidDevNative(parts);
+    > 110 |       expect(first.audio).toBe(second.audio);
+          |                           ^
+      111 |     } finally {
+      112 |       setBuildEnv(before.env, before.os, before.dev);
+      113 |     }
+
+      at toBe (splitRestored.test.ts:110:27)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › returns the shared process-wide audio queue for test on Android
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+    Received: serializes to the same string
+
+      108 |       process.env.EXPO_PUBLIC_APP_ENV = env === "test" ? "development" : "test";
+      109 |       const second = mod.createAndroidDevNative(parts);
+    > 110 |       expect(first.audio).toBe(second.audio);
+          |                           ^
+      111 |     } finally {
+      112 |       setBuildEnv(before.env, before.os, before.dev);
+      113 |     }
+
+      at toBe (splitRestored.test.ts:110:27)
+
+FAIL ../../../../data/pr201-astra-r5/configureAudio.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "configure",
+    + ]
+
+      214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+      215 |       });
+    > 216 |       expect(mockTouched).toEqual([]);
+          |                           ^
+      217 |     } finally {
+      218 |       setBuildEnv(before.env, before.os, before.dev);
+      219 |     }
+
+      at Object.toEqual (configureAudio.test.ts:216:27)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/pr201-astra-r5/permission.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "denied"
+    Received: "granted"
+
+      209 |
+      210 |       await withBuildEnvAsync("production", "android", false, async () => {
+    > 211 |         await expect(native.capture.requestPermission()).resolves.toBe("denied");
+          |                                                                   ^
+      212 |         await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+      213 |         const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+      214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+
+      at Object.toBe (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at toBe (permission.test.ts:211:67)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at run (permission.test.ts:81:18)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (permission.test.ts:85:2)
+      at apply (permission.test.ts:77:33)
+      at Object.withBuildEnvAsync (permission.test.ts:210:13)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../../data/pr201-astra-r5/asyncRestore.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).resolves.toBeNull()
+
+    Received: {"enabled": true, "id": "t", "live": true, "mediaStreamTrack": {"addEventListener": [Function addEventListener], "enabled": true, "id": "t", "kind": "audio", "muted": false, "readyState": "live", "removeEventListener": [Function removeEventListener], "stop": [Function stop]}, "nativeMuted": false, "onChange": [Function onChange], "setEnabled": [Function setEnabled], "stop": [Function stop]}
+
+      210 |       await withBuildEnvAsync("production", "android", false, async () => {
+      211 |         await expect(native.capture.requestPermission()).resolves.toBe("denied");
+    > 212 |         await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+          |                                                                                                             ^
+      213 |         const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+      214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+      215 |       });
+
+      at Object.toBeNull (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at toBeNull (asyncRestore.test.ts:212:109)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/pr201-astra-r5/factory.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=staging platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=production platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env= platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=undefined platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=unknown platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=development platform=ios __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=test platform=ios __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=development platform=android __DEV__=false returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=test platform=android __DEV__=false returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (factory.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (factory.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › same module instance refuses platform=ios __DEV__=true with a different queue than allowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      156 |       const shared = mod.createAndroidDevNative(parts).audio;
+      157 |       setBuildEnv("development", platform, dev);
+    > 158 |       expect(mod.createAndroidDevNative(parts).audio).not.toBe(shared);
+          |                                                           ^
+      159 |     } finally {
+      160 |       setBuildEnv(before.env, before.os, before.dev);
+      161 |     }
+
+      at toBe (factory.test.ts:158:59)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › same module instance refuses platform=android __DEV__=false with a different queue than allowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      156 |       const shared = mod.createAndroidDevNative(parts).audio;
+      157 |       setBuildEnv("development", platform, dev);
+    > 158 |       expect(mod.createAndroidDevNative(parts).audio).not.toBe(shared);
+          |                                                           ^
+      159 |     } finally {
+      160 |       setBuildEnv(before.env, before.os, before.dev);
+      161 |     }
+
+      at toBe (factory.test.ts:158:59)
+
+FAIL ../../../../data/pr201-astra-r5/session.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).resolves.toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Object {
+    -   "status": "failed",
+    +   "ack": Object {
+    +     "applied": true,
+    +     "route": "default",
+    +     "sessionActive": true,
+    +   },
+    +   "status": "done",
+      }
+
+      212 |         await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+      213 |         const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+    > 214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+          |                                                          ^
+      215 |       });
+      216 |       expect(mockTouched).toEqual([]);
+      217 |     } finally {
+
+      at Object.toEqual (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at toEqual (session.test.ts:214:58)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/pr201-astra-r5/red541.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › F-T-039-541 / 521: setting EXPO_PUBLIC_APP_ENV after module load opens nothing
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "denied"
+    Received: "granted"
+
+      190 |       process.env.EXPO_PUBLIC_APP_ENV = "development";
+      191 |       const native = mod.createAndroidDevNative(parts);
+    > 192 |       await expect(native.capture.requestPermission()).resolves.toBe("denied");
+          |                                                                 ^
+      193 |       await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+      194 |       const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+      195 |       await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+
+      at Object.toBe (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (red541.test.ts:192:65)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../../data/pr201-astra-r5/share.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=staging platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=production platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env= platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=undefined platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=unknown platform=android __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=development platform=ios __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=test platform=ios __DEV__=true returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=development platform=android __DEV__=false returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › env=test platform=android __DEV__=false returns unavailable parts, distinct queues, and touches zero mocks
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      130 |       const second = mod.createAndroidDevNative(parts);
+      131 |       // F-T-039-544 / 522: a refused caller must never get the shared real audio queue.
+    > 132 |       expect(first.audio).not.toBe(second.audio);
+          |                               ^
+      133 |       const permission = await first.capture.requestPermission();
+      134 |       const track = await first.capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      135 |       const lease = first.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+
+      at toBe (share.test.ts:132:31)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (share.test.ts:146:4)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › same module instance refuses platform=ios __DEV__=true with a different queue than allowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      156 |       const shared = mod.createAndroidDevNative(parts).audio;
+      157 |       setBuildEnv("development", platform, dev);
+    > 158 |       expect(mod.createAndroidDevNative(parts).audio).not.toBe(shared);
+          |                                                           ^
+      159 |     } finally {
+      160 |       setBuildEnv(before.env, before.os, before.dev);
+      161 |     }
+
+      at toBe (share.test.ts:158:59)
+
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › same module instance refuses platform=android __DEV__=false with a different queue than allowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+
+      156 |       const shared = mod.createAndroidDevNative(parts).audio;
+      157 |       setBuildEnv("development", platform, dev);
+    > 158 |       expect(mod.createAndroidDevNative(parts).audio).not.toBe(shared);
+          |                                                           ^
+      159 |     } finally {
+      160 |       setBuildEnv(before.env, before.os, before.dev);
+      161 |     }
+
+      at toBe (share.test.ts:158:59)
+
+FAIL ../../../../data/pr201-astra-r5/load.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "denied"
+    Received: "granted"
+
+      209 |
+      210 |       await withBuildEnvAsync("production", "android", false, async () => {
+    > 211 |         await expect(native.capture.requestPermission()).resolves.toBe("denied");
+          |                                                                   ^
+      212 |         await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+      213 |         const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+      214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+
+      at Object.toBe (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at toBe (load.test.ts:211:67)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at run (load.test.ts:81:18)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (load.test.ts:85:2)
+      at apply (load.test.ts:77:33)
+      at Object.withBuildEnvAsync (load.test.ts:210:13)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../../data/pr201-astra-r5/gum.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462 / 541 / 521) › second line of defence: previously acquired dev handles refuse native loads once the gate turns false
+
+    expect(received).resolves.toBeNull()
+
+    Received: {"enabled": true, "id": "t", "live": true, "mediaStreamTrack": {"addEventListener": [Function addEventListener], "enabled": true, "id": "t", "kind": "audio", "muted": false, "readyState": "live", "removeEventListener": [Function removeEventListener], "stop": [Function stop]}, "nativeMuted": false, "onChange": [Function onChange], "setEnabled": [Function setEnabled], "stop": [Function stop]}
+
+      210 |       await withBuildEnvAsync("production", "android", false, async () => {
+      211 |         await expect(native.capture.requestPermission()).resolves.toBe("denied");
+    > 212 |         await expect(native.capture.acquire({ leaseId: 1, signal: new AbortController().signal })).resolves.toBeNull();
+          |                                                                                                             ^
+      213 |         const lease = native.audio.open({ sessionId: "S", callId: "C", gen: 1 });
+      214 |         await expect(native.audio.start(lease)).resolves.toEqual({ status: "failed" });
+      215 |       });
+
+      at Object.toBeNull (../../projects/yaarian/node_modules/expect/build/index.js:2140:20)
+      at toBeNull (gum.test.ts:212:109)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/pr201-astra-r5/splitOld.test.ts
+  ● createAndroidDevNative (single zero-arg gate, F-T-039-462) › returns the shared process-wide audio queue for development and test on Android
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: {"close": [Function close], "isCurrent": [Function isCurrent], "open": [Function open], "setRoute": [Function setRoute], "start": [Function start], "stop": [Function stop], "transfer": [Function transfer]}
+    Received: serializes to the same string
+
+      117 |     const first = withBuildEnv("development", "android", true, () => createAndroidDevNative(parts));
+      118 |     const second = withBuildEnv("test", "android", true, () => createAndroidDevNative(parts));
+    > 119 |     expect(first.audio).toBe(second.audio);
+          |                         ^
+      120 |   });
+      121 |
+      122 |   test.each<[string | undefined, string, boolean]>([
+
+      at Object.toBe (splitOld.test.ts:119:25)
+
+
+Test Suites: 11 failed, 8 passed, 19 total
+Tests:       32 failed, 272 passed, 304 total
+Snapshots:   0 total
+Time:        5.718 s
