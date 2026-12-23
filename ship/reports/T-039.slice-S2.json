@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "status": "done",
+  "agent": {
+    "role": "impl-sonnet-claude4",
+    "provider": "claude4/claude-sonnet-5-6",
+    "agent_id": "60694950-f9f4-4243-a848-5182ab385bab"
+  },
+  "branch": "agent/T-039-s2-media-room",
+  "head_commit": "7a2ff54431897b26bbe56d90fd3ff1ef8d7588c4",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s2-media-room",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+    "projects/yaarian/apps/mobile/src/calls/sdkPublication.ts",
+    "projects/yaarian/apps/mobile/src/calls/liveKitStats.ts",
+    "projects/yaarian/apps/mobile/src/calls/mediaTypes.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/__tests__/sdkMediaRoomPublish.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/liveKitStats.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/sdkMediaRoom.test.ts",
+    "projects/yaarian/apps/mobile/test-support/sdkRoomHarness.ts"
+  ],
+  "commands_run": [
+    "old code, sdkMediaRoomPublish.test.ts: 33 failed of 33 (red); liveKitStats.test.ts: module missing (red)",
+    "jest, 45 related suites: 570/570 PASS",
+    "21 mutants of the new source: all killed",
+    "npm run typecheck -w @yaarian/mobile PASS",
+    "npm run lint PASS",
+    "CI on PR 194: check 3.11, check 3.12, yaarian PASS (Jest 107 suites, 1131 passed, 10 todo)"
+  ],
+  "test_output_tail": "Slice S2. Red on old code 33/33 failed; green locally 570/570 in 45 suites; CI green on 7a2ff544.",
+  "metrics_files": [
+    "slice=S2",
+    "head=7a2ff54431897b26bbe56d90fd3ff1ef8d7588c4",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/194"
+  ],
+  "assumptions": [
+    "Design consult 9eba47df: PublishableCaptureTrack subtype in mediaTypes.ts; publish is refused unless there is a live audio raw track. S3 should type acquire as Promise<PublishableCaptureTrack | null>.",
+    "Design consult 9eba47df: reconnecting, signalReconnecting and disconnected are reported once through onDisconnected, so any SDK reconnect ends the call.",
+    "Design consult 9eba47df: readPublishTransport covers the publishing connection only.",
+    "Design consult 9eba47df: connected is never hidden by close; a late publish does not await unpublish and disconnects again; a server unmute is re-muted; a server unpublish stops the track; no extra publish deadline.",
+    "Mine, following the spec rule, not from the consult: a rejected publish also disconnects."
+  ],
+  "open_questions": [
+    "Please log a pending D-NNN before beta: should a short Wi-Fi drop end the call, as it does now?",
+    "Before a mute button ships: a mute asked for before the publish finishes is applied only afterwards (liveKitMedia.ts, owned by S1), so a moment of speech can leave the phone. Which task fixes it?",
+    "Merge order with PR 191: it makes environment a required dep of createLiveKitMedia, and sdkMediaRoomPublish.test.ts needs that one line in whichever PR merges second (read from the diff, not compiled).",
+    "S4 first check: do Android native sender stats include the transport and candidate entries? Not verified.",
+    "PR 194 is 1064 added lines (about 290 source), over the 400-line guideline, and carries the spec commit of PR 189.",
+    "shipctl report overwrites the per-task file: the S1 report was copied to ship/reports/T-039.slice-S1.json before this S2 report."
+  ],
+  "written_at": "2026-12-23T04:23:29.206012+00:00"
+}
