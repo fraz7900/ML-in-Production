@@ -21,10 +21,7 @@ describe.skipIf(skipDbTests)("account creation date and email confirmation time 
   let origin: string;
   const sockets: WebSocket[] = [];
   // Every reply, event, push and log line of the journey.
-  const events: string[] = [];
-  const pushes: string[] = [];
-  const logs: string[] = [];
-  const replies: string[] = [];
+  const [events, pushes, logs, replies]: [string[], string[], string[], string[]] = [[], [], [], []];
 
   beforeAll(async () => {
     db = await isolatedDatabase();
@@ -68,6 +65,9 @@ describe.skipIf(skipDbTests)("account creation date and email confirmation time 
     });
   }
 
+  const eventTypes = () => events.map((event) => JSON.parse(event).type);
+  const pushKinds = () => pushes.map((push) => JSON.parse(push).kind);
+
   // Friend request, chat, settings, consent, a call with its room token, a report and a block, through every reply.
   async function journey(me: User, other: User) {
     const request = await send(me, "POST", "/v1/friend-requests", { to: other.accountId, introPromptId: "new_here" });
@@ -87,6 +87,9 @@ describe.skipIf(skipDbTests)("account creation date and email confirmation time 
       await send(user, "GET", consent);
     }
     const callId: string = (await send(me, "POST", "/v1/calls", { friendshipId: id })).id;
+    // A ring is delivered only while it is live, so both hints must arrive before the call is accepted.
+    await expect.poll(eventTypes).toContain("call.ringing");
+    await expect.poll(pushKinds).toContain("call.ringing");
     await send(other, "GET", `/v1/calls/${callId}`);
     await send(other, "POST", `/v1/calls/${callId}/actions`, { callId, action: "accept" });
     for (const user of [me, other]) {
@@ -130,10 +133,9 @@ describe.skipIf(skipDbTests)("account creation date and email confirmation time 
     await watch(other);
     await journey(me, other);
     // Delivery runs after the replies: wait for the last hints, so that the search below has something to search.
-    await expect.poll(() => events.map((event) => JSON.parse(event).type)).toEqual(expect.arrayContaining(
-      ["friend.request.received", "chat.message", "call.ringing", "call.accepted", "call.ended", "block.applied"]));
-    await expect.poll(() => pushes.map((push) => JSON.parse(push).kind ?? JSON.parse(push).type)).toEqual(
-      expect.arrayContaining(["friend.request.received", "chat.message", "call.ringing"]));
+    await expect.poll(eventTypes).toEqual(expect.arrayContaining(
+      ["friend.request.received", "chat.message", "call.accepted", "call.ended", "block.applied"]));
+    await expect.poll(pushKinds).toEqual(expect.arrayContaining(["friend.request.received", "chat.message"]));
     expect(logs.join("")).toContain("/v1/calls/:callId/token");
     for (const text of [...replies, ...events, ...pushes, ...logs]) {
       expect(text).not.toContain(MARKER);

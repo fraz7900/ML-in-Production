@@ -21,11 +21,9 @@ const naming = (sources: Record<string, string>) => Object.keys(sources).filter(
 describe("nothing under src/ names email_confirmed_at", () => {
   it("finds no writer in the sources", async () => {
     const root = new URL("./", import.meta.url);
-    const entries = await readdir(root, { recursive: true, withFileTypes: true });
-    const sources = Object.fromEntries(await Promise.all(entries.filter((entry) => entry.isFile()).map(async (entry) => {
-      const path = `${entry.parentPath.replace(/\/$/, "")}/${entry.name}`;
-      return [path.slice(root.pathname.length), await readFile(path, "utf8")] as const;
-    })));
+    const files = (await readdir(root, { recursive: true })).filter((file) => /\.(ts|js|sql|json)$/.test(file));
+    const sources = Object.fromEntries(await Promise.all(files.map(async (file) =>
+      [file, await readFile(new URL(file, root), "utf8")] as const)));
     expect(Object.keys(sources)).toEqual(expect.arrayContaining(["db.ts", "auth/routes.ts"]));
     expect(naming(sources)).toEqual([]);
   });
@@ -61,10 +59,8 @@ describe.skipIf(skipDbTests)("migration 028 upgrade", () => {
       }
       await pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES
         ('acct_old_a', 'old_a', '2026-12-16', true), ('acct_old_b', 'old_b', '2026-12-16', true)`);
-
       await migrate(pool);
       await migrate(pool);
-
       const column = await pool.query(`SELECT data_type, is_nullable, column_default FROM information_schema.columns
         WHERE table_schema = current_schema() AND table_name = 'accounts' AND column_name = 'email_confirmed_at'`);
       expect(column.rows).toEqual([{ data_type: "timestamp with time zone", is_nullable: "YES", column_default: null }]);
