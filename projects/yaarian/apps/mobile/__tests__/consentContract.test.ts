@@ -105,7 +105,7 @@ describe("v2 fixtures round-trip through REST and socket", () => {
   });
 });
 
-describe("wrong version or revision-bearing offer fails closed", () => {
+describe("a wrong version fails closed; a revision on an offer is dropped (D-260)", () => {
   it("a v1 frame on the v2 parser asks for an update; a v2 consent frame with no receipt is ignored; unknown keys are dropped", () => {
     const v1 = { v: 1, eventId: fixtures.consentUpdatedEvent.eventId, type: "call.accepted", callId: "call_DDDDDDDDDDDDDDDDDDDDDD" };
     expect(parseServerFrameV2(JSON.stringify(v1))).toEqual({ kind: "update_required" });
