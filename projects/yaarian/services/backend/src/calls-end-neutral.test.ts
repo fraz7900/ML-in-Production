@@ -38,7 +38,7 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
       suite = await isolatedDatabase();
       app = buildApp({ config: { ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60 }, pool: suite.pool, redisPrefix: suite.redisPrefix,
         media, push: { standard: push, voip: push }, log: logged.log });
-      await app.ready();
+      await app.listen({ host: "127.0.0.1", port: 0 });
       people = callPeople(app, suite.pool);
     }, 30_000);
     afterAll(async () => { await app?.close(); await suite?.close(); }, 30_000);
@@ -132,17 +132,29 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
         expect((await token(call.callee, call)).statusCode).toBe(whose === "own" ? 401 : 403);
       });
 
+    // The event types a person gets from now on.
+    async function events(of: Person) {
+      const { port } = app.server.address() as { port: number };
+      const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", of.sessionToken]);
+      const types: string[] = [];
+      socket.addEventListener("message", (event) => types.push((JSON.parse(String(event.data)) as { type: string }).type));
+      await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+      return { types, close: () => socket.close() };
+    }
+
     // The clean-up of the room holds the call row while it waits for LiveKit. A refused token must wait for nothing.
     it.each([
       ["a hang-up", (call: TestCall) => people.action(call.caller, call.id, "end")],
       ["a block", (call: TestCall) => people.block(call.caller, call.callee)],
-    ])("4: after %s the token answers while the clean-up is still held", async (_what, end) => {
+    ])("4: after %s the event arrives and the token answers while the clean-up is still held", async (_what, end) => {
       const call = await people.friendCall("accepted");
+      const theirs = await events(call.callee);
       const held = barrier();
       holdClose = held.wait;
       const ending = Promise.resolve(end(call));
       try {
         await held.reached;
+        await vi.waitFor(() => expect(theirs.types).toContain("call.ended"), { timeout: 3_000 });
         logged.skip();
         const reply = await Promise.race([Promise.resolve(token(call.callee, call)), sleep(3_000).then(() => "waited" as const)]);
         if (reply === "waited") throw new Error("the token waited for the clean-up");
@@ -153,6 +165,7 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
         holdClose = undefined;
         held.release();
         await ending;
+        theirs.close();
       }
     });
 
