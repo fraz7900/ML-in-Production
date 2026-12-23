@@ -49,10 +49,9 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
       "SELECT state FROM calls WHERE id = $1", [call.id])).rows[0]!.state;
     const suspend = (who: Person) => sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [who.accountId]);
     // Everything a reply gives away: all but the date.
-    const shown = (reply: Awaited<ReturnType<typeof token>>) => {
-      const { date: _date, ...headers } = reply.headers;
-      return { status: reply.statusCode, headers, body: reply.json() as unknown };
-    };
+    const shown = (reply: Awaited<ReturnType<typeof token>>) => ({ status: reply.statusCode,
+      headers: Object.fromEntries(Object.entries(reply.headers).filter(([name]) => name !== "date")),
+      body: reply.json() as unknown });
 
     // A cause that stands while the call still lives, written by SQL; `other` is its source, `me` asks.
     type Cause = (call: TestCall, other: Person, me: Person) => Promise<unknown>;
@@ -68,7 +67,7 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
     ];
 
     async function refusedByEveryCause(kind: "ringing" | "accepted", ask: (call: TestCall) => ReturnType<typeof token>) {
-      const replies = [];
+      const replies: Array<ReturnType<typeof shown>> = [];
       for (const [reason, cause] of causes) {
         const call = await people.friendCall(kind);
         await cause(call, call.caller, call.callee);
