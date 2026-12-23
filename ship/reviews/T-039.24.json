@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "40d481bf1b590ef08f962b5063c0a1983311b7e8",
+  "base": "6175897352bb082504acfa916433be1839274108",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1e64e30d-ee91-4d15-b385-55d55b160264"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:23:20.985447+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 40d481bf1b590ef08f962b5063c0a1983311b7e8. Two new MAJOR findings. Full mobile Jest passed on approved rerun (120 suites, 1626 passed, 10 todo), typecheck, lint and diff --check passed. Factory tests detected removal of each effective guard. Removing the redundant null check had no effect. Normal serialized starts and stops follow D-272 and D-307. A rejected or hung dispatched start followed by stop failed closed. Native commands share their own budget, multiple commands can accumulate. Fresh installed WebRTC tracks passed sdkMediaRoom publish and enabled checks. No device name, track ID or SDK error text reached logs or UI through the new bridge code. Existing MINORs 443, 501 and 502 were not renumbered. Run bash data/r201/run.sh with audio, gate, capture or privacy from repo root. No Gradle or phone measurements. See data/r201/phone-test-measurements.md.",
+    "findings": [
+      {
+        "id": "F-T-039-461",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 125,
+        "title": "An overdue final read can confirm start or stop",
+        "evidence": "[ordinary mistake] D-307 §1 limits the last read to 250 ms. bounded at lines 55–70 accepts whichever callback runs first, without checking elapsed time. After 2,000 ms the test starts the final read, skips 1,000 ms with timers paused, then delivers its result before the overdue timer. Both commands return done at 3,000 ms. Check the monotonic deadline at settlement, preserving a fresh last read on resume.",
+        "test": "data/r201/audio.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-462",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidAudioBridge.ts",
+        "line": 223,
+        "title": "The real SDK bindings are callable outside the Android development gate",
+        "evidence": "[ordinary mistake] T-039 S3 and D-272 restrict these bridges to development builds. With __DEV__ false the factory refuses, yet getAndroidAudioQueue() and createAndroidCapture() with default dependencies (androidCapture.ts:100–123) reach configure, start and getUserMedia in the same test. nativeBridges.ts:53 also trusts supplied deployment and platform labels in a dev build. Keep the real bindings behind a single gate using build and runtime values. callScope.ts:29–34 still uses unavailable parts, so no shipped UI path was found.",
+        "test": "data/r201/gate.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-463",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 142,
+        "title": "Acquisition can return a track that is already ended",
+        "evidence": "[ordinary mistake] mediaTypes.ts:46 promises a live audio track or null. An ended audio track passes the kind and count checks and returns live=false. The pinned GetUserMediaImpl.java:453 initializes tracks as live and sdkMediaRoom.ts:56–58 rejects ended tracks, so the reproduction uses a synthetic ended input.",
+        "test": "data/r201/capture.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-464",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 137,
+        "title": "Each acquisition leaves its native MediaStream registered",
+        "evidence": "[missing context] GetUserMediaImpl.java:473 adds the stream to localStreams. WebRTCModule.java:984–1004 releases the track but only mediaStreamRelease at 971–981 removes the stream. The installed JS classes called track release and never stream release after both ordinary stop and pending abort. MediaStream.ts:156–168 supports release(false) to detach without destroying the returned track.",
+        "test": "data/r201/capture.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-465",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 102,
+        "title": "Retrying on the same lease can confirm the previous session",
+        "evidence": "[ordinary mistake] The unchanged queue retries an uncertain stop only for a different lease. With a delayed main thread, a same-lease retry after failed stop reads the old filled list and returns done. AudioSwitchManager.java:127–158 skips start while the old switch exists, then the posted stop clears it. liveKitMedia.ts:142–154 closes before stopping, so this requires a different caller.",
+        "test": "data/r201/audio.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-466",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/androidCapture.ts",
+        "line": 43,
+        "title": "A throwing listener suppresses later stop notifications",
+        "evidence": "[ordinary mistake] notify exits on the first listener exception. stopNotified is already set at line 72, so even a second stop never reaches the other listener. The raw track did end. This is independent of the native ended duplicate in F-T-039-501.",
+        "test": "data/r201/capture.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-467",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/node_modules/@livekit/react-native-webrtc/src/RTCPeerConnection.ts",
+        "line": 776,
+        "title": "WebRTC logs a remote track ID on removal",
+        "evidence": "[missing context] The installed package enables rn-webrtc debug logging at src/index.ts:52. Simulating PeerConnectionObserver.java:505 after livekit-client.setLogLevel(\"silent\") printed the synthetic remote track ID via Logger.ts:24. This is outside the new bridge and distinct from local microphone capture. Check device logs during peer departure.",
+        "test": "data/r201/privacy.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -5235,3 +5235,12 @@ six are the recommended options"). The operator's message, quoted:
 - #197 (tables for practice calls) at 4e98401d: fresh Opus PASS, fresh Astra FAIL. All seven earlier findings are closed. Two new MAJOR of one kind (F-T-041-421, 422): the new tables point to accounts and to call references, and if such an account was made by hand in SQL with a sentence as its id, that sentence stands in the new tables. The server never makes such ids; the slice's own rule says that the database refuses free text.
 - As in D-273, D-285, D-294 and D-296: ONE narrow pass on exactly these points (five small checks and their tests), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
 - It costs the merge tonight: the new version needs new GitHub checks (D-308, D-315).
+
+## D-326 (2026-12-23, 04:23 EST): orchestrator (spec owner): what the 250 ms of D-307 mean; last fix pass on #201
+
+- #201 (Android bridges) at 40d481bf: fresh Opus PASS, fresh Astra FAIL with two MAJOR (F-T-039-461, 462) and five MINOR.
+- 462 is right and gets fixed: the real microphone and audio functions could be used without passing the development-only gate. No part of the app does it today.
+- 461 is about my own wording. D-307 said "one last read of at most 250 ms". The reviewer showed that an answer is still accepted when the app was paused for longer. I change the wording, not the code, for this reason: the answer is the phone's true state, nothing but our one queue starts or stops the session, and refusing it would report a running session as failed, which D-307 was made to prevent. The rule now reads: the app waits at most 250 ms for the last answer, counted while it runs; an answer that is already there when a paused app wakes up counts; one that comes after the timer has fired does not.
+- Because this changes a rule after a finding, the next fresh Astra and Opus reviewers are told to judge whether the new wording is safe, not only whether the code follows it.
+- This is the last fix pass for #201. If a BLOCKER or MAJOR is open afterwards, the question goes to the human.
+- Backlog: F-T-039-465 (retry on the same lease in audioQueue.ts, older), 467 (the WebRTC library writes a remote track id into the phone's log: must be off before real users).
