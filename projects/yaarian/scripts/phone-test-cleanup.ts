@@ -1,11 +1,13 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { randomBytes } from "node:crypto";
+import { chmodSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import { Client } from "pg";
 
 import type { AdminDbClient } from "./e2e-backend.js";
 
 export const DB_NAME_RE = /^yaarian_e2e_[0-9a-f]{24}$/;
+export const DEFAULT_CLEANUP_TIMEOUT_MS = 15_000;
 
 export interface ProcessRecord {
   pid: number;
@@ -24,6 +26,11 @@ export interface RunNote {
   reversePorts?: number[];
 }
 
+export type ReadRunNoteResult =
+  | { status: "missing" }
+  | { status: "unreadable"; reason: string }
+  | { status: "ok"; note: RunNote };
+
 export interface Leftover {
   label: string;
   command: string;
@@ -33,61 +40,162 @@ interface CleanupEntry {
   label: string;
   run: () => Promise<void>;
   leftoverCommand: string;
+  timeoutMs: number;
   done: boolean;
+}
+
+function runWithTimeout(run: () => Promise<void>, timeoutMs: number): Promise<void> {
+  // Keep the timer ref'd so Node cannot exit mid-cleanup when a hanging step holds nothing open.
+  // If the timer fires, the step itself may still be running in the background.
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("cleanup step timed out")), timeoutMs);
+  });
+  return Promise.race([Promise.resolve().then(run), timeout]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
 }
 
 export class CleanupStack {
   private readonly entries: CleanupEntry[] = [];
   private activeRun: Promise<Leftover[]> | null = null;
+  private state: "idle" | "running" | "done" = "idle";
   private leftovers: Leftover[] = [];
 
-  push(label: string, run: () => Promise<void>, leftoverCommand: string): void {
-    this.entries.push({ label, run, leftoverCommand, done: false });
+  push(
+    label: string,
+    run: () => Promise<void>,
+    leftoverCommand: string,
+    timeoutMs: number = DEFAULT_CLEANUP_TIMEOUT_MS,
+  ): void {
+    if (this.state === "done") {
+      throw new Error("CleanupStack has already finished.");
+    }
+    this.entries.push({ label, run, leftoverCommand, timeoutMs, done: false });
   }
 
   runAll(): Promise<Leftover[]> {
     if (this.activeRun !== null) return this.activeRun;
+    this.state = "running";
     this.activeRun = this.execute();
     return this.activeRun;
   }
 
-  private async execute(): Promise<Leftover[]> {
+  private nextUndone(): CleanupEntry | undefined {
     for (let i = this.entries.length - 1; i >= 0; i--) {
       const entry = this.entries[i]!;
-      if (entry.done) continue;
-      entry.done = true;
-      try {
-        await entry.run();
-      } catch {
-        this.leftovers.push({ label: entry.label, command: entry.leftoverCommand });
-      }
+      if (!entry.done) return entry;
     }
-    return [...this.leftovers];
+    return undefined;
+  }
+
+  private async execute(): Promise<Leftover[]> {
+    try {
+      let entry = this.nextUndone();
+      while (entry !== undefined) {
+        entry.done = true;
+        try {
+          await runWithTimeout(entry.run, entry.timeoutMs);
+        } catch {
+          this.leftovers.push({ label: entry.label, command: entry.leftoverCommand });
+        }
+        entry = this.nextUndone();
+      }
+      return [...this.leftovers];
+    } finally {
+      this.state = "done";
+    }
   }
 }
 
-export function readRunNote(notePath: string): RunNote | null {
-  if (!existsSync(notePath)) return null;
-  try {
-    const raw = JSON.parse(readFileSync(notePath, "utf8")) as unknown;
-    if (raw === null || typeof raw !== "object" || (raw as { version?: unknown }).version !== 1) {
-      return null;
-    }
-    return raw as RunNote;
-  } catch {
-    return null;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isValidProcessRecord(value: unknown): value is ProcessRecord {
+  if (!isPlainObject(value)) return false;
+  return (
+    typeof value.pid === "number" && Number.isSafeInteger(value.pid) && value.pid > 0 &&
+    typeof value.startTime === "string" && value.startTime.length > 0 &&
+    typeof value.port === "number" && Number.isSafeInteger(value.port) && value.port >= 0 && value.port <= 65_535
+  );
+}
+
+function validateRunNote(raw: unknown): ReadRunNoteResult {
+  if (!isPlainObject(raw)) return { status: "unreadable", reason: "root" };
+  if (raw.version !== 1) return { status: "unreadable", reason: "version" };
+  if (typeof raw.startedAt !== "string" || raw.startedAt.length === 0) {
+    return { status: "unreadable", reason: "startedAt" };
   }
+  if (raw.stopped !== undefined && typeof raw.stopped !== "boolean") {
+    return { status: "unreadable", reason: "stopped" };
+  }
+  if (raw.livekitStarted !== undefined && typeof raw.livekitStarted !== "boolean") {
+    return { status: "unreadable", reason: "livekitStarted" };
+  }
+  if (raw.database !== undefined && (typeof raw.database !== "string" || !DB_NAME_RE.test(raw.database))) {
+    return { status: "unreadable", reason: "database" };
+  }
+  if (raw.backend !== undefined && !isValidProcessRecord(raw.backend)) {
+    return { status: "unreadable", reason: "backend" };
+  }
+  if (raw.metro !== undefined && !isValidProcessRecord(raw.metro)) {
+    return { status: "unreadable", reason: "metro" };
+  }
+  if (
+    raw.reversePorts !== undefined &&
+    (!Array.isArray(raw.reversePorts) || !raw.reversePorts.every(
+      (p) => typeof p === "number" && Number.isSafeInteger(p) && p >= 1 && p <= 65_535,
+    ))
+  ) {
+    return { status: "unreadable", reason: "reversePorts" };
+  }
+  return { status: "ok", note: raw as unknown as RunNote };
+}
+
+export function readRunNote(notePath: string): ReadRunNoteResult {
+  let text: string;
+  try {
+    text = readFileSync(notePath, "utf8");
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+      return { status: "missing" };
+    }
+    return { status: "unreadable", reason: "read" };
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { status: "unreadable", reason: "json" };
+  }
+  return validateRunNote(raw);
 }
 
 export function writeRunNote(notePath: string, note: RunNote): void {
-  mkdirSync(dirname(notePath), { recursive: true });
-  writeFileSync(notePath, `${JSON.stringify(note, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
-  chmodSync(notePath, 0o600);
+  const dir = dirname(notePath);
+  mkdirSync(dir, { recursive: true });
+  const tmpPath = join(dir, `.phone-call-test.${process.pid}.${randomBytes(6).toString("hex")}.tmp`);
+  try {
+    writeFileSync(tmpPath, `${JSON.stringify(note, null, 2)}\n`, { encoding: "utf8", mode: 0o600, flag: "wx" });
+    chmodSync(tmpPath, 0o600);
+    renameSync(tmpPath, notePath);
+  } catch (error) {
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      // Best-effort cleanup of temp file.
+    }
+    throw error;
+  }
 }
 
-export function readProcessStartTime(pid: number): string | null {
+export function readProcessStartTime(
+  pid: number,
+  readStat: (pid: number) => string = (target) => readFileSync(`/proc/${target}/stat`, "utf8"),
+): string | null {
   try {
-    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    const stat = readStat(pid);
     const closeParen = stat.lastIndexOf(")");
     if (closeParen === -1) return null;
     const fields = stat.slice(closeParen + 2).trim().split(/\s+/);
@@ -111,13 +219,14 @@ export async function dropIsolatedDatabase(
   createAdminClient: (connectionString: string) => AdminDbClient = (connectionString) =>
     new Client({ connectionString, connectionTimeoutMillis: 2_500 }),
 ): Promise<void> {
-  if (!DB_NAME_RE.test(database)) {
+  if (typeof database !== "string" || !DB_NAME_RE.test(database)) {
     throw new Error("Refusing to drop database with unexpected name.");
   }
   const admin = createAdminClient("postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/postgres"); // pragma: allowlist secret
+  admin.on?.("error", () => {});
   try {
     await admin.connect();
-    await admin.query(`DROP DATABASE "${database}"`);
+    await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
   } finally {
     await admin.end();
   }
