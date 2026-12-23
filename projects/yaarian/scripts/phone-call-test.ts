@@ -67,7 +67,7 @@ export interface PhoneCallTestDeps {
   print: (line: string) => void;
   resolveAdb: () => string | null;
   execAdb: ExecAdb;
-  execLiveKit: (cmd: "start" | "stop") => Promise<ExecResult>;
+  execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
   checkPort: (port: number) => Promise<boolean>;
   runWithBackend: (run: (base: URL) => Promise<void>, opts?: WithBackendOptions) => Promise<void>;
   startMetro: () => Promise<MetroHandle>;
@@ -240,16 +240,22 @@ export async function runPhoneCallTest(
         num: 2,
         name: "start LiveKit",
         run: async () => {
+          let alreadyActive = false;
           outerCleanup.push("Stop LiveKit", async () => {
+            if (alreadyActive) return;
             const res = await deps.execLiveKit("stop");
             if (!res.ok) throw new Error("LiveKit stop failed");
             const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
             if (warned) say(warned[0]);
             say("Step 8: stop LiveKit ... done");
           }, "bash scripts/phone-test-livekit.sh stop");
+          const lk = await deps.execLiveKit("start", abortController.signal);
+          if (lk.code === 3) {
+            alreadyActive = true;
+            return "another run is active. Wait for it to finish or run --stop.";
+          }
           note.livekitStarted = true;
           saveNote();
-          const lk = await deps.execLiveKit("start");
           return lk.ok ? null : "check Docker and ports 17880/17881.";
         },
       },

@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
@@ -29,7 +29,7 @@ export interface MetroHandle {
 export interface StopDeps {
   notePath: string;
   print: (line: string) => void;
-  execLiveKit: (cmd: "start" | "stop") => Promise<ExecResult>;
+  execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
   readProcessStartTime: (pid: number) => string | null;
   killProcess: (pid: number) => boolean;
   dropDatabase: (dbName: string) => Promise<void>;
@@ -48,16 +48,40 @@ export async function isPortInUse(port: number): Promise<boolean> {
   });
 }
 
-export async function execLiveKitScript(cmd: "start" | "stop"): Promise<ExecResult> {
+export async function execLiveKitScript(cmd: "start" | "stop", signal?: AbortSignal): Promise<ExecResult> {
   return new Promise<ExecResult>((resolve) => {
-    execFile("/bin/bash", [livekitScript, cmd], { cwd: yaarianDir, timeout: 90_000 }, (error, stdout, stderr) => {
-      resolve({
-        ok: error === null,
-        stdout: String(stdout ?? ""),
-        stderr: String(stderr ?? ""),
-        code: error ? (typeof error.code === "number" ? error.code : 1) : 0,
-      });
+    const child = spawn("/bin/bash", [livekitScript, cmd], {
+      cwd: yaarianDir,
+      detached: true,
+      stdio: ["ignore", "pipe", "pipe"],
     });
+    let stdout = "";
+    let stderr = "";
+    child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
+    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
+
+    const onAbort = () => {
+      if (child.pid !== undefined) {
+        try { process.kill(-child.pid, "SIGINT"); } catch { /* already exited */ }
+      }
+    };
+    if (signal?.aborted) onAbort();
+    signal?.addEventListener("abort", onAbort, { once: true });
+
+    const timer = setTimeout(() => {
+      if (child.pid !== undefined) {
+        try { process.kill(-child.pid, "SIGTERM"); } catch { /* already exited */ }
+      }
+    }, 90_000);
+    timer.unref();
+
+    const finish = (code: number | null) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      resolve({ ok: code === 0, stdout, stderr, code });
+    };
+    child.once("error", () => finish(1));
+    child.once("close", (code) => finish(code));
   });
 }
 

@@ -46,6 +46,7 @@ function createHarness(
     appInstalled: boolean;
     apkSha: string;
     failAtStep: 1 | 2 | 3 | 4 | 5 | 6;
+    livekitStartCode: number;
     ctrlCAtStep: 1 | 2 | 3 | 4 | 5 | 6;
     secondCtrlCDuringCleanup: boolean;
     leakyDoubles: boolean;
@@ -131,11 +132,20 @@ function createHarness(
       if (joined.includes("/health")) return { ok: true, stdout: '{"ok":true}', stderr: "", code: 0 };
       return { ok: false, stdout: "", stderr: `unexpected adb: ${joined}`, code: 99 };
     },
-    execLiveKit: async (cmd) => {
+    execLiveKit: async (cmd, signal) => {
       dockerCommands.push(`phone-test-livekit.sh ${cmd}`);
       if (cmd === "start") {
         events.push("livekit:start");
         maybeCtrlC(2);
+        if (overrides.ctrlCAtStep === 2) {
+          assert.equal(signal?.aborted, true, "start must receive abort signal on Ctrl-C");
+          await Promise.resolve();
+          events.push("livekit:start:exit");
+          return { ok: false, stdout: "", stderr: "", code: 130 };
+        }
+        if (overrides.livekitStartCode !== undefined) {
+          return { ok: false, stdout: "", stderr: "", code: overrides.livekitStartCode };
+        }
         if (overrides.failAtStep === 2) return { ok: false, stdout: "", stderr: `livekit failed${leak}`, code: 1 };
         livekitUp = true;
         return { ok: true, stdout: `OK${leak}`, stderr: "", code: 0 };
@@ -307,6 +317,23 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     });
     assert.notEqual(await stopFromNote(badDb.deps), 0);
     assert.ok(!badDb.events.some((e) => e.startsWith("dropdb:")));
+  });
+
+  it("treats LiveKit start exit 3 as another run active without calling stop, and waits for start exit before stop on Ctrl-C", async () => {
+    const busy = createHarness("lk-busy", { proof: "a", livekitStartCode: 3 });
+    assert.notEqual(await runPhoneCallTest(busy.options, busy.deps), 0);
+    assert.ok(busy.output.some((l) => /another run is active/i.test(l)), busy.output.join(" | "));
+    assert.deepEqual(busy.dockerCommands, ["phone-test-livekit.sh start"]);
+    assert.equal(existsSync(busy.notePath), false);
+
+    const other = createHarness("lk-other-fail", { proof: "a", livekitStartCode: 1 });
+    assert.notEqual(await runPhoneCallTest(other.options, other.deps), 0);
+    assert.deepEqual(other.dockerCommands, ["phone-test-livekit.sh start", "phone-test-livekit.sh stop"]);
+
+    const ctrlc = createHarness("lk-ctrlc-order", { proof: "a", ctrlCAtStep: 2 });
+    assert.notEqual(await runPhoneCallTest(ctrlc.options, ctrlc.deps), 0);
+    assert.ok(ctrlc.events.indexOf("livekit:start:exit") !== -1);
+    assert.ok(ctrlc.events.indexOf("livekit:start:exit") < ctrlc.events.indexOf("livekit:stop"));
   });
 
   it("resolveAdb checks PATH, ANDROID_HOME, then ~/Android/Sdk/platform-tools/adb", () => {
