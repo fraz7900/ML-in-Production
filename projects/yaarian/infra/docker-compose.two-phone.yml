@@ -1,24 +1,21 @@
 # T-020 two-phone native audio run override (docs/two-phone-run.md, O-1 and O-3):
-# makes LiveKit advertise 127.0.0.1 and offer ICE/TCP on port 7881 only, so phones on
-# `adb reverse` do not wait for an unusable UDP candidate. Applied ONLY for this run, never by CI, and always in its own
-# Compose project `yaarian-two-phone` (`-p`), never in the default project `yaarian` (the shared stack).
-# It publishes the same host ports 7880 and 7881 as the shared livekit, so the two cannot run together. Do not
-# start it from this header: follow apps/mobile/docs/two-phone-run.md (section B and step 14), which checks what is
-# already running first and restores only what the run changed. Not verified: that sequence has not been run.
-#
-# Keeps bridge networking so every host port stays bound to 127.0.0.1 (UDP 7882 is omitted).
-# `rtc.force_tcp: true` is the LiveKit v1.14.1 setting (mediatransportutil rtcconfig.RTCConfig.ForceTCP)
-# that disables UDP4/UDP6 and leaves only ICE/TCP on `rtc.tcp_port`.
-# One merged LIVEKIT_CONFIG (Compose replaces environment values instead of merging them):
-# `room.auto_create` stays false. `command` is kept complete because Compose replaces it too.
+# runs a second LiveKit instance beside the shared stack in its own Compose project
+# `yaarian-two-phone` (`-p`), on fixed host ports 127.0.0.1:17880 (signalling) and
+# 127.0.0.1:17881 (ICE/TCP). `rtc.tcp_port` is 17881 because LiveKit advertises its
+# container port in ICE candidates. `ports: !override` drops UDP 7882 and ignores
+# `YAARIAN_LK_*` from the base file. `command` keeps `--node-ip 127.0.0.1` and
+# LIVEKIT_CONFIG keeps `node_ip` (the form proven by the T-039 TCP probe).
+# Do not start it from this header: follow apps/mobile/docs/two-phone-run.md.
 # DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
-# Runtime behaviour is not verified until the two-phone run executes.
+# Runtime behaviour on real phones is not verified until the two-phone run executes.
+
+name: yaarian-two-phone
 
 services:
   livekit:
     environment:
-      LIVEKIT_CONFIG: '{"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+      LIVEKIT_CONFIG: '{"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
     command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--keys", "devkey: secret"] # pragma: allowlist secret
     ports: !override
-      - "127.0.0.1:${YAARIAN_LK_PORT:-7880}:7880"
-      - "127.0.0.1:${YAARIAN_LK_TCP:-7881}:7881"
+      - "127.0.0.1:17880:7880"
+      - "127.0.0.1:17881:17881"

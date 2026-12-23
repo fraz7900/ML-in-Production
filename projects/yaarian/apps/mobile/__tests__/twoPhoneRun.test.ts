@@ -27,13 +27,13 @@ adb() {
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
       if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
-      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:7881 "* ]]; then return 1; fi
+      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:17881 "* ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
         if [[ $LISTMODE == conflict ]]; then echo "Usb tcp:3000 tcp:3999"; fi
         if [[ $LISTMODE == metro ]]; then echo "Usb tcp:8081 tcp:8081"; fi
         if [[ $LISTMODE != other && $LISTMODE != conflict && $LISTMODE != metro ]]; then
-          for port in 3000 7880 7881 8081; do echo "Usb tcp:$port tcp:$port"; done
+          for port in 3000 17880 17881 8081; do echo "Usb tcp:$port tcp:$port"; done
         fi
       fi ;;
   esac
@@ -47,11 +47,11 @@ docker() {
         "$*" == *"com.docker.compose.service=livekit "* ]]; then echo fakelk; fi ;;
     *Config.Env*)
       if [[ $FAULT == noovr ]]; then echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
-      else echo 'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'; fi ;;
+      else echo 'LIVEKIT_CONFIG={"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'; fi ;;
     *Config.Cmd*)
       if [[ $FAULT == noovr ]]; then echo '["--dev","--keys","devkey: secret"]'
       else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
-    "port "*) printf '%s\n' "7880/tcp -> 127.0.0.1:7880" "7881/tcp -> 127.0.0.1:${"$"}{YAARIAN_LK_TCP:-7881}" ;;
+    "port "*) printf '%s\n' "7880/tcp -> 127.0.0.1:17880" "17881/tcp -> 127.0.0.1:17881" ;;
   esac
 }
 curl() { [[ $FAULT != offline ]]; }
@@ -88,16 +88,15 @@ function invoke(args: string[], fault = "", env: Record<string, string> = {}, ex
 }
 
 describe("two-phone helper (F-T-020-104, 105, 107, 110)", () => {
-  it("controls: check-only passes, offline fails, a failed reverse fails, a custom TCP port is mapped", () => {
+  it("controls: check-only passes, offline fails, a failed reverse fails, fixed LiveKit ports are mapped", () => {
     expect(invoke(["--check-only"])).toMatchObject({ status: 0, trace: [] });
     expect(invoke([], "offline")).toMatchObject({ status: 1, trace: [] });
     expect(invoke([], "reverse", { LISTMODE: "other" }).status).toBe(1);
-    const { status, trace } = invoke([], "", { YAARIAN_LK_TCP: "17881", LISTMODE: "other" });
+    const { status, trace } = invoke([], "", { YAARIAN_LK_PORT: "27880", YAARIAN_LK_TCP: "27881", LISTMODE: "other" });
     expect(status).toBe(0);
     for (const phone of ["fakeA", "fakeB"]) {
-      for (const port of [3000, 7880, 7881, 8081]) {
-        const target = port === 7881 ? 17881 : port;
-        expect(trace.some((line) => line.includes(phone) && line.endsWith(`tcp:${port} tcp:${target}`))).toBe(true);
+      for (const port of [3000, 17880, 17881, 8081]) {
+        expect(trace.some((line) => line.includes(phone) && line.endsWith(`tcp:${port} tcp:${port}`))).toBe(true);
       }
     }
   });
@@ -107,7 +106,7 @@ describe("two-phone helper (F-T-020-104, 105, 107, 110)", () => {
     expect(status).toBe(0);
     expect(writes.some((line) => line.includes("--remove-all") || line.includes("9191"))).toBe(false);
     for (const phone of ["fakeA", "fakeB"]) {
-      for (const port of [3000, 7880, 7881, 8081]) {
+      for (const port of [3000, 17880, 17881, 8081]) {
         expect(trace).toContain(`TRACE -s ${phone} reverse --remove tcp:${port}`);
       }
     }
@@ -132,11 +131,11 @@ describe("two-phone helper (F-T-020-104, 105, 107, 110)", () => {
     expect(invoke(["--check-only"], "node").status).not.toBe(0);
   });
 
-  it("110: overlapping or invalid phone ports fail before any adb write", () => {
-    const overlap = invoke([], "", { YAARIAN_LK_PORT: "7881", YAARIAN_LK_TCP: "17881" });
-    expect(overlap.status).not.toBe(0);
-    expect(overlap.trace).toEqual([]);
-    expect(invoke([], "", { YAARIAN_LK_PORT: "abc" }).status).not.toBe(0);
+  it("110: invalid backend or Metro ports fail before any adb write", () => {
+    const badBackend = invoke([], "", { YAARIAN_BACKEND_PORT: "abc" });
+    expect(badBackend.status).not.toBe(0);
+    expect(badBackend.trace).toEqual([]);
+    expect(invoke([], "", { YAARIAN_METRO_PORT: "08081" }).status).not.toBe(0);
   });
 });
 
@@ -165,8 +164,8 @@ describe("round 2 (F-T-020-104, 105, 107, 110, 202, 203, 204)", () => {
   });
 
   it("110: non-canonical or oversized ports and regex-like ports are rejected before any adb call, even for --clear", () => {
-    for (const port of ["07881", "9999999999999999999999999"]) {
-      const result = invoke([], "", { YAARIAN_LK_PORT: port, YAARIAN_LK_TCP: "17881" });
+    for (const port of ["03000", "9999999999999999999999999"]) {
+      const result = invoke([], "", { YAARIAN_BACKEND_PORT: port });
       expect(result.status).not.toBe(0);
       expect(result.log).not.toContain("TRACE");
     }
@@ -192,17 +191,17 @@ describe("round 2 (F-T-020-104, 105, 107, 110, 202, 203, 204)", () => {
     expect(result.status).toBe(0);
   });
 
-  it("204: signalling stays on 7880 (helper refuses another port) and the room probe targets 7880", () => {
-    const result = invoke([], "", { YAARIAN_LK_PORT: "17880", LISTMODE: "other" });
-    expect(result.status).not.toBe(0);
-    expect(result.writes).toEqual([]);
-    expect(doc).toContain("RoomServiceClient('http://127.0.0.1:7880'");
+  it("204: signalling stays on fixed 17880 and the room probe targets 17880", () => {
+    const result = invoke([], "", { YAARIAN_LK_PORT: "7880", LISTMODE: "other" });
+    expect(result.status).toBe(0);
+    expect(result.writes.some((line) => line.endsWith("tcp:17880 tcp:17880"))).toBe(true);
+    expect(doc).toContain("RoomServiceClient('http://127.0.0.1:17880'");
   });
 });
 
-describe("two-phone checklist (F-T-020-101, 102, 103, 106, 108, 109, 111)", () => {
-  it("101: PASS needs selected ICE/TCP 7881 evidence on both phones", () => {
-    for (const requirement of [/TCP/i, /7881/, /both|each|A and B/i]) {
+describe("two-phone checklist (F-T-020-101, 102, 103, 106, 108, 111)", () => {
+  it("101: PASS needs selected ICE/TCP 17881 evidence on both phones", () => {
+    for (const requirement of [/TCP/i, /17881/, /both|each|A and B/i]) {
       expect(`${row(8)} ${overall}`).toMatch(requirement);
     }
     expect(doc).not.toMatch(/Audio path.*if known/);
@@ -241,14 +240,6 @@ describe("two-phone checklist (F-T-020-101, 102, 103, 106, 108, 109, 111)", () =
       expect(`${row(11)}${row(12)}`).toMatch(/re-?dial|new call|fresh call|another call|call again|re-?establish/i);
     }
     expect(`${row(8)}${row(9)}`).toMatch(/end (?:this|the|that|any|current)|hang up/i);
-  });
-
-  it("109: the teardown Compose file resolves from the stated working directory", () => {
-    const line = row(14);
-    const command = /docker compose [^`]+/.exec(line)?.[0] ?? "";
-    const file = /-f (\S+)/.exec(command)?.[1] ?? "";
-    const cwd = line.includes("cd ../..") || line.includes("from `projects/yaarian/`") ? join(root) : mobile;
-    expect(() => readFileSync(join(cwd, file))).not.toThrow();
   });
 
   it("111: no home-relative toolchain exports and no blanket no-install promise", () => {

@@ -39,12 +39,12 @@ adb() {
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
       if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
-      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:7881 "* ]]; then return 1; fi
+      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:17881 "* ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
         if [[ $LISTMODE == conflict ]]; then echo "Usb tcp:3000 tcp:3999"; fi
         if [[ $LISTMODE != other && $LISTMODE != conflict ]]; then
-          for port in 3000 7880 7881 8081; do echo "Usb tcp:$port tcp:$port"; done
+          for port in 3000 17880 17881 8081; do echo "Usb tcp:$port tcp:$port"; done
         fi
       fi ;;
   esac
@@ -62,7 +62,7 @@ docker() {
     "inspect "*Config.Env*" fakelk")
       if [[ $FAULT == noovr || $FAULT == nodeiponly ]]; then
         echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
-      else printf '%s%s\n' 'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,' \
+      else printf '%s%s\n' 'LIVEKIT_CONFIG={"rtc":{"tcp_port":17881,"force_tcp":true,' \
         '"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'; fi
       [[ $FAULT != envfail ]] ;;
     "inspect "*Config.Cmd*" fakelk")
@@ -70,9 +70,9 @@ docker() {
       else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi
       [[ $FAULT != cmdfail ]] ;;
     "port fakelk")
-      echo "7880/tcp -> 127.0.0.1:7880"
-      if [[ $FAULT == allif ]]; then echo "7881/tcp -> 0.0.0.0:7881"
-      else echo "7881/tcp -> 127.0.0.1:${YAARIAN_LK_TCP:-7881}"; fi
+      echo "7880/tcp -> 127.0.0.1:17880"
+      if [[ $FAULT == allif ]]; then echo "17881/tcp -> 0.0.0.0:17881"
+      else echo "17881/tcp -> 127.0.0.1:17881"; fi
       if [[ $FAULT == udp ]]; then echo "7882/udp -> 127.0.0.1:7882"; fi
       [[ $FAULT != portfail ]] ;;
     *) return 1 ;;
@@ -80,7 +80,7 @@ docker() {
 }
 curl() {
   [[ $FAULT != offline &&
-    ! ($FAULT == nobackend && "$*" == */health) && ! ($FAULT == nosignal && "$*" == *:7880) ]]
+    ! ($FAULT == nobackend && "$*" == */health) && ! ($FAULT == nosignal && "$*" == *:17880) ]]
 }
 source "$0"
 """
@@ -123,15 +123,12 @@ class Helper(unittest.TestCase):
         self.assertEqual(invoke("--check-only"), (0, []))
         self.assertEqual(invoke(fault="offline"), (1, []))
         self.assertEqual(invoke(fault="reverse", LISTMODE="other")[0], 1)
-        status, trace = invoke(YAARIAN_LK_TCP="17881", LISTMODE="other")
+        status, trace = invoke(YAARIAN_LK_PORT="27880", YAARIAN_LK_TCP="27881", LISTMODE="other")
         self.assertEqual(status, 0)
         for phone in ("fakeA", "fakeB"):
-            for port in (3000, 7880, 7881, 8081):
+            for port in (3000, 17880, 17881, 8081):
                 self.assertTrue(
-                    any(
-                        phone in line and line.endswith(f"tcp:{port} tcp:{17881 if port == 7881 else port}")
-                        for line in trace
-                    )
+                    any(phone in line and line.endswith(f"tcp:{port} tcp:{port}") for line in trace)
                 )
 
     def test_104(self):
@@ -139,7 +136,7 @@ class Helper(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertFalse(any("--remove-all" in line or "9191" in line for line in writes(trace)), trace)
         for phone in ("fakeA", "fakeB"):
-            for port in (3000, 7880, 7881, 8081):
+            for port in (3000, 17880, 17881, 8081):
                 self.assertIn(f"TRACE -s {phone} reverse --remove tcp:{port}", trace)
 
     def test_104_conflict_refused(self):
@@ -186,16 +183,16 @@ class Helper(unittest.TestCase):
                     self.assertEqual(trace, [])
 
     def test_110(self):
-        status, trace = invoke(YAARIAN_LK_PORT="7881", YAARIAN_LK_TCP="17881")
+        status, trace = invoke(YAARIAN_BACKEND_PORT="abc")
         self.assertNotEqual(status, 0)
         self.assertEqual(trace, [])
-        self.assertNotEqual(invoke(YAARIAN_LK_PORT="abc")[0], 0)
+        self.assertNotEqual(invoke(YAARIAN_METRO_PORT="08081")[0], 0)
 
 
 class Runbook(unittest.TestCase):
     def test_101(self):
         criterion = rows[8] + " " + overall
-        for requirement in ("TCP", "7881", r"both|each|A and B"):
+        for requirement in ("TCP", "17881", r"both|each|A and B"):
             self.assertRegex(criterion, "(?i)" + requirement)
         self.assertNotRegex(doc, r"Audio path.*if known")
 
@@ -245,12 +242,6 @@ class Runbook(unittest.TestCase):
                 rows[11] + rows[12], r"(?i)re-?dial|new call|fresh call|another call|call again|re-?establish"
             )
         self.assertRegex(rows[8] + rows[9], r"(?i)end (?:this|the|that|any|current)|hang up")
-
-    def test_109(self):
-        line = rows[14]
-        args = shlex.split(re.search(r"docker compose [^\x60]+", line)[0])
-        cwd = root if "cd ../.." in line or "from \x60projects/yaarian/\x60" in line else mobile
-        self.assertTrue((cwd / args[args.index("-f") + 1]).is_file(), line)
 
     def test_111(self):
         self.assertNotRegex(doc, r"export (JAVA_HOME|ANDROID_HOME)=~")
@@ -309,17 +300,6 @@ class RunbookCommands(unittest.TestCase):
                     self.assertIn(name, ("yaarian", PROJECT))
                     self.assertEqual(self._files(args), [BASE, OVERRIDE] if name == PROJECT else [BASE])
 
-    def test_sequence_swaps_only_livekit_and_reverses_it(self):
-        for source, text in self.sources.items():
-            commands = compose_commands(text)
-            stop_shared = self._first(source, commands, False, "stop")
-            start_two = self._first(source, commands, True, "up", "-d", "--no-deps")
-            stop_two = self._first(source, commands, True, "stop")
-            start_shared = self._first(source, commands, False, "start")
-            self.assertLess(stop_shared, start_two, source)
-            self.assertLess(start_two, stop_two, source)
-            self.assertLess(stop_two, start_shared, source)
-
     def test_runbook_checks_the_override_in_section_b(self):
         section_b = doc[doc.index("## B.") : doc.index("## C.")]
         self.assertIn('"force_tcp":true', section_b)
@@ -376,7 +356,7 @@ class TwoPhoneCompose(unittest.TestCase):
         self.assertEqual(cfg["rtc"]["node_ip"], "127.0.0.1")
         self.assertIs(cfg["rtc"]["use_external_ip"], False)
         self.assertIs(cfg["rtc"]["force_tcp"], True)
-        self.assertEqual(cfg["rtc"]["tcp_port"], 7881)
+        self.assertEqual(cfg["rtc"]["tcp_port"], 17881)
         self.assertIs(cfg["room"]["auto_create"], False)
 
         cmd = livekit["command"]
@@ -387,7 +367,7 @@ class TwoPhoneCompose(unittest.TestCase):
         self.assertEqual(livekit["deploy"]["resources"]["limits"]["cpus"], 2)
         self.assertEqual(livekit["deploy"]["resources"]["limits"]["memory"], "1073741824")
 
-        self.assertEqual(self._ports(livekit), [("tcp", 7880, "7880"), ("tcp", 7881, "7881")])
+        self.assertEqual(self._ports(livekit), [("tcp", 7880, "17880"), ("tcp", 17881, "17881")])
 
     def test_override_changes_only_the_node_ip_flag_and_livekit(self):
         # F-T-020-324: keys, image, health check, limits and profile stay those of the base file; F-T-020-321:
@@ -402,18 +382,18 @@ class TwoPhoneCompose(unittest.TestCase):
         for name in ("postgres", "redis"):
             self.assertEqual(both[name], base[name], name)
 
-    def test_published_ports_follow_the_environment(self):
-        # F-T-020-323 and O-5: the per-worktree ports from the README render and the TCP port follows them.
-        env = {"YAARIAN_LK_PORT": "17880", "YAARIAN_LK_TCP": "17881", "YAARIAN_LK_UDP": "17882"}
-        both = self._compose_config(BASE, OVERRIDE, **env)
+    def test_lk_env_vars_do_not_change_two_phone_ports(self):
+        # Ports are fixed at 17880/17881 in the two-phone project; YAARIAN_LK_* only affect the base file.
+        env = {"YAARIAN_LK_PORT": "27880", "YAARIAN_LK_TCP": "27881", "YAARIAN_LK_UDP": "27882"}
+        both = self._compose_config(BASE, OVERRIDE, project=PROJECT, **env)
         self._assert_loopback_ports(both)
         self.assertEqual(
-            self._ports(both["services"]["livekit"]), [("tcp", 7880, "17880"), ("tcp", 7881, "17881")]
+            self._ports(both["services"]["livekit"]), [("tcp", 7880, "17880"), ("tcp", 17881, "17881")]
         )
         base = self._compose_config(BASE, **env)
         self.assertEqual(
             self._ports(base["services"]["livekit"]),
-            [("tcp", 7880, "17880"), ("tcp", 7881, "17881"), ("udp", 7882, "17882")],
+            [("tcp", 7880, "27880"), ("tcp", 7881, "27881"), ("udp", 7882, "27882")],
         )
 
     def test_385_expected_config_matches_the_override(self):

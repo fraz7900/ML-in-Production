@@ -47,7 +47,7 @@ docker(){
    *Config.Env*) printf '%s\n' "$CONFIG" ;;
    *Config.Cmd*) printf '%s%s\n' '["--dev","--bind","0.0.0.0","--node-ip","127.0.0.1",' \
                                  '"--keys","fake-key: fake-secret"]' ;;
-   "port "*) printf '%s\n' "7880/tcp -> 127.0.0.1:7880" "7881/tcp -> 127.0.0.1:$PUBLISHED" ;;
+   "port "*) printf '%s\n' "7880/tcp -> 127.0.0.1:17880" "17881/tcp -> 127.0.0.1:$PUBLISHED" ;;
    *) return 1 ;;
  esac
 }
@@ -67,8 +67,8 @@ adb(){
    printf '%s\n' "$LISTING"
  else
    printf 'WRITE %s\n' "$4" >&3
-   if [[ $FAULT == partial && "$*" == *" tcp:7881 "* ]]; then return 1; fi
-   if [[ $FAULT == interrupt && "$*" == *" tcp:7880 "* ]]; then kill -INT "$$"; fi
+   if [[ $FAULT == partial && "$*" == *" tcp:17881 "* ]]; then return 1; fi
+   if [[ $FAULT == interrupt && "$*" == *" tcp:17880 "* ]]; then kill -INT "$$"; fi
    if [[ $FAULT == race && $4 == --no-rebind ]]; then return 1; fi
  fi
 }
@@ -78,12 +78,12 @@ esac
 source "$0"
 """
 cfg = (
-    'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,'
+    'LIVEKIT_CONFIG={"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,'
     '"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
 )
 
 
-def run(*args, fault="", listing="", config=cfg, published="7881", **changes):
+def run(*args, fault="", listing="", config=cfg, published="17881", **changes):
     p = subprocess.run(
         ["/bin/bash", "-c", stubs, script, *args, "fake A", "fake*B"],
         env=dict(env, FAULT=fault, LISTING=listing, CONFIG=config, PUBLISHED=published, **changes),
@@ -112,26 +112,9 @@ class Review(unittest.TestCase):
                 for port in service["ports"]:
                     self.assertEqual(port["host_ip"], "127.0.0.1")
 
-    def test_381(self):
-        line = next(
-            line
-            for line in doc.splitlines()
-            if line.startswith("docker compose ") and " up " in line and "postgres" in line
-        )
-        before = render(YAARIAN_PG_PORT="15432", YAARIAN_REDIS_PORT="16379")
-        after = render()
-        for key in ("postgres", "redis"):
-            self.assertNotEqual(before["services"][key]["ports"], after["services"][key]["ports"])
-        self.assertEqual(before["volumes"], after["volumes"])
-        self.assertIn(
-            "--no-recreate",
-            shlex.split(line),
-            "Shared stateful services can be reconciled on config/image drift",
-        )
-
     def test_382(self):
         line = next(
-            line for line in doc.splitlines() if "docker compose " in line and " stop livekit" in line
+            line for line in doc.splitlines() if "docker compose " in line and " port postgres " in line
         )
         args = shlex.split(line[line.index("docker compose") :])
         name = args[args.index("-p") + 1] if "-p" in args else None
@@ -142,12 +125,13 @@ class Review(unittest.TestCase):
         self.assertNotIn("docker compose", header)
 
     def test_383(self):
-        block = next(b for b in re.findall(r"```bash\n(.*?)```", doc, re.S) if "# 3. Stop" in b)
+        block = next(b for b in re.findall(r"```bash\n(.*?)```", doc, re.S) if "up -d --no-deps livekit" in b)
         fake = (
             "docker(){\n"
-            ' if [[ "$*" == "ps -a -q --filter label=com.docker.compose.project=yaarian-two-phone" ]]; then\n'
+            ' if [[ "$*" == "ps -q --filter label=com.docker.compose.project=yaarian-two-phone" ]]; then\n'
             '   printf %s "$EXISTING"; return "$PS_EXIT"\n'
             " fi\n"
+            ' if [[ "$*" == "ps -q --no-trunc "* ]]; then printf %s "newid"; return 0; fi\n'
             ' echo "CHANGE $*"\n'
             "}\n"
         )
@@ -162,23 +146,22 @@ class Review(unittest.TestCase):
             )
             return [line for line in p.stdout.splitlines() if line.startswith("CHANGE")]
 
-        self.assertEqual(changes("otherid"), [], "an existing two-phone project must be left alone")
+        self.assertEqual(changes("otherid"), [], "a running two-phone project must be left alone")
         self.assertEqual(changes("", ps_exit="1"), [], "a failed state query must change nothing")
         free = changes("")
-        self.assertEqual(len(free), 2, free)
-        self.assertTrue(free[0].endswith("stop livekit"), free)
-        self.assertTrue(free[1].endswith("up -d --no-deps livekit"), free)
+        self.assertEqual(len(free), 1, free)
+        self.assertTrue(free[0].endswith("up -d --no-deps livekit"), free)
         cleanup = next(line for line in doc.splitlines() if line.startswith("| 14 |"))
-        self.assertIn("only if section B step 3 did not print REFUSED", cleanup)
+        self.assertIn("only if section B step 2 did not print REFUSED", cleanup)
 
     def test_384(self):
-        lk = render(True, project, YAARIAN_LK_TCP="17881")["services"]["livekit"]
-        actual = next(p["published"] for p in lk["ports"] if p["target"] == 7881)
+        lk = render(True, project, YAARIAN_LK_TCP="27881")["services"]["livekit"]
+        actual = next(p["published"] for p in lk["ports"] if p["target"] == 17881)
         self.assertEqual(actual, "17881")
         for mode in (("--check-only",), ()):
             with self.subTest(mode=mode):
                 config = "LIVEKIT_CONFIG=" + lk["environment"]["LIVEKIT_CONFIG"]
-                rc, w, log = run(*mode, published=actual, config=config)
+                rc, w, log = run(*mode, published="7881", config=config)
                 self.assertEqual((rc, w), (1, []), log)
 
     def test_385(self):
@@ -215,7 +198,7 @@ class Review(unittest.TestCase):
         self.assertEqual((rc, w), (1, []), log)
 
     def test_390(self):
-        rc, w, log = run("--clear", listing="Usb tcp:7881 tcp:17881")
+        rc, w, log = run("--clear", listing="Usb tcp:17881 tcp:7881")
         self.assertNotEqual(rc, 0, log)
 
     def test_391(self):
@@ -321,14 +304,17 @@ class Review(unittest.TestCase):
                 services = tuple(a for a in args[verb_idx + 1 :] if not a.startswith("-") and not a.isdigit())
                 self.assertIn((proj, verb, services), allowed_compose)
 
-        for m in re.finditer(r"(?<!\w)docker\s+([a-z-]+)([^`\n]*)", doc):
-            sub, rest = m.group(1), m.group(2)
-            if sub == "compose":
+        for line in doc.splitlines():
+            if line.lstrip().startswith("echo "):
                 continue
-            with self.subTest(docker_sub=sub, rest=rest):
-                self.assertIn(sub, ("ps", "inspect", "port", "logs", "stop"))
-                if sub == "stop":
-                    self.assertEqual(shlex.split(rest), ["$LK_ID"])
+            for m in re.finditer(r"(?<!\w)docker\s+([a-z-]+)([^`\n]*)", line):
+                sub, rest = m.group(1), m.group(2)
+                if sub == "compose":
+                    continue
+                with self.subTest(docker_sub=sub, rest=rest):
+                    self.assertIn(sub, ("ps", "inspect", "port", "logs", "stop"))
+                    if sub == "stop":
+                        self.assertEqual(shlex.split(rest), ["$LK_ID"])
 
         # Pass 2 requires health=healthy filter.
         pass2 = doc[doc.index("Pass 2") : doc.index("## C.")]

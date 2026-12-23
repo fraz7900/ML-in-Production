@@ -10,10 +10,10 @@ Do not record device names, serial numbers, phone numbers, hostnames or IP addre
 | --- | --- | --- |
 | O-1 | **Config resolved by `infra/docker-compose.two-phone.yml` (runtime not verified).** The base `infra/docker-compose.yml` stays unchanged for CI and other tests. The override sets `rtc.node_ip: "127.0.0.1"`, `rtc.use_external_ip: false` and `--node-ip 127.0.0.1` so LiveKit advertises `127.0.0.1` instead of the Docker bridge address. | Without the override, signalling connects but ICE to the advertised candidate fails: no audio (step 8 fails). Still to verify during the run. |
 | O-2 | The app has no consent toggle, call, ring or in-call audio UI yet (`NotYet.tsx` says calls arrive with T-018 and T-015). Steps 6 to 13 need a minimal dev-only flow. | Steps 6 to 13 cannot be run from the current screens; the run is BLOCKED there. |
-| O-3 | **Config resolved by `infra/docker-compose.two-phone.yml` (runtime not verified).** The override sets `rtc.force_tcp: true` and `rtc.tcp_port: 7881` (LiveKit v1.14.1 `mediatransportutil` `rtcconfig.RTCConfig.ForceTCP`, which skips UDP4/UDP6) and omits the UDP 7882 port mapping, so LiveKit offers ICE/TCP 7881 only. | Still to measure in step 8: whether both phones connect over ICE/TCP 7881, accept-to-first-audio time, and whether it exceeds the 15 s `peerConnectionTimeout`. |
+| O-3 | **Config resolved by `infra/docker-compose.two-phone.yml` (runtime not verified).** The override sets `rtc.force_tcp: true` and `rtc.tcp_port: 17881` (LiveKit v1.14.1 `rtcconfig.RTCConfig.ForceTCP`, skipping UDP) and omits UDP 7882, so LiveKit offers ICE/TCP 17881 only. | Still to measure in step 8: whether both phones connect over ICE/TCP 17881, accept-to-first-audio time, and whether it exceeds the 15 s `peerConnectionTimeout`. |
 | O-4 | `android.package` is still Expo's placeholder (`com.anonymous.yaarian`); fine for local installs only. | Informational. |
-| O-5 | The compose LiveKit publishes host ports from `YAARIAN_LK_PORT` / `YAARIAN_LK_TCP`, but LiveKit always advertises container port 7881 for ICE-TCP. The helper maps phone `7881` to `YAARIAN_LK_TCP`, so a non-default host TCP port works. The backend `LIVEKIT_URL` is used both by the backend and by the phone, so signalling stays on 7880 (the helper refuses another `YAARIAN_LK_PORT`, and the room probe uses 7880). | Avoid per-worktree port offsets for LiveKit signalling during this run. |
-| O-6 | Step 8 needs the transport and remote port of the selected media candidate pair on each phone. The dev-only flow of O-2 should print only those two values (from the peer connection `getStats()` selected candidate pair), never addresses. | Without it step 8 is BLOCKED, never PASS. |
+| O-5 | Fixed ports: signalling `17880` (`127.0.0.1:17880:7880`) and ICE/TCP `17881` (`127.0.0.1:17881:17881`) run beside the shared LiveKit on 7880/7881. LiveKit advertises its container port, so `rtc.tcp_port` is 17881 too. No `YAARIAN_LK_*` variables are used. | Avoid changing the two-phone LiveKit ports during this run. |
+| O-6 | Step 8 needs the transport and remote port of the selected media candidate pair on each phone. The dev-only flow of O-2 should print only those two values (from `getStats()` selected candidate pair), never addresses. | Without it step 8 is BLOCKED, never PASS. |
 
 If O-2 or O-6 are unresolved, or if the override for O-1/O-3 is not used, record the run as BLOCKED at the named step; do not improvise config.
 
@@ -35,82 +35,66 @@ read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo; export -
 
 ## B. Start the stack (T1, from `projects/yaarian/`)
 
-The override publishes the same host ports (7880, 7881) as the shared LiveKit, so the two cannot run together. The run
-therefore swaps only LiveKit: Postgres and Redis stay in the shared project `yaarian` and are never recreated, the
-shared `livekit` service is stopped (not removed), and LiveKit starts from both files in its own project
-`yaarian-two-phone`. Every Compose command here names its project with `-p`, so an exported
-`COMPOSE_PROJECT_NAME` has no effect. A plain `up` of the base file can then never recreate or undo the run (it fails
-on the busy ports instead). Anyone using the shared LiveKit loses it until step 14, so reserve the stack first.
-**However the run ends, once section B step 3 has run (it did not print REFUSED), always do step 14.**
-**Not verified:** this command sequence has not been run; review ran only the override on its own.
+The two-phone LiveKit runs beside the shared stack in its own Compose project `yaarian-two-phone` on host ports
+`17880` (signalling) and `17881` (ICE/TCP). Every Compose command names its project with `-p`, so an exported
+`COMPOSE_PROJECT_NAME` has no effect. **Shared services (`yaarian`: Postgres, Redis, and any shared LiveKit) are
+only read** — never stopped, started, restarted, recreated, or removed. If Postgres or Redis are not running, ask
+the stack owner to start them. **Not verified:** this command sequence has not been run on real containers.
 
 ```bash
 npm ci --ignore-scripts
 npm run build:shared
-# 1. Start Postgres and Redis of the shared project if needed; never recreate existing ones.
-docker compose -p yaarian -f infra/docker-compose.yml up -d --no-recreate postgres redis
+# 1. Read-only check: shared Postgres and Redis answer on loopback.
 docker compose -p yaarian -f infra/docker-compose.yml port postgres 5432
 docker compose -p yaarian -f infra/docker-compose.yml port redis 6379
 ```
 
-Go on only if the last two commands print `127.0.0.1:5432` and `127.0.0.1:6379` (or `127.0.0.1:` plus the
-port in the backend's `DATABASE_URL` / `REDIS_URL`). Anything else: stop here.
-
-Run step 2 on its own and read its output before going on:
+Go on only if those commands print `127.0.0.1:5432` and `127.0.0.1:6379` (or `127.0.0.1:` plus the port in the
+backend's `DATABASE_URL` / `REDIS_URL`). Anything else: stop here.
 
 ```bash
-# 2. Is the shared LiveKit running? A container id means yes, no id means no. The last line must be "exit 0".
-docker compose -p yaarian -f infra/docker-compose.yml --profile media ps --status running -q livekit; echo "exit $?"
-```
-
-Write "shared LiveKit running: yes/no" in your notes; step 14 needs it. Write this down on the first pass only; never
-change yes to no (after step 3 the command prints no id because this run stopped the container).
-
-```bash
-# 3. Stop only the shared LiveKit (frees 7880 and 7881), and only while no yaarian-two-phone container exists.
-if used="$(docker ps -a -q --filter label=com.docker.compose.project=yaarian-two-phone)" && [ -z "$used" ]; then
-  docker compose -p yaarian -f infra/docker-compose.yml --profile media stop livekit
-  # 4. Start LiveKit from both files in its own project.
+# 2. Refuse if a yaarian-two-phone container is already running; a stopped leftover is replaced by up.
+if running="$(docker ps -q --filter label=com.docker.compose.project=yaarian-two-phone)" && [ -z "$running" ]; then
   docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d --no-deps livekit
+  LK_ID="$(docker ps -q --no-trunc --filter label=com.docker.compose.project=yaarian-two-phone --filter label=com.docker.compose.service=livekit)"
+  echo "LK_ID=$LK_ID"
 else
-  echo "REFUSED: a yaarian-two-phone container exists, or docker failed; LiveKit was not touched"
+  echo "REFUSED: a yaarian-two-phone container is already running, or docker failed"
 fi
 ```
 
-**REFUSED** means another run, or a leftover of one, owns that project: stop here and do not do step 14. Its owner
-removes it with the two-phone commands of step 14.
+Note the printed `LK_ID` (full container ID) in your terminal; step 14 uses it to save the log and stop only this
+run's container. **REFUSED** means another run is active (or Docker failed): stop here and do not do step 14.
+
+Start the backend for this test with `LIVEKIT_URL=ws://127.0.0.1:17880` passed inline on the command below; the
+shared backend configuration is not edited:
 
 ```bash
-DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/backend
+DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:17880 npm run dev -w @yaarian/backend
 ```
 
-Use the default ports (backend 3000, LiveKit 7880/7881, Metro 8081; the two-phone override omits UDP 7882). To override one, keep the phone side fixed
-(3000, 7881, 8081) and set the matching host value: `PORT` for the backend with `YAARIAN_BACKEND_PORT` for the helper
-(and `EXPO_PUBLIC_API_URL` stays `http://127.0.0.1:3000` on the phone), the Metro `--port` with `YAARIAN_METRO_PORT`,
-and `YAARIAN_LK_TCP` for the host RTC TCP port (set it to the same value in T1 and T3). LiveKit signalling stays on 7880 everywhere (O-5). Set LiveKit
-API key and secret only if the backend README says they are not defaulted for development; never put real secrets in
-notes or results.
+To override the backend or Metro port, keep the phone side fixed (3000, 8081) and set `PORT` with
+`YAARIAN_BACKEND_PORT`, or Metro `--port` with `YAARIAN_METRO_PORT`. LiveKit stays on 17880/17881 (O-5).
 
-The backend stays in the foreground of T1, so run the Pass 1 and Pass 2 commands in T3, from `projects/yaarian/`.
+The backend stays in the foreground of T1, so run Pass 1 and Pass 2 in T3, from `projects/yaarian/`.
 
 Pass 1 (stack): `curl -fsS http://127.0.0.1:3000/health` succeeds; `docker compose -p yaarian -f infra/docker-compose.yml ps postgres redis`
 shows both healthy; and `docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media ps livekit`
 shows livekit healthy (wait for it; the health check runs every 10 s).
 
-Pass 2 (override applied, yes/no; do this before section D). Healthy services are equally true without the override, so check the running container itself:
+Pass 2 (override applied, yes/no; before section D): healthy services are equally true without the override, so check the running container itself:
 
 ```bash
 LK="$(docker ps -q --filter label=com.docker.compose.project=yaarian-two-phone --filter label=com.docker.compose.service=livekit --filter health=healthy)"
-docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$LK" | grep -c -x -F 'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$LK" | grep -c -x -F 'LIVEKIT_CONFIG={"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
 docker inspect --format '{{json .Config.Cmd}}' "$LK" | grep -c -F '"--node-ip","127.0.0.1"'
 docker port "$LK"
 ```
 
-Never print the `docker inspect` output without the `grep -c`: it holds the development key.
-YES only if `$LK` is exactly one container id, the two counts are `1` and `1`, and `docker port` prints exactly
-`7880/tcp -> 127.0.0.1:7880` and `7881/tcp -> 127.0.0.1:7881` (or your `YAARIAN_LK_TCP`), nothing else.
-Anything else (an empty `$LK`, an error, a `0`, another port line) means the override is not applied: record BLOCKED and
-stop; do not go on to section D, but do step 14.
+Never print the `docker inspect` output without `grep -c`: it holds the development key.
+YES only if `$LK` is one container id, the two counts are `1` and `1`, and `docker port` prints exactly
+`7880/tcp -> 127.0.0.1:17880` and `17881/tcp -> 127.0.0.1:17881`, nothing else.
+Anything else means the override is not applied: record BLOCKED, stop, and do step 14.
 The helper in section D repeats this check and refuses to continue when it fails.
 
 ## C. Build and install the dev client on both phones (T3, from `projects/yaarian/`)
@@ -145,14 +129,11 @@ T2, from `projects/yaarian/apps/mobile/`:
 EXPO_PUBLIC_APP_ENV=development npx expo start --dev-client --localhost --port 8081
 ```
 
-The helper reverses, per phone: backend 3000, LiveKit signalling 7880, LiveKit RTC TCP (phone 7881 to host
-`YAARIAN_LK_TCP`) and Metro 8081. It refuses a run unless the LiveKit container is healthy and publishes exactly 7880
-and 7881 (or `YAARIAN_LK_TCP`) on loopback. It also refuses when any of those four phone ports already has a reverse
-rule (run `--clear` first if it is from an earlier run), so every rule on them afterwards was created by this script and
-`--clear` removes only those. It does not reverse UDP 7882 on purpose, so audio must use the TCP fallback. Signalling stays
-`ws://127.0.0.1:7880` on the phone (loopback, development only). `--localhost` keeps Metro on loopback so nothing is
-served on the LAN. On each phone open the dev client, choose to enter a URL manually and type
-`http://127.0.0.1:8081`; it reaches Metro through the reverse rule.
+The helper reverses, per phone: backend 3000, LiveKit signalling 17880, LiveKit ICE/TCP 17881 and Metro 8081.
+It refuses unless the `yaarian-two-phone` LiveKit container is healthy and publishes exactly 17880 and 17881 on
+loopback, and refuses if any of those four phone ports already has a reverse rule (run `--clear` first). It does not
+reverse UDP 7882 on purpose. Signalling stays `ws://127.0.0.1:17880` on the phone. `--localhost` keeps Metro on
+loopback. On each phone open the dev client and type `http://127.0.0.1:8081`.
 
 Pass: the helper exits 0 and prints OK for both phones; Metro prints no LAN address; the dev client on each phone loads
 the app from `http://127.0.0.1:8081`.
@@ -164,12 +145,11 @@ phone A = "alice_test", phone B = "bob_test". Grant the microphone permission wh
 run. Record the time of each step in the results template. Steps 12 and 13 use the room probe below.
 
 Room probe (T3, from `projects/yaarian/services/backend/`; prints only a count, never names). Read the development key
-pair written in `infra/docker-compose.yml` with `read -rs`; the second command hands it to that one `node` process only,
-and neither value enters the shell history:
+pair written in `infra/docker-compose.yml` with `read -rs`; the second command hands it to that one `node` process only:
 
 ```bash
-read -rs -p "LiveKit key: " LK_KEY; echo; read -rs -p "LiveKit secret: " LK_SECRET; echo; export -n LK_KEY LK_SECRET
-LK_KEY="$LK_KEY" LK_SECRET="$LK_SECRET" node -e "import('livekit-server-sdk').then(async (m) => { const c = new m.RoomServiceClient('http://127.0.0.1:7880', process.env.LK_KEY, process.env.LK_SECRET); console.log('rooms:', (await c.listRooms()).length); })"
+read -rs -p "LiveKit key: " LK_KEY; echo; read -rs -p "LiveKit secret: " LK_SECRET; echo; export -n LK_KEY LK_SECRET; set +x
+LK_KEY="$LK_KEY" LK_SECRET="$LK_SECRET" node -e "import('livekit-server-sdk').then(async (m) => { const c = new m.RoomServiceClient('http://127.0.0.1:17880', process.env.LK_KEY, process.env.LK_SECRET); console.log('rooms:', (await c.listRooms()).length); })"
 ```
 
 `rooms: 0` means the call's room is gone. `room_cleanup_stuck` is not a substitute: it fires only after 5 failed
@@ -184,17 +164,17 @@ attempts or 60 s, so a room can remain with no warning.
 | 5 | Warm up: exchange at least 5 messages each (the quick route; the alternative is 24 h with one message each). | The chat shows all 10 messages on both phones, and the consent action refused in step 4 now succeeds. |
 | 6 | Mutual consent: A turns consent on; B does not yet. Then B turns it on. | A never sees B's toggle until both are on; after both on, calling is enabled on both. |
 | 7 | A calls B. B's phone rings. B accepts. | B is notified within 5 s of A starting the call; accepting takes both phones to the in-call state; no call to a non-friend is possible anywhere. |
-| 8 | Two-way audio: A speaks 10 s, then B speaks 10 s; then read the selected candidate pair on both phones (O-6) and note only its transport and remote port. | PASS needs clear voice both ways AND evidence on both phones (A and B) that the selected pair is ICE/TCP with remote port 7881. FAIL if either phone shows UDP or another port. BLOCKED if evidence is missing on either phone. Record time from accept to first audio and whether it exceeded 15 s. |
+| 8 | Two-way audio: A speaks 10 s, then B speaks 10 s; then read the selected candidate pair on both phones (O-6) and note only its transport and remote port. | PASS needs clear voice both ways AND evidence on both phones (A and B) that the selected pair is ICE/TCP with remote port 17881. FAIL if either phone shows UDP or another port. BLOCKED if evidence is missing on either phone. Record time from accept to first audio and whether it exceeded 15 s. |
 | 9 | End the step 8 call with A's end control (hang up) so no call stays open. Then revoke the microphone permission for the app on B in system settings, A calls B again and B accepts. | The app asks B for the permission; if denied it shows a clear message and publishes no audio; granting it makes audio work. When done, end this call too. |
 | 10 | Audio routing: call again from A (B accepts, permission granted). On A toggle earpiece and speaker twice. | Audio moves to the selected output each time within 2 s and the in-app indicator matches; B hears no echo loop. |
 | 11 | Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). First confirm A actually stopped hearing B. | Credit recovery only if the interruption was observed (A lost B's audio) and audio resumes within 10 s. If the call ends cleanly instead, record that and call again from A so a live two-way call exists for step 12. The app does not freeze. |
 | 12 | End: A ends the live call. Check each phone separately, then probe the room. | Immediately (at once, within 1 s) on each phone, judged per phone and apart from the other: its microphone stops (no mic indicator) and it leaves the room; the peer leaves within 3 s. Then room probe: `rooms: 0` within 65 s. A room still listed after 65 s is recorded PENDING, which withholds PASS. |
 | 13 | Block: A calls B again, B accepts, then A blocks B during the call. | Immediately (at once) A's phone stops its microphone and leaves; B's phone does the same within 5 s; the friendship and consent disappear on both; a new friend request from B to A is refused; A cannot call B. Then room probe: `rooms: 0` within 65 s, else PENDING. |
-| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"` (only if the section D helper got as far as its `adb reverse (TCP only)` step; otherwise this run added no rules; use the same `YAARIAN_*` values as in section D); stop Metro (T2) and the backend (T1); from `projects/yaarian/`, and only if section B step 3 did not print REFUSED, run `docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media stop livekit` and `docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media rm --force livekit` (they remove only the container this run created), then, only if you noted in section B that the shared LiveKit was running, `docker compose -p yaarian -f infra/docker-compose.yml --profile media start livekit` (it starts the stopped shared container and never recreates it; Postgres and Redis are left running, even if this run started them). Not verified: this sequence has not been run. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the two-phone LiveKit is stopped and removed and, if it was running before, the shared LiveKit answers on `http://127.0.0.1:7880` again. |
+| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"` (only if section D added rules; use the same `YAARIAN_BACKEND_PORT` / `YAARIAN_METRO_PORT` if set); stop Metro (T2) and backend (T1); from `projects/yaarian/`, only if section B step 2 did not print REFUSED and `LK_ID` is set, save its log to a git-ignored file under `data/` (`mkdir -p data && docker logs "$LK_ID" > data/two-phone-livekit.log 2>&1`), check it holds no token or key (`grep -Eic 'token|secret|devkey' data/two-phone-livekit.log`), then run `docker stop "$LK_ID"`. Nothing is removed. Not verified: this sequence has not been run on real containers. | The helper removes this run's mappings on both phones; the log is saved locally under `data/` (never committed or copied into results); only the noted container is stopped; shared services stay untouched. |
 
 Failure rule: if a step fails, note the step number, the symptom and the first error text (no hostnames, IPs or serials),
 then stop after two failed attempts at that step and continue with the next independent step only if it does not
-depend on it. However the run ends, once section B step 3 has run (it did not print REFUSED), always do step 14.
+depend on it. However the run ends, if section B step 2 started a container and noted `LK_ID`, always do step 14.
 
 ## F. Results template (copy into the ledger; fill every row)
 
@@ -227,6 +207,6 @@ Step 14 Cleanup:                     PASS / FAIL / BLOCKED   notes:
 
 Perceived audio quality (1 to 5) A to B / B to A:
 Any `room_cleanup_stuck` or `delivery_dropped` warning in the backend log: yes / no
-Overall: PASS only if steps 1 to 14 are all PASS (including step 8 ICE/TCP 7881 on both phones) / FAIL / BLOCKED / PENDING
+Overall: PASS only if steps 1 to 14 are all PASS (including step 8 ICE/TCP 17881 on both phones) / FAIL / BLOCKED / PENDING
 Problems and proposed config changes (no hostnames, IPs, serials or numbers):
 ```

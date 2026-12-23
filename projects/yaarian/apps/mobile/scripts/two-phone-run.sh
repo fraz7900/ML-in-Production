@@ -10,8 +10,8 @@
 set -u
 
 BACKEND_PORT="${YAARIAN_BACKEND_PORT:-3000}"   # host backend port; the phone always uses 3000 (app default origin)
-LK_PORT="${YAARIAN_LK_PORT:-7880}"             # LiveKit signalling; must stay 7880 (same on host, phone and room probe)
-LK_TCP="${YAARIAN_LK_TCP:-7881}"               # host RTC TCP port; the phone always uses 7881 (advertised ICE-TCP port)
+LK_PORT=17880                                  # LiveKit signalling; fixed on host, phone and room probe
+LK_TCP=17881                                   # LiveKit ICE/TCP; fixed on host, container and phone
 METRO_PORT="${YAARIAN_METRO_PORT:-8081}"       # host Metro port; the phone always uses 8081
 
 mode=run
@@ -32,19 +32,15 @@ ok() { echo "  OK    $1"; }
 bad() { echo "  FAIL  $1"; fail=1; }
 
 # Canonical decimal 1-65535 only (no leading zero, no regex characters), checked before any probe or write.
-for p in "$BACKEND_PORT" "$LK_PORT" "$LK_TCP" "$METRO_PORT"; do
+for p in "$BACKEND_PORT" "$METRO_PORT"; do
   if ! [[ "$p" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$p" -gt 65535 ]; then
     echo "  FAIL  invalid port '$p' (must be a plain decimal 1-65535)" >&2
     exit 1
   fi
 done
-if [ "$LK_PORT" != "7880" ]; then
-  echo "  FAIL  YAARIAN_LK_PORT must be 7880 for this run (LIVEKIT_URL, the phone and the room probe share it)" >&2
-  exit 1
-fi
 
 # Phone listener port : host target port, one pair per mapping this script owns.
-phone_ports=(3000 "$LK_PORT" 7881 8081)
+phone_ports=(3000 "$LK_PORT" "$LK_TCP" 8081)
 host_ports=("$BACKEND_PORT" "$LK_PORT" "$LK_TCP" "$METRO_PORT")
 for a in 0 1 2 3; do
   for b in 0 1 2 3; do
@@ -101,9 +97,9 @@ if command -v docker >/dev/null 2>&1; then
   lk_project=yaarian-two-phone
   lk_override="infra/docker-compose.two-phone.yml"
   # The override's LIVEKIT_CONFIG entry, compared whole. Inspect output holds the dev key: never print it.
-  lk_want='LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+  lk_want='LIVEKIT_CONFIG={"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
   lk_signal="7880/tcp -> 127.0.0.1:${LK_PORT}"
-  lk_media="7881/tcp -> 127.0.0.1:${LK_TCP}"
+  lk_media="${LK_TCP}/tcp -> 127.0.0.1:${LK_TCP}"
   if ! lk_id="$(docker ps -q --filter "label=com.docker.compose.project=${lk_project}" --filter "label=com.docker.compose.service=livekit" --filter health=healthy 2>/dev/null)"; then
     bad "could not ask docker whether LiveKit runs with ${lk_override} (project ${lk_project})"
   elif [ -z "$lk_id" ] || [[ "$lk_id" == *$'\n'* ]]; then
@@ -115,7 +111,7 @@ if command -v docker >/dev/null 2>&1; then
   elif [[ $'\n'"$lk_env"$'\n' != *$'\n'"$lk_want"$'\n'* || "$lk_cmd" != *'"--node-ip","127.0.0.1"'* ]]; then
     bad "LiveKit was NOT started with ${lk_override} (other LIVEKIT_CONFIG or node IP); restart it as in docs/two-phone-run.md section B"
   elif [ "$lk_ports" != "$lk_signal"$'\n'"$lk_media" ] && [ "$lk_ports" != "$lk_media"$'\n'"$lk_signal" ]; then
-    bad "LiveKit from ${lk_override} does not publish exactly 127.0.0.1:${LK_PORT} and 127.0.0.1:${LK_TCP} (same YAARIAN_LK_TCP as when it was started?)"
+    bad "LiveKit from ${lk_override} does not publish exactly 127.0.0.1:${LK_PORT} and 127.0.0.1:${LK_TCP}"
   else
     ok "LiveKit runs with ${lk_override}: healthy, force_tcp, node IP and published ports 127.0.0.1"
   fi
@@ -164,7 +160,7 @@ for i in 0 1; do
   for k in 0 1 2 3; do
     adb -s "$s" reverse --no-rebind "tcp:${phone_ports[$k]}" "tcp:${host_ports[$k]}" >/dev/null 2>&1 || r1=1
   done
-  if [ "$r1" -eq 0 ]; then ok "${labels[$i]}: reversed phone 3000->${BACKEND_PORT}, ${LK_PORT}, 7881->${LK_TCP}, 8081->${METRO_PORT}"; else bad "${labels[$i]}: an adb reverse failed (run --clear to remove what was added)"; fi
+  if [ "$r1" -eq 0 ]; then ok "${labels[$i]}: reversed phone 3000->${BACKEND_PORT}, ${LK_PORT}, ${LK_TCP}, 8081->${METRO_PORT}"; else bad "${labels[$i]}: an adb reverse failed (run --clear to remove what was added)"; fi
 done
 [ "$fail" -ne 0 ] && exit 1
 
