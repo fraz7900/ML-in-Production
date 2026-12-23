@@ -66,7 +66,7 @@ describe.skipIf(skipDbTests)("T-041 S5c3 the closing of an account ends its call
     [id])).rows[0]!;
   const told = (id: string) => events.mock.calls.filter(([, body]) => "callId" in body && body.callId === id)
     .flatMap(([accounts]) => accounts).sort();
-  // A 503 is asked again: see againOn503.
+  // A slow 503 is asked again: see againOn503.
   const close = async (who: Person, handle?: string) => (await againOn503(await people.closing(who, handle))).statusCode;
 
   // Both sockets are open when the closing commits.

@@ -6,6 +6,7 @@ import type { HTTPMethods } from "fastify";
 import type { Pool } from "pg";
 
 import type { buildApp } from "./app.js";
+import { REGISTRATION_BUDGET_MS } from "./auth/replace.js";
 import { seedPracticeCall } from "./test-practice-call.js";
 
 export type Person = RegisterResponse;
@@ -13,11 +14,16 @@ export interface TestCall { id: string; caller: Person; callee: Person; friendsh
 let counter = 0;
 
 // A closing waits for the key (0, 0), which belongs to the database and so to every suite of the test database: it can
-// answer 503 for what another test file holds. It is asked again, as the app would (F-T-041-1422).
+// answer 503 for what another test file holds (F-T-041-1422). A test then asks again, as a person would who taps again:
+// the app does not ask by itself. Only after a 503 that took that wait, which uses up a registration's whole budget: the
+// 5 s less 1 s of slack, so more than 4 s. A quicker 503 has another reason and stays a failure (F-T-041-1541).
+const KEY_WAIT_MS = REGISTRATION_BUDGET_MS - 1_000;
 export async function againOn503<T extends { statusCode: number }>(ask: () => PromiseLike<T>): Promise<T> {
-  let reply = await ask();
-  for (let again = 0; reply.statusCode === 503 && again < 3; again++) reply = await ask();
-  return reply;
+  for (let asked = 1; ; asked++) {
+    const started = performance.now();
+    const reply = await ask();
+    if (reply.statusCode !== 503 || performance.now() - started <= KEY_WAIT_MS || asked > 3) return reply;
+  }
 }
 
 export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {

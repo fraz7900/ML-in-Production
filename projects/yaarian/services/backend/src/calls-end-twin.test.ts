@@ -114,7 +114,7 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
   // S5c3 (design section 6): the closing of an account is compared the same way. The one wanted difference: it records the
   // room and leaves the close to the maintenance pass (every second), so until then a hang-up of the ended call answers 503,
   // as after the must-end loop. The app ends the call for its person before it asks, and drops that reply.
-  // The closing itself is asked again after a 503: see againOn503.
+  // The closing itself is asked again after a slow 503: see againOn503.
   const closes = (app: Started): Act => async (actor) =>
     expect((await againOn503(await app.people.closing(actor))).statusCode).toBe(201);
   type Looks = { looks: Array<{ name: string }> };
