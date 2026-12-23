@@ -8,8 +8,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { buildApp, startServer } from "./app.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
-import { retryRoomCleanup } from "./rooms/media.js";
-import type { Services } from "./services.js";
 import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -90,7 +88,7 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     const labels = new Map([[them.accountId, "<them>"], [actor.accountId, "<actor>"], [them.handle, "<their handle>"],
       [actor.handle, "<actor's handle>"], [call.id, "<call>"], [call.friendshipId ?? "", "<friendship>"], [request?.id ?? "", "<request>"], [call.requestId ?? "", "<talk request>"]]);
     return plain({ ...await stretch(), looks, request }, labels) as
-      { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ body: { state?: string } }>; request?: object };
+      { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ name: string; body: { state?: string } }>; request?: object };
   }
 
   const succeeds = async (reply: PromiseLike<{ statusCode: number }>) => expect([200, 204]).toContain((await reply).statusCode);
@@ -113,13 +111,12 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     expect(await record(app, setup, byCaller, blocks(app))).toStrictEqual(ordinary);
   });
 
-  // S5c3 (design section 6): the closing of an account is compared the same way. It records the room and leaves the close to
-  // the maintenance pass, which runs every second: until then the other person's hang-up answers 503.
-  const cleanup = () => retryRoomCleanup({ pool: suite.pool, media: idleMedia, warnRoomCleanup: () => undefined } as unknown as Services);
-  const closes = (app: Started): Act => async (actor) => {
-    expect((await (await app.people.closing(actor))()).statusCode).toBe(201);
-    await cleanup();
-  };
+  // S5c3 (design section 6): the closing of an account is compared the same way. The one wanted difference: it records the
+  // room and leaves the close to the maintenance pass (every second), so until then a hang-up of the ended call answers 503,
+  // as after the must-end loop. The app ends the call for its person before it asks, and drops that reply.
+  const closes = (app: Started): Act => async (actor) => expect((await (await app.people.closing(actor))()).statusCode).toBe(201);
+  type Looks = { looks: Array<{ name: string }> };
+  const butEnd = (got: Looks) => ({ ...got, looks: got.looks.filter((look) => look.name !== "end") });
 
   it.each([
     ["friend ringing, the caller cancels or closes the account", "ringing", true, "cancel", "call.cancelled"],
@@ -133,7 +130,10 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     const setup = () => kind === "practice" ? app.people.practiceCall() : app.people.friendCall(kind);
     const ordinary = await record(app, setup, byCaller, does(app, name));
     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
-    expect(await record(app, setup, byCaller, closes(app))).toStrictEqual(ordinary);
+    const closed = await record(app, setup, byCaller, closes(app));
+    if (type !== "call.ended") return expect(closed).toStrictEqual(ordinary);
+    expect(butEnd(closed)).toStrictEqual(butEnd(ordinary));
+    expect(closed.looks.find((look) => look.name === "end")).toMatchObject({ statusCode: 503, body: { error: "internal" } });
   });
 
   // The one wanted difference (design section 3, row 23; D-363): an open friend request between the two ends with the block.
