@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "44bb19af-f5ac-4bdc-a8d2-51f131517ba2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T05:07:09.041988+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Full review of 95e56380...3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6. Three files, +16/-10. Removing JSDoc leaves identical production sources and the emitted JS matches without comments. The sole test change adds one offset expiry. An offset-permitting renewal schema passed the old 267 contract tests and failed exactly the new case. Renewal before expiry with no lifetime cap and sign-out match T-033 and D-269, with no renewal route at this head. The binding comment matches design §3 and the helper's four comparisons. Join covers participant_joined, including a fresh event after a drop. calls/routes.ts:245–297,387–391,432 validates ring creation and each socket/VoIP dispatch. Lines 491–526 check callee, cleanup on first acceptance, session on retry and ring expiry at UPDATE. See 301 for the reply qualification. rooms/routes.ts:46–126 checks the callee session, cleanup, generation and signed expiry against the deadline. rooms/join-check.ts:112–134 checks identity, readiness, generation, cleanup and deadline. Known exclusions omitted. Shared build, typecheck and 364 tests passed. Recheck with python3 data/astra-fresh-301/compare.py and python3 data/astra-fresh-301/mutate.py. No database or live media.",
+    "findings": [
+      {
+        "id": "F-T-041-301",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 338,
+        "title": "Winning-session retry can still return 503 while the call is live",
+        "evidence": "[missing context] The promise that the accepting session gets the same call survives from the base even after adding the running-call condition. calls/routes.ts:501–505 selects that row, but 536–540 runs prepareRoom when readiness is absent. With an ambiguous create and no matching room, 213–221 returns the still-accepted row and 538 throws 503. The handler with stubbed I/O reproduced 503, 409 for a different session and the original ID once ready. backend.test.ts:1547–1548 also expects two 503s. Say only the winning session can retry, a successful retry returns that same call, and unresolved provisioning can still yield 503.",
+        "test": "data/astra-fresh-301/retry.cjs",
+        "decision": null
+      }
+    ]
+  }
+}

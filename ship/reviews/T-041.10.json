@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "1985088b3e06a61837045be4cca973b0ccae490a",
+  "base": "c4dbf8a9273854625c08bcb643a19d3221c4256e",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "44bb19af-f5ac-4bdc-a8d2-51f131517ba2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T05:07:09.110575+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh D-286 delta review of c4dbf8a9..1985088b3e06a61837045be4cca973b0ccae490a. The talk files match merge f066fbbc. Current line references use 3fd359d4, whose only further talk changes are comments. All three original MAJORs are answered in S1. No forbidden call grant with complete truthful facts. Exactly one grant per supported practice stage across 29,696 Boolean vectors. Practice ring and all five open stages denied. Pair exclusion has no independent current safety predicate in the supplied rules. See 302 for the directional limit ambiguity at creation. A positive decision alone cannot authorize a call. The server must supply the authenticated actor, distinct target, validated prompt, fresh binding and time facts, and enforce atomic consumption and live slots. Friend checks remain split with the routes. The retry wording is tracked once in the #198 report. Shared build, typecheck and 364 tests passed. Node check.mjs and Python mutate.py under data/astra-fresh-301 reproduce the probes. All seven #193 mutations failed their targeted tests. No database, later route execution, concurrency or LiveKit verification.",
+    "findings": [
+      {
+        "id": "F-T-041-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 142,
+        "title": "Acceptance binds the action to the stored request and proposed call",
+        "evidence": "[ordinary mistake] Lines 96 and 137–143 require path and body agreement on every action and compare the submitted request ID, kind and ordered roles to the stored request. Lines 204–205 and 309 require the result. All 15 mismatches denied. Removing the ID comparison failed talk.test.ts:167. S6 must enforce the path check before retries too.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-22",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 152,
+        "title": "Current safety exclusions are covered by existing facts",
+        "evidence": "[missing context] Design §3 names pairExcluded but defines no additional source. D-276 expressly permits existing friends. Design §2.1 provides account restrictions and a pending-pair cap. Blocks, restrictions and limits each deny request and accept at lines 270–276 and 294–314. No rule makes a report or past decline alone a ban. This resolution assumes the pair cap is applied in both directions at creation. See 302. Authentication, distinct accounts and a fixed prompt remain construction checks.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-23",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 212,
+        "title": "First acceptance rechecks the current cap",
+        "evidence": "[ordinary mistake] The required withinLimits counts the pending request once. False yields over_limit at line 312. Removing only this second guard failed the accept test. The separate retry uses token facts.",
+        "test": "data/astra-fresh-301/mutate.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 175,
+        "title": "Current binding and deadlines are specified",
+        "evidence": "[ordinary mistake] Lines 175–180 require accepted status, the reverse call link, current accepted state and denial at or after the deadline or on missing time. Lines 202–203 include expiry equality. Lines 362–364 require teardown at timeout and on unknown kind. The helper alone accepts matching IDs on a closed request, so the extra facts matter.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 335,
+        "title": "Friend route responsibilities are distinguished",
+        "evidence": "[missing context] The delta separates delivery, retry, mint and join from the two unchanged friend rules. Current lines 335–341 clarify fresh ring authorization, first-accept cleanup, retry session and token expiry. Compared calls/routes.ts:245–297,491–540, rooms/routes.ts:46–126 and rooms/join-check.ts:112–134. The remaining retry wording issue is recorded once as 301.",
+        "test": "data/astra-fresh-301/retry.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-26",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 48,
+        "title": "Creation key scope and changed payload are specified",
+        "evidence": "[ordinary mistake] Lines 48–49 match design §5.2. The signed-in requester owns the key. Changing target, kind, language or prompt means 409 conflict. S6 must implement the lookup.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-27",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 55,
+        "title": "Server withdrawal has a neutral projection",
+        "evidence": "[missing context] Lines 55–61 reserve cancelled for the requester and specify closed for withdrawal and 409 not_available for partner refusals. The S2 brief §2 distinguishes stored causes. S6 still owns projection and response mapping.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-28",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 282,
+        "title": "Participant and credential refusals precede pair reasons",
+        "evidence": "[ordinary mistake] Lines 282–287 and 316–325 check membership then session or identity. Exhaustive participant cases returned other_session or identity_invalid before simultaneous pair failures.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-29",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 20,
+        "title": "A new join event reuses join",
+        "evidence": "[missing context] The contract explicitly folds rejoin into join. The literal rejoin remains unknown_stage despite the separate spelling in design §3. S4 must dispatch join for each participant_joined. This is a documented mapping and fails closed if miscalled.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-30",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 88,
+        "title": "Independent tests detect the five earlier surviving changes",
+        "evidence": "[ordinary mistake] Against copies of 1985088b the suite failed separately for arbitrary read prompts, unrestricted push IDs, an optional declineReason, eager facts access and reversed friend reason precedence. The control passed.",
+        "test": "data/astra-fresh-301/mutate.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 152,
+        "title": "Own fields are a caller precondition",
+        "evidence": "[ordinary mistake] The documentation option is implemented at line 152. Object.create(validAcceptFacts) still grants with zero own fields. Adapters must construct plain records with own fields. Zod does not enforce this assumption.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 153,
+        "title": "The per-person limit leaves reverse pending requests ambiguous",
+        "evidence": "[missing context] The new explanation points to withinLimits. Line 187 describes the requester's limits on sends to this person. With A to B pending and B having sent nothing, B to A passes an outbound-only count and returns eligible. Design §2.1 pending_talk_request_pair and S2 test 6 allow only one pending request in either direction. Counting the unordered pair returns over_limit. Specify that the pair cap covers both directions on creation and excludes a second charge at accept, or explicitly assign that uniqueness check to the insert. This is a request projection ambiguity. The planned index prevents a second pending row and no forbidden call was shown.",
+        "test": "data/astra-fresh-301/check.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
