@@ -10,18 +10,31 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 vi.mock("./rooms/occupancy.js", { spy: true });
 
-// One accepted call that nobody is in at any look: every visit is over before the next one.
+// One accepted call. Unless a test says otherwise, nobody is in it at any look: every visit is over before the next one.
 function world() {
   const occupancy = createOccupancy();
   let sid: string | null = "r1";
   let live = true;
   let due = false;
+  let down = false;
+  let inside: string[] = [];
+  let during = (): void => undefined;
   const services = {
     pool: {
       query: async () => ({ rows: live ? [{ id: "c", room_sid: sid }] : [] }),
       connect: async () => { due = true; throw new Error("due"); },
     },
-    media: { rooms: async () => (sid ? [{ name: "c" }] : []), participants: async () => [] },
+    media: {
+      rooms: async () => { if (down) throw new Error("LiveKit"); return sid ? [{ name: "c" }] : []; },
+      // The answer is read first, so that what happens during the question is not in it.
+      participants: async () => {
+        const answer = inside.map((identity) => ({ identity }));
+        const then = during;
+        during = () => undefined;
+        then();
+        return answer;
+      },
+    },
   } as unknown as Services;
   const look = async (second: number) => {
     due = false;
@@ -33,6 +46,10 @@ function world() {
     visit: (who: string) => occupancy.arrived("c", who),
     room: (next: string | null) => { sid = next; },
     listed: (next: boolean) => { live = next; },
+    silent: (next: boolean) => { down = next; },
+    inside: (...next: string[]) => { inside = next; },
+    // Once, while the next question is on its way.
+    during: (action: () => void) => { during = action; },
     // Looks every 3 seconds from `second` on, and says when the call is due.
     async dueAt(second: number) {
       for (let at = second; at <= 150; at += 3) if (await look(at)) return at;
@@ -80,6 +97,32 @@ describe("T-041 S5c3 who has arrived in a call", () => {
       w.visit("a"); // as somebody new
       expect(await w.dueAt(30)).toBe(60);
     });
+
+  it("starts no wait with an answer that misses somebody just let into the new room, also after a silence (1441)", async () => {
+    const w = world();
+    w.visit("a");
+    w.visit("b");
+    await looks(w, 0, 0);
+    w.room("r2");
+    w.inside("a");
+    await looks(w, 3, 6); // a wait runs in the new room
+    w.silent(true);
+    await looks(w, 9, 18); // and is too old after this
+    w.silent(false);
+    w.during(() => w.visit("b"));
+    await looks(w, 21, 21);
+    expect(await w.dueAt(24)).toBe(54);
+  });
+
+  it("keeps the wait that runs in the new room when somebody returns during a question (1442)", async () => {
+    const w = world();
+    w.visit("a");
+    await looks(w, 0, 3);
+    w.room("r2");
+    await looks(w, 6, 12);
+    w.during(() => w.visit("a"));
+    expect(await w.dueAt(15)).toBe(36);
+  });
 
   it("ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later", async () => {
     let seed = 41_105;

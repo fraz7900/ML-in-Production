@@ -87,11 +87,11 @@ export function createOccupancy(): Occupancy {
     const watch = watches.get(call.id) as Watch; // look() set it down before the question
     // Being alone begins anew with each person's first arrival, never with a return.
     const firstArrival = [...people].some((identity) => !arrived.get(call.id)?.has(identity));
-    // An answer without a newcomer was read before they came: no wait starts with it. A wait that runs is left alone:
-    // somebody new to the call has ended it already, and a return into a new room moves nothing.
-    const tooOld = !watch.alone && [...watch.newcomers].some((identity) => !people.has(identity));
     const running = watch.alone && !firstArrival && answered - watch.alone.last <= MAX_LOOK_GAP_MS
       ? watch.alone : undefined;
+    // An answer without a newcomer was read before they came: no wait starts with it, also none in place of one that is
+    // too old by now (F-T-041-1441). A wait that runs on is left alone: a return into a new room moves nothing.
+    const tooOld = !running && [...watch.newcomers].some((identity) => !people.has(identity));
     const alone = people.size >= 2 || tooOld ? undefined : { since: running?.since ?? answered, asked, last: answered };
     note(call.id, people);
     watches.set(call.id, { ...watch, seen: new Set([...watch.seen, ...people]), shown: people, alone });
