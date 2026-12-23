@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "6923a63bf29edfad163de72c52e30d5b4070763c",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ea4bbd36-6a69-4b4a-8754-ae6f1898498b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:11:51.790175+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6923a63b against 8b8ba26e, delta from a46b520c. No open gating findings. One worker, 23/23 unmodified marker tests passed. Earlier Astra schedule green on base and head, red on a46b520c. The two timing extremes below require injected delays. The new filter matches the fix brief. A4 compares normalized differences, so it does not prove exact routing or counts for identical faults on both runs. No other merge concern in the CI worker configuration or startup hang limits. PR summary now describes the base diff and rounds. For precision the original Astra probe releases the SELECT just before entering ringing(), not after ringing() returns as the verification row suggests. I did not independently check the author's variant or historical numbers, the full suite, four-worker load or GitHub. Reproductions kept in this worktree per brief.",
+    "findings": [
+      {
+        "id": "F-T-047-41",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "Earlier ring no longer spoils A4 setup",
+        "evidence": "[ordinary mistake] The prior Astra gate held the eligibility result for 161 ms on a46b520c. Its first snapshot had old and own versus own alone. Both selected tests passed at base and head. Earlier IDs are committed before the query and remain present in this isolated suite.",
+        "test": "python3 data/t047-s1-astra-r2.py (head, base, prev)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "Earlier call excluded regardless of arrival order",
+        "evidence": "[missing context] A push before the clear is discarded, one after it but before capture is excluded by ID, and a later one cannot mutate the copied array. The next run refreshes the set.",
+        "test": "python3 data/t047-s1-astra-r2.py (head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 464,
+        "title": "Poll covers the 1.5 s push timer",
+        "evidence": "[ordinary mistake] A 1400 ms eligibility result delay now passes. The 1600 ms limit covers the sender timer, subject to the separate overall deadline in F-T-047-81.",
+        "test": "python3 data/t047-s1-astra-r2.py (slow)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Summary now compares against main",
+        "evidence": "[ordinary mistake] One poll added, clear moved, earlier IDs excluded and original comparisons retained.",
+        "test": "git diff 8b8ba26e 6923a63b",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Base and intermediate changes distinguished",
+        "evidence": "[ordinary mistake] The summary identifies the three orders, and separates two completed rounds and two fix passes before this check.",
+        "test": "git diff 8b8ba26e 6923a63b",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "S3 worker-count verification recorded",
+        "evidence": "[missing context] The requested S3 note requires evidence from a run. No S1 configuration change requested.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-81",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 464,
+        "title": "Slow push plus WebSocket setup can exhaust the ring",
+        "evidence": "[missing context] The 2000 ms starts before INSERT (calls/routes.ts:448). Polling alone took 1421 ms in the combined case. Adding 650 ms before watch led to HTTP 409 at 2246 ms after ringing() returned. Base passed with the same delays. No individual explicit wait exceeds 2 s, but they share no deadline. This required two artificial stalls. Consider overlapping watch with polling. ",
+        "test": "python3 data/t047-s1-astra-r2.py (slow, combined, combinedBase)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "An old ID can mask a misdirected extra push",
+        "evidence": "[missing context] Second-run duplicate, extra to caller and synthetic different kind without ID all failed the comparison as intended. A synthetic extra to the current caller with the first call ID passed. The filter checks only the ID, exactly as specified. This needs a malformed association absent from the current sender. Matching old ID and original callee would narrow the exclusion. VoipPushPayload permits only call.ringing with an ID.",
+        "test": "python3 data/t047-s1-astra-r2.py (duplicate, otherAccount, noId, oldId)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-83",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "Late delivery warning can enter A4 logs",
+        "evidence": "[ordinary mistake] Holding the earlier SELECT through its sender timeout and pausing 1450 ms after log reset produced delivery_dropped in only the first snapshot at both base and head. Earlier standard pushes target other accounts and are excluded from the byte comparison at lines 493–494. The separate canary scan still reads all standard entries.",
+        "test": "python3 data/t047-s1-astra-r2.py (warnHead, warnBase)",
+        "decision": null
+      }
+    ]
+  }
+}
