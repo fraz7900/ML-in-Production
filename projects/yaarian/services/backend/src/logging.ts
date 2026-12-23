@@ -7,7 +7,7 @@ import { ERROR_CODES } from "./http.js";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused",
+  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
@@ -74,6 +74,7 @@ export function createLogging(write: (line: string) => void) {
       logger.warn({ [key]: { error: code } });
     },
     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+    warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
     /** Fixed code and fixed reason only: never a call, account, handle or language. */
     warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
