@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "be03811492c7c6ca988bd6c8f65649f08ce3e35e",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "5229414c-b12a-4db3-bf1c-5fd336897b97"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:36:14.227170+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at be03811492c7c6ca988bd6c8f65649f08ce3e35e (object 50b8f35e..HEAD). No BLOCKER, no MAJOR. Findings 261, 262, 263 and 281 are fixed as written; 228 only in part: the verdict inside the new function is tested, its use in the live flow is not. No recorded good run fails: all 6 recorded peer results of 3 real LiveKit runs pass, and so do 8 constructed good runs (two of them replaced connections). One small regression: if the connection is lost during the tones, the TCP proof now ends with 1 and an internal message instead of 2 and 'generated audio did not reach both LiveKit peers'. It still fails, so no false pass. One known gap stays from the third case of 263 (two transports on one side). Broken copies: media 15 of 20 caught, script 6 of 6 caught; both controls green (27 media tests, 14 script tests). Not verified: real LiveKit, real Docker, phones, scripts/check.sh, the full suites, the compose-file test, and the C++/Rust source of the media library (node_modules holds only its binary).",
+    "findings": [
+      {
+        "id": "F-T-039-761",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 465,
+        "title": "A connection lost during the tones now hides the tone failure in the TCP proof",
+        "evidence": "[ordinary mistake] Before this change assertTonesHeard(results) ran first and the second statistics were read only after it. Now both getRtcStats() calls run before the verdict. @livekit/rtc-node 1.2.4 throws 'getRtcStats requires a connected room' when the room is no longer connected (src/room.ts:237). With a double of the library whose connection ends during the tones: base gives exit 2 and 'generated audio did not reach both LiveKit peers'; HEAD gives exit 1 and 'getRtcStats requires a connected room'. e2e-media-tcp.ts:111 uses code 2 to say that the audio did not arrive, so the person now sees only 'media verification failed (exit code 1)'. Also, getRtcStats has no time limit of its own, so if the library does not answer, the run would wait for the 30 s kill (read, not run). MINOR: the proof still fails, and the plain run without E2E_EXPECT_TCP_PORT is unchanged. Fix: call assertTonesHeard(results) before the second look, or give verifyPostToneStats a function that reads the second look after the verdict.",
+        "test": "data/s43c-opus-r1/run.py live (case lost; double in data/s43c-opus-r1/fake-rtc)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 468,
+        "title": "The use of the tone verdict in the live flow can still be taken out with all tests green",
+        "evidence": "[ordinary mistake] The breakage named in the finding is now caught: without assertTonesHeard inside verifyPostToneStats one test is red. But the call moved one level up and that level has no test. Two copies pass all 27 tests: verifyPostToneStats([], ...) in place of results, and the whole loop at 468-470 removed. With the first copy and a double whose receivers hear nothing, the live flow prints two TCP_CHECK lines and ends with 0, a false pass. The code is right today. Fix: a test that runs the live flow with a double of the media library (data/s43c-opus-r1/fake-rtc is one), or at least let assertTonesHeard refuse an empty list; that catches the first copy only.",
+        "test": "data/s43c-opus-r1/run.py media and live",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-762",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 330,
+        "title": "Third case of 263 is still there: with two transports on one side, growth of one covers the audio of the other",
+        "evidence": "[missing context] 263 named three cases; its proposed fix and the brief cover the first two. Statistics with transports T and U on one side, all 7000 audio bytes on U, pair of T +20000, pair of U +1: the check passes. Bytes are added up per side, not per transport. All three recorded real runs have exactly one transport, T01, on the publisher side and none on the subscriber side, so this is hardening. The PR text does not say that this case is left. Fix: refuse more than one transport per side, or compare per transport; or say in the text that it stays.",
+        "test": "data/s43c-opus-r1/probes.mts, line '263 third case'",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-763",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media-tcp.test.ts",
+        "line": 272,
+        "title": "Three parts of the new 263 rule can be broken without a failing test",
+        "evidence": "[ordinary mistake] The code is right in all three; only the tests are thin. These copies pass all 27 tests: (1) received audio on an unchecked transport tolerated (the test uses only outboundRtp there); (2) sent audio on a side without connections tolerated (the test uses only inboundRtp there); (3) entries without any traffic refused as well, which could fail a good run with an unused entry. Fix: one case each for the other direction, and one good run with a zero entry without connection id.",
+        "test": "data/s43c-opus-r1/run.py media",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-764",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "line": 526,
+        "title": "The killed-start test can read the process number before it is written",
+        "evidence": "[ordinary mistake] Read, not reproduced; the test passed in every run where the lock code was intact. The test waits until compose-pid exists, but the shell creates the file before echo fills it. An empty file gives Number('') = 0, and process.kill(0, 0) always succeeds, so the last loop waits its full 5 s; no own time limit is set, and Jest's default is also 5 s. It would be a rare false red, never a false green. The double writes the file at line 81. Fix: wait until the file has a number in it.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-765",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "data/pr-t039-s4-3c-body.md",
+        "line": 10,
+        "title": "The PR text leaves out the changed order and has one wrong line count",
+        "evidence": "[ordinary mistake] (1) It describes verifyPostToneStats as an extraction, but does not say that the second statistics are now read before the tone verdict (F-T-039-761). (2) It gives e2e-media.ts +54/-12; git diff --numstat 50b8f35e..HEAD says +55/-11. The other three files and the total +248/-15 are right. The rest that I checked is true: 27 media tests, the typecheck of scripts, lint of the three changed TypeScript files, and the breakages I repeated.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media-tcp.test.ts",
+        "line": 207,
+        "title": "Rules that could be taken out without a failing test",
+        "evidence": "[ordinary mistake] Repeated 8 media and 4 script breakages (one direction not compared, sides summed, growth, retired pair, two LIVEKIT_CONFIG entries, lock released before compose, lock not inherited by compose, lock file in the checkout): each turns its test red. The remaining item, the call of assertTonesHeard, is followed under F-T-039-228. No existing test was changed; the docker double only got optional switches.",
+        "test": "data/s43c-opus-r1/run.py media and script",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 28,
+        "title": "check and stop without node",
+        "evidence": "[missing context] With the earlier probes and a node double that always exits 127, like a missing command: check and stop end with 1 and 'ERROR: Could not run node.', and the container keeps running. A node that exits 3 no longer looks like 'another run' (now 1). Output that is not JSON is no longer printed. All other probe results, including the killed start, give the same exit codes and answers as the recorded earlier output. Both changes have a test that turns red without them.",
+        "test": "data/s43c-opus-r1/lock-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 234,
+        "title": "Audio that belongs to no checked transport",
+        "evidence": "[missing context] Audio with traffic on an unknown, missing or empty transport id, and audio on a side without connections, is refused in the final look for both directions. A good run does not fail by it in any case I could base on real data: in 3 recorded runs every audio entry names T01 in both looks; an inbound entry that is missing in the first look passes; entries without traffic pass; audio skipped in the first look and counted in full later passes with the recorded byte counts. The third case is F-T-039-762.",
+        "test": "data/s43c-opus-r1/probes.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 328,
+        "title": "Losing nomination while still listed",
+        "evidence": "[ordinary mistake] The case of the finding is refused now ('fell below'). Good runs with a pair that lost its nomination, idle or replaced after it carried traffic, still pass, and a replaced pair that is gone from the list still passes by rule 229. The test turns red when only active pairs are compared.",
+        "test": "data/s43c-opus-r1/probes.mts",
+        "decision": null
+      }
+    ]
+  }
+}
