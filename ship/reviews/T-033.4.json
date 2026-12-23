@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "25ced85f81b740c33e757baae981ce70a8ba639d",
+  "base": "b951263999135376947be4c0634d169599905f3e",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "db1bb945-d6b3-4036-8dea-6c5b820f7830"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T01:56:37.098706+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 25ced85f81b740c33e757baae981ce70a8ba639d (round 2, delta 98fdfee1..25ced85f). F-T-033-21, 22, 23 and 24 are fixed; F-T-033-25 stays open for the app slice. One new MINOR about the committed tests, nothing gating. The renewal now locks the session row first and reads the database clock in a second statement, after the wait, so the clock read cannot be stale from waiting. Checked with holders that share-lock, delete, roll back a delete, expire, extend, and roll back an extension while the old expiry passes, and with sign-out queued before and after the renewal: no expired or signed-out session is revived. By reading, the new transaction cannot deadlock with delivery.ts or sign-out: it waits for one row lock only, holds nothing else while waiting, and the UPDATE needs no stronger lock. 40 real socket deliveries running alongside 10 renewals, then 4 more messages racing a sign-out, gave no 500, deadlock or dropped-delivery log. The limits are kept: 2.5 s connection checkout and 12 s per statement; a held lock gives 500 after 12.0 s with the expiry unchanged. A 401 at either point rolls back, frees the row and returns the connection. Not a finding: the expiry is checked a moment before COMMIT, so a session that expires in that gap can get 401 on another request and still be renewed; the renewal was decided while the session was valid, and the old single statement had a similar gap. No existing test was weakened, and the delta changes only the five named files.",
+    "findings": [
+      {
+        "id": "F-T-033-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 72,
+        "title": "Renewal revives a session that expired while the UPDATE waited for a row lock held by a delivery",
+        "evidence": "Fixed by SELECT ... FOR NO KEY UPDATE followed by the UPDATE in one transact(). Round-1 probe A passes on the head and fails again when the lock is removed or weakened to FOR KEY SHARE. Round-2 probes J1, J2, K and K2 cover the other orders of waiting: sign-out queued before or after the renewal, and a holder that deletes, rolls back a delete, expires, extends, or rolls back an extension while the old expiry passes. All pass.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 416,
+        "title": "Three wrong implementations of renewal pass all eight tests",
+        "evidence": "New test 9 fails for each of the three on its own: limit per session (200 instead of 429), limit checked after the UPDATE (the refused session's expiry moved), and renewal of every session of the account (the other session's expiry moved). Committed probe I also fails for all three, and probe H for the last.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-23",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 178,
+        "title": "F-T-034-25 is not fixed, although commit 0bf7cd27 names it; F-T-034-23 is fixed",
+        "evidence": "The lookupSession mock that erased earlier queries is gone, and the file is identical to the saved T-034 version. With a pool.query placed before the session check in GET /v1/profiles/:accountId, 'rejects rate-limited reads before issuing any database query after the session check' now fails (query called once). This also closes F-T-034-25. F-T-034-23 is still caught: when profile reads also use the discovery limit, 3 tests fail.",
+        "test": "data/pr185-opus/repro/pr176-fixed-limits.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 19,
+        "title": "The backend README does not list the two new routes",
+        "evidence": "Both rows are in the route table and two sentences were added above it. Each added statement matches the code and a passing test: 30 days from the database clock, same token, { expiresAt }, empty 204, only the current session ends, an active call is not ended. The rest of the README is outside the delta and was not checked sentence by sentence.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-25",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 486,
+        "title": "Signing out during a call leaves the call running on the server",
+        "evidence": "Left open as instructed; it belongs to the app slice (S3). The delta does not touch calls/ or rooms/, and the README now says that sign-out does not end an active call.",
+        "test": "data/pr185-opus/repro/pr185-opus.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+        "line": 147,
+        "title": "Committed probe E spends 12 s holding a lock but does not check how the renewal ends",
+        "evidence": "By reading: probe E only prints the status, body and time of both replies with console.info; its one assertion is that the sign-out session still works. A renewal that answered 200, or hung for longer within the 30 s test limit, would pass. Round-2 probe N makes the missing checks for renewal (500 internal, 11.5 to 13.5 s, expiry unchanged, connection returned) and passes on the head. Suggested fix: move those assertions into probe E. Two comments are also out of date: line 1 still says to copy the file into the folder it is now in, and session-routes.test.ts:208 says the renewal blocks on the UPDATE, but it now blocks on the SELECT ... FOR NO KEY UPDATE.",
+        "test": "data/pr185-opus-r2/repro/pr185-opus-r2.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
