@@ -55,6 +55,14 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 **For a rollback past migration 030**, stop the newer server, then run `UPDATE friend_requests SET status = 'expired' WHERE held AND status = 'pending';`, then start the older one. The older server does not know `held` and would show those requests to the people who must not get them, who could accept them; a request that the newer server stores after the statement would be one of those. After the statement the app shows none of them, because it lists pending requests only, but the older server still returns them, as `expired`, in their recipient's list. It also has no line rule: the living account finds the person again.
 
+## Who is shown without a sign-in
+
+An account whose owner signed out, or whose sign-in ran out, cannot answer anybody, so strangers no longer see it (T-048 S6): it is missing from their discovery, and its profile and a new request to it are 404, the answer for an unknown, blocked or closed account. Those who are connected with it, friends and the two people of a pending request (a held one too), see it as before and can write. A sign-out must not look like a block to them, so nobody is told of it.
+
+Two limits are accepted. A request that somebody sent before signing out can still be accepted; the new friend then never answers. And somebody with a second account that is not connected can see that a friend is missing from that account's discovery. A sign-out that the server did not hear of changes nothing until the year of the sign-in is over.
+
+The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or nobody would see them.
+
 ## HTTP and signaling
 
 REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
