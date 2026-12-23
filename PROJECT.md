@@ -20,13 +20,15 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
 - Lessons (human decision 2026-12-21): before you review, design or implement, every agent (any model) reads the checklist, Part D, of `docs/lessons.md`; designers also read Part E and implementers Part C. It is a dated digest of past reviews and decisions. `PROJECT.md`, `docs/review-protocol.md` and later `D-NNN` decisions win over it.
 - PRs are small: one slice, about 400 changed lines at most (lockfiles and generated files excluded), at most one critical area; larger work is a stack of PRs.
 - One severity rubric: BLOCKER needs a named `PROJECT.md` rule or `docs/threat-model.md` trust boundary AND a saved reproduction; MAJOR needs a broken acceptance criterion or documented behaviour AND a reproduction; everything else is MINOR.
-- Every finding has a stable ID `F-<task>-<n>` and a class (new, regression, pre-existing, out-of-diff). Only open BLOCKER/MAJOR findings of class new or regression fail the gate; pre-existing and out-of-diff findings go to the backlog.
+- Every finding has a stable ID `F-<task>-<n>`, a class (new, regression, pre-existing, out-of-diff) and a cause tag (`[missing context]` or `[ordinary mistake]`, D-283; the tag never changes the gate). Only open BLOCKER/MAJOR findings of class new or regression fail the gate; pre-existing and out-of-diff findings go to the backlog.
 - Reviewers save each reproduction under `ship/reports/review-artifacts/<task>/`, never only in `/tmp`. In a fix pass the implementer first commits those reproductions as failing tests, and may not weaken or delete existing tests.
 - Round 1 is a full review; round 2 is a delta review of the fix commits against the round-1 IDs. After round 2, anything still open or disputed goes to the human as one numbered question. No third full fix pass.
 - Task specs are short, list planned slices and acceptance tests, and do not change after the task starts; each fix pass gets its own brief `tasks/T-NNN.fixN.md`.
 
 ## Handoff protocol
 - Every task has a spec in `tasks/T-NNN.md`, created by the orchestrator with `shipctl task new`.
+- Project map (human, D-283): `docs/project-map.md` is the one page that shows what each task is part of. Every brief links to it, and every new agent reads it after this file and before it starts. It decides nothing: `PROJECT.md` and the decision log win over it. The orchestrator updates it when a feature changes stage.
+- Read-back (human, D-283): each new build, fix or review agent first answers in five lines and stops: the goal; the larger feature; what it must not touch; what depends on its work; what it does not know. The orchestrator corrects the brief or says go, within one turn (`docs/review-protocol.md` section 8).
 - Workers run in their own worktree on branch `agent/T-NNN-<slug>` and may launch subagents for specialised sub-tasks.
 - Workers end every task with `shipctl report T-NNN --status done|blocked ...` as their last step. That writes `ship/reports/T-NNN.json`.
 - Workers never edit `ship/status.json`, never write `.ai-handoff.md` or mem0, and never merge their own branch.
