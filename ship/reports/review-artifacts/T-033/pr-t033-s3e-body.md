@@ -13,7 +13,8 @@ blocked. The same with a report.
 | --- | --- | --- |
 | slice built | `70003b7f` | review round 1, fresh Opus: FAIL (581, 582 MAJOR; 583 to 590 MINOR) |
 | fix pass 1 | `6e48b50a` | review round 2, fresh Opus: FAIL (621 MAJOR; 622 to 624 MINOR) |
-| fix pass 2, the last one (D-355) | `a37a6c4d` | a fresh Opus and a fresh Astra check follow |
+| fix pass 2 (D-355) | `a37a6c4d` | review round 3, fresh Opus: FAIL (641 MAJOR; 642 to 645 MINOR) |
+| last small correction (D-360) | `4ab81c1e` | a fresh Opus and a fresh Astra review follow |
 
 588 is the server's and is in the backlog.
 
@@ -21,16 +22,18 @@ blocked. The same with a report.
 
 - A failed block or report is told on its own screen. If that screen can no longer say it, a box on whatever screen is
   there says it, with "Try again" and "Close". The newest person is shown, with "and N more". One person has one box.
-- **One rule for a failure that a screen says (621):** it counts as read only once the person does something with it:
-  tries again, leaves the screen (Back, or another tab), or presses "Close" on the ended call. A screen that goes away
-  without that (built again) hands it to the box. For block and report, from chat, profile and call.
-- **The words are true in every case:** "NAME may not be blocked. Try again.", "Your report about NAME may not have been
-  sent. Try again.", and on a screen "This person may not be blocked. Please try again." Without a known handle: "this
-  person", never an id.
+- **One rule for a failure that a screen says (621, 641):** it counts as read only once the person does something with
+  it: tries again, sends a new report about the same person from that screen (642), or presses "Close" on the ended call.
+  **Going back is not reading (D-360):** leaving a chat or a profile, also by another tab, hands it to the box, and so
+  does a screen that is built again. Somebody who had already read it sees it once more. For block and report, from chat,
+  profile and call.
+- **The words claim neither outcome (645):** "We don't know if NAME is blocked. Try again.", "Your report about NAME may
+  not have been sent. Try again.", and on a screen "We don't know if this person is blocked. Please try again." Without a
+  known handle: "this person", never an id.
 - The server's own `block.applied` counts as success, also on the screen that asked, when it comes before the error (622).
 - **30 seconds (623):** a block or a report without an answer counts as failed, like a lost connection. The app stops
-  waiting; the request is not cancelled, so a late answer still counts and takes the failure away. No other request has
-  this limit.
+  waiting; the request is not cancelled, so a late answer still counts and takes the failure away. A late success of a
+  block also closes the chat with that person and reads the friends again (643). No other request has this limit.
 - **On a call:** the session holds a failed block, so the ended call says it also after the screen is built again, and
   the box takes over if another call replaces it. Another person's call gets its own Report and Block: no open form and no
   message about the first person (624).
@@ -40,6 +43,11 @@ blocked. The same with a report.
 - The box takes at most a third of the height and scrolls inside. On the call screen it comes after Report and Block.
 - Memory only: nothing on the phone's storage, nothing in a log, nothing sent again by itself. Emptied when a sign-out
   drain starts and when a sign-in ends.
+
+## Open before calls are switched on
+
+- "Close" on an ended call also counts as reading a report's failure that stands at the bottom of a call screen which
+  does not scroll, so the person may not have seen it. Calls are switched off today.
 
 ## Not in this slice, and needed before they are switched on
 
@@ -53,38 +61,44 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
 - A report failure that a chat or call is saying, followed by a block that succeeds (the screen closes), appears in the
   box: the person did nothing with the report.
 - After 30 seconds a report screen says what it says for a lost connection ("Can't reach Yaarian…"); the box says "may
-  not".
+  not have been sent" or "We don't know…".
 - After a second failed block on an ended call, the same sentence stands twice (the call's note and the panel's).
 - A held box stays until the person acts, also when a screen then says the same again.
-- If `block.applied` arrives after a chat has said "may not be blocked", the message goes away and nothing replaces it.
+- If `block.applied` arrives after a chat has said "We don't know…", the message goes away and nothing replaces it.
 - A chat or profile beneath an incoming call still counts as there: its message is seen after the call.
 - A "Try again" that fails gives no new message; the box stays and the button is enabled again.
 
 ## Tests
 
 - Reproductions are committed first and red: the first reviewer's (`t033-s3e-opus-r1.test.ts`, 8 of 17 red at
-  `70003b7f`), and for round 2 the reviewer's 623 test with my own for 621, 622 and 624 (9 red at `6e48b50a`).
-- **Not committed, because they need `test-renderer`, which is not a declared package:** both reviewers' whole-app tests
-  with real React (round 2: 621 on chat and profile, 622, 624, a chat beneath a call, the call cases). Run from a scratch
-  folder at `a37a6c4d`: 19 of 19 pass (5 of round 1, with "block Sam" changed to the new words; 14 of round 2 unchanged).
-- Three lines of the first reviewer's file were changed in fix pass 1: two quoted old words; one used `not.toMatch` on a
-  cleared message, which Jest refuses for `null`.
-- 29 rules of fix pass 2 broken on purpose, one at a time: each turned a test red.
-- Typecheck, lint, mobile tests (147 suites, 1988 passed, 10 todo) and `bash scripts/check.sh` pass.
+  `70003b7f`), for round 2 the reviewer's 623 test with my own for 621, 622 and 624 (9 red at `6e48b50a`), and for the
+  last correction 641 (three cases), 642 and 643 (at `a37a6c4d`; the 644 test was green there, it was only missing). In the red commit `e9824977` the 642 test presses a chip that does
+  not exist, so it fails there for the wrong reason; `4ab81c1e` corrects the label, and the corrected test was run red
+  against the old code.
+- **Three tests turned round by D-360** (`t033-s3e-safety-notice.test.ts`): "Back on the chat", "Back on a profile" and
+  "another tab: the profile is left". Old rule: leaving by Back or another tab counted as reading, so no box followed.
+  New rule: going back is not reading, so the box says it.
+- Changed for the new words only (645): the quoted texts in two test files. One negative pattern in the 622 test also
+  got "don't know", so that it still catches a block claim.
+- **Not committed, because they need `test-renderer`, which is not a declared package:** the three reviewers' whole-app
+  tests with real React, run from a scratch folder at `4ab81c1e`. Rounds 1 and 2: 19 of 19 pass (only the quoted words
+  changed). Round 3: 13 of 14; the one that fails ("the plain case") expects no word after Back, the rule D-360 replaced.
+- Each of 641 to 645 broken on purpose (for 641 each of the three places, for 645 box and screen): each turned a test red.
+- Typecheck, lint, mobile tests (147 suites, 1994 passed, 10 todo) and `bash scripts/check.sh` pass.
 
 ## Try on a phone (nothing here was)
 
 - With "Don't keep activities" on: block or report with no network, switch away and back, from chat, profile and call.
 - A stalled network: the message after 30 seconds, and a late answer taking it away.
-- Back and the tabs: no box after leaving a shown failure by hand. The phone's own Back button or gesture, which the app
-  does not handle.
+- Back and the tabs after a shown failure: the box says it once more, until "Close", "Try again" or a success. The
+  phone's own Back button or gesture, which the app does not handle.
 - A small screen with large letters: the call screen with the report panel open and the box. The box keeps a smallest
   height of 96, so on a full screen its lower end can be below the edge.
 - The box above the keyboard in a chat and next to the navigation bar; whether the empty box leaves a gap.
 
 ## Size
 
-Fix pass 2: about 490 changed lines (196 app, 271 tests, 22 docs). The whole slice: about 1820, far over the 400 of
-`PROJECT.md`.
+Last correction: about 185 changed lines (120 tests, 54 app, mostly removed, 9 docs). The whole slice: about 1890, far
+over the 400 of `PROJECT.md`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
