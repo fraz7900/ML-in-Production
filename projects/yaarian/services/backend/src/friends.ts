@@ -9,7 +9,7 @@ import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
 import {
-  blocked, dbNow, lineBlocked, lineBlockedSql, lockMembership, lockPairKeys, one, readAccounts, snapshot,
+  blocked, dbNow, lineBlocked, lineBlockedSql, lockMembership, lockPairKeys, one, readAccounts, shown, snapshot,
   type Account, type Db,
 } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
@@ -147,7 +147,7 @@ async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promi
   const target = accounts.get(body.to);
   if (sender?.status !== "active") throw new HttpError(401, "unauthorized");
   if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to) ||
-    await lineBlocked(db, me, body.to)) {
+    await lineBlocked(db, me, body.to) || !await shown(db, me, body.to)) {
     throw new HttpError(404, "not_found");
   }
   const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;

@@ -228,6 +228,15 @@ export async function dbNow(db: Db): Promise<Date> {
   return row!.now;
 }
 
+// Two accounts (SQL expressions) are connected: friends, or a pending request between them whose time is not over.
+// `requests` says which count: `seen` leaves a held one out, whose recipient does not know of it.
+const connectedSql = (a: string, b: string, requests: "seen" | "all") => `(EXISTS (
+    SELECT 1 FROM friendships f WHERE f.removed_at IS NULL
+    AND ((f.account_a = ${a} AND f.account_b = ${b}) OR (f.account_a = ${b} AND f.account_b = ${a})))
+  OR EXISTS (SELECT 1 FROM friend_requests p WHERE p.status = 'pending' AND p.expires_at > statement_timestamp()
+    ${requests === "seen" ? "AND NOT p.held" : ""}
+    AND ((p.sender = ${a} AND p.recipient = ${b}) OR (p.sender = ${b} AND p.recipient = ${a}))))`;
+
 // Line-blocked (T-048 S4, design 4.2): a block, in either direction, between a closed account of `viewer`'s line and
 // `other`, while the two are not connected: friends, or a pending request that both see. So a block that comes after
 // its target was closed still holds for the account that followed it. It counts only for the one who acts or would be
@@ -237,14 +246,21 @@ export const lineBlockedSql = (viewer: string, other: string) => `(EXISTS (
     JOIN accounts old ON old.line_id = mine.line_id AND old.status = 'closed'
     JOIN blocks b ON (b.blocker = old.id AND b.target = ${other}) OR (b.blocker = ${other} AND b.target = old.id)
     WHERE mine.id = ${viewer})
-  AND NOT EXISTS (SELECT 1 FROM friendships f WHERE f.removed_at IS NULL
-    AND ((f.account_a = ${viewer} AND f.account_b = ${other}) OR (f.account_a = ${other} AND f.account_b = ${viewer})))
-  AND NOT EXISTS (SELECT 1 FROM friend_requests p WHERE p.status = 'pending' AND p.expires_at > statement_timestamp()
-    AND NOT p.held
-    AND ((p.sender = ${viewer} AND p.recipient = ${other}) OR (p.sender = ${other} AND p.recipient = ${viewer}))))`;
+  AND NOT ${connectedSql(viewer, other, "seen")})`;
 
 export async function lineBlocked(db: Db, viewer: string, other: string): Promise<boolean> {
   return Boolean(await one(db, `SELECT 1 WHERE ${lineBlockedSql("$1", "$2")}`, [viewer, other]));
+}
+
+// Shown (T-048 S6, design 5): `viewer` sees `other` while `other` has a sign-in that has not run out, because without
+// one nobody can answer. Those who are connected see each other as before, a held request included: a sign-out must not
+// look like a block to a friend, nor tell the sender of a held request from that of any other.
+export const shownSql = (viewer: string, other: string) => `(EXISTS (
+    SELECT 1 FROM sessions s WHERE s.account_id = ${other} AND s.expires_at > statement_timestamp())
+  OR ${connectedSql(viewer, other, "all")})`;
+
+export async function shown(db: Db, viewer: string, other: string): Promise<boolean> {
+  return Boolean(await one(db, `SELECT 1 WHERE ${shownSql("$1", "$2")}`, [viewer, other]));
 }
 
 export async function blocked(db: Db, a: string, b: string): Promise<boolean> {
