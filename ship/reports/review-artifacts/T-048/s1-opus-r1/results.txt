@@ -1,0 +1,28 @@
+Head 7b5bd018, base 8b8ba26e, Postgres 16.16 (compose), 2026-12-23.
+
+How to run: copy services/backend of the head to <copy>/services/backend and that of the base to <copy>/services/base-backend, link
+node_modules into <copy>, put the two *.test.ts files into <copy>/services/backend/src/auth/, then in <copy>/services/backend:
+  ../../node_modules/.bin/vitest run src/auth/F-T-048-31-upgrade-401.test.ts --maxWorkers=1
+  R31_VARIANT=safe  (the same command)          029 with UPDATE + ANALYZE instead of the rewrite
+  R_LATER=<folder with 026 to 028>  ... src/auth/probe-029.test.ts
+  node mutants.mjs <copy>/services/backend
+
+F-T-048-31-upgrade-401, as written (2 failed):
+  R31 held request: 401; the same sign-in afterwards: 200
+  R31 load, 6 upgrades, replies by status: {"204":2131,"401":12}     (first run: 2685 / 12)
+F-T-048-31-upgrade-401, R31_VARIANT=safe: 2 passed
+
+probe-029 (5 passed):
+  026-028 first, 029 first, stopped halfway and started again; each run twice: same columns, indexes, constraints, triggers; no row lost
+  UPDATE keeps the plain id: true
+  INSERT with triggers off keeps it: true
+  old INSERT passes a CHECK (install_id IS NULL): true
+  as written:       accountsInOpenSnapshot 0 of 304,   idsInStatistics 0, idsInRows 0
+  UPDATE + ANALYZE: accountsInOpenSnapshot 304 of 304, idsInStatistics 0, idsInRows 0
+  old server, mixed load, 4 upgrades: register 201 x120, renew 200 x120, read 200 x120, sign-out 204 x120
+
+pgdump-during-029: pg_dump stops with an error ("cache lookup failed for index"), so no silent backup without accounts.
+
+Statement logging (log_min_duration_statement = 0, a made-up id): DETAIL: parameters: $1 = '0a0b0c0d-1111-4222-8333-a48a48a48a48'
+
+mutants (14): 12 red; GREEN: "hash index not partial", "no accounts_by_line".

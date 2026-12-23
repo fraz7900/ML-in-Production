@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "7b5bd0185d7dfbeab75af9fb6a5f7f0c1cea006c",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "b5e5bdf3-7fdd-4359-99e3-118a2e18bac3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T12:22:03.045045+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 7b5bd018 (T-048 S1+S2, object 8b8ba26e..7b5bd018): no BLOCKER, no MAJOR, five MINOR. The year works at registration and renewal. 029 gives the same tables before and after 026 to 028, run twice, and after a stop halfway; no row, sign-in or foreign key is lost; it locks accounts and sessions only; the INSERT of the old server works through the trigger. One finding should be fixed before the merge although the rubric makes it MINOR: the column rewrite (the step beyond the design) makes a still-serving old server answer 401 to valid sign-ins, 12 times in 6 upgrades under a light load, and the app on main erases its sign-in on a 401. UPDATE plus ANALYZE in place of the rewrite removes the cause and leaves the statistics just as clean. Not verified: full suite, scripts/check.sh, the time of the 409 reply, disk files and write-ahead log, a phone.",
+    "findings": [
+      {
+        "id": "F-T-048-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/029_account_lines.sql",
+        "line": 9,
+        "title": "The table rewrite makes a still-serving old server answer 401 to valid sign-ins; the app then erases the sign-in for good",
+        "evidence": "[missing context] Reproduced with the real server of 8b8ba26e and the new loader. ALTER COLUMN ... TYPE rewrites accounts and is not MVCC-safe: a REPEATABLE READ transaction whose snapshot is older than the commit sees no account at all. snapshot() in db.ts:201 is such a transaction, and the prechecks in it answer 401 when the caller's own row is missing: safety/routes.ts:31 (block; this one was run), friends.ts:123 and :143 (send or answer a friend request; read, same helper). Held request: 401, and the same token gets 200 right after. Ordinary load (8 clients repeating one block, 2000 accounts, 6 upgrades): 12 replies of 401 in about 2100, in both runs. Ordinary sign-in lookups, renewals and sign-outs are READ COMMITTED and were not hit (120 of each). In the app on main sessionRejected (authController.ts:184-190, read, not run) clears the stored sign-in on any 401 for the current token, and registering again gives 409, so the account is lost. WHY MINOR: the README tells the human to stop the old server first, which avoids it, and no real person exists. IS ONE README SENTENCE ENOUGH? No, not once there are real people: the new server migrates by itself at startup, so any overlapping deployment does it, silently. CHEAPEST PROTECTION, in the migration: replace line 9 by `UPDATE accounts SET install_id = NULL WHERE install_id IS NOT NULL; ANALYZE accounts;`. Tried: the reproduction passes, an open snapshot still sees 304 of 304 accounts (0 of 304 as written), and neither rows nor statistics hold an old id. Its price: old row versions stay in the data files until a VACUUM, so the README needs one line, `VACUUM accounts` once after 029. A check at startup for other connections named yaarian_* (app.ts sets these names) is weaker: it can race, must leave out the server's own pools, and would probably trip on test suites that share the database. A database first created after this merge runs 029 on an empty table and is not at risk, so the lasting part is a rule: no table rewrite in a migration of a table that snapshot() reads. The PR text says 'Not reproduced here'; it is now.",
+        "test": "data/t048-s1-opus-r1/F-T-048-31-upgrade-401.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-32",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/029_account_lines.sql",
+        "line": 19,
+        "title": "Nothing refuses a plain install_id written by UPDATE or with triggers off",
+        "evidence": "[missing context] The trigger is BEFORE INSERT only, and accounts_closed_check looks at install_id only for closed accounts. Run: `UPDATE accounts SET install_id = <id>` on a living account stores the plain id with install_hash NULL; so does an INSERT with session_replication_role = replica, which is how pg_restore --disable-triggers loads data. In the second case the phone is also unknown to the hash lookup, so a banned phone could register again. No server code does either today (I searched every use of install_id), so this is hardening. `ALTER TABLE accounts ADD CONSTRAINT ... CHECK (install_id IS NULL)` after line 9 closes both; tried: the old server's INSERT still passes, because the trigger runs before the check. The README's 'only as its SHA-256' would then be enforced by the database.",
+        "test": "data/t048-s1-opus-r1/probe-029.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-33",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 31,
+        "title": "After a rollback, database logs made after 029 can hold plain ids too, if statement logging is on",
+        "evidence": "[missing context] The README asks for deletion of server logs 'from before migration 029'. A rolled-back server still sends the plain id as a bound value, and Postgres prints bound values when it logs a statement: with log_min_duration_statement = 0 the local server wrote `DETAIL: parameters: $1 = '<id>'` (a made-up id in a plain SELECT). The local settings are off (log_statement none, log_min_duration_statement -1, log_parameter_max_length_on_error 0), but a hosted database often logs slow statements. The new server is not affected: it sends only the hash. One sentence is enough: also delete logs from any time an older server ran.",
+        "test": "data/t048-s1-opus-r1/results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-34",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 35,
+        "title": "What gets worse with a year is said neither in the README nor in the pull request text",
+        "evidence": "[ordinary mistake] Design section 2 has a paragraph 'What gets worse': a copied key can lie unused for a year and still work (before: 30 days); a sign-out the server did not hear of leaves the sign-in valid as long; a phone given away without signing out opens the account for the next person. The README states only the new length, and the PR text says 'Nothing else changes for users'. The person who merges should read the cost there. Also worth one sentence: the app on main does not renew (no caller of /v1/session/renew in authController.ts), so until T-033 S3 is merged the year runs from registration, not from the last use. No other code was found that is built on 30 days: the socket timer in delivery.ts:392 is capped at 2147483647 ms and checks again, the contract tells clients not to assume a length, and the remaining '30 days' are reports or test data.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-048-35",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 192,
+        "title": "No test notices when the hash index is no longer partial or accounts_by_line is missing",
+        "evidence": "[ordinary mistake] 14 breakages, each run against account-lines, session-routes and consent-migration: 12 turn red, 2 stay green. (1) `WHERE install_hash IS NOT NULL` removed from accounts_install_hash: green, although the migration says 'Partial on purpose' and the design relies on it, because with a full unique index the UPDATE that closes an account in S3a takes the lock that stops every insert referring to it. (2) The line that creates accounts_by_line removed: green. Reading the two definitions from pg_indexes, as account-created-at-migration.test.ts does for its indexes, covers both. The two changed existing test files were changed only as the brief allows, and their new assertions are as strict as the old ones.",
+        "test": "data/t048-s1-opus-r1/mutants.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
