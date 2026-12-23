@@ -193,8 +193,25 @@ export async function withBackend(
       await admin?.end().catch(() => {});
     }
   }
+  const cleanupErrors: unknown[] = [];
+  const leftoverNotes: string[] = [];
+  if (hasStopError) {
+    cleanupErrors.push(stopError);
+    leftoverNotes.push("child process could not be stopped");
+  }
+  if (hasDropError) {
+    cleanupErrors.push(dropError);
+    leftoverNotes.push(
+      dropError instanceof Error ? dropError.message : `could not drop run-owned test database ${database}`,
+    );
+  }
   if (hasRunError) {
-    throw runError;
+    if (cleanupErrors.length === 0) throw runError;
+    const runMessage = runError instanceof Error ? runError.message : String(runError);
+    throw new AggregateError(
+      [runError, ...cleanupErrors],
+      `${runMessage}; cleanup failed: ${leftoverNotes.join("; ")}`,
+    );
   }
   if (hasStopError && hasDropError) {
     throw new AggregateError(

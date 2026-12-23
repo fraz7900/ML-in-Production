@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -151,6 +151,7 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
       ["livekitStarted", { ...note, livekitStarted: "true" }],
       ["database", { ...note, database: [GOOD_DB] }],
       ["backend", { ...note, backend: { pid: 0, startTime: "100", port: 1 } }],
+      ["backend", { ...note, backend: { pid: 4001, startTime: "", port: 1 } }],
       ["metro", { ...note, metro: true }],
       ["reversePorts", { ...note, reversePorts: "17880" }],
     ];
@@ -160,6 +161,30 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
       assert.equal(parsed.status, "unreadable", expectedField);
       assert.equal(parsed.reason, expectedField);
     }
+
+    // F-T-039-802: writeRunNote rejects invalid notes before writing anything.
+    const untouchedNotePath = join(dir, "untouched.json");
+    assert.throws(() => writeRunNote(untouchedNotePath, {
+      ...note,
+      backend: { pid: 4001, startTime: "", port: 1 },
+    }), /invalid run note \(backend\)/);
+    assert.deepEqual(readRunNote(untouchedNotePath), { status: "missing" });
+
+    // F-T-039-803 (1): atomic rename replaces a symlink without touching its target.
+    const targetPath = join(dir, "link-target.json");
+    const linkPath = join(dir, "note-link.json");
+    writeFileSync(targetPath, "TARGET_ORIGINAL", { mode: 0o644 });
+    symlinkSync(targetPath, linkPath);
+    writeRunNote(linkPath, note);
+    assert.equal(readFileSync(targetPath, "utf8"), "TARGET_ORIGINAL");
+    assert.equal(lstatSync(linkPath).isSymbolicLink(), false);
+    assert.equal(statSync(linkPath).mode & 0o777, 0o600);
+
+    // F-T-039-803 (5): failed rename leaves no temporary file behind.
+    const dirTarget = join(dir, "dir-target");
+    mkdirSync(dirTarget);
+    assert.throws(() => writeRunNote(dirTarget, note));
+    assert.deepEqual(readdirSync(dir).filter((name) => name.endsWith(".tmp")), []);
   });
 
   it("readProcessStartTime reads field 22 after the last ')' even with spaces and brackets in comm", () => {
@@ -188,10 +213,11 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
 
   it("dropIsolatedDatabase validates exact name and uses DROP DATABASE IF EXISTS", async () => {
     const queries: string[] = [];
+    let ended = 0;
     const fakeAdmin = () => ({
       connect: async () => {},
       query: async (sql: string) => { queries.push(sql); },
-      end: async () => {},
+      end: async () => { ended += 1; },
     });
     assert.equal(DB_NAME_RE.test(GOOD_DB), true);
     assert.equal(DB_NAME_RE.test(`${GOOD_DB}_extra`), false);
@@ -202,6 +228,7 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
     assert.deepEqual(queries, []);
     await dropIsolatedDatabase(GOOD_DB, fakeAdmin);
     assert.deepEqual(queries, [`DROP DATABASE IF EXISTS "${GOOD_DB}"`]);
+    assert.equal(ended, 1);
   });
 
   it("withBackend keeps defaults, orders onDatabasePlanned before CREATE, and cleans up on throwing hooks", async () => {
@@ -300,6 +327,26 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
       assert.equal(clients[0]!.ended, true);
       assert.equal(clients[1]!.ended, true);
 
+      // F-T-039-803 (6): error listener on the fresh admin client prevents uncaught crash.
+      const freshClients: Array<{ emitError: (e: Error) => void }> = [];
+      await withBackend(async () => {
+        freshClients[0]!.emitError(new Error("lost-first"));
+      }, {
+        spawnImpl: fakeSpawn,
+        createAdminClient: () => {
+          const ee = new EventEmitter();
+          freshClients.push({ emitError: (e: Error) => ee.emit("error", e) });
+          return {
+            on: (ev: "error", fn: (e: Error) => void) => ee.on(ev, fn),
+            connect: async () => {},
+            query: async (sql: string) => {
+              if (sql.startsWith("DROP")) ee.emit("error", new Error("lost-fresh"));
+            },
+            end: async () => {},
+          };
+        },
+      });
+
       // Case 2: busy DROP (55006) does NOT open a second admin client and names the database.
       let busyClients = 0;
       await assert.rejects(() => withBackend(async () => {}, {
@@ -339,9 +386,11 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
       });
       assert.equal(droppedAfterKillError, true);
 
-      // Case 4: run error is preserved before cleanup errors.
+      // Case 4 (F-T-039-801): run error with clean-up failures throws AggregateError
+      // ordered [run, stop, drop], beginning with run message and naming the database.
+      const primaryErr = new Error("primary-run-error");
       await assert.rejects(() => withBackend(async () => {
-        throw new Error("primary-run-error");
+        throw primaryErr;
       }, {
         spawnImpl: throwingChild as unknown as typeof import("node:child_process").spawn,
         createAdminClient: () => ({
@@ -349,7 +398,53 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
           query: async (sql: string) => { if (sql.startsWith("DROP")) throw new Error("drop-failed"); },
           end: async () => {},
         }),
-      }), /primary-run-error/);
+      }), (err: unknown) => {
+        assert.ok(err instanceof AggregateError);
+        assert.equal(err.errors.length, 3);
+        assert.strictEqual(err.errors[0], primaryErr);
+        assert.match(err.errors[1] instanceof Error ? err.errors[1].message : "", /kill-failed/);
+        assert.match(err.errors[2] instanceof Error ? err.errors[2].message : "", /yaarian_e2e_[0-9a-f]{24}/);
+        assert.ok(err.message.startsWith("primary-run-error"));
+        assert.match(err.message, /could not drop run-owned test database yaarian_e2e_[0-9a-f]{24}/);
+        return true;
+      });
+
+      // Case 4b (F-T-039-801): run error with clean cleanup rethrows the exact same object.
+      await assert.rejects(() => withBackend(async () => {
+        throw primaryErr;
+      }, {
+        spawnImpl: fakeSpawn,
+        createAdminClient: () => ({
+          connect: async () => {},
+          query: async () => {},
+          end: async () => {},
+        }),
+      }), (err: unknown) => err === primaryErr);
+
+      // F-T-039-803 (2): stop error alone (good run, good drop) still rejects.
+      await assert.rejects(() => withBackend(async () => {}, {
+        spawnImpl: throwingChild as unknown as typeof import("node:child_process").spawn,
+        createAdminClient: () => ({
+          connect: async () => {},
+          query: async () => {},
+          end: async () => {},
+        }),
+      }), /kill-failed/);
+
+      // F-T-039-803 (3): child exiting before /health is ready rejects instead of succeeding.
+      const earlyExitSpawn = (() => {
+        const child = makeFakeChild(6003);
+        child.exitCode = 1;
+        return child;
+      }) as unknown as typeof import("node:child_process").spawn;
+      await assert.rejects(() => withBackend(async () => {}, {
+        spawnImpl: earlyExitSpawn,
+        createAdminClient: () => ({
+          connect: async () => {},
+          query: async () => {},
+          end: async () => {},
+        }),
+      }), /\/health never became ready/);
     } finally {
       globalThis.fetch = origFetch;
     }

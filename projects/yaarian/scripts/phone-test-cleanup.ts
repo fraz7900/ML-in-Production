@@ -173,6 +173,10 @@ export function readRunNote(notePath: string): ReadRunNoteResult {
 }
 
 export function writeRunNote(notePath: string, note: RunNote): void {
+  const valid = validateRunNote(note);
+  if (valid.status !== "ok") {
+    throw new Error(`Refusing to write invalid run note (${valid.status === "unreadable" ? valid.reason : valid.status}).`);
+  }
   const dir = dirname(notePath);
   mkdirSync(dir, { recursive: true });
   const tmpPath = join(dir, `.phone-call-test.${process.pid}.${randomBytes(6).toString("hex")}.tmp`);
