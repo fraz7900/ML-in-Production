@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "6b15c4a35f2fd43409c7a8337bf26aec917d7853",
+  "base": "825d2610616ca1cbbeded8d11f51cb3c56a02d3e",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "c5a98d2e-5746-4cf2-be24-307b8b641ffc"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:50:05.041827+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-033 S3b at 6b15c4a35f2fd43409c7a8337bf26aec917d7853, delta 825d2610..6b15c4a3 (fresh Opus). Verdict PASS: no BLOCKER or MAJOR. 301 to 306, 321 and 341 are fixed. Five open MINOR findings: 361 (new: a date that was ahead and is corrected still blocks the date rule) and 362 to 365 (pre-existing). The new rule cannot make many attempts in a short time: 50 jumps of the date by 5 hours up and down gave one extra attempt. A wrong 401 signs nobody out who stayed signed in before, except when its body did not finish within 10 seconds; every other signed-in request already acts on the status alone. Leaving out P6 loses nothing. Run here: mobile Jest 130 suites, 1707 passed, 10 todo; mobile typecheck and workspace lint pass; 26 single changes to the rules on scratch copies, 24 make a session test fail. The two that do not: '401-any-status' changes no behaviour (the controller checks status 401 itself), and the reset of the hourly limit at registration, a line whose behaviour is older than this slice and which hardly matters with 30 new days. Not verified: any phone (sleep, clocks, order of events), a live backend, scripts/check.sh, the author's own 12 removals. GitHub checks are stopped for a billing reason.",
+    "findings": [
+      {
+        "id": "F-T-033-361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 237,
+        "title": "A date that was ahead at the last attempt and is then corrected blocks the date rule, although the comment, D-330 and the pull request text say it cannot block",
+        "evidence": "[missing context] After the correction nowMs - last.dateMs is negative until the real date passes the old wrong one, so only the elapsed clock counts, and that is the clock 302 showed to stand still in sleep. Reproduced (R4): date 3 days ahead at a failed start, 2 days left, date corrected, 4 returns a day, 20 awake minutes a day: no attempt in time, then 401 and signed out. The control with a right date is kept, and so is a clock moved back 8 hours by hand. At 825d2610 all three are lost, so this slice only improves things. MINOR because it needs a wrong date, a failed attempt and a phone that is awake very little, all together; a restart of the app also cures it. Smallest fix, tried on a copy with all session tests green: when the last attempt's date is more than a day ahead of now, set its date to now without an attempt. Otherwise correct the sentence in the comment and in the pull request text. Math.abs is not the fix: it fails three tests that hold D-294.",
+        "test": "data/s3b-opus-r1.test.ts (R4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-362",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 237,
+        "title": "An attempt that failed for lack of network uses up the hour, so returns within that hour send nothing",
+        "evidence": "[missing context] Reproduced (R1): one day left, no network at the start, then five returns to the app online between 5 and 59 minutes later: still one attempt. The likely loser is a person who opens Yaarian rarely: if their only visit in the last 20 days starts without network and lasts less than an hour, the account is lost although the app was online and in use. Of the ways I found, this is the most likely one in ordinary use. MINOR because the code follows the S3 brief and D-330 ('at most one attempt an hour'); the task spec itself says only 'at start and on returning to the foreground when fewer than 20 days are left'. Smallest fix, needs a decision: after an attempt without an answer from the server (no network, timeout, 5xx) allow the next one after about a minute; the hour stays after a 200. The server allows 10 a minute.",
+        "test": "data/s3b-opus-r1.test.ts (R1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-363",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 50,
+        "title": "An app that stays in the foreground never tries again",
+        "evidence": "[missing context] The only triggers are the start and AppState becoming active. Reproduced (R2): failed start, then 23 hours open and online: one attempt. Very unlikely in ordinary use: locking the screen sends the app to the background (read in React Native's AppStateModule.kt and RCTAppState.mm), nothing in the app's own code or package list keeps the screen on, and after a successful renewal the app would have to stay open without a break for more than 20 days. It needs a device that never locks, such as a tablet on a charger. The more ordinary form is 362: network comes back while the app is open. Smallest fix for both: also call onForeground when the event socket reports 'open' (SignedInApp.tsx:93 already has that signal), together with the shorter wait of 362. That needs no timer, which the S3 brief rules out in the background.",
+        "test": "data/s3b-opus-r1.test.ts (R2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-364",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 230,
+        "title": "The first return after a sleep is ignored if the phone went to sleep during an attempt",
+        "evidence": "[ordinary mistake] The 10-second limit is a JavaScript timer. On Android it stops when the app is paused (JavaTimerManager.kt, onHostPause) and runs again only on a frame after the return, while the 'active' event is sent at once (AppStateModule.kt, onHostResume). So the old attempt still counts as running, the return is dropped, then the timer fires and nothing tries again until the next return. Reproduced (R3) with that order: 5 hours later, still one attempt. MINOR: one return is lost, not all, and the order on a phone was read in the source, not measured (iOS not checked). Smallest fix, tried on a copy with all session tests green, 247 included: remember a return that came during an attempt and check the rule once more when that attempt ends.",
+        "test": "data/s3b-opus-r1.test.ts (R3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-365",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 47,
+        "title": "Neither caller of load() handles a rejection, and the screen would stay on the spinner",
+        "evidence": "[missing context] Both callers, App.tsx:47 (start) and :64 (Try again), use 'void auth.load()', so a rejection is unhandled. The view is already 'loading', which shows only a spinner without a button, so nobody can start the next load() that 304 makes possible; only a restart helps. The same was true at 689ddc11, which the brief asked to restore, and at 825d2610 the error was unhandled too. A second caller that joined the same load is rejected as well and nothing hangs (J1 passes). MINOR: the only subscriber is React's useSyncExternalStore and I found none that throws. Fix, if wanted: publish storageError in that catch, which offers Try again.",
+        "test": "data/s3b-opus-r1.test.ts (J1, passes: it shows the state after the rejection)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 166,
+        "title": "The 401 of a renewal counts from its status",
+        "evidence": "[ordinary mistake] P1 fails without the line. The app's fetch is Expo's (expo/src/winter/runtime.native.ts), which answers when the headers arrive, so the fix also works outside the tests. A 401 with a proxy's HTML page or an empty body ended the session before this change as well, and an ordinary request with the same reply does the same (W1). The origin is https, so a captive portal would first need a certificate the phone trusts.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r4-probe.test.ts (P1, P2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 237,
+        "title": "An hour on either clock allows a new attempt",
+        "evidence": "[missing context] Taking out the date fails 8 tests, taking out the elapsed clock 4, requiring both 11, no limit 10; an error of one millisecond on either side also fails. The changed test 245 fails for a rule with only one of the two clocks and for Math.abs, so it still holds what D-294 wanted as changed by D-330. A time zone change does not move the date in milliseconds. What is left: 361.",
+        "test": "projects/yaarian/apps/mobile/__tests__/sessionRenewCooldown.test.ts, pr200-r3-d294.test.ts (245), pr200-r4-probe.test.ts (P7)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts",
+        "line": 1,
+        "title": "App.tsx line 38 and the default clock are tested",
+        "evidence": "[ordinary mistake] A1 and B2 are the reviewer's originals; each fails alone on its change.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts (A1, B2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-304",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 189,
+        "title": "A throwing subscriber rejects load() and the next load() reads again",
+        "evidence": "[ordinary mistake] Resolving instead of rejecting fails 1 test, keeping the slot 2, swallowing the error 2. For the callers see 365.",
+        "test": "projects/yaarian/apps/mobile/__tests__/sessionRenewCooldown.test.ts, pr200-r4-probe.test.ts (P5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts",
+        "line": 1,
+        "title": "The four this.loading rules are tested",
+        "evidence": "[ordinary mistake] C3, C4, C5 and C8 are unchanged originals; each fails alone on its change.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts (C3, C4, C5, C8)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-306",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts",
+        "line": 60,
+        "title": "The root client's 401 wiring is tested",
+        "evidence": "[ordinary mistake] A3 mounts the real AppRoot; it is the only session test that fails without 'onUnauthorized: rejected'.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r4-gaps.test.ts (A3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 352,
+        "title": "The sentence about the sign-out and the hang-up is true",
+        "evidence": "[ordinary mistake] sessionScope.ts runDrain waits for the owned objects or 5 seconds, and drainAndDeleteOnServer sends the DELETE after that. The text now also says that a pending hang-up can be overtaken.",
+        "test": "read against src/sync/sessionScope.ts and src/session/authController.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r5-signout-call.test.ts",
+        "line": 1,
+        "title": "The sign-out tests against the real call room are in the branch",
+        "evidence": "[missing context] The file is byte for byte the reviewer's original and passes.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r5-signout-call.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

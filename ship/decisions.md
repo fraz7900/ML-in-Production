@@ -5295,3 +5295,9 @@ six are the recommended options"). The operator's message, quoted:
 - State at 05a5e06c: fresh Opus PASS, fresh Astra FAIL. Both found the same thing and judge it differently (F-T-039-541 MAJOR, F-T-039-521 MINOR): if a development build is made without naming its purpose, code inside the app could name it later and so switch the real microphone on. Nothing in the app does that; release, staging and production builds stay closed. Both judged the wording of D-326 (the 250 ms) safe.
 - Question: (a) (recommended) one more small correction: the app reads the purpose once, when it starts, and that value is the limit for everything later; plus the small test repairs (F-T-039-522, 542, 543, 544). Then one fresh Opus and one fresh Astra review. (b) Follow the Opus reviewer, correct only the comment, and count the point as small; that would set aside a failed review, which no rule allows today. (c) Leave #201 as it is and stop the phone audio work here.
 - Answer: (open). Nothing waits for it today, because GitHub's checks are stopped too (D-315).
+
+## D-335 (2026-12-23, 04:50 EST): orchestrator (spec owner): a renewal without an answer may be tried again after a minute (changes D-330)
+
+- The fresh Opus review of T-033 S3b passed and named the most likely way that is left to lose an account (F-T-033-362): somebody who opens the app rarely, whose only visit in the last 20 days begins without network and lasts less than an hour. The failed attempt used up the hour.
+- Now: an attempt that got no useful answer (no network, time-out, 5xx) blocks the next one for one minute. After a success, a 429 or another 4xx it stays an hour. The app also tries when its connection for events opens. The server allows 10 renewals a minute.
+- These points go into S3b before its Astra review, so that one review round is saved; the Opus review is then done again by a fresh reviewer.
