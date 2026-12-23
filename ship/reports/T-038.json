@@ -8,7 +8,7 @@
     "agent_id": "b98caaf7-b752-4778-b2a8-b0f5e6986461"
   },
   "branch": "agent/T-038-migration-loader",
-  "head_commit": "05eb76e391827074603eb2c7d074a164c7756013",
+  "head_commit": "80cb83c7a1dfee560407de28119c8c4e498a977f",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-038-migration-loader",
   "files_changed": [
     "projects/yaarian/services/backend/src/db.ts",
@@ -16,16 +16,15 @@
     "projects/yaarian/services/backend/README.md"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
-    "vitest run, one file at a time: migration-loader, account-created-at-migration, call-refs-migration, consent-migration, consent-ordering-migration, pr162-astra-migration, pr162-opus-2321-backfill-concurrent, join-check -t 'second migrate', room-generation -t 'second migrate', backend, every lock-sites*.test.ts",
-    "npm run typecheck",
-    "npm run lint"
+    "ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\\.sql$'",
+    "ls migrations | cut -c1-3 | uniq -d",
+    "tsx check script: migrate() on a copy with a failing 025, then SELECT filename FROM schema_migrations"
   ],
-  "test_output_tail": "RED (old loader plus only the directory parameter): migration-loader 9 failed / 4 passed. GREEN: migration-loader 13/13; 6 migration files 8/8; second-migrate tests 2/2; backend 86/86; 14 lock-sites files 287/287; typecheck and lint exit 0. Mutation (advisory lock removed): two-servers test fails with a duplicate key error.",
+  "test_output_tail": "Docs-only follow-up, no tests rerun. Code unchanged since 05eb76e3 (migration-loader 13/13, migration files, backend 86/86, lock-sites 287/287, typecheck, lint).",
   "metrics_files": [],
   "assumptions": [
-    "PR #187 head 05eb76e3. No design consultation: the spec settled the design. No existing test or migration needed a change. The file name is in the thrown error only; startup still prints startup_failed / seed_failed and logs no name (spec says it MAY be logged; adding it needs app.ts/index.ts/seed.ts, outside migrate()). Not run locally: full suite, scripts/check.sh, webhook-close and webhook-close-barrier (they gate the first connect() of the maintenance pool; migrate now connects once per file)."
+    "PR #187 head 80cb83c7. README only: F-T-038-1 and F-T-038-2. Added one clause beyond the brief: if schema_migrations does not exist, the failed file is the first one (the CREATE TABLE rolls back with it). origin/main had not moved, so nothing was merged. F-T-038-3 and -4 are backlog."
   ],
   "open_questions": [],
-  "written_at": "2026-12-23T01:55:16.041787+00:00"
+  "written_at": "2026-12-23T02:05:10.757696+00:00"
 }
