@@ -5382,3 +5382,14 @@ six are the recommended options"). The operator's message, quoted:
 - S3c at 0b0bbcef passed both reviews and does not change any more. The reviewers named three ways in which the app can still give up a sign-in without need; without a sign-in the account is lost (D-341).
 - S3d closes them: "Sign in again" erases only when the saved sign-in really cannot be read; the app tries to read it again when it comes back to the front (a first try can fail while the phone is locked); and a "you are signed out" answer counts only from our own server for EVERY request, not only for the renewal (this extends D-339).
 - Not included: everything that waits for the user's answers to D-341.
+
+## D-349 (2026-12-23, 06:34 EST): the user's answers to D-315 (question 2), D-327/D-328, D-334 and D-341
+
+- Channel: relayed by the Claude session on claude2. It had listed four items to the user with a recommendation each (1 Drive tool, 2 #201, 3 account questions, 4 two security fixes). The user's words, verbatim: "Go with all four recommendations first". The session's reading, verbatim: "D-328 = (b) build the list first, then decide. D-334 = (a) one more small correction on #201, then fresh Opus and fresh Astra. D-341 = (a) on all four (D-341-1 one year after last use; -2 a new account is allowed, blocks and bans carry over; -3 recovery ships with email sign-in; -4 email optional, app says the account cannot be recovered without it). D-315 question 2 = (a) close both security gaps; the user has to do them, nothing is done yet."
+- Still NOT answered, in the session's words: "D-315 question 1 (pay GitHub) is NOT answered, and neither is D-309. My request to merge #202 by hand is also unanswered."
+- What it changes:
+  - T-046: parts 3 and 4 of S1a and then S1b are built (the list). They only read. The uploading and deleting parts (S2a and later) are not built until the user has seen the first list and decided. In the chat I had recommended to stop (c) after D-332; the user chose (b), and (b) is what is done.
+  - #201: ONE more small pass on exactly F-T-039-541 to 544 and 521, 522, then a fresh Opus and a fresh Astra review. A MAJOR after that goes to the human again.
+  - D-341: a new task, T-048 (keeping one's account), with a short design first. Its server part is in the critical area auth/**.
+  - D-315 question 2: the user closes both gaps; the steps are given in the chat. Agents do nothing about them and never see a token.
+- None of this approves a deletion, a payment, an installation or a merge.
