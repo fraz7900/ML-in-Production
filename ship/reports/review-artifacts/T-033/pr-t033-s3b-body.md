@@ -3,42 +3,62 @@ fix(mobile): T-033 S3b, a sleeping or offline phone does not lose its sign-in
 stacked on #200 (825d2610); merge after it
 
 ## What changes
-**When a renewal is tried** (D-330, changed by D-335)
-- An attempt without a useful answer (no network, time-out, 5xx, a 200 that cannot be read) blocks the next one for **one minute**. A success or a 4xx such as 429 blocks for **one hour** (F-T-033-362).
-- A wait is over when the elapsed clock **or** the phone's date says so (302). The elapsed clock can stand still while the phone sleeps.
-- A date set back cannot block for good: the elapsed clock still counts, and a last attempt dated more than a day ahead of now is moved to now (361). A correction of up to a day is not reset, so the date clock can be delayed by up to a day. A date set forward allows one attempt more.
-- After an attempt without a useful answer the app checks again by itself a second after the minute, while it runs, the person is signed in and the sign-in needs renewing: one pending check, cancelled by a new attempt, a sign-out, a rejected session or a new session.
-- The app also tries when its event socket opens (363). A trigger that arrives during an attempt is checked once when the attempt ends (364).
-- Unchanged: one attempt at a time, a forced one at every start, none without a session, and an ordinary attempt only with fewer than 20 days left or a date outside the expected range.
+**When the sign-in is renewed** (D-330, D-335, D-339)
+- At every start, and on a trigger when fewer than **29** days are left (was 20), so about once a day of use (383).
+- Only a **success** holds the next attempt for one hour. Everything else (no answer, a time-out, any 4xx or 5xx, an unreadable reply) holds it for **15 seconds** (381, 382).
+- After anything but a success the app checks again by itself 16 seconds later: one pending check, cancelled by a new attempt, a sign-out, a rejected session or a new session.
+- A wait is over when the elapsed clock **or** the phone's date says so (302). A date set back cannot block for good (361).
+- The app also tries when its event socket opens (363). A trigger during an attempt is checked once when it ends (364).
+- One attempt at a time; in an outage at most four a minute.
+
+**What ends the session** (384, D-339)
+- A renewal ends it only on a 401 whose body is our server's own error (`unauthorized`). Any other 401, or one whose body does not end within 10 seconds, counts as no useful answer. **This takes back F-T-033-301 on purpose.** All other requests are unchanged.
+
+**The old copy of the app** (D-338: Android "back", then open again, in the same process)
+- The unmount stops the old controller: no pending check, no trigger, and a restore, renewal or registration under way changes nothing in memory or storage. A new `load()` makes it usable again.
+- One `SessionStore` for the running app instead of one per mount.
+- The unmount also closes the session scope (it holds the call runtime). A sign-out under way is left to finish.
 
 **Other**
-- 301: the 401 of a renewal is acted on from its status, before the body is read.
-- 304, 365: a subscriber that throws on the `loading` view makes `load()` reject, and the app shows the storage error screen with "Try again". `App.tsx` handles the rejection in one place and logs nothing.
+- 304, 365: a subscriber that throws on the `loading` view makes `load()` reject, and the app shows the storage error screen with "Try again".
 - 321: `docs/call-lifecycle.md` says the sign-out is sent after the calls have ended or after five seconds, whichever comes first.
-- 303, 305, 306, 341: tests only.
+- 303, 305, 306, 341, 385: tests only.
 
 ## Limits
-- After a 429 or another 4xx the app sets no check: the next try needs a return to the app or the socket opening.
+- 403 (not green): on iOS, as the review describes it, timers follow the date. If the date was hours ahead at a failed attempt and is corrected, the pending check comes that much later, and a trigger within 15 seconds of the attempt is ignored. The next later return or socket opening renews. Not verified on a phone.
+- A phone whose date is more than a day wrong renews once an hour while it is used (ahead: new with the 29 days; behind: as before).
+- Any other request still ends the session on any 401, a proxy's too (own slice later).
+- A 401 of our server that carries any further field does not count for the renewal; the session then ends on the next other request.
+- A registration that the server answers after the unmount is dropped: that account stays unused and its handle may be taken.
+- The old copy's event socket is closed by its screen's effect clean-up. None of the remount behaviour was tried on a device.
 - Nothing runs while the app is closed, and in the background the check may come late.
 
-## Existing assertions and replies changed, because of D-330 and D-335
-- `pr200-r3-d294.test.ts`, test 245: with no elapsed time the date steps -1 h, 0, +1 h, -1 h, 0. It expected 1 attempt in total; it now expects 1, 1, 2, 2, 2, and a third after a further step (date 1 h back, elapsed clock 1 h on).
-- Tests of the hour rule that answered "offline" or 503 now answer 429, with the same assertions: test 245, `sessionRenewCooldown.test.ts`, the `App.tsx` wiring test in `pr200-approot.test.ts`, and "sends once for two simultaneous triggers" in `sessionRenewSignOut.test.ts`.
+## Existing assertions and replies changed, because of D-339
+- r4 probe P1 (a 401 whose body never ends) and S3b Opus r1 W1 (a proxy's 401 on the renewal) now expect the sign-in to be **kept**.
+- r4 probe P7: renewal counts over 120 days go from 11–13 to 61–97. Every case is still kept.
+- The limit 20 days becomes 29: test S4 in `pr200-proofs.test.ts` and "renews once at start…" in `sessionRenewSignOut.test.ts`.
+- Tests of the hour that answered 429 now answer with a success that leaves the sign-in due, assertions unchanged: test 245, `sessionRenewCooldown.test.ts`, `pr200-approot.test.ts`, "sends once for two simultaneous triggers", and the 361, 363 and 364 tests.
+- Test 281: its late 401 now has our server's body, so that it still proves something.
+- `sessionRenewRetry`, `sessionRenewCheck`, `sessionRenewOnline` (this slice's own tests): the new waits and counts; "25 days left, no repeats" is now "30 days left".
 
 ## Reviewers' tests
-- r4 probe: P1 to P5 unchanged. P7 asserts the opposite results (every case kept, with the renewal count of a clock that runs all day).
-- r4 probe P6 (no `performance` global) is **not** taken over: it failed at 825d2610 and at 6b15c4a3, and no finding names it.
-- r4 gaps: unchanged, plus A3 for the root client's 401 in `App.tsx`.
-- r5: the 43 sign-out tests, unchanged.
-- S3b Opus r1: R1, R3, R4 and the rest unchanged, except J1, which now expects `storageError` (365). R2 is unchanged and passes with the pending check.
+- r4 probe P2 to P5, r4 gaps, r5 (43 sign-out tests): unchanged. P6 (no `performance` global) is not taken over: it failed at 825d2610 too and no finding names it.
+- S3b Opus r2: taken over. Changed: the outage bound 61 becomes 241 (four a minute); in the first guard test A's late answer is a success (a late 429 can no longer hold an hour, so it would prove nothing); two unused names removed.
+- Astra (stopped review): 401 (three cases) and 410 taken over, types changed for lint. Of the others, 407, 409 and both controls pass unchanged but were not taken over. 402, 406 and 408 assert what D-339 replaces; 404 asserts the old fault (now renewed); 405 is a phone 21 days behind, which now renews hourly; 403 is the limit above.
 
-## Checks at 90e52064
-- Mobile Jest: 134 suites, 1746 passed, 10 todo.
+## Review rounds
+- Fresh Opus at 6b15c4a3: PASS; 361 to 365 (MINOR), fixed.
+- Fresh Opus at 90e52064: PASS; 381 to 385 (MINOR), fixed here.
+- Astra at 90e52064: cut off by its provider without a verdict; its test showed the old-copy fault (D-338, counted as MAJOR), fixed here.
+- 9ff34574 is not reviewed yet.
+
+## Checks at 9ff34574
+- Mobile Jest: 139 suites, 1792 passed, 10 todo.
 - `npm run typecheck`, `npm run lint`, `bash scripts/check.sh`: pass.
-- 38 protected rules were removed one at a time; each removal made tests fail.
+- 24 guards and rules of this pass were removed one at a time; each removal made tests fail.
 - Nothing was run on a phone.
 
 ## Size
-About 1450 changed lines, about 130 of them in app code and 5 in docs; the rest is tests, 377 of them the r5 file.
+About 2100 changed lines, about 180 of them in app code and docs; the rest is tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
