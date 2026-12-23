@@ -10,7 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import { buildApp } from "../app.js";
 import { EVENT_PROTOCOL } from "../delivery.js";
-import { PairLockScenario, type Role } from "../pair-lock-harness.js";
+import { PairLockScenario, tableLock, type Role } from "../pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { REGISTRATION_BUDGET_MS, registerAccount } from "./replace.js";
 
@@ -408,4 +408,106 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       expect((await replacement.promise).statusCode).toBe(201);
       expect((await row(next)).status).toBe("closed");
     }));
+
+  // S3b: what carries over to the new account.
+  const block = (by: RegisterResponse, of: RegisterResponse) =>
+    succeed(by, "POST", "/v1/blocks", { accountId: of.accountId });
+  // The next account of a phone, confirmed when the server asks.
+  const movedOn = async (phone: string) => {
+    await forgetLimits();
+    const first = await register(phone, handle());
+    if (first.statusCode === 201) return RegisterResponse.parse(first.json());
+    return created(phone, handle(), ExistingAccountValue.parse(first.headers[HEADER]));
+  };
+  const blocked = async (by: RegisterResponse, of: RegisterResponse) => (await db.pool.query(
+    "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [by.accountId, of.accountId])).rowCount === 1;
+  const asking = (from: RegisterResponse, to: RegisterResponse) =>
+    call(from, "POST", "/v1/friend-requests", { to: to.accountId, introPromptId: "new_here" });
+
+  it("carries blocks, both ways, and restrictions to the new account and to the one after it", async () => {
+    const phone = randomUUID();
+    const [blocker, victim, first] = [await created(), await created(), await created(phone)];
+    await block(blocker, first);
+    await block(first, victim);
+    await db.pool.query(`INSERT INTO call_kind_restrictions VALUES ($1, 'practice', '2027-01-31T00:00:00Z'),
+      ($1, 'open', NULL)`, [first.accountId]);
+    for (let turn = 0; turn < 2; turn++) {
+      const next = await movedOn(phone);
+      expect([await blocked(blocker, next), await blocked(next, victim)]).toEqual([true, true]);
+      expect((await db.pool.query(`SELECT kind, restricted_until AS until FROM call_kind_restrictions
+        WHERE account_id = $1 ORDER BY kind`, [next.accountId])).rows)
+        .toEqual([{ kind: "open", until: null }, { kind: "practice", until: new Date("2027-01-31T00:00:00Z") }]);
+      for (const [from, to] of [[blocker, next], [next, blocker], [victim, next], [next, victim]] as const) {
+        expect((await asking(from, to)).statusCode).toBe(404);
+      }
+    }
+  });
+
+  it("copies a block that was under way while the phone registered", () => scenario(async (s) => {
+    const phone = randomUUID();
+    const [other, account] = [await created(), await created(phone)];
+    const hold = await s.hold(s.role("holder"), [tableLock("blocks")]);
+    const blocking = await s.park(s.role("other"),
+      () => s.send(s.role("other"), "POST", "/v1/blocks", other, { accountId: account.accountId }));
+    const replacement = await start(s, s.role("new"), phone, s.role("other"));
+    await hold.release();
+    expect((await blocking.promise).statusCode).toBe(204);
+    const next = RegisterResponse.parse((await replacement.promise).json());
+    expect(await blocked(other, next)).toBe(true);
+  }));
+
+  it("keeps two people blocked who are replaced at the same moment", () => scenario(async (s) => {
+    const phones = [randomUUID(), randomUUID()] as const;
+    const [one, two] = [await created(phones[0]), await created(phones[1])];
+    await block(one, two);
+    // Stops the first at its copy, with the second behind it.
+    const hold = await s.hold(s.role("holder"), [tableLock("blocks")]);
+    const first = await start(s, s.role("new"), phones[0]);
+    const second = await s.park(s.role("too"), send(s, s.role("too"), phones[1]), s.role("new"));
+    await hold.release();
+    const [a, b] = [await first.promise, await second.promise].map((reply) => RegisterResponse.parse(reply.json()));
+    expect(await blocked(a!, b!)).toBe(true);
+  }));
+
+  it("makes no fourth used account of a phone within thirty days, and counts no lost reply", async () => {
+    const [phone, other] = [randomUUID(), await created()];
+    const made = [await created(phone)];
+    for (let used = 0; used < 2; used++) {
+      await request(made.at(-1)!, other);
+      made.push(await movedOn(phone), await movedOn(phone), await movedOn(phone));
+    }
+    await request(made.at(-1)!, other);
+    await forgetLimits();
+    // Before the question: nobody is asked to give an account up and then refused.
+    expect((await refused(429, "rate_limited", phone)).headers[HEADER]).toBeUndefined();
+    await db.pool.query("UPDATE accounts SET created_at = now() - interval '31 days' WHERE id = $1",
+      [made[0]!.accountId]);
+    await movedOn(phone);
+    // A suspended phone is told that, whatever the count.
+    const again = await movedOn(phone);
+    await use(again);
+    await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [again.accountId]);
+    await refused(403, "suspended", phone);
+  });
+
+  it("counts a declined request for the living account, and not for a closed one", async () => {
+    // Closing declines what an account had received: that alone must not make an unused account count.
+    const unused = randomUUID();
+    const sender = await created();
+    for (let turn = 0; turn < 4; turn++) {
+      await forgetLimits();
+      const account = turn === 0 ? await created(unused) : await movedOn(unused);
+      await request(sender, account);
+    }
+    // Having declined one does make it a used account while it lives: it is asked about, and counted then.
+    const phone = randomUUID();
+    let account = await created(phone);
+    for (let turn = 0; turn < 3; turn++) {
+      await forgetLimits();
+      await act(account, await request(await created(), account), "decline");
+      await asked(phone);
+      account = await movedOn(phone);
+    }
+    expect(account.accountId).toBeDefined();
+  });
 });

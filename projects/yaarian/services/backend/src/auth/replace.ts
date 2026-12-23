@@ -1,7 +1,7 @@
-// T-048 S3a: registration, including that of a phone that already has an account. The phone may have lost its sign-in, so
+// T-048 S3: registration, including that of a phone that already has an account. The phone may have lost its sign-in, so
 // the old account is closed and a new one is made in one transaction. Closing an account its owner still wanted is the
-// worst mistake here: one that was used is closed only when the request names it. Blocks are not copied to the new
-// account yet (S3b), so this must not reach testers without S3b.
+// worst mistake here: one that was used is closed only when the request names it. The second worst is that a blocked
+// person comes back: blocks and restrictions go on to the new account.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
@@ -17,6 +17,9 @@ export const digest = (value: string) => createHash("sha256").update(value).dige
 // For all attempts of one registration together, waiting for keys included: a replacement holds up others this long at most.
 export const REGISTRATION_BUDGET_MS = 5_000;
 const MAX_RESTARTS = 2;
+// A phone that has this many used accounts made within this many days makes no further one (D-350).
+const USED_ACCOUNTS_LIMIT = 3;
+const LIMIT_WINDOW_DAYS = 30;
 
 export interface Registration {
   installHash: string;
@@ -69,7 +72,10 @@ async function attempt(db: PoolClient, input: Registration, secret: string): Pro
 
 async function replaceAccount(db: PoolClient, input: Registration, old: Living, secret: string): Promise<Outcome> {
   if (old.status !== "active") throw new HttpError(403, "suspended");
-  if (await accountUsed(db, old)) {
+  const { used, recent } = await usage(db, old.id);
+  // Before the question, so that nobody is asked to give an account up and then refused.
+  if (recent >= USED_ACCOUNTS_LIMIT) throw new HttpError(429, "rate_limited");
+  if (used) {
     const value = existingValue(secret, old.id);
     // Both are 43 characters: the route refused anything else.
     const named = input.closeAccount !== undefined && timingSafeEqual(Buffer.from(input.closeAccount), Buffer.from(value));
@@ -90,19 +96,41 @@ async function replaceAccount(db: PoolClient, input: Registration, old: Living, 
   const response = await insertAccount(db, input, closed.line_id);
   // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
   if (!response) throw new HttpError(409, "conflict");
+  await carryOver(db, old.id, response.accountId);
   return { kind: "created", response };
 }
 
-// Used: something of it reached other people. One rule, for the question here and for the limit of S3b. An account that
-// only filed a report counts while the report is kept.
-export async function accountUsed(db: PoolClient, account: { id: string; profile_set: boolean }): Promise<boolean> {
-  if (account.profile_set) return true;
-  const { used } = (await one<{ used: boolean }>(db, `
-    SELECT EXISTS (SELECT 1 FROM friend_requests WHERE sender = $1)
-      OR EXISTS (SELECT 1 FROM friend_requests WHERE recipient = $1 AND status IN ('accepted', 'declined'))
-      OR EXISTS (SELECT 1 FROM reports WHERE reporter = $1) AS used
-  `, [account.id]))!;
-  return used;
+// What protects people goes on with the phone (D-349, D-350): blocks against the old account and its own, and its
+// restrictions with their end. The blocks in one statement, because D-356 may still change its second half.
+async function carryOver(db: PoolClient, from: string, to: string): Promise<void> {
+  await db.query(`
+    INSERT INTO blocks (blocker, target)
+    SELECT blocker, $2::text FROM blocks WHERE target = $1
+    UNION SELECT $2::text, target FROM blocks WHERE blocker = $1
+  `, [from, to]);
+  await db.query(`
+    INSERT INTO call_kind_restrictions (account_id, kind, restricted_until)
+    SELECT $2, kind, restricted_until FROM call_kind_restrictions WHERE account_id = $1
+  `, [from, to]);
+}
+
+// Used: something of it reached other people. One rule, for the question and for the limit. For a closed account a
+// declined request does not count: closing declines what it had received, and an account that only declined or blocked
+// reached nobody, which is what the limit is about. A report counts while it is kept.
+const USED = `(a.profile_set
+  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender = a.id)
+  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id
+    AND (r.status = 'accepted' OR (r.status = 'declined' AND a.status <> 'closed')))
+  OR EXISTS (SELECT 1 FROM reports p WHERE p.reporter = a.id))`;
+
+// Whether `id` is used, and how many used accounts its line has made within the days of the limit, itself included.
+// Accounts from before created_at existed (023) have none, and do not count.
+async function usage(db: PoolClient, id: string): Promise<{ used: boolean; recent: number }> {
+  return (await one<{ used: boolean; recent: number }>(db, `
+    SELECT bool_or(a.id = $1 AND ${USED}) AS used,
+      (count(*) FILTER (WHERE a.created_at > now() - make_interval(days => $2) AND ${USED}))::int AS recent
+    FROM accounts a WHERE a.id = $1 OR a.line_id = (SELECT line_id FROM accounts WHERE id = $1)
+  `, [id, LIMIT_WINDOW_DAYS]))!;
 }
 
 // Not a plain digest of the id: others know account ids, and could test which account a phone has. Cursors sign a list
