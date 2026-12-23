@@ -28,6 +28,7 @@ interface CheckedSide {
   remoteAddress: string;
   remotePort: number;
   pairs: Map<string, PairSnapshot>;
+  allPairIds: Set<string>;
   selectedPairIds: Set<string>;
   audioBytesSent: bigint;
   audioBytesReceived: bigint;
@@ -51,6 +52,21 @@ export function assertTonesHeard(results: readonly PromiseSettledResult<void>[])
   assert(results.every((result) => result.status === "fulfilled"), audioFailure);
 }
 
+export function verifyPostToneStats(
+  results: readonly PromiseSettledResult<void>[],
+  statsBefore: readonly Pick<RoomRtcStats, "publisherStats" | "subscriberStats">[] | undefined,
+  statsAfter: readonly Pick<RoomRtcStats, "publisherStats" | "subscriberStats">[] | undefined,
+  expectedPort: number | undefined,
+): string[] {
+  assertTonesHeard(results);
+  if (expectedPort === undefined || statsBefore === undefined || statsAfter === undefined) {
+    return [];
+  }
+  return ([0, 1] as const).map((index) =>
+    assertTcpTransportStable(statsBefore[index]!, statsAfter[index]!, expectedPort, `peer=${index}`),
+  );
+}
+
 function parseExpectedTcpPort(raw: string | undefined): number | undefined {
   if (raw === undefined || raw === "") return undefined;
   assert(/^\d+$/.test(raw), "E2E_EXPECT_TCP_PORT must be a numeric port");
@@ -69,11 +85,26 @@ function hasCandidatePairs(stats: RtcStatsList): boolean {
   return stats.some((entry) => entry.stats.case === "candidatePair" || entry.stats.case === "transport");
 }
 
+function hasAudioTraffic(stats: RtcStatsList): boolean {
+  return stats.some((entry) => {
+    if (entry.stats.case === "inboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      return (entry.stats.value.inbound?.bytesReceived ?? 0n) > 0n ||
+        (entry.stats.value.received?.packetsReceived ?? 0n) > 0n;
+    }
+    if (entry.stats.case === "outboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      return (entry.stats.value.sent?.bytesSent ?? 0n) > 0n ||
+        (entry.stats.value.sent?.packetsSent ?? 0n) > 0n;
+    }
+    return false;
+  });
+}
+
 function checkActiveSide(
   stats: RtcStatsList,
   expectedPort: number,
   peerLabel: string,
   side: "publisher" | "subscriber",
+  strictAudioTransport: boolean,
 ): CheckedSide {
   const label = `${peerLabel} ${side}`;
   const localCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
@@ -200,7 +231,14 @@ function checkActiveSide(
   let audioPacketsSent = 0n;
   let audioPacketsReceived = 0n;
   for (const entry of audioEntries) {
-    if (!entry.transportId || !verifiedTransportIds.has(entry.transportId)) continue;
+    if (!entry.transportId || !verifiedTransportIds.has(entry.transportId)) {
+      if (strictAudioTransport && (entry.bytes > 0n || entry.packets > 0n)) {
+        assert.fail(
+          `${label}: audio entry with traffic belongs to no verified transport (${entry.transportId ?? "missing"})`,
+        );
+      }
+      continue;
+    }
     if (entry.kind === "inboundRtp") {
       audioBytesReceived += entry.bytes;
       audioPacketsReceived += entry.packets;
@@ -217,6 +255,7 @@ function checkActiveSide(
     remoteAddress,
     remotePort: expectedPort,
     pairs,
+    allPairIds: new Set(allPairs.keys()),
     selectedPairIds,
     audioBytesSent,
     audioBytesReceived,
@@ -229,6 +268,7 @@ export function inspectTcpTransport(
   stats: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
   expectedPort: number,
   peerLabel: string,
+  strictAudioTransport = false,
 ): { sides: CheckedSide[]; emptySides: Array<"publisher" | "subscriber"> } {
   const sides: CheckedSide[] = [];
   const emptySides: Array<"publisher" | "subscriber"> = [];
@@ -237,8 +277,11 @@ export function inspectTcpTransport(
     ["subscriber", stats.subscriberStats],
   ] as const) {
     if (hasCandidatePairs(list)) {
-      sides.push(checkActiveSide(list, expectedPort, peerLabel, side));
+      sides.push(checkActiveSide(list, expectedPort, peerLabel, side, strictAudioTransport));
     } else {
+      if (strictAudioTransport && hasAudioTraffic(list)) {
+        assert.fail(`${peerLabel} ${side}: audio entry with traffic has no transport`);
+      }
       emptySides.push(side);
     }
   }
@@ -252,8 +295,9 @@ export function assertTcpTransportStable(
   expectedPort: number,
   peerLabel: string,
 ): string {
-  const initial = inspectTcpTransport(before, expectedPort, peerLabel);
-  const final = inspectTcpTransport(after, expectedPort, peerLabel);
+  // Tolerate transient audio entries before their transport is reported in the first snapshot (F-T-039-263).
+  const initial = inspectTcpTransport(before, expectedPort, peerLabel, false);
+  const final = inspectTcpTransport(after, expectedPort, peerLabel, true);
   const initialBySide = new Map(initial.sides.map((s) => [s.side, s]));
   const finalBySide = new Map(final.sides.map((s) => [s.side, s]));
 
@@ -280,7 +324,8 @@ export function assertTcpTransportStable(
     let sideSelectedGrew = false;
     let sidePairGone = false;
     for (const startId of start.pairs.keys()) {
-      if (!end.pairs.has(startId)) sidePairGone = true;
+      // Check all listed candidate pairs, not only active ones, so losing nomination is not retirement (F-T-039-281).
+      if (!end.allPairIds.has(startId)) sidePairGone = true;
     }
     for (const [id, endPair] of end.pairs) {
       const startPair = start.pairs.get(id);
@@ -417,12 +462,11 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       receiveAudio(subscriptions[0], tones[1]), receiveAudio(subscriptions[1], tones[0]),
       sendAudio(sources[0]!, tones[0]), sendAudio(sources[1]!, tones[1]),
     ]);
-    assertTonesHeard(results);
-    if (expectedTcpPort !== undefined && statsBefore !== undefined) {
-      const statsAfter = await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()]);
-      for (const index of [0, 1] as const) {
-        console.log(assertTcpTransportStable(statsBefore[index], statsAfter[index], expectedTcpPort, `peer=${index}`));
-      }
+    const statsAfter = expectedTcpPort !== undefined && statsBefore !== undefined
+      ? await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()])
+      : undefined;
+    for (const line of verifyPostToneStats(results, statsBefore, statsAfter, expectedTcpPort)) {
+      console.log(line);
     }
   } finally {
     try {

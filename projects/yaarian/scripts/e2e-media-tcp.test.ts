@@ -1,7 +1,7 @@
 // Regression tests for assertTcpTransportStable (Opus R2 F-T-039-6/2, Astra R1 F-T-039-224/228/229).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertTcpTransportStable, assertTonesHeard } from "./e2e-media.js";
+import { assertTcpTransportStable, assertTonesHeard, verifyPostToneStats } from "./e2e-media.js";
 
 interface Pair {
   id: string;
@@ -202,4 +202,111 @@ test("GOOD RUN: TCP to TCP switch during the tones, sending on one pair and rece
 });
 test("GOOD RUN: SDK without selectedCandidatePairChanges is accepted", () => {
   run(side([tcp], {}, true), side([grown], { audioSentBytes: 7_500n, audioReceivedBytes: 7_200n, audioSentPackets: 40n, audioReceivedPackets: 38n }, true));
+});
+
+test("F-T-039-261: per-side audio comparison catches sent and received shortfalls individually", () => {
+  const plenty = side([{ ...tcp, sent: 40_000n, received: 40_000n }], {
+    audioSentBytes: 8_000n, audioReceivedBytes: 8_000n, audioSentPackets: 40n, audioReceivedPackets: 40n,
+  });
+  const pubSentShort = side([{ ...tcp, sent: tcp.sent + 1n, received: 14_283n }], {
+    audioSentBytes: 8_000n, audioReceivedBytes: 8_000n, audioSentPackets: 40n, audioReceivedPackets: 40n,
+  });
+  const pubRecvShort = side([{ ...tcp, sent: 14_407n, received: tcp.received + 1n }], {
+    audioSentBytes: 8_000n, audioReceivedBytes: 8_000n, audioSentPackets: 40n, audioReceivedPackets: 40n,
+  });
+  assert.throws(() => run(side([tcp]), pubSentShort), /fell below/);
+  assert.throws(() => run(side([tcp]), pubRecvShort), /fell below/);
+  assert.throws(() => run(side([tcp]), plenty, side([tcp]), pubSentShort), /subscriber.*fell below/);
+  assert.throws(() => run(side([tcp]), plenty, side([tcp]), pubRecvShort), /subscriber.*fell below/);
+});
+
+test("F-T-039-261: checks pair growth in both directions even with small audio delta", () => {
+  assert.throws(() => run(
+    side([tcp]),
+    side([{ ...tcp, received: tcp.received + 1_000n }], {
+      audioSentBytes: 1_100n, audioReceivedBytes: 1_100n, audioSentPackets: 20n, audioReceivedPackets: 20n,
+    }),
+  ), /both directions/);
+  assert.throws(() => run(
+    side([tcp]),
+    side([{ ...tcp, sent: tcp.sent + 1_000n }], {
+      audioSentBytes: 1_100n, audioReceivedBytes: 1_100n, audioSentPackets: 20n, audioReceivedPackets: 20n,
+    }),
+  ), /both directions/);
+});
+
+test("F-T-039-261: retired pair requires selected TCP pair growth in both directions", () => {
+  for (const [sent, received] of [[0n, 0n], [2_500n, 0n], [0n, 2_500n]] as const) {
+    assert.throws(() => run(
+      side([tcp]),
+      side([{ ...tcp, id: "next", sent, received }], {
+        selected: "next",
+        changes: 2,
+        audioSentBytes: 8_000n,
+        audioReceivedBytes: 8_000n,
+        audioSentPackets: 40n,
+        audioReceivedPackets: 40n,
+      }),
+    ), /retired pair/);
+  }
+});
+
+test("F-T-039-228/261: verifyPostToneStats rejects when any receiver fails even with valid TCP stats", () => {
+  const stats = { publisherStats: side([tcp]), subscriberStats: [] } as never;
+  const after = { publisherStats: goodAfter(), subscriberStats: [] } as never;
+  const out = verifyPostToneStats(
+    [{ status: "fulfilled", value: undefined }, { status: "fulfilled", value: undefined }],
+    [stats, stats],
+    [after, after],
+    17881,
+  );
+  assert.equal(out.length, 2);
+  assert.throws(() => verifyPostToneStats(
+    [{ status: "fulfilled", value: undefined }, { status: "rejected", reason: new Error("timeout") }],
+    [stats, stats],
+    [after, after],
+    17881,
+  ), /generated audio did not reach both LiveKit peers/);
+});
+
+test("F-T-039-263: refuses audio with bytes on an unverified or missing transport in the final look, tolerates it in the first look", () => {
+  const unverifiedAudio = (base: ReturnType<typeof side>, transportId: string | undefined, bytes: bigint, packets: bigint) => [
+    ...base,
+    {
+      stats: {
+        case: "outboundRtp",
+        value: {
+          stream: { kind: "audio", ...(transportId === undefined ? {} : { transportId }) },
+          sent: { packetsSent: packets, bytesSent: bytes },
+        },
+      },
+    },
+  ];
+  // Final look: unknown transport ID with bytes is refused.
+  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), "OTHER", 500n, 5n)), /no verified transport/);
+  // Final look: missing transport ID with bytes is refused.
+  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), undefined, 500n, 5n)), /no verified transport/);
+  // Final look: empty side (no transport/pair) with audio bytes is refused.
+  const emptyAudio = [
+    { stats: { case: "inboundRtp", value: { stream: { kind: "audio" }, received: { packetsReceived: 5n }, inbound: { bytesReceived: 500n } } } },
+  ];
+  assert.throws(() => run(side([tcp]), goodAfter(), [], emptyAudio), /no transport/);
+  // First look: transient audio entry before its transport is known does not fail a good run.
+  run(unverifiedAudio(side([tcp]), "OTHER", 500n, 5n), goodAfter());
+});
+
+test("F-T-039-281: pair that loses nomination while still listed in final stats does not look retired", () => {
+  const zeroPair: Pair = { ...tcp, id: "idle", nominated: true, sent: 0n, received: 0n };
+  const unnominatedZero: Pair = { ...zeroPair, nominated: false };
+  const tinyGrown: Pair = { ...tcp, sent: tcp.sent + 1n, received: tcp.received + 1n };
+  assert.throws(() => run(
+    side([tcp, zeroPair], { selected: "t" }),
+    side([tinyGrown, unnominatedZero], {
+      selected: "t",
+      audioSentBytes: 8_000n,
+      audioReceivedBytes: 8_000n,
+      audioSentPackets: 40n,
+      audioReceivedPackets: 40n,
+    }),
+  ), /fell below/);
 });

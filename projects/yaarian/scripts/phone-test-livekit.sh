@@ -26,7 +26,8 @@ fail() {
 }
 
 json_quote() {
-  node -e 'console.log(JSON.stringify(process.argv[1]))' "$1"
+  node -e 'console.log(JSON.stringify(process.argv[1]))' "$1" \
+    || fail "Could not run node."
 }
 
 inspect_json() {
@@ -78,7 +79,7 @@ check_env_config() {
     if (!Array.isArray(env)) process.exit(2);
     const matches = env.filter((e) => typeof e === "string" && e.startsWith("LIVEKIT_CONFIG="));
     if (matches.length !== 1 || matches[0] !== `LIVEKIT_CONFIG=${expected}`) process.exit(1);
-  ' "${EXPECTED_CONFIG}" \
+  ' "${EXPECTED_CONFIG}" 2>/dev/null \
     || fail "Container ${cid:0:12} has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container."
 }
 
