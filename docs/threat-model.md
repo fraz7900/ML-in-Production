@@ -16,15 +16,19 @@ updated in the same PR.
 
 - **TB1 Session**: only a valid, unrevoked session token acts as its account; tokens never appear in URLs or logs
   (except the LiveKit room JWT exception in `PROJECT.md`).
-- **TB2 Consent ladder**: no message before an accepted friend request; no call consent before warm-up; a call only
-  with mutual, current consent; revoking consent is silent and immediate on the server.
+- **TB2 Consent**: no message before an accepted friend request. Friend calls: no call consent before warm-up; a call
+  only with mutual, current consent; revoking consent is silent and immediate on the server. Practice and open-to-talk
+  calls (D-250): only after the chosen person accepts that one request, which is good for exactly one call. Threats: a
+  forged or replayed acceptance, a pending request altered before it is accepted, a request used for another kind.
 - **TB3 Call admission**: a LiveKit token only when `roomTokenEligibility` passes; media access ends when a call is
   ended or blocked, within the accepted limitations recorded in `PROJECT.md`.
 - **TB4 Block and safety**: a block removes friendship and consent, ends calls, and stops new requests; reports and
   their retention follow `PROJECT.md`.
 - **TB5 Privacy**: no item from asset 5 in any client-visible payload, token, participant identity, display name,
   metadata or log line; strict contracts reject unknown keys.
-- **TB6 No stranger pairing**: no endpoint, event or feature pairs non-friends, randomly or on demand.
+- **TB6 No random or automatic pairing**: no endpoint, event or feature picks a partner for anyone or connects people
+  without the chosen person's acceptance. A live call between non-friends ends on a block, a suspension, switching the
+  feature off, or its time limit, also after a server rollback: a server that does not know a call's kind ends the call.
 - **TB7 Supply chain**: dependencies follow the "Dependencies" rules in `PROJECT.md`.
 
 ## Accepted limitations (not BLOCKERs)
