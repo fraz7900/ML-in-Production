@@ -312,7 +312,9 @@ async function runGuarded(
               },
             },
             ...phoneSteps({
-              adb, execAdb: adbCalls.exec, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup,
+              adb, phones, phoneRecords, note, saveNote, backendBase, options, say, innerCleanup,
+              // Every adb command of these steps is remembered until it has come back.
+              deps: { ...deps, execAdb: adbCalls.exec },
               cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
             }),
           ], say, abortController.signal, stepErrorText);

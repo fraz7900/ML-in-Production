@@ -30,8 +30,6 @@ export function untilCtrlC(exec: ExecAdb, signal: AbortSignal): ExecAdb {
 
 export interface PhoneStepContext {
   adb: string;
-  /** Every adb command goes through this one, so that the run knows what is still out. */
-  execAdb: ExecAdb;
   phones: readonly PhoneInfo[];
   phoneRecords: Map<string, PhoneNoteRecord>;
   note: RunNote;
@@ -47,7 +45,7 @@ export interface PhoneStepContext {
 
 export function phoneSteps(context: PhoneStepContext): StepDef[] {
   const { adb, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup, signal } = context;
-  const exec = untilCtrlC(context.execAdb, signal);
+  const exec = untilCtrlC(deps.execAdb, signal);
   return [
     {
       num: 5,
@@ -67,13 +65,13 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
             let uncertain = false;
             const remove = () => innerCleanup.push(`Remove port ${phonePort} on phone ${phone.index}`, async (expired) => {
               if (added || uncertain) {
-                const mappings = await readReverseMappings(adb, phone.serial, context.execAdb);
+                const mappings = await readReverseMappings(adb, phone.serial, deps.execAdb);
                 if (mappings === null) {
                   throw new Error(`Could not confirm port ${phonePort} on phone ${phone.index}.`);
                 }
                 // Only what still leads where this run sent it.
                 if (!expired() && hasReverseMapping(mappings, phonePort, hostPort)) {
-                  await removeReverseMapping(adb, phone, phonePort, context.execAdb);
+                  await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
                 }
               }
               if (expired()) return;
@@ -133,7 +131,7 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
             if (!registered) {
               registered = true;
               innerCleanup.push(`Force-stop app on phone ${phone.index}`, async (expired) => {
-                await forceStopAppOnPhone(adb, phone, context.execAdb);
+                await forceStopAppOnPhone(adb, phone, deps.execAdb);
                 if (expired()) return;
                 record.appOpened = false;
                 saveNote();
