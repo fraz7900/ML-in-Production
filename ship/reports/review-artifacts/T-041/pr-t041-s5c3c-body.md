@@ -29,4 +29,5 @@ waits for that row), the limit for an answered join from 1,000 to 2,000 ms (961:
   `SKIP LOCKED` above).
 - Targeted: lock sites, attendance, held row and must-end, 470 passed; backend, join-check document and webhook tests,
   125 passed.
-- Full backend suite and `npm run test:e2e`: not yet run on this branch.
+- Full backend suite and `npm run test:e2e`, once each on 939b2efc: 165 files passed, 1 skipped; 2095 tests passed,
+  10 skipped; every e2e step passed.
