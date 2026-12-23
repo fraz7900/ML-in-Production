@@ -37,3 +37,9 @@ Stacked on #204. Two new files in `projects/yaarian/scripts/`; no existing file 
 No package added or changed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Before the merge (orchestrator)
+- Head 45ba7e6d: fresh Opus PASS (two rounds, one pass); Astra: see the ledger.
+- Only the plain delay is used for numbers for now. Before the rate limit or the hold is used, S4.4 closes F-T-039-601 (ports share by turns, not by bytes), 602 (no test for the limit on the way back to the phone) and 604 (a delay of null counts as 0).
+- F-T-039-603: after a real outage TCP can need up to about the length of the outage more before bytes flow again; the hold does not imitate that, so it makes a connection look better than a real one.

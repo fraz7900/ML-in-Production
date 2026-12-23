@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "45ba7e6d61d79a5113e39594e10626065b4ecb29",
+  "base": "93c1fc027576bdadacb7c56b46fb2f39c84831b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "739f2162-d545-4ed5-95ec-eaba8f1cdf89"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:38:10.543954+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 45ba7e6d: no BLOCKER or MAJOR, 4 new MINOR. 561 to 568 are closed (567 leaves one small rest, 604). Plain delay: one way 50/150/500 ms arrive 0.3 to 1.2 ms late when quiet, at most 6.8 ms late on two overloaded cores, never early; 200 small pieces do not add up; HTTP costs one round trip on a kept connection and two on a new one, at 0/100/300/1,000 ms. Hold: 14 cases (both directions, another port, bytes before/during/after, four states of a handshake, an end, with a rate limit, two holds in a row) arrive 1 to 11 ms after the model's time, never before it. The model fits its purpose, but a real TCP connection can come back later than the model says (603). Shared rate: three busy ports together get 15,726 of 16,000 bytes/s, and the other direction has its own limit. Signalling does not wait long behind sound. But ports share by turns and not by bytes, so a stream of small pieces starves beside a large transfer (601). Bytes: 30 two-way transfers over three ports with changing settings and holds, all equal; close and memory are right; no other address accepted. 601 and 603 matter before the rate limit or the hold is used for numbers; the plain delay settings of D-324 can be used as they are.",
+    "findings": [
+      {
+        "id": "F-T-039-561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 219,
+        "title": "One phone gets three times the rate that was set",
+        "evidence": "[missing context] Fixed. Three busy ports of one instance at 16,000 bytes/s: 5,331 + 5,331 + 5,064 = 15,726 bytes/s. The other direction at the same time: 15,459.",
+        "test": "data/s4-6-opus-r2/share.mts, step 561",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 106,
+        "title": "After a hold, waiting bytes arrive at once",
+        "evidence": "[ordinary mistake] Fixed. Round trip 1,000 ms, hold 1 s: bytes sent before or during the hold arrive at 1,503 ms (model 1,500) in both directions and on another port. Handshakes at round trip 600 ms: half way 1,902 (1,900), opened during the hold 1,901 (1,900).",
+        "test": "data/s4-6-opus-r2/hold.mts, steps 1 and 2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 126,
+        "title": "At a rate limit the first 1/20 second is free",
+        "evidence": "[ordinary mistake] Fixed. At 16,000 bytes/s, 100/400/800/1,600/8,000 bytes take 7.6/25.9/51.2/101.3/506.0 ms; the least possible is 6.3/25/50/100/500.",
+        "test": "data/s4-6-opus-r2/share.mts, step 563",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 120,
+        "title": "A busy connection keeps another one waiting for seconds",
+        "evidence": "[ordinary mistake] Fixed for the reported case: one message of 300 bytes beside a transfer without pause waits 20 to 31 ms in 12 tries (before: up to 2,729 ms). A continuous stream of small pieces is a different case, see 601.",
+        "test": "data/s4-6-opus-r2/share.mts, step 564",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-565",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 166,
+        "title": "Without setNoDelay the program adds about 40 ms",
+        "evidence": "[missing context] Fixed. A request in two writes 3 ms apart, with its answer: median 3.3 ms (before: 44.0). Taking out either of the two lines makes the new test fail.",
+        "test": "data/s4-6-opus-r2/plain.mts, last step; mutate.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.test.ts",
+        "line": 90,
+        "title": "No test notices when delays add up",
+        "evidence": "[ordinary mistake] Fixed. A changed copy in which the delays add up is caught by the new test.",
+        "test": "data/s4-6-opus-r2/mutate.mjs, '566: delays add up'",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-567",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 205,
+        "title": "Settings are not checked for being numbers",
+        "evidence": "[ordinary mistake] Fixed. Objects, lists, texts, null, NaN and 65536 as ports, a text as the delay, and every address tried other than 127.0.0.1 are refused. A host written inside a port pair is ignored; the listener stays on 127.0.0.1. One small rest: 604.",
+        "test": "data/s4-6-opus-r2/bytes.mts, step 5",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-568",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 252,
+        "title": "Only one hold for each instance; limits missing in the text",
+        "evidence": "[missing context] Fixed. A second hold is accepted when the first is over and gives the right time (751 ms, model 750); two at once are refused. The text now names the late reset and the cost of TLS, and the errors of 561 to 563 are gone.",
+        "test": "data/s4-6-opus-r2/hold.mts, step 6",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 121,
+        "title": "At a rate limit the ports share by turns, not by bytes: a stream of small pieces falls seconds behind a large transfer",
+        "evidence": "[ordinary mistake] Each turn carries one piece as it was read: 1/20 s of bytes for a large transfer, but only 160 bytes for a sound packet. Beside a large transfer the sound gets about 20 packets a second and needs 50. At 64,000 bytes/s, eight times what the sound needs, it is 1,820 ms behind after 3 s and falls further back; at 32,000 bytes/s 1,900 ms. Twenty signalling messages of 150 bytes need 974 ms. In a changed copy in which one turn takes all due pieces up to 1/20 s, the same runs give 80 ms, 80 ms and 200 ms, so this is the cause. Direction there: too slow, which could give a false early 'no'. The other way round, signalling gets more than half of the link beside sound: at 6,000 bytes/s (less than the sound needs) 3,000 bytes take 747 ms, against 1,000 with equal halves and about 1,060 (calculated) in one common queue. That is the flattering direction, but only about 0.3 s, and only on a phone that already sends sound. Second effect: every small piece also costs a timer of at least 1 ms, so at 1,000,000 bytes/s a stream of 160,000 bytes/s arrives up to 38 ms late. Severity: read strictly, point 1 of the fix brief ('a busy connection does not hold up another for seconds') is not met in this case. I rate it MINOR because it needs a rate limit AND a transfer of seconds on ports 3000, 17880 or 17881, and I know of none in the planned test: Metro's port 8081 stays direct, and being listed does not need the sound. Suggestion: the eight lines of the changed copy, or one sentence in the text.",
+        "test": "data/s4-6-opus-r2/turns.mts; share.mts, steps a, b and c",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.test.ts",
+        "line": 184,
+        "title": "No test notices when the way back to the phone has no rate limit",
+        "evidence": "[ordinary mistake] All three tests with a rate limit send only towards the target. Two changed copies pass all 18 tests: the way back without any limit (the flattering direction), and both directions sharing one limit. The program itself is right: 15,459 bytes/s back at 16,000 while the way up is full. A third changed copy also passes: the booked turn is kept when a hold begins (line 108), because no test uses a hold and a rate limit together; its effect is one piece of 1/20 s. The other 16 changed copies are caught. Suggestion: let one rate test send both ways at once.",
+        "test": "data/s4-6-opus-r2/mutate.mjs, 'the way back has no limit', 'both directions share one limit', 'turn kept when a hold begins'",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 83,
+        "title": "The text does not say that a real connection can come back later after a dead link than the hold shows",
+        "evidence": "[missing context] From the rules of TCP, not measured. In the model everything sets out the moment the hold ends. If a real link loses the packets, the sender notices only at its next retry, and the pause between retries doubles each time. After 5 s without a link the next retry can come up to about 5 s later; a connection opened at the start of the outage is tried again after about 1, 3 and 7 s by many systems (newer ones try more often), so up to 2 s after the end. The app's own limits lie in that range (READ_TIMEOUT_MS 5 s, SIGNALING_CONNECT_TIMEOUT_MS and TOKEN_BUDGET_MS 10 s), so a real outage can also cause an extra attempt that the hold does not cause. This is the flattering direction. The model is still right for the purpose: it is simple, exact and the best case, and a radio that keeps the packets instead of losing them behaves like it. The text lists 'packet loss' but does not connect it with the hold. Suggestion: one sentence, for example 'after a hold everything goes on at once; a real connection can need up to about the length of the outage more'.",
+        "test": "none (reasoning); data/s4-6-opus-r2/hold.mts shows what the model does",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 213,
+        "title": "A delay of null is taken as 0 without an error",
+        "evidence": "[ordinary mistake] The rest of 567. startDelay({ delayMsPerDirection: null }) is accepted, because '?? 0' replaces null before the check. The connection is then not slowed at all: the flattering direction. It needs a caller that goes around TypeScript; set() refuses null, and fromRoundTrip of a missing value is refused too. Suggestion: '= 0' as a default in the destructuring of the options, which leaves null to the check.",
+        "test": "data/s4-6-opus-r2/bytes.mts, step 5, 'delay null'",
+        "decision": null
+      }
+    ]
+  }
+}
