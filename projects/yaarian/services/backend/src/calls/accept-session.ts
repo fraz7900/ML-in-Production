@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { CALL_VIEW_HEADER, CALL_VIEW_HEADER_VALUE, CallView, type Call } from "@yaarian/shared";
+import { CALL_VIEW_HEADER, CALL_VIEW_HEADER_VALUE, CallView, TalkCallView, type Call } from "@yaarian/shared";
 import type { FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
@@ -43,13 +43,16 @@ interface ViewRow {
 }
 
 /**
- * Adds `acceptedByThisSession` to an already validated `Call` for a requester that asked for the view. The server,
- * not the schema, enforces the viewer rule: callee winner true, callee other session or unknown winner false, caller
- * false, any other state absent.
+ * Adds `acceptedByThisSession` to an already validated `Call` or `TalkCallView` for a requester that asked for the view.
+ * The server, not the schema, enforces the viewer rule: callee winner true, callee other session or unknown winner false,
+ * caller false, any other state absent.
  */
-export function withMarker<C extends Call>(call: C, row: ViewRow, session: Session, requested: boolean): C | CallView {
+export function withMarker<C extends Call | TalkCallView>(
+  call: C, row: ViewRow, session: Session, requested: boolean,
+): C | CallView | TalkCallView {
   if (!requested || row.state !== "accepted") return call;
   const acceptedByThisSession = row.callee === session.accountId &&
     isAcceptingSession(row.accept_session_digest, row.id, session.tokenHash);
+  if ("kind" in call && call.kind === "practice") return TalkCallView.parse({ ...call, acceptedByThisSession });
   return CallView.parse({ ...call, acceptedByThisSession });
 }

@@ -51,9 +51,9 @@ describe("S0-12: calls INSERT and state UPDATE sites", () => {
     expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12b/)]));
   });
 
-  it("rejects disappearing known S3b UPDATE (the list must stay exact)", () => {
+  it("rejects dropping state predicate from finishCall UPDATE", () => {
     const changed = mutated("calls/routes.ts", (text) =>
-      text.replace("UPDATE calls SET state = 'ended' WHERE id = $1", "UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'"));
+      text.replace("UPDATE calls SET state = 'ended' WHERE id = $1 AND state = $2 RETURNING *", "UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING *"));
     expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12b/)]));
   });
 

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { acceptDigest, withMarker } from "./calls/accept-session.js";
 import {
-  callDeadline, expireCall, finishCall, reconcileAcceptedCalls, settleRoomProvisioning, type CallRow,
+  callDeadline, expireCall, finishCall, reconcileAcceptedCalls, settleRoomProvisioning, type CallRow, type FriendCallRow,
 } from "./calls/routes.js";
 import { PairLockScenario, type User } from "./pair-lock-harness.js";
 import { reserveProvisioning, type Media } from "./rooms/media.js";
@@ -15,6 +15,7 @@ import { seedPracticeCall } from "./test-practice-call.js";
 
 const tokenHashOf = (token: string) => createHash("sha256").update(token).digest("hex");
 const noopDelivery = { event: () => undefined, standard: () => undefined, voip: () => undefined };
+const noopDeliver = Object.assign(() => undefined, { required: () => undefined });
 const viewHeaders = { [CALL_VIEW_HEADER]: CALL_VIEW_HEADER_VALUE };
 
 describe("callDeadline (unit)", () => {
@@ -108,9 +109,12 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
 
   it("serves TalkCallView with D-112 marker rules and 404 for strangers", async () => {
     const [caller, callee, stranger] = await s.users(3) as [User, User, User];
-    const otherSession = (await s.role("setup").app.inject({
-      method: "POST", url: "/v1/auth/session", payload: { accountId: callee.accountId },
-    })).json<{ sessionToken: string }>();
+    const otherToken = `yr1_${"x".repeat(43)}`;
+    await suite.pool.query(
+      "INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ($1, $2, clock_timestamp() + interval '1 day')",
+      [tokenHashOf(otherToken), callee.accountId],
+    );
+    const otherSession = { sessionToken: otherToken };
     const seeded = await seedPracticeCall(suite.pool, caller.accountId, callee.accountId, {
       language: "hi",
       acceptSessionDigest: acceptDigest("placeholder", "placeholder"),
@@ -172,7 +176,7 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
       const attempt = await reserveProvisioning(client, seeded.callId, "accept");
       const call = (await client.query<CallRow>("SELECT * FROM calls WHERE id = $1", [seeded.callId])).rows[0]!;
       const sid = `RM_${seeded.callId.replace(/^call_/, "")}`;
-      const settled = await settleRoomProvisioning(client, () => undefined, services, call, attempt, true, sid);
+      const settled = await settleRoomProvisioning(client, noopDeliver, services, call, attempt, true, sid);
       await client.query("COMMIT");
       expect(settled.room_ready_at).toBeInstanceOf(Date);
       const row = await dbRow(seeded.callId);
@@ -223,22 +227,24 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
       const real = (await client.query<CallRow>("SELECT * FROM calls WHERE id = $1", [seeded.callId])).rows[0]!;
       // Simulate unknown kind with a fake row: expireCall calls finishCall which sets end_kind = 'lost'.
       const unknownRow = { ...real, kind: "open", planned_end_at: null } as unknown as CallRow;
-      await expireCall(client, services, () => undefined, unknownRow, new Date());
+      const ended = await expireCall(client, services, noopDeliver, unknownRow, new Date());
+      expect(ended.state).toBe("ended");
+      expect(ended.end_kind).toBe("lost");
       await client.query("ROLLBACK");
     } finally {
       client.release();
     }
     // Check that finishCall and expireCall throw when UPDATE matches 0 rows.
     const badClient = { query: async () => ({ rows: [], rowCount: 0 }) } as never;
-    const fakeFriend = {
+    const fakeFriend: FriendCallRow = {
       id: newOpaqueId("call"), kind: "friend", friendship_id: "f", talk_request_id: null,
       caller: a.accountId, callee: b.accountId, state: "accepted",
       created_at: new Date(), accepted_at: new Date(), ring_expires_at: new Date(Date.now() + 60_000),
       planned_end_at: null, room_ready_at: null, room_provisioned_once: false, accept_session_digest: null,
       ended_at: null, end_kind: null,
-    } as CallRow;
-    await expect(finishCall(badClient, () => undefined, services, fakeFriend, "ended")).rejects.toThrow();
-    await expect(expireCall(badClient, services, () => undefined, { ...fakeFriend, state: "ringing", ring_expires_at: new Date(0) }, new Date())).rejects.toThrow();
+    };
+    await expect(finishCall(badClient, noopDeliver, services, fakeFriend, "ended")).rejects.toThrow();
+    await expect(expireCall(badClient, services, noopDeliver, { ...fakeFriend, state: "ringing", ring_expires_at: new Date(0) }, new Date())).rejects.toThrow();
   });
 
   it("keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL)", async () => {

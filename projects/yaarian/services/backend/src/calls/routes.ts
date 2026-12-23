@@ -1,8 +1,9 @@
 import {
-  CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, callRingEligibility, isWithinQuietHours, newOpaqueId, ringIsLive,
+  CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, TalkCallView, callRingEligibility, isWithinQuietHours,
+  newOpaqueId, ringIsLive,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
@@ -20,32 +21,71 @@ import type { Services } from "../services.js";
 import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
 import { isTerminalCall, terminalAction } from "./terminal.js";
 
-export interface CallRow {
+export type CallEndKind = "hangup" | "time_up" | "blocked" | "lost" | "staff";
+
+interface CallRowBase {
   id: string;
-  friendship_id: string;
   caller: string;
   callee: string;
-  state: Call["state"];
   created_at: Date;
-  ring_expires_at: Date;
   accepted_at: Date | null;
   room_ready_at: Date | null;
   room_provisioned_once: boolean;
   accept_session_digest: string | null;
+  ended_at: Date | null;
+  end_kind: CallEndKind | null;
   cleanupPending?: boolean;
 }
 
-export function callView(row: CallRow): Call {
-  return Call.parse({
-    id: row.id, friendshipId: row.friendship_id, caller: row.caller, callee: row.callee,
-    state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
-  });
+export interface FriendCallRow extends CallRowBase {
+  kind: "friend";
+  friendship_id: string;
+  talk_request_id: null;
+  ring_expires_at: Date;
+  planned_end_at: null;
+  state: Call["state"];
 }
 
-/** A REST call reply for one authenticated requester: `Call`, or `CallView` when the request sent `Call-View: 2`. */
-function callReply(request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
+export interface PracticeCallRow extends CallRowBase {
+  kind: "practice";
+  friendship_id: null;
+  talk_request_id: string;
+  ring_expires_at: null;
+  planned_end_at: Date;
+  state: TalkCallView["state"];
+}
+
+export type CallRow = FriendCallRow | PracticeCallRow;
+
+export function callView(row: FriendCallRow): Call;
+export function callView(row: PracticeCallRow, language: TalkCallView["language"]): TalkCallView;
+export function callView(row: CallRow, language?: TalkCallView["language"]): Call | TalkCallView;
+export function callView(row: CallRow, language?: TalkCallView["language"]): Call | TalkCallView {
+  if (row.kind === "friend") {
+    return Call.parse({
+      id: row.id, friendshipId: row.friendship_id, caller: row.caller, callee: row.callee,
+      state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
+    });
+  }
+  if (row.kind === "practice" && language) {
+    return TalkCallView.parse({
+      id: row.id, kind: "practice", requestId: row.talk_request_id, caller: row.caller, callee: row.callee,
+      language, state: row.state, createdAt: row.created_at.toISOString(), endsAt: row.planned_end_at.toISOString(),
+    });
+  }
+  throw new HttpError(404, "not_found");
+}
+
+/** A REST call reply for one authenticated requester: `Call`, `CallView` (`Call-View: 2`), or `TalkCallView`. */
+async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
   reply.header("cache-control", "private, no-store").header("vary", CALL_VIEW_HEADER);
-  return withMarker(callView(row), row, session, wantsCallView(request));
+  if (row.kind === "friend") return withMarker(callView(row), row, session, wantsCallView(request));
+  if (row.kind !== "practice") throw new HttpError(404, "not_found");
+  const req = await one<{ language: TalkCallView["language"] }>(
+    pool, "SELECT language FROM talk_requests WHERE id = $1", [row.talk_request_id],
+  );
+  if (!req) throw new HttpError(404, "not_found");
+  return withMarker(callView(row, req.language), row, session, wantsCallView(request));
 }
 
 export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow; now: Date }
@@ -70,7 +110,9 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
   if (!call) return undefined;
   const accounts = await readAccounts(db, initial.caller, initial.callee);
-  const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
+  const friendship = call.kind === "friend"
+    ? (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!
+    : (null as unknown as FriendRow);
   return { call, accounts, friendship, now: await dbNow(db) };
 }
 
@@ -79,16 +121,19 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
 export async function readCall(db: Db, id: string, requester: string, maxDurationMinutes: number) {
   const row = await one<CallRow & { projected_state: Call["state"]; requester_status: Account["status"] | null }>(db, `
     SELECT c.*, CASE
-        WHEN c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
-        WHEN c.state = 'accepted' AND LEAST(COALESCE(c.accepted_at, c.created_at), c.ring_expires_at)
-          + $3 * interval '1 minute' <= clock_timestamp() THEN 'ended'
+        WHEN c.kind = 'friend' AND c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
+        WHEN c.state = 'accepted' AND CASE
+          WHEN c.kind = 'friend' THEN LEAST(COALESCE(c.accepted_at, c.created_at), c.ring_expires_at) + $3 * interval '1 minute'
+          WHEN c.kind = 'practice' THEN COALESCE(c.planned_end_at, '-infinity'::timestamptz)
+          ELSE '-infinity'::timestamptz
+        END <= clock_timestamp() THEN 'ended'
         ELSE c.state END AS projected_state,
       (SELECT status FROM accounts WHERE id = $2) AS requester_status
     FROM calls c WHERE c.id = $1
   `, [id, requester, maxDurationMinutes]);
   if (!row || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
   if (row.requester_status !== "active") throw new HttpError(401, "unauthorized");
-  return { ...row, state: row.projected_state } satisfies CallRow;
+  return { ...row, state: row.projected_state } as CallRow;
 }
 
 export async function relationship(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,
@@ -116,40 +161,55 @@ async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: 
   });
 }
 
-function expired(delivery: Delivery, deliver: Deliver, row: CallRow): void {
+function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
   deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id }));
 }
 
 export function callDeadline(call: CallRow, config: Config): number {
-  const start = Math.min((call.accepted_at ?? call.created_at).getTime(), call.ring_expires_at.getTime());
-  return start + config.CALL_MAX_DURATION_MINUTES * 60_000;
+  if (call.kind === "friend") {
+    const base = call.accepted_at ?? call.created_at;
+    if (!(base instanceof Date) || !(call.ring_expires_at instanceof Date)) return 0;
+    return Math.min(base.getTime(), call.ring_expires_at.getTime()) + config.CALL_MAX_DURATION_MINUTES * 60_000;
+  }
+  if (call.kind === "practice") return call.planned_end_at instanceof Date ? call.planned_end_at.getTime() : 0;
+  return 0;
 }
 
 export async function finishCall(db: PoolClient, deliver: Deliver, services: Services, call: CallRow,
-  reason: "ended" | "hangup"): Promise<CallRow> {
-  await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
+  reason: "ended" | "hangup", cause: CallEndKind = "lost"): Promise<CallRow> {
+  const updated = call.kind === "friend"
+    ? await one<CallRow>(db, "UPDATE calls SET state = 'ended' WHERE id = $1 AND state = $2 RETURNING *", [call.id, call.state])
+    : await one<CallRow>(db,
+      `UPDATE calls SET state = 'ended',
+         ended_at = GREATEST(clock_timestamp(), created_at, COALESCE(accepted_at, created_at)), end_kind = $3
+       WHERE id = $1 AND state = $2 RETURNING *`,
+      [call.id, call.state, cause]);
+  if (!updated) throw new Error(`finishCall updated no row for ${call.id} from state ${call.state}`);
   const cleanupPending = await queueRoomCleanup(db, deliver, services, call.id);
   deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.ended", callId: call.id, reason }));
-  return { ...call, state: "ended", cleanupPending };
+  return { ...updated, cleanupPending };
 }
 
 export async function expireCall(db: PoolClient, services: Services, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
   if (call.state === "accepted" && now.getTime() >= callDeadline(call, services.config)) {
-    return finishCall(db, deliver, services, call, "ended");
+    const plannedPassed = call.kind === "practice" && call.planned_end_at instanceof Date
+      && now.getTime() >= call.planned_end_at.getTime();
+    return finishCall(db, deliver, services, call, "ended", plannedPassed ? "time_up" : "lost");
   }
-  if (call.state !== "ringing" || call.ring_expires_at > now) return call;
-  await db.query("UPDATE calls SET state = 'expired' WHERE id = $1", [call.id]);
+  if (call.state !== "ringing" || call.kind !== "friend" || call.ring_expires_at > now) return call;
+  const updated = await one<CallRow>(db, "UPDATE calls SET state = 'expired' WHERE id = $1 AND state = 'ringing' RETURNING *", [call.id]);
+  if (!updated) throw new Error(`expireCall updated no row for ${call.id}`);
   await queueRoomCleanup(db, deliver, services, call.id);
   expired(services.delivery, deliver, call);
-  return { ...call, state: "expired" };
+  return updated;
 }
 
 export async function expireRingingCalls(services: Services): Promise<void> {
   await change(services.pool, async (db, deliver) => {
-    const { rows } = await db.query<CallRow>(`
+    const { rows } = await db.query<FriendCallRow>(`
       UPDATE calls SET state = 'expired' WHERE id IN (
-        SELECT id FROM calls WHERE state = 'ringing' AND ring_expires_at <= clock_timestamp()
+        SELECT id FROM calls WHERE kind = 'friend' AND state = 'ringing' AND ring_expires_at <= clock_timestamp()
         ORDER BY ring_expires_at LIMIT 25 FOR UPDATE SKIP LOCKED
       ) RETURNING *
     `);
@@ -235,7 +295,11 @@ async function prepareRoom(services: Services, id: string): Promise<CallRow> {
 export async function reconcileAcceptedCalls(services: Services): Promise<void> {
   const { rows } = await services.pool.query<{ id: string }>(`
     SELECT id FROM calls WHERE state = 'accepted' AND (
-      LEAST(COALESCE(accepted_at, created_at), ring_expires_at) <= clock_timestamp() - $1 * interval '1 minute'
+      CASE
+        WHEN kind = 'friend' THEN LEAST(COALESCE(accepted_at, created_at), ring_expires_at) + $1 * interval '1 minute'
+        WHEN kind = 'practice' THEN COALESCE(planned_end_at, '-infinity'::timestamptz)
+        ELSE '-infinity'::timestamptz
+      END <= clock_timestamp()
       OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
     ) ORDER BY room_retry_at LIMIT 10
   `, [services.config.CALL_MAX_DURATION_MINUTES]);
@@ -248,6 +312,7 @@ async function deliverRing(services: Services, callId: string) {
     const locked = await lockCall(db, callId, undefined, true);
     if (!locked) return;
     const { call, accounts, friendship, now } = locked;
+    if (call.kind !== "friend") return;
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
     // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
@@ -262,7 +327,7 @@ async function deliverRing(services: Services, callId: string) {
   await delivery.event([ring.callee], { type: "call.ringing", call: ring },
     keyedAuthorize([ring.caller, ring.callee], async (db) => !!await eligibleRing(db)));
   delivery.voip(ring.callee, async () => {
-    const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+    const latest = await one<FriendCallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
       checkedAt: Date;
       quietHours: Account["quiet_hours"];
       callerHandle: string;
@@ -474,13 +539,13 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     });
     // A call that ended between the two transactions replies with its plain projection, as GET does.
     const view = current ?? await readCall(pool, result, me, config.CALL_MAX_DURATION_MINUTES);
-    return reply.code(201).send(callReply(request, reply, session, view));
+    return reply.code(201).send(await callReply(pool, request, reply, session, view));
   });
 
   app.get("/v1/calls/:callId", async (request, reply) => {
     const session = await bearerSession(pool, request);
     const id = param(request, "callId", CallId);
-    return callReply(request, reply, session, await readCall(pool, id, session.accountId, config.CALL_MAX_DURATION_MINUTES));
+    return callReply(pool, request, reply, session, await readCall(pool, id, session.accountId, config.CALL_MAX_DURATION_MINUTES));
   });
 
   app.post("/v1/calls/:callId/actions", async (request, reply) => {
@@ -503,6 +568,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
       if (fresh.state === "expired") throw new HttpError(409, "ring_expired", true);
+      if (call.kind !== "friend" && action !== "end") throw new HttpError(409, "conflict");
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
       }
@@ -517,19 +583,20 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       }
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
+        if (call.kind !== "friend") throw new HttpError(409, "conflict");
         if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
         const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
         const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       }
-      if (action === "end") return finishCall(db, deliver, services, fresh, "hangup");
+      if (action === "end") return finishCall(db, deliver, services, fresh, "hangup", "hangup");
       const state = { accept: "accepted", decline: "declined", cancel: "cancelled" } as const;
       const next = state[action];
       const changed = await one<CallRow>(db, `
         UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN clock_timestamp() ELSE accepted_at END,
           accept_session_digest = CASE WHEN $2 = 'accepted' THEN $3::text END
         WHERE id = $1
-          AND (state <> 'ringing' OR ring_expires_at > clock_timestamp())
+          AND state = 'ringing' AND ring_expires_at > clock_timestamp()
         RETURNING *
       `, [id, next, next === "accepted" ? acceptDigest(id, session.tokenHash) : null]);
       if (!changed) {
@@ -550,6 +617,6 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     }
     if (result.cleanupPending) throw new HttpError(503, "internal");
     if (action === "end") await confirmRoomCleanup(services, id);
-    return callReply(request, reply, session, result);
+    return callReply(pool, request, reply, session, result);
   });
 }
