@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 
 import Fastify, { LogController, type FastifyInstance, type RawServerDefault, type FastifyReply, type FastifyRequest } from "fastify";
 import { Redis } from "ioredis";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import { registerAdmission } from "./admission.js";
 import { markIngress } from "./auth/deadline.js";
@@ -15,7 +15,7 @@ import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
 import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
-import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
@@ -117,7 +117,28 @@ export function buildApp(options: Options = {}) {
       void reply.code(400).send({ error: "bad_request" });
     },
   });
-  for (const partition of distinctPools) partition.on("error", () => logging.logger.error("database"));
+  const loggedDbClients = new WeakSet<object>();
+  const guardedDbClients = new WeakSet<object>();
+  const logLostClient = (client: unknown) => {
+    if (client && typeof client === "object") {
+      if (loggedDbClients.has(client)) return;
+      loggedDbClients.add(client);
+    }
+    logging.logger.error("database");
+  };
+  const guardClient = (client: PoolClient) => {
+    if (guardedDbClients.has(client)) return;
+    guardedDbClients.add(client);
+    client.on("error", () => logLostClient(client));
+  };
+  for (const partition of distinctPools) {
+    partition.on("error", (_error: Error, client: PoolClient) => logLostClient(client));
+    partition.on("connect", guardClient);
+    partition.on("acquire", guardClient);
+    partition.on("release", (error: Error | undefined, client: PoolClient) => {
+      if (error instanceof Error && isConnectionLost(error)) logLostClient(client);
+    });
+  }
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });

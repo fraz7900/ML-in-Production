@@ -7,6 +7,7 @@
 // at any point becomes the class's reply: 503 "internal", the reply every other bounded wait in the backend gives.
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
 
+import { isConnectionLost } from "./db.js";
 import { HttpError } from "./http.js";
 
 // D-141: no statement runs longer than 12 s, whatever the budget.
@@ -48,7 +49,7 @@ function isTimeout(error: unknown): boolean {
 }
 
 // `client` with a query() that spends the budget. Everything else (release, escapeIdentifier, ...) is the client's own.
-function budgetedClient(client: PoolClient, deadline: number, destroy: () => void, caps: BudgetCaps): PoolClient {
+function budgetedClient(client: PoolClient, deadline: number, destroy: (error?: unknown) => void, caps: BudgetCaps): PoolClient {
   const query = async <R extends QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>> => {
     const remaining = Math.min(deadline - Date.now(), STATEMENT_CAP_MS);
     if (remaining <= 0) throw budgetExpired();
@@ -62,6 +63,7 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: () => voi
     try {
       return await within(run(), remaining + CLIENT_SLACK_MS, destroy);
     } catch (error) {
+      if (isConnectionLost(error)) destroy(error);
       throw isTimeout(error) ? budgetExpired() : error;
     }
   };
@@ -82,22 +84,28 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
     client.release();
     throw budgetExpired();
   }
-  let destroyed = false;
-  const destroy = () => { destroyed = true; };
+  let discard: Error | true | undefined;
+  const destroy = (error?: unknown) => { discard ??= error instanceof Error ? error : true; };
   const control = (sql: string) => within(client.query(sql), Math.max(deadline - Date.now(), 0) + CLIENT_SLACK_MS, destroy);
   // COMMIT: a lock or statement timeout inside it is the class's 503 (F-T-029-502). A failure the server did not answer
-  // with a SQLSTATE (driver timeout, lost connection) leaves the outcome unknown, and a COMMIT that timed out is not
-  // trusted either (D-157), so in both cases the connection is destroyed (F-T-029-503, F-T-029-505). The failure is thrown, so a transaction that did not commit never emits its events.
+  // with a SQLSTATE (driver timeout, lost connection), a timeout (D-157), or a fatal PostgreSQL connection state
+  // (57P01-03, class 08; T-048 S7) destroys the connection so a dying socket is never handed to a waiting request.
+  // The failure is thrown, so a transaction that did not commit never emits its events.
   const commit = async () => {
     try {
       await control("COMMIT");
     } catch (error) {
-      if (sqlState(error) === undefined || isTimeout(error)) destroy();
+      if (sqlState(error) === undefined || isTimeout(error) || isConnectionLost(error)) destroy(error);
       throw isTimeout(error) ? budgetExpired() : error;
     }
   };
   try {
-    await control("BEGIN");
+    try {
+      await control("BEGIN");
+    } catch (error) {
+      if (isConnectionLost(error)) destroy(error);
+      throw error;
+    }
     let result: T;
     try {
       result = await operation(budgetedClient(client, deadline, destroy, caps));
@@ -117,6 +125,6 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
     await commit();
     return result;
   } finally {
-    client.release(destroyed ? true : undefined);
+    client.release(discard);
   }
 }
