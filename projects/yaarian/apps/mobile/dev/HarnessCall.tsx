@@ -16,11 +16,14 @@ import { CallLayer } from "../src/ui/CallLayer";
 import { Button, Notice, Row } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
-import { createCallPanel } from "./callPanel";
+import { type CallPanelView, createCallPanel } from "./callPanel";
 import { report } from "./harnessReport";
 import { readSample, type Probed } from "./harnessStats";
 
-export const READY_TEXT = "Ready. One of you taps Call, the other taps Accept.";
+/** F-T-039-1085: one phone can be ready while the other is not (its microphone, for one). */
+export const READY_TEXT = "Ready. Tap Call only when both phones show Ready. One of you taps Call, the other taps Accept.";
+export const CHECKING_TEXT = "Checking that both phones may call…";
+export const STILL_CHECKING_TEXT = "Still checking. Check the cable and that the command is still running on the computer.";
 export const REFUSED_TEXT =
   "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database.";
 export const HEAR_LABEL = "I hear the other side";
@@ -80,34 +83,31 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
 
   useEffect(() => (runtime === null ? undefined : endWhenGone(runtime)), [runtime]);
 
-  if (runtime === null) return null;
+  // F-T-039-1144: one panel, and so one poll, for both parts of the screen.
+  const panel = useMemo(() => (runtime === null ? null : createCallPanel({ api, runtime, friendship })), [api, runtime, friendship]);
+  useEffect(() => panel?.start(), [panel]);
+
+  if (runtime === null || panel === null) return null;
   return (
     <>
-      <CallControls api={api} runtime={runtime} friendship={friendship} />
-      <CallLayer scope={scope} api={api} friends={NO_FRIENDS} notices={<CallNotices api={api} runtime={runtime} friendship={friendship} scope={scope} />} {...options} />
+      <CallControls panel={panel} friendship={friendship} />
+      <CallLayer scope={scope} api={api} friends={NO_FRIENDS} notices={<CallNotices panel={panel} runtime={runtime} scope={scope} />} {...options} />
     </>
   );
 }
 
-interface PanelProps {
-  api: SignedInAppProps["api"];
-  runtime: CallRuntime;
-  friendship: Friendship | null;
-}
+type Panel = ReturnType<typeof createCallPanel>;
 
-function usePanel({ api, runtime, friendship }: PanelProps) {
-  const panel = useMemo(() => createCallPanel({ api, runtime, friendship }), [api, runtime, friendship]);
-  useEffect(() => panel.start(), [panel]);
-  return { panel, view: useSyncExternalStore(panel.subscribe, panel.getSnapshot) };
-}
+const statusText = ({ refused, checking }: CallPanelView): string =>
+  refused ? REFUSED_TEXT : checking === "long" ? STILL_CHECKING_TEXT : checking === "yes" ? CHECKING_TEXT : READY_TEXT;
 
 /** Under the call screen: Ready, Call and Call again. */
-export function CallControls(props: PanelProps) {
-  const { panel, view } = usePanel(props);
-  if (props.friendship === null) return null;
+export function CallControls({ panel, friendship }: { panel: Panel; friendship: Friendship | null }) {
+  const view = useSyncExternalStore(panel.subscribe, panel.getSnapshot);
+  if (friendship === null) return null;
   return (
     <View style={{ padding: 24, gap: 12 }}>
-      <Notice text={view.refused ? REFUSED_TEXT : READY_TEXT} tone={view.refused ? "error" : "info"} />
+      <Notice text={statusText(view)} tone={view.refused ? "error" : "info"} />
       {view.canCall ? (
         <Button
           label={view.calledBefore ? "Call again" : "Call"}
@@ -122,8 +122,8 @@ export function CallControls(props: PanelProps) {
 }
 
 /** Inside the call screen, in its notices slot: one row while connected, and the box for a failed block. */
-export function CallNotices({ scope, ...props }: PanelProps & { scope: SessionScope }) {
-  const { panel, view } = usePanel(props);
+export function CallNotices({ panel, runtime, scope }: { panel: Panel; runtime: CallRuntime; scope: SessionScope }) {
+  const view = useSyncExternalStore(panel.subscribe, panel.getSnapshot);
   const outbox = safetyOutboxFor(scope);
   return (
     <>
@@ -136,7 +136,7 @@ export function CallNotices({ scope, ...props }: PanelProps & { scope: SessionSc
           }} />}
         </Row>
       )}
-      {outbox === null ? null : <SafetyNotices outbox={outbox} blockPeer={(peer) => props.runtime.controller.blockPeer(peer)} />}
+      {outbox === null ? null : <SafetyNotices outbox={outbox} blockPeer={(peer) => runtime.controller.blockPeer(peer)} />}
     </>
   );
 }

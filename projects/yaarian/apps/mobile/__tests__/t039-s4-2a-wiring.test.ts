@@ -4,7 +4,8 @@ import { AppState } from "react-native";
 
 import { AppRoot } from "../App";
 import CallHarness from "../dev/CallHarness";
-import { HarnessCall } from "../dev/HarnessCall";
+import { CallControls, HarnessCall } from "../dev/HarnessCall";
+import { CallOverlay } from "../src/ui/CallOverlay";
 import { Notice } from "../src/ui/kit";
 import { CallController } from "../src/calls/CallController";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
@@ -12,7 +13,7 @@ import { EventBus } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
-import { ME } from "../test-support/fixtures";
+import { FRIEND, ME, makeCall } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
 
 jest.mock("react", () =>
@@ -65,6 +66,32 @@ test("F-T-039-1143: a screen that is gone for good ends the call; one that is ba
   hangUp.mockRestore();
 });
 
+test("F-T-039-1086: a ringing test screen sends no accept by itself; the tap on the app's screen sends one", async () => {
+  jest.useFakeTimers();
+  const sent: string[] = [];
+  const call = makeCall({ caller: FRIEND, callee: ME, ringExpiresAt: new Date(Date.now() + 60_000).toISOString() } as never);
+  const api = {
+    send: async (spec: { body?: { action?: string } }) => {
+      if (spec.body?.action !== undefined) sent.push(spec.body.action);
+      return { call, acceptedByThisSession: undefined };
+    },
+  };
+  const bus = new EventBus();
+  const scope = new SessionScope({ api: api as never, bus });
+  const native = createUnavailableNative({ guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, createRoom: () => ({}) as never });
+  const session = { accountId: ME, sessionToken: "token", handle: "x", expiresAt: "" } as never;
+  const tree = mountShimmed(HarnessCall, { api: api as never, session, scope, wsOrigin: "ws://127.0.0.1:3000", environment: "test", native, friendship: null }).render();
+  const layer = mountShimmed(CallLayer, find(tree, CallLayer)!.props as never);
+  layer.render();
+  bus.publish({ v: 1, eventId: "evt_HHHHHHHHHHHHHHHHHHHHHH", type: "call.ringing", call } as never);
+  await jest.advanceTimersByTimeAsync(30_000);
+  expect(sent).toEqual([]);
+  (find(layer.render(), CallOverlay)!.props.onAction as (key: string) => void)("accept");
+  await jest.advanceTimersByTimeAsync(0);
+  expect(sent).toEqual(["accept"]);
+  jest.useRealTimers();
+});
+
 test("one runtime for the screen and CallLayer, with capture on; the socket and the foreground refresh it", () => {
   const foreground: ((state: string) => void)[] = [];
   jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
@@ -86,6 +113,9 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   expect(runtimes).toHaveLength(2);
   expect(runtimes[1]).toBe(runtimes[0]);
   expect(layer.props).toMatchObject({ friends: [], acceptEnabled: true, captureEnabled: true });
+  // F-T-039-1144: the part under the call screen and the part in it read the same panel.
+  const panelOf = (element: unknown) => (element as Found).props.panel;
+  expect(panelOf(layer.props.notices)).toBe(panelOf(find(tree, CallControls)));
 
   const refresh = jest.spyOn(runtimes[0].controller, "refresh");
   const socket = jest.mocked(connectEvents).mock.lastCall![0];

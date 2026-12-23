@@ -89,7 +89,7 @@ async function world(capture: { captureEnabled?: boolean } = { captureEnabled: t
     const stop = panel.start();
     const { controller } = runtime;
     return {
-      api, panel, controller, rooms, mic, scope, runtime, stop,
+      api, friendship, panel, controller, rooms, mic, scope, runtime, stop,
       view: () => panel.getSnapshot(),
       state: () => controller.snapshot(),
       accept: () => controller.accept(controller.snapshot().gen, controller.snapshot().callId!),
@@ -192,6 +192,24 @@ test("F-T-039-1141: a yes that was asked for before the block does not override 
   complete();
   await settle();
   expect(a.view()).toMatchObject({ refused: true, canCall: false });
+});
+
+test("F-T-039-1142, 1144: while it is not known it says checking, then that it lasts; never two reads at once", async () => {
+  const { a } = await world();
+  a.stop();
+  const read = jest.spyOn(a.api, "getCallConsent").mockImplementation(() => new Promise(() => undefined));
+  const panel = createCallPanel({ api: a.api as never, runtime: a.runtime, friendship: a.friendship });
+  const stop = panel.start();
+  expect(panel.getSnapshot()).toMatchObject({ checking: "yes", canCall: false, refused: false });
+  await wait(2);
+  expect(read).toHaveBeenCalledTimes(1);
+  await wait(9);
+  expect(panel.getSnapshot().checking).toBe("long");
+  expect(read.mock.calls.length).toBeLessThanOrEqual(4); // one for each 3 s, not more
+  read.mockRestore();
+  await wait(4); // the hanging read is given up, and the next one answers
+  expect(panel.getSnapshot()).toMatchObject({ checking: null, canCall: true });
+  stop();
 });
 
 test("without the option the microphone is never touched, and only the test screen passes it", async () => {

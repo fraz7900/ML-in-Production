@@ -17,6 +17,20 @@ export interface CallPanelView {
   /** Null unless connected. */
   seconds: number | null;
   heard: boolean;
+  /** F-T-039-1142: not yet known whether both may call; "long" when that lasts. Null when it is known. */
+  checking: "yes" | "long" | null;
+}
+
+/** Under the poll's 3 s: a read not answered by the next one's time is given up, so there are never two at once. */
+const READ_LIMIT_MS = 2_500;
+const LONG_MS = 10_000;
+
+/** A request has no time limit of its own, and the next read waits for this one. */
+function inTime<T>(work: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new ApiError("network", 0)), READ_LIMIT_MS);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
 }
 
 export interface CallPanelOptions {
@@ -40,7 +54,10 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   let lastPhase = "idle";
   /** The call that is or was last connected. */
   let connected: { gen: number; at: number; heard: boolean } | null = null;
-  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false };
+  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false, checking: null };
+  let unknownSince: number | null = null;
+  let reading = false;
+  let again = false;
 
   const handler = () => (friendship === null ? undefined : startCallHandler(runtime, friendship, true, consent));
 
@@ -54,8 +71,10 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
       consent = null;
       known = asked;
       if (call.endedReason === "blocked") refused = true;
-      void readConsent();
+      void refresh(true);
     }
+    const unknown = friendship !== null && !refused && consent === null;
+    unknownSince = unknown ? (unknownSince ?? now()) : null;
     if (call.connected && connected?.gen !== call.gen) connected = { gen: call.gen, at: now(), heard: false };
     const shown = call.connected ? connected : null;
     const next: CallPanelView = {
@@ -64,6 +83,7 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
       refused,
       seconds: shown === null ? null : Math.floor((now() - shown.at) / 1_000),
       heard: shown?.heard ?? false,
+      checking: unknownSince === null ? null : now() - unknownSince >= LONG_MS ? "long" : "yes",
     };
     if (Object.entries(next).every(([key, value]) => view[key as keyof CallPanelView] === value)) return;
     view = next;
@@ -76,7 +96,7 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     const mine = ++asked;
     let answer: CallConsentState | null = null;
     try {
-      answer = await api.getCallConsent(friendship.id);
+      answer = await inTime(api.getCallConsent(friendship.id));
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== "not_found") return;
     }
@@ -85,6 +105,20 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     consent = answer;
     refused = answer?.mutual !== true;
     update();
+  };
+
+  /** Never two reads at once. `newer`: what a read already under way will say is old, so one more follows it. */
+  const refresh = async (newer = false) => {
+    if (reading) {
+      again ||= newer;
+      return;
+    }
+    reading = true;
+    do {
+      again = false;
+      await readConsent();
+    } while (again);
+    reading = false;
   };
 
   return {
@@ -102,8 +136,8 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     start: (): (() => void) => {
       const unsubscribe = controller.subscribe(update);
       const clock = setInterval(update, 1_000);
-      const poll = setInterval(() => void readConsent(), pollMs);
-      void readConsent();
+      const poll = setInterval(() => void refresh(), pollMs);
+      void refresh();
       update();
       return () => {
         unsubscribe();
