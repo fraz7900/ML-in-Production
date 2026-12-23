@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "0ff1b39072f5ec8804bca6265d1d030741a4b6ee",
+  "base": "0ee72694f77651fd6a66c6fd40c65ee68cbb0612",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "eedc533e-95b8-4442-a96e-197d79cf3173"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T03:38:03.357563+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Last Opus check (D-271) of draft PR #169, projects/yaarian/docs/consent-client-rework.md, changed lines a517eaff..0ff1b39072f5ec8804bca6265d1d030741a4b6ee only. PASS: no open BLOCKER or MAJOR. F-T-028-2123 is fixed everywhere, and 2141 to 2147 are fixed (2143 as a stated limit). Everything that had been dropped without being asked for is back. Five new MINOR findings, none of which blocks slice M1: three on the new sign-out order, one on the retired flag after a 404, one on how M1 reads a 409. Several follow from corrections this reviewer proposed in round 3. The model (data/pr169-opus-r4-model.mjs) finds no unlisted loss of a stored turn-off in eleven scenarios. The round-3 model had a gap: a lost request could still arrive later. That is corrected here; repeating scenarios A, C and E on the old text gave no new kind of loss. The status of 2121, 2122 and 2124 to 2134 is unchanged (fixed).",
+    "findings": [
+      {
+        "id": "F-T-028-2123",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 148,
+        "title": "After a 404 the stored OFF was deleted when the friend list omits a friendship that exists",
+        "evidence": "Lines 148 and 215 now say that absence from the friend list never deletes an entry with a pending OFF. No other line still deletes on absence: 92-93, 154, 157-161 and 239 agree, and M3b (298) tests both traces. Model: with the old text the suspended friend and the friendship beyond the first 200 both lose the OFF; with the new text neither does.",
+        "test": "data/pr169-opus-r4-model.mjs (runs f, f2, f3, g; controls c3, c5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2141",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 146,
+        "title": "The 400 row asked for checking: true without a state for it",
+        "evidence": "An OFF now sets doubtAt, runs a covering GET and shows the server's value; lines 196-197 agree. What remains needs a 400 to the OFF and an aborted ON that arrives only after that GET. It is the same narrow window as 2143.",
+        "test": "data/pr169-opus-r4-model.mjs (run h)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 189,
+        "title": "The list of losses left out three cases",
+        "evidence": "All three are listed (189-195), the friend list is read as well as the index at every start (92-93, 157-158), and the removed sentence about an unreadable index and a failed cleanup is back (93-94). In the model every loss outside sign-out falls under a listed case.",
+        "test": "data/pr169-opus-r4-model.mjs (runs a, c, d, e, f, f2, g)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 162,
+        "title": "After a restart, an ON still on its way can commit behind a settled OFF display",
+        "evidence": "Stated as a known limit, with the note to mention it when question 3 is sent. The order still exists in the model, as expected. No turn-off is lost, because the last tap was ON.",
+        "test": "data/pr169-opus-r4-model.mjs (runs c, d, f, g)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 301,
+        "title": "Slices M2b and M3c changed live sign-out code before the human's second yes",
+        "evidence": "M2b only adds helpers that nothing live calls (284-286), M3c is an unwired helper (299-302), and the live order moves to M5 (265, 311-314), behind gates (d) and (e).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2145",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 168,
+        "title": "Erasing the whole SessionStore after the drain could bring a signed-out session back",
+        "evidence": "The marker and the session erase come first, and only the journal waits for the drain; lines 240, 265 and 313 agree. In the model a signed-out session comes back only if the app is killed before the marker lands, as on main today. The new order has gaps of its own: see 2148, 2149 and 2150.",
+        "test": "data/pr169-opus-r4-model.mjs (run s; control c6)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2146",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 276,
+        "title": "Slice M1 did not say what the v3 write call returns, or in which file it lives",
+        "evidence": "The two new files, the reply and conflict return values, the malformed 409 and the owner of the 10 s limit are all named. One technical step is missing: see 2152.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2147",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 148,
+        "title": "Three smaller gaps that a builder of M3a to M3c would have to guess",
+        "evidence": "The hidden state and the dropped ON (148), the one era read while detached or draining (159-160, 167-168), and the kept op (125-126) are written down. Using retired as the hidden state has a side effect: see 2151.",
+        "test": "data/pr169-opus-r4-model.mjs (runs e, f3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2148",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 168,
+        "title": "The text does not say that the cleanup marker must outlive the drain",
+        "evidence": "Today's applyCleanup deletes yaarian.cleanup straight after the session key (sessionStore.ts:251-256). If M5 keeps that and the app is killed during the drain, the next start finds no session and no marker. The journal then stays on the phone and nothing erases it: which friendships the user changed, and the unfinished turn-off. Its account cannot sign in again (M1 has no login route). Correction: 'The marker names the account and is deleted last, after the journal. A start that finds it erases the journal too.' The marker also holds the raw session token (ownerTokens, sessionStore.ts:60-66), so once the session key is erased, rewrite it without the token.",
+        "test": "data/pr169-opus-r4-model.mjs (run s2; run s keeps the marker and leaves no journal)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2149",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 176,
+        "title": "A kill during the sign-out drain loses the OFF without telling the user",
+        "evidence": "Order: turn-off stored; sign-out tapped; marker lands; app killed before the OFF reaches the server. The next start completes the cleanup and erases the journal. SERVER: ON. SHOWN: the registration screen, no notice. At a517eaff the session and the journal survived this kill and the OFF was sent again. Closing the app right after signing out is common, but the loss also needs an OFF that is unsettled at that moment. Lines 176-177 state this openly and round 3 suggested counting it as loss case 1, so it is MINOR. Case 1 (185-187) and row 209 still say that the user is told. Correction: record in the marker that a turn-off is undelivered, clear that when it settles, and show the same notice, without the friend's name, at the next start.",
+        "test": "data/pr169-opus-r4-model.mjs (run s)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2150",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 168,
+        "title": "If the phone's storage hangs at sign-out, the drain never starts",
+        "evidence": "Read literally, the marker and the session erase come 'first' and the drain after them, with no time limit. A storage call that never returns therefore holds back the OFF while the app is online, which is the problem 2126 fixed for taps. Today the erase and the drain start together (authController.ts:161-162). Correction: 'Start the drain at once, in parallel with the marker and the session erase. Only the journal erase waits, for all three. A failed session erase does not stop the drain.'",
+        "test": "data/pr169-opus-r4-model.mjs (run s3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2151",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 148,
+        "title": "retired = true after a 404 can hold back the stored OFF it is meant to keep",
+        "evidence": "Line 127 re-checks retired before every fetch, and only a later GET 200 clears it. A resync wakes the parked PUT and the GET together (164-166), so the PUT is stopped, and nothing wakes it when the GET succeeds. During sign-out ordinary reads are stopped (167), so retired is never cleared and the OFF is reported undelivered although the server is back. The OFF is delayed or reported, not silently lost. Correction: 'After a 404, retired hides the switch and blocks an ON, but never holds back a stored OFF. Only block.applied and closed do.'",
+        "test": "data/pr169-opus-r4-model.mjs (run s4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-2152",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/consent-client-rework.md",
+        "line": 277,
+        "title": "M1 must return the 409 fields, but ApiClient.send throws them away",
+        "evidence": "send() calls request(), which turns any non-2xx reply into an ApiError with only a code and a status (client.ts:145-149), and M1 may not touch client.ts. It can still be built: a per-call errorBody schema can keep the parsed OrderedConsentConflict in a local variable before it returns { error }. Without that hint a builder will change the live client. Correction: name this method in M1, or allow one additive optional field in client.ts. Also say that orderedEventSocket.ts needs its own copy of the connect loop, because connect() in eventSocket.ts:50 is not exported.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
