@@ -12,6 +12,14 @@ export type Person = RegisterResponse;
 export interface TestCall { id: string; caller: Person; callee: Person; friendshipId?: string; requestId?: string }
 let counter = 0;
 
+// A closing waits for the key (0, 0), which belongs to the database and so to every suite of the test database: it can
+// answer 503 for what another test file holds. It is asked again, as the app would (F-T-041-1422).
+export async function againOn503<T extends { statusCode: number }>(ask: () => PromiseLike<T>): Promise<T> {
+  let reply = await ask();
+  for (let again = 0; reply.statusCode === 503 && again < 3; again++) reply = await ask();
+  return reply;
+}
+
 export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
   const send = (method: HTTPMethods, url: string, by?: Person, payload?: object) => app.inject({ method, url,
     ...(payload ? { payload } : {}), ...(by ? { headers: { authorization: `Bearer ${by.sessionToken}` } } : {}) });

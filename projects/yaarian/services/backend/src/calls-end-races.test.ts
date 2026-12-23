@@ -1,5 +1,5 @@
-// T-041 S5a and S5c1, design test 10: a block, and then the loop of S5c1, beside each other writer of a call, 20 rounds each:
-// one end, one event for each person, no deadlock. The closing of an account joins with S5c3.
+// T-041 S5a, S5c1 and S5c3, design test 10: a block, then the loop of S5c1, then the closing of an account, each beside
+// every other writer of a call, 20 rounds each: one end, one event for each person, no deadlock.
 import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -12,7 +12,7 @@ import { idleMedia } from "./pair-lock-harness.js";
 import { retryRoomCleanup } from "./rooms/media.js";
 import { createOccupancy } from "./rooms/occupancy.js";
 import type { Services } from "./services.js";
-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const ROUNDS = 20;
@@ -60,6 +60,13 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     }
   });
 
+  // A practice call whose room is due to be closed. Older clean-ups go first, so that a pass takes this one.
+  const cleanupDue = async () => {
+    const call = await people.practiceCall();
+    await pool.query("DELETE FROM room_cleanup");
+    await pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+    return call;
+  };
   // `other` runs beside the caller's block, or beside the loop; `replies` are the statuses it may have.
   type Racing = TestCall & { third?: { by: Person; friendshipId: string } };
   type Writer = { name: string; setup: () => Promise<Racing>; replies: number[]; other: (call: Racing) => Promise<number> };
@@ -72,11 +79,7 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     { name: "the ring sweep", setup: async () => { const call = await people.friendCall("ringing"); await people.ringOut(pool, call.id); return call; },
       replies: [0], other: async () => { await expireRingingCalls(services); return 0; } },
     { name: "the clean-up pass", replies: [0],
-      setup: async () => {
-        const call = await people.practiceCall();
-        await pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
-        return call;
-      },
+      setup: cleanupDue,
       // A close that takes a moment, so that the row is held when some blocks come to read it.
       other: async () => {
         const close = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
@@ -181,7 +184,7 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     const setup = async () => {
       const call = await writer.setup();
       const run = await people.closing(call.caller);
-      close = () => status(run());
+      close = () => status(againOn503(run));
       return call;
     };
     const other = async (call: Racing) => {
@@ -197,5 +200,65 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     }, pass);
     // Both orders really happened: an accept is stored before the closing, or refused after it.
     if (writer.name === "an accept") expect([...replies].sort()).toEqual([200, 409]);
+  });
+
+  // The closing beside the clean-up pass, each order forced (F-T-041-1422): the rounds above rarely make the two meet.
+  const stored = async (id: string) => (await pool.query(
+    "SELECT state, (SELECT count(*)::int FROM room_cleanup WHERE call_id = id) AS rooms FROM calls WHERE id = $1", [id]))
+    .rows[0] as unknown;
+  const toldOnce = (call: TestCall) => expect.poll(() => events.mock.calls
+    .filter(([, body]) => "callId" in body && body.callId === call.id && ENDS.includes(body.type))
+    .flatMap(([accounts]) => accounts).sort()).toEqual([call.caller.accountId, call.callee.accountId].sort());
+  const gate = () => {
+    let open: () => void = () => undefined;
+    const passed = new Promise<void>((resolve) => { open = resolve; });
+    return { open: () => open(), passed };
+  };
+
+  it("the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once", async () => {
+    const call = await cleanupDue();
+    const run = await people.closing(call.caller);
+    const [asked, answer] = [gate(), gate()];
+    const cleaning = retryRoomCleanup({ ...services,
+      media: { ...idleMedia, close: async () => { asked.open(); await answer.passed; } } });
+    try {
+      await asked.passed; // the clean-up is at LiveKit, with the call's row
+      expect((await againOn503(run)).statusCode).toBe(201);
+      expect(await stored(call.id)).toEqual({ state: "accepted", rooms: 1 });
+    } finally {
+      answer.open();
+      await cleaning;
+    }
+    await pass();
+    expect(await stored(call.id)).toEqual({ state: "ended", rooms: 1 });
+    await toldOnce(call);
+  });
+
+  it("a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call", async () => {
+    const call = await cleanupDue();
+    const run = await people.closing(call.caller);
+    const holder = await pool.connect();
+    const behind = async (pid: number) => (await pool.query<{ pid: number }>(
+      "SELECT pid FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rows[0]?.pid;
+    let closing: ReturnType<typeof run> | undefined;
+    let cleaning: Promise<void> | undefined;
+    try {
+      await holder.query("BEGIN");
+      // The closing stops at the room record, with the call ended and not committed.
+      await holder.query("SELECT 1 FROM room_cleanup WHERE call_id = $1 FOR UPDATE", [call.id]);
+      const { pid } = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+      closing = againOn503(run);
+      let closer: number | undefined;
+      await expect.poll(async () => (closer = await behind(pid)), { timeout: 10_000, interval: 10 }).toBeDefined();
+      cleaning = retryRoomCleanup(services);
+      await expect.poll(() => behind(closer!), { timeout: 4_000, interval: 10 }).toBeDefined();
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect((await closing).statusCode).toBe(201);
+    await cleaning;
+    expect(await stored(call.id)).toEqual({ state: "ended", rooms: 0 });
+    await toldOnce(call);
   });
 });

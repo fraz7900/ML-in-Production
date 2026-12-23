@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { buildApp, startServer } from "./app.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Act = (actor: Person, them: Person, call: TestCall) => Promise<unknown>;
@@ -114,7 +114,9 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
   // S5c3 (design section 6): the closing of an account is compared the same way. The one wanted difference: it records the
   // room and leaves the close to the maintenance pass (every second), so until then a hang-up of the ended call answers 503,
   // as after the must-end loop. The app ends the call for its person before it asks, and drops that reply.
-  const closes = (app: Started): Act => async (actor) => expect((await (await app.people.closing(actor))()).statusCode).toBe(201);
+  // The closing itself is asked again after a 503: see againOn503.
+  const closes = (app: Started): Act => async (actor) =>
+    expect((await againOn503(await app.people.closing(actor))).statusCode).toBe(201);
   type Looks = { looks: Array<{ name: string }> };
   const butEnd = (got: Looks) => ({ ...got, looks: got.looks.filter((look) => look.name !== "end") });
 
