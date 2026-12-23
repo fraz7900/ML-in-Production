@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/held-not-connected
+
+ ❯ src/shown.test.ts (9 tests | 1 failed) 2321ms
+   ❯ T-048 S6: who has no sign-in is not shown to strangers (9)
+     × shows the sender of a held one what it showed before 93ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:11:12
+   Duration  2.82s (tests 84%, transform 9%, import 6%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > shows the sender of a held one what it showed before
+AssertionError: expected [ [ false, 404 ], 404, …(2) ] to deeply equal [ [ true, 200 ], 409, …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     true,
+-     200,
++     false,
++     404,
+    ],
+-   409,
++   404,
+    {
+-     "error": "conflict",
++     "error": "not_found",
+    },
+    [
+      "pending",
+    ],
+  ]
+
+ ❯ src/shown.test.ts:138:26
+    136|     await signOut(other);
+    137|     // The same for all three: a held request cannot be told from an o…
+    138|     expect(await view()).toEqual(before);
+       |                          ^
+    139|     expect(before).toEqual([SHOWN, 409, { error: "conflict" }, ["pendi…
+    140|     // Accepted by the design: a request that was sent before the sign…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

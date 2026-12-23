@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "d1b138798d4b502d7e902921a9e7dae546e91914",
+  "base": "ad974aec69c3835a1709e1f2c2bfbad188d491c9",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0eff772c-424b-4cc9-a0f1-5e1db0cfd415"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts"
+  ],
+  "written_at": "2026-12-23T16:14:31.283425+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 1, fresh Opus, object ad974aec..d1b13879. No BLOCKER or MAJOR, four new MINOR (F-T-048-361 to 364). F-T-048-51, 52, 201, 202, 221 and 222 are fixed. Checked with nine behaviour probes of my own through the real routes, all green: an account with two sign-ins stays visible until the last one is gone; signed out, unknown, blocked and closed give the same status, body and headers; X's view is step for step the same with a held and with an ordinary request (before, signed out, second request, cancelled, request after that); a held request whose sender signs out stays unknown to its recipient; pages when the whole rest disappears, when a page is half gone and when somebody comes back; a sign-out while the new request waits for the pair key gives 404 and stores nothing; reports and blocks still reach a signed-out stranger. On 1,560 random pairs the rewritten line rule equals the old one and the new rule equals a plain model (183 line-blocked, 1,055 hidden). Other places: reports and blocks take any account id and are right without the rule; consent, calls, chat and pushes need a friendship, and the action on a pending request is the accepted limit; talk requests (T-041 S6) still have to take the rule over. My own speed measurement at 20,000 people, viewer with 2 closed accounts, page of 20, median of 15: JIT on 13.4 -> 79.8 ms, JIT off 6.4 -> 18.0 ms (before S4 -> after S6), on a shared computer; the numbers in the text are believable and the choice of jit=off is right. The seed's tokens are random, only a digest is stored, nothing is printed, and even the original value lacks the form a session token must have. 19 deliberate breakages: 15 red; the four others are one caught only by luck (363), two in the seed (364), and one that changes nothing a user can see (the line rule also reading living accounts of the line: their blocks count directly anyway). The slice's own tests and four neighbouring files are green in my copy (49 tests). No existing test got weaker. The text is true, apart from the sentence in 361 which stands in the README.",
+    "findings": [
+      {
+        "id": "F-T-048-361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 15,
+        "title": "With an empty options= in the URL, PGOPTIONS does reach the app's connections; the README says it never does and that nothing is sent",
+        "evidence": "[ordinary mistake] The README says `PGOPTIONS` does not reach these connections, and that an empty `options=` 'sends none'. pg treats the empty value as not set and then takes PGOPTIONS from the environment (pg/lib/connection-parameters.js, `val`). Measured with PGOPTIONS='-c work_mem=7MB': plain URL -> jit off, work_mem 4MB (as described); empty options= -> jit on, work_mem 7MB; own options -> only the URL's. So in exactly the case with a pooler that refuses the start option, a PGOPTIONS in the environment sends one again. Nothing else is lost: statement_timeout, idle_in_transaction_session_timeout and application_name were in force in all eight combinations. Repair: one half sentence, 'and leave PGOPTIONS unset: with an empty options= it is used'.",
+        "test": "data/t048-s6-opus-r1/base/src/zz-s6-options.test.ts (second test is red; the first prints all eight combinations)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 150,
+        "title": "A refused request to a signed-out account takes measurably longer than one to an unknown, blocked or closed account",
+        "evidence": "[missing context] checkCreate asks one question after the other and stops at the first refusal; the new one is last. Unknown and closed stop after the read of the accounts, a block after one more query, a signed-out account after three. Text, status and headers are the same. Through the route, inside one process, random order, about 280 of each: unknown 2.80 ms, blocked 2.98 ms, signed out 3.73 ms (median); one signed-out reply is slower than one blocked reply in 75% of the pairs (50% would mean no difference). In a first run with fixed order the gap was 1.7 ms. So somebody who gets 404 could in principle tell 'signed out' from 'has blocked me'. MINOR: no written rule or criterion names the time of this refusal, a network adds more noise than this, and the limit is 10 requests a minute. S4 has the same form for the line rule. The profile read is one statement and showed no difference (2.9 to 3.1 ms). Repair, if wanted: ask blocked, line-blocked and shown in one statement.",
+        "test": "data/t048-s6-opus-r1/base/src/zz-s6-time.test.ts, 'time of a refused request'; zz-s6-probe.test.ts, 'same refusal for signed out, unknown, blocked and closed'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/shown.test.ts",
+        "line": 107,
+        "title": "The friend test looks from one side only, and chance decides which: a rule that knows only half of all friends passes it about every second time",
+        "evidence": "[ordinary mistake] A friendship stores the smaller id as account_a. The test looks from one friend, whose id is random. With connectedSql cut to `f.account_a = viewer` (every second friend would lose the profile of a signed-out friend) shown.test.ts missed it in 5 of 9 runs; together with line-block.test.ts, which has the same chance, both files were green in 2 of 9 runs. The code is right (random comparison of 1,560 pairs). Repair: let both sign out in turn, or check from both sides.",
+        "test": "data/t048-s6-opus-r1/mutate.py friend-only-side-a (one run), repeat.py (eight runs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-364",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/shown.test.ts",
+        "line": 193,
+        "title": "The seed test does not check that the token is random or that only its digest is stored",
+        "evidence": "[ordinary mistake] The title promises 'a sign-in nobody has'; the test only checks that the 31 stored values differ. Two breakages of seed.ts stay green (9 of 9): a digest of a fixed text (`sample${index}`), which anybody who reads the code could compute, and the token itself stored in place of its digest. The code is right. Repair: seed two schemas, or delete the sign-ins and seed again, and expect other values; and expect 64 hex characters.",
+        "test": "data/t048-s6-opus-r1/mutate.py seed-fixed-token seed-plain-token",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 243,
+        "title": "The index test misses a sessions_by_account index on the wrong column",
+        "evidence": "[ordinary mistake] The test now expects sessions_by_account on sessions (account_id). The breakage from the finding (the index on token_hash) turns it red.",
+        "test": "data/t048-s6-opus-r1/mutate.py sessions-index-column",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+        "line": 154,
+        "title": "The test title promises hash exclusion from Redis and driver errors beyond its assertions",
+        "evidence": "[ordinary mistake] The new title and the comment above it match what is checked: the id in none of the five places, the hash not in columns (other than install_hash itself), logs and replies. The time to live must now be 0 to 60. Read, and the test is green; I did not repeat the breakage of the limiter.",
+        "test": "src/auth/account-lines.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 249,
+        "title": "The line rule runs again for every candidate of discovery",
+        "evidence": "[missing context] The rule now asks whether the person is in a set that is read once. It gives the same answer as the old text on 1,560 random pairs, 183 of them line-blocked, and line-block.test.ts passes unchanged. Speed at 20,000 people: 18.0 ms with JIT off, against 6.4 ms without both rules (accepted, D-400).",
+        "test": "data/t048-s6-opus-r1/base/src/zz-s6-probe.test.ts, 'the rules agree ...'; zz-s6-time.test.ts, 'list speed'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 58,
+        "title": "The rollback text does not say to stop the newer server first",
+        "evidence": "[ordinary mistake] The README now says: stop the newer server, run the statement, start the older one, and gives the reason. Read only.",
+        "test": "README line 58",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 52,
+        "title": "The held-request exception in the usage definition is ambiguous about the sender",
+        "evidence": "[ordinary mistake] The README now says that a sent request always counts and a received held one never does. That is what USED in src/auth/replace.ts does. Read only.",
+        "test": "README line 52 against USED in src/auth/replace.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/T-048/pr-t048-s4b-body.md",
+        "line": 10,
+        "title": "The PR says every lock wait names the holder",
+        "evidence": "[ordinary mistake] The corrected S4b text speaks of the eight waits of a parked replacement and names the ones that do not (renewal, sign-out, the slot checks). That matches src/auth/replace.test.ts lines 355, 356, 611 and 682. Read only.",
+        "test": "pr-t048-s4b-body.md against src/auth/replace.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

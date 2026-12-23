@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/jit-on
+
+ ❯ src/app-pool.test.ts (3 tests | 1 failed) 1314ms
+   ❯ the app's database connections (3)
+     × turns the JIT compiler off when the URL has no options of its own 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  11:11:31
+   Duration  1.85s (tests 74%, transform 15%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-pool.test.ts > the app's database connections > turns the JIT compiler off when the URL has no options of its own
+AssertionError: expected 'on' to be 'off' // Object.is equality
+
+Expected: "off"
+Received: "on"
+
+ ❯ src/app-pool.test.ts:26:36
+     24|     const url = new URL(db.config.DATABASE_URL);
+     25|     url.searchParams.delete("options");
+     26|     expect(await show(url, "jit")).toBe("off");
+       |                                    ^
+     27|   });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

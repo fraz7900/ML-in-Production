@@ -1,0 +1,90 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/list-without-rule
+
+ ❯ src/shown.test.ts (9 tests | 4 failed) 2067ms
+   ❯ T-048 S6: who has no sign-in is not shown to strangers (9)
+     × hides an account from a stranger once its sign-in is signed out 119ms
+     × hides an account from a stranger once its sign-in is run out 80ms
+     × no longer counts a request that was answered or ran out, or a friendship that was removed 58ms
+     × leaves no gap and repeats nothing when somebody signs out between two pages 75ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  11:11:06
+   Duration  2.73s (tests 78%, transform 13%, import 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is signed out
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is run out
+AssertionError: expected [ true, 404 ] to deeply equal [ false, 404 ]
+
+- Expected
++ Received
+
+  [
+-   false,
++   true,
+    404,
+  ]
+
+ ❯ src/shown.test.ts:102:43
+    100|       expect(await sees(stranger, other)).toEqual(SHOWN);
+    101|       await end(other);
+    102|       expect(await sees(stranger, other)).toEqual(HIDDEN);
+       |                                           ^
+    103|       const refused = await asking(stranger, other);
+    104|       expect([refused.statusCode, refused.json()]).toEqual([404, { err…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > no longer counts a request that was answered or ran out, or a friendship that was removed
+AssertionError: expected [ 'declined', [ true, 404 ], 404 ] to deeply equal [ 'declined', [ false, 404 ], 404 ]
+
+- Expected
++ Received
+
+  [
+    "declined",
+    [
+-     false,
++     true,
+      404,
+    ],
+    404,
+  ]
+
+ ❯ src/shown.test.ts:162:91
+    160|       await link(viewer, other);
+    161|       await signOut(other);
+    162|       expect([name, await sees(viewer, other), (await asking(viewer, o…
+       |                                                                                           ^
+    163|     }
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > leaves no gap and repeats nothing when somebody signs out between two pages
+AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "acct_moxhxJWXO7lYTypieSn-fcN1",
+    "acct_oQy7q6iRFpNBX3VwRfVl5w5-",
++   "acct_siMqVzL8dyeNiVylaLVteKBa",
+    "acct_tz-HjibEJG3dNhljM6yJnNN0",
+  ]
+
+ ❯ src/shown.test.ts:180:8
+    178|     await signOut(sorted[4]!);
+    179|     expect(await pages(viewer, query, first.nextCursor))
+    180|       .toEqual([sorted[2]!, sorted[3]!, sorted[5]!].map((user) => user…
+       |        ^
+    181|   });
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

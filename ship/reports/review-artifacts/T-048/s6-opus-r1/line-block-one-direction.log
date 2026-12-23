@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/line-block-one-direction
+
+ ❯ src/line-block.test.ts (18 tests | 1 failed) 3463ms
+   ❯ T-048 S4: a block that comes after the account was closed (18)
+     × hides X from S in discovery, profile and a new request, and hides nothing from X: a block of X by the closed account 58ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  11:11:27
+   Duration  4.02s (tests 88%, transform 7%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > hides X from S in discovery, profile and a new request, and hides nothing from X: a block of X by the closed account
+AssertionError: expected [ true, 200 ] to deeply equal [ false, 404 ]
+
+- Expected
++ Received
+
+  [
+-   false,
+-   404,
++   true,
++   200,
+  ]
+
+ ❯ src/line-block.test.ts:209:30
+    207|     if (which.startsWith("X's")) await block(x, old);
+    208|     else await db.pool.query("INSERT INTO blocks VALUES ($1, $2)", [ol…
+    209|     expect(await sees(s, x)).toEqual(HIDDEN);
+       |                              ^
+    210|     const refused = await asking(s, x);
+    211|     expect([refused.statusCode, refused.json()]).toEqual([404, { error…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -5739,3 +5739,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus 3c19ad2c (claude4): PASS at 988083c7: 701, 702, 705, 706 fixed; 4 MINOR (F-T-033-741 to 744). S3f does not change now; Astra reviews this version (721 to 740) after 14:11.
 - 741 and 742 (older, two failed reports share one line) join 707 in the backlog. 743 (iOS: two empty stops for VoiceOver) joins the iOS list. 744 (two missing tests) goes into the next app slice.
+
+## D-404 (2026-12-23, 11:14 EST): orchestrator (spec owner): T-048 S6 after its first Opus review
+
+- Fresh Opus 0eff772c (claude5): PASS at d1b13879; 51, 52, 201, 202, 221, 222 fixed; 4 MINOR (F-T-048-361 to 364). S6 does not change now; Astra reviews this version (381 to 400) after 14:11.
+- 361 (README on PGOPTIONS), 363 (the friend test must check both sides of a friendship every time) and 364 (the seed's token) are taken in when the stack goes onto main.
+- 362 (a refused request to a signed-out account takes about 0.75 ms longer than one to a blocked account, measured inside one process) goes to the list before beta, together with the rate limits.
+- T-041 S6 (talk requests) has to take over the rule of S6: an account without a sign-in is not reachable for strangers.

@@ -1,0 +1,105 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/request-without-rule
+
+ ❯ src/shown.test.ts (9 tests | 3 failed) 2285ms
+   ❯ T-048 S6: who has no sign-in is not shown to strangers (9)
+     × hides an account from a stranger once its sign-in is signed out 180ms
+     × hides an account from a stranger once its sign-in is run out 95ms
+     × no longer counts a request that was answered or ran out, or a friendship that was removed 45ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  11:11:09
+   Duration  2.96s (tests 80%, transform 13%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is signed out
+AssertionError: expected [ 201, { …(7) } ] to deeply equal [ 404, { error: 'not_found' } ]
+
+- Expected
++ Received
+
+  [
+-   404,
++   201,
+    {
+-     "error": "not_found",
++     "createdAt": "2026-12-23T16:11:11.766Z",
++     "expiresAt": "2027-01-06T16:11:11.766Z",
++     "from": "acct_sN9RRS3_iw4_-9e3lS-1KDLy",
++     "id": "freq_5yRSEB4rvJ1QRBNZk0WL6Y5G",
++     "introPromptId": "new_here",
++     "status": "pending",
++     "to": "acct_TYCbtcqH5k6QRQOPqNYVjSSU",
+    },
+  ]
+
+ ❯ src/shown.test.ts:104:52
+    102|       expect(await sees(stranger, other)).toEqual(HIDDEN);
+    103|       const refused = await asking(stranger, other);
+    104|       expect([refused.statusCode, refused.json()]).toEqual([404, { err…
+       |                                                    ^
+    105|     });
+    106|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is run out
+AssertionError: expected [ 201, { …(7) } ] to deeply equal [ 404, { error: 'not_found' } ]
+
+- Expected
++ Received
+
+  [
+-   404,
++   201,
+    {
+-     "error": "not_found",
++     "createdAt": "2026-12-23T16:11:11.867Z",
++     "expiresAt": "2027-01-06T16:11:11.867Z",
++     "from": "acct__XQLVqCCQJ4ka39jbKdmwEd6",
++     "id": "freq_saZAw5Pm0_Dh53dLBeiP3RrG",
++     "introPromptId": "new_here",
++     "status": "pending",
++     "to": "acct_G7KU6eFwo6MSEk0qcTuOGpxa",
+    },
+  ]
+
+ ❯ src/shown.test.ts:104:52
+    102|       expect(await sees(stranger, other)).toEqual(HIDDEN);
+    103|       const refused = await asking(stranger, other);
+    104|       expect([refused.statusCode, refused.json()]).toEqual([404, { err…
+       |                                                    ^
+    105|     });
+    106|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > no longer counts a request that was answered or ran out, or a friendship that was removed
+AssertionError: expected [ 'declined', [ false, 404 ], 201 ] to deeply equal [ 'declined', [ false, 404 ], 404 ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,7 @@
+    "declined",
+    [
+      false,
+      404,
+    ],
+-   404,
++   201,
+  ]
+
+ ❯ src/shown.test.ts:162:91
+    160|       await link(viewer, other);
+    161|       await signOut(other);
+    162|       expect([name, await sees(viewer, other), (await asking(viewer, o…
+       |                                                                                           ^
+    163|     }
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

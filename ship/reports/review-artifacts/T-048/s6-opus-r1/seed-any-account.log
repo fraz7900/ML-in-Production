@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/seed-any-account
+
+ ❯ src/shown.test.ts (9 tests | 1 failed) 2793ms
+   ❯ T-048 S6: who has no sign-in is not shown to strangers (9)
+     × gives the sample profiles a sign-in nobody has, once, and only to what is surely a sample 104ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:11:34
+   Duration  3.90s (tests 73%, transform 15%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > gives the sample profiles a sign-in nobody has, once, and only to what is surely a sample
+AssertionError: expected [ …(32) ] to have a length of 31 but got 32
+
+- Expected
++ Received
+
+- 31
++ 32
+
+ ❯ src/shown.test.ts:192:20
+    190|     await seedProfiles(db.pool);
+    191|     const seeded = await signIns("a.handle LIKE 'chai\\_moth\\_%'");
+    192|     expect(seeded).toHaveLength(31);
+       |                    ^
+    193|     expect(new Set(seeded.map((one) => one.token_hash)).size).toBe(31);
+    194|     expect(seeded.map((one) => one.handle)).not.toContain("chai_moth_7…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

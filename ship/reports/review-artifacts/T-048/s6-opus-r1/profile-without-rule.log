@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t048-s6-opus-r1/mutants/profile-without-rule
+
+ ❯ src/shown.test.ts (9 tests | 3 failed) 1943ms
+   ❯ T-048 S6: who has no sign-in is not shown to strangers (9)
+     × hides an account from a stranger once its sign-in is signed out 116ms
+     × hides an account from a stranger once its sign-in is run out 81ms
+     × no longer counts a request that was answered or ran out, or a friendship that was removed 44ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  11:11:06
+   Duration  2.62s (tests 77%, transform 14%, import 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is signed out
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > hides an account from a stranger once its sign-in is run out
+AssertionError: expected [ false, 200 ] to deeply equal [ false, 404 ]
+
+- Expected
++ Received
+
+  [
+    false,
+-   404,
++   200,
+  ]
+
+ ❯ src/shown.test.ts:102:43
+    100|       expect(await sees(stranger, other)).toEqual(SHOWN);
+    101|       await end(other);
+    102|       expect(await sees(stranger, other)).toEqual(HIDDEN);
+       |                                           ^
+    103|       const refused = await asking(stranger, other);
+    104|       expect([refused.statusCode, refused.json()]).toEqual([404, { err…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers > no longer counts a request that was answered or ran out, or a friendship that was removed
+AssertionError: expected [ 'declined', [ false, 200 ], 404 ] to deeply equal [ 'declined', [ false, 404 ], 404 ]
+
+- Expected
++ Received
+
+  [
+    "declined",
+    [
+      false,
+-     404,
++     200,
+    ],
+    404,
+  ]
+
+ ❯ src/shown.test.ts:162:91
+    160|       await link(viewer, other);
+    161|       await signOut(other);
+    162|       expect([name, await sees(viewer, other), (await asking(viewer, o…
+       |                                                                                           ^
+    163|     }
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
