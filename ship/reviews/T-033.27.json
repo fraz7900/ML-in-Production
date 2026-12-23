@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "0b0bbcefdc8f0fea575bbd6f3a4b07d5ee00d27a",
+  "base": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c00b68b1-c833-467a-ac5e-2bc08ce635fa"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:22:34.104321+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0b0bbcef (new part 5c169262..0b0bbcef in full, slice 9ff34574..0b0bbcef). No BLOCKER, no MAJOR, three MINOR. 481, 482, 461, 483, 484, 485 and 462 are closed. THE TABLE: the code follows it, and I would change two cells. (1) 'Sign in again' while a read runs should be no (F-T-033-501): today it erases a good sign-in for good, and the rule 'only in storageError' keeps 482 closed. (2) 'Back to the foreground' in storageError should read again, as a new screen does (F-T-033-502). The other cells are right. Sign-out while registering must stay no: the server may already have made the account, and it allows one for each installed app. Registering has no way out while the request has no answer (React Native sets no time-out on Android), as the pull request's limits say; a deadline would be worse, because it could drop the answer to a registration that succeeded. OLDER TESTS: the reasons are right for the three turned tests, for C5 and for those that now load or sign out first. No behaviour of #200 or S3b lost its protection; two lines of code did, and they no longer do anything (F-T-033-503). TEXT OF THE PULL REQUEST: true where I checked it (table, 1883 tests, 143 suites, harness 31 of 31, about 230 lines); it does not say that 'Sign in again' during a read erases a sign-in that could be read. RUN: full mobile Jest in place 143 suites, 1883 passed, 10 todo; typecheck, lint and scripts/check.sh pass; round 1's real-React harness 31 of 31; 13 new real-React checks, 11 pass and 2 fail on purpose (501, 502); with both proposed rules in a scratch copy all 44 pass. 13 single changes to the code, run against the committed tests that touch the session code: 11 noticed, the 2 others are 503. NOT VERIFIED: nothing on a phone, so how often two screens or a failed first read really happen is unknown; no live backend; the Astra reviewer's own scripts were not run, only their cases as committed in t033-s3c-r1.test.ts; the LiveKit suites and a few others do not start in the scratch copy, so the single changes were not run against those.",
+    "findings": [
+      {
+        "id": "F-T-033-501",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 406,
+        "title": "'Sign in again' while a read is running erases a sign-in that could be read, and that account cannot be recovered",
+        "evidence": "[missing context] startOver refuses only signedIn, so it also acts in loading. Reproduced with real React (S1): two screens show the storage error, the storage works again, 'Try again' on one and 'Sign in again' on the other in the same step: the saved sign-in is deleted, although the read would have succeeded. The server then refuses this phone's next registration with 409 (auth/routes.ts:56, D-341). The window is small: once the screen has been drawn again the old button does nothing (S2 on one screen, S3 with a new screen that reads by itself). Since 461 a read can also start without a tap. It was the same at 5c169262, where the button called signOut directly (read in the code); no criterion is broken, because the fix brief asked for this order, hence MINOR. PROPOSED RULE: act only in the state in which the button is shown:\n  async startOver(): Promise<void> {\n    if (this.view.state.kind === \"storageError\") await this.signOut();\n  }\nWhy 482 stays closed: erase first, then 'Try again': retryLoad does nothing in signingOut, also when the erase fails (S6). 'Try again' first, then erase: no erase is started, so nothing that was erased or signed out can come back; the read decides. Why nobody gets stuck: if the read fails, the error screen returns with both buttons (S5). If it succeeds, the person sees the account and can sign out, which is also cleaner: that tells the server, while 'Sign in again' sends no DELETE and leaves the old sign-in valid there. The only cost is a tap that does nothing. Two committed tests then have to be turned: '482, the other order' (it should expect the restored sign-in) and 'startOver in loading does something'. All other session tests and all 44 real-React checks pass with the rule. signOut itself can keep 'loading: yes'; no button reaches it there any more. In the pull request, the table and the sentence below it change.",
+        "test": "data/t033-s3c-opus-r2/real/r2-start-over.test.tsx, S1 (fails at the head, passes with the rule); S2, S3, S5, S6 are the controls. From projects/yaarian/apps/mobile: npx jest -c <folder>/real/jest.config.cjs r2-; with the rule: S3C_APP=<folder>/alt",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-502",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 243,
+        "title": "Coming back to the app on the 'couldn't read your saved sign-in' screen does not read again; only a new screen does",
+        "evidence": "[missing context] 461 is repaired for a screen that is built again, but the usual return is the same screen becoming active, and onForeground does nothing in storageError. Reproduced with real React (F1): the first read fails, the storage works again, the app becomes active: the error stays and no renewal is sent. A likely cause, not tried on a phone: the items are stored as WHEN_UNLOCKED_THIS_DEVICE_ONLY (sessionStore.ts:20), so a read while the phone is locked fails. The person then opens the app to an error that is no longer true, next to a button that erases the sign-in for good. 'Try again' repairs it, hence MINOR. Repair, one line at the start of onForeground:\n    if (this.view.state.kind === \"storageError\") return void this.load().catch(() => undefined);\nIt gives one read for each return; screenShown can then call onForeground alone. One committed test has to be turned: 'onForeground in storageError does nothing'. Best together with 501, because it starts more reads without a tap.",
+        "test": "data/t033-s3c-opus-r2/real/r2-start-over.test.tsx, F1 (fails at the head, passes with the line in alt/)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-503",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 361,
+        "title": "Two older guards in the registration path no longer do anything, and no test holds them",
+        "evidence": "[ordinary mistake] Registration now starts only when signed out. No read is under way then, so 'this.sessionEpoch += 1' in register (line 361) has nothing to supersede; 261 G2 held it before it was turned. Both ways out of a session (signOut, sessionRejected) cancel the waiting check, so 'this.cancelCheck()' in resetRenewal (line 269) has nothing to cancel; 'a new sign-in does not inherit the old check' now signs out first, and that sign-out does the cancelling. Removing either line leaves every committed session test green. No effect for a person. Either remove the two lines or say in the comment that they are only a second safeguard. The pull request's 'assertions unchanged' for sessionRenewCheck is true, but the test now holds signOut's cancel and not that of a new session. The other two lines of resetRenewal are still needed: tests notice when lastRenewAttempt is kept, and round 1 showed the same for renewAttempt.",
+        "test": "data/t033-s3c-opus-r2/mutate2.cjs, numbers 9 and 10",
+        "decision": null
+      }
+    ]
+  }
+}

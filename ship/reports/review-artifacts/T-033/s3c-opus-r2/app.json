@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Yaarian",
+    "slug": "yaarian",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "@livekit/react-native-expo-plugin",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "microphonePermission": "Yaarian uses the microphone for voice calls with friends who have both turned on calls with you.",
+          "cameraPermission": "Yaarian is voice-only and never uses the camera. This text is required because the calling library contains camera code."
+        }
+      ]
+    ],
+    "ios": {
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Yaarian uses the microphone for voice calls with friends who have both turned on calls with you."
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "allowBackup": false
+    }
+  }
+}

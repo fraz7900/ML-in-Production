@@ -86,3 +86,9 @@ Other tests:
 About 230 changed lines of app code and docs. Tests: see the diff; most of the new lines are the reviewers' reproductions and the table.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Before the merge (orchestrator)
+- Head 0b0bbcef: fresh Opus PASS and fresh Astra PASS (two rounds, one fix pass).
+- The price of "Sign in again" (F-T-033-501): tapped on one screen in the same moment as "Try again" on another, it erases a sign-in that could still have been read, and it cannot be brought back. The next slice, S3d, lets it act only where the saved sign-in really cannot be read.
+- In sessionRemount.test.ts one "Try again" of the second screen is used, not two (F-T-033-523); sessionActions.test.ts does not cover screenShown and the renewal at a return to the app, which have their own tests.

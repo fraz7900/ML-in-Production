@@ -5376,3 +5376,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - F-T-041-821: a request for a room token waits for the clean-up of the room after a hang-up, but not after a block. F-T-041-822: after a block the name on the call screen can turn into "Your friend". Both are closed in T-041 S5, before calls are switched on.
 - F-T-041-784: iPhones need their own way to read out a changed call text; it goes to the slice that builds the screens of practice calls.
+
+## D-348 (2026-12-23, 06:22 EST): orchestrator (spec owner): T-033 S3d, a saved sign-in is not given up lightly
+
+- S3c at 0b0bbcef passed both reviews and does not change any more. The reviewers named three ways in which the app can still give up a sign-in without need; without a sign-in the account is lost (D-341).
+- S3d closes them: "Sign in again" erases only when the saved sign-in really cannot be read; the app tries to read it again when it comes back to the front (a first try can fail while the phone is locked); and a "you are signed out" answer counts only from our own server for EVERY request, not only for the renewal (this extends D-339).
+- Not included: everything that waits for the user's answers to D-341.
