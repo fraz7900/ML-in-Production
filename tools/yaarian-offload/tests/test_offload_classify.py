@@ -27,7 +27,7 @@ def test_a_finished_pushed_quiet_worktree_is_cold_without_a_reason(farm):
     code, items, written = farm.judge()
     item = items["t-001-x"]
     assert code == 0
-    assert (item["class"], item["reasons"], item["detail"], item["detail_left_out"]) == ("cold", [], [], 0)
+    assert (item["class"], item["reasons"], item["detail"], item["detail_left_out"]) == ("cold", [], {}, {})
     assert (item["branch"], item["task"], item["prs"]) == ("agent/T-001-x", "T-001", [1])
     assert item["head"] == git(folder, "rev-parse", "HEAD") and item["last_use"].endswith("Z")
     assert (written["format"], written["unreadable"], len(written["tool_sha256"])) == (1, 4, 64)
@@ -122,7 +122,7 @@ def test_two_reasons_are_both_shown(farm):
     _unpushed(farm, folder)
     _edit(farm, folder)
     item = farm.judge()[1]["t-001-x"]
-    assert (item["reasons"], item["detail"]) == (["changed", "unpublished"], ["code.txt"])
+    assert (item["reasons"], item["detail"]) == (["changed", "unpublished"], {"changed": ["code.txt"]})
 
 
 def test_no_name_from_inside_a_package_folder_is_written(farm):
@@ -130,7 +130,7 @@ def test_no_name_from_inside_a_package_folder_is_written(farm):
     (folder / "web" / "venv").mkdir(parents=True)
     (folder / "web" / "venv" / "inner-name").write_text("x")
     written = farm.judge()[2]
-    assert written["items"][0]["detail"] == ["web/venv"]
+    assert written["items"][0]["detail"] == {"changed": ["web/venv"], "packages": ["web/venv"]}
     assert "inner-name" not in str(written)
 
 

@@ -75,7 +75,7 @@ def _hard_link(folder):
 def test_each_thing_on_disk_gives_its_code(farm, spoil, code, detail):
     spoil(farm.worktree())
     item = farm.judge()[1]["t-001-x"]
-    assert (item["reasons"], item["detail"]) == ([code], detail)
+    assert (item["reasons"], item["detail"]) == ([code], {code: detail})
     assert item["class"] == ("never" if code == "protected" else "hot")
 
 
@@ -102,14 +102,26 @@ def test_the_caches_pass_and_an_ignored_log_beside_them_does_not(farm):
     assert farm.reasons() == []
     put(folder, "x.log")
     item = farm.judge()[1]["t-001-x"]
-    assert (item["reasons"], item["detail"]) == (["unknown_ignored"], ["x.log"])
+    assert (item["reasons"], item["detail"]) == (["unknown_ignored"], {"unknown_ignored": ["x.log"]})
+
+
+@pytest.mark.parametrize("name", ["venv", "node_modules"])
+def test_a_file_or_link_that_only_has_the_name_of_a_package_folder_is_still_unknown(farm, name):
+    (farm.repo / ".git" / "info" / "exclude").write_text(f"{name}\n")
+    folder = farm.worktree()
+    if name == "venv":
+        put(folder, "tools/venv")
+    else:
+        link(folder, "tools/node_modules", "..")
+    assert farm.reasons() == ["unknown_ignored"]
 
 
 @pytest.mark.parametrize("package", PATHS["package_names"])
 def test_a_package_folder_is_refused_and_nothing_inside_is_named(farm, package):
     put(farm.worktree(), f"data/{package}/inner-secret.pem")
     _, items, written = farm.judge()
-    assert (items["t-001-x"]["reasons"], items["t-001-x"]["detail"]) == (["packages"], [f"data/{package}"])
+    item = items["t-001-x"]
+    assert (item["reasons"], item["detail"]) == (["packages"], {"packages": [f"data/{package}"]})
     assert "inner" not in json.dumps(written)
 
 
@@ -117,7 +129,7 @@ def test_installed_packages_with_a_key_inside_are_named_only_as_a_folder(farm):
     put(farm.worktree(), "web/node_modules/pkg/id_rsa")
     _, items, written = farm.judge()
     item = items["t-001-x"]
-    assert (item["reasons"], item["detail"]) == (["packages", "unknown_ignored"], ["web/node_modules"])
+    assert (item["reasons"], item["detail"]) == (["packages"], {"packages": ["web/node_modules"]})
     assert "id_rsa" not in json.dumps(written)
 
 
@@ -129,7 +141,7 @@ def test_every_protected_pattern_is_found_also_in_capitals(tmp_path):
         found = rules.Findings(PATHS["package_names"])
         rules.walk(str(tmp_path / folder), set(), found, PATHS["protected_names"])
         assert found.reasons == {"protected"}
-        assert set(found.paths) == {f"data/{name}" for name in spelled}
+        assert found.paths == {"protected": {f"data/{name}" for name in spelled}}
 
 
 def test_a_folder_that_cannot_be_read_refuses_this_item_only(farm):
@@ -262,10 +274,13 @@ def test_a_container_mount_at_below_or_above_the_folder(farm, path, used):
     assert reasons == (["container"] if used else [])
 
 
-def test_a_long_detail_is_cut_and_keeps_the_protected_name(farm):
+def test_each_reason_has_its_own_list_cut_on_its_own(farm):
     folder = farm.worktree()
     for number in range(60):
         put(folder, f"a{number:02}.log")
     put(folder, "data/zz/.netrc")
     item = farm.judge()[1]["t-001-x"]
-    assert (len(item["detail"]), item["detail_left_out"], item["detail"][0]) == (50, 11, "data/zz/.netrc")
+    assert sorted(item["detail"]) == ["protected", "unknown_ignored"]
+    assert item["detail"]["protected"] == ["data/zz/.netrc"]
+    assert item["detail"]["unknown_ignored"] == [f"a{number:02}.log" for number in range(50)]
+    assert item["detail_left_out"] == {"unknown_ignored": 10}

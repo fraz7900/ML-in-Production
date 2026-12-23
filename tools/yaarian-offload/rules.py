@@ -236,11 +236,11 @@ def survey(paths: dict, facts: dict, good: bool, uid: int, mounts: frozenset, he
 
 
 class Findings:
-    """The reasons of one item and the paths behind them."""
+    """The reasons of one item and, for each reason, the paths behind it."""
 
     def __init__(self, package_names: list[str]):
         self.reasons: set[str] = set()
-        self.paths: dict[str, bool] = {}
+        self.paths: dict[str, set[str]] = {}
         self.package_names = frozenset(package_names)
 
     def clip(self, path: str) -> str:
@@ -254,13 +254,19 @@ class Findings:
     def add(self, reason: str, paths=()) -> None:
         self.reasons.add(reason)
         for path in paths:
-            shown = self.clip(path)
-            self.paths[shown] = self.paths.get(shown, False) or reason == "protected"
+            self.paths.setdefault(reason, set()).add(self.clip(path))
 
-    def detail(self) -> tuple[list[str], int]:
-        """Protected names first, so that the limit never hides one."""
-        ordered = sorted(self.paths, key=lambda path: (not self.paths[path], path))
-        return ordered[:DETAIL_LIMIT], max(0, len(ordered) - DETAIL_LIMIT)
+    def in_package_folder(self, path: str) -> bool:
+        """A folder on the way carries a package name; a file or link that only has the name is none."""
+        parts = path.split("/")
+        return bool(self.package_names & set(parts[:-1]))
+
+    def detail(self) -> tuple[dict[str, list[str]], dict[str, int]]:
+        """One list for each reason, each with its own limit, so that no reason hides another."""
+        ordered = {reason: sorted(paths) for reason, paths in sorted(self.paths.items())}
+        shown = {reason: paths[:DETAIL_LIMIT] for reason, paths in ordered.items()}
+        left_out = {reason: len(paths) - DETAIL_LIMIT for reason, paths in ordered.items()}
+        return shown, {reason: count for reason, count in left_out.items() if count > 0}
 
 
 @dataclass(frozen=True)
@@ -381,7 +387,9 @@ def file_states(item: str, found: Findings, ignored_names: list) -> set[str]:
     fields = iter(status.decode("utf-8", "surrogateescape").split("\0"))
     for field in fields:
         if field.startswith("!!"):
-            if not set(field[3:].rstrip("/").split("/")) & set(ignored_names):
+            # What lies in a package folder has its own reason, `packages`.
+            known_name = set(field[3:].rstrip("/").split("/")) & set(ignored_names)
+            if not known_name and not found.in_package_folder(field[3:]):
                 found.add("unknown_ignored", [field[3:]])
             continue
         if not field:
