@@ -288,14 +288,16 @@ describe("mute", () => {
     expect(t.publication.muted).toBe(true);
   });
 
-  test("after the disconnect an unmute does nothing", async () => {
+  test("after a disconnect an unmute does nothing, even while the SDK still has the publication", async () => {
     const t = await published();
     await t.publication.setMuted(true);
-    await t.wrapper.disconnect();
+    t.h.room.disconnect = () => Promise.reject(new Error("native"));
+    await expect(Promise.resolve(t.wrapper.disconnect())).rejects.toThrow("native");
     const before = t.h.native.calls.length;
     await t.publication.setMuted(false);
     expect(t.h.native.calls.slice(before)).toEqual([]);
     expect(t.publication.muted).toBe(true);
+    expect(t.h.log).not.toContain("engine:mute:false");
   });
 });
 
@@ -355,6 +357,15 @@ describe("transport statistics of the publishing connection", () => {
     await expect(t.wrapper.readPublishTransport()).resolves.toBeNull();
     await t.wrapper.publishAudio(t.track);
     await expect(t.wrapper.readPublishTransport()).resolves.toEqual({ transport: "tcp", remotePort: 7881 });
+  });
+
+  test("is null once the room is lost, although the publication and its sender are still there", async () => {
+    const t = setup();
+    t.h.setStats(entries);
+    await t.wrapper.publishAudio(t.track);
+    t.h.room.setAndEmitConnectionState("reconnecting");
+    expect(sdkPublications(t.h)).toHaveLength(1);
+    await expect(t.wrapper.readPublishTransport()).resolves.toBeNull();
   });
 
   test("is null, with no error text, when the statistics fail and after the disconnect", async () => {

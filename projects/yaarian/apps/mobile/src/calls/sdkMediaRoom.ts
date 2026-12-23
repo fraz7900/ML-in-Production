@@ -47,9 +47,9 @@ function safeStop(track: CaptureTrack): void {
 
 /**
  * The app's `MediaRoom` over one audio-only SDK `Room`, for one call. The microphone can open while a publish is still
- * negotiating, even after the track was disabled, and stays open until the connection closes. So every way out
- * (disconnect, lost or reconnecting room, failed or late publish) stops the tracks AND asks the SDK to disconnect or
- * follows a disconnect already under way. Once closed it never publishes or unmutes again.
+ * negotiating, even after the track was disabled, and stays open until the connection closes. So a disconnect, a failed
+ * publish and a late publish stop the tracks and ask the SDK to disconnect. A lost or reconnecting room stops the tracks
+ * and tells `onDisconnected`, whose owner releases the room. Once closed it never publishes or unmutes again.
  */
 export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
   let closed = false;
@@ -145,7 +145,7 @@ export function createSdkMediaRoom(room: SdkRoomLike): SdkMediaRoom {
     },
     readPublishTransport: async () => {
       const local = current;
-      if (closed || local === null) return null;
+      if (local === null) return null;
       try {
         const report = await local.getRTCStatsReport();
         return closed ? null : readSelectedTransport(report);

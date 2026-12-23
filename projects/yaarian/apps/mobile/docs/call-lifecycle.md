@@ -345,8 +345,9 @@ await the REST reply, because the scope bounds the drain and local teardown is w
 audio-only SDK `Room` for one call (`connected` mirrors the SDK state, connect options pass through with
 `autoSubscribe`). `publishAudio` publishes the raw audio track the capture bridge owns (`PublishableCaptureTrack`) as the
 microphone and never asks the SDK to open one. The microphone can open while a publish is still negotiating and stays open
-until the connection closes, so a disconnect, a failed publish, a late publish, and a lost or reconnecting room all stop
-the track and disconnect. An SDK reconnect therefore ends the call (to be revisited before beta).
+until the connection closes, so a disconnect, a failed publish and a late publish stop the track and disconnect. A lost
+or reconnecting room stops the track and is reported as a disconnect, which makes the controller release the room: an
+SDK reconnect therefore ends the call (to be revisited before beta).
 `readPublishTransport` returns only the transport and remote port of the publishing connection, never an address.
 `nativeBridges.createUnavailableNative` is still the shipped native stack while `NATIVE_CAPTURE_ENABLED` is
 false: audio start fails (the join
