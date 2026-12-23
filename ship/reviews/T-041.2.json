@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "db8c7ce9a1325c8612ee4fe64ea76f27a27abefa",
+  "base": "20e28779cee187e10fddab2e12aa49b70165e084",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e071502b-f4d5-420c-b766-7e0ae5d63bab"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:05:56.877367+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 2 delta review of PR #193 (T-041 S1) at db8c7ce9a1325c8612ee4fe64ea76f27a27abefa, delta 187a5253..db8c7ce9. PASS: F-T-041-1 to 8 are fixed; four new MINOR findings (three on comments, one on tests), no BLOCKER or MAJOR. 356 shared tests, typecheck and lint pass. 42 mutations were tried: 37 are caught by a named talk test, 3 in calls.ts only by contracts.test.ts, and 2 new ones survive. All 12 round 1 survivors are now caught. The corrected reproduction of F-T-041-1 is red at 187a5253 and green at this head. S2 can start from this contract without a change to it.",
+    "findings": [
+      {
+        "id": "F-T-041-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 175,
+        "title": "The accept stage does not recheck the shared language, the limits or the request's binding",
+        "evidence": "PracticeAcceptFacts now requires requestBindingValid and languageShared, and each alone refuses (binding_invalid, language_not_shared). Removing either check fails 'practice accept'. The comment says why limits are not counted again, and the PR text now lists that difference. The round 1 file cannot pass a correct fix, because two of its cases left out the other new fact; the corrected file fails 2 of 3 at 187a5253 and passes 3 of 3 here.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-opus-r2-accept-recheck.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 294,
+        "title": "'The one rule for every kind of call at every stage' is not complete for friend calls, and the comment does not say so",
+        "evidence": "The comment on friendDecision lists the checks that stay beside the rule. Compared with calls/routes.ts, rooms/routes.ts and rooms/join-check.ts: the list matches today's server.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 125,
+        "title": "The facts and reasons do not say whose state refused",
+        "evidence": "Fixed by a comment, which is enough for S1. The compiler helps: passing decision.reason to the backend's HttpError is a type error (TS2345), because CallRefusalReason has codes HttpError does not accept. S6 still needs a test. The remaining wording is F-T-041-11.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 157,
+        "title": "Several facts can be filled in differently by two implementers",
+        "evidence": "withinLimits, eitherInLiveCall, requestBindingValid and requesterIsParticipant now have their own comments, a repeated accept is sent to the token stage, and identityBound is split into identityBound and roomCurrent (room_outdated). Removing the roomCurrent check, or giving it the other reason, fails 'practice join'.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 49,
+        "title": "'cancelled' and 'closed' do not match the design's stored statuses, and timing shows more than the comment claims",
+        "evidence": "The comment now fixes cancelled as the asker's own act, closed as everything else for both people, admits what the timing shows, and says the server stores the real cause. The design still stores 'cancelled' for closures by the server, so the S2 brief must replace that (no contract change needed).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 315,
+        "title": "Three PROJECT.md rules are in no fact, no schema and no comment",
+        "evidence": "All three are now in the list of the server's duties: ending live calls, the unchanged pending request, and the repeated accept. Two wording gaps remain as F-T-041-9 and F-T-041-10.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 75,
+        "title": "The contract does not say how the asker gets from an accepted request to its call",
+        "evidence": "TalkRequest.callId is present exactly when accepted, and the replies of the three actions are named. Removing the rule, or loosening it in either direction, fails 'names the call exactly when the request is accepted'. The server can hold the promise: no backend code or migration deletes a call row today.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 99,
+        "title": "Twelve mutations survive the shared tests",
+        "evidence": "All 12 are now caught by a named talk test: 9 by 'fixes the word lists and limits', 2 by 'names who is asking', 1 by 'practice accept'. The 21 caught in round 1 are still caught.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-9",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 87,
+        "title": "The comments disagree on what a repeated accept answers once the call has ended",
+        "evidence": "Line 87: 'Repeating an accept from the same session returns the same call.' Line 320: 'answer a repeat with that same call', without naming the session. But lines 165-167 send a repeat to the token stage, which refuses an ended call (not_accepted) and another session (other_session). The design (5.2) answers 409 in both cases. TalkCallView can carry state ended, so an implementer could return either. Fix: 'returns the same call while it is running; after it has ended, or from another session, it is refused', and add 'from the accepting session' at line 320.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-10",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 319,
+        "title": "The list of what may never change in a pending request leaves out its times",
+        "evidence": "The list names id, kind, requester, recipient, language and prompt. The design (2.1) and Carbon H-3 also fix created_at, expires_at and the idempotency key; a moved expires_at would let an expired request be accepted, which threat model TB2 names ('a pending request altered before it is accepted'). S2 is built from the design, which has them, so this is wording only. Also, line 294 says the two friend rules 'cover the friendship, not the call', but the token rule also checks the participant and the call state. Fix: add the two times and the key, and say 'the friendship, and at token and join the participant and the call state'.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-11",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 126,
+        "title": "The rule about whose state refused names the wrong person at accept, and does not cover busy",
+        "evidence": "The comment says a route decides 'the asker's OWN state' first. This file uses 'asker' for the requester, but at accept the person acting is the recipient, and at token it is either one. It also sits on the shared facts only, while eitherInLiveCall (160, 178) merges both people in the same way: 'busy' may be the actor's own call, which the app can explain, or the partner's, which must stay hidden. Fix: say 'the acting person's own state (not confirmed, restricted, already in a call)' and that the rule covers every reason. Put a test in the S6 brief: requests that differ only in the partner's block, suspension, restriction, email or live call get the same status and body.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-12",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 112,
+        "title": "Two mutations of the new parts survive",
+        "evidence": "No shared test fails when callId becomes any string instead of a CallId, or when the binding is checked before the recipient at accept. Fix: one case with a request id as callId, and requestBindingValid added to the accept case of 'names who is asking'. Script: ship/reports/review-artifacts/T-041/pr193-opus-r2-mutate.mjs (run from data/<name>/ in the worktree).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+// Round 2 mutation run for PR #193. Copies of packages/shared/src only; never touches the checkout. Four at a time.
+import { spawn } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const yaarian = join(here, "../../projects/yaarian");
+const src = join(yaarian, "packages/shared/src");
+const T = "talk.ts";
+const WHO = '[!facts.requesterIsParticipant, "not_participant"],\n  [!facts.requestBindingValid, "binding_invalid"],\n  [!facts.callAccepted, "not_accepted"],\n  [facts.pastDeadline, "past_deadline"],';
+const ACC = '[!facts.actorIsRecipient, "not_recipient"],\n        [!facts.requestPending, "request_closed"],\n        [facts.requestExpired, "request_expired"],\n        [!facts.requestBindingValid, "binding_invalid"],';
+const REFINE = "(request.callId !== undefined) === (request.status === \"accepted\")";
+
+// group, name, file, from, to
+const M = [
+  ["base", "baseline", T, "", ""],
+  ["r1-killed", "accept: drop recipient check", T, '[!facts.actorIsRecipient, "not_recipient"],', ""],
+  ["r1-killed", "accept: drop expiry check", T, '[facts.requestExpired, "request_expired"],', ""],
+  ["r1-killed", "pair: drop block check", T, '[facts.blockedEitherWay, "blocked"],', ""],
+  ["r1-killed", "pair: check only caller adult", T, "!facts.callerDeclaredAdult || !facts.calleeDeclaredAdult", "!facts.callerDeclaredAdult"],
+  ["r1-killed", "running: drop deadline check", T, '[facts.pastDeadline, "past_deadline"],', ""],
+  ["r1-killed", "running: drop binding check", T, '[!facts.requestBindingValid, "binding_invalid"],\n  [!facts.callAccepted', "[!facts.callAccepted"],
+  ["r1-killed", "token: drop session check", T, ', [!facts.sessionAllowed, "other_session"]', ""],
+  ["r1-killed", "join: drop identity check", T, '[!facts.identityBound, "identity_invalid"],', ""],
+  ["r1-killed", "unknown kind treated as friend", T, 'if (!kind.success) return refuse("unknown_kind");', 'if (!kind.success) return friendDecision("token", input.facts);'],
+  ["r1-killed", "unknown stage treated as join", T, 'if (!stage.success) return refuse("unknown_stage");', 'if (!stage.success) return practiceDecision("join", input.facts);'],
+  ["r1-killed", "open handled as practice", T, 'case "open":\n      return refuse("not_supported");', 'case "open":\n      return practiceDecision(stage.data, input.facts);'],
+  ["r1-killed", "practice may ring", T, 'return refuse("ring_not_allowed");', "return { eligible: true };"],
+  ["r1-killed", "friend accept uses token rule", T, 'case "accept":\n    case "ring":\n      return callRingEligibility', 'case "accept":\n      return roomTokenEligibility(RoomTokenFacts.parse(input));\n    case "ring":\n      return callRingEligibility'],
+  ["r1-killed", "friend join always eligible", T, 'case "token":\n    case "join":\n      return roomTokenEligibility', 'case "join":\n      return { eligible: true };\n    case "token":\n      return roomTokenEligibility'],
+  ["r1-killed", "join facts not strict", T, "PracticeJoinFacts = z.strictObject", "PracticeJoinFacts = z.object"],
+  ["r1-killed", "request strips unknown keys", T, "export const TalkRequest = z\n  .strictObject", "export const TalkRequest = z\n  .object"],
+  ["r1-killed", "call view may be ringing", T, 'z.enum(["accepted", "ended"])', 'z.enum(["ringing", "accepted", "ended"])'],
+  ["r1-killed", "push carries requester", "notifications.ts", "requestId: TalkRequestId }", "requestId: TalkRequestId, requester: z.string().optional() }"],
+  ["r1-killed", "calls.ts: a block is ignored", "calls.ts", 'if (facts.blockedEitherWay) return "blocked";', ""],
+  ["r1-killed", "calls.ts: consent is ignored", "calls.ts", 'if (!facts.mutualConsent) return "no_mutual_consent";', ""],
+  ["r1-killed", "calls.ts: token for a ringing call", "calls.ts", 'if (facts.callState !== "accepted") return { eligible: false, reason: "not_accepted" };', ""],
+  ["r1-SURVIVED", "ORDER token/join: pair before participant", T, `${WHO}\n  ...pairChecks(facts),`, `...pairChecks(facts),\n  ${WHO}`],
+  ["r1-SURVIVED", "ORDER accept: pair before recipient", T, `${ACC}\n        ...pairChecks(facts),`, `...pairChecks(facts),\n        ${ACC}`],
+  ["r1-SURVIVED", "status closed removed", T, '"accepted", "cancelled", "closed"]', '"accepted", "cancelled"]'],
+  ["r1-SURVIVED", "status cancelled removed", T, '"accepted", "cancelled", "closed"]', '"accepted", "closed"]'],
+  ["r1-SURVIVED", "call view: ended removed", T, 'z.enum(["accepted", "ended"])', 'z.enum(["accepted"])'],
+  ["r1-SURVIVED", "action decline removed", T, '["accept", "decline", "cancel"]', '["accept", "cancel"]'],
+  ["r1-SURVIVED", "action end added", T, '["accept", "decline", "cancel"]', '["accept", "decline", "cancel", "end"]'],
+  ["r1-SURVIVED", "max request time 300 s to 1 day", T, "MAX_TALK_REQUEST_TTL_SECONDS = 300", "MAX_TALK_REQUEST_TTL_SECONDS = 86400"],
+  ["r1-SURVIVED", "max call 60 min to 10 h", T, "MAX_PRACTICE_CALL_MINUTES = 60", "MAX_PRACTICE_CALL_MINUTES = 600"],
+  ["r1-SURVIVED", "idempotency key any string", T, "idempotencyKey: z.uuidv4()", "idempotencyKey: z.string()"],
+  ["r1-SURVIVED", "idempotency key optional", T, "idempotencyKey: z.uuidv4()", "idempotencyKey: z.uuidv4().optional()"],
+  ["r1-SURVIVED", "optional unchecked fact added to accept", T, "actorIsRecipient: z.boolean(),", "actorIsRecipient: z.boolean(),\n  pairExcluded: z.boolean().optional(),"],
+  ["new", "accept: drop binding check", T, '[facts.requestExpired, "request_expired"],\n        [!facts.requestBindingValid, "binding_invalid"],', '[facts.requestExpired, "request_expired"],'],
+  ["new", "accept: drop language check", T, '...pairChecks(facts),\n        [!facts.languageShared, "language_not_shared"],\n        [facts.eitherInLiveCall', "...pairChecks(facts),\n        [facts.eitherInLiveCall"],
+  ["new", "join: drop current-room check", T, '[!facts.roomCurrent, "room_outdated"],', ""],
+  ["new", "join: old room reported as identity", T, '[!facts.roomCurrent, "room_outdated"]', '[!facts.roomCurrent, "identity_invalid"]'],
+  ["new", "callId rule removed", T, REFINE, "true"],
+  ["new", "callId may be missing when accepted", T, REFINE, 'request.callId === undefined || request.status === "accepted"'],
+  ["new", "callId may be present when not accepted", T, REFINE, 'request.status !== "accepted" || request.callId !== undefined'],
+  ["new", "callId any string", T, "callId: CallId.optional()", "callId: z.string().optional()"],
+  ["new", "ORDER accept: binding before recipient", T, ACC, '[!facts.requestBindingValid, "binding_invalid"],\n        [!facts.actorIsRecipient, "not_recipient"],\n        [!facts.requestPending, "request_closed"],\n        [facts.requestExpired, "request_expired"],'],
+];
+
+const vitest = (work) => new Promise((done, fail) => {
+  const report = join(work, "report.json");
+  writeFileSync(report, "");
+  const child = spawn(join(yaarian, "node_modules/.bin/vitest"), ["run", "--root", work, "--reporter=json", `--outputFile=${report}`], { stdio: "ignore" });
+  child.on("error", fail);
+  child.on("close", () => {
+    const json = JSON.parse(readFileSync(report, "utf8"));
+    done(json.testResults.flatMap((file) => {
+      const name = file.name.split("/").pop();
+      if (file.assertionResults.length === 0) return [`${name}: LOAD ERROR ${file.message.slice(0, 120)}`];
+      return file.assertionResults.filter((t) => t.status === "failed").map((t) => `${name}: ${t.title}`);
+    }));
+  });
+});
+const lines = [];
+const queue = M.map((m, i) => [i, m]);
+const worker = async (slot) => {
+  const work = join(here, `work${slot}`);
+  mkdirSync(work, { recursive: true });
+  if (!existsSync(join(work, "node_modules"))) symlinkSync(join(yaarian, "node_modules"), join(work, "node_modules"));
+  writeFileSync(join(work, "package.json"), '{"type":"module","private":true}');
+  for (let item = queue.shift(); item; item = queue.shift()) {
+    const [index, [group, name, file, from, to]] = item;
+    cpSync(src, join(work, "src"), { recursive: true });
+    if (group !== "base") {
+      const path = join(work, "src", file);
+      const text = readFileSync(path, "utf8");
+      const count = text.split(from).length - 1;
+      if (count !== 1) { lines[index] = `NOT APPLIED (${count})  ${group}  ${name}`; continue; }
+      writeFileSync(path, text.replace(from, () => to));
+    }
+    const failed = await vitest(work);
+    const own = failed.filter((t) => t.startsWith("talk.test.ts"));
+    const verdict = failed.length === 0 ? "SURVIVED" : own.length === 0 ? "KILLED-ELSEWHERE" : "KILLED";
+    lines[index] = `${verdict}  ${group}  ${name}  [${failed.length}] ${(own[0] ?? failed[0] ?? "").slice(0, 110)}`;
+  }
+};
+await Promise.all([0, 1, 2, 3].map(worker));
+console.log(lines.join("\n"));
