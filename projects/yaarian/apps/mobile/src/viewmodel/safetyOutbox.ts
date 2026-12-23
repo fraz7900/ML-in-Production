@@ -105,13 +105,14 @@ export class SafetyOutbox implements ScopeOwned {
 
   /**
    * Call when a request starts; give the number back if it fails. Trying again reads the older failure, and so does a
-   * new report from the same screen about the same message or call (642, 661).
+   * new report from the same screen about the same message or call (642, 661). "Try again" sends what the box holds, so
+   * it passes `replacesOlder: false` and reads only the very same request (F-T-033-602).
    */
-  started(request: SafetyRequest): number {
+  started(request: SafetyRequest, { replacesOlder = true }: { replacesOlder?: boolean } = {}): number {
     const key = keyOf(request);
     const replaces = (item: Said) =>
       keyOf(item.request) === key ||
-      (request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
+      (replacesOlder && request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
     return ++this.clock;
@@ -216,7 +217,7 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
-    const since = this.started(request);
+    const since = this.started(request, { replacesOlder: false });
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
@@ -225,8 +226,10 @@ export class SafetyOutbox implements ScopeOwned {
     } catch {
       accepted = false;
     }
-    // `block.applied` can arrive although the answer says otherwise.
-    if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
+    if (accepted) return this.sent(request, true);
+    // `block.applied` can arrive although the answer says otherwise. For a report this means that an equal one got
+    // through meanwhile: announcing that success again would forget a failure newer than it (F-T-033-601).
+    if (this.deliveredAfter(keyOf(request), since)) return request.kind === "block" ? this.sent(request, true) : undefined;
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
   }

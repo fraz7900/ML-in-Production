@@ -144,10 +144,12 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-/** The body, or nothing if it has not arrived in time: no request, the end of a call included, hangs on it. */
+const NO_BODY_IN_TIME = Symbol("no body in time");
+
+/** The body, or `NO_BODY_IN_TIME`: no request, the end of a call included, hangs on it. */
 function readJsonWithin(response: Response, limitMs: number): Promise<unknown> {
   return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(undefined), limitMs);
+    const timer = setTimeout(() => resolve(NO_BODY_IN_TIME), limitMs);
     void readJson(response).then((body) => {
       clearTimeout(timer);
       resolve(body);
@@ -223,7 +225,10 @@ export class ApiClient {
     }
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
-      const code = errorCodeFromBody(await readJson(response), spec.errorBody);
+      // A 401 to a request nobody is signed in for gets the same limit, and fails like a lost connection (F-T-033-562).
+      const body = response.status === HTTP_UNAUTHORIZED ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : await readJson(response);
+      if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
+      const code = errorCodeFromBody(body, spec.errorBody);
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
     }
     if (spec.expectedStatus !== undefined && response.status !== spec.expectedStatus) {

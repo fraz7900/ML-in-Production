@@ -1,6 +1,6 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { AccessibilityInfo, Platform, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
@@ -27,6 +27,15 @@ export interface SafetyTarget {
   messageId?: MessageId;
   callId?: CallId;
 }
+
+/** One line of the panel; `failed` is the request whose failure it says. */
+interface Line {
+  text: string | null;
+  failed: string | null;
+}
+type Lines = Readonly<Record<SafetyRequest["kind"], Line>>;
+const NO_LINE: Line = { text: null, failed: null };
+const NO_LINES: Lines = { block: NO_LINE, report: NO_LINE };
 
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
 function useShownFor(accountId: AccountId): (asked: AccountId) => boolean {
@@ -72,23 +81,29 @@ export function SafetyPanel({
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [lines, setLines] = useState<Lines>(NO_LINES);
 
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);
   onBlockedRef.current = onBlocked;
-  /** The request whose failure the notice below is about. */
-  const failed = useRef<string | null>(null);
-  const say = (text: string, failure: SafetyRequest | null = null) => {
-    failed.current = failure === null ? null : keyOf(failure);
-    setNotice(text);
+  /** The lines as they are now, for answers that arrive between two renders. */
+  const latest = useRef(lines);
+  const put = (kind: SafetyRequest["kind"], line: Line) => {
+    latest.current = { ...latest.current, [kind]: line };
+    setLines(latest.current);
+  };
+  /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
+  const say = (request: SafetyRequest, text: string, failure = false) => {
+    const changed = latest.current[request.kind].text !== text;
+    put(request.kind, { text, failed: failure ? keyOf(request) : null });
+    // Once only, and not where this screen no longer shows the person: the box says it then.
+    if (changed && Platform.OS === "ios" && shownFor(personOf(request))) AccessibilityInfo.announceForAccessibility(text);
   };
   useEffect(
     () =>
       outbox?.onSent((request, unseen) => {
-        if (failed.current === keyOf(request)) {
-          failed.current = null;
-          setNotice(null); // it has worked since: the old failure is not true any more
+        if (latest.current[request.kind].failed === keyOf(request)) {
+          put(request.kind, NO_LINE); // it has worked since: the old failure is not true any more
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -114,20 +129,37 @@ export function SafetyPanel({
   const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
     const seen = shownFor(personOf(request));
     outbox?.sent(request, !seen && blockFailureSeen === undefined);
-    say(done);
+    say(request, done);
     if (seen) after?.();
   };
 
   /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
   const applied = (request: SafetyRequest, since: number) => outbox?.deliveredAfter(keyOf(request), since) === true;
 
+  const reportAttempts = useRef(0);
+  /** A new attempt empties the line of its own kind, so that the same words are news again (F-T-033-702). */
+  const attempting = (kind: SafetyRequest["kind"]) => put(kind, NO_LINE);
+
   const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
+    const attempt = request.kind === "report" ? ++reportAttempts.current : 0;
+    attempting(request.kind);
     const since = outbox?.started(request) ?? 0;
     try {
       await action();
     } catch (error) {
-      if (!applied(request, since)) {
-        say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
+      const accepted = applied(request, since);
+      // A refused report that an equal one got through since is no new success: nothing is announced to the box, which
+      // may hold a newer failure (F-T-033-601). The person still hears that it arrived, unless a newer report is under
+      // way or the line says a failure: an unsent report must never look sent (F-T-033-701).
+      if (accepted && request.kind === "report") {
+        if (attempt === reportAttempts.current && latest.current.report.text === null) {
+          say(request, done);
+          if (shownFor(personOf(request))) after?.();
+        }
+        return;
+      }
+      if (!accepted) {
+        say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
         unread(request, since);
         return;
       }
@@ -137,10 +169,11 @@ export function SafetyPanel({
 
   const blockThroughController = async (block: BlockPeer) => {
     const request = { kind: "block", accountId: target.accountId } as const;
+    attempting("block");
     const since = outbox?.started(request) ?? 0;
     if ((await block(request.accountId)) === "failed" && !applied(request, since)) {
       onBlockFailed?.();
-      say(BLOCK_FAILED_TEXT, request);
+      say(request, BLOCK_FAILED_TEXT, true);
       unread(request, since);
       return;
     }
@@ -192,7 +225,8 @@ export function SafetyPanel({
           <Button label="Send report" disabled={category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
-      <Notice text={notice} />
+      <Notice text={lines.block.text} live />
+      <Notice text={lines.report.text} live />
     </View>
   );
 }
