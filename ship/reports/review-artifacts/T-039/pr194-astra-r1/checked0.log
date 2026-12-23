@@ -1,0 +1,240 @@
+FAIL __tests__/pr194AstraR1.test.ts
+  ● F-T-039-101 remote unmute cannot send a native enable while user mute is in effect
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "enabled:muted101:true"
+    Received array:     ["enabled:muted101:true", "enabled:muted101:false"]
+
+      37 |   expect(publication.muted).toBe(true);
+      38 |   await wrapper.disconnect();
+    > 39 |   expect(effects).not.toContain("enabled:muted101:true");
+         |                       ^
+      40 | });
+      41 |
+      42 | test.each(["local", "server"])("F-T-039-102 discard a stats reply across %s unpublish", async (source) => {
+
+      at Object.toContain (__tests__/pr194AstraR1.test.ts:39:23)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-102 discard a stats reply across local unpublish
+
+    expect(received).toBeNull()
+
+    Received: {"remotePort": 17881, "transport": "tcp"}
+
+      51 |   const late = await result;
+      52 |   await wrapper.disconnect();
+    > 53 |   expect(late).toBeNull();
+         |                ^
+      54 | });
+      55 |
+      56 | test("F-T-039-105 server removes the acknowledged track while negotiation is pending", async () => {
+
+      at toBeNull (__tests__/pr194AstraR1.test.ts:53:16)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-102 discard a stats reply across server unpublish
+
+    expect(received).toBeNull()
+
+    Received: {"remotePort": 17881, "transport": "tcp"}
+
+      51 |   const late = await result;
+      52 |   await wrapper.disconnect();
+    > 53 |   expect(late).toBeNull();
+         |                ^
+      54 | });
+      55 |
+      56 | test("F-T-039-105 server removes the acknowledged track while negotiation is pending", async () => {
+
+      at toBeNull (__tests__/pr194AstraR1.test.ts:53:16)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-105 server removes the acknowledged track while negotiation is pending
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "live": false,
+    -   "muted": true,
+    +   "live": true,
+    +   "muted": false,
+      }
+
+      71 |   const observed = { live: track.live, enabled: track.enabled, muted: publication?.sdkTrackMuted ?? true };
+      72 |   await wrapper.disconnect();
+    > 73 |   expect(observed).toMatchObject({ live: false, muted: true });
+         |                    ^
+      74 | });
+      75 |
+      76 | test("F-T-039-106 SDK registration timeout must not remove a live track before the app can stop it", async () => {
+
+      at Object.toMatchObject (__tests__/pr194AstraR1.test.ts:73:20)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-106 SDK registration timeout must not remove a live track before the app can stop it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "closed": true,
+    -   "live": false,
+    -   "safeOrder": true,
+    +   "closed": false,
+    +   "live": true,
+    +   "safeOrder": false,
+      }
+
+      101 |     expect(h.closed()).toBe(true);
+      102 |     expect({ ...state, safeOrder: removed === -1 || (stopped >= 0 && stopped < removed) })
+    > 103 |       .toEqual({ live: false, closed: true, safeOrder: true });
+          |        ^
+      104 |   } finally {
+      105 |     jest.useRealTimers();
+      106 |     await wrapper.disconnect();
+
+      at Object.toEqual (__tests__/pr194AstraR1.test.ts:103:8)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astraStreams.test.ts
+  ● F-T-039-107/108 RN stream lifetime, immediate revoke = true
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "add:stream"
+    Received array:     ["release:stream", "create", "add:stream", "release:stream", "release:stream", "release:stream", "release:stream"]
+
+      23 |   const calls = h.native.calls.slice(start);
+      24 |   expect(calls).toContain("release:stream");
+    > 25 |   if (immediate) expect(calls.slice(calls.indexOf("release:stream"))).not.toContain("add:stream");
+         |                                                                           ^
+      26 |   else expect(calls.filter((c) => c === "releaseStream").length).toBe(calls.filter((c) => c === "create").length);
+      27 | });
+      28 |
+
+      at toContain (__tests__/astraStreams.test.ts:25:75)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-107/108 RN stream lifetime, immediate revoke = false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      24 |   expect(calls).toContain("release:stream");
+      25 |   if (immediate) expect(calls.slice(calls.indexOf("release:stream"))).not.toContain("add:stream");
+    > 26 |   else expect(calls.filter((c) => c === "releaseStream").length).toBe(calls.filter((c) => c === "create").length);
+         |                                                                  ^
+      27 | });
+      28 |
+
+      at toBe (__tests__/astraStreams.test.ts:26:66)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astraOwnership.test.ts
+  ● F-T-039-103 unknown local candidate type ""
+
+    expect(received).toBeNull()
+
+    Received: {"remotePort": 17881, "transport": "tcp"}
+
+      26 |
+      27 | test.each(["", "unknown", "RELAY"])("F-T-039-103 unknown local candidate type %j", (candidateType) => {
+    > 28 |   expect(readSelectedTransport(new Map(entries(candidateType)))).toBeNull();
+         |                                                                  ^
+      29 | });
+      30 |
+      31 | test("F-T-039-104 refuse a second publish of the same raw track before reaching the engine", async () => {
+
+      at toBeNull (__tests__/astraOwnership.test.ts:28:66)
+
+  ● F-T-039-103 unknown local candidate type "unknown"
+
+    expect(received).toBeNull()
+
+    Received: {"remotePort": 17881, "transport": "tcp"}
+
+      26 |
+      27 | test.each(["", "unknown", "RELAY"])("F-T-039-103 unknown local candidate type %j", (candidateType) => {
+    > 28 |   expect(readSelectedTransport(new Map(entries(candidateType)))).toBeNull();
+         |                                                                  ^
+      29 | });
+      30 |
+      31 | test("F-T-039-104 refuse a second publish of the same raw track before reaching the engine", async () => {
+
+      at toBeNull (__tests__/astraOwnership.test.ts:28:66)
+
+  ● F-T-039-103 unknown local candidate type "RELAY"
+
+    expect(received).toBeNull()
+
+    Received: {"remotePort": 17881, "transport": "tcp"}
+
+      26 |
+      27 | test.each(["", "unknown", "RELAY"])("F-T-039-103 unknown local candidate type %j", (candidateType) => {
+    > 28 |   expect(readSelectedTransport(new Map(entries(candidateType)))).toBeNull();
+         |                                                                  ^
+      29 | });
+      30 |
+      31 | test("F-T-039-104 refuse a second publish of the same raw track before reaching the engine", async () => {
+
+      at toBeNull (__tests__/astraOwnership.test.ts:28:66)
+
+  ● F-T-039-104 refuse a second publish of the same raw track before reaching the engine
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      34 |   const attempts = h.reached("addTrack");
+      35 |   await wrapper.disconnect();
+    > 36 |   expect(attempts).toBe(1);
+         |                    ^
+      37 | });
+      38 |
+      39 | test("F-T-039-104 the same capture cannot be sent to another room while owned", async () => {
+
+      at Object.toBe (__tests__/astraOwnership.test.ts:36:20)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-039-104 the same capture cannot be sent to another room while owned
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      45 |   await second.disconnect();
+      46 |   await a.wrapper.disconnect();
+    > 47 |   expect(attempts).toBe(0);
+         |                    ^
+      48 | });
+      49 |
+
+      at Object.toBe (__tests__/astraOwnership.test.ts:47:20)
+      at asyncGeneratorStep (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 1 passed, 4 total
+Tests:       12 failed, 5 passed, 17 total
+Snapshots:   0 total
+Time:        0.755 s, estimated 2 s
+Ran all test suites within paths "__tests__/astraStreams.test.ts", "__tests__/pr194AstraR1.test.ts", "__tests__/astraOwnership.test.ts", "__tests__/astraCoverage.test.ts".

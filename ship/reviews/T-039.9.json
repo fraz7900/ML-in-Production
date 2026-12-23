@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "7e33cb3d165e98399f1592f65394671985e0bf49",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6f44bed8-383a-427c-a23c-0fd76f1c4cb4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:04:47.733195+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 7e33cb3d165e98399f1592f65394671985e0bf49. Four new MAJOR findings and six MINOR findings. Capture stays disabled. The release path and engine restarting/resuming probes stopped the owned track and closed the simulated peer connection. Forced SDK republish reused an ended track without a native enable. No IP, candidate or identifier escaped through the app statistics result. A transport reading alone cannot prove audio. npm ci --ignore-scripts, build:shared, typecheck, lint and 331 tests in 23 suites passed. 33 of 41 mutations failed the touched suites. Saved probes produced 12 expected failures and five passing coverage checks. No physical microphone, live SFU, or Android logcat measurements.",
+    "findings": [
+      {
+        "id": "F-T-039-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkPublication.ts",
+        "line": 50,
+        "title": "Server unmute enables the native microphone track before the listener can intervene",
+        "evidence": "[ordinary mistake] After a completed user mute, emitting remoteMute(false) produced native enable(true) then enable(false). The existing test samples only after both calls. LiveKit 2.26.3 LocalParticipant.ts:260-269 calls unmute, LocalTrack.ts:483-485 enables before emitting, and react-native-webrtc MediaStreamTrack.ts:101-112 forwards both values. Android WebRTCModule.java:1008-1021 queues separate setEnabled calls. This breaks S2 mute and the stated user-mute precedence even though the final state is muted. Prevent remote unmute before it can enable the raw track, and assert the entire native sequence. Actual sound transmission was not measured.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 152,
+        "title": "An unpublished sender can supply a successful TCP reading",
+        "evidence": "[ordinary mistake] S2 promises the publishing connection's transport. Start a read and unpublish locally or via the server before its continuation. With zero publications and the room still connected both probes returned tcp/17881. LocalTrack.ts:606-611 awaits sender stats. The wrapper checks only closed afterward. Clear ownership on server removal and recheck sender identity, current publication membership and room state after the await. Discard obsolete replies.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitStats.ts",
+        "line": 57,
+        "title": "Unknown local candidate types are accepted as direct paths",
+        "evidence": "[ordinary mistake] The unknown-local-candidate rule at line 56 and its test cover missing or non-string values. Empty strings, unknown and RELAY all returned tcp/17881 in the probe. Accept only recognized non-relay WebRTC types and return null otherwise. These were synthetic malformed reports.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraOwnership.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 95,
+        "title": "The wrapper permits the same raw track to be published twice or in two rooms",
+        "evidence": "[ordinary mistake] The same live capture reached addTrack twice sequentially and once in a second room while the first still owned it. LiveKit LocalParticipant.ts:810-816 and 1022-1032 wrap raw tracks anew and compare wrapper identity. RTCEngine.ts:809-815 rejects duplicate pending registrations only. The fake does not prove SFU acceptance. RoomSession.beginCapture at liveKitMedia.ts:112-116 and the fresh room per join currently limit reachability. Reserve raw identity before awaiting publish and refuse duplicates without stopping the legitimate owner.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraOwnership.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-105",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 105,
+        "title": "Server unpublish during negotiation leaves the microphone live",
+        "evidence": "[ordinary mistake] After addTrack acknowledged TR_1, the probe held negotiation, delivered the engine localTrackUnpublished event for TR_1, then completed negotiation. The wrapper returned an unmuted publication and a live track. RTCEngine.ts:1049-1053 forwards the event, but LocalParticipant.ts:1905-1913 ignores an unknown SID because the publication enters the map only at 1428. No room event reaches sdkPublication.ts:56. This defeats S2 publication tracking and the tested server-unpublish stop guarantee. Observe revocation during registration and fail closed before accepting the result.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-106",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 105,
+        "title": "Registration timeout removes a live sender before the app stops capture",
+        "evidence": "[ordinary mistake] T-039 requires stopping before unpublish. The harness omits CoreRoom.ts:985 codec setup. With a video codec advertised, even audio can negotiate alongside registration (LocalParticipant.ts:1355-1378). Restoring RTCEngine.addTrack and advancing its 10 s timeout at RTCEngine.ts:809-820 triggered removeTrack with no preceding stop. The raw track remained live and the peer connection open while cleanup negotiation waited at LocalParticipant.ts:1330-1352. The catch at sdkMediaRoom.ts:106 ran only afterward. Bound publication before the SDK timeout and stop then disconnect on expiry. Test both SDK branches. This is a registration failure, independent of explicit hang-up.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/sdkRoomHarness.ts",
+        "line": 113,
+        "title": "The fake MediaStream hides an Android debug log containing a local track ID",
+        "evidence": "[ordinary mistake] In the immediate revoke probe with the installed RN MediaStream, native release preceded create and add for the same track. LocalTrack.ts:105-108,188 constructs a stream asynchronously. MediaStream.ts:112-120 forwards the ID. Android WebRTCModule.java:984-1004 disposes the track and 931-934 logs its missing ID on add. This is an ephemeral local track ID outside the JS stats path. Exercise the actual stream class and suppress or redact this native diagnostic. The call sequence was reproduced and the Android logging branch was read in source.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraStreams.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 105,
+        "title": "The SDK-created Android stream outlives track teardown",
+        "evidence": "[ordinary mistake] A successful publish and disconnect with the installed RN MediaStream produced one mediaStreamCreate and zero mediaStreamRelease calls. LocalTrack.ts:188 creates a separate stream. Android WebRTCModule.java:915-919 stores it, 996-1003 detaches the track, and 970-980 removes the stream only on release. This can accumulate empty native streams across calls. Coordinate cleanup with the SDK or bridge and test stream counts separately from track release.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraStreams.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 5,
+        "title": "The installed Room does not structurally satisfy SdkRoomLike",
+        "evidence": "[ordinary mistake] Compiling the saved direct assignment under the mobile tsconfig gives TS2322. The wrapper permits any string as source at line 11 while TrackPublishOptions requires Track.Source. The double cast in callScope.ts:33 hides the mismatch. Derive the seam from the installed SDK types or use a checked adapter. The runtime microphone string itself is correct.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/struct.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-110",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sdkMediaRoomPublish.test.ts",
+        "line": 306,
+        "title": "Publication notifications and stats freshness can regress undetected",
+        "evidence": "[ordinary mistake] All 54 touched tests passed after individually removing ended, upstreamResumed or localTrackPublished notifications, selecting the first of conflicting transport IDs, or moving the closed check before getStats. The saved five tests pass on the head and fail for the respective changes. Add isolated notification checks and race the read against teardown. Three further survivors removed redundant stops or pointer clearing, so survival alone does not demonstrate a runtime failure.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraCoverage.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+struct.ts(5,14): error TS2322: Type 'Room' is not assignable to type 'SdkRoomLike'.
+  Types of property 'localParticipant' are incompatible.
+    Type 'LocalParticipant' is not assignable to type '{ readonly trackPublications: ReadonlyMap<string, SdkPublicationLike>; } & { publishTrack(track: MediaStreamTrack, options: { ...; }): Promise<...>; unpublishTrack(track: SdkLocalTrack, stopOnUnpublish: boolean): Promise<...>; }'.
+      Type 'LocalParticipant' is not assignable to type '{ publishTrack(track: MediaStreamTrack, options: { source: string; }): Promise<{ readonly track?: unknown; }>; unpublishTrack(track: SdkLocalTrack, stopOnUnpublish: boolean): Promise<...>; }'.
+        Types of property 'publishTrack' are incompatible.
+          Type '(track: MediaStreamTrack | LocalTrack<Kind>, options?: TrackPublishOptions | undefined) => Promise<LocalTrackPublication>' is not assignable to type '(track: MediaStreamTrack, options: { source: string; }) => Promise<{ readonly track?: unknown; }>'.
+            Types of parameters 'options' and 'options' are incompatible.
+              Type '{ source: string; }' is not assignable to type 'TrackPublishOptions'.
+                Types of property 'source' are incompatible.
+                  Type 'string' is not assignable to type 'Source | undefined'.
