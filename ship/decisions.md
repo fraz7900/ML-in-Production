@@ -5837,3 +5837,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus 0b1c440f (claude4): PASS at f49fdbd0: 661, 662, 663 fixed; 6 MINOR (F-T-039-941 to 946). S4.6 does not change now; a fresh Astra reviews this version (681 to 700).
 - 944 (a rate raised during traffic makes the link look better than it is): the text says it now, with the rule to change settings only between two measurements. The same sentence in the program's file and 941, 942, 943, 945 go into S4.4d, where the tool is used; the planned measurement keeps its settings fixed.
+
+## D-419 (2026-12-23, 12:54 EST): orchestrator (spec owner): T-039 S4.4b, how the tool knows its own LiveKit
+
+- My proposal (a label on the container) does not work: compose starts an existing stopped container again, and its label was fixed when it was made. The author's way is accepted: "compose create", then the owner token and the container id are noted, then "compose up"; the note lies beside the lock file in /tmp, so that a start from any folder clears it.
+- Before the first test with real phones the script's start and stop with a token are run once with the real Docker on this computer (after the reviews, by an agent, with the phone-test container only).
+- S4.4b is at cf805727. Fresh Opus (F-T-039-1001 to 1020), then a fresh Astra (1021 to 1040).
