@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b4a607be381fe0ad83a9bd0017bd8d6ac315c3fb",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1a781e44-e579-4f95-b3db-64cc6a1d118b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:07:29.668211+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b4a607be381fe0ad83a9bd0017bd8d6ac315c3fb against 3c78b407. No BLOCKER or MAJOR; five MINOR, one of them pre-existing. Named files pass: talk-schema and call-refs-migration 14/14, migration-loader and lock-sites 38/38, accept-marker 23/23. Of 40 named constraints dropped one at a time, 37 turn talk-schema.test.ts red and 3 do not. The shape checks match the contract in origin/main, and ids from the local LiveKit v1.14.1 pass them. The migration locks only calls, then accounts and call_refs; no server transaction today writes an account and then touches a call. 200000 calls migrate in 1.4 s. The accept-marker failure also happens without 026. The PR text still calls S1 unmerged; its three prompt ids are the same in origin/main.",
+    "findings": [
+      {
+        "id": "F-T-041-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 243,
+        "title": "Five rules of the migration can be removed without a red test",
+        "evidence": "[ordinary mistake] talk-schema.test.ts stays green when talk_requests_pkey, talk_requests_requester_fkey or talk_requests_recipient_fkey is dropped, when call_attendance.call_id references calls instead of call_refs (attendance would then wait for a locked call row, which the table's comment rules out), and when 'staff' is taken out of the end words (S5 needs it). The tests in gaps.test.ts pass on this head and each of the five mutants turns one or more of them red. Fix: add the first three tests of that file.",
+        "test": "data/pr197-repro/gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 43,
+        "title": "The late-accept rule is only in the update trigger, and closed_at may lie before created_at",
+        "evidence": "[missing context] The brief asks for the rule in a BEFORE UPDATE trigger, and the PR says that INSERT passes it. Measured: a request inserted as accepted 9 minutes after expires_at is stored and a call binds to it; an accept with closed_at one day before created_at is stored too (the PR does not mention that one). Two passive checks close both: CHECK (status <> 'accepted' OR closed_at < expires_at) and CHECK (closed_at >= created_at). With both added, all 12 of the author's tests still pass and the three wrong rows are refused. No server code writes this table yet, so nothing is broken today.",
+        "test": "data/pr197-repro/probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 89,
+        "title": "Not listed as unenforced: an UPDATE or DELETE of calls can free a used request or reopen an ended call",
+        "evidence": "[ordinary mistake] calls_talk_request_id_key allows one call per request at a time, not for ever. Measured: an ended call can be moved to another accepted request of the same two people, and a second call for the first request is then stored; the same after deleting the call; an ended practice call can be set back to accepted. The design leaves this to the server (no trigger on calls), and no server code does any of it. But the PR's list 'Not enforced by the database' names only the request side, so S3 to S6 could rely on the key. Fix: add it to that list and to the briefs: never change talk_request_id, kind, caller or callee, never delete a call that has a request, and guard every state UPDATE with the old state.",
+        "test": "data/pr197-repro/probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 43,
+        "title": "A stored generated column added to talk_requests later would make every request impossible to close",
+        "evidence": "[ordinary mistake] The PR says a column added later is immutable by default. That holds for a plain column (measured: decline works). A BEFORE trigger sees a stored generated column as NULL in NEW, so the comparison always differs: measured, decline is then refused with talk_requests_guard. calls gets such a column in this same file, so the pattern is close by. Fix: one line in the comment above the guard.",
+        "test": "data/pr197-repro/probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-205",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 464,
+        "title": "The intermittent accept-marker failure is a race in the test, not an effect of 026",
+        "evidence": "[missing context] scripted() empties the voip array right after the call is created, but the ring push is sent after that reply and can arrive later. One run then has one voip entry and the other none; that was the only differing part in every failure whose difference was printed. Repeated in three processes at once: with 026 3 of 50 failed, without 026 2 of 100 (0 of 25, then 2 of 75). Run one process at a time: 0 of 25 with and 0 of 25 without. Fix: wait until voip holds this call's id before emptying the arrays; with that, 0 of 50 failed under similar load, which fits but is too few runs to prove it. The author's own failure was not captured, so that it was this race is likely, not shown.",
+        "test": "data/pr197-repro/accept-marker-repeat.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
