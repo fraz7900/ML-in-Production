@@ -152,8 +152,8 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     await expect.poll(() => sent(call, seen).slice(1).sort()).toEqual(both(call).map((id) => [type, id]));
   });
 
-  // S5b (the token and the accept refuse a blocked pair without the loop) is not in this branch: true once it is merged in.
-  const S5B_MERGED = false;
+  // S5b (the token and the accept refuse a blocked pair without the loop) is merged in.
+  const S5B_MERGED = true;
   it.skipIf(!S5B_MERGED)("[needs S5b] after the block the token is refused while the row is held, and so is the accept", async () => {
     const [live, ring] = [await people.friendCall("accepted"), await people.friendCall("ringing")];
     const holder = await suite.pool.connect();

@@ -21,8 +21,6 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     limit = vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
     app = buildApp({ config: { ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60 }, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
     people = callPeople(app, suite.pool);
-    // `closed` comes with T-048 (S3a). Until then this test's own database drops the check, so that the word can be stored.
-    await suite.pool.query("ALTER TABLE accounts DROP CONSTRAINT accounts_status_check");
     await practiceSwitch(true);
   }, 20_000);
   afterEach(async () => { await practiceSwitch(true); });
@@ -42,7 +40,11 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     "SELECT state, end_kind FROM calls WHERE id = $1", [call.id])).rows[0]!;
   const told = (call: TestCall) => sent.filter((event) => event.callId === call.id)
     .map(({ to, type, reason }) => `${to === call.caller.accountId ? "caller" : "callee"} ${type}${reason ? ` ${reason}` : ""}`).sort();
-  const status = (who: Person, word: string) => suite.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [who.accountId, word]);
+  // A closed account also has its time and line, and no install id (migration 029).
+  const status = (who: Person, word: string) => suite.pool.query(`UPDATE accounts SET status = $2::text,
+    closed_at = CASE WHEN $2::text = 'closed' THEN clock_timestamp() END,
+    line_id = CASE WHEN $2::text = 'closed' THEN gen_random_uuid() ELSE line_id END,
+    install_hash = CASE WHEN $2::text = 'closed' THEN NULL ELSE install_hash END WHERE id = $1`, [who.accountId, word]);
   const child = (who: Person) => suite.pool.query("UPDATE accounts SET declared_adult = false WHERE id = $1", [who.accountId]);
   // The rows only: the block route would end the call itself.
   const blocked = (by: Person, other: Person) => suite.pool.query("INSERT INTO blocks VALUES ($1, $2)", [by.accountId, other.accountId]);
