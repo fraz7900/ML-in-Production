@@ -5601,3 +5601,7 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh, short Astra review d7b3eaa8 (codex-personal): PASS at 3e6ac79e (F-T-039-701 to 720 unused or in the record), after the user's decision D-379 on F-T-039-641. The fresh Opus had passed the same version. The ledger also holds the earlier Astra FAIL at this version (r5); it is settled by D-379, not waived by me. If the operator's merge script stops at that record, the user merges by hand.
 - It still needs GitHub's checks at this version (D-315, question 1).
+
+## D-381 (2026-12-23, 09:58 EST): orchestrator: addition to D-380
+
+- In the ledger the finding F-T-039-641 stands as "deferred" with the decision D-379. The reviewer had written "accepted by the user (D-379)", as my brief asked, but the ledger tool does not know that word. Nothing else in the reviewer's result was changed; the original is data/reviews/pr201-astra-r6.json.
