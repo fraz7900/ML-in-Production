@@ -55,8 +55,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
       shown = true;
       return quietly(auth.load());
     }
-    retryLoad(); // each of the two decides for itself whether there is anything to do
-    auth.onForeground();
+    auth.onForeground(); // reads again or renews, whichever the present state calls for
   };
   return { auth, api, scopes, retryLoad, screenShown };
 }

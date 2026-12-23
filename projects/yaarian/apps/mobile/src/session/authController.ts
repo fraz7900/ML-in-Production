@@ -239,8 +239,12 @@ export class AuthController {
     return this.view.state.kind === "storageError" ? this.load() : Promise.resolve();
   }
 
-  /** Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors. */
+  /**
+   * Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors.
+   * A saved sign-in that could not be read is read again (502): a first read while the phone is locked can fail.
+   */
   onForeground(): void {
+    if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
     void this.maybeRenew(false);
   }
 
@@ -399,11 +403,11 @@ export class AuthController {
   }
 
   /**
-   * "Sign in again" where the saved sign-in cannot be read: the same, but never over a sign-in that is shown. It works
-   * while a read is under way, so a "Try again" tapped just before it does not bring the old sign-in back (482).
+   * "Sign in again", only where the saved sign-in cannot be read. It does nothing while a read is under way (501): that
+   * read may give the sign-in back, and a sign-in given up is an account lost for good (D-341).
    */
   async startOver(): Promise<void> {
-    if (this.view.state.kind !== "signedIn") await this.signOut();
+    if (this.view.state.kind === "storageError") await this.signOut();
   }
 
   /** Re-runs only the erase: the drain already ran once. */

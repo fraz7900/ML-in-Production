@@ -20,10 +20,12 @@ const STATES: State[] = ["loading", "storageError", "signedOut", "registering", 
 const ALLOWED: Record<Action, State[]> = {
   register: ["signedOut"],
   signOut: ["loading", "storageError", "signedIn"],
-  startOver: ["loading", "storageError"],
+  // S3d, turned (501): not while a read is under way, because that read may give the sign-in back.
+  startOver: ["storageError"],
   retryLoad: ["storageError"],
   retrySignOut: ["eraseFailed"],
-  onForeground: ["signedIn"],
+  // S3d, turned (502): a return to the app reads again a sign-in that could not be read.
+  onForeground: ["storageError", "signedIn"],
 };
 const ACTIONS = Object.keys(ALLOWED) as Action[];
 
@@ -105,10 +107,10 @@ test.each(refused)("%s in %s does nothing", async (action, state) => {
   expect(auth.getView()).toBe(before);
 });
 
-// Not `onForeground`: every restored sign-in starts with a renewal that is still unanswered here, and a return waits
-// for it. The renewal tests (sessionRenew*.test.ts) hold what it does.
-const allowed = ACTIONS.filter((action) => action !== "onForeground").flatMap((action) =>
-  ALLOWED[action].map((state) => [action, state] as const),
+// Not `onForeground` when signed in: every restored sign-in starts with a renewal that is still unanswered here, and a
+// return waits for it. The renewal tests (sessionRenew*.test.ts) hold what it does.
+const allowed = ACTIONS.flatMap((action) => ALLOWED[action].map((state) => [action, state] as const)).filter(
+  ([action, state]) => !(action === "onForeground" && state === "signedIn"),
 );
 
 // An allowed action shows at once: the view has changed by the time it returns.
