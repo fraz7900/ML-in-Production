@@ -31,6 +31,7 @@ export interface StopDeps {
   print: (line: string) => void;
   execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
   readProcessStartTime: (pid: number) => string | null;
+  processExists: (pid: number) => boolean;
   killProcess: (pid: number) => boolean;
   dropDatabase: (dbName: string) => Promise<void>;
 }
@@ -148,11 +149,14 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
   const leftovers: string[] = [];
   let backendStillRunning = false;
 
-  const untracked = (note as { untracked?: unknown }).untracked;
-  if (Array.isArray(untracked)) {
-    for (const entry of untracked) {
-      if (typeof entry === "string" && entry.length > 0) {
-        leftovers.push(`${entry}: start time was unavailable, so stop it manually if still running.`);
+  if (note.untracked) {
+    for (const entry of note.untracked) {
+      if (!deps.processExists(entry.pid)) {
+        deps.print(`Check ${entry.label} (pid ${entry.pid}) ... gone`);
+      } else {
+        leftovers.push(
+          `${entry.label} (pid ${entry.pid}): process still exists with no recorded start time, so it was not killed; end it if it is ours, or if it is something else remove data/phone-call-test.json after checking that nothing of the test is left.`,
+        );
       }
     }
   }

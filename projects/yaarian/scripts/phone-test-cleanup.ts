@@ -15,6 +15,11 @@ export interface ProcessRecord {
   port: number;
 }
 
+export interface UntrackedProcessRecord {
+  label: "Backend" | "Metro";
+  pid: number;
+}
+
 export interface RunNote {
   version: 1;
   startedAt: string;
@@ -23,6 +28,7 @@ export interface RunNote {
   database?: string;
   backend?: ProcessRecord;
   metro?: ProcessRecord;
+  untracked?: UntrackedProcessRecord[];
   reversePorts?: number[];
 }
 
@@ -121,6 +127,14 @@ function isValidProcessRecord(value: unknown): value is ProcessRecord {
   );
 }
 
+function isValidUntrackedRecord(value: unknown): value is UntrackedProcessRecord {
+  if (!isPlainObject(value)) return false;
+  return (
+    (value.label === "Backend" || value.label === "Metro") &&
+    typeof value.pid === "number" && Number.isSafeInteger(value.pid) && value.pid > 0
+  );
+}
+
 function validateRunNote(raw: unknown): ReadRunNoteResult {
   if (!isPlainObject(raw)) return { status: "unreadable", reason: "root" };
   if (raw.version !== 1) return { status: "unreadable", reason: "version" };
@@ -141,6 +155,16 @@ function validateRunNote(raw: unknown): ReadRunNoteResult {
   }
   if (raw.metro !== undefined && !isValidProcessRecord(raw.metro)) {
     return { status: "unreadable", reason: "metro" };
+  }
+  if (raw.untracked !== undefined) {
+    if (!Array.isArray(raw.untracked)) {
+      return { status: "unreadable", reason: "untracked" };
+    }
+    for (let i = 0; i < raw.untracked.length; i++) {
+      if (!isValidUntrackedRecord(raw.untracked[i])) {
+        return { status: "unreadable", reason: "untracked" };
+      }
+    }
   }
   if (
     raw.reversePorts !== undefined &&

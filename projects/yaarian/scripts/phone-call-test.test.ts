@@ -52,6 +52,7 @@ function createHarness(
     leakyDoubles: boolean;
     noteContent: RunNote;
     procStartTimes: Record<number, string | null>;
+    processExists: Record<number, boolean>;
     env: Record<string, string | undefined>;
   }> = {},
 ): Harness {
@@ -180,6 +181,7 @@ function createHarness(
     readFileSha256: async () => overrides.apkSha ?? EXPECTED_APK_SHA256,
     fileExists: (path) => path === apkPath || (path === notePath && existsSync(notePath)),
     readProcessStartTime: (pid) => procStartTimes[pid] ?? null,
+    processExists: (pid) => overrides.processExists?.[pid] ?? false,
     killProcess: (pid) => { events.push(`kill:${pid}`); return true; },
     dropDatabase: async (dbName) => { events.push(`dropdb:${dbName}`); },
     onSigint: (handler) => { ctrlCHandler = handler; return () => { ctrlCHandler = undefined; }; },
@@ -426,7 +428,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     }
   });
 
-  it("omits a process with unreadable startTime from the note, warns with its pid, and --stop does not claim stopped", async () => {
+  it("omits a process with unreadable startTime from the note, warns with its pid, and --stop handles gone vs live untracked pid", async () => {
     const h = createHarness("missing-start-time", {
       proof: "a",
       procStartTimes: { 4001: null, 4002: "200" },
@@ -436,23 +438,59 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     const out = h.output.join("\n");
     assert.ok(out.includes("4001") && /start time/i.test(out) && /not in the run note/i.test(out), out);
 
-    // Simulate a crash leaving that note behind.
-    const crashNote = createHarness("stop-untracked", {
+    // Live untracked pid: named, never killed, plain guidance, note stays.
+    const live = createHarness("stop-untracked-live", {
       noteContent: {
         version: 1,
         startedAt: "2026-12-23T00:00:00.000Z",
         database: GOOD_DB,
         metro: { pid: 4002, startTime: "200", port: 8081 },
-        ...({ untracked: ["Backend (pid 4001)"] } as object),
+        untracked: [{ label: "Backend", pid: 4001 }],
       },
       procStartTimes: { 4002: "200" },
+      processExists: { 4001: true },
     });
-    const stopCode = await stopFromNote(crashNote.deps);
-    assert.notEqual(stopCode, 0);
-    assert.ok(crashNote.output.some((l) => l.includes("4001")));
-    const after = readRunNote(crashNote.notePath);
-    assert.equal(after.status, "ok");
-    if (after.status === "ok") assert.notEqual(after.note.stopped, true);
+    const liveCode = await stopFromNote(live.deps);
+    assert.notEqual(liveCode, 0);
+    assert.ok(!live.events.includes("kill:4001"), "must never kill an untracked pid");
+    assert.ok(live.output.some((l) => l.includes("4001") && /data\/phone-call-test\.json/.test(l)));
+    const liveAfter = readRunNote(live.notePath);
+    assert.equal(liveAfter.status, "ok");
+    if (liveAfter.status === "ok") assert.notEqual(liveAfter.note.stopped, true);
+
+    // Gone untracked pid: no leftover, stopped: true written, and a new run can start.
+    const gone = createHarness("stop-untracked-gone", {
+      proof: "a",
+      noteContent: {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        database: GOOD_DB,
+        metro: { pid: 4002, startTime: "200", port: 8081 },
+        untracked: [{ label: "Backend", pid: 4001 }],
+      },
+      procStartTimes: { 4001: null, 4002: "200" },
+      processExists: { 4001: false },
+    });
+    const goneCode = await stopFromNote(gone.deps);
+    assert.equal(goneCode, 0);
+    assert.ok(!gone.events.includes("kill:4001"));
+    const goneAfter = readRunNote(gone.notePath);
+    assert.equal(goneAfter.status, "ok");
+    if (goneAfter.status === "ok") assert.equal(goneAfter.note.stopped, true);
+
+    gone.output.length = 0;
+    const rerunCode = await runPhoneCallTest(gone.options, gone.deps);
+    assert.notEqual(rerunCode, 0);
+    assert.ok(gone.output.some((l) => /not measured/i.test(l)));
+
+    // Wrong untracked entry makes the note unreadable.
+    const badPath = join(scratchRoot, "bad-untracked.json");
+    writeFileSync(
+      badPath,
+      JSON.stringify({ version: 1, startedAt: "2026-12-23T00:00:00.000Z", untracked: [{ label: "Other", pid: 4001 }] }),
+      { mode: 0o600 },
+    );
+    assert.equal(readRunNote(badPath).status, "unreadable");
   });
 
   it("gives LiveKit and adb clean-up steps timeouts above the limits of what they call (F-T-039-804)", async () => {

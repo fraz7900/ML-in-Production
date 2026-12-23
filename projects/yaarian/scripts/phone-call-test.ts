@@ -80,6 +80,7 @@ export interface PhoneCallTestDeps {
   readFileSha256: (path: string) => Promise<string>;
   fileExists: (path: string) => boolean;
   readProcessStartTime: (pid: number) => string | null;
+  processExists: (pid: number) => boolean;
   killProcess: (pid: number) => boolean;
   dropDatabase: (dbName: string) => Promise<void>;
   onSigint: (handler: () => void) => () => void;
@@ -134,6 +135,14 @@ export function createDefaultDeps(): PhoneCallTestDeps {
     readFileSha256: computeFileSha256,
     fileExists: existsSync,
     readProcessStartTime,
+    processExists: (pid) => {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch (error: unknown) {
+        return (error as NodeJS.ErrnoException)?.code === "EPERM";
+      }
+    },
     killProcess: (pid) => {
       try { process.kill(pid, "SIGTERM"); return true; } catch { return false; }
     },
@@ -237,7 +246,7 @@ export async function runPhoneCallTest(
   const outerCleanup = new CleanupStack();
   const innerCleanup = new CleanupStack();
   const abortController = new AbortController();
-  const note: RunNote & { untracked?: string[] } = { version: 1, startedAt: new Date(deps.nowMs()).toISOString() };
+  const note: RunNote = { version: 1, startedAt: new Date(deps.nowMs()).toISOString() };
   let plannedDb: string | undefined;
   let backendPid: number | undefined;
   let noteWritten = false;
@@ -246,11 +255,11 @@ export async function runPhoneCallTest(
     noteWritten = true;
     writeRunNote(deps.notePath, note);
   };
-  const recordProcess = (kind: "backend" | "metro", label: string, pid: number, port: number) => {
+  const recordProcess = (kind: "backend" | "metro", label: "Backend" | "Metro", pid: number, port: number) => {
     const startTime = deps.readProcessStartTime(pid);
     if (!startTime) {
       say(`Warning: could not read start time for ${label} (pid ${pid}); it is not in the run note and must be ended by hand if this run breaks off.`);
-      note.untracked = [...(note.untracked ?? []), `${label} (pid ${pid})`];
+      note.untracked = [...(note.untracked ?? []), { label, pid }];
     } else {
       note[kind] = { pid, startTime, port };
     }
