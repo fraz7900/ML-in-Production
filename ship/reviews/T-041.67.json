@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "19377682d92edad1849cd93645bf816712becf3a",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "c8367ee7-1aed-41dd-bddb-050f224082f3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T20:52:34.240754+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 19377682 for the loop (79f53639..19377682), run in the tree at caa0299e. No BLOCKER, no MAJOR, one new MINOR (1301). 1081 is fixed: the Astra reviewer's own test is green for a visit before, during and after the first look (real Postgres, real join check). OWN MODEL (model.test.ts, one call, the real loop, virtual time; visits before the read, during the read, during the list and during the question, one or two people, returns, long stays): with a room that is there from the accept on, 3 seeds of 10,000 schedules without errors or slow answers: shortest 29.93 s of seen time, never an end with two known people in, 11 of 30,000 ends later than 33.3 s and the longest 35.98 s. The one I read in full had a join allowed around the deciding look, which costs one look more, as the text says. The same 30,000 with 15% errors and 30% slow answers: shortest 29.77 s, never an end with two known people. With the correction taken out the same model finds waits of 62 s, so it can see the fault. ROOM NOT READY YET: one order is left in which a visit before the first look at the ROOM is forgotten (1301). A REPLACED ROOM, the author's open point: right as described. Tried on Postgres: the caller was in the old room, the room was replaced before the first look, the caller comes at 28 s: ended at 30; the callee, never seen before, comes at 28 s: ended at 60. It needs a repair of the room within the first look's 3 s. That person has been in the call before, so by the letter of D-302 it is a return, and it is treated like any other return at 28 s: acceptable, no finding. MEMORY: the early arrivals of a call go with the first look or with the first successful read that no longer has the call; an arrival during that read is kept, and goes with the next one. If the read fails nothing is dropped, but then no join can be allowed either. MUTANTS against the author's tests, all red: no_carry, never_forgotten, forget_during_read, only_last_visitor. NOT VERIFIED: a real LiveKit, real timing of CreateRoom, the full suite, typecheck, lint, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-041-1081",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 103,
+        "title": "An allowed first visit before the first look counts as an arrival, so coming back is a return",
+        "evidence": "[ordinary mistake] The visitor of the finding, back at 28 s, no longer moves the end: 30 s instead of 60. Also green: two visitors, back twice, the person who stays, a first arrival after the first look (30 s anew), arrivals during the read, the list and the question. One neighbouring order, with a look before the call has a room, is 1301.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --no-cache --config data/s4d-opus-r4/vitest.config.mjs data/s4d-opus-r4/astra-first.test.ts ; the model: SIM=1 RUNS=10000 SEED=1 projects/yaarian/node_modules/.bin/vitest run --no-cache --reporter=verbose --config data/s4d-opus-r4/vitest.config.mjs data/s4d-opus-r4/model.test.ts -t ready",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 101,
+        "title": "A look while the call has no room yet uses up the 'first look': a visit right after it is forgotten and the return starts the 30 s anew",
+        "evidence": "[missing context] After the accept a call is `accepted` with room_sid NULL until CreateRoom has answered. If a pass reads it then, look() makes a watch for the room `null`. Somebody who is allowed in after that and leaves before the next look is noted in that watch, and the next look throws it away because the room is no longer `null` (line 101), while `unwatched` is empty. Reproduced with the real provisioning, the real join check and Postgres: look during CreateRoom, room ready, the caller visits at 1 s, looks from 3 s on, the caller visits again at 31 s: the empty call ends at 63 s instead of 33. The control with the room ready before the first look ends at 30, and the same order without the return at 33. In the model with a room that comes 0.02 to 2 s after the accept, 979 of 30,000 schedules went past 36.5 s, longest 62.6 s. WHY MINOR and not MAJOR like 1081, although the result is the same: it needs one thing more, a pass whose read falls into CreateRoom (its duration out of every 3 s, so by my estimate about one accept in a hundred if it takes some tens of ms; more if LiveKit is slow or the creation has to be repeated), besides a visit of under 3 s, a return and no meeting of the two. It only makes an empty call last up to 30 s longer once for each person, never ends one too early, the design itself lets a changed room_sid start again (4.2), and the loop is off. If you measure it only by D-302's words, 'never with a return', it is the rest of 1081. Repair, tried: `const kept = before?.sid === call.room_sid ? before : before?.sid === null ? { ...before, alone: undefined } : undefined;` With it the case ends at 33, the model stays under 35 s, and occupancy.test.ts and occupancy-orders.test.ts are green. Nobody can be in a room that does not exist, so it loses nothing. If it is not repaired, name it beside the author's open point on a replaced room.",
+        "test": "data/s4d-opus-r4/room.test.ts, 'a look falls into CreateRoom, then the same visit and the same return' (red: 63 instead of 33): projects/yaarian/node_modules/.bin/vitest run --no-cache --reporter=verbose --config data/s4d-opus-r4/vitest.config.mjs data/s4d-opus-r4/room.test.ts ; green with MUTANT=trial_null_room in front. The model: SIM=1 RUNS=10000 ... data/s4d-opus-r4/model.test.ts -t late (red; green with MUTANT=trial_null_room).",
+        "decision": null
+      }
+    ]
+  }
+}

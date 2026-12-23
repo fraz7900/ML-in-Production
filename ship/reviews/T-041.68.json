@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "caa0299eb20333d9dcaba1f969f3adc68e7d06e9",
+  "base": "19377682d92edad1849cd93645bf816712becf3a",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "c8367ee7-1aed-41dd-bddb-050f224082f3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts"
+  ],
+  "written_at": "2026-12-23T20:52:34.307021+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at caa0299e for the wiring (34f9a1d9..caa0299e without the loop's own correction). No BLOCKER, no MAJOR, no new finding; 862, 1082 and 1061 are fixed, 1064 (MINOR, older round) is still open. THE STOP COMES FIRST: the hook is the first preClose hook the app registers, before the events' hook and the WebSocket plugin's, and Fastify runs them in that order. CLOSE AT EVERY MOMENT OF THE START (start.test.ts, the real app and Fastify, a stand-in pool): close() after 0 to 60 event-loop turns with Redis answering after 0, 1, 5 or 20: 244 orders, in 240 the loop had been started, in none was the calls table read by the loop or LiveKit asked in the next 12 s. A real TCP server that accepts and never answers as Redis, close() after 0, 5, 200, 1000, 1490 and 1600 ms: always closed, at about 1.5 to 1.6 s, nothing asked. LISTEN silent for 5 s and 11 s with a WebSocket connecting: no question after close() was called; at 11 s close() still rejects after 10 s because of the older hook (named in 1063, not from this change). A database that never answers during the migrations: the loop never starts; close() was still open after 25 s because onClose waits for the start-up. My stand-in pool has no time limits, the real pools do, and those lines are not part of this change. NO PASS AT THE START loses only the first up to 3 s after a restart, when every wait begins anew anyway: at most one look more for a call that is empty across a restart. FOUR EXISTING TESTS CHANGED: each is explained in the text, only the clock is moved on, no assertion was removed or loosened. ONREADY: today the hook that starts the loop is the only onReady hook, also counting the Fastify plugins, and nothing in it waits after the start. At c7c03b5d it is the same: the other loop is started right after this one in the same hook and also has no pass at its start. MERGE, in one sentence: keep ONE preClose hook above registerEvents that sets `closing` and stops both loops, start both loops behind `!closing` after the last await of the only onReady hook, with no waiting onReady hook after it, and await both in onClose. A trial text merge gives two conflicts in app.ts; the lower block of c7c03b5d (its older occupancy preClose below registerEvents) must go. MUTANTS against occupancy-start.test.ts: hook_after_events and look_at_start red, not_awaited survives (1064). Small: of the two cases for 1082 only 'while onReady waits for Redis' turns red with a pass at the start; 'before the onReady hook has run' stays green and is a control, which the text does not say. TEXT: README and pull request text agree with the code, also the sentence on a return of up to about 10 s; the line counts are right (1466/1223 and 283/239). NOT VERIFIED: the real executable with the flag on, a real LiveKit, the full suite, typecheck, lint, scripts/check.sh, the merged code of both loops (only its text).",
+    "findings": [
+      {
+        "id": "F-T-041-862",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 161,
+        "title": "The stop of the loop is the first thing a close does",
+        "evidence": "[ordinary mistake] The hook is registered before registerEvents. With a LISTEN that stays silent for 5 s and for 11 s while a WebSocket connects, no question comes after close() was called (before: at 3.0 s, and after the close had settled). The author's own test turns red when the hook is moved below registerEvents.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --no-cache --reporter=verbose --config data/s4d-opus-r4/vitest.config.mjs data/s4d-opus-r4/close-r3.test.ts -t LISTEN ; MUTANT=hook_after_events with occupancy-start.test.ts (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1082",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 222,
+        "title": "A close during the start: the loop is stopped before its first pass",
+        "evidence": "[ordinary mistake] Fastify still lets the onReady hook finish, so the loop is started, but it has no pass at the start and preClose stops it long before the 3 s are over. 244 orders of close and Redis answer, and six moments with a silent Redis: nothing read, nothing asked. This rests on no waiting onReady hook coming after the one that starts the loop; that is so today and at c7c03b5d.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --no-cache --reporter=verbose --config data/s4d-opus-r4/vitest.config.mjs data/s4d-opus-r4/start.test.ts ; MUTANT=look_at_start with occupancy-start.test.ts (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1061",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 65,
+        "title": "The text on returns names up to about 10 seconds while LiveKit does not answer",
+        "evidence": "[ordinary mistake] README and pull request text now say: less than 3 seconds, or up to about 10 seconds while LiveKit does not answer, also when it happens again and again. That agrees with MAX_LOOK_GAP_MS and with the 9.0 s measured in the last round.",
+        "test": "README.md line 65 and pr-s4d-body.md, 'What starts the 30 s again'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1064",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 257,
+        "title": "Still no test that app.close() waits for the pass that is under way",
+        "evidence": "[ordinary mistake] Not asked for in this correction. The code is right (checked with the test below). Without `await occupancyClosed` occupancy-start.test.ts stays green, 13 of 13. Worth taking over when the two loops are merged, because that merge touches exactly these lines.",
+        "test": "MUTANT=not_awaited projects/yaarian/node_modules/.bin/vitest run --no-cache --reporter=verbose --config data/s4d-opus-r4/vitest.config.mjs projects/yaarian/services/backend/src/occupancy-start.test.ts (green, should be red); the missing test: data/s4d-opus-r4/close-r3.test.ts, 'a pass under way is awaited'",
+        "decision": null
+      }
+    ]
+  }
+}
