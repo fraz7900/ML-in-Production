@@ -24,7 +24,7 @@ function fakeLiveKit() {
   const failing = new Set<string>();
   const removed: string[] = [];
   const asked: string[] = [];
-  const unhooked = async (_id: string): Promise<void> => undefined;
+  const unhooked = (async () => undefined) as (id: string) => Promise<void>;
   // `onAsk` runs before LiveKit reads the room, `onAnswer` after it has, while the answer is on its way.
   const state = { down: false, closeFails: false, onAsk: unhooked, onAnswer: unhooked };
   const media: Media = {
@@ -290,7 +290,8 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     lk.failing.add(unreachable.id);
     lk.rooms.delete(unlisted.id);
     lk.present.set(unlisted.id, ["a"]);
-    for (let second = 0; second <= 3600; second += 30) await expect(at(second)).rejects.toThrow();
+    // Every 9 s: looks far enough apart to start the wait again would prove nothing.
+    for (let second = 0; second <= 3600; second += 9) await expect(at(second)).rejects.toThrow();
     lk.state.down = true;
     for (let second = 3601; second <= 3700; second += 9) await expect(at(second)).rejects.toThrow();
     expect([await stateOf(unreachable.id), await stateOf(unlisted.id)]).toEqual(["accepted", "accepted"]);
@@ -430,6 +431,15 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(await stateOf(w.id)).toBe("accepted");
   });
 
+  // The age counts from the question: asked first, this call's picture would be too old in every pass.
+  it("asks a call that may be due last, so other rooms' slow answers do not keep it open for good", async () => {
+    const w = await world();
+    for (const other of [await world(), await world()]) lk.present.set(other.id, ["x", "y"]);
+    lk.state.onAsk = async (id) => { if (id !== w.id) now += 1_900; };
+    await passes(0, 9, 18, 27, 36);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
   // F-T-041-846: a state is about LiveKit's answers, so a pass that asked nothing says nothing.
   it("a pass without accepted calls changes neither state", async () => {
     const w = await world();
@@ -454,7 +464,7 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     await passes(0, 9, 18, 27);
     const closing = new AbortController();
     const close = lk.media.close;
-    lk.media.close = async (id) => { closing.abort(); await close(id); };
+    lk.media.close = async (...args) => { closing.abort(); await close(...args); };
     now = 30_000;
     await occupancy.pass(services(), clock, closing.signal);
     const states = await Promise.all(calls.map((call) => stateOf(call.id)));
@@ -768,6 +778,73 @@ describe("occupancy timer", () => {
     media: { rooms: async () => ids.map((name) => ({ name, sid: `RM_${name}`, metadata: "" })), participants },
     warnOccupancy: () => undefined,
   }) as unknown as Services;
+
+  // F-T-041-846: only a locked row is quiet, also when it is the first thing that went wrong.
+  it("logs a failed end behind a locked row", async () => {
+    const errors = [Object.assign(new Error("lock"), { code: "55P03" }), new Error("no database")];
+    const codes: string[] = [];
+    const services = standIn(["c", "other"], async () => []);
+    services.pool.connect = (async () => { throw errors.shift(); }) as never;
+    services.warnOccupancy = (code) => { codes.push(code); };
+    const occupancy = createOccupancy();
+    for (const second of [0, 9, 18, 27]) await occupancy.pass(services, () => second * 1000);
+    await expect(occupancy.pass(services, () => 30_000)).rejects.toThrow("no database");
+    expect(codes).toEqual(["call_occupancy_failed"]);
+  });
+
+  // F-T-041-845: what the loop remembers of a call goes with the call, or it would grow for as long as the server runs.
+  it("forgets a call that is no longer accepted", async () => {
+    const ids = ["c", "other"];
+    let ends = 0;
+    const services = standIn(ids, async (id) =>
+      (id === "c" ? ["a"] : ["a", "b"]).map((identity) => ({ identity, sid: identity })));
+    services.pool.connect = (async () => { ends += 1; throw new Error("no database"); }) as never;
+    const occupancy = createOccupancy();
+    const passes = async (...seconds: number[]) => {
+      for (const second of seconds) await occupancy.pass(services, () => second * 1000);
+    };
+    await passes(0, 9, 18, 27);
+    ids.shift();
+    await passes(30);
+    ids.unshift("c");
+    await passes(33); // 33 s after its first short answer, if that were still remembered
+    expect(ends).toBe(0);
+  });
+
+  // F-T-041-844
+  it("once closing, a pass puts no further question, starts no second end and logs nothing", async () => {
+    let [questions, ends, down] = [0, 0, true];
+    let closing = new AbortController();
+    let closeOn: "read" | "answer" | "end" = "end";
+    const codes: string[] = [];
+    const services = standIn(["c", "other"], async () => {
+      if (down) throw new Error("LiveKit unreachable");
+      if (closeOn === "answer") { await null; closing.abort(); } // both questions are on their way
+      return [];
+    });
+    const query = services.pool.query as unknown as () => Promise<unknown>;
+    services.pool.query = (async () => { if (closeOn === "read") closing.abort(); return query(); }) as never;
+    services.pool.connect = (async () => { ends += 1; closing.abort(); throw new Error("no database"); }) as never;
+    const rooms = services.media.rooms;
+    services.media.rooms = async (names) => { questions += 1; return rooms(names); };
+    services.warnOccupancy = (code) => { codes.push(code); };
+    const occupancy = createOccupancy();
+    const at = (seconds: number) => occupancy.pass(services, () => seconds * 1000, closing.signal);
+    await expect(at(0)).rejects.toThrow();
+    down = false;
+    closeOn = "answer";
+    await at(3); // cut short: nothing says that LiveKit is back
+    closing = new AbortController();
+    closeOn = "read";
+    await at(6);
+    expect({ questions, codes }).toEqual({ questions: 2, codes: ["call_occupancy_failed"] });
+    closeOn = "end";
+    for (const second of [12, 21, 30, 33]) {
+      closing = new AbortController();
+      await at(second).catch(() => undefined);
+    }
+    expect(ends).toBe(1); // both calls were due at second 33
+  });
 
   // F-T-041-844
   it("closing with 48 hanging rooms asks no more and waits only for the eight answers on their way", async () => {
