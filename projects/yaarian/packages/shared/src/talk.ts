@@ -84,7 +84,8 @@ export type TalkRequest = z.infer<typeof TalkRequest>;
 
 /**
  * `POST /v1/talk-requests/:id/actions`. accept, decline: the recipient. cancel: the requester. The reply to accept is the
- * `TalkCallView`, to the others the `TalkRequest`. Repeating an accept from the same session returns the same call.
+ * `TalkCallView`, to the others the `TalkRequest`. Repeating an accept from the same session
+ * returns the same call while it is running, and never a second one: after its end, or from another session, it is refused.
  */
 export const TalkRequestAction = z.strictObject({
   requestId: TalkRequestId,
@@ -123,7 +124,9 @@ export type TalkCallView = z.infer<typeof TalkCallView>;
 
 /**
  * Checked at every stage. "Either" covers both people, so a refusal does not say whose state it was. A route decides the
- * asker's OWN state (not confirmed, restricted) by itself first, and never turns these reasons into a reply.
+ * state of the ACTING person (the requester when asking, the recipient when accepting: not confirmed, restricted, in a
+ * call) by itself first, and never turns these reasons into a reply. The same goes for `eitherInLiveCall` below: a busy
+ * partner stays hidden.
  */
 const practicePairFacts = {
   /** The server's switch for this kind of call. */
@@ -291,7 +294,8 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
 /**
  * Friend calls keep their own two rules, unchanged. They have no request stage: a friend call starts by ringing.
  *
- * These two rules cover the friendship, not the call. The server keeps checking the rest beside them, as it does today:
+ * They cover the friendship, and at token and join also that the account takes part in an accepted call. The server keeps
+ * checking the rest beside them, as it does today:
  * at accept, that the actor is the callee, the call is ringing and its ring window is open; at token, the deadline and the
  * accepting session (D-112); at join, the deadline, the identity and the current room.
  */
@@ -316,8 +320,9 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
  * - read all facts in one statement, after its last lock wait;
  * - END a live call on a block, a suspension, a restriction or switching the kind off. Refusing the next token or join is
  *   not enough, because LiveKit keeps connected people connected (D-004);
- * - never change a pending request's id, kind, requester, recipient, language or prompt;
- * - use a request up for exactly one call, in the transaction that accepts it, and answer a repeat with that same call;
+ * - never change a pending request in anything but its status: not its id, kind, people, language, prompt, key or times;
+ * - use a request up for exactly one call, in the transaction that accepts it. A repeated accept gets that same call
+ *   while it is running and a refusal afterwards, never a second call;
  * - hold everyone to one live call at a time, also when two requests are accepted at the same moment.
  */
 export function callEligibility(input: { kind: string; stage: string; facts: unknown }): CallDecision {

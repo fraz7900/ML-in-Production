@@ -114,6 +114,9 @@ describe("talk contracts", () => {
       expect([status, TalkRequest.safeParse({ ...request, status }).success]).toEqual([status, status !== "accepted"]);
       expect([status, TalkRequest.safeParse({ ...request, status, callId }).success]).toEqual([status, status === "accepted"]);
     }
+    for (const other of ["call", requestId, alice, ""]) {
+      expect(TalkRequest.safeParse({ ...request, status: "accepted", callId: other }).success).toBe(false);
+    }
   });
 
   it("tells the asker one neutral word: no status names a decline, a block or an expiry", () => {
@@ -173,7 +176,8 @@ describe("callEligibility", () => {
       return callEligibility({ kind: "practice", stage, facts: { ...good, ...Object.fromEntries(facts.map((fact) => [fact, !good[fact]])) } });
     };
     const everyPairFact = Object.keys(pair);
-    expect(wrong("accept", ["actorIsRecipient", "requestPending", ...everyPairFact])).toEqual({ eligible: false, reason: "not_recipient" });
+    expect(wrong("accept", ["actorIsRecipient", "requestPending", "requestBindingValid", ...everyPairFact]))
+      .toEqual({ eligible: false, reason: "not_recipient" });
     expect(wrong("token", ["requesterIsParticipant", "callAccepted", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
     expect(wrong("join", ["requesterIsParticipant", "identityBound", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
     expect(wrong("request", [...everyPairFact, "eitherInLiveCall"])).toEqual({ eligible: false, reason: "kind_disabled" });
