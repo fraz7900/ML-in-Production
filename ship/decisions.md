@@ -4951,3 +4951,10 @@ six are the recommended options"). The operator's message, quoted:
 - T-029, T-032, T-034, T-036, T-038, T-042 and T-045.
 - Evidence: every PR was merged with an Opus and an Astra PASS at its head. At 95e56380, locally: `scripts/check.sh` exit 0, shared 364 and mobile 1382 tests passed; backend 1475 passed and 1 timed out under load (it passes alone, 3 of 3). GitHub's full `yaarian` run is green at bef63843, which also holds #196. The fresh check of T-029's merged deltas passed (D-286).
 - The tasks had never been marked as started in the ledger. That was done now, together with the acceptance; the reports are unchanged.
+
+## D-289 (2026-12-23 00:45 EST): orchestrator (spec owner): two rules of T-033 S3 changed after its first review
+
+- This is not a human decision. The spec (`tasks/T-033.md`) stays as it is; both changes are on its stricter side.
+- 1. After sign-out the app shows a line for every answer of the server except 204 and 401, not only when it could not be reached (F-T-033-201). Text: "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires."
+- 2. The app tries one renewal at every start, whatever the stored expiry says (F-T-033-204). A phone clock that is 20 to 31 days behind could otherwise hide that a sign-in runs out, and there is no account recovery. The server's limit is 10 renewals a minute.
+- Put off, with their reasons in the review record: F-T-033-207 (a suspended account is told 401, and the app then erases its token; needs a different server answer), 208 (a call that is still being created at sign-out; calls are off for users), 209 (a warning on "Sign in again" after a storage error).

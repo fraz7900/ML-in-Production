@@ -8,7 +8,7 @@
     "agent_id": "b5e4b41e-d86b-4c11-a249-1a507aa08bd3"
   },
   "branch": "agent/T-033-s3-app-session",
-  "head_commit": "ab589e9db7c5112150fdda4e4cefacb61fbab3d2",
+  "head_commit": "fbe8d67bd56dbade180ab06ac602f7c142982311",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-s3-app-session",
   "files_changed": [
     "projects/yaarian/apps/mobile/App.tsx",
@@ -17,6 +17,12 @@
     "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
     "projects/yaarian/apps/mobile/src/session/authController.ts",
     "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/docs/client-sync.md",
+    "projects/yaarian/apps/mobile/test-support/pr200.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-proofs.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-approot.test.ts",
     "projects/yaarian/apps/mobile/__tests__/sessionRenewSignOut.test.ts",
     "projects/yaarian/apps/mobile/__tests__/sessionStore.test.ts",
     "projects/yaarian/apps/mobile/__tests__/misc.test.ts",
@@ -24,17 +30,17 @@
     "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts"
   ],
   "commands_run": [
-    "npx --workspace=@yaarian/mobile jest __tests__/sessionRenewSignOut.test.ts",
-    "npm run typecheck",
-    "npm run lint"
+    "npx --workspace=@yaarian/mobile jest --runInBand __tests__/pr200-findings.test.ts __tests__/pr200-proofs.test.ts",
+    "npm run lint",
+    "npm run typecheck"
   ],
-  "test_output_tail": "6 suites / 219 tests passed; sessionRenewSignOut.test.ts 13/13 passed; typecheck & lint exit 0; original sessionLifecycle.test.ts unchanged on branch (overwritten copy left unstaged in worktree, dcg 736217)",
+  "test_output_tail": "pr200-findings 8/8 RED->GREEN; pr200-proofs 13/13 PASS; 10 other suites PASS; lint 0 errors; typecheck clean except uncommitted overwritten sessionLifecycle.test.ts (dcg 736217)",
   "metrics_files": [
-    "slice=S3",
-    "head=ab589e9d",
+    "slice=S3-fix1",
+    "head=fbe8d67b",
     "pr=200"
   ],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-23T04:59:30.241049+00:00"
+  "written_at": "2026-12-23T05:31:04.511869+00:00"
 }
