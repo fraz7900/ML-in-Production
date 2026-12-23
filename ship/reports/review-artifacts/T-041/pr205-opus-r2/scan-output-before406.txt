@@ -1,0 +1,14 @@
+SHOULD REPORT reported safety/routes.ts | UPDATE calls SET state = 'ended' WHERE id = $1
+SHOULD REPORT reported safety/routes.ts | WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)
+SHOULD REPORT reported safety/routes.ts | WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id
+SHOULD REPORT MISSED   calls/routes.ts | WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)
+SHOULD REPORT reported safety/routes.ts | DELETE FROM consents WHERE account_id = $1; UPDATE calls SET state = 'ended' WHERE id = $1
+SHOULD REPORT reported safety/routes.ts | UPDATE calls SET room_retry_at = (SELECT now() WHERE true), state = 'ended' WHERE id = $1
+SHOULD REPORT reported safety/routes.ts | UPDATE "calls" SET "state" = 'ended' WHERE id = $1
+SHOULD REPORT reported safety/routes.ts | UPDATE public.calls SET state = 'ended' WHERE id = $1
+SHOULD REPORT reported safety/routes.ts | INSERT INTO calls AS c (id) VALUES ($1) ON CONFLICT DO NOTHING
+SHOULD PASS   passes calls/routes.ts | UPDATE calls SET state = 'ended' WHERE id = $1 AND state = $2
+SHOULD PASS   passes calls/routes.ts | UPDATE calls c SET state = 'ended' WHERE c.id = $1 AND c.state = 'accepted' RETURNING *
+SHOULD PASS   FALSE ALARM rooms/media.ts | UPDATE calls SET room_ready_at = NULL WHERE id = $1 AND state = 'accepted'
+SHOULD PASS   FALSE ALARM rooms/media.ts | UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1
+SHOULD PASS   passes rooms/media.ts | UPDATE room_provisioning SET state = 'released' WHERE call_id = $1

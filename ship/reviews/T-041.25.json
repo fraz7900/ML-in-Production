@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "base": "d5ca893a268cd4274939932864525f73c363cc52",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "0fbadcf0-abe8-48db-b20c-904853c3824e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-23T09:45:07.356270+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0e6d20180587dbcde1ea88838e00560d4b1cf1cd (range d5ca893a..0e6d2018). No BLOCKER or MAJOR. No way to two live calls, no deadlock and no 500 from a race was found. The constraint of 027 holds the rule alone: with both busy checks removed from the code, six kinds of simultaneous rings gave exactly one 201 each time and a 12 s storm of real requests had no double call in 2,515 samples. The code does not hold it alone: with the constraint disabled the same storm saw a person in two live calls in 390 of 3,018 samples, so the constraint is needed. At this head: 0 of 3,013, and no database error. A busy friend's reply is the same as calls switched off in status, body and headers, also in the race (the PR's tests 3 and 5 pass); both refusals are decided in the same first statement. Its time was not measured again; round 1 did that at 3208f1f2 and routes.ts has only a comment changed since. No other place shows a friend's call switch, so receiving_off cannot be checked against it. Migration 027 keeps the right calls on rule-breaking rows, resets a bound clean-up, keeps an open provisioning record, and a second run changes nothing (a raw second run stops with 42P07). With 200,000 ended calls it took 0.2 s with no live call, 1.2 s with 200 and 2.1 s with 1,000; 2.7 s with 2,000 live and no ended ones; the loader's limit is 60 s per statement. 382 and 402 to 406 are closed, and the six mutants run (three for 404, one each for 403, 405, 406) each fail their own test. No assertion in talk-schema.test.ts is weakened: every old row is there with one more field, and the index filter is wider. Three new MINOR: 601 to 603. GitHub checks are stopped for a billing reason (D-308); that is not a finding.",
+    "findings": [
+      {
+        "id": "F-T-041-382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/027_one_live_call.sql",
+        "line": 34,
+        "title": "id, room_sid and room_nonce of a practice call had no shape rule",
+        "evidence": "[missing context] The three CHECKs are in place, refuse line breaks and free text, and leave friend rows alone. Removing the upper length of the id rule fails the PR's test. The merged checks of #197 on call_attendance point to call_refs, not calls, so 027 does not hide them.",
+        "test": "src/one-live-call.test.ts 'enforces F-T-041-382 shapes'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 462,
+        "title": "Caller hears receiving_off for a moment if the caller's own call ends before the second read",
+        "evidence": "[missing context] Closed as round 1 recommended: the code is kept and the case is written down in the code and in the PR text. There is no test, and none is needed for a comment.",
+        "test": "read only",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 494,
+        "title": "Tests stayed green without the check for a busy friend",
+        "evidence": "[ordinary mistake] Without the theirsBusy line the new test fails: 'coupled' instead of 'completed'. The other 20 tests pass, so it is the only one that sees this.",
+        "test": "copy 403-no-theirs of data/pr205-opus-r2/make_copies.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 290,
+        "title": "Three parts of migration 027 could be removed without a failing test",
+        "evidence": "[ordinary mistake] Each of the three now fails one test: without LOCK TABLE the constraint cannot be created in the new race test; with DO NOTHING the loser keeps stale_sid RM_old and is not due; without the upper length a 65-character id is accepted.",
+        "test": "copies 404-no-table-lock, 404-do-nothing, 404-id-no-upper of data/pr205-opus-r2/make_copies.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-405",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 591,
+        "title": "S0-12 missed an alias and took RETURNING or a comment as a condition",
+        "evidence": "[ordinary mistake] Aliases are seen, and RETURNING and SQL comments are cut off. Without the alias part both alias tests fail. The remaining forms are listed as limits in the code and in the PR text. The mutants for RETURNING and for comments were not run.",
+        "test": "copy 405-alias of data/pr205-opus-r2/make_copies.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-406",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 609,
+        "title": "S0-12 false alarm on a room write that names the state in its WHERE",
+        "evidence": "[ordinary mistake] The reported form is accepted now, and the new test fails when the rule reads the whole statement again. The way it was fixed opens F-T-041-601.",
+        "test": "copy 406-whole of data/pr205-opus-r2/make_copies.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 609,
+        "title": "S0-12b no longer sees an UPDATE that follows a WITH clause containing a WHERE",
+        "evidence": "[ordinary mistake] `WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)` in safety/ is not reported, with or without an alias, and in calls/ it is not reported either although it names no state. setPart is the text before the FIRST WHERE of the statement, and here that WHERE stands in the WITH part, before the UPDATE. The rule as it was before the fix of 406 did report the form in safety/. The list of known limits does not name it. MINOR as in D-207: no production code has this form, and the constraint holds whatever the scan sees. Pattern that closes it: start at the UPDATE, `const update = norm.slice(Math.max(0, norm.search(UPDATE_CALLS_SET)));`, take setPart from `update`, and call hasStatePredicate(update) instead of (norm). Tried in a copy: all three forms are reported, the real sources stay clean, and lock-sites.one-live-call passes 13 of 13; the other scan tests were not run with it. A WHERE inside a subquery of the SET part stays unseen, so add to the list of limits: 'a WHERE inside a subquery in the SET part before `state =`'. If the code is left as it is, the sentence for the list is: 'an UPDATE that follows a WITH clause containing a WHERE'.",
+        "test": "data/pr205-opus-r2/scan.test.ts, scan-output.txt (this head), scan-output-before406.txt, scan-output-fix.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 610,
+        "title": "S0-12b false alarm on a room write that compares the state inside its SET part",
+        "evidence": "[ordinary mistake] `UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1` in rooms/ is reported as 'UPDATE calls SET state outside calls/', because any `state =` before WHERE counts as an assignment. No such statement exists today; S4 works in rooms/. Pattern that closes it: an assignment follows SET or a comma, so test setPart with `/(?:\\bSET|,)\\s*state\\s*=/i` instead of `/\\bstate\\s*=/i`. Tried in the same copy as 601: the false alarm is gone and every plain state change is still reported. If the code is left as it is, the sentence for the list is: 'a comparison `state = ...` inside the SET part is reported although it changes no state'.",
+        "test": "data/pr205-opus-r2/scan.test.ts, row 13 of scan-output.txt and scan-output-fix.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/027_one_live_call.sql",
+        "line": 30,
+        "title": "Two line references and one test count are out of date",
+        "evidence": "[ordinary mistake] newOpaqueId(\"call\") is at src/calls/routes.ts:460; the comment in 027 and the PR text say 453, which was its line before this PR. call_attendance_room_sid_shape is at 026_talk_requests.sql:80 since the last commit of #197; the PR text says 74. lock-sites.one-live-call.test.ts has 13 tests, the PR text says 12/12. The other references I checked are right (common.ts:44 and 104-114, media.ts:20, 115 and 165, routes.ts:183), and so is the limit of 6 calls a minute. In the SQL comment, naming the function without a line number avoids the next change; the PR text can be corrected without a commit.",
+        "test": "grep at 0e6d2018",
+        "decision": null
+      }
+    ]
+  }
+}
