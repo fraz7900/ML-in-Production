@@ -5904,3 +5904,9 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Astra 3ae2e43a (codex-personal): FAIL at b0c9cdb2 for the whole command (15400159..b0c9cdb2): 12 MAJOR, 1 MINOR (F-T-039-901 to 913), all reproduced with stand-ins. No test with real phones before they are repaired.
 - Why the Opus reviews had passed it: each looked at one slice, and the doubles in the tests were kinder than the real tools (for example adb shell joins its arguments with spaces, so an unquoted & cuts the link that opens the app). From now on the double of adb shell hands the joined words to a real shell.
 - Fix pass 1 = S4.4f by the author (6ce79c9b, claude3, brief T-039/s4-4f-brief.md), all thirteen. Then a fresh Opus (F-T-039-1161 to 1180) and a fresh Astra (1181 to 1200) on the whole command. 1041 to 1045 follow as S4.4g; they do not keep a person from starting.
+
+## D-429 (2026-12-23, 14:21 EST): orchestrator (spec owner): the phone screens after their Astra review: fix pass 1
+
+- Fresh Astra f79de5a5 (codex-personal): FAIL for S4.1 at 1a6da150 (4 MAJOR, 2 MINOR, F-T-039-1081 to 1086) and for S4.2a at ca5c53a4 (1 MAJOR, 3 MINOR, 1141 to 1144). Nothing accepts a call by itself, and nothing turns the microphone on for users.
+- Fix pass 1 = S4.2c by the author (09dc037a, claude3), on top of S4.2b. The fresh Opus review of the same screens is still running; its findings join the pass. Then a fresh Opus (F-T-039-1241 to 1260) and a fresh Astra (1261 to 1280) on all phone screens together.
+- 1143: when the test screen goes away for good, the call ends and the microphone stops; a short remount does not end it.

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "1a6da15093560671bd0d51ce9853f52a61cea56f",
+  "base": "bcad6ac31c488de0e4d02ca0ab5ed366c1d740f5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f79de5a5-e7d5-4066-b4ac-d4245f0d59bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:21:15.878888+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for bcad6ac3..1a6da150. Tested at the supplied stacked head ca5c53a4 and compared the S4.1 source. Default AppRoot component identities, auth paths and props are preserved. Without the variable the app entry registered App. The import walk, entry, privacy and supplied pairing tests passed. The one-minute stagger used 20 searches in the first minute. Metro release and development graphs unverified because node graphs.cjs stopped at spawnSync EPERM (errno -1), no dcg code. No real backend, phone or full suite. Reproductions and commands are in data/s4-1-2a-astra-r1/.",
+    "findings": [
+      {
+        "id": "F-T-039-1081",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/CallHarness.tsx",
+        "line": 91,
+        "title": "An inherited API URL can send automatic pairing to a different backend",
+        "evidence": "[ordinary mistake] D-293 and harness design §§0, 2 rely on the phone command's fresh local database. startMetroProcess spreads process.env and sets the app environment and harness flag, leaving EXPO_PUBLIC_API_URL untouched. CallHarness passes loadBackendOrigins straight to AppRoot. With a synthetic staging URL the rendered root used that HTTPS and WSS origin. Its own backend would never receive registration or pairing, and restarting the command cannot reset that other database. Pin the phone command and harness to the expected loopback backend or refuse to start. S4.1 alone has the same loadBackendOrigins call at the bottom of CallHarness.",
+        "test": "data/s4-1-2a-astra-r1/entry.test.ts 1081 mounts the real harness with the phone command settings and an inherited example URL. It fails at line 20 without making any request. pair.test.ts also isolates the origin resolver.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1082",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/pairing.ts",
+        "line": 90,
+        "title": "Reopening with one friend skips the check for another matching account",
+        "evidence": "[ordinary mistake] S4.1 brief §5 requires ambiguity to stop pairing. A lone existing friendship returns before pending requests or discovery are read. After A and B paired, adding C with the same profile and reopening A produced success despite two discoverable peers. Check the distinct union of friends, pending peers and discoverable accounts before resuming.",
+        "test": "data/s4-1-2a-astra-r1/pair.test.ts 1082 confirms two discoverable peers, then fails at line 85 because ok is true.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1083",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/pairing.ts",
+        "line": 125,
+        "title": "The microphone permission step has no deadline or retry path if it never answers",
+        "evidence": "[ordinary mistake] The S4.1 brief requires a limit on every step and the PR states five minutes per step. The final permission promise is awaited outside the timeout helper. If it does not settle, the screen stays on Allow the microphone when asked and never offers Try again. Bound this wait and ignore late completion.",
+        "test": "data/s4-1-2a-astra-r1/pair.test.ts 1083 with a pending permission promise and a 30 ms step budget was still pending at 100 ms, line 92.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1084",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/pairing.ts",
+        "line": 119,
+        "title": "A stopped pairing attempt can still turn on consent",
+        "evidence": "[ordinary mistake] The documented per-step limit ends the caller's wait but leaves read() running. When a delayed getCallConsent resolved after the timeout result, that expired attempt initiated a new setCallConsent(enabled=true). Abort is also checked only at the top of a round. Fence writes after each await against cancellation and the deadline, including before profile, friend and message writes. This is a new dispatch after timeout, distinct from a write already sent.",
+        "test": "data/s4-1-2a-astra-r1/pair.test.ts 1084 releases the delayed read only after verifying the consent timeout. Line 109 saw one unexpected write.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1085",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/pairing.ts",
+        "line": 125,
+        "title": "One phone can finish pairing while the other is stopped at microphone denial",
+        "evidence": "[ordinary mistake] Permission is local and requested after mutual consent. One side returned ok while its peer returned microphone_denied. S4.2a can offer Call on the successful phone and the other screen mounts the call layer from the start. No call was accepted automatically. Tell the tester to check that both phones show Ready before tapping Call.",
+        "test": "data/s4-1-2a-astra-r1/pair.test.ts 1085 records both outcomes together. The supplied denial test checks only the denied phone.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1086",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t039-s4-1-harness.test.ts",
+        "line": 91,
+        "title": "The no-auto-accept test misses the actual call action format",
+        "evidence": "[ordinary mistake] The guard scans for .accept( or the literal accept-call. The real API uses act(callId, \"accept\") and posts an action named accept. Neither that call nor runCallAction(controller, snapshot, \"accept\") matches the guard. No automatic call acceptance was found in the current code. Exercise a ringing harness without a tap and assert no accept request, then verify one after the tap.",
+        "test": "Compare the regex at line 91 against the two example strings and src/calls/callApi.ts lines 113–117. The action in pairing.ts is a friend request.",
+        "decision": null
+      }
+    ]
+  }
+}

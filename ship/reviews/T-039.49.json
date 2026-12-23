@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "ca5c53a46459a59b5a09ed57b379ed4a2047472d",
+  "base": "1a6da15093560671bd0d51ce9853f52a61cea56f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f79de5a5-e7d5-4066-b4ac-d4245f0d59bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:21:15.974172+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at ca5c53a4, B only. The server remains authoritative. I found no automatic call acceptance or shipped capture switch change. The real controller and fake rooms stopped local capture on End, Block, disconnect and scope closure. End during a delayed join prevented capture. Both supplied B suites passed. The two additional failures reproduce F-T-039-1141. Physical recording, lock and background behaviour, small-screen layout and the installed build remain unverified. No phone, server or full-suite run.",
+    "findings": [
+      {
+        "id": "F-T-039-1141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/callPanel.ts",
+        "line": 64,
+        "title": "Call again can return after a successful Block, even after a newer refusal",
+        "evidence": "[ordinary mistake] S4.2 brief §3 and the PR description require the screen to show refusal after Block. The idle panel immediately reuses the pre-block consent. Closing both ended overlays before the next poll restored Call again on both phones. Even after a 404 removed it, completing a previous positive poll restored it again. The supplied test waits four seconds before Close and misses both cases. The server still refuses a new call. Invalidate consent at teardown, refresh before offering another call and discard obsolete reads.",
+        "test": "data/s4-1-2a-astra-r1/call.test.ts, both 1141 tests fail at lines 139 and 155. Run with the saved Jest command in the scratch README.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/HarnessCall.tsx",
+        "line": 82,
+        "title": "Ready can instruct both people to tap a missing button indefinitely",
+        "evidence": "[ordinary mistake] After pairing the panel begins with no consent. A failed initial read other than not_found returns without changing that state. After 90 seconds of network failures the view still had refused=false and canCall=false. CallControls shows Ready and tells someone to tap Call, with no button, waiting text or recovery guidance. Show a checking or retry message while authorization is unknown.",
+        "test": "data/s4-1-2a-astra-r1/call.test.ts, 1142 characterizes the state. Compare HarnessCall.tsx lines 79–83.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/HarnessCall.tsx",
+        "line": 41,
+        "title": "Losing the call screen alone leaves an active microphone without a visible End control",
+        "evidence": "[ordinary mistake] The effect only closes the socket. The panels stop their timers and CallLayer removes its foreground listener. D-342 keeps the session owner alive, so none of these cleanups ends an active call. The fake track stayed live after panel cleanup and stopped immediately on scope close. A background event also has no hang-up handler. An ordinary transient remount can restore the controls and S6 covers screen lock. Define how a lasting loss of the test screen should end capture and test that separately from sign-out.",
+        "test": "data/s4-1-2a-astra-r1/call.test.ts, screen cleanup test isolates panel versus scope lifetime. Static trace through src/session/appOwner.ts, src/ui/CallLayer.tsx and src/calls/refreshTriggers.ts. No Android lifecycle simulation.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/dev/HarnessCall.tsx",
+        "line": 90,
+        "title": "The clock and the controls each start their own consent poll",
+        "evidence": "[ordinary mistake] CallControls and CallNotices each use usePanel, even when idle. With a friendship this starts two reads immediately and two every three seconds per phone. The latter view only uses seconds and heard. Each interval can also overlap a stalled read. Share the panel or poll only from the controls. These are consent reads, separate from the discovery quota.",
+        "test": "Trace HarnessCall.tsx lines 58–59, 70–72, 78 and 90, CallLayer's idle return of notices, and callPanel.ts lines 86–90. Count two timers calling readConsent.",
+        "decision": null
+      }
+    ]
+  }
+}
