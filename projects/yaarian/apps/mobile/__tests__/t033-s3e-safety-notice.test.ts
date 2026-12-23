@@ -649,25 +649,27 @@ describe("621 the person reads it by doing something with it", () => {
   };
   const backOf = (tree: unknown) => (tree as React.ReactElement<{ onBack: () => void }>).props.onBack;
 
-  test("Back on the chat: no box follows", () => {
+  // 641, D-360, turns three tests round. Old rule: leaving a chat or a profile by Back or another tab counted as
+  // reading what it said. New rule: going back is not reading; the box says it.
+  test("Back on the chat: the box says it (D-360)", () => {
     const w = world();
     w.outbox.show(block(SAM), "Sam", w.outbox.started(block(SAM)), "chat");
     backOf(chatScreen(w).render())();
     w.outbox.gone("chat");
-    expect(held(w.outbox)).toEqual([]);
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
   });
 
-  test("Back on a profile: no box follows", () => {
+  test("Back on a profile: the box says it (D-360)", () => {
     const w = world();
     w.outbox.show(block(SAM), "Sam", 0, "profile");
     const card = { accountId: SAM, handle: "Sam", languages: [], interests: [] };
     backOf(mountShimmed(ProfileScreen, { api: w.api as never, profile: card as never, own: null, onBack: jest.fn(), outbox: w.outbox }).render())();
     w.outbox.gone("profile");
-    expect(held(w.outbox)).toEqual([]);
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
   });
 
   test.each([
-    ["another tab: the profile is left", "Requests", 0],
+    ["another tab: the profile is left, and the box says it (D-360)", "Requests", 1],
     ["the tab that is already open: nothing is left", "Friends", 1],
   ])("%s", (_name, tab, boxes) => {
     const w = world();
@@ -679,13 +681,59 @@ describe("621 the person reads it by doing something with it", () => {
     expect(held(w.outbox)).toHaveLength(boxes);
   });
 
-  test("Close on the ended call reads what the call's screen said", () => {
+  test("Close on the ended call reads what the call's screen said, and keeps what the chat beneath it said", () => {
     const t = call();
     t.outbox.show(report(SAM), "Sam", 0, "call");
+    t.outbox.show(block(SAM), "Sam", 0, "chat");
     t.scope.bus.publish(callEvent("call.cancelled"));
     (t.render().props.onAction as (key: string) => void)("dismiss");
     t.outbox.gone("call");
     expect(held(t.outbox)).toEqual([]);
+    t.outbox.gone("chat");
+    expect(held(t.outbox)).toEqual([[SAM, "Sam", ["block"]]]); // 644
+  });
+
+  /** Both on one chat, which the person then leaves by Back; its controls go with it. */
+  async function leftByBack(first: "block" | "report", answers: (w: ReturnType<typeof world>) => Promise<void>) {
+    const w = world();
+    const screen = panel(w, { target: { accountId: SAM, context: "chat" } });
+    if (first === "block") screen.block();
+    screen.sendReport();
+    if (first === "report") screen.block();
+    await answers(w);
+    backOf(chatScreen(w).render())();
+    screen.leave();
+    return held(w.outbox);
+  }
+
+  test("641: the report's answer took the failed Block's place on the chat, Back: the box says the Block", async () => {
+    const after = async (w: ReturnType<typeof world>) => {
+      await w.fail(0);
+      await w.succeed(1);
+    };
+    expect(await leftByBack("block", after)).toEqual([[SAM, "Sam", ["block"]]]);
+  });
+
+  test("641: a report and a Block both failed and the chat says only one, Back: the box says both", async () => {
+    const after = async (w: ReturnType<typeof world>) => {
+      await w.fail(0);
+      await w.fail(1);
+    };
+    expect(await leftByBack("report", after)).toEqual([[SAM, "Sam", ["report", "block"]]]);
+  });
+
+  test("641: the same on a profile, left by another tab", async () => {
+    const w = world();
+    setLoaders([loaderOf({ items: [] }), loaderOf({ interests: [], languages: [] }), loaderOf({ handle: "me" })]);
+    const app = mountShimmed(SignedInApp, { api: {} as never, session: { ...sessionOf("A"), accountId: ME as AccountId }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope: w.scope });
+    const screen = panel(w);
+    screen.block();
+    screen.sendReport();
+    await w.fail(0);
+    await w.succeed(1);
+    press(app.render(), "Requests");
+    screen.leave();
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
   });
 
   test("trying again reads the older failure; the new attempt speaks for itself", async () => {
@@ -716,6 +764,34 @@ describe("621 the person reads it by doing something with it", () => {
     w.scope.close();
     w.outbox.gone("chat");
     expect(held(w.outbox)).toEqual([]);
+  });
+});
+
+describe("642 a new report from the same screen about the same person", () => {
+  const on = (accountId: AccountId, context: "chat" | "profile", category: "harassment" | "hate" = "harassment") =>
+    ({ kind: "report", report: { targetAccountId: accountId, context, category } }) as const;
+
+  test("takes the place of the older failed one there", async () => {
+    const w = world();
+    const screen = panel(w, { target: { accountId: SAM, context: "chat" } });
+    screen.sendReport();
+    await w.fail(0);
+    press(screen.render(), "Hate or discrimination");
+    press(screen.render(), "Send report");
+    await w.succeed(1);
+    screen.leave();
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("and only that: a Block there, another screen's report and another person's stay", () => {
+    const w = world();
+    w.outbox.show(block(SAM), "Sam", 0, "chat");
+    w.outbox.show(on(SAM, "profile"), "Sam", 0, "profile");
+    w.outbox.show(on(KIM, "chat"), "Kim", 0, "chat");
+    w.outbox.started(on(SAM, "chat", "hate"));
+    w.outbox.gone("chat");
+    w.outbox.gone("profile");
+    expect(held(w.outbox)).toEqual([[KIM, "Kim", ["report"]], [SAM, "Sam", ["block", "report"]]]);
   });
 });
 

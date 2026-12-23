@@ -84,6 +84,17 @@ test("Try again is given up after the limit and can be pressed again; a late ans
   expect(w.outbox.getSnapshot()).toEqual([]);
 });
 
+// 643: no screen acts on a late success itself, so a chat with that person must be left and the friends read again.
+test("a late success is handed on as unseen", async () => {
+  const w = world();
+  const told = jest.fn();
+  w.outbox.onSent(told);
+  const seen = outcome(w.client.block({ accountId: SAM }));
+  await jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS);
+  await w.answer(0);
+  expect([seen, told.mock.calls]).toEqual([["network"], [[block, true]]]);
+});
+
 test("a session that has ended hears no late answer", async () => {
   const w = world();
   const seen = outcome(w.client.block({ accountId: SAM }));
