@@ -4897,3 +4897,9 @@ six are the recommended options"). The operator's message, quoted:
 - Choice: (a), for the two-phone audio test. A full reconnect in the SDK publishes the microphone again by itself, and the app must first prove that it can stop that. It is the stricter side: no microphone comes back without a new accepted call.
 - What it costs: a short Wi-Fi drop ends the call. The microphone is still off for users (NATIVE_CAPTURE_ENABLED is false).
 - Review before beta, with the measurements from the phones. The human can change it at any time.
+
+## D-281 (2026-12-22 23:28 EST): orchestrator: D-237 was not followed tonight; it applies again from now
+
+- Raised by: the Claude session on claude2, after the human asked how Gemini is being used. A reminder of D-237, sent under D-269. Not a new decision.
+- What happened: from about 22:00 most new slices and fix passes went to Claude Sonnet or Copilot instead of Antigravity Helium: T-036, T-038, T-039 S1 and S2, T-042, T-042b, T-041 S2 and the fix passes on #167 and #185. No reason was recorded, and there was none that D-237 allows: the Gemini window was not empty (43% weekly and 87% five-hour left at 23:28).
+- From now on: every new slice and fix pass goes to Helium, critical paths too; `antigravity/claude-sonnet-5-5` only while the Gemini window is empty. An exception needs its reason in this log before the launch. Agents that are already running finish their work. Opus and Astra reviews do not change.
