@@ -1,19 +1,18 @@
 import {
-  CallId, RoomParticipantClaims, newOpaqueId,
-  roomTokenEligibility, roomTokenResponseSchema,
+  CallId, RoomParticipantClaims, newOpaqueId, roomTokenResponseSchema,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import { AccessToken, TrackSource } from "livekit-server-sdk";
 
 import { bearerSession, isAcceptingSession } from "../calls/accept-session.js";
 import {
-  callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
+  callDeadline, expireCall, lockCall, sendRoomProvisioning, settleRoomProvisioning,
 } from "../calls/routes.js";
-import { warmedProjection } from "../consent/warmup.js";
 import { dbNow, one, snapshot as snapshotOf } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
+import { roomDecision, roomRefusal } from "./eligibility.js";
 import { mintPrecheck } from "./mint-precheck.js";
 import { readMintSnapshot, needsProbe, sameMintSnapshot } from "./mint-snapshot.js";
 import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
@@ -49,16 +48,16 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       const fresh = await expireCall(db, services, deliver, call, now);
       // Only the callee session that won the accept may mint, on every attempt including a repair retry (D-112,
       // accept-marker-design.md). A different session or an unknown winner gets the generic refusal before any room work.
-      if (fresh.state === "accepted" && me === call.callee &&
-        !isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash)) throw new HttpError(403, "not_accepted", true);
+      // A call that has ended holds no winner any more, so no session of the callee is "another session" then (F-T-041-721).
+      const sessionAllowed = fresh.state !== "accepted" || me !== call.callee
+        || isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash);
+      if (!sessionAllowed) {
+        throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
+      }
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
-      const eligibility = roomTokenEligibility({
-        ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
-        requesterIsParticipant: true,
-        callState: fresh.state,
-      });
-      if (!eligibility.eligible) throw new HttpError(403, eligibility.reason, true);
+      const eligibility = await roomDecision(db, services, "token",
+        { call: fresh, friendship, accounts, now, callState: fresh.state, requesterIsParticipant: true, sessionAllowed });
+      if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason);
       // A cleanup row fences provisioning (design 3): no repair create can race its DeleteRoom by name.
       if (await roomCleanupExists(db, id)) throw new HttpError(503, "internal", true);
       if (!fresh.room_provisioned_once) throw new HttpError(503, "internal");

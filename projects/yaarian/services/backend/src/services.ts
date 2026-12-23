@@ -1,3 +1,4 @@
+import type { CallRefusalReason } from "@yaarian/shared";
 import type { Pool } from "pg";
 
 import type { Config } from "./config.js";
@@ -17,6 +18,9 @@ export interface Services {
   // The pair notice job queue (T-029 S2b). buildApp always sets it; it is optional only so that test doubles need not.
   notice?: NoticeQueue;
   warnRoomCleanup(): void;
+  // The fixed-code `join_refused` line of a refused practice join (F-T-041-703). buildApp always sets it; it is optional
+  // only so that test doubles need not.
+  warnJoinRefused?(reason: CallRefusalReason): void;
   // The fixed-code `livekit_removal_unpersisted` alert with an aggregate count (join-check design R10). buildApp always
   // sets it; it is optional only so that test doubles need not.
   warnUnpersistedRemoval?(count: number): void;

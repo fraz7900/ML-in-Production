@@ -1,13 +1,14 @@
 import { randomBytes } from "node:crypto";
 
-import { CallIneligibleReason } from "@yaarian/shared";
+import { CallRefusalReason } from "@yaarian/shared";
 import pino from "pino";
 
 import { ERROR_CODES } from "./http.js";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
-const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed",
+const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused",
   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
@@ -19,7 +20,8 @@ export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_f
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 
-type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string; count?: number };
+type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string; count?: number; reason?: string };
+const refusalReasons = new Set<string>(CallRefusalReason.options);
 
 export function createLogging(write: (line: string) => void) {
   const routes = new Set<string>(["unknown"]);
@@ -53,6 +55,9 @@ export function createLogging(write: (line: string) => void) {
         if (clean.error === "livekit_removal_unpersisted" && entry.count !== undefined && Number.isSafeInteger(entry.count)) {
           clean.count = entry.count;
         }
+        if (clean.error === "join_refused" && entry.reason !== undefined && refusalReasons.has(entry.reason)) {
+          clean.reason = entry.reason;
+        }
         if (Object.keys(clean).length) write(`${JSON.stringify(clean)}\n`);
       } catch {
         // A malformed record cannot be forwarded verbatim.
@@ -74,6 +79,8 @@ export function createLogging(write: (line: string) => void) {
     },
     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
     warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+    /** Fixed code and fixed reason only: never a call, account, handle or language. */
+    warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
   };

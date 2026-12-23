@@ -131,7 +131,7 @@ export function buildApp(options: Options = {}) {
   app.setErrorHandler(async (error: unknown, request, reply) => {
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
-    errorCodes.set(request, code);
+    errorCodes.set(request, (error instanceof HttpError ? error.logCode : undefined) ?? code);
     return reply.code(statusCode).send({ error: code });
   });
 
@@ -148,6 +148,7 @@ export function buildApp(options: Options = {}) {
     notice,
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
+    warnJoinRefused: logging.warnJoinRefused,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
     warnOccupancy: logging.warnOccupancy,
     // Shared by the loop and the join check's arrival hook (T-041 S4d).
