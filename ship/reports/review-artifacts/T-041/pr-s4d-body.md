@@ -73,3 +73,9 @@ fix 0 and fix pass 1 have since added tests and code, to 1102.
 
 ## Dependency report
 None.
+
+
+## Before the merge (orchestrator)
+- Loop d6e9ed55 and config 8a3c91e3: fresh Opus PASS (two rounds, one fix pass). A random simulation ended 226,882 calls in virtual time, none with two people known to the server and none early; the control without the repair of F-T-041-841 had 22 wrong ends. Astra: see the ledger.
+- Open, all MINOR, to be closed before the flag may be switched on: 881 (about 15 rooms that hang can keep an empty call beside them open until its deadline), 882 (a pass of 9 to 10 s ends nothing and logs nothing), 883 (the README also has to name the other things that start the wait again: a first arrival, a new room, more than 10 s without an answer).
+- The logged test with a real LiveKit must measure whether it lists a person by the time their join is allowed; the repair of 841 relies on it.

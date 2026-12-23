@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d6e9ed55cddbd6bbf584d029e51d9ab179a889e5",
+  "base": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "ce9503a6-96d1-46fa-9ac9-05d95164ca4a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-23T12:33:10.456217+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at d6e9ed55 (aa65f224..d6e9ed55): no BLOCKER, no MAJOR, two MINOR; both fail toward 'not ended'. 841 IS CLOSED. By reading: a mark is dropped only in the same step that puts a new question; from then until the answer is noted every allowed join marks; afterwards a join of anybody the answer did not show marks; the mark is set and read under the same call row lock. A look that fails after dropping a mark cannot end the call, because an end needs a successful look of the same pass. By random simulation of the REAL loop in virtual time (joins, leaves, swaps, late and lost webhooks, slow answers, errors, lock waits, new rooms, hang-ups, restarts, 1 to 14 calls): 14,500 runs, 226,882 ends, 0 with two people whom the server knew, 0 earlier than 29.75 s of seen answers, never more than one connection in the loop, no question under a lock. The same 2,500 schedules with the 841 repair taken out gave 22 wrong ends, so the simulation can see the fault. With the REAL join check, end and Postgres locks: 300 rounds of random swaps around the deciding look, 65 ends, 0 wrong; without the repair 3 wrong. THE ACCEPTED GAP (design 4.5: the second person's join is lost or still waiting): at most 2.86 s together in the simulation, inside the 3 s. TIME: ordinary 30.1 to 33.5 s, median 31.6 s (5,385 waits, counted from the accept). 842, 844, 845, 846 and 847 are closed: the first reviewer's 13 tests are green, and closing with 48 hanging rooms takes one answer (2 s). 843 is settled and in the text. ASKED LAST: it reorders nothing that matters and repairs what it was made for (without it an empty call beside 16 hanging rooms never ends), but it leaves one starvation, F-T-041-881. LOCKS, by reading: keys shared, call row, then room_cleanup, as a hang-up; 2 s lock_timeout for each statement. MUTANTS against the author's tests: 20 of the loop and the hook, all red. Suites: occupancy, config, join and accept-marker 423 passed; lock scans, sweep, webhook, stale-room and room-generation 477 passed, 7 skipped; all run at 8a3c91e3, which contains the loop unchanged. No existing test was changed (both test files are new). Typecheck and lint passed. Not verified: a real LiveKit (above all how soon it lists somebody who has just joined, on which the dropping of a mark at the question rests), scripts/check.sh, the whole backend suite, the merges with S4b and S3c.",
+    "findings": [
+      {
+        "id": "F-T-041-881",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 131,
+        "title": "About 15 hanging rooms that had one person in them keep an empty call open until its deadline",
+        "evidence": "[ordinary mistake] 'Asked last' means every call that has a count. A room that stops answering keeps its count for good: only record() judges the 10 s gap, and it runs only after an answer. So rooms that had one person and then hang stay in the last group, beside the call that is really due. If that call is asked before them, its question is more than 3 s old when the ends begin, in every pass. Reproduced with the real loop and timer: 15, 16, 24 and 32 such rooms, 2 s each: the empty call was not ended within 10 minutes (friend calls: 120 minutes until the deadline by default), log only call_occupancy_failed. With 7 or 8 rooms: 32 s. With 16, 24 and 32 rooms that had TWO people before they hung: 34, 36 and 56 s, as intended. MINOR: it needs about 15 lone calls whose questions hang while others are answered, M1 expects fewer than 50 calls, and nobody's talk is ended. Direction: a count older than 10 s does not make a call 'counting', and the longest run is asked last. That trial (trial_881 in mutants.mjs) ended the call at 34, 34, 63 and 65 s.",
+        "test": "data/s4d-opus-r2/order.test.ts, 'F-T-041-881' (15, 16, 24 and 32 rooms red; 7 and 8 green). From the worktree root: SIM=1 projects/yaarian/node_modules/.bin/vitest run --reporter=verbose --config data/s4d-opus-r2/vitest.config.mjs data/s4d-opus-r2/order.test.ts -t 881. With MUTANT=trial_881 in front the call ends each time (24 and 32 rooms 3 to 5 s over the test's 60 s).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-882",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 22,
+        "title": "Passes of 9 to 10 s end nothing, and no line says so",
+        "evidence": "[ordinary mistake] The slow warning comes at more than 10 s, but the timer starts passes only every 3 s. After a pass of more than 9 s the next one starts at 12 s, so two answers of a call are more than 10 s apart and every wait starts again. Measured with the real loop and timer: passes of 8.9 s end an empty call at 45 s; 9.1, 9.5 and 9.9 s never within 10 minutes, with no log line; 10.1 s never, with call_occupancy_slow. As it would happen: 40 calls whose answers take 1.9 s (5 rounds of 8): 0 of 40 empty calls ended in 10 minutes, no log line. The text and the README name only 'more than 10 seconds'. MINOR: a narrow band, near the size and slowness that M1 does not expect, and it fails toward 'not ended'. Direction: warn from 9 s on (SLOW_PASS_MS = MAX_LOOK_GAP_MS - 1,000), or better, warn when a wait was started again because of the gap.",
+        "test": "data/s4d-opus-r2/order.test.ts, 'F-T-041-882' (9.1, 9.5 and 9.9 s red) and 'many calls due together', 40 calls with 1,900 ms (red). Same command with -t 882.",
+        "decision": null
+      }
+    ]
+  }
+}
