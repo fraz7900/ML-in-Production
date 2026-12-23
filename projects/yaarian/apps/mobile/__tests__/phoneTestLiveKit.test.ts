@@ -520,11 +520,15 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
       stdio: "ignore",
     });
     const deadline = Date.now() + 5_000;
-    while (!existsSync(startedFile) && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 20));
+    let composePid = 0;
+    while (composePid <= 0 && Date.now() < deadline) {
+      if (existsSync(startedFile)) {
+        const raw = readFileSync(startedFile, "utf8").trim();
+        if (/^\d+$/.test(raw) && Number(raw) > 0) composePid = Number(raw);
+      }
+      if (composePid <= 0) await new Promise((r) => setTimeout(r, 20));
     }
-    expect(existsSync(startedFile)).toBe(true);
-    const composePid = Number(readFileSync(startedFile, "utf8").trim());
+    expect(composePid).toBeGreaterThan(0);
     first.kill("SIGKILL");
     await new Promise((resolveExit) => first.once("exit", resolveExit));
 

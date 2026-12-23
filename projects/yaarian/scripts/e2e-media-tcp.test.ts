@@ -1,6 +1,11 @@
 // Regression tests for assertTcpTransportStable (Opus R2 F-T-039-6/2, Astra R1 F-T-039-224/228/229).
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertTcpTransportStable, assertTonesHeard, verifyPostToneStats } from "./e2e-media.js";
 
 interface Pair {
@@ -251,48 +256,119 @@ test("F-T-039-261: retired pair requires selected TCP pair growth in both direct
   }
 });
 
-test("F-T-039-228/261: verifyPostToneStats rejects when any receiver fails even with valid TCP stats", () => {
+test("F-T-039-228/261: verifyPostToneStats rejects empty results and receiver failures before reading final stats", async () => {
   const stats = { publisherStats: side([tcp]), subscriberStats: [] } as never;
   const after = { publisherStats: goodAfter(), subscriberStats: [] } as never;
-  const out = verifyPostToneStats(
+  const out = await verifyPostToneStats(
     [{ status: "fulfilled", value: undefined }, { status: "fulfilled", value: undefined }],
     [stats, stats],
-    [after, after],
+    async () => [after, after],
     17881,
   );
   assert.equal(out.length, 2);
-  assert.throws(() => verifyPostToneStats(
+  let readAfter = false;
+  await assert.rejects(() => verifyPostToneStats(
     [{ status: "fulfilled", value: undefined }, { status: "rejected", reason: new Error("timeout") }],
     [stats, stats],
-    [after, after],
+    async () => { readAfter = true; return [after, after]; },
+    17881,
+  ), /generated audio did not reach both LiveKit peers/);
+  assert.equal(readAfter, false);
+  await assert.rejects(() => verifyPostToneStats(
+    [],
+    [stats, stats],
+    async () => [after, after],
     17881,
   ), /generated audio did not reach both LiveKit peers/);
 });
 
-test("F-T-039-263: refuses audio with bytes on an unverified or missing transport in the final look, tolerates it in the first look", () => {
-  const unverifiedAudio = (base: ReturnType<typeof side>, transportId: string | undefined, bytes: bigint, packets: bigint) => [
+test("F-T-039-228/761: live flow with fake-rtc passes good, exits 2 on silent and on lost connection", async () => {
+  const scriptsDir = fileURLToPath(new URL("./", import.meta.url));
+  const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
+  const loaderUrl = pathToFileURL(join(yaarianDir, "node_modules", "tsx", "dist", "loader.mjs")).href;
+  const runDir = mkdtempSync(join(tmpdir(), "yaarian-e2e-media-live-"));
+  try {
+    writeFileSync(join(runDir, "package.json"), JSON.stringify({ type: "module" }));
+    copyFileSync(join(scriptsDir, "e2e-media.ts"), join(runDir, "e2e-media.ts"));
+    mkdirSync(join(runDir, "node_modules", "@livekit"), { recursive: true });
+    cpSync(join(scriptsDir, "test-support", "fake-rtc"), join(runDir, "node_modules", "@livekit", "rtc-node"), { recursive: true });
+
+    const runCase = (mode: "good" | "silent" | "lost") => new Promise<{ code: number | null; output: string }>((resolve) => {
+      const child = fork(join(runDir, "e2e-media.ts"), [], {
+        execArgv: ["--import", loaderUrl],
+        env: { ...process.env, FAKE_CASE: mode, E2E_EXPECT_TCP_PORT: "17881" },
+        stdio: ["ignore", "pipe", "pipe", "ipc"],
+      });
+      let output = "";
+      child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString("utf8"); });
+      child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString("utf8"); });
+      const ids = ["a", "b"] as const;
+      child.send({
+        callId: "room",
+        peers: ids.map((id, index) => ({
+          identity: id,
+          name: id,
+          access: {
+            serverUrl: "ws://localhost:7880",
+            token: JSON.stringify({ name: "room", peers: ids, index }),
+          },
+        })),
+      });
+      child.once("exit", (code) => resolve({ code, output }));
+    });
+
+    const good = await runCase("good");
+    assert.equal(good.code, 0, good.output);
+    assert.equal((good.output.match(/TCP_CHECK/g) ?? []).length, 2, good.output);
+
+    const silent = await runCase("silent");
+    assert.equal(silent.code, 2, silent.output);
+    assert.match(silent.output, /generated audio did not reach both LiveKit peers/);
+
+    const lost = await runCase("lost");
+    assert.equal(lost.code, 2, lost.output);
+    assert.match(lost.output, /generated audio did not reach both LiveKit peers/);
+    assert.doesNotMatch(lost.output, /getRtcStats requires a connected room/);
+  } finally {
+    rmSync(runDir, { recursive: true, force: true });
+  }
+});
+
+test("F-T-039-263/763: refuses audio with traffic on unverified/missing/empty transports in final look, tolerates zero entries and first-look noise", () => {
+  const unverifiedAudio = (
+    base: ReturnType<typeof side>,
+    kind: "outboundRtp" | "inboundRtp",
+    transportId: string | undefined,
+    bytes: bigint,
+    packets: bigint,
+  ) => [
     ...base,
     {
       stats: {
-        case: "outboundRtp",
-        value: {
-          stream: { kind: "audio", ...(transportId === undefined ? {} : { transportId }) },
-          sent: { packetsSent: packets, bytesSent: bytes },
-        },
+        case: kind,
+        value: kind === "outboundRtp"
+          ? { stream: { kind: "audio", ...(transportId === undefined ? {} : { transportId }) }, sent: { packetsSent: packets, bytesSent: bytes } }
+          : { stream: { kind: "audio", ...(transportId === undefined ? {} : { transportId }) }, received: { packetsReceived: packets }, inbound: { bytesReceived: bytes } },
       },
     },
   ];
-  // Final look: unknown transport ID with bytes is refused.
-  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), "OTHER", 500n, 5n)), /no verified transport/);
-  // Final look: missing transport ID with bytes is refused.
-  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), undefined, 500n, 5n)), /no verified transport/);
-  // Final look: empty side (no transport/pair) with audio bytes is refused.
-  const emptyAudio = [
+  // Final look: unknown/missing transport ID with sent or received traffic is refused.
+  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), "outboundRtp", "OTHER", 500n, 5n)), /no verified transport/);
+  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), "inboundRtp", "OTHER", 500n, 5n)), /no verified transport/);
+  assert.throws(() => run(side([tcp]), unverifiedAudio(goodAfter(), "outboundRtp", undefined, 500n, 5n)), /no verified transport/);
+  // Final look: empty side (no transport/pair) with received or sent audio traffic is refused.
+  const emptyInbound = [
     { stats: { case: "inboundRtp", value: { stream: { kind: "audio" }, received: { packetsReceived: 5n }, inbound: { bytesReceived: 500n } } } },
   ];
-  assert.throws(() => run(side([tcp]), goodAfter(), [], emptyAudio), /no transport/);
+  const emptyOutbound = [
+    { stats: { case: "outboundRtp", value: { stream: { kind: "audio" }, sent: { packetsSent: 5n, bytesSent: 500n } } } },
+  ];
+  assert.throws(() => run(side([tcp]), goodAfter(), [], emptyInbound), /no transport/);
+  assert.throws(() => run(side([tcp]), goodAfter(), [], emptyOutbound), /no transport/);
+  // Final look: zero-byte, zero-packet entry without transportId does not fail a good run.
+  run(side([tcp]), unverifiedAudio(goodAfter(), "outboundRtp", undefined, 0n, 0n));
   // First look: transient audio entry before its transport is known does not fail a good run.
-  run(unverifiedAudio(side([tcp]), "OTHER", 500n, 5n), goodAfter());
+  run(unverifiedAudio(side([tcp]), "outboundRtp", "OTHER", 500n, 5n), goodAfter());
 });
 
 test("F-T-039-281: pair that loses nomination while still listed in final stats does not look retired", () => {

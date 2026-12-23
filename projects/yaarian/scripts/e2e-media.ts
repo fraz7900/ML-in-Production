@@ -49,19 +49,21 @@ const audioFailure = "generated audio did not reach both LiveKit peers";
 const pairAudioCounterSkewBytes = 256n;
 
 export function assertTonesHeard(results: readonly PromiseSettledResult<void>[]): void {
-  assert(results.every((result) => result.status === "fulfilled"), audioFailure);
+  assert(results.length > 0 && results.every((result) => result.status === "fulfilled"), audioFailure);
 }
 
-export function verifyPostToneStats(
+export async function verifyPostToneStats(
   results: readonly PromiseSettledResult<void>[],
   statsBefore: readonly Pick<RoomRtcStats, "publisherStats" | "subscriberStats">[] | undefined,
-  statsAfter: readonly Pick<RoomRtcStats, "publisherStats" | "subscriberStats">[] | undefined,
+  readStatsAfter: () => Promise<readonly Pick<RoomRtcStats, "publisherStats" | "subscriberStats">[]>,
   expectedPort: number | undefined,
-): string[] {
+): Promise<string[]> {
+  // Check the tone verdict before reading final stats so a drop during the tones reports exit 2 (F-T-039-761).
   assertTonesHeard(results);
-  if (expectedPort === undefined || statsBefore === undefined || statsAfter === undefined) {
+  if (expectedPort === undefined || statsBefore === undefined) {
     return [];
   }
+  const statsAfter = await readStatsAfter();
   return ([0, 1] as const).map((index) =>
     assertTcpTransportStable(statsBefore[index]!, statsAfter[index]!, expectedPort, `peer=${index}`),
   );
@@ -462,10 +464,13 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       receiveAudio(subscriptions[0], tones[1]), receiveAudio(subscriptions[1], tones[0]),
       sendAudio(sources[0]!, tones[0]), sendAudio(sources[1]!, tones[1]),
     ]);
-    const statsAfter = expectedTcpPort !== undefined && statsBefore !== undefined
-      ? await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()])
-      : undefined;
-    for (const line of verifyPostToneStats(results, statsBefore, statsAfter, expectedTcpPort)) {
+    const lines = await verifyPostToneStats(
+      results,
+      statsBefore,
+      () => Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()]),
+      expectedTcpPort,
+    );
+    for (const line of lines) {
       console.log(line);
     }
   } finally {
