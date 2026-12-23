@@ -45,6 +45,7 @@ const ROWS: Row[] = [
   { what: "the sound stops 64 s before the last tap", change: (_, one) => { one.lines.filter((l) => l.b === "hear").at(-1)!.t = 299_000; set(227, 300, () => ({ energy: 226 }))(one); }, expect: { 3: "UNKNOWN" } },
   { what: "the other phone's connection lost just after End", change: ended(1, { why: "lost", t: 317_000 }), expect: {} },
   { what: "the other phone's connection lost long after End", change: ended(1, { why: "lost", t: 325_000 }), expect: { 1: "FAIL", 5: "FAIL" } },
+  { what: "I hear after the last reading, the closing one has no energy (1561)", change: (_, one) => { one.lines.filter((l) => l.b === "hear").at(-1)!.t = 312_000; one.lines.push({ ...readings(one).at(-1)!, t: 316_500, energy: null }); }, expect: {} },
   { what: "another transport in the reading after the end", change: (_, one) => void one.lines.push({ ...readings(one).at(-1)!, t: 316_500, up: { proto: "udp", port: 1 }, energy: 0 }), expect: {} },
   { what: "a second End tap ends nothing", change: (_, one, two) => { find(one, "end").t = 308_600; two.lines.push({ t: 310_500, k: "tap", b: "end", c: 1 }); }, expect: { 1: "UNKNOWN", 5: "FAIL" } },
   { what: "one phone only (1112, 1310)", change: (w) => w.phones.pop(), expect: { 0: "UNKNOWN", 1: "UNKNOWN", 2: "UNKNOWN", 3: "UNKNOWN", 4: "UNKNOWN", 5: "UNKNOWN", 6: "UNKNOWN", 7: "UNKNOWN" } },
