@@ -71,6 +71,7 @@ function createHarness(
   const adbCommands: string[][] = [];
   const dockerCommands: string[] = [];
   let secondFired = false;
+  const mapped = new Map<string, string>(); // "serial tcp:port" to the computer's side
   let ctrlCHandler: (() => void) | undefined;
   const leak = overrides.leakyDoubles ? ` ${SERIAL_1} ${SERIAL_2} ${FAKE_TOKEN} ${DEV_KEY}:${DEV_SECRET} ${FAKE_HANDLE} ${BAD_IP}` : "";
   const phones = overrides.devicesOutput ?? (
@@ -113,14 +114,19 @@ function createHarness(
       if (joined.includes("shell date +%s")) return { ok: true, stdout: `${nowSec}\n`, stderr: "", code: 0 };
       if (joined.includes("reverse --list")) {
         maybeCtrlC(5);
-        return overrides.failAtStep === 5 ? { ok: false, stdout: "", stderr: `reverse failed${leak}`, code: 1 } : { ok: true, stdout: "", stderr: "", code: 0 };
+        return overrides.failAtStep === 5 ? { ok: false, stdout: "", stderr: `reverse failed${leak}`, code: 1 } : {
+          ok: true, stderr: "", code: 0,
+          stdout: [...mapped].filter(([key]) => key.startsWith(`${args[1]} `)).map(([key, host]) => `UsbFfs ${key.split(" ")[1]} ${host}\n`).join(""),
+        };
       }
       if (joined.includes("reverse --no-rebind")) {
         events.push(`adb:reverse:add:${args[args.length - 2]}`);
+        mapped.set(`${args[1]} ${args[args.length - 2]}`, args[args.length - 1]!);
         return { ok: true, stdout: "", stderr: "", code: 0 };
       }
       if (joined.includes("reverse --remove")) {
         events.push(`adb:reverse:remove:${args[args.length - 1]}`);
+        mapped.delete(`${args[1]} ${args[args.length - 1]}`);
         if (overrides.secondCtrlCDuringCleanup && !secondFired) { secondFired = true; ctrlCHandler?.(); }
         return { ok: true, stdout: "", stderr: "", code: 0 };
       }
@@ -231,7 +237,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       ["-s", s, "shell", "am", "force-stop", APP_PACKAGE],
       ["-s", s, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", APP_LAUNCH_URL, APP_PACKAGE],
     ];
-    const unrev = (s: string) => ["tcp:17881", "tcp:17880", "tcp:8081", "tcp:3000"].map((p) => ["-s", s, "reverse", "--remove", p]);
+    const unrev = (s: string) => ["tcp:17881", "tcp:17880", "tcp:8081", "tcp:3000"].flatMap((p) => [["-s", s, "reverse", "--list"], ["-s", s, "reverse", "--remove", p]]);
     assert.deepEqual(h.adbCommands, [
       ["devices"], ...info(SERIAL_1), ...info(SERIAL_2), ...rev(SERIAL_1), ...rev(SERIAL_2), ...app(SERIAL_1), ...app(SERIAL_2),
       ["-s", SERIAL_2, "shell", "am", "force-stop", APP_PACKAGE], ["-s", SERIAL_1, "shell", "am", "force-stop", APP_PACKAGE],
@@ -641,7 +647,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     mm.deps.metroLogPath = logPath;
     mm.deps.startMetro = async () => { throw new Error("Metro exited before listening on 127.0.0.1:8081."); };
     assert.notEqual(await runPhoneCallTest(mm.options, mm.deps), 0);
-    assert.ok(mm.output.some((l) => /Step 4:.*exited before listening/i.test(l) && l.includes(logPath)));
+    assert.ok(mm.output.some((l) => /Step 4:.*exited before listening/i.test(l) && l.includes("data/metro.log") && !l.includes(logPath)));
 
     // 886: uncertain addReverseMapping re-reads --list and removes newly added port.
     const u = createHarness("uncertain-add", { proof: "a" });

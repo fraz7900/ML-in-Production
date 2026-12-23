@@ -1,3 +1,5 @@
+import { basename } from "node:path";
+
 import type { Leftover } from "./phone-test-cleanup.js";
 import { STOP_CMD } from "./phone-test-stop.js";
 
@@ -76,11 +78,13 @@ export function formatBackendStepFailure(error: unknown): string {
 
 export function formatMetroStepFailure(error: unknown, logPath: string): string {
   const message = error instanceof Error ? error.message : "";
+  // Never the whole path: it holds the name of the person's home folder.
+  const shown = `data/${basename(logPath)}`;
   if (message.includes("exited before listening")) {
-    return `Metro exited before listening on 127.0.0.1:8081. Check ${logPath} and try again.`;
+    return `Metro exited before listening on 127.0.0.1:8081. Check ${shown} and try again.`;
   }
   if (message.includes("did not become ready")) {
-    return `Metro did not become ready on 127.0.0.1:8081. Check ${logPath} and try again.`;
+    return `Metro did not become ready on 127.0.0.1:8081. Check ${shown} and try again.`;
   }
   return "Metro step failed for a cause that was not recognised. Run again; if it repeats, run --stop.";
 }

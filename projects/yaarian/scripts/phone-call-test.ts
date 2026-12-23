@@ -36,8 +36,8 @@ import {
   METRO_LOG_PATH,
   type MetroHandle,
 } from "./phone-test-servers.js";
-import { phoneSteps } from "./phone-test-steps.js";
-import { STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
+import { phoneSteps, untilCtrlC } from "./phone-test-steps.js";
+import { STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, refuseStop, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
 export type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions };
@@ -75,8 +75,15 @@ export async function runPhoneCallTest(
   options: PhoneCallTestOptions,
   deps: PhoneCallTestDeps = createDefaultDeps(),
 ): Promise<number> {
-  if (options.mode === "stop") return stopFromNote(deps);
   const release = await acquireRunGuard(deps.notePath);
+  if (options.mode === "stop") {
+    if (!release) return refuseStop(deps);
+    try {
+      return await stopFromNote(deps);
+    } finally {
+      await release();
+    }
+  }
   try {
     return await runGuarded(options, deps, release !== null);
   } finally {
@@ -184,7 +191,7 @@ async function runGuarded(
         num: 1,
         name: "check phones",
         run: async () => {
-          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, deps.execAdb, deps.nowMs);
+          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, untilCtrlC(deps.execAdb, abortController.signal), deps.nowMs);
           if ("error" in check) return check.error;
           phones = check.phones;
           for (const phone of phones) secrets.push(phone.serial);
@@ -274,7 +281,7 @@ async function runGuarded(
             },
             ...phoneSteps({
               adb, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup,
-              cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS,
+              cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
             }),
           ], say, abortController.signal, stepErrorText);
           if (!ok) return;

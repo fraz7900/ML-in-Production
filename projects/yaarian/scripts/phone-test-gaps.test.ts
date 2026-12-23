@@ -138,6 +138,7 @@ async function run(change: Partial<PhoneCallTestDeps> = {}, adbFails = "none") {
   const output: string[] = [];
   const calls: string[] = [];
   const ok = (stdout = "") => ({ ok: true, stdout, stderr: "", code: 0 });
+  const mapped = new Map<string, string>();
   const deps: PhoneCallTestDeps = {
     env: {}, nowMs: () => 1_000_000, notePath, expectedApkSha256: "x",
     print: (line) => output.push(line),
@@ -146,6 +147,8 @@ async function run(change: Partial<PhoneCallTestDeps> = {}, adbFails = "none") {
       const joined = args.join(" ");
       if (joined.includes(adbFails)) return { ...ok(), ok: false, code: 1 };
       if (joined === "devices") return ok("S1\tdevice\n");
+      if (joined.includes("--no-rebind")) mapped.set(args.at(-2)!, args.at(-1)!);
+      if (joined.includes("--list")) return ok([...mapped].map(([phone, host]) => `UsbFfs ${phone} ${host}`).join("\n"));
       if (joined.includes("date")) return ok("1000\n");
       return ok(joined.includes("/health") ? "{\"ok\":true}" : joined.includes("pm list") ? "package:com.anonymous.yaarian" : "");
     }),
@@ -259,8 +262,8 @@ describe("a failed write of the note (F-T-039-922, 926)", () => {
 
   it("still closes the note after a clean end, and tries the last write twice", async () => {
     const result = await run({
-      startMetro: async () => { chmodSync(join(dir, "data"), 0o500); return { pid: 1, port: 8081, stop: async () => {} }; },
-      measureStep: async () => { chmodSync(join(dir, "data"), 0o700); return "pass"; },
+      startMetro: async () => ({ pid: 1, port: 8081, stop: async () => chmodSync(join(dir, "data"), 0o700) }),
+      measureStep: async () => { chmodSync(join(dir, "data"), 0o500); return "pass"; },
     });
     const note = readRunNote(result.notePath);
     assert.equal(note.status === "ok" && note.note.stopped, true, result.text);

@@ -5,6 +5,7 @@ import {
   isSameProcess,
   readRunNote,
   sanitizeText,
+  writeRunNote,
   writeStoppedNote,
   type PhoneNoteRecord,
   type ProcessRecord,
@@ -47,6 +48,13 @@ export interface StopDeps {
   nowMs?: () => number;
 }
 
+/** "unknown": the number exists but its start time cannot be read, so it may or may not be ours. */
+function processState(record: ProcessRecord, deps: StopDeps): "same" | "gone" | "unknown" {
+  const current = deps.readProcessStartTime(record.pid);
+  if (current !== null) return current === record.startTime ? "same" : "gone";
+  return deps.processExists(record.pid) ? "unknown" : "gone";
+}
+
 async function waitUntilGone(
   record: ProcessRecord,
   timeoutMs: number,
@@ -55,7 +63,7 @@ async function waitUntilGone(
   const sleep = deps.sleep ?? ((ms) => delay(ms));
   const now = deps.nowMs ?? (() => performance.now());
   const deadline = now() + timeoutMs;
-  while (isSameProcess(record, deps.readProcessStartTime)) {
+  while (processState(record, deps) !== "gone") {
     if (now() >= deadline) return false;
     await sleep(STOP_POLL_INTERVAL_MS);
   }
@@ -66,35 +74,46 @@ async function stopRecordedProcess(
   label: string,
   record: ProcessRecord,
   deps: StopDeps,
-): Promise<"skipped" | "stopped" | "leftover"> {
-  if (!isSameProcess(record, deps.readProcessStartTime)) {
+): Promise<"skipped" | "stopped" | "leftover" | "unknown"> {
+  const before = processState(record, deps);
+  if (before === "gone") {
     deps.print(`Stop ${label} ... skipped (process already gone or id reused)`);
     return "skipped";
   }
+  // Only what is surely ours gets a signal.
+  if (before === "unknown") return "unknown";
   deps.killProcess(record.pid, "SIGTERM");
-  if (await waitUntilGone(record, STOP_SIGTERM_WAIT_MS, deps)) {
+  let gone = await waitUntilGone(record, STOP_SIGTERM_WAIT_MS, deps);
+  if (!gone && processState(record, deps) === "same") {
+    deps.killProcess(record.pid, "SIGKILL");
+    gone = await waitUntilGone(record, STOP_SIGKILL_WAIT_MS, deps);
+  }
+  if (gone) {
     deps.print(`Stop ${label} ... done`);
     return "stopped";
   }
-  if (!isSameProcess(record, deps.readProcessStartTime)) {
-    deps.print(`Stop ${label} ... done`);
-    return "stopped";
-  }
-  deps.killProcess(record.pid, "SIGKILL");
-  if (await waitUntilGone(record, STOP_SIGKILL_WAIT_MS, deps)) {
-    deps.print(`Stop ${label} ... done`);
-    return "stopped";
-  }
-  return "leftover";
+  return processState(record, deps) === "same" ? "leftover" : "unknown";
 }
+
+const unknownProcess = (label: string, pid: number) =>
+  `${label} (pid ${pid}): it cannot be told whether this is still the test's. Check ps -p ${pid}, end it if it is, then run: ${STOP_CMD}`;
 
 async function cleanPhonesFromNote(
   note: RunNote,
   deps: StopDeps,
   leftovers: string[],
 ): Promise<void> {
-  const phones: PhoneNoteRecord[] = note.phones ?? [];
+  const hasWork = (phone: PhoneNoteRecord) => phone.appOpened || phone.reversePorts.length > 0;
+  const phones: PhoneNoteRecord[] = (note.phones ?? []).filter(hasWork);
   if (phones.length === 0) return;
+  // Written after each thing done, so that a later --stop does only what is left.
+  const keep = () => {
+    try {
+      writeRunNote(deps.notePath, note);
+    } catch {
+      deps.print("Could not update the phone-test run note. Check permissions on data/.");
+    }
+  };
   if (!note.phoneSalt) {
     leftovers.push(`Phones: recorded phone state cannot be matched without salt. Check adb devices and run: ${STOP_CMD}`);
     return;
@@ -119,6 +138,9 @@ async function cleanPhonesFromNote(
     const serial = byFingerprint.get(phone.fingerprint);
     if (!serial) {
       deps.print("A recorded phone is not connected; its port mappings ended with the connection. Close the Yaarian app on it manually if still open.");
+      phone.appOpened = false;
+      phone.reversePorts = [];
+      keep();
       continue;
     }
     if (notReady.has(serial)) {
@@ -130,6 +152,9 @@ async function cleanPhonesFromNote(
       const stopRes = await deps.execAdb(adb, ["-s", serial, "shell", "am", "force-stop", APP_PACKAGE]);
       if (!stopRes.ok) {
         leftovers.push(`Phone app: could not force-stop ${APP_PACKAGE}. Run: ${PHONE_WAY_OUT}`);
+      } else {
+        phone.appOpened = false;
+        keep();
       }
     }
     if (phone.reversePorts.length > 0) {
@@ -138,16 +163,30 @@ async function cleanPhonesFromNote(
         leftovers.push(`Phone ports: could not read mappings. Run: ${PHONE_WAY_OUT}`);
         continue;
       }
-      for (const port of phone.reversePorts) {
-        if (!hasReverseMapping(mappings, port.phonePort, port.hostPort)) continue;
-        const rmRes = await deps.execAdb(adb, ["-s", serial, "reverse", "--remove", `tcp:${port.phonePort}`]);
-        if (!rmRes.ok) {
-          leftovers.push(`Phone port ${port.phonePort}: could not remove mapping. Run: ${PHONE_WAY_OUT}`);
+      for (const port of [...phone.reversePorts]) {
+        if (hasReverseMapping(mappings, port.phonePort, port.hostPort)) {
+          const rmRes = await deps.execAdb(adb, ["-s", serial, "reverse", "--remove", `tcp:${port.phonePort}`]);
+          if (!rmRes.ok) {
+            leftovers.push(`Phone port ${port.phonePort}: could not remove mapping. Run: ${PHONE_WAY_OUT}`);
+            continue;
+          }
         }
+        phone.reversePorts = phone.reversePorts.filter((other) => other !== port);
+        keep();
       }
     }
     if (leftovers.length === before) deps.print("Clean up a phone ... done");
   }
+}
+
+/** Another run or --stop holds this folder: say so and change nothing. */
+export function refuseStop(deps: StopDeps): number {
+  const result = readRunNote(deps.notePath);
+  const runner = result.status === "ok" ? result.note.runner : undefined;
+  deps.print(runner && isSameProcess(runner, deps.readProcessStartTime)
+    ? `A phone-test run (pid ${runner.pid}) is still running in another window. ${endItThere(runner.pid)}`
+    : `A phone-test run or --stop is still running in another window. Wait until it ends, then run: ${STOP_CMD}`);
+  return 1;
 }
 
 export async function stopFromNote(deps: StopDeps): Promise<number> {
@@ -172,9 +211,11 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
 
   const leftovers: string[] = [];
   let backendStillRunning = false;
+  let unsureBackend: number | undefined;
 
   if (note.metro) {
     const metroState = await stopRecordedProcess("Metro", note.metro, deps);
+    if (metroState === "unknown") leftovers.push(unknownProcess("Metro", note.metro.pid));
     if (metroState === "leftover") {
       leftovers.push(`Metro (pid ${note.metro.pid}): still running after SIGKILL. Check ps -p ${note.metro.pid}, then run: ${STOP_CMD}`);
     }
@@ -182,6 +223,10 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
 
   if (note.backend) {
     const backendState = await stopRecordedProcess("backend", note.backend, deps);
+    if (backendState === "unknown") {
+      unsureBackend = note.backend.pid;
+      leftovers.push(unknownProcess("Backend", note.backend.pid));
+    }
     if (backendState === "leftover") {
       backendStillRunning = true;
       leftovers.push(`Backend (pid ${note.backend.pid}): still running after SIGKILL. Stop pid ${note.backend.pid}, then run: ${STOP_CMD}`);
@@ -193,6 +238,7 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
       if (!deps.processExists(entry.pid)) {
         deps.print(`Check ${entry.label} (pid ${entry.pid}) ... gone`);
       } else {
+        if (entry.label === "Backend") unsureBackend = entry.pid;
         leftovers.push(
           `${entry.label} (pid ${entry.pid}): process still exists with no recorded start time, so it was not killed; end it if it is ours, or if it is something else remove data/phone-call-test.json after checking that nothing of the test is left.`,
         );
@@ -204,6 +250,8 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
     if (!DB_NAME_RE.test(note.database)) {
       deps.print("Drop database ... failed: recorded name does not match a phone-test database.");
       leftovers.push(`Database: refused to drop unexpected name. Inspect Postgres and remove data/phone-call-test.json.`);
+    } else if (unsureBackend !== undefined) {
+      leftovers.push(`Database ${note.database}: kept, as the backend (pid ${unsureBackend}) cannot be ruled out. Check ps -p ${unsureBackend}, then run: ${STOP_CMD}`);
     } else if (backendStillRunning) {
       deps.print("Drop database ... skipped: backend process is still running.");
       leftovers.push(`Database ${note.database}: end backend pid ${note.backend?.pid ?? "?"} with kill ${note.backend?.pid ?? "<pid>"}, then run: ${STOP_CMD}`);
