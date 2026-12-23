@@ -5153,3 +5153,12 @@ six are the recommended options"). The operator's message, quoted:
 - No agent registers or installs anything. No check is weakened or skipped.
 - D-308 stays open: the billing choice remains until the runner works.
 - What it changes: a design note (docs/self-hosted-runner.md) by the Opus seat on claude2, then a fresh Opus and a fresh Astra review, then the steps go to the user.
+
+## D-315 (PENDING) (2026-12-23, 03:18 EST): pay GitHub or run the checks here, and two security gaps
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. Basis: the plan asked for in D-314, `ship/reports/review-artifacts/ci/self-hosted-runner.md` (7c6ea940), read by me. It replaces the options of D-308.
+- Question 1: how do the checks run again? (a) (recommended) Pay: GitHub Pro ($4 a month, $18 of use included) with a hard monthly limit the human chooses. (b) Build the runner here: a virtual machine thrown away after each job, in a second WSL distribution on C:, own Docker and network. (c) Pay now and build the runner later.
+- Why (a): one update of a pull request costs about $0.16 at today's test time. The runner has no fee today, but needs a virtual machine, about 7 GB of memory, a token, monthly care by the human, and a computer that is on. A separate Linux user alone does not separate anything here. Pro also lets GitHub protect `main` again, which it refuses for private repositories on the free plan (checked by me today: 403).
+- Question 2: close two gaps that exist without any runner? (a) (recommended) Yes: open WSL from a normal window instead of an administrator window, because programs started by agents now run as Windows administrator (measured by the designer); and give the agents a GitHub token for this repository only, without "Administration" and "Workflows", because the present login can make the repository public or delete it (its administrator right was checked by me today). (b) No.
+- The Opus and Astra reviews of the runner plan wait until the human chooses (b) or (c); they are needed before any step of it.
+- Answer: (open)
