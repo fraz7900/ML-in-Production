@@ -5575,3 +5575,9 @@ six are the recommended options"). The operator's message, quoted:
 - Astra b4d1b36b (codex-personal): FAIL at 45ba7e6d, F-T-039-581 MAJOR, 582 and 583 MINOR. Two fresh Opus reviews had passed it. The plain delay is exact; a hold shorter than a booked piece of the rate limit has no effect, which would make the 30 seconds look safer than they are.
 - One narrow pass by the author (52c2ec70, brief T-039/s4-6-fix2-brief.md), then a fresh Opus (661 to 680) and a fresh Astra (681 to 700). An open MAJOR after that goes to the user.
 - T-048 S7 (the server survives a lost database connection, F-T-048-167) is built by Helium; the exit was shown with the real start file before the repair.
+
+## D-377 (2026-12-23, 09:29 EST): orchestrator (spec owner): T-048 S3a after the Astra review: fix pass 1
+
+- Astra 363e5a00 (codex-personal): FAIL at ed995c0c, F-T-048-141 MAJOR (the scan that allows the two special database keys only in one place misses four ways of writing them), 142 MINOR (somebody who reads their own profile at the very moment in which their phone replaces the account gets a server error). In the ordinary orders of events it found no account closed by mistake. The fresh Opus had passed it. The production code itself is right; the guard for later code is not.
+- This is the first fix pass of S3a: by its author, right after S6, on the branch of S3a. The rule for the keys gets its final form there (with 124, 166 and 203), so that the later branches only take it over. Then a fresh Opus (241 to 260) and a fresh Astra (261 to 280) for S3a.
+- The branches on top (S3b, S4, S4b, S6) take the pass in when the whole stack is put on main anyway; after that each head gets its short fresh reviews, as decided for #205. Nothing on top is reviewed again before that.

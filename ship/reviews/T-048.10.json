@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "ed995c0cfa7fdaf17fd25e0c65866837f0fafb13",
+  "base": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "363e5a00-998c-435d-9b16-408087ee2de4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.close-account.test.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-23T14:28:56.556750+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for S0 + S3a, 47455062..ed995c0cfa7fdaf17fd25e0c65866837f0fafb13. One new MAJOR in the required static check and one new MINOR in an overlapping profile read. I found no ordinary event ordering that silently closed a used account without a confirmation naming that account. A duplicate can replace a still-empty successor, as design 3.1 allows. The value names the account, not a profile version. A confirmation for the same account remains valid after another edit. A report-only account counts as unused after report cleanup as documented. The two save orders produced 409 with the saved profile retained, or 201 for replacement and 401 for the losing save. Friends' views matched a block for list, profile, discovery and chat. Pending requests in both directions still read pending and actions gave 404 as documented for this intermediate head. S3b remains required before testers. Call termination belongs to T-041 S5.\nRan 112 passing repository tests with at most two workers, isolated Postgres schemas and local Redis (4 shared contract, 19 replacement, 11 account-lines, 76 static checks, 2 selected backend integration). The four existing test changes preserve the checks under the changed registration outcomes. The three sampled mutations all failed as expected (profile recheck, handle reuse, filed report). Additional tests in data/t048-s3a-astra covered duplicate confirmations followed by late retry after use, pending requests, the opposite save order, profile GET and static checks. HTTP returned 503 internal after 5005 ms on an isolated first-insert wait, with no account written, then 201 on retry. The shared replacement key was tested with the short budget only. Reviewed lock order, retry logic, account dependencies, existing client request shape and current call paths by inspection. No persistent device push provider here.\nNot verified: a full five-second hold of the shared key, restart exhaustion, production load or network failures, actual phones or backup restoration, real push or LiveKit, full backend suite or CI, independent checks of all 22 mutations, adversarial identity/session or disclosure scenarios, exhaustive logging or Redis traces. No previous verdict consulted. Scratch and reproductions left in this worktree for copying.",
+    "findings": [
+      {
+        "id": "F-T-048-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 62,
+        "title": "The required lock-site check accepts a second replacement or exclusive account lock",
+        "evidence": "[ordinary mistake] S3a build item 3 and design 3.4 require lock-sites.ts to restrict (0, 0) to auth/replace.ts and exclusive account locks to lockAccountForStatus. In a copy of the production source map, append one db.query to a helper in friends.ts. s0Violations returns [] for each of PG_ADVISORY_XACT_LOCK(0, 0), PG_ADVISORY_XACT_LOCK(0, $1), pg_advisory_xact_lock(0 ::int, $1) and pg_advisory_xact_lock_shared(0, 0). The last conflicts with replacement even though its mode is shared. The regex is case-sensitive, assumes an adjacent cast and never considers shared mode for the global key. The current production sites are correctly placed. The failure is in the explicitly required enforcement. Normalize SQL case and cast spacing, check the reserved pair in both modes, and preserve shared account keys.",
+        "test": "data/t048-s3a-astra/F-T-048-141.test.ts (run from its directory with ../../projects/yaarian/node_modules/.bin/vitest run F-T-048-141.test.ts --maxWorkers=1). Production control passes. Four inserted sites go undetected.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 88,
+        "title": "An in-flight own-profile read returns 500 when the replacement reuses the handle",
+        "evidence": "[ordinary mistake] Start GET /v1/me/profile for a saved profile. After viewer resolves and before profiles.ts:30 issues the profile SELECT, complete a confirmed registration with the same handle. The SELECT still matches the closed row because profile_set remains true. ProfileCard.parse rejects the internal closed.<id> handle and the request returns 500 internal. This is a narrow overlap with intentional closure. No account was lost unexpectedly and the internal handle was never sent. Read only active rows here and handle disappearance as a normal refusal before parsing.",
+        "test": "data/t048-s3a-astra/orders.test.ts (run from its directory with ../../projects/yaarian/node_modules/.bin/vitest run orders.test.ts -t \"same handle claimed\" --maxWorkers=1). The test pauses only dispatch of the second query and uses real HTTP handlers and Postgres.",
+        "decision": null
+      }
+    ]
+  }
+}

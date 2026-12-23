@@ -1,0 +1,421 @@
+import { createHash, randomUUID } from "node:crypto";
+
+import {
+  CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, FriendRequest, RegisterResponse,
+} from "@yaarian/shared";
+import type { HTTPMethods } from "fastify";
+import { Redis } from "ioredis";
+import { Pool } from "pg";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { buildApp } from "../../projects/yaarian/services/backend/src/app.js";
+import { EVENT_PROTOCOL } from "../../projects/yaarian/services/backend/src/delivery.js";
+import { PairLockScenario, type Role } from "../../projects/yaarian/services/backend/src/pair-lock-harness.js";
+import { isolatedDatabase, skipDbTests } from "../../projects/yaarian/services/backend/src/test-db.js";
+import { REGISTRATION_BUDGET_MS, registerAccount } from "../../projects/yaarian/services/backend/src/auth/replace.js";
+
+vi.mock("../../projects/yaarian/services/backend/src/auth/replace.js", async (original) => {
+ const base=await original()
+ const profile=await import("./profile.js"), handle=await import("./handle.js"), report=await import("./report.js")
+ return {...base, registerAccount: (...args) => {
+   const name=expect.getState().currentTestName
+   const variant=name.includes('profile is saved') ? profile : name.includes('five lost') ? handle : report
+   return variant.registerAccount(...args)
+ }}
+})
+
+const sha256 = (value: string, encoding: "hex" | "base64url" = "hex") =>
+  createHash("sha256").update(value).digest(encoding);
+const HEADER = EXISTING_ACCOUNT_HEADER.toLowerCase();
+const body = (installId: string, handle: string) =>
+  ({ installId, handle, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true });
+// The account key of `$1`, shared, as every action of a person with that account takes it.
+const SHARE_KEY = "SELECT pg_advisory_xact_lock_shared(0, lock_seq) FROM accounts WHERE id = $1";
+const REPLACEMENT_KEY = "SELECT pg_advisory_xact_lock(0, 0)";
+
+describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and make a new one", () => {
+  let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  let redis: Redis;
+  let origin: string;
+  let handles = 0;
+
+  beforeAll(async () => {
+    db = await isolatedDatabase();
+    app = buildApp({ ...db });
+    origin = await app.listen({ host: "127.0.0.1", port: 0 });
+    redis = new Redis(db.config.REDIS_URL);
+  });
+  // The tests register more often than real phones may in a minute: each starts with fresh counters.
+  const forgetLimits = async () => {
+    const keys = await redis.keys(`${db.redisPrefix}:limit:*`);
+    if (keys.length > 0) await redis.del(...keys);
+  };
+  beforeEach(forgetLimits);
+  afterAll(async () => {
+    await app?.close();
+    await redis?.quit();
+    await db?.close();
+  });
+
+  const handle = () => `rp_${String.fromCharCode(...[...String(++handles)].map((digit) => 97 + Number(digit)))}`;
+  const register = (installId: string, name: string, close?: string, target = app) => target.inject({ method: "POST",
+    url: "/v1/accounts", headers: close === undefined ? {} : { [CLOSE_ACCOUNT_HEADER]: close },
+    payload: body(installId, name) });
+  const created = async (installId: string = randomUUID(), name = handle(), close?: string) => {
+    const response = await register(installId, name, close);
+    expect(response.statusCode, response.body).toBe(201);
+    return RegisterResponse.parse(response.json());
+  };
+  const call = (user: RegisterResponse, method: HTTPMethods, url: string, payload?: object) => app.inject({
+    method, url, headers: { authorization: `Bearer ${user.sessionToken}` }, ...(payload ? { payload } : {}) });
+  const succeed = async (user: RegisterResponse, method: HTTPMethods, url: string, payload?: object) => {
+    const response = await call(user, method, url, payload);
+    expect(response.statusCode, `${method} ${url} ${response.body}`).toBeLessThan(300);
+    return response;
+  };
+  // A saved profile is the plainest use of an account.
+  const use = (user: RegisterResponse) =>
+    succeed(user, "PUT", "/v1/me/profile", { interests: ["music"], languages: ["en"] });
+  const signedIn = async (user: RegisterResponse) => (await call(user, "GET", "/v1/me/call-settings")).statusCode;
+  // What a registration could write: every account and every sign-in of the suite.
+  const written = async () => (await db.pool.query(`SELECT
+    (SELECT json_agg(a ORDER BY a.id) FROM accounts a) AS accounts,
+    (SELECT json_agg(s ORDER BY s.token_hash) FROM sessions s) AS sessions`)).rows[0];
+  // A refusal: nothing written. Returns the reply.
+  const refused = async (status: number, error: string, installId: string, name = handle(), close?: string) => {
+    const before = await written();
+    const response = await register(installId, name, close);
+    expect([response.statusCode, response.json()]).toEqual([status, { error }]);
+    expect(await written()).toEqual(before);
+    return response;
+  };
+  // The refusal that asks: returns the value that would confirm it.
+  const asked = async (installId: string, close?: string) => {
+    const response = await refused(409, "conflict", installId, handle(), close);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    return ExistingAccountValue.parse(response.headers[HEADER]);
+  };
+  const row = async (id: string) => (await db.pool.query<{ status: string; handle: string; line_id: string | null;
+    install_hash: string | null; closed_at: Date | null }>("SELECT * FROM accounts WHERE id = $1", [id])).rows[0]!;
+  const request = async (from: RegisterResponse, to: RegisterResponse) => FriendRequest.parse((await succeed(from,
+    "POST", "/v1/friend-requests", { to: to.accountId, introPromptId: "new_here" })).json()).id;
+  const act = (user: RegisterResponse, requestId: string, action: "accept" | "decline" | "cancel") =>
+    succeed(user, "POST", `/v1/friend-requests/${requestId}/actions`, { requestId, action });
+  const report = (by: RegisterResponse, of: RegisterResponse) => succeed(by, "POST", "/v1/reports",
+    { targetAccountId: of.accountId, context: "profile", category: "harassment" });
+
+  it("asks before it closes a used account, and closes nothing for a value that names another one", async () => {
+    const [mine, theirs] = [randomUUID(), randomUUID()];
+    await use(await created(mine));
+    await use(await created(theirs));
+    const value = await asked(mine);
+    expect(await asked(mine, await asked(theirs))).toBe(value);
+  });
+
+  it.each(["expired", "ended", "valid"])("closes it for its value, with the old sign-in %s", async (old) => {
+    const phone = randomUUID();
+    const first = await created(phone);
+    await use(first);
+    let socketClosed: Promise<unknown> = Promise.resolve();
+    if (old === "expired") {
+      await db.pool.query("UPDATE sessions SET expires_at = clock_timestamp() - interval '1 second' WHERE account_id = $1",
+        [first.accountId]);
+    } else if (old === "ended") {
+      await succeed(first, "DELETE", "/v1/session");
+    } else {
+      const socket = new WebSocket(`${origin.replace("http", "ws")}/v1/events`, [EVENT_PROTOCOL, first.sessionToken]);
+      socketClosed = new Promise((resolve) => socket.addEventListener("close", resolve, { once: true }));
+      await new Promise((resolve, reject) => {
+        socket.addEventListener("open", resolve, { once: true });
+        socket.addEventListener("error", () => reject(new Error("websocket failed")), { once: true });
+      });
+    }
+    const second = await created(phone, handle(), await asked(phone));
+    await socketClosed;
+    expect([await signedIn(first), await signedIn(second)]).toEqual([401, 200]);
+    const [closed, living] = [await row(first.accountId), await row(second.accountId)];
+    expect(closed).toMatchObject({ status: "closed", install_hash: null });
+    expect(closed.closed_at).toBeInstanceOf(Date);
+    expect(living).toMatchObject({ status: "active", line_id: closed.line_id, install_hash: sha256(phone) });
+    expect(closed.line_id).not.toBeNull();
+    // The closed account keeps its handle, so no stranger can pass as the old friend.
+    // Neither a new phone nor another phone that replaces its own account.
+    const another = randomUUID();
+    await created(another);
+    for (const stranger of [randomUUID(), another]) {
+      expect((await refused(409, "conflict", stranger, first.handle)).headers[HEADER]).toBeUndefined();
+    }
+  });
+
+  it("answers a late earlier registration with 409 once the new account is used, and keeps its sign-in", async () => {
+    const phone = randomUUID();
+    await use(await created(phone));
+    const confirmed = await asked(phone);
+    const second = await created(phone, handle(), confirmed);
+    await use(second);
+
+    // The first request of this phone, and the one that closed the first account, arrive once more.
+    const forSecond = await asked(phone);
+    expect(await asked(phone, confirmed)).toBe(forSecond);
+    expect(forSecond).not.toBe(confirmed);
+    expect(await signedIn(second)).toBe(200);
+  });
+
+  it("replaces a never-used account without a question, with the same handle, also after five lost replies", async () => {
+    const phone = randomUUID();
+    const name = handle();
+    const made = [await created(phone, name)];
+    for (let lost = 0; lost < 5; lost++) {
+      await forgetLimits();
+      made.push(await created(phone, name));
+    }
+    const rows = await Promise.all(made.map((account) => row(account.accountId)));
+    expect(rows.map((account) => account.status)).toEqual([...Array(5).fill("closed"), "active"]);
+    expect(new Set(rows.map((account) => account.line_id)).size).toBe(1);
+    expect(rows.map((account) => account.handle))
+      .toEqual([...made.slice(0, 5).map((account) => `closed.${account.accountId}`), name]);
+    expect(await signedIn(made[4]!)).toBe(401);
+    // The handle stays this phone's: nobody else gets it, in any letter case, and is told no more than that.
+    const stranger = await refused(409, "conflict", randomUUID(), name.toUpperCase());
+    expect(stranger.headers[HEADER]).toBeUndefined();
+  });
+
+  it("asks for each kind of use alone, and for nothing that somebody else did", async () => {
+    type Use = (mine: RegisterResponse, other: RegisterResponse) => Promise<unknown>;
+    const uses: Record<string, Use> = {
+      "a saved profile": (mine) => use(mine),
+      "a sent request, cancelled since": async (mine, other) => act(mine, await request(mine, other), "cancel"),
+      "an accepted request": async (mine, other) => act(mine, await request(other, mine), "accept"),
+      "a declined request": async (mine, other) => act(mine, await request(other, mine), "decline"),
+      "a report": (mine, other) => report(mine, other),
+    };
+    const others: Record<string, Use> = {
+      "a received request": (mine, other) => request(other, mine),
+      "a received request, cancelled": async (mine, other) => act(other, await request(other, mine), "cancel"),
+      "a report about it": (mine, other) => report(other, mine),
+    };
+    for (const [name, done] of Object.entries({ ...uses, ...others })) {
+      await forgetLimits();
+      const phone = randomUUID();
+      await done(await created(phone), await created());
+      expect([name, (await register(phone, handle())).statusCode]).toEqual([name, name in uses ? 409 : 201]);
+    }
+  });
+
+  it("gives a suspended and a banned phone the same 403, used or not, with or without a value", async () => {
+    for (const status of ["suspended", "banned"]) {
+      const [used, unused] = [randomUUID(), randomUUID()];
+      const account = await created(used);
+      await use(account);
+      const value = await asked(used);
+      const fresh = await created(unused);
+      await db.pool.query("UPDATE accounts SET status = $1 WHERE id = ANY($2)",
+        [status, [account.accountId, fresh.accountId]]);
+      await refused(403, "suspended", used);
+      await refused(403, "suspended", used, handle(), value);
+      await refused(403, "suspended", unused);
+    }
+  });
+
+  it("closes nothing when the handle belongs to a stranger, and sends no value", async () => {
+    const taken = handle();
+    await created(randomUUID(), taken);
+    const [used, unused] = [randomUUID(), randomUUID()];
+    const account = await created(used);
+    await use(account);
+    const fresh = await created(unused);
+    for (const [phone, value] of [[used, await asked(used)], [unused, undefined]] as const) {
+      expect((await refused(409, "conflict", phone, taken, value)).headers[HEADER]).toBeUndefined();
+    }
+    expect([await signedIn(account), await signedIn(fresh)]).toEqual([200, 200]);
+  });
+
+  it("shows a friend of the closed account what a block by it shows", async () => {
+    const seen = async (end: "closing" | "block") => {
+      const phone = randomUUID();
+      const [friend, other] = [await created(), await created(phone)];
+      await use(friend);
+      await use(other);
+      await act(other, await request(friend, other), "accept");
+      const friendship = (await succeed(friend, "GET", "/v1/friendships")).json().items[0].id as string;
+      const path = `/v1/friendships/${friendship}/messages`;
+      await succeed(friend, "POST", path, { friendshipId: friendship, text: "hello" });
+      if (end === "closing") await created(phone, handle(), await asked(phone));
+      else await succeed(other, "POST", "/v1/blocks", { accountId: friend.accountId });
+      const views = [await call(friend, "GET", "/v1/friendships"),
+        await call(friend, "GET", `/v1/profiles/${other.accountId}`), await call(friend, "GET", path),
+        await call(friend, "POST", path, { friendshipId: friendship, text: "still there?" })];
+      const found = await succeed(friend, "GET", "/v1/discovery?languages=en&interests=music");
+      expect(found.body).not.toContain(other.accountId);
+      return views.map((view) => [view.statusCode, view.json()]);
+    };
+    const closed = await seen("closing");
+    expect(closed).toEqual(await seen("block"));
+    expect(closed.map(([status]) => status)).toEqual([200, 404, 404, 404]);
+  });
+
+  it("keeps the value out of the log and the database, and refuses a malformed one before reading either", async () => {
+    const lines: string[] = [];
+    const pool = new Pool({ connectionString: db.config.DATABASE_URL });
+    const logged = buildApp({ ...db, pool, log: (line: string) => lines.push(line) });
+    try {
+      const phone = randomUUID();
+      const account = await created(phone);
+      await use(account);
+      const value = String((await register(phone, handle(), undefined, logged)).headers[HEADER]);
+      expect([sha256(account.accountId, "base64url"), sha256(account.accountId)]).not.toContain(value);
+      const reads = [vi.spyOn(pool, "connect"), vi.spyOn(pool, "query")];
+      for (const malformed of ["", "abc", `${value}A`, value.slice(1), value.replace(/.$/, "*"), `${value}, ${value}`]) {
+        const response = await register(phone, handle(), malformed, logged);
+        expect([malformed, response.statusCode, response.json()]).toEqual([malformed, 400, { error: "invalid_request" }]);
+      }
+      for (const read of reads) expect(read).not.toHaveBeenCalled();
+      vi.restoreAllMocks();
+      expect((await register(phone, handle(), value, logged)).statusCode).toBe(201);
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.join("\n")).not.toContain(value);
+      expect(JSON.stringify(await written())).not.toContain(value);
+    } finally {
+      await logged.close();
+      await pool.end();
+    }
+  });
+
+  // A connection in an open transaction that will commit, as another action or another registration would.
+  const holding = async (pool: Pool, sql: string, values: unknown[] = []) => {
+    const client = await pool.connect();
+    await client.query("BEGIN");
+    await client.query(sql, values);
+    return { client, commit: async () => { await client.query("COMMIT"); client.release(); } };
+  };
+  const scenario = async (test: (s: PairLockScenario) => Promise<void>) => {
+    const s = new PairLockScenario(db);
+    try { await test(s); } finally { await s.finish(); }
+  };
+  const send = (s: PairLockScenario, role: Role, installId: string) =>
+    () => s.send(role, "POST", "/v1/accounts", undefined, body(installId, handle()));
+  const start = (s: PairLockScenario, role: Role, installId: string, behind?: Role) =>
+    s.park(role, send(s, role, installId), behind);
+
+  it("gives up after its budget while somebody else replaces, writes nothing, and works the next time", async () => {
+    expect(REGISTRATION_BUDGET_MS).toBe(5_000);
+    const phone = randomUUID();
+    const account = await created(phone);
+    const input = { installHash: sha256(phone), handle: handle(), clientVersion: "1.0.0",
+      termsVersion: "2026-12-16", closeAccount: undefined };
+    const before = await written();
+    // Every suite of the test database shares this key, so it is held for a moment only.
+    const other = await holding(db.pool, REPLACEMENT_KEY);
+    try {
+      await expect(registerAccount(db.pool, input, "s".repeat(32), 300)).rejects.toMatchObject({ code: "internal" });
+      expect(await written()).toEqual(before);
+      // A phone that has no account does not wait for it.
+      await created();
+    } finally {
+      await other.commit();
+    }
+    expect((await registerAccount(db.pool, input, "s".repeat(32))).kind).toBe("created");
+    expect(await signedIn(account)).toBe(401);
+  });
+
+  it("makes one living account of two first registrations at once, and calls neither handle taken", () =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const hold = await s.hold(s.role("holder"), ["LOCK TABLE sessions IN SHARE ROW EXCLUSIVE MODE"]);
+      const first = await start(s, s.role("first"), phone);
+      const second = await start(s, s.role("second"), phone, s.role("first"));
+      await hold.release();
+      const replies = [await first.promise, await second.promise];
+      expect(replies.map((reply) => reply.statusCode)).toEqual([201, 201]);
+      const [a, b] = replies.map((reply) => RegisterResponse.parse(reply.json()));
+      expect([(await row(a!.accountId)).status, (await row(b!.accountId)).status]).toEqual(["closed", "active"]);
+      expect([await signedIn(a!), await signedIn(b!)]).toEqual([401, 200]);
+    }));
+
+  it("begins again when a profile is saved while it waits behind an event being sent", () => scenario(async (s) => {
+    const phone = randomUUID();
+    const account = await created(phone);
+    // Delivery holds the sign-in FOR SHARE while it sends.
+    const event = await s.hold(s.role("event"),
+      [["SELECT 1 FROM sessions WHERE account_id = $1 FOR SHARE", [account.accountId]]]);
+    const replacement = await start(s, s.role("new"), phone);
+    await use(account);
+    await event.release();
+    const reply = await replacement.promise;
+    expect([reply.statusCode, typeof reply.headers[HEADER]]).toEqual([409, "string"]);
+    expect((await row(account.accountId)).status).toBe("active");
+    expect(await signedIn(account)).toBe(200);
+  }));
+
+  it("lets a renewal and a sign-out wait for it, and refuses the renewal", () => scenario(async (s) => {
+    const phone = randomUUID();
+    const account = await created(phone);
+    // Holds the account row, so the replacement stops after it has deleted the sign-in.
+    const hold = await s.hold(s.role("holder"),
+      [["SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.accountId]]]);
+    const replacement = await start(s, s.role("new"), phone);
+    const renewal = await s.park(s.role("renew"), () => s.send(s.role("renew"), "POST", "/v1/session/renew", account));
+    const signOut = await s.park(s.role("out"), () => s.send(s.role("out"), "DELETE", "/v1/session", account));
+    await hold.release();
+    expect([(await replacement.promise).statusCode, (await renewal.promise).statusCode,
+      (await signOut.promise).statusCode]).toEqual([201, 401, 204]);
+  }));
+
+  it.each([
+    ["sends a request", 409, (account: string, other: string): [string, string[]] => [`INSERT INTO friend_requests
+      (id, sender, recipient, intro_prompt_id, created_at, expires_at)
+      VALUES ($1, $2, $3, 'new_here', now(), now() + interval '1 day')`, [`freq_${randomUUID()}`, account, other]]],
+    ["is banned", 403, (account: string): [string, string[]] =>
+      ["UPDATE accounts SET status = 'banned' WHERE id = $1", [account]]],
+  ])("waits for what the account is doing, and judges it afterwards: it %s", (_, status, action) =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const [account, other] = [await created(phone), await created()];
+      const busy = await holding(s.role("action").pool, SHARE_KEY, [account.accountId]);
+      const replacement = await start(s, s.role("new"), phone);
+      await busy.client.query(...action(account.accountId, other.accountId));
+      await busy.commit();
+      expect((await replacement.promise).statusCode).toBe(status);
+      expect((await row(account.accountId)).install_hash).toBe(sha256(phone));
+    }));
+
+  // The one change where the read before the keys would answer differently: the last UPDATE cannot catch a refusal.
+  it("judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more", () =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const account = await created(phone);
+      await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [account.accountId]);
+      const busy = await holding(s.role("staff").pool, SHARE_KEY, [account.accountId]);
+      const replacement = await start(s, s.role("new"), phone);
+      await busy.client.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
+      await busy.commit();
+      expect((await replacement.promise).statusCode).toBe(201);
+    }));
+
+  it("begins a new transaction when the account is replaced under it, holding no key of the old one", () =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const first = await created(phone);
+      const other = await holding(s.role("other").pool, REPLACEMENT_KEY);
+      const replacement = await start(s, s.role("new"), phone);
+      // Another replacement, written by hand: the old account closed, a new one for the phone, not yet committed.
+      await other.client.query(`UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL,
+        line_id = gen_random_uuid() WHERE id = $1`, [first.accountId]);
+      const next = `acct_${randomUUID()}`;
+      const { rows: [made] } = await other.client.query<{ lock_seq: number }>(`INSERT INTO accounts
+        (id, install_hash, handle, terms_version, declared_adult, line_id)
+        SELECT $1, $2, $3, '2026-12-16', true, line_id FROM accounts WHERE id = $4 RETURNING lock_seq`,
+      [next, sha256(phone), handle(), first.accountId]);
+      const action = await s.hold(s.role("action"), [["SELECT pg_advisory_xact_lock_shared(0, $1)", [made!.lock_seq]]]);
+      await other.commit();
+      await s.waitBlocked(s.role("new"), s.role("action"), replacement);
+      const { rows: keys } = await db.pool.query<{ key: string; granted: boolean }>(`
+        SELECT l.classid || ',' || l.objid AS key, l.granted FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+        WHERE a.application_name = $1 AND l.locktype = 'advisory' ORDER BY l.objid`, [s.role("new").appName]);
+      expect(keys).toEqual([{ key: "0,0", granted: true }, { key: `0,${made!.lock_seq}`, granted: false }]);
+      await action.release();
+      expect((await replacement.promise).statusCode).toBe(201);
+      expect((await row(next)).status).toBe("closed");
+    }));
+});
