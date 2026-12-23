@@ -2,6 +2,7 @@
 """Record the facts `classify` needs, in <state>/facts/<run>/. It only reads. Start: python3 -I collect"""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,7 +18,11 @@ PR_FIELDS = "number,state,headRefName,headRefOid"
 MAX_CLOCK_SKEW = timedelta(minutes=5)
 COMMAND_TIMEOUT_SECONDS = 600
 CLOCK_URL = "https://www.googleapis.com/"
+LABEL = "com.docker.compose.project.working_dir"
+INSPECT_FORMAT = '{{.Id}} {{json .Mounts}} {{json (index .Config.Labels "' + LABEL + '")}}'
+TASK_EVENTS = frozenset({"accept", "reject", "block", "task_start"})
 HEAD_LINE = re.compile(rb"[0-9a-f]{40}\trefs/heads/[^\n]+")
+CONTAINER_ID = re.compile(r"[0-9a-f]{64}")
 
 
 def call(argv: list[str]) -> subprocess.CompletedProcess:
@@ -73,6 +78,47 @@ def pull_requests(origin: str) -> tuple[bytes, int]:
     return raw, len(pulls)
 
 
+def inspected(raw: bytes, ids: list[str]) -> list[tuple[str, list[str], str]]:
+    """(id, mount sources, compose folder) for each container asked about."""
+    decoder = json.JSONDecoder()
+    *lines, rest = raw.decode("utf-8", "surrogateescape").split("\n")
+    found = []
+    try:
+        for line in lines:
+            container, values = line.split(" ", 1)
+            mounts, end = decoder.raw_decode(values)
+            label = json.loads(values[end:])
+            sources = [mount["Source"] for mount in mounts if mount.get("Source")]
+            if not all(isinstance(entry, str) for entry in [label, *sources]):
+                raise ValueError(container)
+            found.append((container, sources, label))
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        raise common.Stop("docker inspect: the answer cannot be read") from error
+    if rest or sorted(container for container, _, _ in found) != sorted(ids):
+        raise common.Stop("docker inspect: not every container was described")
+    return found
+
+
+def containers(commands: list) -> tuple[list, bool]:
+    """All containers, and False if one vanished between the two calls twice."""
+    for _ in range(2):
+        ids = output(["docker", "ps", "-aq", "--no-trunc"]).decode("ascii", "replace").split()
+        if not all(CONTAINER_ID.fullmatch(entry) for entry in ids):
+            raise common.Stop("docker ps: the answer is not a list of containers")
+        record(commands, "docker ps", len(ids))
+        if not ids:
+            return [], True
+        argv = ["docker", "inspect", "--format", INSPECT_FORMAT, *ids]
+        done = call(argv)
+        if done.returncode == 0:
+            record(commands, "docker inspect", len(ids))
+            return inspected(done.stdout, ids), True
+        said = done.stderr.lower()
+        if b"no such object" not in said and b"no such container" not in said:
+            raise failed(argv, done)
+    return [], False
+
+
 def google_date() -> datetime | None:
     raw = output(["curl", "--silent", "--show-error", "--head", "--max-time", "20", CLOCK_URL])
     found = None
@@ -86,11 +132,94 @@ def google_date() -> datetime | None:
     return found if found and found.tzinfo else None
 
 
+def below(path: str, folder: str) -> bool:
+    return path == folder or path.startswith(folder.rstrip("/") + "/")
+
+
+def under_root(path: str, root: str) -> str | None:
+    """The path written with the configured root, if it is the root or inside it."""
+    for form in (os.path.normpath(path), os.path.realpath(path)):
+        for base in (root, os.path.realpath(root)):
+            if below(form, base):
+                return root + form[len(base) :]
+    return None
+
+
+def container_paths(sources: list[str], label: str, root: str) -> list[str]:
+    """Mounts at, below or above the root; the compose folder only at or below it."""
+    kept = set()
+    for source in sources:
+        inside = under_root(source, root)
+        if inside:
+            kept.add(inside)
+        elif below(os.path.realpath(root), os.path.realpath(source)) or below(root, os.path.normpath(source)):
+            kept.add(os.path.normpath(source))
+    if label and under_root(label, root):
+        kept.add(under_root(label, root))
+    return sorted(kept)
+
+
+def held_by(process: Path):
+    """The working folder, open files and mapped files of one process."""
+    yield os.readlink(process / "cwd")
+    for descriptor in os.listdir(process / "fd"):
+        try:
+            yield os.readlink(process / "fd" / descriptor)
+        except FileNotFoundError:
+            continue  # closed meanwhile
+    with open(process / "maps", "rb") as maps:
+        for line in maps:
+            parts = line.rstrip(b"\n").split(None, 5)
+            if len(parts) == 6 and parts[5].startswith(b"/"):
+                yield os.fsdecode(parts[5].replace(b"\\012", b"\n"))
+
+
+def in_use(proc: Path, own_uid: int, root: str) -> dict:
+    unreadable, own_unreadable, paths = 0, [], set()
+    for pid in sorted(int(name) for name in os.listdir(proc) if name.isdigit()):
+        owner = None
+        try:
+            owner = os.stat(proc / str(pid)).st_uid
+            for held in held_by(proc / str(pid)):
+                # A deleted file is shown with a mark; both readings of the name count.
+                for name in {held, held.removesuffix(" (deleted)")}:
+                    inside = under_root(name, root) if name.startswith("/") else None
+                    if inside:
+                        paths.add(inside)
+        except PermissionError:
+            if owner in (None, own_uid):
+                own_unreadable.append(pid)
+            else:
+                unreadable += 1
+        except (FileNotFoundError, ProcessLookupError):
+            continue  # the process ended
+    return {"unreadable": unreadable, "own_unreadable": own_unreadable, "paths": sorted(paths)}
+
+
+def tasks(repo: str) -> tuple[dict, bool]:
+    """The newest deciding event of each task, and False if the log cannot be read to the end."""
+    try:
+        raw = (Path(repo) / "ship" / "events.jsonl").read_bytes()
+    except OSError:
+        return {}, False
+    newest, complete = {}, True
+    for line in raw.split(b"\n"):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            if row["event"] in TASK_EVENTS and row.get("task"):
+                newest[str(row["task"])] = {"event": row["event"], "ts": str(row["ts"])}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            complete = False
+    return newest, complete
+
+
 def utc(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def collect(paths: dict, paths_sha256: str, state: Path) -> tuple[str, list[str]]:
+def collect(paths: dict, paths_sha256: str, state: Path, proc: Path, own_uid: int) -> tuple[str, list[str]]:
     run = datetime.now(UTC).strftime("%Y%m%dt%H%M%Sz")
     folder = state / "facts" / run
     folder.parent.mkdir(parents=True, exist_ok=True)
@@ -116,6 +245,15 @@ def collect(paths: dict, paths_sha256: str, state: Path) -> tuple[str, list[str]
     if not count:
         why.append("no_pull_requests")
 
+    described, whole = containers(commands)
+    if not whole:
+        why.append("containers_vanished")
+    root = paths["root"]
+    save(
+        "containers.json",
+        [{"id": cid, "paths": container_paths(src, label, root)} for cid, src, label in described],
+    )
+
     google, local = google_date(), datetime.now(UTC)
     record(commands, "curl", int(google is not None))
     save("clock.json", {**header, "google_date": google and utc(google), "local_date": utc(local)})
@@ -124,6 +262,13 @@ def collect(paths: dict, paths_sha256: str, state: Path) -> tuple[str, list[str]
     elif abs(local - google) > MAX_CLOCK_SKEW:
         why.append("clock_skew")
 
+    save("in_use.json", {**header, **in_use(proc, own_uid, root)})
+
+    newest, complete = tasks(paths["repo"])
+    save("tasks.json", newest)
+    if not complete:
+        why.append("events_unreadable")
+
     # Written last: a run without it counts as missing.
     ended = utc(datetime.now(UTC))
     meta = {**header, "complete": not why, "why_partial": why, "ended": ended, "commands": commands}
@@ -131,15 +276,16 @@ def collect(paths: dict, paths_sha256: str, state: Path) -> tuple[str, list[str]
     return run, why
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, proc: Path = Path("/proc"), own_uid: int | None = None) -> int:
     arguments = common.parser("collect").parse_args(argv)
     try:
         paths, paths_sha256 = common.load_paths(arguments.paths)
     except (OSError, ValueError) as error:
         print(f"collect: the path file is unusable: {error}", file=sys.stderr)
         return common.WRONG_ARGUMENTS
+    uid = os.getuid() if own_uid is None else own_uid
     try:
-        run, why = collect(paths, paths_sha256, Path(arguments.state))
+        run, why = collect(paths, paths_sha256, Path(arguments.state), proc, uid)
     except (common.Stop, OSError) as error:
         print(f"collect: stopped: {error}", file=sys.stderr)
         return common.STOPPED

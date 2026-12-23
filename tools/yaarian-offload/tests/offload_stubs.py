@@ -1,8 +1,9 @@
-"""Made-up folders, stand-ins for the outside commands. No real folder is read."""
+"""Made-up folders, stand-ins for the outside commands and a made-up /proc. No real folder is read."""
 
 import importlib.machinery
 import importlib.util
 import json
+import os
 import sys
 from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
@@ -10,12 +11,13 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1]
 MAIN_SHA = "a" * 40
+CONTAINER = "c" * 64
 
 STAND_IN = """#!{python} -I
 import json, os, sys
 base = os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[0])))
 name = os.path.basename(sys.argv[0])
-key = name
+key = name + " " + sys.argv[1] if name == "docker" else name
 with open(base + "/calls.jsonl", "a") as log:
     log.write(json.dumps([key, name, *sys.argv[1:]]) + "\\n")
 with open(base + "/calls.jsonl") as log:
@@ -66,8 +68,8 @@ class World:
     def __init__(self, base, monkeypatch):
         self.base = base
         self.root, self.repo, self.state = base / "root", base / "repo", base / "state"
-        self.bin = base / "bin"
-        for folder in (self.root, self.repo / "ship", self.bin):
+        self.proc, self.bin = base / "proc", base / "bin"
+        for folder in (self.root, self.repo / "ship", self.proc, self.bin):
             folder.mkdir(parents=True)
         (self.root / "t-001-x").mkdir()
         (self.root / "t-001-x" / "notes.txt").write_text("made up")
@@ -75,12 +77,14 @@ class World:
         real = json.loads((TOOL / "paths.json").read_text())
         self.paths = base / "paths.json"
         self.paths.write_text(json.dumps({**real, "root": str(self.root), "repo": str(self.repo)}))
-        for name in ("git", "gh", "curl"):
+        for name in ("git", "gh", "docker", "curl"):
             (self.bin / name).write_text(STAND_IN.format(python=sys.executable))
             (self.bin / name).chmod(0o755)
         self.answers = {}
         self.answer("git", answer(f"{MAIN_SHA}\trefs/heads/main\n"))
         self.answer("gh", answer(json.dumps([pull(1)])))
+        self.answer("docker ps", answer(""))
+        self.answer("docker inspect", answer(""))
         self.answer("curl", answer(google_head()))
         monkeypatch.setenv("PATH", str(self.bin))
 
@@ -91,6 +95,16 @@ class World:
     def events(self, *rows):
         lines = [json.dumps({"ts": ts, "event": event, "task": task}) + "\n" for event, task, ts in rows]
         (self.repo / "ship" / "events.jsonl").write_text("".join(lines))
+
+    def process(self, pid, cwd="/", files=(), mapped=()):
+        folder = self.proc / str(pid)
+        (folder / "fd").mkdir(parents=True)
+        os.symlink(cwd, folder / "cwd")
+        for number, target in enumerate(files):
+            os.symlink(target, folder / "fd" / str(number))
+        lines = [b"7f00-7f01 r--p 00000000 08:20 12    " + os.fsencode(path) + b"\n" for path in mapped]
+        (folder / "maps").write_bytes(b"".join(lines) + b"7f02-7f03 rw-p 00000000 00:00 0\n")
+        return folder
 
     def calls(self):
         log = self.base / "calls.jsonl"
