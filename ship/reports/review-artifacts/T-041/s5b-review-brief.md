@@ -1,0 +1,22 @@
+# T-041 S5b (the room token and the accept say no more than an ordinary end): first review
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- The head named in your prompt is checked out in your folder (branch `agent/T-041-s5b-token-accept`); packages installed, shared code built. **Your object is `dfe0e94d..<head>`** (about 344 changed lines with tests). `dfe0e94d` is S5a (one way to end a call), reviewed separately. CRITICAL area (`rooms/**`, `calls/**`). No pull request yet (GitHub checks are stopped for a billing reason; not a finding).
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only; tracked files with `git show origin/main:<path>`), folder `ship/reports/review-artifacts/T-041/`: the design `t041-s5-design.md` (revision 3): rows 5 to 8 and the second table in section 3, "Token route and accept" in section 4, section 5, tests 4 and 5 in section 8; the brief `s5b-brief.md`; the text `pr-t041-s5b-body.md`; F-T-041-987, 988, 995, 997 in `data/reviews/t041-s5-design-opus-r1.json` and `-r2.json`; F-T-048-243 in `data/reviews/t048-s3a-opus-r2.json`. D-054, D-345, D-347, D-368, D-379 in `ship/decisions.md`; `docs/threat-model.md` (TB4), `docs/review-protocol.md`.
+- Settled in the author's plan: after a block the call is over, so the early refusal logs `not_accepted` (the exact reason is held by tests on a live call); a ring that ran out reads `ring_expired` for everybody, whatever happened to the pair later; one's own withdrawn consent at the accept also answers `not_accepted`; `POST /v1/calls` still names `no_mutual_consent` (known since D-054).
+
+## Judge
+1. **Can the other person learn from a token request or an accept that they were blocked, that staff acted, that an account was closed, or that consent was withdrawn?** Code, text, headers, waiting (above all while the clean-up holds the row), number of statements, a second request, before and after the end. For friend and practice calls, caller and callee. Make your own table of causes and moments first.
+2. **Does everybody still learn what they must know about themselves:** an ended sign-in (401), the own suspended account, the own settings at the accept (`receiving_off`, `quiet_hours`), a ring that ran out?
+3. **Is anything let through that was refused before?** Every token and every accept: the same decision as on S5a, only another word. Look for an early answer that skips a check that mattered (session, room not yet cleaned, 503).
+4. **The log** holds the exact reason in every case in which the reply hides it, once, without ids.
+5. **The app** (by reading, `apps/mobile`): what does it do with 409 `not_accepted` at the accept and with each 403 of the token route? Nothing may wait or retry for ever.
+6. Tests 4 and 5 and the breakages (samples). About ten existing tests were changed: does each still hold the exact reason somewhere, and is none weaker? Is the text true?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- Change no file in place; changed copies only in `data/<name>` at the root of your folder. Single test files, at most 2 workers, about a minute per run, independent parts side by side; your own schema on the shared local Postgres, about 10 connections at most. Repeat a time-out once by itself.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave the data of others alone, and your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.
