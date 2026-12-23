@@ -107,6 +107,8 @@ async function connect({ a, b }: Awaited<ReturnType<typeof world>>) {
   await settle();
   b.accept();
   await wait(1);
+  for (const phone of [a, b]) phone.rooms.at(-1)!.setPeer(true); // each is now in the other's room
+  await settle();
 }
 
 test("from Call to End on both sides, then Call again with everything of the first call let go", async () => {
@@ -210,6 +212,46 @@ test("F-T-039-1142, 1144: while it is not known it says checking, then that it l
   await wait(4); // the hanging read is given up, and the next one answers
   expect(panel.getSnapshot()).toMatchObject({ checking: null, canCall: true });
   stop();
+});
+
+test("F-T-039-1121: after a ring nobody answered, both phones offer Call again, and it rings", async () => {
+  const { a, b } = await world();
+  a.panel.call();
+  await settle();
+  await wait(70);
+  expect([a.state().phase, a.state().overlay, b.state().overlay]).toEqual(["ended", false, false]);
+  expect([a.view().canCall, a.view().calledBefore, b.view().canCall]).toEqual([true, true, true]);
+  a.panel.call();
+  await settle();
+  expect(b.state().phase).toBe("incomingRinging");
+});
+
+test("F-T-039-1122: no clock while the other phone is not in the room", async () => {
+  const { a, b } = await world();
+  a.panel.call();
+  await settle();
+  b.accept();
+  await wait(5);
+  expect([a.state().connected, a.view().seconds]).toEqual([true, null]);
+  a.rooms[0]!.setPeer(true);
+  await wait(2);
+  expect(a.view().seconds).toBeGreaterThanOrEqual(2);
+  a.rooms[0]!.setPeer(false);
+  await wait(3); // the app's own screen waits 2 s before it calls the other person gone
+  expect(a.view().seconds).toBeNull();
+});
+
+test("F-T-039-1123: a lost connection is remembered until the next call", async () => {
+  const w = await world();
+  await connect(w);
+  w.a.rooms[0]!.emitDisconnected();
+  await wait(1);
+  w.a.close();
+  w.b.close();
+  await wait(1);
+  expect(w.a.view()).toMatchObject({ lost: true, canCall: true });
+  await connect(w);
+  expect(w.a.view().lost).toBe(false);
 });
 
 test("without the option the microphone is never touched, and only the test screen passes it", async () => {

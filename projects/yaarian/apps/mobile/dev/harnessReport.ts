@@ -29,7 +29,8 @@ export function phaseOf(snapshot: CallSnapshot): Phase | null {
     case "ended":
       return "ended";
     default:
-      return snapshot.connected ? "connected" : "connecting";
+      // D-435: "connected" begins when the other person is in the room too.
+      return snapshot.connected && snapshot.peerAbsence === null ? "connected" : "connecting";
   }
 }
 
@@ -82,7 +83,7 @@ export function createReport(write = createLineWriter(), now: () => number = () 
       if (next === "connected" && connectedAt === null) {
         const since = now();
         connectedAt = since;
-        timer = setInterval(() => controller.snapshot().connected && reading(call, since), READING_MS);
+        timer = setInterval(() => phaseOf(controller.snapshot()) === "connected" && reading(call, since), READING_MS);
       }
       if (next === "ended" && connectedAt !== null) {
         stopTimer();

@@ -138,6 +138,12 @@ export class FakeRoom implements MediaRoom {
     };
   };
 
+  /** The other participant joins or leaves: as the SDK, the flag first, then the listeners. */
+  setPeer(present: boolean): void {
+    this.hasPeer = present;
+    for (const listener of this.peerListeners) listener();
+  }
+
   publishAudio = (track: CaptureTrack): Promise<RoomPublication> => {
     this.log.push(`room:publish:${track.id}`);
     if (this.holdPublish) {

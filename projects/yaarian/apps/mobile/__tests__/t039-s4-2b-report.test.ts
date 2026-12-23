@@ -1,6 +1,6 @@
 /** T-039 S4.2b: the reading line: what can be in it, when it is written, and what is read for it. */
 import { createLineWriter, type LineFields, PHASES, TAPS, WHYS } from "../dev/harnessLine";
-import { createReport, type Sample } from "../dev/harnessReport";
+import { createReport, phaseOf, type Sample } from "../dev/harnessReport";
 import { readSample } from "../dev/harnessStats";
 
 const NONE: Sample = { up: null, down: null, bytesUp: null, bytesDown: null, energy: null, mic: null };
@@ -28,7 +28,7 @@ test("the exact lines of a good call and of a second one: c counts on, n goes on
   jest.useFakeTimers();
   const lines: string[] = [];
   const report = createReport(createLineWriter((line) => lines.push(line.replace(/"t":\d+,/, "")), () => 0), () => Date.now());
-  let state = { phase: "idle", gen: 0, connected: false, endedReason: null as string | null };
+  let state = { phase: "idle", gen: 0, connected: false, peerAbsence: null as string | null, endedReason: null as string | null };
   let changed = () => undefined as void;
   const set = (next: Partial<typeof state>) => {
     state = { ...state, ...next };
@@ -68,6 +68,11 @@ test("the exact lines of a good call and of a second one: c counts on, n goes on
     at(9, '"k":"phase","p":"ended","c":2,"why":"missed"'),
   ]);
   expect(acted).toEqual(["accept after 2"]);
+});
+
+test("F-T-039-1122 (D-435): alone in the room is not yet 'connected'", () => {
+  const snapshot = (peerAbsence: string | null) => ({ phase: "active", connected: true, peerAbsence }) as never;
+  expect([phaseOf(snapshot("notYet")), phaseOf(snapshot(null))]).toEqual(["connecting", "connected"]);
 });
 
 test("readings: all pairs summed, a smaller sum reported as read, and null for what cannot be read", async () => {

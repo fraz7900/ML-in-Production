@@ -19,6 +19,8 @@ export interface CallPanelView {
   heard: boolean;
   /** F-T-039-1142: not yet known whether both may call; "long" when that lasts. Null when it is known. */
   checking: "yes" | "long" | null;
+  /** F-T-039-1123: the last call ended with a connection error. */
+  lost: boolean;
 }
 
 /** Under the poll's 3 s: a read not answered by the next one's time is given up, so there are never two at once. */
@@ -54,7 +56,8 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   let lastPhase = "idle";
   /** The call that is or was last connected. */
   let connected: { gen: number; at: number; heard: boolean } | null = null;
-  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false, checking: null };
+  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false, checking: null, lost: false };
+  let lost = false;
   let unknownSince: number | null = null;
   let reading = false;
   let again = false;
@@ -75,15 +78,22 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     }
     const unknown = friendship !== null && !refused && consent === null;
     unknownSince = unknown ? (unknownSince ?? now()) : null;
-    if (call.connected && connected?.gen !== call.gen) connected = { gen: call.gen, at: now(), heard: false };
-    const shown = call.connected ? connected : null;
+    // F-T-039-1122: "connected" alone is this phone's own microphone; the other person counts from being in the room.
+    const present = call.connected && call.peerAbsence === null;
+    if (present && connected?.gen !== call.gen) connected = { gen: call.gen, at: now(), heard: false };
+    const shown = present ? connected : null;
+    if (call.phase === "ended") lost = call.endedReason === "connection_error";
+    else if (call.phase !== "idle") lost = false;
+    // F-T-039-1121: a ring that ran out stays "ended" with no call screen, so no Close; a new call clears it.
+    const free = call.phase === "idle" || (call.phase === "ended" && !call.overlay);
     const next: CallPanelView = {
-      canCall: call.phase === "idle" && handler() !== undefined,
+      canCall: free && handler() !== undefined,
       calledBefore,
       refused,
       seconds: shown === null ? null : Math.floor((now() - shown.at) / 1_000),
       heard: shown?.heard ?? false,
       checking: unknownSince === null ? null : now() - unknownSince >= LONG_MS ? "long" : "yes",
+      lost,
     };
     if (Object.entries(next).every(([key, value]) => view[key as keyof CallPanelView] === value)) return;
     view = next;
