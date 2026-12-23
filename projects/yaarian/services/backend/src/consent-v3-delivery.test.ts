@@ -179,13 +179,22 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
       const legacy = (who: RegisterResponse, enabled: boolean) => send("PUT", path(f.id, 2), who, { friendshipId: f.id, enabled });
       expect((await legacy(f.a, true)).statusCode).toBe(200);
       await until(() => paused || a.consent().length > 0);
-      // D-201 item 1 (schedule change; every assertion is unchanged): the legacy OFF takes P exclusive (D-200), so it queues behind
-      // the paused mint's pair key. Start it while the mint is paused, then release the pause; the OFF commits after the mint.
-      const off = legacy(f.a, false);
-      await new Promise(resolve => setTimeout(resolve, 300));
+      expect(paused).toBe(true);
+      // F-T-030-1922: v3 writes take P shared, so A's OFF and B's ON commit inside the paused mint (unlike legacy PUTs,
+      // which take P exclusive and wait behind the mint).
+      const isOn = async (who: RegisterResponse) => (await suite.pool.query(
+        "SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [f.id, who.accountId])).rowCount === 1;
+      const off = write(f, f.a, { enabled: false });
+      for (const start = Date.now(); await isOn(f.a); await new Promise(resolve => setTimeout(resolve, 10))) {
+        if (Date.now() - start > 4_000) throw new Error("timed out waiting for A v3 OFF");
+      }
+      const bOn = write(f, f.b, { enabled: true });
+      for (const start = Date.now(); !await isOn(f.b); await new Promise(resolve => setTimeout(resolve, 10))) {
+        if (Date.now() - start > 4_000) throw new Error("timed out waiting for B v3 ON");
+      }
       release();
       expect((await off).statusCode).toBe(200);
-      expect((await legacy(f.b, true)).statusCode).toBe(200);
+      expect((await bOn).statusCode).toBe(200);
     } finally {
       hook.mockRestore();
       release();
