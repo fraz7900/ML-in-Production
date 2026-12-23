@@ -81,7 +81,10 @@ About 780 changed lines: about 125 code and doc, the rest tests. One branch.
 - `calls-must-end`, `calls-must-end-app`, `calls-end`, `calls-end-races`: 80 passed. `npm run typecheck`,
   `npm run lint`: clean.
 - `bash scripts/check.sh`: 83 passed, 1 skipped.
-- Full backend suite and `test:e2e`: not yet run on this head.
+- Full backend suite on `9750a987`, 3 workers, module cache off: 154 files, 153 passed and 1 skipped; 1835 tests
+  passed, 10 skipped.
+- `test:e2e` on `9750a987`: every step passes, with the one word at `e2e-consent-call.ts:225` set to `hangup` for the
+  run only (not committed, see "Base").
 - One pass over 51 accepted practice calls, local Postgres, load about 5: 318, 321 and 337 ms.
 - Test 13, a measurement (not committed), made at `c7c03b5d`: no join stayed undecided, so the maintenance pool stays
   at 3. Its setup had 5 calls to end, fewer than one page, for which the loop does the same now.
