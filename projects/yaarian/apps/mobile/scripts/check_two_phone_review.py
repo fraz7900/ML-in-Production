@@ -233,6 +233,128 @@ class Review(unittest.TestCase):
         self.assertNotIn("docker compose", header)
         self.assertIn("docs/two-phone-run.md", header)
 
+    def test_401_no_shared_container_ever_stopped(self):
+        # F-T-020-401 (adapted from pr167-opus-r4.py): after any failed or repeated step, no shared
+        # container is ever stopped, started, restarted, recreated or removed.
+        block = next(b for b in re.findall(r"```bash\n(.*?)```", doc, re.S) if "up -d --no-deps livekit" in b)
+        row14 = next(line for line in doc.splitlines() if line.startswith("| 14 |"))
+        step14_cmds = "\n".join(re.findall(r"`(docker [^`]+)`", row14))
+        fake = (
+            "SHARED=running; OWN=''; RUNNING=''\n"
+            "docker(){\n"
+            '  case "$*" in\n'
+            '    "ps -q --filter label=com.docker.compose.project=yaarian-two-phone")\n'
+            '      printf "%s" "$RUNNING" ;;\n'
+            '    "ps -q --no-trunc "*) printf "%s" "$OWN" ;;\n'
+            '    "ps -a -q "*) printf "%s" "$OWN" ;;\n'
+            '    "compose -p yaarian "*" stop "*) SHARED=stopped; echo "SHARED_STOP $*" ;;\n'
+            '    "compose -p yaarian "*" start "*) SHARED=running; echo "SHARED_START $*" ;;\n'
+            '    "compose -p yaarian-two-phone "*" up -d --no-deps livekit")\n'
+            '      case "$UPFAIL" in\n'
+            '        1) OWN=ours; RUNNING=""; return 1 ;;\n'
+            "        2) return 1 ;;\n"
+            "        *) OWN=ours; RUNNING=ours ;;\n"
+            "      esac ;;\n"
+            '    "logs "*) : ;;\n'
+            '    "stop "*) echo "STOP $*" ;;\n'
+            '    "compose -p yaarian-two-phone "*" stop livekit") echo "STOP_PROJECT $*" ;;\n'
+            '    "compose -p yaarian-two-phone "*" rm "*) echo "RM $*" ;;\n'
+            '    *) echo "UNEXPECTED $*" ;;\n'
+            "  esac\n"
+            "}\n"
+        )
+        for upfail in ("0", "1", "2"):
+            with self.subTest(upfail=upfail):
+                p = subprocess.run(
+                    [
+                        "/bin/bash",
+                        "-c",
+                        fake + block + "\n" + block + "\n" + step14_cmds + '\necho "END $SHARED"',
+                    ],
+                    env=dict(env, UPFAIL=upfail),
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertNotIn("SHARED_STOP", p.stdout, p.stdout)
+                self.assertNotIn("SHARED_START", p.stdout, p.stdout)
+                self.assertIn("END running", p.stdout, p.stdout)
+
+    def test_402_cleanup_only_stops_noted_id(self):
+        # F-T-020-402 (adapted from pr167-opus-r4.py): step 14's only stop names the noted container ID,
+        # never a project name, and never runs rm or down.
+        row14 = next(line for line in doc.splitlines() if line.startswith("| 14 |"))
+        docker_cmds = re.findall(r"`(docker [^`]+)`", row14)
+        self.assertTrue(docker_cmds, row14)
+        stop_cmds = [c for c in docker_cmds if " stop " in f" {c} "]
+        self.assertEqual(stop_cmds, ['docker stop "$LK_ID"'], docker_cmds)
+        for c in docker_cmds:
+            self.assertNotIn("rm ", c)
+            self.assertNotIn("down", c)
+            self.assertNotIn("-p yaarian-two-phone", c)
+            self.assertNotIn("-p yaarian", c)
+
+    def test_403_command_allow_list_and_guards(self):
+        # F-T-020-403: every docker compose / docker command in the runbook must match the allow-list;
+        # no rm/down/--remove-orphans/--volumes; no stop/start/restart/up on shared project; Pass 2 checks
+        # health=healthy; LiveKit read line has set +x and export -n LK_KEY LK_SECRET and works verbatim;
+        # helper enforces whole-line LIVEKIT_CONFIG match.
+        allowed_compose = {
+            ("yaarian", "port", ("postgres",)),
+            ("yaarian", "port", ("redis",)),
+            ("yaarian", "ps", ("postgres", "redis")),
+            ("yaarian-two-phone", "up", ("livekit",)),
+            ("yaarian-two-phone", "ps", ("livekit",)),
+        }
+        verbs = {"port", "ps", "up", "down", "stop", "start", "restart", "rm", "logs", "config"}
+        compose_hits = re.findall(r"docker compose [^`\n]+", doc)
+        self.assertTrue(compose_hits)
+        for raw in compose_hits:
+            args = shlex.split(raw, comments=True)
+            with self.subTest(command=raw):
+                for forbidden in ("rm", "down", "--remove-orphans", "--volumes"):
+                    self.assertNotIn(forbidden, args)
+                self.assertIn("-p", args)
+                proj = args[args.index("-p") + 1]
+                verb_idx = next(i for i, a in enumerate(args) if a in verbs)
+                verb = args[verb_idx]
+                services = tuple(a for a in args[verb_idx + 1 :] if not a.startswith("-") and not a.isdigit())
+                self.assertIn((proj, verb, services), allowed_compose)
+
+        for m in re.finditer(r"(?<!\w)docker\s+([a-z-]+)([^`\n]*)", doc):
+            sub, rest = m.group(1), m.group(2)
+            if sub == "compose":
+                continue
+            with self.subTest(docker_sub=sub, rest=rest):
+                self.assertIn(sub, ("ps", "inspect", "port", "logs", "stop"))
+                if sub == "stop":
+                    self.assertEqual(shlex.split(rest), ["$LK_ID"])
+
+        # Pass 2 requires health=healthy filter.
+        pass2 = doc[doc.index("Pass 2") : doc.index("## C.")]
+        self.assertIn("health=healthy", pass2)
+
+        # Documented LiveKit read line (not derived from section A) has set +x and export -n LK_KEY LK_SECRET.
+        lk_read = next(line for line in doc.splitlines() if line.startswith("read -rs") and "LK_KEY" in line)
+        probe = next(line for line in doc.splitlines() if "RoomServiceClient(" in line)
+        self.assertIn("export -n LK_KEY LK_SECRET", lk_read)
+        self.assertIn("set +x", lk_read)
+        fake_node = "node(){ /bin/bash -c '[[ $LK_KEY == fakeKey && $LK_SECRET == fakeSecret ]]'; }\n"
+        p = subprocess.run(
+            ["/bin/bash", "-c", fake_node + lk_read + "\n" + probe],
+            env=env,
+            input="fakeKey\nfakeSecret\n",
+            text=True,
+        )
+        self.assertEqual(p.returncode, 0, "Documented LiveKit read line did not pass credentials to probe")
+
+        # Whole-line match in helper: a prefix/suffix around the expected LIVEKIT_CONFIG must be refused.
+        wrapped = f"EXTRA_{cfg}"
+        for mode in (("--check-only",), ()):
+            with self.subTest(mode=mode, wrapped=True):
+                rc, w, log = run(*mode, config=wrapped)
+                self.assertEqual((rc, w), (1, []), log)
+
 
 if __name__ == "__main__":
     unittest.main()
