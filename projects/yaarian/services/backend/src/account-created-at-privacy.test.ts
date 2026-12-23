@@ -186,6 +186,8 @@ describe.skipIf(skipDbTests)("account creation date and email confirmation time 
       expect(response.statusCode).toBe(200);
       expect(response.body).not.toMatch(/created_?at/i);
       expect(response.body).not.toContain(MARKER);
+      // Either time in any form (F-T-041-711, F-T-041-724).
+      expect(leaks(response.body)).toBe(false);
     }
   });
 
