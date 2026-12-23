@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-038",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-6",
+    "agent_id": "b98caaf7-b752-4778-b2a8-b0f5e6986461"
+  },
+  "branch": "agent/T-038-migration-loader",
+  "head_commit": "05eb76e391827074603eb2c7d074a164c7756013",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-038-migration-loader",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/migration-loader.test.ts",
+    "projects/yaarian/services/backend/README.md"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "vitest run, one file at a time: migration-loader, account-created-at-migration, call-refs-migration, consent-migration, consent-ordering-migration, pr162-astra-migration, pr162-opus-2321-backfill-concurrent, join-check -t 'second migrate', room-generation -t 'second migrate', backend, every lock-sites*.test.ts",
+    "npm run typecheck",
+    "npm run lint"
+  ],
+  "test_output_tail": "RED (old loader plus only the directory parameter): migration-loader 9 failed / 4 passed. GREEN: migration-loader 13/13; 6 migration files 8/8; second-migrate tests 2/2; backend 86/86; 14 lock-sites files 287/287; typecheck and lint exit 0. Mutation (advisory lock removed): two-servers test fails with a duplicate key error.",
+  "metrics_files": [],
+  "assumptions": [
+    "PR #187 head 05eb76e3. No design consultation: the spec settled the design. No existing test or migration needed a change. The file name is in the thrown error only; startup still prints startup_failed / seed_failed and logs no name (spec says it MAY be logged; adding it needs app.ts/index.ts/seed.ts, outside migrate()). Not run locally: full suite, scripts/check.sh, webhook-close and webhook-close-barrier (they gate the first connect() of the maintenance pool; migrate now connects once per file)."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-23T01:55:16.041787+00:00"
+}
