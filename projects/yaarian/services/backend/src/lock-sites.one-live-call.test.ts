@@ -117,6 +117,13 @@ describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => 
     ["safety/routes.ts", "-- end on block\nUPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'", [OUTSIDE]],
     ["safety/routes.ts", "-- old /*\nUPDATE calls SET state = 'ended' WHERE id = $1\n-- */", [OUTSIDE]],
     ["calls/routes.ts", "UPDATE calls SET state = 'ended' -- AND state = 'accepted'\n WHERE id = $1", [NO_STATE]],
+    // 661: escaped white space and a continued line, as they are written inside a literal.
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\t state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\r state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL,\\\n  state = 'ended' WHERE id = $1", [OUTSIDE]],
+    // 643: a WHERE after the closing bracket of a CTE is not the WHERE of the UPDATE inside it.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x'", [NO_STATE]],
   ])("reports %s: %s", (file, sql, rules) => {
     expect(found(file, sql)).toEqual(rules);
   });
@@ -130,6 +137,10 @@ describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => 
     // The line break written as an escape, as in a quoted SQL string.
     ["calls/routes.ts", "UPDATE calls SET state = 'expired' -- old calls only\\n WHERE id = $1 AND state = 'ringing'"],
     ["calls/routes.ts", "UPDATE calls SET state = 'ended' -- one; call\n WHERE id = $1 AND state = 'accepted'"],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = CASE\\t WHEN\\\n state = 'accepted' THEN clock_timestamp() END WHERE id = $1"],
+    // Brackets inside the CTE, and one inside an SQL string, do not close it.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted'"],
   ])("passes %s: %s", (file, sql) => {
     expect(found(file, sql)).toEqual([]);
   });

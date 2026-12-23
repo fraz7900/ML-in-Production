@@ -4,10 +4,11 @@ import { createHash } from "node:crypto";
 import { CALL_VIEW_HEADER, CALL_VIEW_HEADER_VALUE, Call, CallView, TalkCallView, newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { buildApp } from "./app.js";
 import { acceptDigest, withMarker } from "./calls/accept-session.js";
 import {
-  callDeadline, deliverRing, expireCall, finishCall, reconcileAcceptedCalls, settleRoomProvisioning,
-  type CallRow, type FriendCallRow,
+  callDeadline, deliverRing, expireCall, finishCall, readCall, reconcileAcceptedCalls, settleRoomProvisioning,
+  type CallEndKind, type CallRow, type FriendCallRow,
 } from "./calls/routes.js";
 import { PairLockScenario, type User } from "./pair-lock-harness.js";
 import { reserveProvisioning, type Media } from "./rooms/media.js";
@@ -45,6 +46,16 @@ describe("callDeadline (unit)", () => {
     expect(callDeadline({ kind: "mystery", state: "accepted", created_at: created, ring_expires_at: null, planned_end_at: null } as unknown as CallRow, config)).toBe(0);
     expect(callDeadline({ kind: "practice", state: "accepted", created_at: created, ring_expires_at: null, planned_end_at: null } as unknown as CallRow, config)).toBe(0);
     expect(callDeadline({ kind: "friend", state: "accepted", created_at: created, ring_expires_at: null, planned_end_at: null } as unknown as CallRow, config)).toBe(0);
+  });
+});
+
+describe("end_kind types (unit)", () => {
+  it("lets a stored row say legacy, which finishCall does not accept as a cause (F-T-041-645)", () => {
+    // Checked by `npm run typecheck`. Migration 027 writes 'legacy' on calls it ends.
+    const stored: CallRow["end_kind"] = "legacy";
+    // @ts-expect-error 'legacy' is not a cause the backend may give.
+    const cause: CallEndKind = "legacy";
+    expect([stored, cause]).toEqual(["legacy", "legacy"]);
   });
 });
 
@@ -107,6 +118,83 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     });
   const dbRow = async (id: string) =>
     (await suite.pool.query<Record<string, unknown>>("SELECT * FROM calls WHERE id = $1", [id])).rows[0]!;
+
+  // The table refuses a talk call without a planned end. The check is lifted for such a row, then the row is mended and the
+  // check put back.
+  const withoutStageCheck = async (run: () => Promise<void>) => {
+    const { rows: [check] } = await suite.pool.query<{ definition: string }>(`SELECT pg_get_constraintdef(oid) AS definition
+      FROM pg_constraint WHERE conname = 'calls_talk_stage_check' AND conrelid = 'calls'::regclass`);
+    await suite.pool.query("ALTER TABLE calls DROP CONSTRAINT calls_talk_stage_check");
+    try {
+      await run();
+    } finally {
+      await suite.pool.query(`UPDATE calls SET planned_end_at = created_at + interval '30 minutes'
+        WHERE kind <> 'friend' AND planned_end_at IS NULL`);
+      await suite.pool.query(`ALTER TABLE calls ADD CONSTRAINT calls_talk_stage_check ${check!.definition}`);
+    }
+  };
+  const dropPlannedEnd = (id: string) => suite.pool.query("UPDATE calls SET planned_end_at = NULL WHERE id = $1", [id]);
+
+  it("answers 404, never 500, for a practice call without a planned end, and a stored end stays (F-T-041-641, 662)", async () => {
+    const [a, b] = await s.users(2) as [User, User];
+    await withoutStageCheck(async () => {
+      const seeded = await seedPracticeCall(suite.pool, a.accountId, b.accountId);
+      await dropPlannedEnd(seeded.callId);
+      for (const send of [() => get(a, seeded.callId), () => act(a, seeded.callId, "end"), () => act(b, seeded.callId, "end")]) {
+        const reply = await send();
+        expect(reply.statusCode).toBe(404);
+        expect(reply.json()).toEqual({ error: "not_found" });
+      }
+      expect(await dbRow(seeded.callId)).toMatchObject({ state: "ended", end_kind: "lost" });
+    });
+  });
+
+  it("reads an open call and a call without a planned end as ended (F-T-041-642, 663)", async () => {
+    const [a, b, c, d] = await s.users(4) as [User, User, User, User];
+    await withoutStageCheck(async () => {
+      const open = await seedPracticeCall(suite.pool, a.accountId, b.accountId, { kind: "open" });
+      const timeless = await seedPracticeCall(suite.pool, c.accountId, d.accountId);
+      await dropPlannedEnd(timeless.callId);
+      expect((await readCall(suite.pool, open.callId, a.accountId, 120)).state).toBe("ended");
+      expect((await readCall(suite.pool, timeless.callId, c.accountId, 120)).state).toBe("ended");
+    });
+  });
+
+  it("one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663)", async () => {
+    const [a, b, c, d, e, f] = await s.users(6) as [User, User, User, User, User, User];
+    await withoutStageCheck(async () => {
+      // Rooms are ready, so only the deadline can pick these calls up.
+      const ready = { roomReadyAt: new Date() };
+      const open = await seedPracticeCall(suite.pool, a.accountId, b.accountId, { ...ready, kind: "open" });
+      const timeless = await seedPracticeCall(suite.pool, c.accountId, d.accountId, ready);
+      await dropPlannedEnd(timeless.callId);
+      const due = await seedPracticeCall(suite.pool, e.accountId, f.accountId, {
+        ...ready, createdAt: new Date(Date.now() - 120_000), acceptedAt: new Date(Date.now() - 90_000),
+        plannedEndAt: new Date(Date.now() - 1_000),
+      });
+      // The sweep takes them in this order.
+      for (const [call, minutes] of [[open, 30], [timeless, 20], [due, 10]] as const) {
+        await suite.pool.query("UPDATE calls SET room_retry_at = clock_timestamp() - $2 * interval '1 minute' WHERE id = $1",
+          [call.callId, minutes]);
+      }
+      // Deleting an expired report is a later step of the same pass.
+      await suite.pool.query(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
+        VALUES ('rpt_t041_later_step', $1, $2, 'profile', 'other', clock_timestamp() - interval '2 days',
+          clock_timestamp() - interval '1 day')`, [a.accountId, b.accountId]);
+      const worker = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media, maintenance: true,
+        log: () => undefined });
+      try {
+        await worker.ready();
+        await s.until("the report clean-up", async () =>
+          !(await suite.pool.query("SELECT 1 FROM reports WHERE id = 'rpt_t041_later_step'")).rowCount);
+      } finally {
+        await worker.close();
+      }
+      expect(await dbRow(open.callId)).toMatchObject({ state: "ended", end_kind: "lost" });
+      expect(await dbRow(timeless.callId)).toMatchObject({ state: "ended", end_kind: "lost" });
+      expect(await dbRow(due.callId)).toMatchObject({ state: "ended", end_kind: "time_up" });
+    });
+  }, 30_000);
 
   it("serves TalkCallView with D-112 marker rules and 404 for strangers", async () => {
     const [caller, callee, stranger] = await s.users(3) as [User, User, User];
@@ -190,8 +278,8 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
   });
 
   it("ends practice calls by planned end (time_up) and by block (lost), freeing both people", async () => {
-    const [a, b, c] = await s.users(3) as [User, User, User];
-    const [ab, bc] = [await s.callEnabled(a, b), await s.callEnabled(b, c)];
+    const [a, b, c, d] = await s.users(4) as [User, User, User, User];
+    const [ab, bc, ad] = [await s.callEnabled(a, b), await s.callEnabled(b, c), await s.callEnabled(a, d)];
     const setup = s.role("setup");
 
     // Planned end via reconcileAcceptedCalls maintenance pass (roomReadyAt set so only the CASE deadline picks it up).
@@ -218,6 +306,7 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     expect(blkRow.end_kind).toBe("lost");
     expect(blkRow.ended_at).toBeInstanceOf(Date);
     expect((await s.send(setup, "POST", "/v1/calls", b, { friendshipId: bc })).statusCode).toBe(201);
+    expect((await s.send(setup, "POST", "/v1/calls", a, { friendshipId: ad })).statusCode).toBe(201);
     expect(ab).toBeTruthy();
   });
 
@@ -256,19 +345,53 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     const ab = await s.callEnabled(a, b);
     const setup = s.role("setup");
     await s.send(setup, "PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours: null });
-    const started = await s.send(setup, "POST", "/v1/calls", a, { friendshipId: ab });
-    expect(started.statusCode).toBe(201);
-    const ringBody = Call.parse(started.json());
-    expect(ringBody.state).toBe("ringing");
-    const accepted = await act(b, ringBody.id, "accept", viewHeaders);
+    // A new ring: its stored row, and the reply body that row must give, byte for byte.
+    const ring = async () => {
+      const started = await s.send(setup, "POST", "/v1/calls", a, { friendshipId: ab });
+      expect(started.statusCode).toBe(201);
+      const row = await dbRow(Call.parse(started.json()).id);
+      expect(row).toMatchObject({
+        kind: "friend", friendship_id: ab, talk_request_id: null, caller: a.accountId, callee: b.accountId, state: "ringing",
+        accepted_at: null, planned_end_at: null, ended_at: null, end_kind: null, accept_session_digest: null,
+      });
+      const view = {
+        id: row.id as string, friendshipId: ab, caller: a.accountId, callee: b.accountId, state: "ringing",
+        createdAt: (row.created_at as Date).toISOString(), ringExpiresAt: (row.ring_expires_at as Date).toISOString(),
+      };
+      expect(started.body).toBe(JSON.stringify(Call.parse(view)));
+      return { row, view };
+    };
+
+    const { row: ringing, view } = await ring();
+    const accepted = await act(b, view.id, "accept", viewHeaders);
     expect(accepted.statusCode).toBe(200);
-    expect(CallView.parse(accepted.json()).acceptedByThisSession).toBe(true);
-    const ended = await act(a, ringBody.id, "end");
+    expect(accepted.body).toBe(JSON.stringify(CallView.parse({ ...view, state: "accepted", acceptedByThisSession: true })));
+    const acceptedRow = await dbRow(view.id);
+    expect(acceptedRow).toEqual({
+      ...ringing, state: "accepted", accepted_at: expect.any(Date), room_ready_at: expect.any(Date), room_provisioned_once: true,
+      accept_session_digest: acceptDigest(view.id, tokenHashOf(b.sessionToken)),
+      room_nonce: rooms.get(view.id)!.nonce, room_sid: rooms.get(view.id)!.sid, room_retry_at: expect.any(Date),
+    });
+
+    const ended = await act(a, view.id, "end");
     expect(ended.statusCode).toBe(200);
-    expect(Call.parse(ended.json()).state).toBe("ended");
-    const row = await dbRow(ringBody.id);
-    expect(row.ended_at).toBeNull();
-    expect(row.end_kind).toBeNull();
+    expect(ended.body).toBe(JSON.stringify(Call.parse({ ...view, state: "ended" })));
+    // Migration 013's trigger clears the accept marker with the state.
+    expect(await dbRow(view.id)).toEqual({ ...acceptedRow, state: "ended", accept_session_digest: null });
+
+    const second = await ring();
+    await suite.pool.query(`UPDATE calls SET created_at = clock_timestamp() - interval '2 minutes',
+      ring_expires_at = clock_timestamp() - interval '1 minute' WHERE id = $1`, [second.view.id]);
+    const overdue = await dbRow(second.view.id);
+    const expiredView = {
+      ...second.view, state: "expired",
+      createdAt: (overdue.created_at as Date).toISOString(), ringExpiresAt: (overdue.ring_expires_at as Date).toISOString(),
+    };
+    expect((await get(b, second.view.id)).body).toBe(JSON.stringify(Call.parse(expiredView)));
+    const late = await act(b, second.view.id, "accept");
+    expect(late.statusCode).toBe(409);
+    expect(late.json()).toEqual({ error: "ring_expired" });
+    expect(await dbRow(second.view.id)).toEqual({ ...overdue, state: "expired" });
   });
 
   it("ringing the same friend while a practice call is live leaves the practice call alone", async () => {
