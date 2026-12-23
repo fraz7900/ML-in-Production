@@ -16,6 +16,8 @@ import { z } from "zod";
  */
 export const PATHS = {
   accounts: "/v1/accounts",
+  session: "/v1/session",
+  sessionRenew: "/v1/session/renew",
   discovery: "/v1/discovery",
   catalog: "/v1/catalog",
   myProfile: "/v1/me/profile",

@@ -171,8 +171,9 @@ export class SessionStore {
     return created;
   }
 
-  /** The saved session, or null when absent, corrupt or expired (a bad value is discarded). */
-  load(now: Date): Promise<StoredSession | null> {
+  /** The saved session, or null when absent or corrupt (a bad value is discarded; stored expiry is only a hint). */
+  load(now?: Date): Promise<StoredSession | null> {
+    void now;
     return this.queue.run(async () => {
       await this.completePendingCleanup(); // a failure rejects: nothing is restored while a cleanup is unfinished
       await this.migrateToDeviceOnly();
@@ -180,12 +181,24 @@ export class SessionStore {
       if (raw === null) return null;
       const parsed = parseJson(raw);
       const session = StoredSession.safeParse(parsed);
-      if (!session.success || Date.parse(session.data.expiresAt) <= now.getTime()) {
+      if (!session.success) {
         await this.deleteKeys(true, unique([accountIdOf(parsed)]));
         return null;
       }
       this.live = session.data;
       return session.data;
+    });
+  }
+
+  /** Updates `expiresAt` next to the same token, only while that session is still live. */
+  updateExpiry(sessionToken: string, expiresAt: string): Promise<boolean> {
+    return this.queue.run(async () => {
+      if (this.live?.sessionToken !== sessionToken) return false;
+      const updated = StoredSession.parse({ ...this.live, expiresAt });
+      this.live = updated;
+      if (this.recordMayRemain) await this.pinOwnerlessRecord();
+      await this.storage.setItem(SESSION_KEY, JSON.stringify(updated));
+      return true;
     });
   }
 

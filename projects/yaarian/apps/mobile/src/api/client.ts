@@ -16,6 +16,7 @@ import {
   FriendRequestCreate,
   RegisterRequest,
   RegisterResponse,
+  RenewSessionResponse,
   Report,
   SendChatMessage,
   ChatMessage,
@@ -47,7 +48,7 @@ export interface ApiClientOptions {
 type QueryValue = string | readonly string[];
 
 export interface RequestSpec<T> {
-  method: "GET" | "POST" | "PUT";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
   /** Already validated with the shared request schema. */
   body?: unknown;
@@ -170,6 +171,25 @@ export class ApiClient {
       body: RegisterRequest.parse(input),
       response: RegisterResponse,
       authenticated: false,
+    });
+  }
+
+  /** Bodyless `POST /v1/session/renew`: moves expiry forward for the current token without rotating it. */
+  async renewSession(): Promise<RenewSessionResponse> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.sessionRenew,
+      response: RenewSessionResponse,
+    });
+  }
+
+  /** Bodyless `DELETE /v1/session`: ends the current session on the server (204 No Content). */
+  async deleteSession(signal?: AbortSignal): Promise<void> {
+    return await this.request({
+      method: "DELETE",
+      path: PATHS.session,
+      response: null,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
