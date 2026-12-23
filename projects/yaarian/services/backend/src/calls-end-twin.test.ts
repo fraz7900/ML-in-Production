@@ -3,10 +3,13 @@
 // block. Everything the other person gets is compared as a whole: events and pushes in their order, then GET, each of the four
 // actions, a room token and a report.
 import type { FriendRequest } from "@yaarian/shared";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
+import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
+import { retryRoomCleanup } from "./rooms/media.js";
+import type { Services } from "./services.js";
 import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -28,7 +31,9 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
   beforeAll(async () => { suite = await isolatedDatabase(); }, 20_000);
   // Each test closes its app: a ring sweep left running would take the next test's ring and send its events elsewhere.
   afterEach(async () => { for (const close of open.splice(0).reverse()) await close(); }, 20_000);
-  afterAll(async () => { await suite?.close(); }, 20_000);
+  // The closings make more accounts than the registration limit allows.
+  const limit = vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+  afterAll(async () => { limit.mockRestore(); await suite?.close(); }, 20_000);
 
   // `maintenance` starts the ring sweep: only the ring that runs out by itself needs it.
   async function start(maintenance = false) {
@@ -106,6 +111,29 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
     expect(ordinary.looks[0]!.body.state).toBe(state);
     expect(await record(app, setup, byCaller, blocks(app))).toStrictEqual(ordinary);
+  });
+
+  // S5c3 (design section 6): the closing of an account is compared the same way. It records the room and leaves the close to
+  // the maintenance pass, which runs every second: until then the other person's hang-up answers 503.
+  const cleanup = () => retryRoomCleanup({ pool: suite.pool, media: idleMedia, warnRoomCleanup: () => undefined } as unknown as Services);
+  const closes = (app: Started): Act => async (actor) => {
+    expect((await (await app.people.closing(actor))()).statusCode).toBe(201);
+    await cleanup();
+  };
+
+  it.each([
+    ["friend ringing, the caller cancels or closes the account", "ringing", true, "cancel", "call.cancelled"],
+    ["friend ringing, the callee declines or closes the account", "ringing", false, "decline", "call.declined"],
+    ["friend call, the caller hangs up or closes the account", "accepted", true, "end", "call.ended"],
+    ["friend call, the callee hangs up or closes the account", "accepted", false, "end", "call.ended"],
+    ["practice call, the caller hangs up or closes the account", "practice", true, "end", "call.ended"],
+    ["practice call, the callee hangs up or closes the account", "practice", false, "end", "call.ended"],
+  ] as const)("%s: the other person gets the same", async (_name, kind, byCaller, name, type) => {
+    const app = await start();
+    const setup = () => kind === "practice" ? app.people.practiceCall() : app.people.friendCall(kind);
+    const ordinary = await record(app, setup, byCaller, does(app, name));
+    expect(ordinary.events.map((event) => event.type)).toEqual([type]);
+    expect(await record(app, setup, byCaller, closes(app))).toStrictEqual(ordinary);
   });
 
   // The one wanted difference (design section 3, row 23; D-363): an open friend request between the two ends with the block.

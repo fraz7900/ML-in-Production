@@ -5,14 +5,17 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
-import type { Pool, PoolClient } from "pg";
+import type { PoolClient } from "pg";
 
 import { Admission } from "../admission.js";
+import { endLiveCall } from "../calls/end.js";
+import type { CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockAccountForStatus, one } from "../db.js";
-import { change, type Deliver, type Delivery } from "../delivery.js";
+import { change, type Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
+import type { Services } from "../services.js";
 import { deadlineAfter, remainingMs } from "./deadline.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
@@ -44,7 +47,7 @@ class NeedsSlot extends Error {}
 
 // The registrations of one server. Events go out after the commit only, when the keys are free again. `signal` is that of
 // the client: one that has gone no longer waits for a slot.
-export function registrar(pool: Pool, delivery: Delivery, secret: string) {
+export function registrar(services: Services) {
   const slots = new Admission(REPLACEMENT_SLOTS);
   return async (input: Registration, signal: AbortSignal, budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> => {
     const deadline = deadlineAfter(budgetMs);
@@ -53,7 +56,7 @@ export function registrar(pool: Pool, delivery: Delivery, secret: string) {
       for (let restarts = 0; restarts <= MAX_RESTARTS;) {
         const slotted = release !== undefined;
         try {
-          return await change(pool, (db, deliver) => attempt({ db, deliver, delivery, secret, slotted }, input),
+          return await change(services.pool, (db, deliver) => attempt({ db, deliver, services, slotted }, input),
             Math.floor(remainingMs(deadline)));
         } catch (error) {
           // A phone with an account: wait for a slot without a connection, then read everything again.
@@ -70,7 +73,7 @@ export function registrar(pool: Pool, delivery: Delivery, secret: string) {
 }
 
 // One transaction of a registration: its connection, what it sends after the commit, and whether it may replace.
-interface Attempt { db: PoolClient; deliver: Deliver; delivery: Delivery; secret: string; slotted: boolean }
+interface Attempt { db: PoolClient; deliver: Deliver; services: Services; slotted: boolean }
 
 // Only a living account keeps the hash of its phone, so there is at most one.
 const findByPhone = (db: PoolClient, installHash: string) =>
@@ -96,14 +99,14 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
   return replaceAccount(tx, input, old);
 }
 
-async function replaceAccount({ db, deliver, delivery, secret }: Attempt, input: Registration,
-  old: Living): Promise<Outcome> {
+async function replaceAccount(tx: Attempt, input: Registration, old: Living): Promise<Outcome> {
+  const { db, deliver, services: { config, delivery } } = tx;
   if (old.status !== "active") throw new HttpError(403, "suspended");
   const { used, recent } = await usage(db, old.id);
   // Before the question, so that nobody is asked to give an account up and then refused.
   if (recent >= USED_ACCOUNTS_LIMIT) throw new HttpError(429, "rate_limited");
   if (used) {
-    const value = existingValue(secret, old.id);
+    const value = existingValue(config.DISCOVERY_CURSOR_SECRET, old.id);
     // Both are 43 characters: the route refused anything else.
     const named = input.closeAccount !== undefined && timingSafeEqual(Buffer.from(input.closeAccount), Buffer.from(value));
     if (!named) return { kind: "confirm", value };
@@ -125,7 +128,19 @@ async function replaceAccount({ db, deliver, delivery, secret }: Attempt, input:
   if (!response) throw new HttpError(409, "conflict");
   await carryOver(db, old.id, response.accountId);
   await endRequestsOf(db, deliver, delivery, old.id);
+  await endCallOf(tx, old.id); // the last step that can wait (design of S6)
   return { kind: "created", response };
+}
+
+// The closed account's one live call ends as by its own hang-up, cancel or decline (D-364 (a)). No pair key: its account
+// key is held exclusive, and a pair's act on the call holds it shared. A writer that holds the row without a key (a room
+// repair, the ring sweep) is not waited for: the must-end loop ends that call.
+async function endCallOf({ db, deliver, services }: Attempt, accountId: string): Promise<void> {
+  const call = await one<CallRow>(db, `
+    SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1) FOR UPDATE SKIP LOCKED
+  `, [accountId]);
+  // The time after the row is locked: a ring that ran out meanwhile is `expired`, not cancelled or declined.
+  if (call) await endLiveCall(db, deliver, services, call, await dbNow(db), { cause: "hangup", by: accountId, closeRoom: "later" });
 }
 
 // What protects people goes on with the phone (D-349, D-350): blocks against the old account and its own, and its

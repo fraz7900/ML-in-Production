@@ -1,7 +1,7 @@
 // T-041 S5a: people and calls for the ending tests. Friend calls go through the real routes; a practice call is seeded.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
-import { FriendRequest, RegisterResponse } from "@yaarian/shared";
+import { CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, FriendRequest, RegisterResponse } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
 import type { Pool } from "pg";
 
@@ -78,5 +78,19 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
       client.release();
     }
   };
-  return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld };
+  // The closing of an account (T-048): its phone registers again and, if the account was used, names it. Returns the act,
+  // to be run when the test wants it.
+  const closing = async (who: Person, handle = `end_${++counter}`) => {
+    const installId = randomUUID();
+    await pool.query("UPDATE accounts SET install_hash = $2 WHERE id = $1",
+      [who.accountId, createHash("sha256").update(installId).digest("hex")]);
+    const payload = { installId, handle, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true };
+    return async () => {
+      const first = await send("POST", "/v1/accounts", undefined, payload);
+      const value = first.headers[EXISTING_ACCOUNT_HEADER.toLowerCase()];
+      return value === undefined ? first : app.inject({ method: "POST", url: "/v1/accounts", payload,
+        headers: { [CLOSE_ACCOUNT_HEADER]: String(value) } });
+    };
+  };
+  return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld, closing };
 }

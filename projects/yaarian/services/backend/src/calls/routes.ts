@@ -10,7 +10,7 @@ import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
 import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, snapshot, transact, type Account, type Db } from "../db.js";
-import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
+import { change, type Deliver, keyedAuthorize } from "../delivery.js";
 import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
@@ -172,9 +172,14 @@ function acceptRefusal(reason: CallIneligibleReason): HttpError {
     ? new HttpError(409, reason, true) : new HttpError(409, "not_accepted", true, reason);
 }
 
-function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
+function expired(services: Services, deliver: Deliver, row: FriendCallRow): void {
+  const { delivery } = services;
+  const pool = services.sendPool ?? services.pool;
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
-  deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id }));
+  // Never to a closed account: its phone has the new account by then (T-041 S5c3). Asked when the push goes out, so a
+  // closing after the expiry counts too.
+  deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id },
+    async () => (await pool.query("SELECT 1 FROM accounts WHERE id = $1 AND status <> 'closed'", [account])).rowCount === 1));
 }
 
 export function callDeadline(call: CallRow, config: Config): number {
@@ -222,7 +227,7 @@ export async function expireCall(db: PoolClient, services: Services, deliver: De
   const updated = await one<CallRow>(db, "UPDATE calls SET state = 'expired' WHERE id = $1 AND state = 'ringing' RETURNING *", [call.id]);
   if (!updated) throw new Error(`expireCall updated no row for ${call.id}`);
   await closeCallRoom(db, deliver, services, call.id, closeRoom);
-  expired(services.delivery, deliver, call);
+  expired(services, deliver, call);
   return updated;
 }
 
@@ -236,7 +241,7 @@ export async function expireRingingCalls(services: Services): Promise<void> {
     `);
     for (const call of rows) {
       await recordRoomCleanup(db, call.id); // no close here: the sweep must not wait for LiveKit (F-T-041-401)
-      expired(services.delivery, deliver, call);
+      expired(services, deliver, call);
     }
   });
 }

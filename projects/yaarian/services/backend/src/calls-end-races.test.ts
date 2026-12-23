@@ -159,4 +159,43 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
       await pass();
     }, pass);
   });
+
+  // S5c3: the closing of the caller's account beside each writer. In a third of the rounds the writer starts first, in a
+  // third the closing, and in a third both at once. A row the writer holds is left to the loop.
+  let close: () => Promise<number> = async () => 0;
+  const besideClosing: Writer[] = [...besideLoop,
+    { name: "a second registration of the same phone", setup: () => people.practiceCall(), replies: [201], other: () => close() },
+    // The call already may not go on, so the loop and the closing both want to end it.
+    { name: "the must-end loop", replies: [0],
+      setup: async () => {
+        const call = await people.practiceCall();
+        await pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [call.callee.accountId]);
+        return call;
+      },
+      other: async () => { await pass(); return 0; } },
+  ];
+  it.each(besideClosing)("the closing beside $name: one end, one event for each person, no deadlock", async (writer) => {
+    const replies = new Set<number>();
+    let at = 0;
+    const lead = (turn: number) => at % 3 === turn ? new Promise((resolve) => setTimeout(resolve, 60)) : undefined;
+    const setup = async () => {
+      const call = await writer.setup();
+      const run = await people.closing(call.caller);
+      close = () => status(run());
+      return call;
+    };
+    const other = async (call: Racing) => {
+      await lead(2);
+      const reply = await writer.other(call);
+      replies.add(reply);
+      return reply;
+    };
+    await rounds({ ...writer, setup, other }, async (_call, round) => {
+      at = round;
+      await lead(1);
+      expect(await close()).toBe(201);
+    }, pass);
+    // Both orders really happened: an accept is stored before the closing, or refused after it.
+    if (writer.name === "an accept") expect([...replies].sort()).toEqual([200, 409]);
+  });
 });

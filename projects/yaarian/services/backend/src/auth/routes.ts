@@ -35,8 +35,9 @@ export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
   return requestSession(pool, request).then((session) => session.accountId);
 }
 
-export function registerAuth(app: FastifyInstance, { pool, config, rate, delivery }: Services): void {
-  const register = registrar(pool, delivery, config.DISCOVERY_CURSOR_SECRET);
+export function registerAuth(app: FastifyInstance, services: Services): void {
+  const { pool, rate } = services;
+  const register = registrar(services);
   app.post("/v1/accounts", async (request, reply) => {
     const body = parse(RegisterRequest, request.body);
     // Its form is checked before the database is read; the value is never logged.

@@ -12,6 +12,7 @@ import { buildApp, createAppPool } from "../app.js";
 import { Delivery, EVENT_PROTOCOL } from "../delivery.js";
 import { expireRequests } from "../friends.js";
 import { PairLockScenario, tableLock, type Role } from "../pair-lock-harness.js";
+import type { Services } from "../services.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { REGISTRATION_BUDGET_MS, registrar } from "./replace.js";
 
@@ -321,7 +322,9 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     s.park(role, send(s, role, installId), behind);
 
   // The registrations of a server without the HTTP route, for a budget shorter than the route's.
-  const directly = () => registrar(db.pool, new Delivery(undefined, () => undefined), "s".repeat(32));
+  const serving = (pool: Pool) => ({ pool, config: { ...db.config, DISCOVERY_CURSOR_SECRET: "s".repeat(32) },
+    delivery: new Delivery(undefined, () => undefined) }) as unknown as Services;
+  const directly = () => registrar(serving(db.pool));
 
   it("gives up after its budget while somebody else replaces, writes nothing, and works the next time", async () => {
     expect(REGISTRATION_BUDGET_MS).toBe(5_000);
@@ -630,7 +633,7 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     const phones = Array.from({ length: 3 }, () => randomUUID());
     for (const phone of phones) await created(phone);
     const role = s.role("new");
-    const register = registrar(role.pool, new Delivery(undefined, () => undefined), "s".repeat(32));
+    const register = registrar(serving(role.pool));
     const { signal } = new AbortController();
     const replace = (phone: string, budgetMs: number) => register({ installHash: sha256(phone), handle: handle(),
       clientVersion: "1.0.0", termsVersion: "2026-12-16", closeAccount: undefined }, signal, budgetMs);
