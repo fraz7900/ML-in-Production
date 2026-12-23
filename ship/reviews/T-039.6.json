@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "79fb2529c0026cf1675c74fcca34948590363f11",
+  "base": "0ee72694f77651fd6a66c6fd40c65ee68cbb0612",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "28d8cd63-78cd-47e6-bdae-3f58c97025d4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:48:11.569459+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. PR #191 S1 head 79fb2529c0026cf1675c74fcca34948590363f11 against 0ee72694. Five open MINOR findings. No existing assertion weakened. Original touched Jest files passed 261/261 after the Metro retry. Typecheck and lint passed. All 576 rows matched the expected result and SDK address, 80 accepted and 496 refused. Each of four environments with each build flag had 72 cases. Only development and test with __DEV__ true accepted the exact local origins. Other combinations accepted only canonical secure DNS cases. One terminal slash was removed. Explicit default ports were treated as noncanonical per packages/shared/src/calls.ts:142-158. Full table in data/astra191b/results/matrix.csv and matrix.json. A blank address means no connect call. liveKitSignaling.ts:63-70 passes the checked origin through sdkMediaRoom.ts:24. For self-hosted signaling, livekit-client/src/room/CoreRoom.ts:862,937 and RTCEngine.ts:412,1833-1834,1920 store and reuse it on restart or resume. Reconnect was source-traced only. The actual Metro dev:false entry also passed all 15 tests in a copy with the VM global unchanged. Four touched mock suites (loopbackSignaling, liveKitSignaling, p2Fix96, p2-astra-96) detected 23 of 32 one-at-a-time omissions. Counts in data/astra191b/results/mutations.csv exclude six integration cases per run that imported the original adapter. Three unchanged controls passed 128/128 each. The nine survivors include four overlapping checks (explicit null, IP filter, empty host and final dot), local wss acceptance and four DNS rules. This measures the selected mobile tests only. All 28 logging and error tests passed against fixed dummy data and intercepted transports, including structured capture controls, immediate and delayed SDK failures, guard, token API and adapter errors. No dummy token or full address in captured console sinks or surfaced errors. SignalClient.ts:550-552,569 constructs a redacted URL including the origin for its internal info call, confirmed by spy. liveKitSignaling.ts:67 silences SDK output before connect. No device, native log, live reconnect, installed APK or server verification.",
+    "findings": [
+      {
+        "id": "F-T-039-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/releaseBundle.test.ts",
+        "line": 92,
+        "title": "The release refusal matrix runs only after changing the VM global",
+        "evidence": "The bundle reports dev=false at startup, but every negative case first sets the runtime global to true. The positive DNS case uses a different VM state. Run the refusal matrix before and after the write, resetting the context between runs. The release copy kept the initial global false and passed all 15 tests.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/liveKitSdkContainment.test.ts",
+        "line": 205,
+        "title": "Loopback log assertions discard structured fields and omit the address",
+        "evidence": "The new assertion checks only the synthetic credential. The existing observer at line 67 converts arguments with String. In the sink reproduction a plain object containing a marker produced only [object Object]. Capture structured arguments, including Error.message and stack, and check the credential and address in both logs and surfaced errors. This demonstrates a test limitation.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 150,
+        "title": "The real API test compares one expiry against two clocks",
+        "evidence": "The reply and call API use Date.now(), while signaling uses FakeClock fixed at 2026-12-16T12:00:00Z. The time reproduction sets Date.now() one minute earlier and the development case gets zero connections after a successful token request. With clocks aligned it passes. Mock Date.now with clock.now before constructing the runtime and restore it afterward.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-44",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 68,
+        "title": "No positive test protects documented local wss support",
+        "evidence": "The lifecycle document permits both schemes. Only negative cases use LOOPBACK_WSS. The wsOnly copy restricts local support to ws and still passes all 103 loopback tests. Adding the three wss addresses in both allowed environments passes on head (positive, 109/109) and fails six tests on the stricter copy (positiveWss). Include both arrays in the acceptance matrix.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-45",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 90,
+        "title": "Production DNS cases leave four hostname rules untested",
+        "evidence": "The copied mobile tests detected removal of productionHostnameError as a whole. All 128 retained tests still passed when each of maximum hostname length, DNS label shape, top-level label syntax and the localhost namespace rule was omitted separately. Add one secure DNS refusal per rule, with a valid DNS control. This is a mobile coverage gap, with no incorrect decision observed on head. The shared package suite was outside scope.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1b-mutations.csv",
+        "decision": null
+      }
+    ]
+  }
+}
