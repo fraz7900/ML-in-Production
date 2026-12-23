@@ -5229,3 +5229,9 @@ six are the recommended options"). The operator's message, quoted:
 - The server runs under the strict staging rules. A guard in front lets only the two test phones reach our API. Agents never log in to it and never see a key.
 - New backlog item before real servers: our server does not notice when LiveKit itself still accepts its well-known default keys. A small change with both reviews.
 - The five questions to the human (up to 5 dollars, a domain name, the region, the mobile networks, a second adult) are asked when the USB step has been measured, not now.
+
+## D-325 (2026-12-23, 04:17 EST): orchestrator, applying D-269: one last narrow pass on #197
+
+- #197 (tables for practice calls) at 4e98401d: fresh Opus PASS, fresh Astra FAIL. All seven earlier findings are closed. Two new MAJOR of one kind (F-T-041-421, 422): the new tables point to accounts and to call references, and if such an account was made by hand in SQL with a sentence as its id, that sentence stands in the new tables. The server never makes such ids; the slice's own rule says that the database refuses free text.
+- As in D-273, D-285, D-294 and D-296: ONE narrow pass on exactly these points (five small checks and their tests), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
+- It costs the merge tonight: the new version needs new GitHub checks (D-308, D-315).

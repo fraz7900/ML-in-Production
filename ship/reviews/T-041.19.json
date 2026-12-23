@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "4e98401dbc71c506280616563ecc4e107a04305c",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4b853fa9-039e-4c20-bfbc-6082236e792c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:17:37.989892+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 4e98401dbc71c506280616563ecc4e107a04305c. All seven r1 items resolved, two by documentation. 421 and 422 violate the literal S2 database rule via SQL-created parent IDs. Both paths were already present at 8d424063 and are new relative to PR base 3c78b407. No production regression or weakened assertion found in the fix. Known 381 and 382 excluded. Shape checks cannot establish who typed a conforming token.\nbash data/run197r2.sh ran only talk-schema (16/16) and review-r2 (5/5), --maxWorkers=1. Positive probes demonstrate the gaps. Logs in data/pr197-r2-main.log and data/pr197-r2-own.log. Ringing, missing or mismatched acceptance, simultaneous duplicate binding and final request updates refused. Direct accepted insertion remains possible. Rebinding an ended call to a second acceptance let a new call reuse the first. PR 197 explicitly assigns permanent binding, history and state transitions to server writers (203, 342). D-292 places per-person exclusion in S3.\nSix prior states, legacy friend writes and loader replay passed. 100000 ended calls survived. The heap changed on upgrade and stayed put on replay. All five probes including setup took 15.76s total, no isolated rewrite duration retained. ACCESS EXCLUSIVE on calls precedes FK locks. Live row then INSERT passed. Account write then calls read produced the expected 40P01 with successful retry. Use stop-then-start. db.ts sets 60s statement timeout. No production-scale bound, other suites, CI, #205 or later server behavior verified.",
+    "findings": [
+      {
+        "id": "F-T-041-341",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 10,
+        "title": "A request and its bound call can store a message as the request ID",
+        "evidence": "[ordinary mistake] The named check requires treq_ plus 22–64 base64url characters. My direct message insert failed on talk_requests_id_shape. The suite rejects a newline, wrong prefix and lengths 21 and 65, and accepts 22 and 64. The binding FK carries that shape into calls.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 54,
+        "title": "Deleting a pending request permits replacement under the same ID and key",
+        "evidence": "[ordinary mistake] Documentation resolution is sufficient for S2. The PR forbids server deletion and recreation under either ID or key and limits cleanup to old closed requests. The specified BEFORE UPDATE guard refused a final-row upsert in my test. It still cannot protect against removal and replacement of unbound rows. S6 must enforce retention. I did not delete rows.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 108,
+        "title": "A live practice call can lack an accepting session",
+        "evidence": "[ordinary mistake] The new check rejects a NULL digest on a live practice call. My UPDATE failed on calls_talk_session_check and the suite checks INSERT, ended calls and an accepted friend with NULL. Both non-friend kinds use the same condition.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-344",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 22,
+        "title": "UUID casing changes the result of requester-key deduplication",
+        "evidence": "[ordinary mistake] The SQL now accepts only lowercase v4 spelling. My fixed uppercase value was refused on talk_requests_key_shape. The suite checks requester-scoped uniqueness. The PR requires lower(key) for both writes and lookups in the future server.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-345",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 119,
+        "title": "The wider unique index can prevent upgrading a legacy SQL-only call ID",
+        "evidence": "[ordinary mistake] Documentation resolution is sufficient for contract IDs. My 2688-character SQL-only key fit 025, then migrate returned 54000 and rolled back talk_requests. The PR identifies the wider index and requires checking imports/manual rows before rollout. A retry alone cannot correct oversized data.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "Fourteen meaningful nullability removals and three missing indexes leave the constraint tests green",
+        "evidence": "[ordinary mistake] I copied the new catalog assertions and ran them against isolated changes. They detected all 14 independent nullable variants and each of three index renames. The assertions compare keys and predicates. Type checking is the separate known 381.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 331,
+        "title": "The digest-clearing test also passes when the digest was never stored",
+        "evidence": "[ordinary mistake] The test reads the exact digest before ending and checks NULL afterward. My independent read and UPDATE RETURNING confirmed both, and a live NULL update was refused.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 12,
+        "title": "Unshaped account references admit prose into requests, restrictions and attendance",
+        "evidence": "[ordinary mistake] The S2 brief bans free text in the new tables. accounts.id is unrestricted text (001_core.sql:2). My isolated test inserted accounts named “call me at the cafe” and “meet me by the river” and read both strings back in requester/recipient, practice caller/callee, restriction account_id and attendance account_id. None has AccountId shape. This requires malformed SQL/imported parent data. auth/routes.ts:44 generates opaque IDs. Validate account IDs on the new references or guarantee the parent shape before accepting them.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-422",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 73,
+        "title": "Attendance accepts a message as a call reference without a call",
+        "evidence": "[ordinary mistake] The S2 no-free-text rule also applies to attendance. I inserted “send me a message” directly into call_refs.id (022_call_refs.sql:11) and read it back as call_attendance.call_id with valid SIDs. This needs no calls row, so a check only on calls.id (known 382) cannot close this path. Require CallId shape at attendance or its reference source. No app route was demonstrated.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 304,
+        "title": "Random uppercase UUID fixture can have no letters",
+        "evidence": "[ordinary mistake] A UUID v4 can contain only digits. My probe inserted 00000000-0000-4000-8000-000000000000. Uppercasing leaves it unchanged, so the new random rejection fixture can very rarely insert successfully. Use a fixed v4 value containing A–F, as in the probe.",
+        "test": "data/astra197/review-r2.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
