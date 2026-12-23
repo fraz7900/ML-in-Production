@@ -22,7 +22,7 @@ no pending entry and nothing in flight starts no new request until it is attache
 
 The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
 one rule (F-T-033-621, 641): a failure that a screen says counts as read only once the person does something with it
-(tries again, sends a new report about the same person there, or closes the ended call). Going back is not reading
+(tries again, sends a new report about the same message or call there, or closes the ended call). Going back is not reading
 (D-360): a screen that goes away, by Back, another tab or being built again, hands it to the box; so does a screen that
 is already gone when the request fails. A failed block on a call
 is held by the scope: the ended call says it, also after the screen is built again, and the box takes over if another

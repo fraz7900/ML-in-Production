@@ -7,7 +7,7 @@
  * words claim neither (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
  *
  * The one rule for a failure that a screen says (F-T-033-621, 641): it counts as read only once the person does
- * something with it (tries again, sends a new report about the same person there, or closes the ended call). Going back
+ * something with it (tries again, sends a new report about the same message or call there, or closes the ended call). Going back
  * is not reading (D-360): a screen that goes away, whoever took it away, hands it to the box.
  */
 import type { AccountId, ReportContext } from "@yaarian/shared";
@@ -105,13 +105,13 @@ export class SafetyOutbox implements ScopeOwned {
 
   /**
    * Call when a request starts; give the number back if it fails. Trying again reads the older failure, and so does a
-   * new report from the same screen about the same person (642).
+   * new report from the same screen about the same message or call (642, 661).
    */
   started(request: SafetyRequest): number {
     const key = keyOf(request);
     const replaces = (item: Said) =>
       keyOf(item.request) === key ||
-      (request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context);
+      (request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
     return ++this.clock;
