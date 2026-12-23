@@ -1,6 +1,6 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { AccessibilityInfo, Platform, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
@@ -27,6 +27,15 @@ export interface SafetyTarget {
   messageId?: MessageId;
   callId?: CallId;
 }
+
+/** One line of the panel; `failed` is the request whose failure it says. */
+interface Line {
+  text: string | null;
+  failed: string | null;
+}
+type Lines = Readonly<Record<SafetyRequest["kind"], Line>>;
+const NO_LINE: Line = { text: null, failed: null };
+const NO_LINES: Lines = { block: NO_LINE, report: NO_LINE };
 
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
 function useShownFor(accountId: AccountId): (asked: AccountId) => boolean {
@@ -72,23 +81,29 @@ export function SafetyPanel({
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [lines, setLines] = useState<Lines>(NO_LINES);
 
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);
   onBlockedRef.current = onBlocked;
-  /** The request whose failure the notice below is about. */
-  const failed = useRef<string | null>(null);
-  const say = (text: string, failure: SafetyRequest | null = null) => {
-    failed.current = failure === null ? null : keyOf(failure);
-    setNotice(text);
+  /** The lines as they are now, for answers that arrive between two renders. */
+  const latest = useRef(lines);
+  const put = (kind: SafetyRequest["kind"], line: Line) => {
+    latest.current = { ...latest.current, [kind]: line };
+    setLines(latest.current);
+  };
+  /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
+  const say = (request: SafetyRequest, text: string, failure = false) => {
+    const changed = latest.current[request.kind].text !== text;
+    put(request.kind, { text, failed: failure ? keyOf(request) : null });
+    // Once only, and not where this screen no longer shows the person: the box says it then.
+    if (changed && Platform.OS === "ios" && shownFor(personOf(request))) AccessibilityInfo.announceForAccessibility(text);
   };
   useEffect(
     () =>
       outbox?.onSent((request, unseen) => {
-        if (failed.current === keyOf(request)) {
-          failed.current = null;
-          setNotice(null); // it has worked since: the old failure is not true any more
+        if (latest.current[request.kind].failed === keyOf(request)) {
+          put(request.kind, NO_LINE); // it has worked since: the old failure is not true any more
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -114,7 +129,7 @@ export function SafetyPanel({
   const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
     const seen = shownFor(personOf(request));
     outbox?.sent(request, !seen && blockFailureSeen === undefined);
-    say(done);
+    say(request, done);
     if (seen) after?.();
   };
 
@@ -127,7 +142,7 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
-        say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
+        say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
         unread(request, since);
         return;
       }
@@ -140,7 +155,7 @@ export function SafetyPanel({
     const since = outbox?.started(request) ?? 0;
     if ((await block(request.accountId)) === "failed" && !applied(request, since)) {
       onBlockFailed?.();
-      say(BLOCK_FAILED_TEXT, request);
+      say(request, BLOCK_FAILED_TEXT, true);
       unread(request, since);
       return;
     }
@@ -192,7 +207,8 @@ export function SafetyPanel({
           <Button label="Send report" disabled={category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
-      <Notice text={notice} />
+      <Notice text={lines.block.text} live />
+      <Notice text={lines.report.text} live />
     </View>
   );
 }

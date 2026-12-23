@@ -48,9 +48,14 @@ export function Field(props: TextInputProps & { label: string }) {
   );
 }
 
-export function Notice({ text, tone = "info" }: { text: string | null; tone?: "info" | "error" }) {
-  if (text === null) return null;
-  return <Text style={[styles.notice, tone === "error" && styles.error]}>{text}</Text>;
+/** `live`: always there, so that Android reads a new text out; iOS has no live region and needs an announcement. */
+export function Notice({ text, tone = "info", live = false }: { text: string | null; tone?: "info" | "error"; live?: boolean }) {
+  if (text === null && !live) return null;
+  return (
+    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error]}>
+      {text ?? ""}
+    </Text>
+  );
 }
 
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
