@@ -1,4 +1,5 @@
 /** T-033 S3b: when a sign-in may be renewed again (F-T-033-302, D-330) and a failing `loading` view (F-T-033-304). */
+import { jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, HOUR, iso, KEY } from "../test-support/pr200";
 import { sessionOf } from "../test-support/storageFakes";
@@ -10,8 +11,8 @@ const YEAR = 365 * DAY;
 const seed = { ...sessionOf("A"), expiresAt: iso(BASE + DAY) };
 const offline = async () => new Response(null, { status: 503 });
 
-/** An answer after which the hour applies (D-335): a 5xx or no network would block for a minute only. */
-const limited = async () => new Response(null, { status: 429 });
+/** An answer after which the hour applies (D-339: only a success). It leaves the sign-in due for renewal. */
+const limited = async () => jsonResponse({ expiresAt: iso(BASE + DAY) }, 200);
 
 /** A signed-in app whose forced attempt at start has already failed. */
 async function started() {

@@ -9,7 +9,6 @@ jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
 type Harness = ReturnType<typeof app>;
-const MINUTE = 60_000;
 const gone = () => new Response(null, { status: 204 });
 const unanswered = () => new Response(null, { status: 503 });
 const renewed = () => jsonResponse({ expiresAt: iso(BASE + 30 * DAY) }, 200);
@@ -34,17 +33,17 @@ async function started(renewal: () => Promise<Response> | Response, leftMs = DAY
   return h;
 }
 
-test("503 for ten minutes with the app simply open: ten attempts, then a 200 ends it", async () => {
+test("503 for ten minutes with the app simply open: a check every 16 seconds, then a 200 ends it", async () => {
   let online = false;
   const h = await started(() => (online ? renewed() : unanswered()));
   await leftOpen(h, 599);
-  expect(h.renewals()).toBe(10);
+  expect(h.renewals()).toBe(38);
   online = true;
   await leftOpen(h, 61);
-  expect(h.renewals()).toBe(11);
+  expect(h.renewals()).toBe(39);
   expect(pendingTimers(h)).toBe(0);
   await leftOpen(h, (2 * HOUR) / 1000);
-  expect(h.renewals()).toBe(11);
+  expect(h.renewals()).toBe(39);
 });
 
 test("a time-out is followed by a check as well", async () => {
@@ -55,25 +54,35 @@ test("a time-out is followed by a check as well", async () => {
   });
   await h.auth.load();
   await flush();
-  await leftOpen(h, 10);
+  await leftOpen(h, 10); // the time-out
   online = true;
-  await leftOpen(h, 61);
+  await leftOpen(h, 15);
+  expect(h.renewals()).toBe(1);
+  await leftOpen(h, 2); // 16 seconds after the attempt ended
   expect(h.renewals()).toBe(2);
   expect(pendingTimers(h)).toBe(0);
 });
 
-test("a 429 ends the checks", async () => {
+test("a success ends the checks, also one that leaves the sign-in due", async () => {
   let sent = 0;
-  const h = await started(() => (++sent === 1 ? unanswered() : new Response(null, { status: 429 })));
-  await leftOpen(h, 61);
+  const h = await started(() => (++sent === 1 ? unanswered() : jsonResponse({ expiresAt: iso(BASE + DAY) }, 200)));
+  await leftOpen(h, 17);
   expect(h.renewals()).toBe(2);
-  expect(pendingTimers(h)).toBe(0); // the 429 set no further check
+  expect(pendingTimers(h)).toBe(0); // the success set no further check
   await leftOpen(h, 600);
   expect(h.renewals()).toBe(2);
 });
 
-test("25 days left: one attempt at the start, no repeats and no timer", async () => {
-  const h = await started(unanswered, 25 * DAY);
+test.each([429, 403, 401])("a %d that is not our server's word is followed by a check", async (status) => {
+  const h = await started(() => new Response(null, { status }));
+  await leftOpen(h, 17);
+  expect(h.renewals()).toBe(2);
+  expect(pendingTimers(h)).toBe(1);
+  await h.auth.signOut();
+});
+
+test("30 days left: one attempt at the start, no repeats and no timer", async () => {
+  const h = await started(unanswered, 30 * DAY);
   expect(pendingTimers(h)).toBe(0);
   await leftOpen(h, 600);
   expect(h.renewals()).toBe(1);
@@ -82,8 +91,8 @@ test("25 days left: one attempt at the start, no repeats and no timer", async ()
 test("there is one pending check, also after an attempt that a return to the app made first", async () => {
   const h = await started(unanswered);
   expect(pendingTimers(h)).toBe(1);
-  h.clock.nowMs = BASE + MINUTE;
-  h.clock.monotonicMs = MINUTE;
+  h.clock.nowMs = BASE + 15_000;
+  h.clock.monotonicMs = 15_000;
   h.auth.onForeground();
   await flush();
   expect(h.renewals()).toBe(2);

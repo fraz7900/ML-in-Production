@@ -1,4 +1,4 @@
-/** The renewal through the real AppRoot and SignedInApp: the socket trigger, the check after a minute, a failing load. */
+/** The renewal through the real AppRoot and SignedInApp: the socket trigger, the check after 16 seconds, a failing load. */
 import { AppState } from "react-native";
 
 import { AppRoot } from "../App";
@@ -78,7 +78,7 @@ async function passes(ms: number): Promise<void> {
   await flush();
 }
 
-test("offline at the start, online after 20 seconds: a renewal follows within about a minute, without a return", async () => {
+test("offline at the start, online after 20 seconds: a renewal follows within about 15 seconds, without a return", async () => {
   const fresh = iso(Date.now() + 30 * DAY);
   let online = false;
   const app = await mountSignedIn(async () =>
@@ -88,19 +88,17 @@ test("offline at the start, online after 20 seconds: a renewal follows within ab
   online = true;
   app.socket.onopen!();
   await flush();
-  expect(app.sent.renewals).toBe(1); // still within the minute
-  await passes(42_000);
-  expect(app.sent.renewals).toBe(2);
+  expect(app.sent.renewals).toBe(2); // the check at 16 s; the socket, 4 s after it, is within the wait
+  await passes(13_000);
+  expect(app.sent.renewals).toBe(3);
   expect(app.expiry()).toBe(fresh);
 });
 
-test("363 the socket opening is a trigger of its own: after a 429 it renews once the hour is over", async () => {
+test("363 the socket opening is a trigger of its own: an hour after a success that left the sign-in due", async () => {
   const fresh = iso(Date.now() + 30 * DAY);
-  let status = 429;
-  const app = await mountSignedIn(async () =>
-    status === 200 ? jsonResponse({ expiresAt: fresh }, 200) : new Response(null, { status }),
-  );
-  status = 200;
+  let expiresAt = iso(Date.now() + DAY);
+  const app = await mountSignedIn(async () => jsonResponse({ expiresAt }, 200));
+  expiresAt = fresh;
   await passes(HOUR);
   app.socket.onclose!();
   await flush();

@@ -141,7 +141,7 @@ test("J1 a caller that joins a load whose subscriber throws is rejected too, and
 test.each([
   ["a proxy's HTML page", () => new Response("<html>login</html>", { status: 401 })],
   ["an empty body", () => new Response(null, { status: 401 })],
-])("W1 a wrong 401 with %s: the renewal ends the session, exactly as an ordinary request does", async (_name, reply) => {
+])("W1 a wrong 401 with %s: the renewal keeps the session (D-339), an ordinary request ends it", async (_name, reply) => {
   const viaRenewal = app({ seed: seedWith(25 * DAY), reply: async () => reply() });
   await viaRenewal.auth.load();
   await flush();
@@ -153,6 +153,6 @@ test.each([
   await flush();
   await viaRequest.auth.settled();
   const end = (h: typeof viaRenewal) => [h.auth.getView().state.kind, h.storage.data.has(KEY)];
-  expect(end(viaRenewal)).toEqual(["signedOut", false]);
+  expect(end(viaRenewal)).toEqual(["signedIn", true]);
   expect(end(viaRequest)).toEqual(["signedOut", false]);
 });

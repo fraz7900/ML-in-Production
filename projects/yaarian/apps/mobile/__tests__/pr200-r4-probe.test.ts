@@ -1,4 +1,7 @@
-/** PR #200 round 4 (Opus) probes, taken over in T-033 S3b: F-T-033-301 (P1, P2), 304 (P5), 302 (P7). */
+/**
+ * PR #200 round 4 (Opus) probes, taken over in T-033 S3b: F-T-033-301 (P1, P2), 304 (P5), 302 (P7).
+ * D-339 takes 301 back for the renewal: P1 now expects the session to be kept.
+ */
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, iso, KEY } from "../test-support/pr200";
 import { jsonResponse } from "../test-support/fixtures";
@@ -11,7 +14,7 @@ const seed = { ...sessionOf("A"), expiresAt: iso(BASE + DAY) };
 const unauthorized = () => jsonResponse({ error: "unauthorized" }, 401);
 const kind = (h: ReturnType<typeof app>) => [h.auth.getView().state.kind, h.storage.data.has(KEY)];
 
-test("P1 a 401 whose status arrived in time, with a body that never ends, still ends the session", async () => {
+test("P1 a 401 whose body does not end within the 10 seconds is no useful answer: the session is kept (D-339)", async () => {
   const stalled = () =>
     ({ status: 401, ok: false, headers: new Headers(), text: () => new Promise<string>(() => undefined) }) as unknown as Response;
   const h = app({ seed, reply: async () => stalled() });
@@ -20,7 +23,7 @@ test("P1 a 401 whose status arrived in time, with a body that never ends, still 
   h.clock.advance(10_000);
   await flush();
   await h.auth.settled();
-  expect(kind(h)).toEqual(["signedOut", false]);
+  expect(kind(h)).toEqual(["signedIn", true]);
 });
 
 test("P2 after a lost 401, the next ordinary request ends the session", async () => {
