@@ -7,17 +7,34 @@ Each time the app's screen was built it made a new controller for the sign-in, s
 
 ## What changes
 - **One owner for the running app** (`session/appOwner.ts`): controller, API client and session scope, one for each `SessionStore`. The app has one store. A screen only shows the owner.
-- **A screen that appears** gets the owner. The first one restores the sign-in; a later one counts as a return to the app, so a due renewal is tried. **A screen that goes** takes only its own listeners and its event socket with it.
-- A second screen with other origins or another fetch on the same store is a mistake of the caller and throws.
+- **A screen that appears** gets the owner. The first one restores the sign-in; a later one counts as a return to the app, so a due renewal is tried, and a saved sign-in that could not be read is read again (461). **A screen that goes** takes only its own listeners and its event socket with it.
+- **The controller decides which actions are allowed** (481, 482; table below). Two screens can be there at once and a button can be out of date.
+- A second screen with other origins or another fetch on the same store is a mistake of the caller and throws. The owner keeps its own copy of the three compared values (484).
+- A registration's sign-in is queued for saving before anybody is told, so a sign-out from inside that notification leaves nothing on the phone (483).
 - `stop()` and its rules from S3b are gone, and so is closing the scope at unmount.
 - **Sign-out** (425): only a 204 or our server's own 401 (body `unauthorized`) counts as confirmed; anything else shows the known message. The phone's sign-in is erased at once, as before, and the wait for the server stays within five seconds.
-- `docs/client-sync.md` sections 1 and 6 follow. `docs/call-lifecycle.md` gets a condition for switching calls on.
+- `docs/client-sync.md` sections 1 and 6 follow; the event socket is named as the screen's (485). `docs/call-lifecycle.md` gets a condition for switching calls on, including that without a screen no events arrive (462).
+
+## What an action does in the wrong state
+It does nothing: no request, nothing read or written on the phone, the view unchanged. The check is made in the step in which the action starts.
+
+| Action | Reading | Storage error | Signed out | Registering | Erasing | Erase failed | Signed in |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Register (Continue) | – | – | yes | – | – | – | – |
+| Sign out | yes | yes | – | – | – | – | yes |
+| Sign in again | yes | yes | – | – | – | – | – |
+| Try again (read) | – | yes | – | – | – | – | – |
+| Try again (erase) | – | – | – | – | – | yes | – |
+| A later screen appears | – | reads again | – | – | – | – | renewal if due |
+| Return to the app | – | – | – | – | – | – | renewal if due |
+
+The first screen starts the first read. Sign out and Sign in again also work while a read is under way, so that a "Try again" tapped just before does not bring the old sign-in back (482). Sign in again never ends a sign-in that is shown.
 
 ## Findings
-421, 443: the answer is saved and the next screen is signed in. 422: nothing is closed, a waiting change is still sent. 423: the old text naming Android "back" is gone with the code. 424, 441: one attempt at a time and at most four a minute across screens. 442: the next screen shows the message. 444: Continue is disabled only while the request is really running. 445: both test gaps closed. 425: as above.
+421, 443: the answer is saved and the next screen is signed in. 422: nothing is closed, a waiting change is still sent. 423: the old text naming Android "back" is gone with the code. 424, 441: one attempt at a time and at most four a minute across screens. 442: the next screen shows the message. 444: Continue is disabled only while the request is really running. 445: both test gaps closed. 425: as above. 461, 462, 481 to 485: as above.
 
 ## Limits
-- With no screen, a call would go on until a screen returns or the process ends. Calls and capture are off; `call-lifecycle.md` says they stay off until this is settled.
+- With no screen, a call would go on until a screen returns or the process ends, and a hang-up or block by the other person would not be heard. Calls and capture are off; `call-lifecycle.md` says they stay off until this is settled.
 - A request under way is still lost if the app's process ends.
 - Registration has no deadline of its own, so Continue stays disabled as long as the request runs.
 - 446 (follows D-339): a visit that ends before the next check, 16 seconds after a failed attempt or about 26 after a time-out, renews nothing.
@@ -42,18 +59,30 @@ Each time the app's screen was built it made a new controller for the sign-in, s
 | an unmount during a sign-out leaves the drain to finish | removed | the unmount touches no scope; 442 covers the sign-out across screens |
 | every mount of the app uses the same session store | kept | |
 
+Older tests changed because an action is now refused in the wrong state (481):
+
+| Test | Change |
+| --- | --- |
+| `pr200-r3-d294`, 284 "slow read superseded by registration" (two cases) and 261 G2 | **turned**: a registration can no longer start during the read, so it does nothing, no request is sent and the read decides |
+| `pr200-r4-gaps`, C5 | the read is superseded by a sign-out instead of a sign-in; what is asserted is unchanged |
+| `sessionRenewCheck`, "a new sign-in does not inherit the old check" | signs out before it registers; assertions unchanged |
+| `authController`, `behaviour`, `sessionBinding`, `sessionStore`, `signOutPersistence`, `unknownFields`, `s2AstraGuards` | they registered a controller that had never read the phone; they now load first; assertions unchanged |
+
 Other tests:
 - `t033-s3b-astra-r1`, the three 401 cases: one store and one fetch for both screens, and `mounts:[1,2]` is gone because the second screen sends no renewal. "Nobody signed out comes back" is unchanged.
 - `pr200-astra-r1`, test 243, the 401 case: a body that never ends is now "not confirmed" (425).
 - The r3 reviewer's tests are taken over. R4: the old screen now shows the same scope (it expected none). **R6 is turned**: our server's 401 to a request sent from the first screen ends the session, where it expected "stays signed in". There is one sign-in, and the server has said its token is dead. Replies file: the proxy's 401 to the sign-out now shows the message (425).
 - The Astra r2 script is not copied; its cases for 441, 442, 443 and 445 are in `sessionRemount.test.ts`. Its two cases that call `stop()` have no counterpart.
+- The S3c reviewers' cases are in `t033-s3c-r1.test.ts`. In the one with a slow restore and overlapping screens, the two buttons are now taken before the third screen appears, because that screen reads again by itself (461); what is asserted is unchanged.
+- `sessionActions.test.ts` holds the table above, every action in every state.
 
-## Checks at 5c169262
-- Mobile Jest: 141 suites, 1824 passed, 10 todo.
+## Checks at 0b0bbcef
+- Mobile Jest: 143 suites, 1883 passed, 10 todo.
 - `npm run typecheck`, `npm run lint`, `bash scripts/check.sh`: pass.
-- 15 rules of this slice were removed one at a time; each removal made tests fail.
+- The Opus reviewer's real-React harness: 31 of 31 pass. The Astra reviewer's cases: 6 of 7 pass as written; the seventh looks for a "Try again" button on a screen that now reads by itself (461).
+- Each new guard was removed once, and each removal made tests fail.
 
 ## Size
-About 190 changed lines of app code and docs. Tests: about 740 lines changed, 381 of them the reviewer's two files.
+About 230 changed lines of app code and docs. Tests: see the diff; most of the new lines are the reviewers' reproductions and the table.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
