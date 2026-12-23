@@ -39,7 +39,8 @@ test("F-T-039-1081: the test screen starts only against the backend on the same 
     else process.env.EXPO_PUBLIC_API_URL = url;
     const tree = mountShimmed(CallHarness, {}).render();
     expect([url, find(tree, AppRoot) !== undefined]).toEqual([url, starts]);
-    if (!starts) expect(find(tree, Notice)!.props.text).toMatch(/only talks to http:\/\/127\.0\.0\.1:3000/);
+    if (!starts) expect(find(tree, Notice)!.props.text).toBe("This build can't start: the test screen only works when the phone command on the computer starts it.");
+    // F-T-039-1267: no address on the screen.
   }
   process.env = before;
 });

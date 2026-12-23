@@ -27,7 +27,11 @@ async function entries(connection: Connection | undefined): Promise<{ report: un
     ]);
     if (report === undefined) return null;
     const list: Entry[] = [];
-    (report as { forEach: (visit: (value: Entry) => void) => void }).forEach((value) => list.push(value));
+    (report as { forEach: (visit: (value: Entry) => void) => void }).forEach((value) => {
+      // F-T-039-1264: with an entry that cannot be read, nothing of this connection is known.
+      if (typeof value !== "object" || value === null) throw new Error("unreadable");
+      list.push(value);
+    });
     return { report, list };
   } catch {
     return null; // the error text may name an address

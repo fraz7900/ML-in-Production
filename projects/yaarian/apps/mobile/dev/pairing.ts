@@ -93,10 +93,10 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
         refusals = 0;
       } catch (error) {
         // A refusal twice in a row will not get better; a single one can be the two phones crossing each other.
-        if (error instanceof ApiError && [403, 404, 409].includes(error.status) && error.code !== "not_warmed_up") {
-          refusals += 1;
-          if (refusals === 2) throw new Stopped(error.status === 404 ? "not_found" : "refused");
-        }
+        // F-T-039-1263: "in a row" is meant, so every other error starts the count anew.
+        const refusal = error instanceof ApiError && [403, 404, 409].includes(error.status) && error.code !== "not_warmed_up" ? error : null;
+        refusals = refusal === null ? 0 : refusals + 1;
+        if (refusal !== null && refusals === 2) throw new Stopped(refusal.status === 404 ? "not_found" : "refused");
         if (error instanceof Stopped && (error.reason !== "timeout" || Date.now() >= end)) throw error;
         if (error instanceof ApiError && error.code === "unauthorized") throw new Stopped("signed_out");
       } finally {

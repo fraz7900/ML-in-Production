@@ -2,9 +2,10 @@
  * T-039 S4.2a: what the test screen offers beside the app's own call screen. The call itself is the app's controller;
  * this only says whether Call may be offered (the server's word) and how long the present call has been connected.
  */
-import type { CallConsentState, Friendship } from "@yaarian/shared";
+import { CallConsentState, type Friendship } from "@yaarian/shared";
 
 import type { ApiClient } from "../src/api/client";
+import { PATHS } from "../src/api/endpoints";
 import { ApiError } from "../src/api/errors";
 import type { CallRuntime } from "../src/calls/callRuntime";
 import { startCallHandler } from "../src/calls/callScope";
@@ -17,26 +18,22 @@ export interface CallPanelView {
   /** Null unless connected. */
   seconds: number | null;
   heard: boolean;
+  /** F-T-039-1266: heard early in a long call; the reader also needs a tap in its last minute. */
+  askAgain: boolean;
   /** F-T-039-1142: not yet known whether both may call; "long" when that lasts. Null when it is known. */
   checking: "yes" | "long" | null;
   /** F-T-039-1123: the last call ended with a connection error. */
   lost: boolean;
 }
 
-/** Under the poll's 3 s: a read not answered by the next one's time is given up, so there are never two at once. */
-const READ_LIMIT_MS = 2_500;
+/** A request has no time limit of its own: one that has not come back by then is cancelled. */
+const READ_LIMIT_MS = 15_000;
 const LONG_MS = 10_000;
-
-/** A request has no time limit of its own, and the next read waits for this one. */
-function inTime<T>(work: Promise<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new ApiError("network", 0)), READ_LIMIT_MS);
-    work.then(resolve, reject).finally(() => clearTimeout(timer));
-  });
-}
+/** From minute four the hear button comes back for a five-minute call. */
+const ASK_AGAIN_SECONDS = 240;
 
 export interface CallPanelOptions {
-  api: Pick<ApiClient, "getCallConsent">;
+  api: Pick<ApiClient, "send">;
   runtime: CallRuntime;
   /** Null until pairing is ready. */
   friendship: Friendship | null;
@@ -55,8 +52,16 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
   let known = 0;
   let lastPhase = "idle";
   /** The call that is or was last connected. */
-  let connected: { gen: number; at: number; heard: boolean } | null = null;
-  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false, checking: null, lost: false };
+  let connected: { callId: string | null; at: number; heardAt: number | null } | null = null;
+  let view: CallPanelView = { canCall: false, calledBefore, refused, seconds: null, heard: false, askAgain: false, checking: null, lost: false };
+  /** F-T-039-1141: blocks on their way; a block counts from the tap. */
+  let blocking = 0;
+  const since = (at: number) => Math.floor((now() - at) / 1_000);
+  /** What is known is thrown away, and with it the answer of every read that has already begun. */
+  const forget = () => {
+    consent = null;
+    known = asked;
+  };
   let lost = false;
   let unknownSince: number | null = null;
   let reading = false;
@@ -71,8 +76,7 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     lastPhase = call.phase;
     // F-T-039-1141: a call that ends may have changed who may call (a block): ask again before Call is offered.
     if (call.phase !== before && (call.phase === "ended" || call.phase === "idle")) {
-      consent = null;
-      known = asked;
+      forget();
       if (call.endedReason === "blocked") refused = true;
       void refresh(true);
     }
@@ -80,18 +84,21 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     unknownSince = unknown ? (unknownSince ?? now()) : null;
     // F-T-039-1122: "connected" alone is this phone's own microphone; the other person counts from being in the room.
     const present = call.connected && call.peerAbsence === null;
-    if (present && connected?.gen !== call.gen) connected = { gen: call.gen, at: now(), heard: false };
+    if (present && connected?.callId !== call.callId) connected = { callId: call.callId, at: now(), heardAt: null };
     const shown = present ? connected : null;
+    const seconds = shown === null ? null : since(shown.at);
+    const heardAt = shown?.heardAt ?? null;
     if (call.phase === "ended") lost = call.endedReason === "connection_error";
     else if (call.phase !== "idle") lost = false;
     // F-T-039-1121: a ring that ran out stays "ended" with no call screen, so no Close; a new call clears it.
     const free = call.phase === "idle" || (call.phase === "ended" && !call.overlay);
     const next: CallPanelView = {
-      canCall: free && handler() !== undefined,
+      canCall: free && blocking === 0 && handler() !== undefined,
       calledBefore,
       refused,
-      seconds: shown === null ? null : Math.floor((now() - shown.at) / 1_000),
-      heard: shown?.heard ?? false,
+      seconds,
+      heard: heardAt !== null,
+      askAgain: heardAt !== null && heardAt < ASK_AGAIN_SECONDS && seconds! >= ASK_AGAIN_SECONDS,
       checking: unknownSince === null ? null : now() - unknownSince >= LONG_MS ? "long" : "yes",
       lost,
     };
@@ -105,10 +112,15 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     if (friendship === null) return;
     const mine = ++asked;
     let answer: CallConsentState | null = null;
+    // F-T-039-1144: `getCallConsent` takes no signal, so the same request is sent here, and can be cancelled.
+    const cancel = new AbortController();
+    const limit = setTimeout(() => cancel.abort(), READ_LIMIT_MS);
     try {
-      answer = await inTime(api.getCallConsent(friendship.id));
+      answer = await api.send({ method: "GET", path: PATHS.callConsent(friendship.id), response: CallConsentState, signal: cancel.signal });
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== "not_found") return;
+    } finally {
+      clearTimeout(limit);
     }
     if (mine <= known) return;
     known = mine;
@@ -139,11 +151,26 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     getSnapshot: () => view,
     call: () => handler()?.(),
     heard: () => {
-      if (connected !== null) connected = { ...connected, heard: true };
+      if (connected !== null) connected = { ...connected, heardAt: since(connected.at) };
       update();
     },
     /** Returns the stop. */
     start: (): (() => void) => {
+      const blockPeer = controller.blockPeer;
+      // F-T-039-1141: no Call while a block is on its way; after it, ask the server anew, whatever became of it.
+      const counted: typeof blockPeer = async (peerId) => {
+        blocking += 1;
+        forget();
+        update();
+        const result = await blockPeer.call(controller, peerId);
+        blocking -= 1;
+        forget();
+        if (result === "ok") refused = true;
+        void refresh(true);
+        update();
+        return result;
+      };
+      controller.blockPeer = counted;
       const unsubscribe = controller.subscribe(update);
       const clock = setInterval(update, 1_000);
       const poll = setInterval(() => void refresh(), pollMs);
@@ -153,6 +180,7 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
         unsubscribe();
         clearInterval(clock);
         clearInterval(poll);
+        if (controller.blockPeer === counted) controller.blockPeer = blockPeer;
       };
     },
   };

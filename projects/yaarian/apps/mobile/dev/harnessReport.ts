@@ -4,6 +4,7 @@
  * each writes its line and then does what it did before. `src/` is not changed for it.
  */
 import type { CallController } from "../src/calls/CallController";
+import type { CallRuntime } from "../src/calls/callRuntime";
 import { createLineWriter, type LineFields } from "./harnessLine";
 
 type CallSnapshot = ReturnType<CallController["snapshot"]>;
@@ -16,6 +17,7 @@ type Reading = Extract<LineFields, { k: "reading" }>;
 export type Sample = Omit<Reading, "k" | "c" | "s">;
 
 const READING_MS = 5_000;
+const UNREAD: Sample = { up: null, down: null, bytesUp: null, bytesDown: null, energy: null, mic: null };
 
 export function phaseOf(snapshot: CallSnapshot): Phase | null {
   switch (snapshot.phase) {
@@ -46,10 +48,20 @@ export function createReport(write = createLineWriter(), now: () => number = () 
   const phase = (p: Phase, why: Why = null) => write({ k: "phase", p, c, why });
   const tap = (b: Tap) => write({ k: "tap", c, b });
 
-  /** Returns the stop, which also gives the controller its own actions back. */
-  const watch = (controller: CallController, read: () => Promise<Sample>): (() => void) => {
+  /**
+   * Returns the stop, which also gives the controller its own actions back. `runtime`: so that the session's own
+   * teardown, which hangs up too, writes no tap (F-T-039-1265).
+   */
+  const watch = (controller: CallController, read: () => Promise<Sample>, runtime?: Pick<CallRuntime, "finish">): (() => void) => {
     const original = { accept: controller.accept, hangUp: controller.hangUp, blockPeer: controller.blockPeer };
-    let gen: number | null = null;
+    const finish = runtime?.finish;
+    let closing = false;
+    if (runtime !== undefined && finish !== undefined) {
+      runtime.finish = () => {
+        closing = true;
+        return finish();
+      };
+    }
     let last: Phase | null = null;
     let endedHere = false;
     let connectedAt: number | null = null;
@@ -57,7 +69,10 @@ export function createReport(write = createLineWriter(), now: () => number = () 
 
     const reading = (call: number, since: number) => {
       const s = Math.floor((now() - since) / 1_000);
-      void read().then((sample) => write({ k: "reading", c: call, s, ...sample }));
+      // F-T-039-1264: no error of a reading leaves the report; what cannot be read is null.
+      void read()
+        .catch(() => UNREAD)
+        .then((sample) => write({ k: "reading", c: call, s, ...sample }));
     };
     const stopTimer = () => {
       if (timer !== null) clearInterval(timer);
@@ -67,23 +82,27 @@ export function createReport(write = createLineWriter(), now: () => number = () 
     const update = () => {
       const snapshot = controller.snapshot();
       const next = phaseOf(snapshot);
-      if (next === null) return;
-      if (snapshot.gen !== gen) {
-        gen = snapshot.gen;
-        c = (c ?? 0) + 1;
+      if (next === null) {
         last = null;
+        return;
+      }
+      // F-T-039-1261: a call is one from leaving idle or ended to its end; the controller's `gen` counts inner steps.
+      if (next !== "ended" && (last === null || last === "ended")) {
+        c = (c ?? 0) + 1;
         endedHere = false;
         connectedAt = null;
         stopTimer();
       }
-      if (next === last) return;
+      // F-T-039-1262 (D-435): once connected, a short drop of either side writes no new phase.
+      if (next === last || (next === "connecting" && connectedAt !== null)) return;
       last = next;
       phase(next, next === "ended" ? endedWhy(snapshot.endedReason, endedHere) : null);
       const call = c!;
       if (next === "connected" && connectedAt === null) {
         const since = now();
         connectedAt = since;
-        timer = setInterval(() => phaseOf(controller.snapshot()) === "connected" && reading(call, since), READING_MS);
+        // Readings go on while the other person is gone for a moment: the bytes and the energy show it (D-435).
+        timer = setInterval(() => controller.snapshot().connected && reading(call, since), READING_MS);
       }
       if (next === "ended" && connectedAt !== null) {
         stopTimer();
@@ -96,7 +115,7 @@ export function createReport(write = createLineWriter(), now: () => number = () 
       original.accept.call(controller, at, callId);
     };
     controller.hangUp = (at, callId) => {
-      tap("end");
+      if (!closing) tap("end");
       endedHere = true;
       original.hangUp.call(controller, at, callId);
     };
@@ -113,6 +132,7 @@ export function createReport(write = createLineWriter(), now: () => number = () 
       unsubscribe();
       stopTimer();
       Object.assign(controller, original);
+      if (runtime !== undefined && finish !== undefined) runtime.finish = finish;
     };
   };
 

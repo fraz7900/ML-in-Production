@@ -29,6 +29,7 @@ export const REFUSED_TEXT =
 /** F-T-039-1123: a sound session that started too slowly refuses every later call until the app is closed. */
 export const LOST_TEXT = "If this happens twice, close the app and open it again.";
 export const HEAR_LABEL = "I hear the other side";
+export const HEAR_AGAIN_TEXT = "Still hearing the other side? Tap once more.";
 /** Without friends the app's call screen says "Your friend": no handle is shown. */
 const NO_FRIENDS: readonly never[] = [];
 
@@ -81,7 +82,7 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
 
   // Once for the session's runtime: lines for the call's phases, the readings and the taps on the call screen.
   useEffect(
-    () => (runtime === null ? undefined : report.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }))),
+    () => (runtime === null ? undefined : report.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }), runtime)),
     [runtime],
   );
 
@@ -139,7 +140,8 @@ export function CallNotices({ panel, runtime, scope }: { panel: Panel; runtime: 
       {view.seconds === null ? null : (
         <Row>
           <Text>{clockText(view.seconds)}</Text>
-          {view.heard ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={() => {
+          {view.askAgain ? <Text>{HEAR_AGAIN_TEXT}</Text> : null}
+          {view.heard && !view.askAgain ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={() => {
             report.tap("hear");
             panel.heard();
           }} />}

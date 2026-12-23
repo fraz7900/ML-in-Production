@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { createCallPanel } from "../dev/callPanel";
+import { createLineWriter } from "../dev/harnessLine";
+import { createReport } from "../dev/harnessReport";
 import { ApiError } from "../src/api/errors";
 import { createAudioQueue } from "../src/calls/audioQueue";
 import { callRuntimeFor } from "../src/calls/callScope";
@@ -65,8 +67,13 @@ async function world(capture: { captureEnabled?: boolean } = { captureEnabled: t
     const bus = new EventBus();
     buses.set(me, bus);
     const api = {
-      send: send(me),
-      block: async () => {
+      // As the real client: the consent read is a `send`, and an aborted request fails like a lost connection.
+      send: async (spec: { method: string; path: string; body?: unknown; signal?: AbortSignal }): Promise<unknown> => {
+        if (!spec.path.endsWith("/call-consent")) return send(me)(spec);
+        const aborted = new Promise<never>((_resolve, reject) => spec.signal?.addEventListener("abort", () => reject(new ApiError("network", 0))));
+        return Promise.race([api.getCallConsent(), aborted]);
+      },
+      block: async (): Promise<void> => {
         friends = false;
         if (call !== null && (call.state === "ringing" || call.state === "accepted")) end("ended", "call.ended");
       },
@@ -252,6 +259,127 @@ test("F-T-039-1123: a lost connection is remembered until the next call", async 
   expect(w.a.view()).toMatchObject({ lost: true, canCall: true });
   await connect(w);
   expect(w.a.view().lost).toBe(false);
+});
+
+test("F-T-039-1141: Close while the block is still on its way: no Call, then or after it", async () => {
+  const w = await world();
+  await connect(w);
+  const real = w.a.api.block;
+  let release!: () => void;
+  w.a.api.block = () => new Promise<void>((resolve) => (release = resolve)).then(real);
+  const done = w.a.controller.blockPeer(B);
+  await settle();
+  w.a.close();
+  await wait(7); // two polls answer "mutual" while the server has not heard of the block
+  expect(w.a.view().canCall).toBe(false);
+  release();
+  expect(await done).toBe("ok");
+  expect(w.a.view()).toMatchObject({ canCall: false, refused: true });
+});
+
+test("F-T-039-1144: a read that does not answer is cancelled before the next, so there is never a second one out", async () => {
+  const { a } = await world();
+  let out = 0;
+  let most = 0;
+  const send = a.api.send;
+  a.api.send = async (spec) => {
+    most = Math.max(most, (out += 1));
+    return send(spec).finally(() => (out -= 1));
+  };
+  jest.spyOn(a.api, "getCallConsent").mockImplementation(() => new Promise(() => undefined));
+  await wait(12);
+  expect([most, out]).toEqual([1, 1]);
+  await wait(30);
+  expect(most).toBe(1);
+});
+
+test("F-T-039-1266: after the first tap the button comes back from minute four, once", async () => {
+  const w = await world();
+  await connect(w);
+  await wait(10);
+  w.a.panel.heard();
+  expect(w.a.view()).toMatchObject({ heard: true, askAgain: false });
+  await wait(235);
+  expect(w.a.view().askAgain).toBe(true);
+  w.a.panel.heard();
+  expect(w.a.view()).toMatchObject({ heard: true, askAgain: false });
+});
+
+/** One phone's lines as words: phase or tap, the call's number, and the `why` or the seconds. */
+function observe(phone: Awaited<ReturnType<typeof world>>["a"]) {
+  const lines: string[] = [];
+  const write = createLineWriter((line) => {
+    const { k, p, b, c, why, s } = JSON.parse(line.slice("YHARNESS1 ".length)) as Record<string, string | number | null>;
+    lines.push([k === "tap" ? `tap ${b}` : (p ?? k), c, why ?? s].filter((word) => word !== null && word !== undefined).join(" "));
+  });
+  const sample = { up: null, down: null, bytesUp: null, bytesDown: null, energy: null, mic: null };
+  createReport(write, Date.now).watch(phone.controller, async () => sample, phone.runtime);
+  return lines;
+}
+
+test("F-T-039-1261, 1262: every line of both phones over six calls, with the app's own controller", async () => {
+  const w = await world();
+  const { a, b } = w;
+  const lines = { a: observe(a), b: observe(b) };
+  const took = () => ({ a: lines.a.splice(0), b: lines.b.splice(0) });
+  const next = async () => {
+    await wait(1);
+    a.close();
+    b.close();
+    await wait(1);
+  };
+
+  await connect(w); // a good call, with a short drop of the other person; End on a
+  a.rooms.at(-1)!.setPeer(false);
+  await wait(3);
+  a.rooms.at(-1)!.setPeer(true);
+  await wait(3);
+  a.end();
+  await settle();
+  expect(took()).toEqual({
+    a: ["calling 1", "connecting 1", "connected 1", "reading 1 5", "tap end 1", "ended 1 local", "reading 1 6"],
+    b: ["ringing 1", "tap accept 1", "connecting 1", "connected 1", "reading 1 5", "ended 1 remote", "reading 1 6"],
+  });
+  await next();
+
+  await connect(w); // End by the other side
+  b.end();
+  await settle();
+  expect(took()).toEqual({
+    a: ["calling 2", "connecting 2", "connected 2", "ended 2 remote", "reading 2 0"],
+    b: ["ringing 2", "tap accept 2", "connecting 2", "connected 2", "tap end 2", "ended 2 local", "reading 2 0"],
+  });
+  await next();
+
+  a.panel.call(); // nobody answers
+  await wait(70);
+  expect(took()).toEqual({ a: ["calling 3", "ended 3 missed"], b: ["ringing 3", "ended 3 missed"] });
+
+  await connect(w); // straight from the ring that ran out; then the connection is lost on a
+  a.rooms.at(-1)!.emitDisconnected();
+  await wait(1);
+  expect(took()).toEqual({
+    a: ["calling 4", "connecting 4", "connected 4", "ended 4 lost", "reading 4 0"],
+    b: ["ringing 4", "tap accept 4", "connecting 4", "connected 4", "ended 4 remote", "reading 4 0"],
+  });
+  await next();
+
+  await connect(w); // the session ends on a: no tap of a person
+  await a.runtime.finish!();
+  await wait(1);
+  expect(took().a).toEqual(["calling 5", "connecting 5", "connected 5", "ended 5 local", "reading 5 0"]);
+});
+
+test("the lines of a Block: the tap, the end, the last reading and 'blocked'", async () => {
+  const w = await world();
+  const lines = { a: observe(w.a), b: observe(w.b) };
+  await connect(w);
+  await w.a.controller.blockPeer(B);
+  await wait(1);
+  expect(lines).toEqual({
+    a: ["calling 1", "connecting 1", "connected 1", "tap block 1", "ended 1 local", "reading 1 0", "blocked 1"],
+    b: ["ringing 1", "tap accept 1", "connecting 1", "connected 1", "ended 1 remote", "reading 1 0"],
+  });
 });
 
 test("without the option the microphone is never touched, and only the test screen passes it", async () => {

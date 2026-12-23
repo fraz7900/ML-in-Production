@@ -82,6 +82,7 @@ test("readings: all pairs summed, a smaller sum reported as read, and null for w
   expect(await readSample({ room: room(stats([10, 5])), track })).toEqual({ ...NONE, bytesUp: 15, mic: false });
   expect((await readSample({ room: room(stats([3])), track: null })).bytesUp).toBe(3);
   expect(await readSample({ room: room({ getStats: () => Promise.reject(new Error("10.0.0.7")) }), track: null })).toEqual(NONE);
+  expect(await readSample({ room: room({ getStats: async () => new Map([["bad", null]]) }), track: null })).toEqual(NONE); // F-T-039-1264
   jest.useFakeTimers();
   const hanging = readSample({ room: room({ getStats: () => new Promise(() => undefined) }), track: null });
   await jest.advanceTimersByTimeAsync(2_000);

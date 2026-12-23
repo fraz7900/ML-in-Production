@@ -244,6 +244,14 @@ test("F-T-039-1064: the search asks every 3 s with the catalogue's first entries
   jest.useRealTimers();
 });
 
+test("F-T-039-1263: a lost reply between two refusals starts the count anew", async () => {
+  const api = server().api(A);
+  const refused = new ApiError("conflict" as never, 409);
+  const saved = jest.spyOn(api, "saveMyProfile").mockRejectedValueOnce(refused).mockRejectedValueOnce(new ApiError("network", 0)).mockRejectedValueOnce(refused);
+  expect(await run(api, A, { stepLimitMs: 60 })).toMatchObject({ step: "search", reason: "timeout" });
+  expect(saved.mock.calls.length).toBeGreaterThanOrEqual(4);
+});
+
 test("closed in the middle and opened again: it goes on from what the server holds", async () => {
   const s = server();
   const closing = new AbortController();

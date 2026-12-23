@@ -151,7 +151,7 @@ const SCREENS: AppScreens = { signedOut: HarnessStart, signedIn: HarnessPairing 
 function harnessOrigins(): BackendOrigins {
   const loaded = loadBackendOrigins();
   if (!loaded.ok || loaded.http === DEV_BACKEND_ORIGIN) return loaded;
-  return { ok: false, reason: `the test screen only talks to ${DEV_BACKEND_ORIGIN}` };
+  return { ok: false, reason: "the test screen only works when the phone command on the computer starts it" }; // no address (1267)
 }
 
 export default function CallHarness() {
