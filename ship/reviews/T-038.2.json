@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-038",
+  "verdict": "PASS",
+  "reviewed_head": "80cb83c7a1dfee560407de28119c8c4e498a977f",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "74f19eb4-0500-48ab-8c92-3a517c071d71"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T02:06:47.300413+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 2 delta check of PR #187 (T-038) at 80cb83c7a1dfee560407de28119c8c4e498a977f, delta 05eb76e3..80cb83c7: one commit, README.md only, +7/-1. F-T-038-1 and F-T-038-2 are fixed. The three commands were run or checked and are right. One new optional MINOR (F-T-038-5) on a sentence that is not true in every case. F-T-038-3 and F-T-038-4 are unchanged and stay in the backlog. No tests run, because only text changed.",
+    "findings": [
+      {
+        "id": "F-T-038-1",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 23,
+        "title": "README calls a restart after a failed upgrade safe, but the 018 and 021 backfills are not repeated if the old server kept serving in between",
+        "evidence": "Line 23 now names the exception and the action (stop the old server at once), as round 1 asked. Checked: 'one exception' holds, because the other backfills (002, 004, 006) shipped together in the first release a32ddd59, so no older server can be running, and 022 fills call_refs in its own transaction. 'May be announced a second time' matches the round-1 reproduction and runNoticeJob. 'Consent itself stays correct' holds: no migration from 010 to 024 writes to consents.",
+        "test": "data/pr187-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 17,
+        "title": "An operator cannot tell from the output which migration file was refused or failed",
+        "evidence": "Lines 17 to 21 give the commands. Run from services/backend, both print nothing on the real folder. On a scratch folder with 11 names, the first printed exactly the 8 that migrate() refuses (.DS_Store, .027_hidden.sql, 025_v2_x.sql, 25_x.sql, 026_Upper.sql, 028_é.sql, notes.txt, 029_x.sql~) and the second printed 002, in every locale installed here (C, C.utf8, POSIX). The rule for a failed file is right: files are applied in order and recorded in the same transaction, and if 001 fails the schema_migrations table is rolled back too, so it does not exist.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-038-3",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 191,
+        "title": "The server's 10 s plugin timeout ends a migration long before the 60 s statement limit",
+        "evidence": "Unchanged in this delta; backlog. See round 1.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-038-4",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 116,
+        "title": "An empty or incomplete migrations folder still starts without a word",
+        "evidence": "Unchanged in this delta; backlog. See round 1.",
+        "test": "data/pr187-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-038-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 21,
+        "title": "'The cause is in the Postgres log' is not true when the 10 s startup limit stopped the migration",
+        "evidence": "By reading, not reproduced. The sentence is right for SQL errors, deadlocks and statement timeouts, which Postgres logs. If a slow file runs into Fastify's 10 s startup limit (F-T-038-3), the server process exits and Postgres can log at most a lost connection, not a cause. The file is still found correctly by the schema_migrations rule. Optional wording: 'The cause is usually in the Postgres log; if there is no error there, startup may have run into its 10 s limit.' It can go with F-T-038-3 in the backlog and needs no new push.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
