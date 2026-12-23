@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "5583b0b2fcb074873f45af61e4851b281061abe2",
+  "base": "9b97b632e278a76cd47c8646a3b200d0332c1495",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "591b5255-320e-47ef-aa2d-1b041e648bac"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:17:07.770436+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5583b0b2fcb074873f45af61e4851b281061abe2. Ten requested IDs fixed. 228 remains partly open and 281 is synthetic, both MINOR. No open MAJOR or BLOCKER. Jest 13/13 and nested media 21/21 passed after tsx IPC permission. Typecheck, scripts tsc, lint and diff --check passed. No weakened older assertion found. The non-TCP path matches 9b97b632 with the tone helper inlined, default ws://localhost:7880 and no stats. Replayed twelve supplied peer deltas across two heads. Pair minus audio was +1116 to +1411 sent and +868 to +896 received. No run needed 256 bytes. That allowance is plausible for one frame but the runs do not demonstrate negative skew. Known 261–263 remain next-slice items, 264 is documented. No real container, phone, native stats capture or full CI run.",
+    "findings": [
+      {
+        "id": "F-T-039-221",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 38,
+        "title": "A grep failure no longer hides a running container",
+        "evidence": "[ordinary mistake] Both lookups use parse_single_id at 55 and 158. Failed ps with a valid ID, short, extra and multiple IDs all refused. Failing grep now reaches the log scan and leaves the container running without saying Nothing runs.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-222",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 73,
+        "title": "Configuration is compared as a whole environment entry",
+        "evidence": "[ordinary mistake] Jest refused the expected prefix with a suffix or newline. The probe also inserted a second identical entry in the Docker double. Check refused it. The inspected array goes to Node on stdin.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-223",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 62,
+        "title": "Stop requires both exact Compose labels",
+        "evidence": "[ordinary mistake] Forced a project ending in LF through ps and tested a service ending in LF. Both returned 1 without stopping. JSON quoting preserves the embedded newline. Jest also confirms old config and bad health do not prevent stopping the correct owner.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-224",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 158,
+        "title": "Selected pairs resolve and checked bytes cover counted audio",
+        "evidence": "[ordinary mistake] The suite rejects missing transports on pair-bearing sides, empty or unknown selections, unverified-only RTP and one-byte growth against normal audio. The probe rejected a 257-byte deficit in either direction even with excess growth or retirement on the other side. The known 263 limitation remains. A synthetic RTP-only subscriber with no transport or pair is treated as empty at 239. No evidence the SDK returns that shape during this call.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 123,
+        "title": "Concurrent starts cannot both claim the server",
+        "evidence": "[ordinary mistake] The lock opens for append before ps and remains held until the shell exits. The delayed Compose double produced exits 0 and 3 with one up. Sequential starts also returned 0 then 3.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts:312",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 141,
+        "title": "Port checks distinguish bind success from startup errors",
+        "evidence": "[ordinary mistake] Only 10 continued. Injected 0, 1, 2, 11 and 127 all returned 1 before Compose. Jest verified the taken-port diagnostic on both ports.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 188,
+        "title": "The warning precedes creation of a partial log",
+        "evidence": "[ordinary mistake] Jest saw the warning on partial log failure. The independent grep failure reached docker logs, warned, returned 1 and left the double running.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 420,
+        "title": "Removing the live tone verdict still passes the media suite",
+        "evidence": "[ordinary mistake] The tests caught prefix matching, ignored inspect and port failures, a disabled assertion inside assertTonesHeard, removed local protocol validation and removed positive growth. Removing only assertTonesHeard(results) at 420 left all 21 test bodies green. The test at e2e-media-tcp.test.ts:178 calls the helper directly. The live call is present today. A future omission could allow rejected receivers to go unnoticed despite traffic.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-229",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 282,
+        "title": "A replacement pair starts at zero on its own side",
+        "evidence": "[ordinary mistake] The suite accepted a new selected pair with lower totals than the retired pair. Each one-way replacement failed in my probes. A retirement on the other side did not excuse a shortfall. The comment at 299 describes the reduced proof.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 124,
+        "title": "Contention is distinguished from lock failure",
+        "evidence": "[ordinary mistake] Overlapping starts produced one contention message and a single Compose call. Jest injected flock exit 2 and got 1. A directory as lock path also returned 1. A running container in the same project with another service still gives 3 at 135 per the project-wide start guard. This code is not proof of healthy LiveKit.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "line": 404,
+        "title": "Fresh and blocked log directories are covered",
+        "evidence": "[ordinary mistake] The first stop recreated data and saved a 0600 log. A regular file in its place triggered the helper diagnostic and left the double running. Both checks passed.",
+        "test": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts:404",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 282,
+        "title": "Losing nomination can look like retirement while the pair is still listed",
+        "evidence": "[ordinary mistake] Only active pairs enter the map at 176–194. The probe keeps a zero-byte pair in both snapshots and changes nominated from true to false. The selected pair grows 1/1 versus audio 7000/7000 and passes with retiredPair=true. Compare against all final IDs before relaxing 224b. This requires an unobserved nomination transition and inconsistent counters. I could not establish that the installed SDK produces it. No real bypass demonstrated.",
+        "test": "data/r2/probe.cjs",
+        "decision": null
+      }
+    ]
+  }
+}
