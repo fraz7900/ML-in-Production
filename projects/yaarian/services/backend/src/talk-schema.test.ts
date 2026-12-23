@@ -1,0 +1,305 @@
+// T-041 S2 (tasks/T-041.md): the tables for practice calls. Migration 026 only: no route and no server code.
+import { randomUUID } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+
+import { Pool } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { migrate } from "./db.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const MIGRATION = "026_talk_requests.sql";
+const T0 = "2026-12-02T00:00:00Z";
+const at = (minutes: number) => new Date(Date.parse(T0) + minutes * 60_000).toISOString();
+const DIGEST = "a".repeat(64);
+type Row = Record<string, unknown>;
+
+const insert = (db: Pick<Pool, "query">, table: string, row: Row) => db.query(
+  `INSERT INTO ${table} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map((_, i) => `$${i + 1}`).join(", ")})`,
+  Object.values(row));
+const refused = (query: Promise<unknown>, constraint: string) => expect(query).rejects.toMatchObject({ constraint });
+const id = (prefix: string) => `${prefix}_${randomUUID().replaceAll("-", "")}`;
+
+async function account(db: Pool): Promise<string> {
+  const acct = id("acct");
+  await insert(db, "accounts", { id: acct, handle: acct.slice(0, 24), terms_version: "2026-12-16", declared_adult: true });
+  return acct;
+}
+async function friendship(db: Pool, a: string, b: string): Promise<string> {
+  const fshp = id("fshp");
+  const [account_a, account_b] = [a, b].sort();
+  await insert(db, "friendships", { id: fshp, account_a, account_b, since: T0 });
+  return fshp;
+}
+const friendCall = (friendship_id: string, caller: string, callee: string, over: Row = {}): Row => (
+  { id: id("call"), friendship_id, caller, callee, created_at: T0, ring_expires_at: at(1), ...over });
+const request = (requester: string, recipient: string, over: Row = {}): Row => ({ id: id("treq"), kind: "practice", requester,
+  recipient, language: "en", prompt_id: "practice_together", idempotency_key: randomUUID(), created_at: T0, expires_at: at(1), ...over });
+const closed = (status: string): Row => ({ status, closed_at: at(0.5) });
+const practiceCall = (req: Row, over: Row = {}): Row => ({ id: id("call"), kind: "practice", talk_request_id: req.id,
+  caller: req.requester, callee: req.recipient, state: "accepted", created_at: T0, accepted_at: T0, planned_end_at: at(30), ...over });
+
+// An own schema that stops at 025, with three accounts and one friendship, as a running server would have it.
+async function before026() {
+  const db = await isolatedDatabase();
+  const url = new URL(db.config.DATABASE_URL);
+  url.searchParams.delete("options");
+  const schema = `migration_${randomUUID().replaceAll("-", "")}`;
+  const owner = new Pool({ connectionString: url.href });
+  const pool = new Pool({ connectionString: url.href, options: `-c search_path=${schema}` });
+  const close = async () => {
+    await pool.end();
+    await owner.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await owner.end();
+    await db.close();
+  };
+  await owner.query(`CREATE SCHEMA ${schema}`);
+  await pool.query("CREATE TABLE schema_migrations (filename text PRIMARY KEY)");
+  const directory = new URL("../migrations/", import.meta.url);
+  const files = (await readdir(directory)).sort();
+  expect(files, "the migration must exist").toContain(MIGRATION);
+  for (const file of files.filter((name) => name < MIGRATION)) {
+    await pool.query(await readFile(new URL(file, directory), "utf8"));
+    await insert(pool, "schema_migrations", { filename: file });
+  }
+  const [a, b, c] = [await account(pool), await account(pool), await account(pool)];
+  const ab = await friendship(pool, a, b);
+  // Polls pg_locks (no sleeps) until a backend waits for `mode` on a table of this schema.
+  const waits = (table: string, mode: string) => expect.poll(async () => (await owner.query<{ mode: string }>(
+    `SELECT l.mode FROM pg_locks l JOIN pg_class t ON t.oid = l.relation
+     WHERE NOT l.granted AND t.relnamespace = $1::regnamespace AND t.relname = $2`, [schema, table])).rows,
+  { timeout: 15_000, interval: 20 }).toContainEqual({ mode });
+  return { pool, a, b, c, ab, waits, close };
+}
+const outcome = (work: Promise<unknown>) => work.then(() => "ok", (error: { code?: string; message: string }) => error.code ?? error.message);
+
+describe.skipIf(skipDbTests)("026 on a database that already has calls", () => {
+  it("keeps friend calls in every state, and a second run changes nothing", async () => {
+    const s = await before026();
+    try {
+      for (const state of ["ringing", "accepted", "declined", "cancelled", "ended", "expired"]) {
+        const [x, y] = [await account(s.pool), await account(s.pool)];
+        await insert(s.pool, "calls", friendCall(await friendship(s.pool, x, y), x, y, { state,
+          ...(state === "accepted" ? { accepted_at: at(0.5), accept_session_digest: DIGEST } : {}) }));
+      }
+      const calls = async () => (await s.pool.query<Row>("SELECT * FROM calls ORDER BY id")).rows;
+      const old = await calls();
+      await migrate(s.pool);
+      const upgraded = old.map((row) => ({ ...row, kind: "friend", talk_request_id: null, talk_request_expected_status: null,
+        planned_end_at: null, ended_at: null, end_kind: null }));
+      expect(await calls()).toEqual(upgraded);
+      await migrate(s.pool);
+      expect(await calls()).toEqual(upgraded);
+      expect((await s.pool.query("SELECT kind, enabled FROM call_kind_switches ORDER BY kind")).rows)
+        .toEqual([{ kind: "open", enabled: false }, { kind: "practice", enabled: false }]);
+    } finally { await s.close(); }
+  }, 60_000);
+
+  it("does not deadlock with a transaction that holds a live call row and then inserts a call", async () => {
+    const s = await before026();
+    const writer = await s.pool.connect();
+    try {
+      await insert(s.pool, "calls", friendCall(s.ab, s.a, s.b, { id: "call_live" }));
+      await writer.query("BEGIN");
+      await writer.query("SELECT 1 FROM calls WHERE id = 'call_live' FOR UPDATE");
+      const migrating = outcome(migrate(s.pool));
+      await s.waits("calls", "AccessExclusiveLock");
+      const inserted = await outcome(insert(writer, "calls", friendCall(s.ab, s.a, s.b, { state: "declined" })));
+      await writer.query("COMMIT");
+      expect({ inserted, migrated: await migrating }).toEqual({ inserted: "ok", migrated: "ok" });
+    } finally { writer.release(); await s.close(); }
+  }, 60_000);
+
+  // The lock on calls comes first (brief), so the new foreign keys to accounts are taken second: this order can deadlock.
+  // Postgres ends one side. The loader rolls the file back and records nothing, and the next start applies it.
+  it("deadlocks with a transaction that updated an account and then reads a call, and applies on the next run", async () => {
+    const s = await before026();
+    const writer = await s.pool.connect();
+    try {
+      await writer.query("BEGIN");
+      await writer.query("UPDATE accounts SET receive_calls = false WHERE id = $1", [s.a]);
+      const migrating = outcome(migrate(s.pool));
+      await s.waits("accounts", "ShareRowExclusiveLock");
+      const read = await outcome(writer.query("SELECT id FROM calls"));
+      await writer.query(read === "ok" ? "COMMIT" : "ROLLBACK");
+      expect([read, await migrating].sort()).toEqual(["40P01", "ok"]);
+      await migrate(s.pool);
+      expect((await s.pool.query("SELECT 1 FROM schema_migrations WHERE filename = $1", [MIGRATION])).rowCount).toBe(1);
+      expect((await s.pool.query("SELECT 1 FROM call_kind_switches")).rowCount).toBe(2);
+    } finally { writer.release(); await s.close(); }
+  }, 60_000);
+});
+
+describe.skipIf(skipDbTests)("026 constraints", () => {
+  let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let pool: Pool;
+  beforeAll(async () => { db = await isolatedDatabase(); pool = db.pool; }, 30_000);
+  afterAll(async () => { await db?.close(); }, 30_000);
+
+  const pair = async () => [await account(pool), await account(pool)] as const;
+  const add = async (table: "talk_requests" | "calls", row: Row) => { await insert(pool, table, row); return row; };
+  const accepted = async (over: Row = {}) => add("talk_requests", request(...await pair(), { ...closed("accepted"), ...over }));
+  const close = (req: Row, status: string, when = "created_at") => pool.query(
+    `UPDATE talk_requests SET status = $2, closed_at = ${when} WHERE id = $1`, [req.id, status]);
+
+  it("serves friend calls of a server that does not know kind", async () => {
+    const [x, y] = await pair();
+    const fshp = await friendship(pool, x, y);
+    for (const [state, then] of [["accepted", "ended"], ["declined"], ["cancelled"], ["expired"], ["ended"]]) {
+      const call = await add("calls", friendCall(fshp, x, y));
+      for (const next of [state, then].filter(Boolean)) {
+        await pool.query("UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN now() ELSE accepted_at END WHERE id = $1",
+          [call.id, next]);
+      }
+    }
+  });
+
+  it("refuses each wrong call state by name", async () => {
+    const req = await accepted();
+    const fshp = await friendship(pool, req.requester as string, req.recipient as string);
+    const practice = (constraint: string, over: Row) => refused(insert(pool, "calls", practiceCall(req, over)), constraint);
+    const friend = (constraint: string, over: Row) => refused(insert(pool, "calls",
+      friendCall(fshp, req.requester as string, req.recipient as string, over)), constraint);
+    await practice("calls_kind_check", { kind: "group" });
+    await practice("calls_talk_stage_check", { state: "ringing" });
+    await practice("calls_talk_stage_check", { state: "declined" });
+    await practice("calls_talk_stage_check", { accepted_at: null });
+    await practice("calls_talk_stage_check", { planned_end_at: null });
+    await practice("calls_friendship_kind_check", { friendship_id: fshp });
+    await practice("calls_ring_time_kind_check", { ring_expires_at: at(1) });
+    await practice("calls_talk_request_kind_check", { talk_request_id: null });
+    await practice("calls_talk_end_check", { state: "ended" });
+    await practice("calls_end_pair_check", { state: "ended", ended_at: at(2) });
+    await practice("calls_end_only_when_ended_check", { ended_at: at(2), end_kind: "hangup" });
+    await practice("calls_end_kind_check", { state: "ended", ended_at: at(2), end_kind: "bored" });
+    await practice("calls_planned_end_window_check", { planned_end_at: T0 });
+    await practice("calls_planned_end_window_check", { planned_end_at: "2026-12-02T01:00:00.000001Z" });
+    await friend("calls_friendship_kind_check", { friendship_id: null });
+    await friend("calls_ring_time_kind_check", { ring_expires_at: null });
+    await friend("calls_talk_request_kind_check", { talk_request_id: req.id });
+    await friend("calls_planned_end_kind_check", { planned_end_at: at(30) });
+    await add("calls", practiceCall(req, { state: "ended", ended_at: at(60), end_kind: "time_up", planned_end_at: at(60) }));
+    await refused(insert(pool, "calls", practiceCall(req)), "calls_talk_request_id_key");
+    // (id, kind) is unique, so a later table can reference both.
+    await pool.query("CREATE TABLE probe (call_id text, kind text, FOREIGN KEY (call_id, kind) REFERENCES calls (id, kind))");
+  });
+
+  it("binds a practice call to an accepted request of the same kind and people (F-T-041-21)", async () => {
+    const bound = "calls_talk_request_binding_fkey";
+    const other = await account(pool);
+    const req = await accepted();
+    for (const status of ["pending", "declined", "cancelled"]) {
+      const open = await add("talk_requests", request(...await pair(), status === "pending" ? {} : closed(status)));
+      await refused(insert(pool, "calls", practiceCall(open)), bound);
+    }
+    await refused(insert(pool, "calls", practiceCall(await accepted({ kind: "open" }))), bound);
+    await refused(insert(pool, "calls", practiceCall(req, { caller: other })), bound);
+    await refused(insert(pool, "calls", practiceCall(req, { callee: other })), bound);
+    await refused(insert(pool, "calls", practiceCall(req, { caller: req.recipient, callee: req.requester })), bound);
+    await refused(insert(pool, "calls", practiceCall(req, { talk_request_id: "treq_missing" })), bound);
+
+    const pending = await add("talk_requests", request(...await pair()));
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("UPDATE talk_requests SET status = 'accepted', closed_at = created_at WHERE id = $1", [pending.id]);
+      await insert(client, "calls", practiceCall(pending, { accept_session_digest: DIGEST }));
+      await client.query("COMMIT");
+    } finally { client.release(); }
+    await refused(pool.query("UPDATE calls SET callee = $2 WHERE talk_request_id = $1", [pending.id, other]), bound);
+  });
+
+  it("refuses every change of a fixed column, and every change after pending", async () => {
+    const guard = "talk_requests_guard";
+    const req = await add("talk_requests", request(...await pair()));
+    const changes: Row = { id: id("treq"), kind: "open", requester: await account(pool), recipient: await account(pool),
+      language: "fr", prompt_id: "practice_beginner", idempotency_key: randomUUID(), created_at: at(0.1), expires_at: at(2) };
+    const columns = await pool.query<{ name: string }>(`SELECT column_name AS name FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'talk_requests' AND column_name NOT IN ('status','closed_at')`);
+    expect(columns.rows.map((row) => row.name).sort()).toEqual(Object.keys(changes).sort());
+    for (const [column, value] of Object.entries(changes)) {
+      await refused(pool.query(`UPDATE talk_requests SET ${column} = $2 WHERE id = $1`, [req.id, value]), guard);
+    }
+    for (const status of ["accepted", "cancelled", "declined", "expired", "withdrawn_call", "withdrawn_block", "withdrawn_staff",
+      "withdrawn_switch"]) {
+      const done = await add("talk_requests", request(...await pair()));
+      await close(done, status);
+      await refused(close(done, status === "declined" ? "expired" : "declined"), guard);
+      await refused(close(done, "pending", "NULL"), guard);
+      await refused(pool.query("UPDATE talk_requests SET closed_at = expires_at WHERE id = $1", [done.id]), guard);
+    }
+  });
+
+  it("accepts before expires_at only", async () => {
+    const early = await add("talk_requests", request(...await pair()));
+    await close(early, "accepted", "expires_at - interval '1 microsecond'");
+    const late = await add("talk_requests", request(...await pair()));
+    await refused(close(late, "accepted", "expires_at"), "talk_requests_guard");
+    await refused(close(late, "accepted", "expires_at + interval '1 microsecond'"), "talk_requests_guard");
+    await refused(close(late, "accepted", "NULL"), "talk_requests_closed_check");
+    await close(late, "expired", "expires_at");
+  });
+
+  it("refuses each wrong request by name", async () => {
+    const [x, y] = await pair();
+    const wrong = (constraint: string, over: Row) => refused(insert(pool, "talk_requests", request(x, y, over)), constraint);
+    await wrong("talk_requests_kind_check", { kind: "friend" });
+    await wrong("talk_requests_status_check", { status: "closed", closed_at: T0 });
+    await wrong("talk_requests_parties_check", { recipient: x });
+    await wrong("talk_requests_window_check", { expires_at: T0 });
+    await wrong("talk_requests_window_check", { expires_at: "2026-12-02T00:05:00.000001Z" });
+    await wrong("talk_requests_closed_check", { closed_at: T0 });
+    await wrong("talk_requests_closed_check", { status: "declined" });
+    await expect(insert(pool, "talk_requests", request(x, y, { language: null }))).rejects.toMatchObject({ code: "23502" });
+    // No free text fits: a fixed prompt, an ISO 639 code and a v4 key (design consult on the brief's "no free text" rule).
+    await wrong("talk_requests_language_shape", { language: "call me" });
+    await wrong("talk_requests_prompt_known", { prompt_id: "chai_lover" });
+    await wrong("talk_requests_key_shape", { idempotency_key: "call me on 5550100" });
+    await add("talk_requests", request(x, y, { expires_at: at(5) }));
+    for (const prompt_id of ["practice_together", "practice_beginner", "practice_short"]) {
+      await add("talk_requests", request(...await pair(), { prompt_id }));
+    }
+  });
+
+  it("allows one pending request per pair, and one request per asker and key", async () => {
+    const [x, y] = await pair();
+    const first = await add("talk_requests", request(x, y));
+    await refused(insert(pool, "talk_requests", request(y, x)), "pending_talk_request_pair");
+    await refused(insert(pool, "talk_requests", request(x, y)), "pending_talk_request_pair");
+    await close(first, "declined");
+    await add("talk_requests", request(y, x, { idempotency_key: first.idempotency_key }));
+    await refused(insert(pool, "talk_requests", request(x, await account(pool), { idempotency_key: first.idempotency_key })),
+      "talk_requests_requester_key_key");
+  });
+
+  it("runs the two existing triggers of calls for a practice call", async () => {
+    const call = await add("calls", practiceCall(await accepted(), { accept_session_digest: DIGEST }));
+    expect((await pool.query("SELECT 1 FROM call_refs WHERE id = $1", [call.id])).rowCount).toBe(1);
+    const ended = await pool.query("UPDATE calls SET state = 'ended', ended_at = now(), end_kind = 'hangup' WHERE id = $1 RETURNING accept_session_digest", [call.id]);
+    expect(ended.rows).toEqual([{ accept_session_digest: null }]);
+  });
+
+  it("keeps switches, restrictions and attendance to their fixed shapes", async () => {
+    const [x, y] = await pair();
+    await refused(insert(pool, "call_kind_switches", { kind: "friend" }), "call_kind_switches_kind_check");
+    await refused(insert(pool, "call_kind_switches", { kind: "open" }), "call_kind_switches_pkey");
+    await insert(pool, "call_kind_restrictions", { account_id: x, kind: "practice" });
+    await refused(insert(pool, "call_kind_restrictions", { account_id: x, kind: "practice" }), "call_kind_restrictions_pkey");
+    await refused(insert(pool, "call_kind_restrictions", { account_id: y, kind: "friend" }), "call_kind_restrictions_kind_check");
+    await refused(insert(pool, "call_kind_restrictions", { account_id: "acct_none", kind: "open" }), "call_kind_restrictions_account_id_fkey");
+    const call = await add("calls", friendCall(await friendship(pool, x, y), x, y));
+    const seen: Row = { call_id: call.id, account_id: x, room_sid: "RM_1", participant_sid: "PA_1", joined_at: at(1) };
+    const wrong = (constraint: string, over: Row) => refused(insert(pool, "call_attendance", { ...seen, ...over }), constraint);
+    await insert(pool, "call_attendance", seen);
+    await wrong("call_attendance_pkey", {});
+    await wrong("call_attendance_call_id_fkey", { call_id: "call_none" });
+    await wrong("call_attendance_account_id_fkey", { account_id: "acct_none", participant_sid: "PA_2" });
+    await wrong("call_attendance_left_pair_check", { participant_sid: "PA_2", left_at: at(2) });
+    await wrong("call_attendance_left_pair_check", { participant_sid: "PA_2", left_source: "event" });
+    await wrong("call_attendance_left_source_check", { participant_sid: "PA_2", left_at: at(2), left_source: "guess" });
+    await wrong("call_attendance_left_order_check", { participant_sid: "PA_2", left_at: T0, left_source: "event" });
+    await wrong("call_attendance_room_sid_shape", { participant_sid: "PA_2", room_sid: "my street" });
+    await wrong("call_attendance_participant_sid_shape", { participant_sid: "PA_has space" });
+    await insert(pool, "call_attendance", { ...seen, participant_sid: "PA_2", left_at: at(1), left_source: "reconciled" });
+  });
+});
