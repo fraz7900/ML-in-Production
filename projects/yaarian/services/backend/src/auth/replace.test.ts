@@ -130,7 +130,12 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     expect(living).toMatchObject({ status: "active", line_id: closed.line_id, install_hash: sha256(phone) });
     expect(closed.line_id).not.toBeNull();
     // The closed account keeps its handle, so no stranger can pass as the old friend.
-    expect((await refused(409, "conflict", randomUUID(), first.handle)).headers[HEADER]).toBeUndefined();
+    // Neither a new phone nor another phone that replaces its own account.
+    const another = randomUUID();
+    await created(another);
+    for (const stranger of [randomUUID(), another]) {
+      expect((await refused(409, "conflict", stranger, first.handle)).headers[HEADER]).toBeUndefined();
+    }
   });
 
   it("answers a late earlier registration with 409 once the new account is used, and keeps its sign-in", async () => {
