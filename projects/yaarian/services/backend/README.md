@@ -26,7 +26,9 @@ When you upgrade a database that is below migration 022, stop the old server bef
 
 The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one (T-048 S3) takes the id itself, sent by the phone. Migration 029 rewrites the column, so afterwards the table, its indexes and its planner statistics hold no old id.
 
-**Before the replacement of an account on the same phone (T-048 S3) is switched on, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log keeps the ids for a while.
+Stop the old server before you upgrade to 029 (the new server applies it at startup, and so does `npm run seed:m1`): a request in flight could be told that its sign-in is over, and there is no way back.
+
+**Before the replacement of an account on the same phone (T-048 S3) is switched on, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log keeps the ids for a while. The human also deletes database server logs from before migration 029: a constraint error on an account row wrote the whole row, with its plain id, into them.
 
 ## HTTP and signaling
 
