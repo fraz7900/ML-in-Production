@@ -5288,3 +5288,10 @@ six are the recommended options"). The operator's message, quoted:
 ## D-333 (2026-12-23, 04:45 EST): orchestrator: #206 is brought up to date by a Sonnet on claude4
 
 - #206 takes in the final #205 (0e6d2018, both reviews passed) and closes four small points of the text scan (F-T-041-601, 602, 621, 622). Exception to D-237 (Helium first): Gemini has 20% of its week left until Dec 28.
+
+## D-334 (PENDING) (2026-12-23, 04:46 EST): question to the human: one more small correction on #201 (phone audio, development builds only)?
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. By D-326 there is no further correction without the human.
+- State at 05a5e06c: fresh Opus PASS, fresh Astra FAIL. Both found the same thing and judge it differently (F-T-039-541 MAJOR, F-T-039-521 MINOR): if a development build is made without naming its purpose, code inside the app could name it later and so switch the real microphone on. Nothing in the app does that; release, staging and production builds stay closed. Both judged the wording of D-326 (the 250 ms) safe.
+- Question: (a) (recommended) one more small correction: the app reads the purpose once, when it starts, and that value is the limit for everything later; plus the small test repairs (F-T-039-522, 542, 543, 544). Then one fresh Opus and one fresh Astra review. (b) Follow the Opus reviewer, correct only the comment, and count the point as small; that would set aside a failed review, which no rule allows today. (c) Leave #201 as it is and stop the phone audio work here.
+- Answer: (open). Nothing waits for it today, because GitHub's checks are stopped too (D-315).
