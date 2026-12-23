@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "ebbcc868a30c1940e308e3c839051059cba52f64",
+  "base": "5487c5f2f6b47b9f9af682605b40e23baef2dd8e",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1a2f5c2e-55ac-44eb-b5a0-9d3dab465f54"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts"
+  ],
+  "written_at": "2026-12-23T01:37:07.182139+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ebbcc868a30c1940e308e3c839051059cba52f64 (delta from 8e451c5c: the comments in auth.ts and one loop in contracts.test.ts). F-T-033-1, 2 and 3 are fixed. Both mutations that survived round 1 now fail a test. One new MINOR: the comment says 'Accepted for now' while D-267 is still pending, so it becomes true only if the human picks option (a); the merge already waits on D-267. F-T-033-4 stays open for the S3 brief. Shared tests 335/335 and typecheck pass.",
+    "findings": [
+      {
+        "id": "F-T-033-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 73,
+        "title": "The contract comment says consent receipts are bound to the session; they are not",
+        "evidence": "The comment now says 'an accepted call is bound to the session that accepted it', which matches calls/accept-session.ts:22-31 (digest over the call id and the session's token hash). The receipt claim is gone. tasks/T-033.md still has the old sentence; specs do not change after the task starts, so the S2 and S3 implementers should be told in their briefs.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 225,
+        "title": "No test pins the type of expiresAt in the renewal reply",
+        "evidence": "The new loop rejects a session token, an empty string, 0, null and an object as expiresAt. Rerun at this head: expiresAt as z.string() gives 1 failed, 266 passed; as z.unknown() gives 1 failed, 266 passed. In both runs the failing test is 'renews with the new expiry only: a token, new or repeated, is rejected'. Unmutated: all pass.",
+        "test": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 76,
+        "title": "Indefinite renewal of a stolen token is not stated or recorded as a decision",
+        "evidence": "The comment now states that a copied token can be renewed for as long as it is used and that its holder can end the session, and that the server chooses expiresAt and a client must not assume a fixed length or that the time moved. The question is in the published ledger as D-267 (PENDING), which states the cost and holds the merge of T-033. The choice itself is still the human's.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-4",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 183,
+        "title": "For the S3 brief: the app deletes its token on the locally stored expiry, so a lost renewal reply can still lock a person out",
+        "evidence": "Unchanged by this delta. The orchestrator is carrying it into the S3 brief. Until S3 treats the stored expiry as a hint and waits for a 401, the comment's 'a lost reply must never lock a person out' is a requirement on the app, not yet a fact.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 76,
+        "title": "The comment says 'Accepted for now' while D-267 is still pending",
+        "evidence": "auth.ts:76-77 says the unlimited renewal is 'Accepted for now' and that rotation or a maximum age 'is decided together with account recovery'. Both are option (a) of D-267, which is PENDING in the ledger published at b27d2175. PROJECT.md 'Human decisions' says decisions are cited as D-NNN and an uncited claim counts as unapproved. If the human picks (a), the text is true and needs at most '(D-267)'. If the human picks (b) or (c), these two sentences must change before the merge. No code change is needed now because the merge already waits on D-267.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
