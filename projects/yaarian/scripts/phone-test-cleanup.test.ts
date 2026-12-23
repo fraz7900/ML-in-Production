@@ -382,6 +382,8 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
       }), (err: unknown) => {
         assert.ok(err instanceof AggregateError);
         assert.equal(err.errors.length, 2);
+        assert.match(err.message, /child process 6002 could not be stopped/);
+        assert.match(err.message, /could not drop run-owned test database yaarian_e2e_[0-9a-f]{24}/);
         return true;
       });
       assert.equal(droppedAfterKillError, true);
@@ -405,6 +407,26 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
         assert.match(err.errors[1] instanceof Error ? err.errors[1].message : "", /kill-failed/);
         assert.match(err.errors[2] instanceof Error ? err.errors[2].message : "", /yaarian_e2e_[0-9a-f]{24}/);
         assert.ok(err.message.startsWith("primary-run-error"));
+        assert.match(err.message, /child process 6002 could not be stopped/);
+        assert.match(err.message, /could not drop run-owned test database yaarian_e2e_[0-9a-f]{24}/);
+        return true;
+      });
+
+      // Case 4c (F-T-039-862): run and drop fail, stop succeeds -> run error first and DB named.
+      await assert.rejects(() => withBackend(async () => {
+        throw primaryErr;
+      }, {
+        spawnImpl: fakeSpawn,
+        createAdminClient: () => ({
+          connect: async () => {},
+          query: async (sql: string) => { if (sql.startsWith("DROP")) throw new Error("drop-failed"); },
+          end: async () => {},
+        }),
+      }), (err: unknown) => {
+        assert.ok(err instanceof AggregateError);
+        assert.equal(err.errors.length, 2);
+        assert.strictEqual(err.errors[0], primaryErr);
+        assert.ok(err.message.startsWith("primary-run-error"));
         assert.match(err.message, /could not drop run-owned test database yaarian_e2e_[0-9a-f]{24}/);
         return true;
       });
@@ -421,7 +443,7 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
         }),
       }), (err: unknown) => err === primaryErr);
 
-      // F-T-039-803 (2): stop error alone (good run, good drop) still rejects.
+      // F-T-039-803 (2) & F-T-039-861: stop error alone (good run, good drop) rejects and names child pid.
       await assert.rejects(() => withBackend(async () => {}, {
         spawnImpl: throwingChild as unknown as typeof import("node:child_process").spawn,
         createAdminClient: () => ({
@@ -429,7 +451,7 @@ describe("phone-test-cleanup (T-039 S4.3a)", () => {
           query: async () => {},
           end: async () => {},
         }),
-      }), /kill-failed/);
+      }), /child process 6002 could not be stopped.*kill-failed/);
 
       // F-T-039-803 (3): child exiting before /health is ready rejects instead of succeeding.
       const earlyExitSpawn = (() => {
