@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b2f60d12865c3336bc7d8b7ec9ca1c7e1ab44479",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "314953bf-38e9-4d13-b453-89391a753adf"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:37:22.708337+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b2f60d12 (b006ea5a..b2f60d12, two test files). No findings. 711 and 724 are closed: the email time planted in each of the four replies (own profile, profile update, other profile, discovery) turns 'is in no own-profile, other-profile or discovery response' red at the new line account-created-at-privacy.test.ts:190, and the unchanged copy is green. The author had not planted one in the profile update; it is found too. For discovery I hid the date as base64 inside nextCursor, because a plain date there is already refused by the strict parse at line 184. The checks for created_at and its date in the same loop are kept, and the scan of the email column allows the one combined expression once (a second single read, the same read twice, and the read in another file are each red). The pull request text is true in what I checked, and it says openly that the first split had lost the search. Not verified: scripts/check.sh, lint, the suite totals in the text, and the first-round copies leak_v2_route, leak_push_accepted, leak_ms_unnamed and leak_base64, which I did not run again.",
+    "findings": []
+  }
+}

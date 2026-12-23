@@ -1,0 +1,169 @@
+# Yaarian Milestone 1 backend
+
+From `projects/yaarian`:
+
+```sh
+docker compose -f infra/docker-compose.yml up -d --wait
+npm run build:shared
+DEPLOY_ENV=development npm run seed:m1
+DEPLOY_ENV=development npm run dev -w @yaarian/backend
+npm run typecheck && npm run lint && npm run test:m1
+```
+
+The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
+
+Each migration file runs in its own transaction, in number order. A file whose name is not `NNN_lower_case_words.sql` (dot-files included), or two files with the same number, stop startup before the database is touched. If a file fails, the files before it stay applied, the failing one is rolled back whole and later ones are not tried. Starting again continues from the failed file.
+
+Startup prints only `startup_failed` (the seed command prints `seed_failed`) and names no file. To find a bad migration, run from `services/backend`:
+
+- A refused name: `ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\.sql$'`
+- A duplicate number: `ls migrations | cut -c1-3 | uniq -d`
+- A file that failed: it is the first file in `migrations/` that is not in `SELECT filename FROM schema_migrations` (if that table does not exist, it is the first file). The cause is in the Postgres log.
+
+When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again, with one exception: if the old server kept serving after a failed upgrade from below 022, call-consent changes made in that time may be announced to a friend a second time, so stop it at once. Consent itself stays correct.
+
+## HTTP and signaling
+
+REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 30 days from the database clock and keeps the same token. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | `/health`, `/healthz` | Health status |
+| POST | `/v1/accounts` | Registration and session |
+| POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
+| DELETE | `/v1/session` | Empty 204 response; ends only the current session |
+| GET | `/v1/catalog` | Public interest and language lists |
+| GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
+| GET | `/v1/profiles/:accountId` | Visible profile |
+| GET | `/v1/discovery` | Filtered profile page |
+| GET, POST | `/v1/friend-requests` | Up to 200 requests in `items`, or the created request |
+| POST | `/v1/friend-requests/:id/actions` | Updated request |
+| GET | `/v1/friendships` | Up to 200 active friendships in `items` |
+| GET, POST | `/v1/friendships/:id/messages` | Latest 200 messages in `items`, oldest first, or the created message |
+| GET, PUT | `/v1/friendships/:id/call-consent` | Viewer consent projection |
+| GET, PUT | `/v1/me/call-settings` | Own call settings |
+| POST | `/v1/calls` | Ringing call |
+| GET | `/v1/calls/:callId` | Current call state |
+| POST | `/v1/calls/:callId/actions` | Updated call |
+| POST | `/v1/calls/:callId/token` | LiveKit token and origin. Send an empty request. |
+| POST | `/v1/reports`, `/v1/blocks` | Empty 204 response |
+
+Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake selects `yaarian.v1`. The server checks the session and the event's delivery conditions in a short transaction before each shared `ServerEvent` frame. It checks deadlines after lock waits. An expiry timer and PostgreSQL revocation notifications also close idle sockets. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. M1 runs a single backend instance. WebSocket events and pushes are best-effort hints. Each channel queues up to 256 actions including active work, with four workers and FIFO dispatch per recipient. HTTP replies can complete while delivery is pending. Push eligibility for chat, mutual consent and rings is checked against current database state immediately before dispatch. The adapter receives an abort signal for the 1.5-second timeout and MUST honour it: stop work and settle promptly after the abort. Standard and VoIP calls share one budget of four outstanding provider calls, and a call keeps its slot until its promise settles, so an adapter that ignores the signal loses a slot for as long as it hangs, and four such calls make every later push a `delivery_dropped` warning. The conformance test in `src/delivery.test.ts` shows the contract: an abort-honouring adapter that times out never stops later pushes, to the same or another recipient. A standard push adapter that waits before submitting must call the supplied eligibility check at its send boundary. Socket authorization transactions run at most four at a time and one recipient's sockets are served in turn, so one locked session cannot exhaust the database pool. Once a provider accepts a notification, the backend cannot recall it. Drops and timeouts emit only the fixed code `delivery_dropped`. Pending hints can be lost on restart. Clients must resync over REST on reconnect and foreground. T-017 tracks a durable outbox with cursor replay.
+
+Postgres serializes pair state transitions and token issuance with advisory locks keyed on the two accounts (the pair keys), not with account row locks. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+
+The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
+
+End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals, deletes the room, and confirms absence. An already-issued JWT may still be admitted while cleanup is unconfirmed, for example during a LiveKit control-plane outage, until a cleanup retry succeeds. Token expiry is not a guarantee (see "What token expiry does not guarantee"). The backend commits the application state, returns 503 for teardown this request queued when it remains unconfirmed, and retries with backoff. An idempotent block retry can return 204 while the earlier request's cleanup remains queued. It emits one fixed-code `room_cleanup_stuck` warning per cleanup when either `ROOM_CLEANUP_ALERT_ATTEMPTS` (default 5) or `ROOM_CLEANUP_ALERT_AGE_SECONDS` (default 60) is reached.
+
+Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
+
+### What token expiry does not guarantee
+
+Measured on LiveKit v1.14.1, a room JWT was admitted up to about 59 seconds past its signed expiry and refused at 60.5 seconds, so first admission can follow the signed expiry by about 60 seconds (about 120 seconds after minting at the 60-second default). Expiry also does not end media for a client that is already connected on self-hosted LiveKit. The earlier "bounded by the token TTL" and "a few seconds of verifier tolerance" statements were wrong. The media-termination guarantee is pending human decision D-004 and is implemented separately in T-019. Nothing in this backend settles a record because a token expired.
+
+### Provisioning records (no timer settles them)
+
+All LiveKit requests for provisioning and cleanup refuse redirects. Only a failed first connection (connection refused, DNS failure) with no response counts as "not sent" and allows a fresh attempt. A redirect, any HTTP error, a timeout, a reset or a mismatched reply leaves the outcome uncertain and the record fenced.
+
+`room_provisioning` holds at most one record per call, with a state:
+
+| State | Meaning |
+| --- | --- |
+| `sending` | CreateRoom is reserved or in flight. A restart leaves it here. |
+| `ambiguous` | The outcome is unknown. |
+| `released` | An operator asserted that no CreateRoom for this nonce can still arrive. |
+
+| Transition | Trigger | Done by |
+| --- | --- | --- |
+| none to `sending` | Reservation commits before the request | Request path |
+| `sending` to deleted | Not sent (first-connection failure), or the create succeeded | Sender |
+| `sending` to `ambiguous` | Any uncertain outcome | Sender |
+| `sending` or `ambiguous` to deleted | A probe shows the room carries the record's nonce (it arrived) | Cleanup pass, mint, accept |
+| `sending` or `ambiguous` to `released` | Operator release | Operator only |
+| `released` to deleted | Next pass | Cleanup pass (terminated call) or accept/repair (accepted call, which then reserves a fresh attempt) |
+
+There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end and block answer 503 for the request that queued it, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
+
+### Operator recovery
+
+When `room_cleanup_stuck` appears, list the stuck records:
+
+```sql
+SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
+```
+
+If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
+
+1. List the records (query above) and note the `call_id` and `nonce` to release.
+2. **Stop the backend and confirm it is down**: the process or service is stopped, and the health endpoint (`/health`) no longer answers. M1 runs a single instance, so this is the independent proof that no sender is alive. A free advisory lock is not that proof: Postgres can end the sender's session (for example an idle-session timeout, which the sender notices late), which frees the lock while the sender is still running and can still send. A release taken then clears the records, and the resumed sender creates a LiveKit room that has no record and no cleanup. Never release while the backend runs.
+3. **Confirm every intermediary between the backend and LiveKit is drained or restarted**, or that there is none: nothing it still holds may be forwarded to LiveKit later. A hop that looked empty while the backend was still running proves nothing. Check it after the backend is down.
+4. Run the release below.
+5. Check that it took effect (see below), then restart the backend.
+
+The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release also share one lock, as a second line of defence. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. The lock does not replace step 2, and a held lock after step 2 is not a sign of danger by itself: a sender whose process has died drops its connection and the lock once Postgres notices, which is prompt for a process that exited, but after host loss or a network partition Postgres keeps the session until TCP keepalive fires. Releases are refused meanwhile, which is fail-safe. To see a held `room_send` lock:
+
+```sql
+SELECT pid, granted FROM pg_locks
+WHERE locktype = 'advisory' AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0);
+```
+
+Running the release twice is harmless:
+
+```sql
+WITH released AS (
+  UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
+  WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous')
+    AND pg_try_advisory_xact_lock(hashtextextended('room_send:' || call_id, 0)) RETURNING call_id
+), cleanup AS (
+  UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
+)
+UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id FROM released) AND state = 'accepted';
+```
+
+Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
+
+Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+## Restoring from a backup (consent era)
+
+The server serves an ordered-consent **era** (design #106 section 11, W4). The durable authority is `CONSENT_ERA` in the deployment configuration, which lives outside the database backup. It is required in staging and production and defaults to 1 in development and test. The database keeps the era it last served in the one-row table `consent_era`. At startup, after the migrations:
+
+- `CONSENT_ERA` equal to the stored era: the server starts and serves at once. It takes no row lock, so consent writes in flight do not delay it. (It does read the era table, so a lock on the whole table, such as another process's `ALTER` or `LOCK TABLE`, is waited for inside the same 5 s budget and ends in `consent_era_blocked`.)
+- `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
+- `CONSENT_ERA` lower: startup fails, prints the fixed line `consent_era_behind` and nothing else, and changes nothing (a stale configuration or a stale primary).
+- Another process still holds consent locks (a consent write in flight, or a deadlock) for longer than the barrier's one 5 s lock budget (the era row and every consent table together, counted from the start of the barrier, not per lock): startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
+
+A write made under an older era is refused with 409 era before any effect (ordered writes, slice 6), and a restored ON is never served once the barrier has run. Every consent write (the v1 and v2 PUT, the v2 confirm, and ordered writes) reads the stored era as its first statement and holds it to COMMIT: a process whose configured era differs from it answers 503 and writes nothing, and the barrier waits for writes in flight. **The fence covers consent writes only.** A stale process keeps serving reads (GET, room tokens, call ring and join) from whatever the database holds, so step 1 below is required, not optional.
+
+To restore a backup:
+
+1. Stop every backend process and confirm none is running (the health endpoint no longer answers).
+2. Restore the database from the backup.
+3. Set `CONSENT_ERA` to a number **greater than every era this deployment has ever used**. Take the number from your own deployment history, never from the backup (the backup holds an older value).
+4. Start the backend. The executable prints one fixed line on stderr and exits with code 1 when it cannot start:
+   - `consent_era_behind`: the number was too low. Raise it; do not edit `consent_era`. Nothing was changed.
+   - `consent_era_blocked`: an old process is still writing consent. Repeat step 1 (stop it), then start again. Nothing was changed.
+   - `startup_failed`: any other failure (for example the database is unreachable). The line carries no cause and no era value; look at the database and the configuration. Nothing is stored unless the barrier committed.
+
+Eras are never reused: reusing one makes writes from that era valid again. A restore into the same era is undetectable by the software, because nothing in a backup shows that it is one: the bump in step 3 is a deliberate operator step, and a restore that skips it serves the restored consent state. Keep a written list of the eras used.
+
+## Safety and privacy
+
+Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.
+
+An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
+
+A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive. Statement and duration logging also print bound values, which include message text and report notes: with the PostgreSQL 16 default `log_parameter_max_length = -1`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample` and `log_transaction_sample_rate` each do so when turned on. In production set `log_parameter_max_length = 0`, so that none of them prints parameters, and keep `log_parameter_max_length_on_error` at its default `0`. These settings were checked on PostgreSQL 16.16. They do not remove the failing row from the constraint error.
+
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+
+### Consent v3 reply timing (W5)
+
+This applies to the v3 consent routes only (`GET`, `PUT`, and `POST .../confirm` on `/v3/friendships/:id/call-consent`), which are mounted only when `CONSENT_V3_ENABLED` is on.
+
+A user must not be able to infer the friend's private toggle from how long a reply takes. Replies, errors included (including errors Fastify answers before the handler runs), are released 2 seconds after the request arrives, after the transaction has finished. Each route runs inside that 2-second ingress budget (with a 1.5-second statement cap and a 1-second lock cap, capped further by the time remaining); work that runs out of its budget answers 503 (`internal`) and is rolled back, except that a `COMMIT` cut off by a driver timeout has an unknown outcome, so a client must re-read its state after a 503. For `PUT`, the writer's `consent.updated` echo is queued after commit and after the release.
+
+Receipts issued by these routes expire 60 seconds after request arrival. A `confirm` whose receipt expires at or before the scheduled release answers 410 (`receipt_expired`).
+
+**Accepted limit (D-195, F-T-030-1242).** Because the 2-second clock starts before the request body is read, if a client takes longer than 2 seconds to upload its own request body, the reply goes out after the body has arrived, so later than 2 seconds. This depends only on the sender's connection and reveals nothing about the friend's toggle or the server's state.

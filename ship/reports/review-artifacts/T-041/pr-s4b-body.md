@@ -43,3 +43,9 @@ every SQL statement with its values (ids, dates and large numbers masked).
   plain read; after a hang-up it answers 403 `not_accepted` under the locks. The app shows the same text for both.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Before the merge (orchestrator)
+- Head b006ea5a: fresh Opus PASS and fresh Astra PASS (two rounds, one fix pass). S4b2 at b2f60d12: the same.
+- Correction (F-T-041-744): the first request after the planned end takes the locks, because it ends the call; it does so in the same way for every reason. Every later one is refused from the plain read.
+- Open and MINOR, closed in the next slice (S4c, same file): 741 (a refusal can be logged twice when the sweep decides first), 742 (not logged when the first check fails and the sweep decides later), 743 (no test holds that the line is written after the commit).

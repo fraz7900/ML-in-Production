@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/s4b-opus-r2/head
+
+ ❯ src/zz-r2.test.ts (54 tests | 2 failed) 7817ms
+   ❯ T-041 S4b: token and join check by the kind of the call (54)
+     × R2-7: the sweep decides first, the webhook's own event comes later: one line for one join 58ms
+     × R2-8: the first check could not decide (removal without a reason), the sweep decides: one line 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/zz-r2.test.ts > T-041 S4b: token and join check by the kind of the call > R2-7: the sweep decides first, the webhook's own event comes later: one line for one join
+AssertionError: expected [ 'kind_disabled', 'kind_disabled' ] to deeply equal [ 'kind_disabled' ]
+
+- Expected
++ Received
+
+  [
+    "kind_disabled",
++   "kind_disabled",
+  ]
+
+ ❯ src/zz-r2.test.ts:714:20
+    712|     expect(await processInboxEvent(watched, swept)).toBe("denied");
+    713|     expect(await processInboxEvent(watched, event)).toBe("denied");
+    714|     expect(logged).toEqual(["kind_disabled"]);
+       |                    ^
+    715|   });
+    716|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/zz-r2.test.ts > T-041 S4b: token and join check by the kind of the call > R2-8: the first check could not decide (removal without a reason), the sweep decides: one line
+AssertionError: expected [] to deeply equal [ 'kind_disabled' ]
+
+- Expected
++ Received
+
+- [
+-   "kind_disabled",
+- ]
++ []
+
+ ❯ src/zz-r2.test.ts:730:20
+    728|     down = false;
+    729|     expect(await processInboxEvent(watched, await copyAsSweep(event)))…
+    730|     expect(logged).toEqual(["kind_disabled"]);
+       |                    ^
+    731|   });
+    732|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 52 passed (54)
+   Start at  06:33:47
+   Duration  8.18s (tests 96%, import 2%, transform 1%)
+

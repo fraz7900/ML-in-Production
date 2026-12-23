@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/s4b-opus-r2/head
+
+ ❯ src/zz-r2.test.ts (54 tests | 3 failed | 43 skipped) 5834ms
+   ❯ T-041 S4b: token and join check by the kind of the call (54)
+     × R2-1: 17 ways to end, three askers: one path, no lock statement 1789ms
+     × R2-7: the sweep decides first, the webhook's own event comes later: one line for one join 81ms
+     × R2-8: the first check could not decide (removal without a reason), the sweep decides: one line 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/zz-r2.test.ts > T-041 S4b: token and join check by the kind of the call > R2-1: 17 ways to end, three askers: one path, no lock statement
+error: null value in column "kind" of relation "room_provisioning" violates not-null constraint
+ ❯ ../../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ src/zz-r2.test.ts:559:102
+    557|   const notAdult: Ending = (_call, other) => sql("UPDATE accounts SET …
+    558|   const off: Ending = () => enable(false);
+    559|   const all = (...parts: Ending[]): Ending => async (call, other, me) …
+       |                                                                                                      ^
+    560|   const hang: Ending = (call, other) => hangUp(call, other);
+    561|
+ ❯ src/zz-r2.test.ts:584:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/zz-r2.test.ts > T-041 S4b: token and join check by the kind of the call > R2-7: the sweep decides first, the webhook's own event comes later: one line for one join
+AssertionError: expected [ 'kind_disabled', 'kind_disabled' ] to deeply equal [ 'kind_disabled' ]
+
+- Expected
++ Received
+
+  [
+    "kind_disabled",
++   "kind_disabled",
+  ]
+
+ ❯ src/zz-r2.test.ts:712:20
+    710|     expect(await processInboxEvent(watched, swept)).toBe("denied");
+    711|     expect(await processInboxEvent(watched, event)).toBe("denied");
+    712|     expect(logged).toEqual(["kind_disabled"]);
+       |                    ^
+    713|   });
+    714|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/zz-r2.test.ts > T-041 S4b: token and join check by the kind of the call > R2-8: the first check could not decide (removal without a reason), the sweep decides: one line
+AssertionError: expected [] to deeply equal [ 'kind_disabled' ]
+
+- Expected
++ Received
+
+- [
+-   "kind_disabled",
+- ]
++ []
+
+ ❯ src/zz-r2.test.ts:728:20
+    726|     down = false;
+    727|     expect(await processInboxEvent(watched, await copyAsSweep(event)))…
+    728|     expect(logged).toEqual(["kind_disabled"]);
+       |                    ^
+    729|   });
+    730|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed | 43 skipped (54)
+   Start at  06:29:09
+   Duration  6.65s (tests 89%, transform 6%, import 5%)
+

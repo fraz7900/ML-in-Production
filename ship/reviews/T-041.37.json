@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "base": "72b3d240fe30c360e459cf2498001daa03b2ec33",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "314953bf-38e9-4d13-b453-89391a753adf"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T11:37:22.650187+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b006ea5a (72b3d240..b006ea5a; run at b2f60d12, whose non-test sources are the same). Four MINOR, no BLOCKER or MAJOR. 701, 702, 703, 704, 705, 721, 722 and 723 are closed. ENDED practice call: 17 ways to end it (hang-up or block by either side, both also with LiveKit down, the planned end through maintenance, staff/lost/blocked/time_up rows, a later ban, block, switch-off, missing adult declaration, all reasons at once, an open room attempt), each asked by the caller, the accepting session and another session of the callee: the same reply and headers, the same 8 statements, no lock statement, no wait on a held call row, no LiveKit request, log code not_accepted. RUNNING call: 8 states of the other person or the switch, two askers, three room states: one reply and one list of 10 statements without a lock. A request that waits while a hang-up or a block commits also runs the same statements. The first request after the planned end takes the locked path, the same for every reason (744). The early refusal opened nothing: a call that ends during the probe gives no token, the old call stays refused while a new call of the same people gets its tokens and is untouched, and `ended` is final. join_refused: once when the event is decided twice at the same moment, nothing when the commit fails, nothing for open or allowed joins; two gaps, 741 and 742. Friend calls: the 204 recorded cases (statements with values, reply, header names, log line) are the same on aa65f224 and head; one case (join past the deadline) has the same statements in another order, as two connections of the clean-up interleave. Planted faults: 17 for S4b, 16 red, one green (743). No existing test was weakened. Not verified: real LiveKit, scripts/check.sh, lint, the full suite totals in the text, and response times in milliseconds.",
+    "findings": [
+      {
+        "id": "F-T-041-741",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 147,
+        "title": "One refused join is logged twice when the sweep decides before the webhook's event",
+        "evidence": "[ordinary mistake] `duplicate` is looked up only for sweep events (SWEEP_EVENT_PREFIX). If the sweep has listed and refused a participant and the webhook's own event for the same participant SID is decided afterwards, that event is no duplicate and join_refused is written a second time. The pull request text says 'once'. Only the log count is wrong: the person is removed, and nothing is shown to a client. Possible fix: for the log only, ask otherPendingRemoval for every event, or state in the text that one line per event is meant.",
+        "test": "data/s4b-opus-r2/head/src/zz-r2.test.ts, R2-7 (red: ['kind_disabled','kind_disabled']); source of the cases: data/s4b-opus-r2/extra-cases.ts.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-742",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 150,
+        "title": "A removal whose first check could not decide never gets its reason logged",
+        "evidence": "[missing context] When the first check fails (LiveKit or database error), the person is removed fail closed and the row becomes work='remove' without any reason. If the removal stays pending and the sweep then does decide, its event is a `duplicate`, and the comment 'A duplicate is a removal tried again, which is not logged again' is wrong here: it was never logged. The reason was known at that moment and is dropped. Removing the person is right. Through the webhook livekit_check_failed is logged, through the retry pass nothing. Possible fix: correct the comment and accept the gap, or remember on the inbox row whether the reason was logged (needs a column, so probably not worth it now).",
+        "test": "data/s4b-opus-r2/head/src/zz-r2.test.ts, R2-8 (red: [] instead of ['kind_disabled'])",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-743",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms-kind.test.ts",
+        "line": 479,
+        "title": "No test holds 'logged after the commit'",
+        "evidence": "[ordinary mistake] A copy that writes the join_refused line in beforeCommit instead of afterCommit leaves all 43 tests green. The code is right: with a commit that is made to fail, nothing is logged, and the next decision logs once. Fix: take over case R2-11 (a deferred constraint trigger that refuses the commit).",
+        "test": "data/s4b-opus-r2/mutants.py, 'join line logged before the commit' (GREEN in mutants-m2.txt); data/s4b-opus-r2/head/src/zz-r2.test.ts, R2-11 (green at this head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-744",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-s4b-body.md",
+        "line": 13,
+        "title": "The text says a planned end that passed takes no lock; the first request after it does",
+        "evidence": "[ordinary mistake] The text lists 'a planned end that passed' among the endings that 'run the same statements, take no lock'. That holds once the call is stored as ended. The first token request after the planned end finds the row still `accepted`, goes to the locks, ends the call and runs 32 statements instead of 8. It is the same for every reason about the other person and for all three askers, so it does not tell a block from a hang-up; it shows only that nobody had ended the call before its time. The author's test avoids it by sending one request first. The code is right. Fix: one sentence in the text.",
+        "test": "data/s4b-opus-r2/head/src/zz-r2.test.ts, R2-2 (green); counts in data/s4b-opus-r2/r2-notes.txt",
+        "decision": null
+      }
+    ]
+  }
+}

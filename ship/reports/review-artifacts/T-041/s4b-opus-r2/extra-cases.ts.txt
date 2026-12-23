@@ -1,0 +1,231 @@
+
+  // ---- Second review, round 2 (Opus).
+  const note = (...parts: unknown[]) => appendFileSync("../r2-notes.txt", JSON.stringify(parts) + "\n");
+  const LOCKS = /FOR (NO KEY )?UPDATE|FOR SHARE|advisory/i;
+  const askers = ["caller", "accepting session", "other session"] as const;
+  async function pick(call: Practice, asker: (typeof askers)[number]): Promise<[Person, Person]> {
+    if (asker === "caller") return [call.caller, call.callee];
+    return [asker === "accepting session" ? call.callee : await session(call.callee.accountId), call.caller];
+  }
+  const endedAs = (kind: string): Ending => (call) => sql(`UPDATE calls SET state = 'ended', ended_at = clock_timestamp(),
+    end_kind = $2, accept_session_digest = NULL WHERE id = $1`, [call.callId, kind]);
+  const failingClose = async (work: () => Promise<unknown>) => {
+    const close = stub.media.close;
+    stub.media.close = async () => { throw new Error("no LiveKit"); };
+    try { return await work(); } finally { stub.media.close = close; }
+  };
+  const status = (value: string): Ending => (_call, other) => sql("UPDATE accounts SET status = $2 WHERE id = $1", [other.accountId, value]);
+  const blockRow: Ending = (_call, other, me) => sql("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [other.accountId, me.accountId]);
+  const restricted: Ending = (_call, other) => sql("INSERT INTO call_kind_restrictions VALUES ($1, 'practice', NULL)", [other.accountId]);
+  const noEmail: Ending = (_call, other) => sql("UPDATE accounts SET email_confirmed_at = NULL WHERE id = $1", [other.accountId]);
+  const notAdult: Ending = (_call, other) => sql("UPDATE accounts SET declared_adult = false WHERE id = $1", [other.accountId]);
+  const off: Ending = () => enable(false);
+  const all = (...parts: Ending[]): Ending => async (call, other, me) => { for (const part of parts) await part(call, other, me); };
+  const hang: Ending = (call, other) => hangUp(call, other);
+
+  const more: Array<[string, Ending]> = [
+    ["hang-up", hang],
+    ["I hung up", (call, _other, me) => hangUp(call, me)],
+    ["block", (_call, other, me) => send(other, "/v1/blocks", { accountId: me.accountId })],
+    ["I blocked", (_call, other, me) => send(me, "/v1/blocks", { accountId: other.accountId })],
+    ["hang-up, then block", all(hang, (_call, other, me) => send(other, "/v1/blocks", { accountId: me.accountId }))],
+    ["hang-up, LiveKit down", (call, other) => failingClose(() => hangUp(call, other))],
+    ["block, LiveKit down", (_call, other, me) => failingClose(() => send(other, "/v1/blocks", { accountId: me.accountId }))],
+    ["maintenance ends it at the planned end", async (call) => { await passPlannedEnd(call); await reconcileAcceptedCalls(services); }],
+    ["staff", endedAs("staff")], ["lost", endedAs("lost")], ["blocked", endedAs("blocked")], ["time_up", endedAs("time_up")],
+    ["hang-up, then banned", all(hang, status("banned"))],
+    ["hang-up, then not adult", all(hang, notAdult)],
+    ["hang-up, then switched off", all(hang, off)],
+    ["everything at once", all(hang, blockRow, status("suspended"), restricted, noEmail, notAdult, off)],
+    ["hang-up, then an attempt still open", all(hang, (call) =>
+      sql("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, $2, 'repair', 'ambiguous') ON CONFLICT DO NOTHING", [call.callId, newOpaqueId("room")]))],
+  ];
+  it("R2-1: 17 ways to end, three askers: one path, no lock statement", async () => {
+    const seen: Seen = [];
+    for (const [name, end] of more) for (const asker of askers) {
+      const call = await practice();
+      const [me, other] = await pick(call, asker);
+      await end(call, other, me);
+      expect((await sql("SELECT state FROM calls WHERE id = $1", [call.callId])).rows[0]).toEqual({ state: "ended" });
+      const result = await observed(call, me);
+      seen.push([`${name}, ${asker}`, result]);
+      expect(result.statements.filter((text) => LOCKS.test(text)), name).toEqual([]);
+      await enable(true);
+    }
+    note("R2-1 statements", seen[0]![1].statements.length, seen[0]![1].statements);
+    expectOnePath(seen);
+    expect(new Set(seen.map(([, answer]) => answer.code))).toEqual(new Set(["not_accepted"]));
+  }, 100_000);
+
+  it("R2-2: the first request after the planned end takes one path for every reason", async () => {
+    for (const asker of askers) {
+      const seen: Seen = [];
+      for (const [name, change] of [["nothing else", all()], ["block row", blockRow], ["suspended", status("suspended")],
+        ["restricted", restricted], ["no email", noEmail], ["not adult", notAdult], ["off", off]] as Array<[string, Ending]>) {
+        const call = await practice();
+        await passPlannedEnd(call);
+        const [me, other] = await pick(call, asker);
+        await change(call, other, me);
+        seen.push([`${name}, ${asker}`, await observed(call, me)]);
+        await enable(true);
+      }
+      note("R2-2", asker, seen[0]![1].statements.length, "waited", seen[0]![1].waited, seen.map(([, answer]) => answer.code));
+      for (const [name, answer] of seen) expect({ ...answer, code: undefined }, name).toEqual({ ...seen[0]![1], code: undefined });
+    }
+  }, 60_000);
+
+  it("R2-3: a running call: every reason about the other person, one path, no lock statement", async () => {
+    const seen: Seen = [];
+    for (const [name, change] of [["block row", blockRow], ["suspended", status("suspended")], ["banned", status("banned")],
+      ["restricted", restricted], ["no email", noEmail], ["not adult", notAdult], ["off", off],
+      ["block and suspended", all(blockRow, status("suspended"))]] as Array<[string, Ending]>) {
+      for (const asker of ["caller", "accepting session"] as const) for (const room of ["ready", "never made", "being closed"]) {
+        const call = await practice();
+        const [me, other] = await pick(call, asker);
+        if (room === "never made") await sql("UPDATE calls SET room_provisioned_once = false, room_ready_at = NULL, room_nonce = NULL, room_sid = NULL WHERE id = $1", [call.callId]);
+        if (room === "being closed") await sql("INSERT INTO room_cleanup (call_id, retry_at) VALUES ($1, clock_timestamp() + interval '1 hour')", [call.callId]);
+        await change(call, other, me);
+        const result = await observed(call, me);
+        seen.push([`${name}, ${asker}, ${room}`, result]);
+        expect(result.statements.filter((text) => LOCKS.test(text)), name).toEqual([]);
+        await enable(true);
+      }
+    }
+    note("R2-3 statements", seen[0]![1].statements.length);
+    expectOnePath(seen);
+  }, 100_000);
+
+  it("R2-4: a request that waits while a hang-up or a block commits: the same statements and reply", async () => {
+    const seen: Array<{ status: number; body: unknown; statements: string[] }> = [];
+    for (const mode of ["shared", "exclusive"] as const) {
+      const call = await practice();
+      const holder = await suite.pool.connect();
+      try {
+        await holder.query("BEGIN");
+        await lockPairKeys(holder, [call.caller.accountId, call.callee.accountId], mode);
+        await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.callId]);
+        const { pid } = (await holder.query("SELECT pg_backend_pid() AS pid")).rows[0] as { pid: number };
+        const ran: string[] = [];
+        statements = ran;
+        const pending = ask(call, call.caller);
+        await expect.poll(async () => (await sql("SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rowCount).toBe(1);
+        if (mode === "exclusive") await holder.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [call.callee.accountId, call.caller.accountId]);
+        await holder.query("UPDATE calls SET state = 'ended', ended_at = clock_timestamp(), end_kind = 'hangup', accept_session_digest = NULL WHERE id = $1", [call.callId]);
+        await holder.query("COMMIT");
+        const reply = await pending;
+        statements = undefined;
+        seen.push({ status: reply.status, body: reply.body, statements: ran });
+        expect(reply).toEqual(refused("not_accepted"));
+      } finally {
+        statements = undefined;
+        holder.release();
+      }
+    }
+    expect(seen[1]).toEqual(seen[0]);
+  });
+
+  it("R2-5: a call that ends during the probe gives no token; the old call refuses while a new one of the same people runs", async () => {
+    const call = await practice();
+    const gate = stub.armProbe();
+    const pending = ask(call, call.caller);
+    await gate.entered;
+    await hangUp(call, call.callee);
+    gate.release();
+    expect(await pending).toEqual(refused("not_accepted"));
+    await settled(call);
+    const nonce = newOpaqueId("room");
+    const next = await seedPracticeCall(suite.pool, call.caller.accountId, call.callee.accountId, { roomNonce: nonce, roomSid: "RM_next", roomReadyAt: new Date() });
+    await sql("UPDATE calls SET room_provisioned_once = true, accept_session_digest = $2 WHERE id = $1", [next.callId, acceptDigest(next.callId, tokenHash(call.callee))]);
+    stub.rooms.set(next.callId, { nonce, sid: "RM_next" });
+    const fresh = { ...call, callId: next.callId, requestId: next.requestId, sid: "RM_next" };
+    for (const who of [call.caller, call.callee]) {
+      expect((await ask(fresh, who)).status).toBe(200);
+      expect(await ask(call, who)).toEqual(refused("not_accepted"));
+    }
+    expect((await sql("SELECT state FROM calls WHERE id = $1", [next.callId])).rows[0]).toEqual({ state: "accepted" });
+  });
+
+  const watchLog = (over: object = {}) => {
+    const logged: string[] = [];
+    return { logged, watched: { ...services, ...over, warnJoinRefused: (reason: string) => { logged.push(reason); } } as Services };
+  };
+  const copyAsSweep = async (event: string) => {
+    const swept = `${SWEEP_EVENT_PREFIX}${randomUUID()}`;
+    await sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+      SELECT $2, kind, event_created_at, room_name, room_sid, identity, participant_sid FROM livekit_inbox WHERE event_id = $1`, [event, swept]);
+    return swept;
+  };
+
+  it("R2-6: the same event decided twice at the same moment logs once", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const { logged, watched } = watchLog({ media: { ...stub.media, participants: async () => [listed] } });
+    await enable(false);
+    await Promise.all([processInboxEvent(watched, event), processInboxEvent(watched, event)]);
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("R2-7: the sweep decides first, the webhook's own event comes later: one line for one join", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const { logged, watched } = watchLog({ media: { ...stub.media, participants: async () => [listed] } });
+    const swept = await copyAsSweep(event);
+    await enable(false);
+    expect(await processInboxEvent(watched, swept)).toBe("denied");
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("R2-8: the first check could not decide (removal without a reason), the sweep decides: one line", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    let down = true;
+    const media = { ...stub.media, participants: async () => [listed],
+      rooms: async (names: string[]) => { if (down) throw new Error("no LiveKit"); return stub.media.rooms(names); } };
+    const { logged, watched } = watchLog({ media });
+    await enable(false);
+    await retryInbox(watched); // the check fails: the participant is removed fail closed, the row says "remove"
+    await expect.poll(async () => (await sql("SELECT work FROM livekit_inbox WHERE event_id = $1", [event])).rows[0]).toEqual({ work: "remove" });
+    expect(logged).toEqual([]);
+    down = false;
+    expect(await processInboxEvent(watched, await copyAsSweep(event))).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("R2-9: a late join of a call that was hung up or blocked: one line, the same reason", async () => {
+    for (const end of [hang, (_call: Practice, other: Person, me: Person) => send(other, "/v1/blocks", { accountId: me.accountId })] as Ending[]) {
+      const call = await practice();
+      const event = await arrived(call, call.caller);
+      await end(call, call.callee, call.caller);
+      const { logged, watched } = watchLog();
+      expect(await processInboxEvent(watched, event)).toBe("denied");
+      expect(logged).toEqual(["not_accepted"]);
+    }
+  });
+
+  it("R2-10: an open call and an allowed join log no refusal line", async () => {
+    const { logged, watched } = watchLog();
+    const open = await practice({ kind: "open" });
+    expect(await processInboxEvent(watched, await arrived(open, open.callee))).toBe("denied");
+    const fine = await practice();
+    expect(await processInboxEvent(watched, await arrived(fine, fine.callee))).toBe("allowed");
+    expect(logged).toEqual([]);
+  });
+
+  it("R2-11: a denial that is not committed logs nothing", async () => {
+    const call = await practice();
+    const event = await arrived(call, call.callee);
+    const { logged, watched } = watchLog();
+    await enable(false);
+    await sql(`CREATE FUNCTION zz_no() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'no commit'; END $$`);
+    await sql(`CREATE CONSTRAINT TRIGGER zz_no AFTER UPDATE ON livekit_inbox DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
+      WHEN (NEW.work = 'remove') EXECUTE FUNCTION zz_no()`);
+    try {
+      await expect(processInboxEvent(watched, event)).rejects.toThrow();
+      expect(logged).toEqual([]);
+    } finally {
+      await sql("DROP TRIGGER zz_no ON livekit_inbox");
+    }
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
