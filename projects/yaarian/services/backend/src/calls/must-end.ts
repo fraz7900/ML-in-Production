@@ -15,7 +15,10 @@ const LOCK_NOT_AVAILABLE = "55P03";
 // concerned, the caller if both fit, and null for a switch. `closed` comes with T-048: only the word is compared. An open
 // or unknown kind has no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
 // $1: the list goes on after this id. $2: this one call, or null.
-const MUST_END = `SELECT c.id, f.cause, f.who AS by FROM calls c CROSS JOIN LATERAL (
+// The live calls are read first, from their own index, so that the ended ones cost nothing (F-T-041-1221).
+const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM calls
+    WHERE state IN ('ringing','accepted') AND id > $1 AND ($2::text IS NULL OR id = $2))
+  SELECT c.id, f.cause, f.who AS by FROM c CROSS JOIN LATERAL (
     SELECT x.cause, x.who FROM (
       SELECT 1 AS rank, 'blocked' AS cause, blocker AS who FROM blocks
         WHERE (blocker = c.caller AND target = c.callee) OR (blocker = c.callee AND target = c.caller)
@@ -26,7 +29,7 @@ const MUST_END = `SELECT c.id, f.cause, f.who AS by FROM calls c CROSS JOIN LATE
       UNION ALL SELECT 4, 'staff', NULL WHERE c.kind = 'practice'
         AND NOT EXISTS (SELECT 1 FROM call_kind_switches WHERE kind = c.kind AND enabled)
     ) x ORDER BY x.rank, x.who = c.caller DESC LIMIT 1) f
-  WHERE c.state IN ('ringing','accepted') AND c.id > $1 AND ($2::text IS NULL OR c.id = $2) ORDER BY c.id LIMIT ${BATCH}`;
+  ORDER BY c.id LIMIT ${BATCH}`;
 
 interface MustEnd { id: string; cause: CallEndKind; by: string | null }
 

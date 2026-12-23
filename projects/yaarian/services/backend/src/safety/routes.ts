@@ -59,9 +59,11 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
           closed_at = GREATEST(clock_timestamp(), created_at)
         WHERE status = 'pending' AND ((requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1))
       `, [me, other]);
+      // A held row is skipped (T-041 S5c2): its holder, a room repair for one, may keep it long. The block is stored all the
+      // same, and the loop of calls/must-end.ts ends the call.
       const calls = await db.query<CallRow>(`
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
-        AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
+        AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE SKIP LOCKED
       `, [me, other]);
       const now = await dbNow(db);
       // The other person must not be able to tell a block from an ordinary end (D-345).

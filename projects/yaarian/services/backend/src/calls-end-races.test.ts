@@ -77,7 +77,12 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
         await pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
         return call;
       },
-      other: async () => { await retryRoomCleanup(services); return 0; } },
+      // A close that takes a moment, so that the row is held when some blocks come to read it.
+      other: async () => {
+        const close = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
+        await retryRoomCleanup({ ...services, media: { ...idleMedia, close } });
+        return 0;
+      } },
     { name: "a third person's call", replies: [201, 409],
       setup: async () => {
         const call = await people.friendCall("accepted");
@@ -108,8 +113,14 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
   }
 
   // 503 (also for a hang-up): the act is stored and another request or pass is still closing the room.
+  // In every second round the other writer gets a few milliseconds' start. A row it holds is skipped (S5c2), and the loop
+  // then ends that call: one pass of it after each round.
+  const pass = () => mustEndPasses(services, new AbortController().signal)();
   it.each(writers)("a block beside $name: one end, one event for each person, no deadlock", async (writer) => {
-    await rounds(writer, async (call) => expect([204, 503]).toContain(await status(people.block(call.caller, call.callee))));
+    await rounds(writer, async (call, round) => {
+      if (round % 2) await new Promise((resolve) => setTimeout(resolve, round));
+      expect([204, 503]).toContain(await status(people.block(call.caller, call.callee)));
+    }, pass);
   });
 
   // The 30-second loop with LiveKit's answer "nobody there", looked at until one more look ends the call.
@@ -133,7 +144,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
   // So that both sides get to be first: in every second round the cause stands before the two start, and in the others it
   // is written only after the other writer had a few milliseconds. A row the other one holds comes again next pass.
   it.each(besideLoop)("the loop beside $name: one end, one event for each person, no deadlock", async (writer) => {
-    const pass = () => mustEndPasses(services, new AbortController().signal)();
     const suspend = (call: Racing) => pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [call.caller.accountId]);
     let made = 0;
     const setup = async () => {

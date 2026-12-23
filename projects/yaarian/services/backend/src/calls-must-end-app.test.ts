@@ -94,6 +94,27 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop in the app (requires compose)"
     }
   });
 
+  // F-T-041-1223.
+  it("a close of the app waits for the loop's pass that is under way", async () => {
+    const [asked, answer] = [gate(), gate()];
+    const query = suite.pool.query.bind(suite.pool) as (...args: unknown[]) => unknown;
+    vi.spyOn(suite.pool, "query").mockImplementation((...args: unknown[]) => {
+      if (!String(args[0]).includes("AS rank")) return query(...args) as never;
+      asked.open();
+      return answer.passed.then(() => ({ rows: [] })) as never;
+    });
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const app = build();
+    await app.ready();
+    vi.advanceTimersByTime(3_000);
+    await asked.passed;
+    const closing = app.close().then(() => "closed");
+    // There is no state to wait for here: a close that does not wait for the pass is over long before this second.
+    expect(await Promise.race([closing, new Promise((resolve) => setTimeout(resolve, 1_000, "waiting"))])).toBe("waiting");
+    answer.open();
+    expect(await closing).toBe("closed");
+  });
+
   // close() waits for the onReady hooks, except for one that Fastify gave up on: that one runs on beside the close.
   it("with Redis not answering, a close before the answer leaves the loop unstarted", async () => {
     const [pinged, pong] = [gate(), gate()];
