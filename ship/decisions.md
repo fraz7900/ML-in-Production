@@ -4799,3 +4799,10 @@ six are the recommended options"). The operator's message, quoted:
   - (b) At most one year in total. Then everyone loses their account after a year unless email recovery exists by then.
   - (c) No renewal until email recovery exists. Everyone loses the account after 30 days, as today.
 - Waiting on it: the merge of T-033. Building continues.
+
+## D-268 (2026-12-22 20:46 EST): operator, under the user's standing approval: last Astra credits for #182
+
+- This is the operator's answer, not the user's own words. It extends D-264.
+- Asked by: orchestrator claude2. Options: (a, recommended) use the last 30 credits on #182, stopping at the cap; (b) wait until Dec 26.
+- Answer: "yes, use the last 30 Astra credits on #182. The 300 cap stands, so stop there."
+- What it changes: one Astra review of #182. Balance before it: 1,098.01 of the starting 1,367.7 (270 spent). After it, no Astra review runs on credits until the user or operator decides again or the quota resets on Dec 26.
