@@ -10,6 +10,7 @@ import { createWorld, insertJoin, joinedEvent, postSigned, waitForPausedDenial, 
 import type { RateLimiter } from "./limits.js";
 import { drainDetached, joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
 import type { Media } from "./rooms/media.js";
+import { recordingPool } from "./recording-pool.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -466,7 +467,8 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     listFails = true;
     const event = joinedEvent(w, "PA_late");
     const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 };
-    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config })) });
+    const recorded = recordingPool(db.pool);
+    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config, pool: recorded.pool })) });
     await listener.listen({ host: "127.0.0.1", port: 0 });
     const a = await db.pool.connect();
     const b = await db.pool.connect();
@@ -474,10 +476,20 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     await b.query("BEGIN");
     await a.query("SELECT 1 FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
     await b.query("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
+    const freed = new Set<typeof a>();
+    const free = async (client: typeof a) => {
+      if (freed.has(client)) return;
+      freed.add(client);
+      try { await client.query("ROLLBACK"); } finally { client.release(); }
+    };
+    let firstWaitMs: number | undefined;
     const release = async (client: typeof a, ms: number) => {
       await new Promise(resolve => setTimeout(resolve, ms));
-      await client.query("ROLLBACK");
-      client.release();
+      if (client === a) {
+        firstWaitMs = (await a.query<{ ms: number }>(`SELECT (EXTRACT(EPOCH FROM clock_timestamp() - waitstart) * 1000)::float8
+          AS ms FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`)).rows[0]?.ms;
+      }
+      await free(client);
     };
     let answered = false;
     const response = postSigned((listener.server.address() as AddressInfo).port, event).finally(() => { answered = true; });
@@ -496,12 +508,21 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     })();
     try {
       expect(await released, "no lock wait seen on the call row").toBe(true);
-      expect((await response).status).toBe(503);
-      await released;
+      const answer = await Promise.race([response, new Promise<undefined>(resolve => setTimeout(resolve, 10_000))]);
+      expect(answer?.status, "no answer, or not 503").toBe(503);
       const { state, work } = await row(event.id);
       expect({ state, work }).toEqual({ state: "pending", work: "remove" });
+      // The second wait may get only what the first left of the one budget. Judged on the limit the server set, so a
+      // late release of `b` cannot hide a fresh budget.
+      const decision = recorded.checkouts.find(log => log.some(sql => sql.includes("FROM calls WHERE id = $1 FOR UPDATE"))) ?? [];
+      const after = decision.slice(decision.findIndex(sql => sql.includes("FROM calls WHERE id = $1 FOR UPDATE")) + 1);
+      const limits = after.flatMap(sql => /^SET LOCAL lock_timeout = (\d+)/.exec(sql)?.[1] ?? []).map(Number);
+      expect(limits.length, "no lock limit set for the second wait").toBeGreaterThan(0);
+      expect(Math.max(...limits)).toBeLessThanOrEqual(650 - firstWaitMs!);
     } finally {
-      await released;
+      // Each on its own, so that a failed look or release cannot keep a lock or the listener.
+      await Promise.allSettled([released]);
+      await Promise.allSettled([free(a), free(b)]);
       // A request that never answers would otherwise keep `close` waiting and hide the message above.
       listener.server.closeAllConnections();
       await listener.close();

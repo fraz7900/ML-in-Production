@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
 import { CHILD_TIMEOUT_MS, lockWait, running } from "./pr139-lock-wait.js";
+import { expectEraLimitsWithin, recordingPool } from "./recording-pool.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -94,8 +95,10 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
     try {
       await own.pool.query(`CREATE FUNCTION slow_reset() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(3); RETURN NULL; END $$`);
       await own.pool.query("CREATE TRIGGER slow_reset BEFORE DELETE ON consents FOR EACH STATEMENT EXECUTE FUNCTION slow_reset()");
-      const result = await enforceEraBarrier(own.pool, 2, { lockTimeoutMs: 1_500 });
+      const recorded = recordingPool(own.pool);
+      const result = await enforceEraBarrier(recorded.pool, 2, { lockTimeoutMs: 1_500 });
       expect(result).toEqual({ era: 2, reset: true });
+      expectEraLimitsWithin(recorded.checkouts, 1_500);
     } finally {
       await own.close();
     }
@@ -109,7 +112,8 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       await holder.query("LOCK TABLE consent_era IN ACCESS EXCLUSIVE MODE");
       const start = Date.now();
       let settledAt = 0;
-      const outcome = enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: budget })
+      const recorded = recordingPool(suite.pool);
+      const outcome = enforceEraBarrier(recorded.pool, 1, { lockTimeoutMs: budget })
         .then(value => JSON.stringify(value), (error: Error) => error.constructor.name)
         .finally(() => { settledAt = Date.now(); });
       // The lock is held well past the limit: a read that waits for the holder cannot settle inside it. The limit is
@@ -119,6 +123,8 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       const result = await outcome;
       expect(settledAt - start).toBeLessThan(3_500);
       expect(result).toBe("EraBarrierBlocked");
+      // The limit above only shows that it ends: an extra second shows in what the read was given.
+      expectEraLimitsWithin(recorded.checkouts, budget);
     } finally {
       await holder.query("ROLLBACK").catch(() => undefined);
       holder.release();
