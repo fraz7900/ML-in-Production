@@ -128,6 +128,7 @@ test("a rejected session cancels the pending check", async () => {
 test("a new sign-in does not inherit the old check", async () => {
   const h = await started(unanswered);
   expect(pendingTimers(h)).toBe(1);
+  await h.auth.signOut(); // a registration is only possible when signed out (481)
   await h.auth.register(REGISTER_FORM);
   await h.auth.settled();
   expect(pendingTimers(h)).toBe(0);

@@ -179,6 +179,7 @@ export class AuthController {
     for (const listener of [...this.listeners]) listener();
   }
 
+  /** The first read of the saved sign-in. A later one goes through `retryLoad`. */
   load(): Promise<void> {
     if (this.loading !== null) return this.loading;
     let resolveDone!: () => void;
@@ -228,6 +229,14 @@ export class AuthController {
     } finally {
       if (this.loading === run) this.loading = null;
     }
+  }
+
+  // Every action decides for itself, in the step in which it starts, whether the present state allows it, and does
+  // nothing otherwise (481, 482): a screen's button can be out of date, and two screens can be there at once.
+
+  /** Reads the saved sign-in again, only where the last read failed: never over a sign-out or an erase. */
+  retryLoad(): Promise<void> {
+    return this.view.state.kind === "storageError" ? this.load() : Promise.resolve();
   }
 
   /** Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors. */
@@ -338,10 +347,11 @@ export class AuthController {
     }
   }
 
+  /** One registration at a time, and only when signed out: never over a session, a read or an erase (481). */
   async register(form: RegisterForm): Promise<void> {
-    if (this.view.state.kind === "signingOut") return; // never start a session while the old one is being erased
-    this.update({ busy: true, error: null });
+    if (this.view.state.kind !== "signedOut" || this.view.busy) return;
     try {
+      this.update({ busy: true, error: null });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
       if (request === null) return;
       const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
@@ -353,13 +363,14 @@ export class AuthController {
       const generation = (this.saveGeneration += 1);
       this.resetRenewal();
       this.signOutUnconfirmed = false;
-      this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
+      // The save is queued BEFORE anybody is told (483): a sign-out from inside that notification erases behind it.
       this.track(
         this.store.save(session).then(
           () => this.saveSettled(generation, sessionToken, "saved"),
           () => this.saveSettled(generation, sessionToken, "failed"),
         ),
       );
+      this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
     } catch (failure) {
       this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
     } finally {
@@ -379,11 +390,20 @@ export class AuthController {
    * `retrySignOut`.
    */
   async signOut(): Promise<void> {
-    if (this.view.state.kind === "signingOut") return;
+    const { kind } = this.view.state;
+    if (kind === "signedOut" || kind === "signingOut") return;
     this.cancelCheck();
     this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
+  }
+
+  /**
+   * "Sign in again" where the saved sign-in cannot be read: the same, but never over a sign-in that is shown. It works
+   * while a read is under way, so a "Try again" tapped just before it does not bring the old sign-in back (482).
+   */
+  async startOver(): Promise<void> {
+    if (this.view.state.kind !== "signedIn") await this.signOut();
   }
 
   /** Re-runs only the erase: the drain already ran once. */

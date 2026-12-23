@@ -8,9 +8,11 @@ T-018.2 (fix pass 2, D-034), PROJECT.md "Accepted limitation: M1 delivery model"
 
 A `SessionScope` opens when a session becomes signed in and closes when it ends. It lives next to `AuthController` in
 the app's owner (`session/appOwner.ts`, one for the running app, D-342), NOT in a screen: `AppRoot` and the
-`SignedInApp` tree only show it, and unmounting them closes nothing. Per session it holds the
-session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus` and socket, one `Resource` per synced object
-(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. Screens read with
+`SignedInApp` tree only show it, and unmounting them closes nothing in it. Per session it holds the
+session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus`, one `Resource` per synced object
+(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. The event socket is NOT the
+scope's: it belongs to the screen (`SignedInApp`), which opens it, publishes what arrives into the scope's `EventBus`,
+and closes it when it goes away. Without a screen there is no socket and no event arrives. Screens read with
 `useSyncExternalStore(resource.subscribe, resource.getSnapshot)` and call `resource.intend(field, value)`. Unmounting
 only unsubscribes; nothing a screen does cancels a mutation. Screens get a synced object only through
 `scope.owned(key, create)`: one object per key until the scope closes, and none from a draining or closed scope. The

@@ -9,7 +9,6 @@ import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, HOUR, iso, KEY } from "../test-support/pr200";
 import { mountShimmed } from "../test-support/reactShim";
-import { REGISTER_FORM } from "../test-support/scopeHarness";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -155,15 +154,17 @@ test("C8 the end of a failed load does not forget the retry that is already read
   expect(h.auth.getView().state.kind).toBe("signedIn");
 });
 
-test("C5 after a restore that a sign-in superseded, a later load() reads again", async () => {
+// 481 (T-033 S3c): a sign-in no longer supersedes a restore, so the restore is superseded by a sign-out here.
+test("C5 after a restore that was superseded, a later load() reads again", async () => {
   const h = app({ seed: sessionOf("A"), reply: offline });
   const gate = deferred<void>();
   h.storage.gates.set(`get ${KEY}`, gate.promise);
   const first = h.auth.load();
   await flush();
-  await h.auth.register(REGISTER_FORM);
+  const out = h.auth.signOut();
   gate.resolve();
   await first;
+  await out;
   await h.auth.settled();
   const reads = () => h.storage.log.filter((x) => x === `get ${KEY}`).length;
   const before = reads();

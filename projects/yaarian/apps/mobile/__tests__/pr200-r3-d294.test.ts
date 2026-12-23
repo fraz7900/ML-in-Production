@@ -113,7 +113,9 @@ test("282 a retry requested synchronously on storageError actually retries", asy
   expect([h.storage.log.filter((x) => x === `get ${KEY}`).length, ...summary(h)]).toEqual([2, "signedIn", true]);
 });
 
-test.each(["resolve", "reject"] as const)("284 slow read superseded by registration (%s)", async (outcome) => {
+// 481 (T-033 S3c): a registration cannot start while the saved sign-in is still being read, so it no longer
+// supersedes that read. These held the opposite; the read now decides alone, and no registration request goes out.
+test.each(["resolve", "reject"] as const)("284 a registration asked for during a slow read does nothing (%s)", async (outcome) => {
   const h = app({ seed, reply: offline });
   const gate = deferred<void>();
   h.storage.gates.set(`get ${KEY}`, gate.promise);
@@ -125,9 +127,10 @@ test.each(["resolve", "reject"] as const)("284 slow read superseded by registrat
   else gate.reject(new Error("storage"));
   await pending;
   await h.auth.settled();
-  expect(summary(h)).toEqual(["signedIn", true]);
-  expect(h.auth.token()).toBe(sessionOf("B").sessionToken);
-  expect((JSON.parse(h.storage.data.get(KEY)!) as { accountId: string }).accountId).toBe(sessionOf("B").accountId);
+  expect(h.auth.getView().state.kind).toBe(outcome === "resolve" ? "signedIn" : "storageError");
+  expect(h.auth.token()).toBe(outcome === "resolve" ? seed.sessionToken : null);
+  expect(h.sent.filter((r) => r.url.endsWith("/v1/accounts"))).toHaveLength(0);
+  expect((JSON.parse(h.storage.data.get(KEY)!) as { accountId: string }).accountId).toBe(seed.accountId);
 });
 
 test("284 sign-out inside restore hook prevents publishing the old view", async () => {
@@ -219,17 +222,18 @@ it("261 G1 a restore that FAILS after sign-out started does not show the storage
   expect(h.auth.getView().state.kind).toBe("signedOut");
 });
 
-it("261 G2 a sign-in that completes while a restore is reading stays signed in and saved (epoch bump in register)", async () => {
+// 481 (T-033 S3c): held the opposite, that a sign-in during a restore wins. There is no such sign-in any more.
+it("261 G2 a sign-in asked for while a restore is reading does nothing, and the restore decides", async () => {
   const h = app({ seed: sessionOf("A") });
   const read = deferred<void>();
   h.storage.gates.set(`get ${KEY}`, read.promise);
   const restoring = h.auth.load();
   await flush();
   await h.auth.register(REGISTER_FORM);
-  expect(h.auth.token()).toBe(sessionOf("B").sessionToken);
+  expect(h.auth.token()).toBeNull();
   read.resolve();
   await restoring;
   await h.auth.settled();
-  expect(h.auth.token()).toBe(sessionOf("B").sessionToken);
-  expect(JSON.parse(h.storage.data.get(KEY)!)).toEqual(sessionOf("B"));
+  expect(h.auth.token()).toBe(sessionOf("A").sessionToken);
+  expect(JSON.parse(h.storage.data.get(KEY)!)).toEqual(sessionOf("A"));
 });

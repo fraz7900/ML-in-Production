@@ -23,7 +23,7 @@ export interface AppRootProps {
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   // The sign-in belongs to the running app, not to this screen (D-342): appearing shows it, and going away takes only
   // this screen's own listeners with it.
-  const { auth, api, scopes, load, screenShown } = appOwnerFor(store, { origins, fetchImpl });
+  const { auth, api, scopes, retryLoad, screenShown } = appOwnerFor(store, { origins, fetchImpl });
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
 
   useEffect(() => screenShown(), [screenShown]);
@@ -42,8 +42,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return (
       <Screen title="Yaarian">
         <Notice text={STORAGE_READ_TEXT} tone="error" />
-        <Button label="Try again" onPress={load} />
-        <Button label="Sign in again" kind="secondary" onPress={() => void auth.signOut()} />
+        <Button label="Try again" onPress={retryLoad} />
+        <Button label="Sign in again" kind="secondary" onPress={() => void auth.startOver()} />
       </Screen>
     );
   }

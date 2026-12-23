@@ -19,9 +19,12 @@ export interface AppOwner {
   auth: AuthController;
   api: ApiClient;
   scopes: ScopeOwner;
-  /** Reads the saved sign-in (again). A load that rejects has already put up the storage error screen. */
-  load: () => void;
-  /** Each screen calls this as it appears: the first restores the sign-in, a later one is a return to the app. */
+  /** "Try again": reads the saved sign-in where that failed. A rejected read has already put up the error screen. */
+  retryLoad: () => void;
+  /**
+   * Each screen calls this as it appears: the first restores the sign-in, a later one is a return to the app, and it
+   * reads again by itself a sign-in that could not be read (461).
+   */
   screenShown: () => void;
 }
 
@@ -44,20 +47,26 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
   const auth = new AuthController(store, (request) => api.register(request), undefined, scopes, { api: sessionApi });
   controller = auth;
   // The error's text is not logged (F-T-033-365).
-  const load = (): void => void auth.load().catch(() => undefined);
+  const quietly = (read: Promise<void>): void => void read.catch(() => undefined);
+  const retryLoad = (): void => quietly(auth.retryLoad());
   let shown = false;
   const screenShown = (): void => {
-    if (shown) return auth.onForeground();
-    shown = true;
-    load();
+    if (!shown) {
+      shown = true;
+      return quietly(auth.load());
+    }
+    retryLoad(); // each of the two decides for itself whether there is anything to do
+    auth.onForeground();
   };
-  return { auth, api, scopes, load, screenShown };
+  return { auth, api, scopes, retryLoad, screenShown };
 }
 
 const owners = new WeakMap<SessionStore, { connection: AppConnection; owner: AppOwner }>();
 
 /** The one owner for this store. Asking with another connection is a mistake of the caller and fails. */
-export function appOwnerFor(store: SessionStore, connection: AppConnection): AppOwner {
+export function appOwnerFor(store: SessionStore, asked: AppConnection): AppOwner {
+  // A copy (484): a caller that changes its own object afterwards changes neither the owner nor what is compared.
+  const connection: AppConnection = { origins: { ...asked.origins }, fetchImpl: asked.fetchImpl };
   const kept = owners.get(store);
   if (kept === undefined) {
     const owner = createOwner(store, connection);
