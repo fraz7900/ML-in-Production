@@ -34,6 +34,8 @@ export const STOP_TEXT: Record<PairingStop, string> = {
   ambiguous: `More than one other phone was found. ${NEW_RUN_TEXT}`,
   timeout: "This took too long. Check the cable, the computer and that Start was tapped on the other phone. Then tap Try again.",
   microphone_denied: "The microphone is off. Allow it for Yaarian in the phone's Settings, then tap Try again.",
+  refused: `The server refused this, and trying again will not help. ${NEW_RUN_TEXT}`,
+  not_found: `The server no longer finds the other phone. ${NEW_RUN_TEXT}`,
   // These two are not normally seen: a lost sign-in shows Start again, and a cancelled run belongs to a screen that left.
   signed_out: "Signed out. Tap Try again.",
   cancelled: "Stopped. Tap Try again.",

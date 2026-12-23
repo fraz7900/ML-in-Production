@@ -206,6 +206,44 @@ test("F-T-039-1062: a reply that never comes costs one round of 10 s, and its la
   jest.useRealTimers();
 });
 
+test.each([
+  ["suspended", 403, "refused"],
+  ["not_found", 404, "not_found"],
+  ["conflict", 409, "refused"],
+] as const)("a refusal that stays (%s) stops at the second round with its own reason", async (code, status, reason) => {
+  const api = server().api(A);
+  const saved = jest.spyOn(api, "saveMyProfile").mockRejectedValue(new ApiError(code as never, status));
+  expect(await run(api, A)).toMatchObject({ ok: false, step: "profile", reason });
+  expect(saved).toHaveBeenCalledTimes(2);
+});
+
+test("one refusal between the two phones is tried again", async () => {
+  const s = server();
+  const api = s.api(A);
+  jest.spyOn(api, "saveMyProfile").mockRejectedValueOnce(new ApiError("conflict" as never, 409));
+  const results = await Promise.all([run(api, A), run(s.api(B), B)]);
+  expect(results.map((result) => result.ok)).toEqual([true, true]);
+});
+
+test("F-T-039-1064: the search asks every 3 s with the catalogue's first entries, and one message is sent once", async () => {
+  jest.useFakeTimers();
+  const s = server();
+  const api = s.api(A);
+  const search = jest.spyOn(api, "discover");
+  const alone = pairPhones({ api, me: A, requestMicrophone: granted });
+  await jest.advanceTimersByTimeAsync(59_000);
+  expect(search.mock.calls.length).toBeLessThanOrEqual(20); // the server allows 30 a minute
+  expect(search).toHaveBeenCalledWith({ interests: ["chess"], languages: ["ur"] });
+  const other = s.api(B);
+  jest.spyOn(other, "sendMessage").mockRejectedValue(new ApiError("network", 0)); // so the friendship never warms up
+  const second = pairPhones({ api: other, me: B, requestMicrophone: granted });
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(s.writes.filter((write) => write === "message A")).toHaveLength(1);
+  await jest.advanceTimersByTimeAsync(400_000);
+  await Promise.all([alone, second]);
+  jest.useRealTimers();
+});
+
 test("closed in the middle and opened again: it goes on from what the server holds", async () => {
   const s = server();
   const closing = new AbortController();

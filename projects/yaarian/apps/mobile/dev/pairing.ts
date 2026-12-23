@@ -14,7 +14,7 @@ export type PairingApi = Pick<
   | "listMessages" | "sendMessage" | "getCallConsent" | "setCallConsent"
 >;
 export type PairingStep = "profile" | "search" | "friends" | "message" | "consent" | "microphone";
-export type PairingStop = "ambiguous" | "timeout" | "microphone_denied" | "signed_out" | "cancelled";
+export type PairingStop = "ambiguous" | "timeout" | "microphone_denied" | "signed_out" | "cancelled" | "refused" | "not_found";
 export type PairingResult = { ok: true; friendship: Friendship } | { ok: false; step: PairingStep; reason: PairingStop };
 
 export interface PairingOptions {
@@ -83,13 +83,20 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
     step = next;
     options.onStep?.(next);
     end = Date.now() + stepLimitMs;
+    let refusals = 0;
     for (;;) {
       if (signal?.aborted === true) throw new Stopped("cancelled");
       try {
         // F-T-039-1062: a request has no time limit of its own, and a lost reply must not hold the whole step.
         const answer = await within(read(), Math.min(ROUND_LIMIT_MS, end - Date.now()));
         if (answer !== undefined) return answer;
+        refusals = 0;
       } catch (error) {
+        // A refusal twice in a row will not get better; a single one can be the two phones crossing each other.
+        if (error instanceof ApiError && [403, 404, 409].includes(error.status) && error.code !== "not_warmed_up") {
+          refusals += 1;
+          if (refusals === 2) throw new Stopped(error.status === 404 ? "not_found" : "refused");
+        }
         if (error instanceof Stopped && (error.reason !== "timeout" || Date.now() >= end)) throw error;
         if (error instanceof ApiError && error.code === "unauthorized") throw new Stopped("signed_out");
       } finally {
