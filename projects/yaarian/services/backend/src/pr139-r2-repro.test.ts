@@ -10,6 +10,7 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
+import { CHILD_TIMEOUT_MS, lockWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -32,20 +33,18 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
         env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
           CONSENT_ERA: "2", PORT: "0" },
-        timeout: 30_000,
+        timeout: CHILD_TIMEOUT_MS,
       });
       let output = "";
       child.stderr.on("data", chunk => { output += String(chunk); });
       const done = new Promise<number | null>(resolve => child.on("close", resolve));
-      // No time limit of its own: a slow start is not a fault, and the child's `timeout` ends a hang.
-      const running = () => child.exitCode === null && child.signalCode === null;
-      for (const connection of held.slice(0, 2)) {
-        while (running() && !(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-          await delay(50);
-        }
-        if (!running()) break;
-        await delay(3_400);
-        await connection.query("COMMIT");
+      // Both waits must be seen. Each hold counts from the start of the wait, so a late look does not lengthen it. The
+      // first leaves 2.4 s of the 5 s budget to see the second; the two plus a third budget would pass Fastify's 10 s.
+      for (const [index, [lock, holdMs]] of ([["the consent_era row", 2_600], ["friendships", 3_500]] as const).entries()) {
+        const waited = await lockWait(held[index]!, child);
+        expect(waited, `no lock wait seen on ${lock}`).toBeDefined();
+        await delay(Math.max(0, holdMs - waited!));
+        await held[index]!.query("COMMIT");
       }
       const code = await done;
       expect({ code, output }).toEqual({ code: 1, output: "consent_era_blocked\n" });

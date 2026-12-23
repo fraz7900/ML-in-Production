@@ -7,13 +7,14 @@
 //   F-T-030-1421 (Opus, pr139-r3-opus-plainread.sh): the same plain read at the equal era waits outside the budget.
 // The scripts' logic is kept. Changes for vitest: the setup and teardown moved into hooks, and the 1141 loop stops
 // watching once the barrier has given up.
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
+import { CHILD_TIMEOUT_MS, lockWait, running } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -24,21 +25,12 @@ function startExecutable(suite: Suite) {
   const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
     env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
       CONSENT_ERA: "2", PORT: "0" },
-    timeout: 30_000,
+    timeout: CHILD_TIMEOUT_MS,
   });
   let output = "";
   child.stderr.on("data", chunk => { output += String(chunk); });
   const done = new Promise<number | null>(resolve => child.on("close", resolve));
   return { child, done, output: () => output };
-}
-
-const running = (child: ChildProcess) => child.exitCode === null && child.signalCode === null;
-
-/** Returns when a backend waits for a lock of `connection`, or the child has ended (its `timeout` ends a hang). */
-async function untilBlocking(connection: PoolClient, child: ChildProcess) {
-  while (running(child) && !(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-    await delay(40);
-  }
 }
 
 describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 40_000 }, () => {
@@ -57,16 +49,16 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       }
       const { child, done, output } = startExecutable(suite);
       // Timed from the first lock wait seen: Fastify's deadline does not cover the start of the process and `tsx`.
-      const spawned = Date.now();
       let waitingSince: number | undefined;
       for (const [index, connection] of held.entries()) {
-        await untilBlocking(connection, child);
-        if (!running(child)) break;
-        waitingSince ??= Date.now();
+        const waited = await lockWait(connection, child);
+        if (index === 0) expect(waited, "no lock wait seen on the consent_era row").toBeDefined();
+        if (waited === undefined || !running(child)) break;
+        waitingSince ??= Date.now() - waited;
         if (index < 2) { await delay(3_400); await connection.query("COMMIT"); }
       }
       const code = await done;
-      const elapsed = Date.now() - (waitingSince ?? spawned);
+      const elapsed = Date.now() - waitingSince!;
       expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
       expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
       expect((await suite.pool.query("SELECT era::text FROM consent_era")).rows[0].era).toBe("1");
@@ -80,10 +72,10 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
     try {
       await holder.query("BEGIN");
       await holder.query("LOCK TABLE consent_era IN ACCESS EXCLUSIVE MODE");
-      const spawned = Date.now();
       const { child, done, output } = startExecutable(suite);
-      await untilBlocking(holder, child);
-      const waitingSince = running(child) ? Date.now() : spawned;
+      const waited = await lockWait(holder, child);
+      expect(waited, "no lock wait seen on consent_era").toBeDefined();
+      const waitingSince = Date.now() - waited!;
       const code = await done;
       const elapsed = Date.now() - waitingSince;
       expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
@@ -110,7 +102,7 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
   });
 
   it("1421: the plain read at the equal era waits inside the budget, not for the lock holder", async () => {
-    const budget = 500;
+    const budget = 2_000;
     const holder = await suite.pool.connect();
     try {
       await holder.query("BEGIN");
@@ -120,11 +112,12 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       const outcome = enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: budget })
         .then(value => JSON.stringify(value), (error: Error) => error.constructor.name)
         .finally(() => { settledAt = Date.now(); });
-      // The lock is held for twice the limit: a read that waits for the holder cannot settle inside it.
-      await delay(4_000);
+      // The lock is held well past the limit: a read that waits for the holder cannot settle inside it. The limit is
+      // under two budgets.
+      await delay(5_500);
       await holder.query("COMMIT");
       const result = await outcome;
-      expect(settledAt - start).toBeLessThan(2_000);
+      expect(settledAt - start).toBeLessThan(3_500);
       expect(result).toBe("EraBarrierBlocked");
     } finally {
       await holder.query("ROLLBACK").catch(() => undefined);

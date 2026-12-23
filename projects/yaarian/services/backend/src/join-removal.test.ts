@@ -481,23 +481,32 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     };
     let answered = false;
     const response = postSigned((listener.server.address() as AddressInfo).port, event).finally(() => { answered = true; });
-    // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone.
+    response.catch(() => undefined);
+    // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone. The
+    // short hold of `a` lets a look that comes late still fall inside the 650 ms budget. Both locks are always let go.
     const released = (async () => {
-      while (!answered && !(await a.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-        await new Promise(resolve => setTimeout(resolve, 20));
+      const giveUp = Date.now() + 10_000;
+      let seen = false;
+      while (!seen && !answered && Date.now() < giveUp) {
+        seen = !!(await a.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount;
+        if (!seen) await new Promise(resolve => setTimeout(resolve, 20));
       }
-      await Promise.all([release(a, 450), release(b, 900)]);
+      await Promise.all([release(a, seen ? 150 : 0), release(b, seen ? 700 : 0)]);
+      return seen;
     })();
     try {
+      expect(await released, "no lock wait seen on the call row").toBe(true);
       expect((await response).status).toBe(503);
       await released;
       const { state, work } = await row(event.id);
       expect({ state, work }).toEqual({ state: "pending", work: "remove" });
     } finally {
       await released;
+      // A request that never answers would otherwise keep `close` waiting and hide the message above.
+      listener.server.closeAllConnections();
       await listener.close();
     }
-  });
+  }, 20_000);
 
   it("F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate", async () => {
     const w = await createWorld(db.pool);
