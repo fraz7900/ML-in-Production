@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "INCONCLUSIVE",
+  "reviewed_head": "79fb2529c0026cf1675c74fcca34948590363f11",
+  "base": "0ee72694f77651fd6a66c6fd40c65ee68cbb0612",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "28d8cd63-78cd-47e6-bdae-3f58c97025d4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:27:09.155808+00:00",
+  "gate": "INCONCLUSIVE",
+  "findings": {
+    "summary": "PR #191 S1 at 79fb2529c0026cf1675c74fcca34948590363f11 against 0ee72694. Functional gate PASS, four MINOR test findings. Security assessment INCONCLUSIVE. No changes weakened existing assertions. All 261 tests across the 17 touched suites passed after repeating the Metro suite outside the sandbox. Typecheck and lint passed. The shared parser compares raw input with the canonical origin allowing one final slash and checks exact loopback membership (packages/shared/src/calls.ts:149-167). The adapter passes the returned origin to room.connect (liveKitSignaling.ts:63-70, sdkMediaRoom.ts:24). For self-hosted calls, livekit-client/src/room/CoreRoom.ts:862,937 forwards the URL to RTCEngine.ts:412. Restart and resume reuse the stored URL at 1833-1834 and 1920. SignalClient.ts:435-436,487 builds the signaling URL from it. This was a source trace, with failed initial upgrades exercised using intercepted transports. No live reconnect, device, APK, adversarial bypass probes or exhaustive guard removal tests. No actual disclosure established. Reproduction scripts take a case name as their first argument.",
+    "findings": [
+      {
+        "id": "F-T-039-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/releaseBundle.test.ts",
+        "line": 92,
+        "title": "The release refusal matrix runs only after changing the VM global",
+        "evidence": "The bundle reports dev=false at startup, but every negative case first sets the runtime global to true. The positive DNS case uses a different VM state. Run the refusal matrix before and after the write, resetting the context between runs. The release copy kept the initial global false and passed all 15 tests.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/liveKitSdkContainment.test.ts",
+        "line": 205,
+        "title": "Loopback log assertions discard structured fields and omit the address",
+        "evidence": "The new assertion checks only the synthetic credential. The existing observer at line 67 converts arguments with String. In the sink reproduction a plain object containing a marker produced only [object Object]. Capture structured arguments, including Error.message and stack, and check the credential and address in both logs and surfaced errors. This demonstrates a test limitation.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 150,
+        "title": "The real API test compares one expiry against two clocks",
+        "evidence": "The reply and call API use Date.now(), while signaling uses FakeClock fixed at 2026-12-16T12:00:00Z. The time reproduction sets Date.now() one minute earlier and the development case gets zero connections after a successful token request. With clocks aligned it passes. Mock Date.now with clock.now before constructing the runtime and restore it afterward.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-44",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+        "line": 68,
+        "title": "No positive test protects documented local wss support",
+        "evidence": "The lifecycle document permits both schemes. Only negative cases use LOOPBACK_WSS. The wsOnly copy restricts local support to ws and still passes all 103 loopback tests. Adding the three wss addresses in both allowed environments passes on head (positive, 109/109) and fails six tests on the stricter copy (positiveWss). Include both arrays in the acceptance matrix.",
+        "test": "ship/reports/review-artifacts/T-039/pr191-astra-r1.sh",
+        "decision": null
+      }
+    ]
+  }
+}
