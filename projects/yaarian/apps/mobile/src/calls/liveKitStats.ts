@@ -17,6 +17,7 @@ interface ReportLike {
 }
 
 const MAX_PORT = 65_535;
+const DIRECT_LOCAL_CANDIDATE_TYPES: ReadonlySet<unknown> = new Set(["host", "srflx", "prflx"]);
 
 const isReport = (value: unknown): value is ReportLike =>
   typeof value === "object" && value !== null && "get" in value && "forEach" in value;
@@ -53,8 +54,8 @@ export function readSelectedTransport(report: unknown): SelectedTransport | null
   const pair = selectedPair(report);
   if (pair === null || pair["state"] !== "succeeded") return null;
   const local = referenced(report, pair["localCandidateId"], "local-candidate");
-  // Through a relay the remote port is not the one this phone connects to; a missing or unknown local candidate may be a relay.
-  if (local === null || typeof local["candidateType"] !== "string" || local["candidateType"] === "relay") return null;
+  // Through a relay the remote port is not the one this phone connects to; anything outside the known direct types may be a relay.
+  if (local === null || !DIRECT_LOCAL_CANDIDATE_TYPES.has(local["candidateType"])) return null;
   const remote = referenced(report, pair["remoteCandidateId"], "remote-candidate");
   if (remote === null) return null;
   const protocol = typeof remote["protocol"] === "string" ? remote["protocol"].toLowerCase() : null;
