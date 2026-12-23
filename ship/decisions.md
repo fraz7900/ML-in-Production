@@ -5818,3 +5818,10 @@ six are the recommended options"). The operator's message, quoted:
 - D-407 = (a): a person whom our staff have barred is told, in neutral words: "Practice calls are not available to you right now."
 - D-409 = (a): the first version of practice-call requests sends no push. The user was told that this changes their own PROJECT.md rule "Requests use ordinary push"; the sentence in PROJECT.md is changed by a pull request that the user merges.
 - Still open: D-309 (packages in the 55 folders), D-315 question 1 (GitHub checks), D-352 (not today).
+
+## D-416 (2026-12-23, 12:21 EST): orchestrator (spec owner): how the user's answers of today are carried out
+
+- D-385: T-041 S4d, brief T-041/s4d-fix3-brief.md, a new Sonnet on claude4 (the author's account is at its limit until 14:20; exception to Helium first: critical area, about 12% of the Gemini week left). Then a fresh Opus (F-T-041-1301 to 1320) and a fresh Astra (1321 to 1340).
+- D-386: T-039 S4.6, brief T-039/s4-6-fix3-brief.md, by its author 52c2ec70 (claude3). Then a fresh Opus (F-T-039-941 to 960) and a fresh Astra (681 to 700).
+- D-387: a short fresh Astra review of T-033 S3e at ef354c3e (F-T-033-761 to 780) joins the queue of 14:13; 601 and 602 are accepted and repaired in S3f.
+- D-407 and D-409 go into the contract slice S6-0. For D-409 the orchestrator prepares a pull request that changes only the sentence in PROJECT.md: "Requests use ordinary push" becomes "The first version of practice-call requests sends no push (D-409); later requests use ordinary push." The user merges it.
