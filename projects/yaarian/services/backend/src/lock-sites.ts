@@ -175,7 +175,9 @@ function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ te
 
 // F-T-041-621: SQL comments are removed while the lines are still apart (a line break may be written as `\n`), so `--` ends at
 // its line. One pattern for both kinds: whichever starts first wins. A `--` or `/*` inside an SQL string value counts too.
-const stripSqlComments = (sql: string) => sql.replace(/\\[nr]/g, "\n").replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
+// F-T-041-661: the literal is read as written in the source, so a continued line is joined and `\t` is white space first.
+const stripSqlComments = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\t/g, " ").replace(/\\[nr]/g, "\n")
+  .replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
 
 // F-T-029-2721: what S5d-2 refuses on a literal that names accounts, without reading any table. LOCK BOTH is never SQL.
 const LOCK_WORDS = /(?:\b|\d)FOR\b.*\b(?:UPDATE|SHARE)\b|\bLOCK\b(?!\s+BOTH\b)/i;
@@ -584,9 +586,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // S0-12 (T-041 S3a/S3b, D-292): over calls/, rooms/, safety/, consent/:
   // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
   // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
-  // Every such UPDATE of a statement is judged by what follows it, up to the next one.
+  // Every such UPDATE of a statement is judged by what follows it, up to the bracket that closes the CTE around it.
   // Known text-scan limits (D-207, F-T-041-405): SET (state, ...) =, MERGE INTO calls, state of another table, tautologies (state = state, OR true),
-  // a WHERE inside a subquery of the SET part before `state =`, and a comment mark inside an SQL string value.
+  // a WHERE inside a subquery of the SET part before `state =`, a comment mark inside an SQL string value, and white space written
+  // as another escape (`\x09`, `\u0009`).
   if (!legacyFixture) {
     const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
     const hasStatePredicate = (text: string) => {
@@ -603,9 +606,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
             out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));
           }
         }
-        const starts = [...norm.matchAll(UPDATE_CALLS_SET)].map((found) => found.index);
-        for (const [k, start] of starts.entries()) {
-          const update = norm.slice(start, starts[k + 1]);
+        for (const { index } of norm.matchAll(UPDATE_CALLS_SET)) {
+          const rest = norm.slice(index);
+          const update = rest.slice(0, topLevel(rest).close); // F-T-041-643
           const setPart = update.split(/\bWHERE\b/i)[0]!.split(/\bRETURNING\b/i)[0]!;
           // F-T-041-602: a state change assigns to `state` (after SET or a comma); a comparison of it does not.
           if (!/(?:\bSET|,)\s*state\s*=/i.test(setPart)) continue;

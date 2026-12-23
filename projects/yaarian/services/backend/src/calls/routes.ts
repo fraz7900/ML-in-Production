@@ -33,7 +33,7 @@ interface CallRowBase {
   room_provisioned_once: boolean;
   accept_session_digest: string | null;
   ended_at: Date | null;
-  end_kind: CallEndKind | null;
+  end_kind: CallEndKind | "legacy" | null; // 'legacy': written by migration 027, never by the backend
   cleanupPending?: boolean;
 }
 
@@ -67,7 +67,8 @@ export function callView(row: CallRow, language?: TalkCallView["language"]): Cal
       state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
     });
   }
-  if (row.kind === "practice" && language) {
+  // A row without its planned end (the table refuses it) has no view, like one without its request.
+  if (row.kind === "practice" && language && row.planned_end_at instanceof Date) {
     return TalkCallView.parse({
       id: row.id, kind: "practice", requestId: row.talk_request_id, caller: row.caller, callee: row.callee,
       language, state: row.state, createdAt: row.created_at.toISOString(), endsAt: row.planned_end_at.toISOString(),
