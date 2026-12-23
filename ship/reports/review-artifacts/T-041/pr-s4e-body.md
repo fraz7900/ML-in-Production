@@ -31,3 +31,9 @@ App only. The server will end a call after 30 s with one person in it (S4d); thi
 - [ ] Real phones and a real LiveKit
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Reviews and changed tests (orchestrator)
+- Two rounds with fresh Opus reviewers (FAIL at 1761dbf9 with F-T-041-781; PASS at 5c6cf724), one fix pass; Astra: see the ledger.
+- Existing tests changed: fixtures got the new field `peerPresent` (callControllerP2Fix92b, callUi, connectedPredicate, liveKitMedia, p2-astra-92, p2-r2-astra-92, sdkMediaRoom); in tokenProvider.test.ts the row "403 blocked ends as a lost connection" is gone, because every 403 now reads "The call ended."; the new test covers that code.
+- Open and MINOR: 782, 783, 784 (iOS needs its own announcement), 821 (after a hang-up the token route waits for the room clean-up, after a block it does not; with a very slow clean-up and no event the texts can differ) and 822 (the name can turn into "Your friend" after a block). 821 and 822 belong to S5 with D-345.

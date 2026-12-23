@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5c6cf724c900dc05ae4a8d437df6c89d48582bbf",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a8d76eaa-1fc3-4986-9ead-a617c5a2028c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:22:09.486232+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5c6cf724: no open BLOCKER or MAJOR. F-T-041-781 is fixed: every 403 of the token route, unknown codes included, ends the call with 'The call ended.'; for a hang-up and a block the whole call snapshot and the requests our phone sends are equal, as caller and as callee just after our accept. The app writes no log of the cause (no console call in src; the refusal code is dropped in tokenProvider.ts). One narrow remainder outside the 403 (F-T-041-821, MINOR), one older place where the shown name can change after a block (822, pre-existing), one gap in the pull request text (823). 785 is fixed; 782, 783 and 784 are documented as the fix brief asked; 786 is in D-345. Checks: mobile suite 120 suites / 1598 passed / 10 todo, mobile typecheck and lint clean, 7 of 8 planted faults turn a test red (the eighth removes a guard for an end reason that the server cannot give to an accepted call). By code only: the server queues call.ended before it starts the room clean-up, and a hang-up and a block use the same steps in the same order, so a closed room or a removed phone tells nothing about the cause. Not verified: real LiveKit, real phones, a screen reader, scripts/check.sh, the '12 single faults' of the pull request text.",
+    "findings": [
+      {
+        "id": "F-T-041-781",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/tokenProvider.ts",
+        "line": 43,
+        "title": "A block and a hang-up during token fetch now end with different texts",
+        "evidence": "[missing context] Fixed in 5c6cf724. The reproduction is committed as s4eOpusR1.test.ts and passes. tokenProvider.test.ts goes through the real API client for every code of the contract and one unknown code. Narrowing the line to `not_accepted`, or to `not_accepted` and `not_friends`, turns 20 and 18 tests red. Probes A1 and B4: snapshot, sent requests and timers are equal for both causes. Probes A2, B1 and B2: the event, a read, an accept reply that already says ended, and a 503 on the accept followed by a read all give 'The call ended.' The remainder is F-T-041-821.",
+        "test": "projects/yaarian/apps/mobile/__tests__/s4eOpusR1.test.ts; data/s4e-opus-r2/probes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-782",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 416,
+        "title": "Removal of our phone before call.ended shows 'The call lost its connection.' after a long wait",
+        "evidence": "[missing context] Unchanged and now in the pull request text as a point for the logged test, as the fix brief asked. By code: dispatch() queues call.ended first and then runs cleanRoom, whose first request is RemoveParticipant (delivery.ts, media.ts close). Nothing waits for the event to be sent, so the other order is possible, but should be uncommon while the socket is up. The text is acceptable for now: wrong about our connection, but the same for every cause. The SDK's disconnect reason is not read.",
+        "test": "ship/reports/review-artifacts/T-041/s4e-opus-r1/probes.test.ts (A)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-783",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 453,
+        "title": "The app's 20 s and the server's 30 s start at different moments, so the third text can be missed",
+        "evidence": "[missing context] Behaviour unchanged by intention; stated in the pull request text and in call-lifecycle.md. The fallback is the neutral text.",
+        "test": "ship/reports/review-artifacts/T-041/s4e-opus-r1/probes.test.ts (B)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-784",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 21,
+        "title": "The live region works on Android only; iOS users of a screen reader hear no change",
+        "evidence": "[missing context] Now stated in the code comment, call-lifecycle.md and the pull request text. The iOS announcement belongs to the screens of practice calls and needs a backlog entry. The region covers only the status line and is polite, so it does not read out the title, note or buttons.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-785",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 217,
+        "title": "call-lifecycle.md no longer matches the code",
+        "evidence": "[ordinary mistake] Fixed: the 403 rule, the `ended` join failure, `peerPresent`, `peerAbsence`, the 2 s and 20 s and `peerAbsent` are described and match the code.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-786",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 63,
+        "title": "The call.ended event itself tells a block from a hang-up",
+        "evidence": "[missing context] Known; D-345 gives it to S5. Not looked at again.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-821",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/tokenProvider.ts",
+        "line": 43,
+        "title": "A token request that is still waiting when our 10 s are over reads differently from a block's immediate 403",
+        "evidence": "[missing context] After a block the token route refuses from a plain read (mint-precheck.ts). After a hang-up it first waits for the call row, which cleanRoom holds during its LiveKit requests. Measured with real Postgres and a stub whose close takes 3 s: block 403 after 8 ms, hang-up 403 after 3026 ms. If the wait lasts to the end of our 10 s, the app shows 'The call lost its connection.' after the hang-up and 'The call ended.' after the block (probe A3). At the base both texts were the same, only the time differed. Why MINOR: it needs LiveKit to be slow for most of the 10 s (each request is limited to 2 s, so by the code the row is held for about 8 to 10 s at most) AND call.ended to be missing for that whole time; the event, or the read after the socket is back, ends the call first with the neutral text. The time difference itself is older, belongs to the server, and fits D-345 (time of the refusal). Possible fix in S5: refuse an ended call in the server's plain read too, which closes both the time and the text.",
+        "test": "data/s4e-opus-r2/token-after-end.backend.ts; data/s4e-opus-r2/probes.test.ts (A3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-822",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 36,
+        "title": "After a block the name on the call screen can turn into 'Your friend'; after a hang-up it cannot",
+        "evidence": "[missing context] The name is looked up in the friend list at every render. A block removes the friendship, so if the list is loaded again while the overlay is still shown (SignedInApp.tsx does this when any friend request is accepted), the title changes from the handle to 'Your friend'. After a hang-up it stays. The title did this before this PR; the new status texts now repeat the name, so 'sana is not connected. The call ended.' becomes 'Your friend is not connected. The call ended.' (probe). The person also disappears from the friend list itself, so this adds little. It is not one of the two places in D-345; suggested for the same S5 item. Possible fix: keep the name that was shown when the call began. The pull request text names the fallback but not its link to a block.",
+        "test": "data/s4e-opus-r2/label.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-823",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-s4e-body.md",
+        "line": 1,
+        "title": "The pull request text does not list the changed existing tests or the review rounds",
+        "evidence": "[ordinary mistake] docs/review-protocol.md section 4 point 2 asks that every change to an existing test is listed and justified in the text, and section 6 asks for the number of review rounds and fix passes. Missing: the row 'forbidden' (403 `blocked` gives connection_error) was taken out of tokenProvider.test.ts, and several older test files got the new `peerPresent` or `peerAbsence` field. The removal is right: that row pinned the behaviour that 781 changes, and the new table covers the same code with the new result. No test was weakened. Otherwise the text matches the code and my run (120 suites, 1598 passed, 10 todo).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

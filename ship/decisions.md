@@ -5371,3 +5371,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - The builder of S4d found that a slow last answer of LiveKit could end a call after about 28 seconds. The wait now counts from the arrival of the first answer "fewer than two" to the moment the last question was asked, with a tolerance of a quarter of a second for ordinary delays. A lone person usually waits 30 to 36 seconds, as before; with slow answers longer, never shorter.
 - A call whose planned end has passed is ended by the ordinary deadline, with the reason "time up", and not by this loop.
+
+## D-347 (2026-12-23, 06:22 EST): orchestrator: three more points for the item of D-345 (a block must look like an ordinary end)
+
+- F-T-041-821: a request for a room token waits for the clean-up of the room after a hang-up, but not after a block. F-T-041-822: after a block the name on the call screen can turn into "Your friend". Both are closed in T-041 S5, before calls are switched on.
+- F-T-041-784: iPhones need their own way to read out a changed call text; it goes to the slice that builds the screens of practice calls.
