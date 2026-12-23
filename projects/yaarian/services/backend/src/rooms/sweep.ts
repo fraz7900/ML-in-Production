@@ -110,7 +110,7 @@ async function decideParticipants(services: Services, listed: RoomInfo, options:
   }
 }
 
-function limiter(limit: number) {
+export function limiter(limit: number) {
   let active = 0;
   const waiting: Array<() => void> = [];
   return async (task: () => Promise<void>): Promise<void> => {

@@ -19,7 +19,12 @@ const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protoco
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
 const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
 
-export function readConfig(env: NodeJS.ProcessEnv = process.env) {
+// T-041 S4d (design section 7): becomes true, in this one line, when the logged test with a real LiveKit has passed
+// (D-302). Until then staging and production refuse the loop; from then on they require it.
+const OCCUPANCY_PROVEN: boolean = false;
+
+// The second argument exists for the start-rule test.
+export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven = OCCUPANCY_PROVEN) {
   const deployments = z.enum(["development", "test", "staging", "production"]);
   if (env.DEPLOY_ENV === undefined && env.NODE_ENV !== "test") throw new DeployEnvRequired();
   const DEPLOY_ENV = deployments.parse(env.DEPLOY_ENV ?? "test");
@@ -52,6 +57,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     JOIN_CHECK_LOCK_WAIT_MS: integer(1, 60_000).default(5_000),
     // Inventory sweep (design 4.5). Off by default; staging and production refuse it for M1 (D-188, refine below).
     LIVEKIT_SWEEP_ENABLED: flag(),
+    // Ends a call with fewer than two people for 30 s (rooms/occupancy.ts). Off by default; see OCCUPANCY_PROVEN.
+    CALL_OCCUPANCY_ENABLED: flag(),
     // Internal webhook listener (design 1) and room scope (design 5). Staging and production require the webhook on and
     // the exclusive scope (refine below); an absent flag counts as disabled.
     LIVEKIT_WEBHOOK_ENABLED: flag(),
@@ -87,6 +94,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     }
     if (config.LIVEKIT_SWEEP_ENABLED) {
       context.addIssue({ code: "custom", path: ["LIVEKIT_SWEEP_ENABLED"], message: "livekit_sweep_forbidden" });
+    }
+    if (config.CALL_OCCUPANCY_ENABLED !== occupancyProven) {
+      context.addIssue({ code: "custom", path: ["CALL_OCCUPANCY_ENABLED"],
+        message: occupancyProven ? "call_occupancy_required" : "call_occupancy_unproven" });
     }
   }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
     config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,

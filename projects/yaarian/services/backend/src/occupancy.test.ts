@@ -240,7 +240,8 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     lk.rooms.delete(w.id);
     lk.state.closeFails = true;
     await db.pool.query("UPDATE calls SET room_ready_at = NULL, room_sid = NULL, room_nonce = NULL WHERE id = $1", [w.id]);
-    await db.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind) VALUES ($1, $2, 'accept')", [w.id, `room_${randomUUID()}`]);
+    await db.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, $2, 'accept', 'ambiguous')",
+      [w.id, `room_${randomUUID()}`]);
     await passes(0, 9, 18, 27, 30);
     expect(await stateOf(w.id)).toBe("ended");
     expect(await rowsOf("room_provisioning", w.id)).toBe(1);
@@ -296,19 +297,14 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
 
   describe("after the last wait (parked behind a lock)", () => {
     let scenario: PairLockScenario;
-    let loop: Role;
-    let holder: Role;
 
-    beforeEach(() => {
-      scenario = new PairLockScenario(db, {}, lk.media);
-      loop = scenario.role("loop");
-      holder = scenario.role("holder");
-    });
+    beforeEach(() => { scenario = new PairLockScenario(db, {}, lk.media); });
 
     // The call is due at second 30. The pass is parked behind the holder's row lock while `meanwhile` commits.
     const parkedAtThirty = async (meanwhile: string | null, later = 0) => {
       const w = await world();
       await passes(0, 9, 18, 27);
+      const [loop, holder] = [scenario.role("loop"), scenario.role("holder")];
       const client = await holder.pool.connect();
       try {
         await client.query("BEGIN");
@@ -350,6 +346,7 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     it("leaves the call to the next look when the row stays locked for 2 s", async () => {
       const w = await world();
       await passes(0, 9, 18, 27);
+      const [loop, holder] = [scenario.role("loop"), scenario.role("holder")];
       const held = await scenario.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]]]);
       try {
         now = 30_000;
@@ -368,7 +365,7 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
       const w = await world();
       lk.present.set(w.id, [w.identity.caller]);
       await passes(0, 9, 18, 27);
-      const join = scenario.role("join");
+      const [join, loop, holder] = [scenario.role("join"), scenario.role("loop"), scenario.role("holder")];
       const event = await insertJoin(db.pool, w, { identity: identity(w) });
       const joining = { ...services(join.pool), ...(hooked ? {} : { occupancy: undefined }) } as Services;
       const held = await scenario.hold(holder, ["LOCK TABLE consents IN ACCESS EXCLUSIVE MODE"]);

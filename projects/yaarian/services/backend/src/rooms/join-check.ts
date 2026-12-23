@@ -133,6 +133,7 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
     }
   }
   if (allowed) {
+    services.occupancy?.arrived(call.id, row.identity); // under the call lock: the loop reads this mark under it too
     await completeRow(db, row.event_id);
     return "allowed";
   }

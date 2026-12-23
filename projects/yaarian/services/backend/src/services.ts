@@ -4,6 +4,7 @@ import type { Config } from "./config.js";
 import type { NoticeQueue } from "./consent/notice.js";
 import type { Delivery } from "./delivery.js";
 import type { Media } from "./rooms/media.js";
+import type { Occupancy } from "./rooms/occupancy.js";
 import type { RateLimiter } from "./limits.js";
 
 export interface Services {
@@ -18,4 +19,8 @@ export interface Services {
   // The fixed-code `livekit_removal_unpersisted` alert with an aggregate count (join-check design R10). buildApp always
   // sets it; it is optional only so that test doubles need not.
   warnUnpersistedRemoval?(count: number): void;
+  // The abandoned-call loop (T-041 S4d); set only while CALL_OCCUPANCY_ENABLED is on.
+  occupancy?: Occupancy;
+  // The fixed-code `call_occupancy_slow` alert; optional only so that test doubles need not.
+  warnOccupancySlow?(): void;
 }
