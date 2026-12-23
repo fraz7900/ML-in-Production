@@ -1,7 +1,7 @@
 import { defaultSchedule } from "../sync/resource";
 import { readSelectedTransport, type SelectedTransport } from "./liveKitStats";
 import type { CaptureTrack, MediaRoom, PublishableCaptureTrack, RoomPublication } from "./mediaTypes";
-import { createSdkPublication, isLocalTrackPublished, type PublicationRoom, type SdkLocalTrack } from "./sdkPublication";
+import { createSdkPublication, isLocalTrackPublished, type MuteIntent, type PublicationRoom, type SdkLocalTrack } from "./sdkPublication";
 
 export interface EngineEventSource {
   on(event: string, handler: (...args: unknown[]) => void): unknown;
@@ -9,9 +9,9 @@ export interface EngineEventSource {
 }
 
 /**
- * The slice of the LiveKit `Room` this wrapper uses. The installed `Room` does not satisfy it structurally because
- * `TrackPublishOptions["source"]` is the `Track.Source` enum rather than the `"microphone"` literal, so `callScope.ts`
- * casts it.
+ * The slice of the LiveKit `Room` this wrapper uses. The installed `Room` does not satisfy it structurally for two
+ * reasons: `TrackPublishOptions["source"]` is the `Track.Source` enum rather than the `"microphone"` literal, and
+ * `unpublishTrack` takes the SDK's own `LocalTrack` class rather than `SdkLocalTrack`. `callScope.ts` casts it.
  */
 export interface SdkRoomLike extends Pick<PublicationRoom, "on" | "off"> {
   readonly state: string;
@@ -65,6 +65,32 @@ function safeStop(track: CaptureTrack): void {
   } catch {
     // nothing to report without a log line, and the caller goes on to disconnect
   }
+}
+
+function findEnabledDescriptor(target: object): PropertyDescriptor | null {
+  let proto: object | null = Object.getPrototypeOf(target) as object | null;
+  while (proto !== null) {
+    const descriptor = Object.getOwnPropertyDescriptor(proto, "enabled");
+    if (descriptor !== undefined) return descriptor;
+    proto = Object.getPrototypeOf(proto) as object | null;
+  }
+  return null;
+}
+
+/**
+ * Overrides `enabled` on this one raw track object (configurable) using the prototype's getter/setter with `raw` as
+ * `this`. Writing `false` always passes; writing `true` passes only while `isAllowed()` holds.
+ */
+function defineEnabledGate(raw: MediaStreamTrack, get: () => boolean, set: (value: boolean) => void, isAllowed: () => boolean): void {
+  Object.defineProperty(raw, "enabled", {
+    configurable: true,
+    get() {
+      return get.call(raw) as boolean;
+    },
+    set(value: boolean) {
+      if (!value || isAllowed()) set.call(raw, value);
+    },
+  });
 }
 
 /**
@@ -128,50 +154,67 @@ export function createSdkMediaRoom(room: SdkRoomLike, options: SdkMediaRoomOptio
       throw new Error("capture_unavailable");
     }
     claimedTracks.add(raw);
+    const descriptor = findEnabledDescriptor(raw);
+    const getEnabled = descriptor?.get;
+    const setEnabled = descriptor?.set;
+    if (typeof getEnabled !== "function" || typeof setEnabled !== "function") {
+      safeStop(track);
+      throw new Error("capture_unavailable");
+    }
     if (!watching) watch(close); // covers a track whose publish is still pending, which the SDK would not stop
     watching = true;
     tracks = [...tracks, track];
 
+    const muteIntent: MuteIntent = { wantMuted: false };
     let revoked = false;
     let settled = false;
     let timerFired = false;
+    let attached = false;
     let cancelTimer: () => void = noop;
     const onEngineUnpublished = (): void => {
-      revoked = true;
+      if (!timerFired) revoked = true;
       safeStop(track);
       abandon();
     };
-    engine.on(UNPUBLISHED_EVENT, onEngineUnpublished);
-
-    const publishPromise = room.localParticipant.publishTrack(raw, { source: MICROPHONE });
-    publishPromise.then((result) => {
-      if (!timerFired) return;
-      safeStop(track);
-      const late = result.track as SdkLocalTrack | undefined;
-      if (late !== undefined) void room.localParticipant.unpublishTrack(late, true).catch(noop);
-      abandon();
-    }, noop);
-    const timeoutPromise = new Promise<never>((_resolve, reject) => {
-      cancelTimer = schedule(() => {
-        if (settled) return;
-        timerFired = true;
-        safeStop(track);
-        abandon();
-        reject(new Error("publish_failed"));
-      }, PUBLISH_TIMEOUT_MS);
-    });
 
     let local: SdkLocalTrack | undefined;
     try {
+      defineEnabledGate(raw, getEnabled, setEnabled, () => !muteIntent.wantMuted && !closed);
+      engine.on(UNPUBLISHED_EVENT, onEngineUnpublished);
+      attached = true;
+
+      const publishPromise = room.localParticipant.publishTrack(raw, { source: MICROPHONE });
+      publishPromise.then((result) => {
+        if (!timerFired) return;
+        safeStop(track);
+        const late = result.track as SdkLocalTrack | undefined;
+        if (late !== undefined) void room.localParticipant.unpublishTrack(late, true).catch(noop);
+        abandon();
+      }, noop);
+      const timeoutPromise = new Promise<never>((_resolve, reject) => {
+        cancelTimer = schedule(() => {
+          if (settled) return;
+          timerFired = true;
+          safeStop(track);
+          abandon();
+          reject(new Error("publish_failed"));
+        }, PUBLISH_TIMEOUT_MS);
+      });
       local = (await Promise.race([publishPromise, timeoutPromise])).track as SdkLocalTrack | undefined;
     } catch {
       safeStop(track);
       abandon(); // a sender may already exist
-      throw new Error("publish_failed"); // the SDK's message can carry a URL or a token
+      throw new Error(revoked ? "publish_revoked" : "publish_failed"); // the SDK's message can carry a URL or a token
     } finally {
       settled = true;
       cancelTimer();
-      engine.off(UNPUBLISHED_EVENT, onEngineUnpublished);
+      if (attached) {
+        try {
+          engine.off(UNPUBLISHED_EVENT, onEngineUnpublished);
+        } catch {
+          // nothing to report without a log line
+        }
+      }
     }
     // a publication that already lost its track was unpublished before this continuation ran
     if (closed || revoked || timerFired || local === undefined) {
@@ -179,7 +222,7 @@ export function createSdkMediaRoom(room: SdkRoomLike, options: SdkMediaRoomOptio
       // not awaited: it negotiates, and may never answer
       if (local !== undefined) void room.localParticipant.unpublishTrack(local, true).catch(noop);
       abandon();
-      throw new Error("publish_revoked");
+      throw new Error(revoked ? "publish_revoked" : timerFired ? "publish_failed" : "publish_revoked");
     }
     const publication = createSdkPublication({
       room,
@@ -187,6 +230,7 @@ export function createSdkMediaRoom(room: SdkRoomLike, options: SdkMediaRoomOptio
       local,
       isClosed: () => closed,
       stopTrack: () => safeStop(track),
+      muteIntent,
       onUnpublished: () => {
         if (current === local) current = null;
       },
