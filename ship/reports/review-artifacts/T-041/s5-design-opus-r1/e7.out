@@ -1,0 +1,19 @@
+EQUAL  friend ringing, by the caller (200, 204)
+   ordinary: events call.ringing > call.cancelled | GET 200 cancelled | accept 409 conflict | decline 409 conflict | cancel 404 not_found | end 409 conflict | report 204
+EQUAL  friend ringing, by the callee (200, 204)
+   ordinary: events call.declined | GET 200 declined | accept 404 not_found | decline 404 not_found | cancel 409 conflict | end 409 conflict | report 204
+EQUAL  friend accepted, by the caller (200, 204)
+   ordinary: events call.accepted > call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 404 not_found | end 200 ok | report 204
+EQUAL  friend accepted, by the callee (200, 204)
+   ordinary: events call.accepted > call.ended/hangup | GET 200 ended | accept 404 not_found | decline 404 not_found | cancel 409 conflict | end 200 ok | report 204
+EQUAL  practice accepted, by the caller (200, 204)
+   ordinary: events call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+EQUAL  practice accepted, by the callee (200, 204)
+   ordinary: events call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+DIFFERENT  practice accepted, a friend request is open, by the caller (200, 204)
+   ordinary: events call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+   block:    events friend.request.updated[declined] > call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+DIFFERENT  practice accepted, a friend request is open, by the callee (200, 204)
+   ordinary: events call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+   block:    events friend.request.updated[declined] > call.ended/hangup | GET 200 ended | accept 409 conflict | decline 409 conflict | cancel 409 conflict | end 200 ok | report 204
+ROW 5 (best effort, by timing): POST 201 ringing; the callee's phone was never rung

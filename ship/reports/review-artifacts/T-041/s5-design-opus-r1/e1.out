@@ -1,0 +1,32 @@
+
+=== E1a prototype, row held 6 s, nobody else waits
+2.2 s block, first try: 503 {"error":"internal"}
+2.2 s block row stored: 1; call state: accepted
+2.2 s other person GET call: 200 {"id":"call_RCT-TuBslAasClO_URLr2srC","friendshipId":"fshp_ORxAE64B69_xbvEJFJ1wu0b2","call
+2.2 s other person friend list: 200 {"items":[]}
+2.2 s other person token: 403 {"error":"not_friends"}
+2.3 s block, second try: 204; call state: accepted
+6.2 s after the hold and one loop pass: ended; friendship removed true
+
+=== E1b prototype, row held 14 s, nobody else waits
+2.2 s block, first try: 503 {"error":"internal"}
+2.2 s block row stored: 1; call state: accepted
+2.2 s other person GET call: 200 {"id":"call_y0uX4qQbnfW-nifrGRpD1Nui","friendshipId":"fshp_L59kCiuUj9LpKyIfl0gu2GEY","call
+2.2 s other person friend list: 200 {"items":[]}
+2.2 s other person token: 403 {"error":"not_friends"}
+2.2 s block, second try: 204; call state: accepted
+14.2 s after the hold and one loop pass: ended; friendship removed true
+
+=== E2a prototype, row held 6 s, the other person's hang-up already waits for it
+6.2 s a's end: 200 {"id":"call_hSZ3SKqLoIiL9vcwdgunI-ez","friendshipId":"fshp_7
+6.2 s block, first try: 204 
+6.2 s block row stored: 1; call state: ended
+6.2 s block, second try: 204; call state: ended
+6.2 s after the hold and one loop pass: ended; friendship removed true
+
+=== E2b prototype, row held 14 s, the other person's hang-up already waits for it
+12.7 s a's end: 500 {"error":"internal"}
+12.9 s block, first try: 500 {"error":"internal"}
+12.9 s block row stored: 0; call state: accepted
+14.2 s block, second try: 204; call state: ended
+14.2 s after the hold and one loop pass: ended; friendship removed true

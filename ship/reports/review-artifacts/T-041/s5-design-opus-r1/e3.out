@@ -1,0 +1,12 @@
+=== E3 closing an account while the call row is held (hold 8 s, budget 5 s, savepoint with lock_timeout 2 s)
+  the call part failed after 5.0 s with: HttpError 503 code=internal
+  lock_timeout in force at the statement after SET LOCAL 2000: 4993ms
+  closing: FAILED 503 internal after 5.0 s; account status: active
+=== E5a an 'open' call and a switched-off practice call, ended by the loop
+  open: {"kind":"open","state":"ended","end_kind":"lost"}  practice, switch off: {"kind":"practice","state":"ended","end_kind":"staff"}; pass took 4.0 s (LiveKit silent)
+=== E5b a restricted practice call whose planned end has passed, LiveKit silent
+  {"kind":"practice","state":"ended","end_kind":"time_up"}; pass took 4.0 s
+=== E5c a ringing friend call, both directions blocked
+  rows of the list for this one call: 2 (by: caller, callee)
+=== E5d what the blocks table records about time
+  columns of blocks: blocker, target

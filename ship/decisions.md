@@ -5475,3 +5475,21 @@ six are the recommended options"). The operator's message, quoted:
 - It closes the places of D-345 and D-347 and three more that the designer found on main: a ring that ended by a block reads "ended" for ever, the action "end" on it answers 200 instead of 409, and a new call can answer 201 with "ended".
 - It also found that a block can fail completely while the clean-up of a live call's room waits for LiveKit (up to 12 seconds). Calls are off; S5c repairs it.
 - All of S5 is a condition for switching calls on, for friends too.
+
+## D-363 (2026-12-23, 08:14 EST): orchestrator (spec owner): the check of the T-041 S5 design (Opus 53af719b: 3 MAJOR, 11 MINOR) and what the design now says
+
+- Check: data/reviews/t041-s5-design-opus-r1.json, scripts and outputs in ship/reports/review-artifacts/T-041/s5-design-opus-r1/. The structure holds; no deadlock in 833 mixed rounds on the real database. Nothing was built yet.
+- 981: accepted. The repair of a stale room of a live call starts no new LiveKit request once it has held the call row for 4 seconds. 983: accepted. The closing of an account reads its live call with SKIP LOCKED; if the row is held, the loop ends the call. The designer says whether the block can do the same instead of the savepoint.
+- 982: accepted as a mistake of the design. A suspension or a ban ends a call as "ended", as the user decided in D-054, until the user says otherwise (D-364). The end of a call after a block or a closed account stays "hangup" / "cancelled" / "declined": D-054 only described what a block did then, and nobody may learn of a block (D-345).
+- 984, 986 to 991, 994: accepted, with the reviewer's sentences. S5 replaces sections 1.1, 1.2 and 4 (token order) of finish-on-ineligibility.md; an account whose adult declaration is false counts like a suspended one; the loop goes on after the last id tried.
+- 985 and 992: accepted as known differences. Declining or cancelling an open friend request is an ordinary act of the same person, and a block has to end it. Rule for the screens slice: no notice about a friend request while a call screen is open or has just closed.
+- 993: accepted until the staff tool exists: for friend calls staff cannot see that a block ended the call. Backlog.
+- The count of connections (991) was not measured (dcg 257686, not repeated); S5c measures it with a test.
+
+## D-364 (2026-12-23, 08:14 EST) PENDING: what does the other person see when staff suspend or ban somebody during a call?
+
+- Asked by: the orchestrator (F-T-041-982). It changes D-054, so only the user can decide. Nothing waits for it: S5 is built with (b), and (a) changes one value.
+- Facts: calls are switched off. In D-054 the user chose that a suspension or ban ends a call as "ended", as a block did then. Since then a block looks like an ordinary hang-up (D-345). So "ended" is now left for: time is up, one person alone, a switch, and staff. The app shows the same text, "The call ended."; the word can only be seen in the phone's own traffic. While a call is still ringing the text differs: "The call ended." instead of "The call was cancelled." or "declined".
+- Question: how should the call end for the other person when staff suspend or ban somebody?
+  - (a) Recommended: like an ordinary hang-up, cancel or decline, so that nobody can guess that staff acted.
+  - (b) Keep "ended", as in D-054.
