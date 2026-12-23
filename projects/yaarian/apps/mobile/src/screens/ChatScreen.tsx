@@ -59,7 +59,13 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   };
 
   return (
-    <Screen title={friendship.friendHandle} onBack={onBack}>
+    <Screen
+      title={friendship.friendHandle}
+      onBack={() => {
+        outbox?.read("chat"); // leaving by one's own hand: what this screen said has been had
+        onBack();
+      }}
+    >
       <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
       <Notice text={history.error ?? notice} tone="error" />
       {(history.data ?? []).map((message) => (

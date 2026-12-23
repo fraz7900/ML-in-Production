@@ -515,6 +515,25 @@ describe("582 the failure on a call belongs to the session", () => {
     expect([note(t.render()), t.outbox.getSaidOnCall()]).toEqual(["Answering calls isn't available in this version yet.", null]);
   });
 
+  test("the Report and Block on the ended call go away: the call still says it", async () => {
+    const t = await failedCall();
+    t.outbox.gone("call");
+    expect([note(t.render()), held(t.outbox)]).toEqual(["This person may not be blocked. Please try again.", []]);
+  });
+
+  test("a second Block on the ended call: the message and the controls stay while it is under way", async () => {
+    const t = await failedCall();
+    void t.pressBlock();
+    expect(note(t.render())).toBe("This person may not be blocked. Please try again.");
+    expect(t.render().props.safety).not.toBeNull();
+  });
+
+  test("an ended sign-in forgets what the call was saying", async () => {
+    const t = await failedCall();
+    t.scope.close();
+    expect(t.outbox.getSaidOnCall()).toBeNull();
+  });
+
   test("Close on the ended call: the person has read it, and no box follows", async () => {
     const t = await failedCall();
     (t.render().props.onAction as (key: string) => void)("dismiss");
@@ -619,6 +638,84 @@ describe("621 a failure that a screen says is not yet read", () => {
     await w.fail(0);
     screen.leave();
     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
+  });
+});
+
+describe("621 the person reads it by doing something with it", () => {
+  const chatScreen = (w: ReturnType<typeof world>) => {
+    setLoaders([loaderOf([])]);
+    const friendship = { id: FRIENDSHIP, friend: SAM, friendHandle: "Sam" };
+    return mountShimmed(ChatScreen, { api: w.api as never, me: ME as AccountId, friendship: friendship as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn(), outbox: w.outbox });
+  };
+  const backOf = (tree: unknown) => (tree as React.ReactElement<{ onBack: () => void }>).props.onBack;
+
+  test("Back on the chat: no box follows", () => {
+    const w = world();
+    w.outbox.show(block(SAM), "Sam", w.outbox.started(block(SAM)), "chat");
+    backOf(chatScreen(w).render())();
+    w.outbox.gone("chat");
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("Back on a profile: no box follows", () => {
+    const w = world();
+    w.outbox.show(block(SAM), "Sam", 0, "profile");
+    const card = { accountId: SAM, handle: "Sam", languages: [], interests: [] };
+    backOf(mountShimmed(ProfileScreen, { api: w.api as never, profile: card as never, own: null, onBack: jest.fn(), outbox: w.outbox }).render())();
+    w.outbox.gone("profile");
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test.each([
+    ["another tab: the profile is left", "Requests", 0],
+    ["the tab that is already open: nothing is left", "Friends", 1],
+  ])("%s", (_name, tab, boxes) => {
+    const w = world();
+    setLoaders([loaderOf({ items: [] }), loaderOf({ interests: [], languages: [] }), loaderOf({ handle: "me" })]);
+    const app = mountShimmed(SignedInApp, { api: {} as never, session: { ...sessionOf("A"), accountId: ME as AccountId }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope: w.scope });
+    w.outbox.show(block(SAM), "Sam", 0, "profile");
+    press(app.render(), tab);
+    w.outbox.gone("profile");
+    expect(held(w.outbox)).toHaveLength(boxes);
+  });
+
+  test("Close on the ended call reads what the call's screen said", () => {
+    const t = call();
+    t.outbox.show(report(SAM), "Sam", 0, "call");
+    t.scope.bus.publish(callEvent("call.cancelled"));
+    (t.render().props.onAction as (key: string) => void)("dismiss");
+    t.outbox.gone("call");
+    expect(held(t.outbox)).toEqual([]);
+  });
+
+  test("trying again reads the older failure; the new attempt speaks for itself", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.block();
+    await w.fail(0);
+    screen.block();
+    screen.leave();
+    expect(held(w.outbox)).toEqual([]);
+    await w.fail(1);
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+  });
+
+  test("a success takes the failure the screen was saying: nothing comes when the screen goes", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.sendReport();
+    await w.fail(0);
+    w.outbox.sent(report(SAM));
+    screen.leave();
+    expect(held(w.outbox)).toEqual([]);
+  });
+
+  test("sign-out forgets what a screen was saying", () => {
+    const w = world();
+    w.outbox.show(report(SAM), "Sam", 0, "chat");
+    w.scope.close();
+    w.outbox.gone("chat");
+    expect(held(w.outbox)).toEqual([]);
   });
 });
 

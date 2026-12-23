@@ -53,7 +53,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
     const shown = controller.snapshot();
     if (shown.gen !== model.gen || shown.callId !== model.callId) return "failed";
     const request = { kind: "block", accountId: peerId as AccountId } as const;
-    const since = outbox?.started() ?? 0; // the request belongs to the session from here, whatever becomes of the screen
+    const since = outbox?.started(request) ?? 0; // the request belongs to the session from here, whatever becomes of the screen
     const pending = controller.blockPeer(peerId);
     const endedGen = controller.snapshot().gen; // the local teardown already ran synchronously
     const result = await pending;
@@ -66,6 +66,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const safety =
     model.showSafety && model.peerId !== null ? (
       <SafetyPanel
+        key={model.peerId} // another person's call gets its own controls: no open form, no message about the first
         api={api}
         target={{ accountId: model.peerId as never, context: "call", ...(model.callId === null ? {} : { callId: model.callId as CallId }) }}
         blockPeer={blockFromView}
@@ -76,7 +77,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
-    if (key === "dismiss") outbox?.readOnCall(snapshot.gen);
+    if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) outbox?.read("call"); // the person closes it
     runCallAction(runtime.controller, snapshot, key);
   };
   return <CallOverlay model={model} onAction={onAction} safety={safety} notices={notices} />;

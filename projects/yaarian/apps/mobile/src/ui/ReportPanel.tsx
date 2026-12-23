@@ -96,9 +96,15 @@ export function SafetyPanel({
     [outbox], // `shownFor` and the refs read what is shown at the time
   );
 
-  /** A request that failed where this panel can no longer say so goes to the session's box. */
-  const keepUnseen = (request: SafetyRequest, since: number, seen = shownFor(personOf(request))) => {
-    if (!seen) outbox?.keep(request, name, since);
+  const screen = target.context;
+  // This screen goes away, whoever took it away. Where the person did, the screen has said so first (`read`).
+  useEffect(() => () => outbox?.gone(screen), [outbox, screen]);
+
+  /** A request failed: this panel says it while it can, else the session's box does. A call holds its own Block. */
+  const unread = (request: SafetyRequest, since: number) => {
+    if (request.kind === "block" && blockFailureSeen?.() === true) return;
+    if (shownFor(personOf(request))) outbox?.show(request, name, since, screen);
+    else outbox?.keep(request, name, since);
   };
 
   /**
@@ -112,24 +118,30 @@ export function SafetyPanel({
     if (seen) after?.();
   };
 
+  /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
+  const applied = (request: SafetyRequest, since: number) => outbox?.deliveredAfter(keyOf(request), since) === true;
+
   const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
-    const since = outbox?.started() ?? 0;
+    const since = outbox?.started(request) ?? 0;
     try {
       await action();
-      succeeded(request, done, after);
     } catch (error) {
-      say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
-      keepUnseen(request, since, request.kind === "block" ? blockFailureSeen?.() : undefined);
+      if (!applied(request, since)) {
+        say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
+        unread(request, since);
+        return;
+      }
     }
+    succeeded(request, done, after);
   };
 
   const blockThroughController = async (block: BlockPeer) => {
     const request = { kind: "block", accountId: target.accountId } as const;
-    const since = outbox?.started() ?? 0;
-    if ((await block(request.accountId)) === "failed") {
+    const since = outbox?.started(request) ?? 0;
+    if ((await block(request.accountId)) === "failed" && !applied(request, since)) {
       onBlockFailed?.();
       say(BLOCK_FAILED_TEXT, request);
-      keepUnseen(request, since, blockFailureSeen?.());
+      unread(request, since);
       return;
     }
     succeeded(request, "Blocked.", onBlocked);

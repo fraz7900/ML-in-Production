@@ -4,16 +4,20 @@
  * phone's storage and never in a log. Nothing is sent again by itself.
  *
  * A failure here does not mean that the server did nothing: the answer may be lost after the request was stored, so the
- * words say "may not" (F-T-033-581). The server's own `block.applied` counts as a success.
+ * words say "may not" (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
+ *
+ * The one rule for a failure that a screen says (F-T-033-621): it counts as read only once the person does something
+ * with it (tries again, or leaves that screen or closes the ended call themselves). A screen that goes away without
+ * that hands it to the box.
  */
-import type { AccountId, Report } from "@yaarian/shared";
+import type { AccountId, ReportContext } from "@yaarian/shared";
 
-import type { ApiClient } from "../api/client";
+import type { ApiClient, SafetyRequest } from "../api/client";
 import type { CallController } from "../calls/CallController";
 import type { EventBus } from "../events/bus";
 import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
 
-export type SafetyRequest = { kind: "block"; accountId: AccountId } | { kind: "report"; report: Report };
+export type { SafetyRequest };
 
 export interface UnsentPerson {
   accountId: AccountId;
@@ -24,10 +28,14 @@ export interface UnsentPerson {
   sending: boolean;
 }
 
-/** A failed Block that the ended call of generation `gen` is saying on its own screen. */
-export interface SaidOnCall {
-  accountId: AccountId;
-  gen: number;
+/** A failure that a screen is saying and that the person has not yet done anything with. */
+export interface Said {
+  request: SafetyRequest;
+  name: string | null;
+  since: number;
+  screen: ReportContext;
+  /** Set for a Block made on a call: the session holds it, and the ended call of this generation says it. */
+  gen?: number;
 }
 
 /** The call controller's Block, which stops a call with that person before it sends. */
@@ -55,7 +63,7 @@ export function unsentText({ name, requests }: UnsentPerson): string {
 export class SafetyOutbox implements ScopeOwned {
   /** The newest failure is last. */
   private people: readonly UnsentPerson[] = [];
-  private onCall: SaidOnCall | null = null;
+  private said: readonly Said[] = [];
   private stopWatchingCall: () => void = () => undefined;
   /** Orders attempts and successes: a success speaks only for attempts that started before it (F-T-033-583). */
   private clock = 0;
@@ -64,20 +72,25 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly listeners = new Set<() => void>();
   private readonly sentListeners = new Set<SentListener>();
   private readonly stopEvents: () => void;
+  private readonly stopLate: () => void;
   private closed = false;
 
   constructor(
-    private readonly api: Pick<ApiClient, "block" | "report">,
+    private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
     events: Pick<EventBus, "subscribe">,
   ) {
     this.stopEvents = events.subscribe((event) => {
       if (event.type === "block.applied") this.sent({ kind: "block", accountId: event.accountId });
     });
+    const late = (request: SafetyRequest) => this.sent(request);
+    api.lateSuccess?.add(late);
+    this.stopLate = () => void api.lateSuccess?.delete(late);
   }
 
   getSnapshot = (): readonly UnsentPerson[] => this.people;
 
-  getSaidOnCall = (): SaidOnCall | null => this.onCall;
+  /** The failed Block that an ended call is saying, if any. */
+  getSaidOnCall = (): Said | null => this.said.find((item) => item.gen !== undefined) ?? null;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -90,8 +103,11 @@ export class SafetyOutbox implements ScopeOwned {
     return () => void this.sentListeners.delete(listener);
   };
 
-  /** Call when a request starts; give the number back if it fails. */
-  started(): number {
+  /** Call when a request starts; give the number back if it fails. Trying again reads the older failure. */
+  started(request: SafetyRequest): number {
+    const key = keyOf(request);
+    // A call's own message stays until the result: its Report and Block are shown only while it stands.
+    this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
     return ++this.clock;
   }
 
@@ -104,6 +120,24 @@ export class SafetyOutbox implements ScopeOwned {
     const requests = [...(old?.requests ?? []).filter((item) => keyOf(item) !== key), request];
     const person = { accountId, name: name ?? old?.name ?? null, requests, sending: old?.sending ?? false };
     this.publish([...this.people.filter((item) => item.accountId !== accountId), person]);
+  }
+
+  /** A screen says this failure now. */
+  show(request: SafetyRequest, name: string | null, since: number, screen: ReportContext): void {
+    const key = keyOf(request);
+    if (this.closed || this.deliveredAfter(key, since)) return;
+    this.said = [...this.said.filter((item) => keyOf(item.request) !== key), { request, name, since, screen }];
+  }
+
+  /** The person left `screen` or closed it: they have had what it said. */
+  read(screen: ReportContext): void {
+    this.said = this.said.filter((item) => item.screen !== screen);
+    this.publish(this.people);
+  }
+
+  /** `screen` went away without that: the box says what it was saying. An ended call is the session's and stays. */
+  gone(screen: ReportContext): void {
+    this.toBox((item) => item.screen === screen && item.gen === undefined);
   }
 
   /**
@@ -119,20 +153,14 @@ export class SafetyOutbox implements ScopeOwned {
   ): void {
     if (this.closed || this.deliveredAfter(keyOf(request), since)) return;
     if (calls.snapshot().gen !== gen) return this.keep(request, name, since);
-    this.forgetCall();
-    this.onCall = { accountId: request.accountId, gen };
+    const others = this.said.filter((item) => item.gen === undefined);
+    this.said = [...others, { request, name, since, screen: "call", gen }];
+    this.stopWatchingCall();
     this.stopWatchingCall = calls.subscribe((snapshot) => {
       if (snapshot.gen === gen) return;
-      this.forgetCall();
-      this.keep(request, name, since);
+      this.stopWatchingCall();
+      this.toBox((item) => item.gen === gen);
     });
-    this.publish(this.people);
-  }
-
-  /** The person closed the ended call: they have read what it said. */
-  readOnCall(gen: number): void {
-    if (this.onCall?.gen !== gen) return;
-    this.forgetCall();
     this.publish(this.people);
   }
 
@@ -141,7 +169,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (this.closed) return;
     const key = keyOf(request);
     if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
-    if (request.kind === "block" && this.onCall?.accountId === request.accountId) this.forgetCall();
+    this.said = this.said.filter((item) => keyOf(item.request) !== key);
     this.publish(
       this.people
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
@@ -172,7 +200,9 @@ export class SafetyOutbox implements ScopeOwned {
   close(): void {
     this.closed = true;
     this.stopEvents();
-    this.forgetCall();
+    this.stopLate();
+    this.stopWatchingCall();
+    this.said = [];
     this.delivered.clear();
     this.sentListeners.clear();
     this.publish([]);
@@ -180,7 +210,7 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
-    const since = this.started();
+    const since = this.started(request);
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
@@ -195,14 +225,15 @@ export class SafetyOutbox implements ScopeOwned {
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
   }
 
-  private deliveredAfter(key: string, since: number): boolean {
+  deliveredAfter(key: string, since: number): boolean {
     return (this.delivered.get(key) ?? 0) > since;
   }
 
-  private forgetCall(): void {
-    this.stopWatchingCall();
-    this.stopWatchingCall = () => undefined;
-    this.onCall = null;
+  private toBox(which: (item: Said) => boolean): void {
+    const moved = this.said.filter(which);
+    this.said = this.said.filter((item) => !which(item));
+    for (const item of moved) this.keep(item.request, item.name, item.since);
+    this.publish(this.people);
   }
 
   private find(accountId: AccountId): UnsentPerson | undefined {

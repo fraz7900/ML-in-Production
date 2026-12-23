@@ -184,7 +184,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
       <Row>
         {TABS.map((item) => (
-          <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
+          <Button
+            key={item.key}
+            label={item.label}
+            kind={tab === item.key ? "primary" : "secondary"}
+            onPress={() => {
+              if (item.key !== tab) outbox?.read("profile"); // another tab leaves an open profile by one's own hand
+              setTab(item.key);
+            }}
+          />
         ))}
       </Row>
       {callLayer}
