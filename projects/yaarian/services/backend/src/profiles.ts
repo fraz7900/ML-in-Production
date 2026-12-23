@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { viewer } from "./auth/routes.js";
 import { INTERESTS, LANGUAGES, usesCatalog } from "./catalog.js";
-import { one } from "./db.js";
+import { lineBlockedSql, one } from "./db.js";
 import { decodeCursor, encodeCursor } from "./discovery-cursor.js";
 import { HttpError, param, parse } from "./http.js";
 
@@ -14,7 +14,8 @@ import type { Services } from "./services.js";
 
 const PROFILE = 'id AS "accountId", handle, interests, languages';
 const NO_BLOCK = `NOT EXISTS (SELECT 1 FROM blocks WHERE
-  (blocker = $1 AND target = accounts.id) OR (blocker = accounts.id AND target = $1))`;
+  (blocker = $1 AND target = accounts.id) OR (blocker = accounts.id AND target = $1))
+  AND NOT ${lineBlockedSql("$1", "accounts.id")}`;
 const ProfileUpdate = z.strictObject({
   interests: z.array(InterestSlug).max(MAX_INTERESTS),
   languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
