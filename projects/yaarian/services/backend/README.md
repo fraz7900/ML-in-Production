@@ -144,6 +144,8 @@ Profile and intro catalog values come from checked-in lists. The small handle mo
 
 An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
 
+A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive.
+
 Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
 
 ### Consent v3 reply timing (W5)

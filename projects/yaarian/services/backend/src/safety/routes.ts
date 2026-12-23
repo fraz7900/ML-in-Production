@@ -87,19 +87,23 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
       const accounts = await readAccounts(db, me, target);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       if (!accounts.has(target)) throw new HttpError(404, "not_found");
-      if (body.messageId && !await one(db, `
-        SELECT 1 FROM messages m JOIN friendships f ON f.id = m.friendship_id
+      // The read that proves the message is this pair's and the target's also yields the evidence copy, so no other text can
+      // be stored. sent_at is read as text: a JavaScript Date would drop its microseconds. Never log or return either.
+      const evidence = body.messageId ? await one<{ text: string; sent_at: string }>(db, `
+        SELECT m.text, m.sent_at::text AS sent_at FROM messages m JOIN friendships f ON f.id = m.friendship_id
         WHERE m.id = $1 AND m.sender = $2 AND f.account_a = $3 AND f.account_b = $4
-      `, [body.messageId, target, ...orderedPair(me, target)])) throw new HttpError(404, "not_found");
+      `, [body.messageId, target, ...orderedPair(me, target)]) : undefined;
+      if (body.messageId && !evidence) throw new HttpError(404, "not_found");
       if (body.callId && !await one(db, `
         SELECT 1 FROM calls WHERE id = $1 AND ((caller = $2 AND callee = $3) OR (caller = $3 AND callee = $2))
       `, [body.callId, me, target])) throw new HttpError(404, "not_found");
       const now = await dbNow(db);
       await db.query(`
-        INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until,
+          evidence_text, evidence_sent_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
       `, [newOpaqueId("rpt"), me, target, body.context, body.category, body.text, body.messageId, body.callId,
-        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS)]);
+        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at]);
     });
     return reply.code(204).send();
   });
