@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "4dbb31574d4b461e0f31dd20353c025f52f62c9d",
+  "base": "4745506256dad6bb502adb9e26410544c7953f5c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "13736bab-97d3-4aeb-b6c8-9e08c92aab1f"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.close-account.test.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-23T15:27:01.820970+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 4dbb31574d4b461e0f31dd20353c025f52f62c9d. Ordinary functional delta review of ed995c0c..4dbb3157, with samples across 47455062..4dbb3157. F-T-048-141 and 142 fixed. One new MINOR about the scan's documented limits. No open gating finding. No unexpected closure in the orders sampled. A request or report finishing first gave 409 with the question and kept the old account active. A save behind closure got 401. Concurrent identical confirmations could replace an empty successor, as allowed. Once used, that successor stayed active on late retry (409). Confirmation names the account, so edits to that same account do not invalidate it. S0 correctly puts ordinary limits before status, then the S3b limit before the question. The value's lifetime is an app requirement. The PR descriptions agree with inspected behavior except for the scan caveat below. I found no weakened assertion. The changed registration expectations reflect the new outcomes. Pending requests, block copies and the three-account limit belong to S3b, live call termination to T-041 S5.\nRan one worker at a time with isolated database schemas. 158 repository tests passed (133 lock-sites.pstatic-s5d2, 21 auth/replace in an unmodified scratch copy before mutations, 4 shared contract). Also 6 adapted orders and 3 A4/A5 races passed. Independent scanner samples against head passed 12 of 14, including production and all four prior spellings. Both misses are described below. With test.fsModuleCache false, removing shared replacement detection failed both selected scan tests. Removing the active profile filter and call-settings missing-row guard failed both read tests with 500 internal. All scratch retained in data/t048-s3a-astra-r2/. No other matching 500 found by inspection of own-row reads. \nNot verified: full backend suite, CI, author check history and all reported mutations, exhaustive SQL spellings or event orders, sustained load, restart exhaustion, real phones, LiveKit, later slices, adversarial security or session testing. No independent second verdict consulted.",
+    "findings": [
+      {
+        "id": "F-T-048-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 64,
+        "title": "The scan now catches the four original misplaced lock spellings",
+        "evidence": "[ordinary mistake] All four R1 cases are refused in friends.ts. Mixed-case try forms, cast spacing, two values, a value and a column, and an uppercase session lock were also refused. Production, shared account and single bigint controls passed. The documented shared-mode exception for zero written another way includes CAST(0 AS int) in both positions, which my sample confirmed. That form is unlikely here given the production convention of literal 0 and ::int. See 261 for a separate comment omission.",
+        "test": "data/t048-s3a-astra-r2/scan.test.ts (from that directory run node_modules/.bin/vitest run ./scan.test.ts -t 'allows current|outside permitted' --maxWorkers=1), src/lock-sites.pstatic-s5d2.test.ts in the backend at head",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/profiles.ts",
+        "line": 33,
+        "title": "Both overlapping own reads now return the ended sign-in response",
+        "evidence": "[ordinary mistake] Replaced the account with the same handle after the sign-in check and before each SELECT. Both pause points were reached. Profile and call settings each returned 401 with only the unauthorized error, identical to the following request. Active accounts before profile setup got 404 and 200 respectively, after setup 200 and 200, and after suspension 401 and 401. The settings guard is at consent/routes.ts:115.",
+        "test": "data/t048-s3a-astra-r2/orders.test.ts (node_modules/.bin/vitest run orders.test.ts --maxWorkers=1), races.test.ts (-t 'A4|A5')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 72,
+        "title": "The new list of scan limits omits a line break before a session lock's opening parenthesis",
+        "evidence": "[ordinary mistake] The new comment and fix text describe the session-lock exceptions incompletely. In one SQL template literal, SELECT pg_advisory_lock followed on the next line by (0,0) produces no S0-5 or T-048 finding. scanSource splits the source into lines before matching. The scanner limitation predates this delta. The new issue is the omission from the comment. This formatting is unlikely given the existing one-line session calls in rooms/media.ts. Mention that the name and opening parenthesis must be on the same line.",
+        "test": "data/t048-s3a-astra-r2/scan.test.ts (node_modules/.bin/vitest run ./scan.test.ts -t 'sample pg_advisory_lock' --maxWorkers=1). The sample expects refusal and fails.",
+        "decision": null
+      }
+    ]
+  }
+}
