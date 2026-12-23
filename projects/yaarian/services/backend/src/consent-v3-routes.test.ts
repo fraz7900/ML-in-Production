@@ -15,6 +15,8 @@ import * as database from "./db.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { openReceipt } from "./consent/receipts.js";
 import { lockCallKey, lockPairKeys, transact } from "./db.js";
+import { judgedRounds } from "./judged-rounds.js";
+import { holdWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
@@ -318,14 +320,40 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
   });
 
-  it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", async () => {
-    const f = await friends();
-    const before = Date.now();
-    const { offer } = reply(await heldFor(700, ownerRow(f), () => put(f, f.a, randomUUID())));
-    const expiresAt = openReceipt(offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
-    expect(expiresAt - before).toBeLessThanOrEqual(60_000 + 150); // sealed after a 0.7 s wait it would be 60.7 s
-    expect(expiresAt - before).toBeGreaterThanOrEqual(59_900);
-  });
+  // Judged against the moment the lock is let go, not against a short time: ingress comes before the wait, so before
+  // that moment; an expiry sealed after the wait comes after it, however slow the computer is.
+  it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", () =>
+    judgedRounds(async () => {
+      const f = await friends();
+      const holder = await suite.pool.connect();
+      try {
+        await holder.query("BEGIN");
+        await ownerRow(f)(holder);
+        const before = Date.now();
+        let settled = false;
+        const running = put(f, f.a, randomUUID()).finally(() => { settled = true; });
+        const held = await holdWait(holder, 100, () => !settled, before);
+        const response = await running;
+        const heldMs = held.letGo - before;
+        const expiresAt = () => openReceipt(reply(response).offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
+        return {
+          // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503.
+          late: heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms` : undefined,
+          never: () => {
+            if (response.statusCode !== 200) return;
+            expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
+            if (held.seen) expect(expiresAt()).toBeLessThan(held.letGo + 60_000);
+          },
+          inTime: () => {
+            expect(held.seen, "no lock wait seen on the owner row").toBe(true);
+            expect(response.statusCode).toBe(200);
+          },
+        };
+      } finally {
+        await holder.query("ROLLBACK");
+        holder.release();
+      }
+    }));
 
   it.concurrent("is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged", async () => {
     const off = build(1, false);

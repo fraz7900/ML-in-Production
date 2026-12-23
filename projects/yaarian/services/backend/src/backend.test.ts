@@ -20,6 +20,7 @@ import { lockCall, settleRoomProvisioning } from "./calls/routes.js";
 import { DAY_MS } from "./config.js";
 import { transact } from "./db.js";
 import { change, Delivery, EVENT_PROTOCOL } from "./delivery.js";
+import { lockWait } from "./pr139-lock-wait.js";
 import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
@@ -1981,11 +1982,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await locked.query("BEGIN");
     try {
       await locked.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [a.accountId]);
-      const denied = await Promise.race([
-        Promise.all([token(outsider, call.id), token(outsider, newOpaqueId("call"))]),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
-      ]);
-      expect(denied?.map((response) => [response.statusCode, response.json()])).toEqual([
+      let settled = false;
+      const requests = Promise.all([token(outsider, call.id), token(outsider, newOpaqueId("call"))])
+        .finally(() => { settled = true; });
+      // Judged on whether anything waits for the held row, not on how fast the replies come.
+      expect(await lockWait(locked, () => !settled), "a token request waited for the account row").toBeUndefined();
+      const denied = await requests;
+      expect(denied.map((response) => [response.statusCode, response.json()])).toEqual([
         [404, { error: "not_found" }], [404, { error: "not_found" }],
       ]);
     } finally {
