@@ -93,6 +93,11 @@ function withQuery(path: string, query: Readonly<Record<string, QueryValue>> | u
 
 const offerFor = (friendshipId: FriendshipId) => CallConsentOffer.refine((offer) => offer.friendshipId === friendshipId);
 
+/**
+ * `MAX_REPLY_CHARS` bounds what is parsed and checked, not the download or memory: `text()` loads the whole
+ * body before its length is known. Within the limit, unknown keys are dropped from every item of a list before
+ * the schema refuses an over-long list.
+ */
 async function readJson(response: Response): Promise<unknown> {
   try {
     return parseJsonText(await response.text(), MAX_REPLY_CHARS);
