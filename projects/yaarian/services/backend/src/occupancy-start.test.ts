@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
@@ -36,17 +36,64 @@ describe.skipIf(skipDbTests)("occupancy wiring (requires compose; YAARIAN_DB_TES
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await db?.close(); }, 15_000);
 
-  it("the app asks LiveKit about accepted calls when the flag is on", async () => {
+  // An app over an accepted call, its timers in the test's hand. `sweeps` is what the orphan sweep's room list waits for.
+  const started = async (flags: { CALL_OCCUPANCY_ENABLED: boolean; LIVEKIT_SWEEP_ENABLED?: boolean }, sweeps?: Promise<void>) => {
     const w = await createWorld(db.pool);
     const asked: string[] = [];
-    const media = { ...idleMedia, participants: async (id: string) => { asked.push(id); return []; } };
-    const app = buildApp({ config: { ...db.config, CALL_OCCUPANCY_ENABLED: true }, pool: db.pool, redisPrefix: db.redisPrefix,
-      media, maintenance: true });
+    const media = { ...idleMedia,
+      rooms: async (names: string[]) => { if (names.length === 0) await sweeps; else asked.push("rooms"); return []; },
+      participants: async (id: string) => { asked.push(id); return []; } };
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const app = buildApp({ config: { ...db.config, ...flags }, pool: db.pool, redisPrefix: db.redisPrefix, media,
+      maintenance: true });
+    await app.ready();
+    return { w, asked, app };
+  };
+  // Three of the loop's intervals, each with real time for a pass to reach LiveKit.
+  const threeIntervals = async () => {
+    for (let tick = 0; tick < 3; tick += 1) {
+      vi.advanceTimersByTime(3_000);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  };
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed", async () => {
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true });
     try {
-      await app.ready();
       await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
     } finally {
       await app.close();
+    }
+    const before = asked.length;
+    await threeIntervals();
+    expect(asked).toHaveLength(before);
+  }, 15_000);
+
+  it("with the flag off LiveKit is never asked", async () => {
+    const { asked, app } = await started({ CALL_OCCUPANCY_ENABLED: false });
+    try {
+      await threeIntervals();
+      expect(asked).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  }, 15_000);
+
+  it("closing stops the loop at once, not only after the sweep has finished", async () => {
+    let finish = () => {};
+    const sweeps = new Promise<void>((resolve) => { finish = resolve; });
+    const { w, asked, app } = await started({ CALL_OCCUPANCY_ENABLED: true, LIVEKIT_SWEEP_ENABLED: true }, sweeps);
+    await vi.waitFor(() => expect(asked).toContain(w.id), { timeout: 2_000 });
+    const closing = app.close();
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const before = asked.length;
+      await threeIntervals();
+      expect(asked).toHaveLength(before);
+    } finally {
+      finish();
+      await closing;
     }
   }, 15_000);
 });

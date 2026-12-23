@@ -241,12 +241,14 @@ export function buildApp(options: Options = {}) {
   app.addHook("onClose", async () => {
     closing = true;
     await startup?.catch(() => undefined);
+    // The loop stops at once: no new question or end while the rest closes. Awaited below.
+    const occupancyClosed = occupancyLoop?.close();
     clearInterval(timer);
     clearInterval(noticeTimer);
     await notice.close();
     await maintenance;
     await sweep?.close();
-    await occupancyLoop?.close();
+    await occupancyClosed;
     await webhook?.close();
     await removals.close();
     redis.disconnect();
