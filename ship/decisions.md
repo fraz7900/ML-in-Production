@@ -5617,3 +5617,8 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Astra d96b50b2 (codex-academic): PASS for both (bba7ef9c, ad974aec), F-T-048-221 and 222 MINOR (one unclear sentence in the README, one sentence in a text): into S6 and the final texts.
 - What the Astra reviews of S3a, S3b, S4 and S4b do not cover, in their own words: they check whether the feature works as designed, not whether somebody can get round a block or find out hidden links between accounts. For these points there is only the fresh Opus review of each slice. The user has been told.
 - S4 still goes to testers only together with S6 (speed of the list of people, D-374).
+
+## D-384 (2026-12-23, 10:06 EST): orchestrator (spec owner): T-048 S7 after the Astra review: fix pass 1
+
+- Astra a9156dbe (codex-academic): FAIL at dbceb1b3: F-T-048-301 (when a COMMIT is cut off, the dying connection can be handed to the next waiting request, which then fails too) and 302 (one loss gives two log lines or none, the README says one) MAJOR; 303 and 304 MINOR. The server survives a whole restart, as the fresh Opus had found.
+- Fix pass 1 by the author (Helium a7376707, brief T-048/s7-fix1-brief.md): a connection that is gone is thrown away by the transaction helper. Then a fresh Opus (321 to 340) and a fresh Astra (341 to 360).

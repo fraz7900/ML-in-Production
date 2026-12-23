@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "dbceb1b354046a937e3e602f85312087e29da638",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a9156dbe-e19d-47bf-ac04-365d95a6564a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:06:17.495851+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at dbceb1b354046a937e3e602f85312087e29da638. Two MAJOR and two MINOR findings. The real server survived a four-socket outage and continued refusing database work with 500 while offline. Maintenance resumed and LISTEN reconnected on the next subscription. Dropping a successful COMMIT reply left the change stored but returned 500 internal, preserving uncertainty without claiming success or rollback. Startup with the database unavailable and an uncaught TypeError both exited 1 with the expected fixed codes. No database details observed. Both head tests passed and termination predicates were scoped. Only the first test failed on the base implementation. The isolated join-check case passed and bypasses buildApp. Load is plausible but unproven. No full suite, actual service restart or prolonged outage. See data/t048-s7-astra-r1/evidence.md.",
+    "findings": [
+      {
+        "id": "F-T-048-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 120,
+        "title": "A lost COMMIT can fail the next unrelated request too",
+        "evidence": "[ordinary mistake] S7 build criterion 3 and README line 25 promise discard and isolation. The new handler only runs on a client error event. PostgreSQL can first reject the active COMMIT with 57P01. Before the socket close event, db.ts:109 releases that client as healthy and pg-pool hands it to a waiter. With six foreground slots, terminating only the sleeping COMMIT made both that registration and the queued registration return 500. All five other registrations returned 201. A separate acquire trace confirmed reuse of the dying PID and a 201 retry on a fresh PID. The release code predates S7, but the new recovery path fails its isolation guarantee. Discard the client on failed transaction control before releasing it to waiters. Do not replay the uncertain transaction.",
+        "test": "data/t048-s7-astra-r1/production-pools.mjs and data/t048-s7-astra-r1/queued.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 110,
+        "title": "One connection loss can produce two fixed error lines or none",
+        "evidence": "[ordinary mistake] README line 25 promises one fixed internal line per loss. Killing a checked-out connection between statements while retaining it for 50 ms produced two lines in each of the four pools. pg emits the server error and then a separate socket-end Error. The WeakSet only deduplicates identical objects. Conversely, terminating an active pool.query returned 57P01 and produced zero lines because the query error caused pg-pool to discard the client before a client error event. Both paths recovered. Account for fatal query failures as well as emitted errors, and deduplicate by failed connection.",
+        "test": "data/t048-s7-astra-r1/pools.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lost-connection.test.ts",
+        "line": 195,
+        "title": "The second test passes without the repair",
+        "evidence": "[ordinary mistake] With only app.ts restored to 8b8ba26e the real entry-point test failed with runtime_failed, but this test passed. It releases immediately after query rejection, so the old idle listener can see the later socket close. Waiting 100 ms before the next checkout also misses immediate reuse by a waiter. Hold the client through the error event and queue a borrower before release.",
+        "test": "data/t048-s7-astra-r1/evidence.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 120,
+        "title": "Previously opened clients in injected pools miss the handler",
+        "evidence": "[ordinary mistake] The PR body includes injected pools. Warming a pool with SELECT 1 before buildApp({pool}) left zero error listeners on its next checkout. The connect event already fired, and pg-pool removes its idle listener on checkout. Normal index.ts creates fresh pools. Cover existing clients on acquisition with a per-client guard or state the fresh-pool requirement.",
+        "test": "data/t048-s7-astra-r1/pools.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

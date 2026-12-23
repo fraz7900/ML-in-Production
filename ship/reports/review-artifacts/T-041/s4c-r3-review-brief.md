@@ -1,0 +1,22 @@
+# T-041 S4c (who was in a practice call, and for how long): last review at ec2fb1fe
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
+
+- Head `ec2fb1fe`, checked out in your folder (`git rev-parse HEAD` shows the full number); packages installed, shared code built. The author used the same folder and is finished; leave the branch, the untracked test file `src/zz-s4b-head-privacy.test.ts` and other files in `data/` as they are. **Your object is `b006ea5a..ec2fb1fe`**, above all the last pass `554886fd..ec2fb1fe` (164 added lines, 128 of them tests). b006ea5a is S4b (both reviews passed). CRITICAL area `rooms/**`. No pull request yet (GitHub checks are stopped for a billing reason; not a finding).
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only; tracked files with `git show origin/main:<path>`), folder `ship/reports/review-artifacts/T-041/`: the design `t041-s4-rooms.md`, sections **3, 5, 7, 8 (S4c)**; the briefs `s4c-brief.md` and `s4c-fix2-brief.md` (the last pass); the text `pr-s4c-body.md`; the findings that led to it: F-T-041-941 to 944 in `data/reviews/s4c-opus-r2.json` with files in `s4c-opus-r2/`. D-292, D-299, D-302, D-354 in `ship/decisions.md`; `docs/join-check.md` (backend), `docs/threat-model.md`, `docs/review-protocol.md`; migration 026 (`call_attendance`) and its triggers.
+- Settled: a leave that cannot be written is answered 204 with a fixed log code (D-354); 70 leaves at once together with a locked table can cost a friend's join (942, accepted for M1); the memory against double log lines holds at most 1,000 pairs and never leaves the process; practice calls are off, and every practice token is refused today, on purpose.
+
+## Judge
+1. **An allowed person is never thrown out because of the record, and no more than necessary is lost:** a join with little of its own time left now writes no row (under 1,000 ms) and logs one line. Is the limit right on both sides (a statement of 500 ms, a rollback, a slow COMMIT)? Is the time measured with the same clock as the join's own limit? Can the missing row do harm later (S6 reads the table)?
+2. **The closing pass** has short limits and closes at most 200 rows at a time (the author's own addition): can it hang, starve, close a row twice or a wrong one, or never get to some rows? Beside a leave, beside two passes, beside a locked table; and does the maintenance pass behind it still run in time, above all for friends' rings?
+3. **944:** does the new test really fail without the 250 ms lock limit, for the row, the leave and the closing pass?
+4. A sample of everything the earlier reviews settled (901, 904, 905, 909, 910): still right?
+5. **Friend calls:** no row, no line, nothing slower.
+6. Do the tests fail when their line is taken out (samples)? No existing test weaker? Are the README, `docs/join-check.md` and the text true, also about what the table holds about a person?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- Change no file in place; changed copies only in this folder's git-ignored `data/`. Single test files, at most 2 workers, about a minute per run, independent parts side by side; your own schema on the shared local Postgres, about 10 connections at most. Repeat a time-out once by itself.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.
