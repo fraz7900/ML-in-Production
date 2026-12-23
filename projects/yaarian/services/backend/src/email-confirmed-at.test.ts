@@ -14,9 +14,13 @@ const MIGRATION = "028_email_confirmed_at.sql";
 // Files under src/ that may name the column. Empty until the email task adds the writer.
 const MAY_NAME_IT: string[] = [];
 
+// The one read (T-041 S4b): whether both accounts of a practice call have a time. Only this exact form, only in this file.
+const READS: Record<string, RegExp> = { "rooms/eligibility.ts": /\b[ab]\.email_confirmed_at IS NOT NULL\b/g };
+
 // The bare name, in any file but a test: a statement cannot write the column without it, however it is broken into lines.
 const naming = (sources: Record<string, string>) => Object.keys(sources).filter((file) =>
-  !file.endsWith(".test.ts") && !MAY_NAME_IT.includes(file) && /email_confirmed_at/i.test(sources[file]!));
+  !file.endsWith(".test.ts") && !MAY_NAME_IT.includes(file)
+  && /email_confirmed_at/i.test(sources[file]!.replace(READS[file] ?? /(?!)/g, "")));
 
 describe("nothing under src/ names email_confirmed_at", () => {
   it("finds no writer in the sources", async () => {
@@ -34,7 +38,9 @@ describe("nothing under src/ names email_confirmed_at", () => {
       "auth/template.ts": "await db.query(`UPDATE accounts\n  SET\n    EMAIL_CONFIRMED_AT\n    = now() WHERE id = $1`);",
       "planted.test.ts": "UPDATE accounts SET email_confirmed_at = now()",
       "clean.ts": "UPDATE accounts SET created_at = now()",
-    })).toEqual(["plain.ts", "auth/template.ts"]);
+      "rooms/eligibility.ts": "SELECT a.email_confirmed_at IS NOT NULL; UPDATE accounts SET email_confirmed_at = now()",
+      "elsewhere.ts": "SELECT a.email_confirmed_at IS NOT NULL",
+    })).toEqual(["plain.ts", "auth/template.ts", "rooms/eligibility.ts", "elsewhere.ts"]);
   });
 });
 
