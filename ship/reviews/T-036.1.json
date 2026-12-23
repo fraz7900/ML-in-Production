@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-036",
+  "verdict": "PASS",
+  "reviewed_head": "2c72e645c7e2fbfe4f529506d6c76fcd3c1d5a91",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "519ce37a-2131-4b34-9166-5aeda2e6acb0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T02:05:06.425173+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 1 Opus review of PR #188 (T-036) at 2c72e645c7e2fbfe4f529506d6c76fcd3c1d5a91 against 01562026. PASS: no BLOCKER or MAJOR, 6 MINOR (5 new, 1 pre-existing). Only the target's own message in this pair can be stored: dropping the sender check, the pair check or the 404, or storing the reporter's note, each turns the PR's tests red. An edit between the read and the INSERT stores the text the read saw; a message deleted in that gap gives a plain 500 and stores nothing. The text reached no reply or application log, and neither user-input failure that was tried put it in the Postgres server log. The migration fills plain and preserved reports, keeps retain_until, waits for an in-flight old INSERT and took 1955 ms on 100,000 reports. The copy is deleted with an expired report and stays with a preserved one. sent_at as text was exact through the route in 5 time zones with DateStyle ISO; with a non-ISO DateStyle the backend already answers 401 before it reaches this code. The lock scan reports 45 sites and 0 violations, and the paused INSERT held no table lock above ACCESS SHARE except ROW EXCLUSIVE on reports.",
+    "findings": [
+      {
+        "id": "F-T-036-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 214,
+        "title": "No test fixes the evidence to the read that checked the message",
+        "evidence": "The spec wants the copy to come from the same read that checks the pair and the sender. Two mutants break that and leave all 13 tests green: re-reading the text through the pool before the INSERT, and an UPDATE from messages after the INSERT. The existing test edits the message only after the report has finished. The shipped code is correct: the probe pauses the INSERT, commits an edit, and the original text is stored. The probe turns red on the second mutant; the first was not run against it. Fix: add the probe's 'Q1: a message edited between the read and the INSERT' case to this file.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 93,
+        "title": "No test that was run catches a row lock added to the message read",
+        "evidence": "The spec says 'no lock on the message row'. Adding FOR SHARE OF m to this SELECT leaves these files green: lock-sites, lock-sites.safety-s5a, lock-sites.pstatic-s5d2, lock-sites.round2-astra, lock-sites.aliases, lock-sites.alias-sides and call-refs-reports. The other lock-sites files were not run against this mutant. The shipped code takes no such lock. Fix: hold the message row FOR NO KEY UPDATE in another transaction and expect the report to answer 204. That mode allows the foreign key's KEY SHARE and conflicts with FOR SHARE.",
+        "test": "data/t036/mutate2.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+        "line": 7,
+        "title": "A report written by an old server after the migration has a message but no evidence, and nothing shows it",
+        "evidence": "The probe queued the old INSERT behind the migration. It then committed with message_id 'msg_1' and evidence_text NULL. The check accepts that row and the backfill never runs again. The in-flight INSERT that started before the migration was filled correctly. M1 runs one backend instance, so this needs an old process that is still serving while the new one migrates. Fix: say in the README that the old server must be stopped first, or give the operator a query that finds and fills such rows. The README also says the copy is 'taken when the report is filed'; for older reports it is taken by the migration.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 147,
+        "title": "The server-log warning names one way the text can be printed, and no setting that prevents it",
+        "evidence": "The README names only a row that fails a constraint. The route also passes the text as bind parameter $11, and PostgreSQL prints bind parameters when duration logging is on: a session with log_min_duration_statement=0 logged 'DETAIL: parameters: $1 = marker-duration-188' on the shared Postgres 16.16. Duration and statement logging are off there (-1 and none), and a chat INSERT already passes message text the same way. No user input was found that prints the text: a NUL in the note logged only 'unnamed portal parameter $6', and a message deleted before the INSERT logged no text. A warning is enough for M1. Fix: name statement and duration logging too, and recommend log_parameter_max_length=0 and log_error_verbosity=terse for staging and production. Those two settings were not tested here. An INSERT ... SELECT from messages would also keep the text out of this statement's parameters.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-036-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+        "line": 10,
+        "title": "The evidence cannot outlive its message yet",
+        "evidence": "The spec's reason for the copy is that messages may be deleted later. With this schema, deleting a reported message is refused by the foreign key (23503), and setting message_id to NULL is refused by reports_evidence_check. Both were reproduced. This fails safe, follows the spec's check, and is disclosed in the PR body. Fix: put it in the spec of the later deletion slice. Dropping the foreign key and keeping message_id as a plain id would satisfy the check.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-6",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 102,
+        "title": "A NUL character in the reporter's note answers 500 and the report is lost",
+        "evidence": "Report.text accepts a\\u0000b, and PostgreSQL refuses it with 'invalid byte sequence for encoding UTF8: 0x00'. The probe got 500 {\"error\":\"internal\"} and 0 stored reports. The contract and the note's INSERT parameter are the same on the base commit (read, not run there). Fix, in a separate task because the contract is locked: refuse NUL in the shared text schema, so the reply is 400.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
