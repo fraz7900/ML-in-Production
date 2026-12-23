@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "8e451c5ca3a3f4db1e48e4e0cfe82de0cf5b05f9",
+  "base": "5487c5f2f6b47b9f9af682605b40e23baef2dd8e",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1a2f5c2e-55ac-44eb-b5a0-9d3dab465f54"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts"
+  ],
+  "written_at": "2026-12-23T01:35:40.886545+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8e451c5ca3a3f4db1e48e4e0cfe82de0cf5b05f9 (base 5487c5f2): no BLOCKER or MAJOR, four MINOR. The reply is strict and can carry only expiresAt; the shape is enough for S2 and S3 as specified. Point 1: keep the same token and set no maximum age now, but record indefinite renewal as a human-decided limitation to revisit with account recovery, and say in the contract comment that the server chooses expiresAt and may stop extending it. A cap before recovery exists would lock out every legitimate user at the cap. Shared tests 335/335 and typecheck pass. Six of eight contract mutations are caught; two that loosen the type of expiresAt survive.",
+    "findings": [
+      {
+        "id": "F-T-033-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 72,
+        "title": "The contract comment says consent receipts are bound to the session; they are not",
+        "evidence": "auth.ts:72-73 says 'calls and consent receipts are bound to the session'. The locked contract in consent.ts:75-76 says the receipt must 'Exclude the friend's raw toggle and device or session data', and services/backend/src/consent/receipts.ts seals only [viewer, friendship, value, generation, expiresAt], where viewer is the account id. Only the accepted call is bound to the session (accept_session_digest, calls/accept-session.ts:22-28). The comment repeats the same error in tasks/T-033.md (Design, first bullet). Risk: a later implementer adds session data to receipts to match this comment, or rejects rotation for a wrong reason. The design still stands on the other two reasons. Fix: 'and an accepted call is bound to the session that accepted it'. Found by reading the code, not by a test.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 221,
+        "title": "No test pins the type of expiresAt in the renewal reply",
+        "evidence": "Changing expiresAt from UtcTimestamp to z.string() or to z.unknown() in RenewSessionResponse leaves contracts.test.ts at 267/267 passing. With either change the one permitted field could carry a token or any text, which the test title says is rejected. The other six mutations (z.object, z.looseObject, optional token, required token, optional extra field, optional expiresAt) each fail at least one test. The code at this head is correct; only the guard is missing. Proposed assertion, not run: expect(RenewSessionResponse.safeParse({ expiresAt: sessionToken }).success).toBe(false).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/auth.ts",
+        "line": 70,
+        "title": "Indefinite renewal of a stolen token is not stated or recorded as a decision",
+        "evidence": "Today a copied token stops working at most 30 days after registration. With renewal, whoever holds a copy can keep it valid for ever. The copy and the owner share one session row, so the server sees one session and the owner gets no signal. The owner can end the copy only by signing out, which without recovery also gives up the account; the holder of the copy can call DELETE /v1/session and lock the owner out for good. Neither the comment nor the spec says this: the spec says only that rotation is decided with account recovery. A search of ship/decisions.md on origin/ship-ledger for T-033, renew, token rotation and account recovery found no entry on it. Related boundary: TB1 Session. Recommendation: no cap now; log a D-NNN and an accepted limitation to revisit with account recovery and before beta; add to the comment that the server chooses expiresAt, that it may be less than 30 days away or not move, and that clients must not assume a fixed length. The value-only reply then allows a later maximum age without a shape change (the server would need a session creation time, so a migration).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-4",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 183,
+        "title": "For the S3 brief: the app deletes its token on the locally stored expiry, so a lost renewal reply can still lock a person out",
+        "evidence": "SessionStore.load erases the stored session when its saved expiresAt is at or before the device clock, without asking the server. Example: renewal on day 11 moves the server expiry to day 41 but the reply is lost; the app is next started on day 32, sees day 30 and deletes the only copy of a token the server still accepts. A device clock that runs far ahead does the same, and one more than 20 days behind can stop 'fewer than 20 days left' from triggering in time. This defeats the comment's 'a lost reply must never lock a person out'. No contract change is needed: S3 should treat the stored expiry as a hint, keep the token until the server answers 401, and try renewal when the stored expiry has passed. Found by reading the code; no app test was run because this review was limited to the shared package.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

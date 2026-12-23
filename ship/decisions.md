@@ -4790,3 +4790,12 @@ six are the recommended options"). The operator's message, quoted:
   - #3: an automatic review gate for CI, in conflict with `main` after three failed attempts.
   - #128: a cleanup design that club voice rooms will need later. Its branch is the reference.
   - (a) RECOMMENDED: yes, close all seven. (b) Close only some: name them. (c) Keep them open.
+
+## D-267 (PENDING; asked 2026-12-22 20:36 EST): how long a sign-in may be renewed
+
+- Background: T-033 lets the app extend a sign-in before its 30 days run out. The token stays the same, because there is no account recovery yet: if a new token were lost on the way to the phone, the person would lose the account. The cost: someone who copies the token from a phone can keep using the account for as long as they renew it, instead of at most 30 days, and can also sign the owner out for good. The owner gets no signal. Found by the Opus review of #179 (F-T-033-3).
+- Question: how long may a sign-in be renewed until account recovery by email exists?
+  - (a) RECOMMENDED: without a limit for now. Decide on changing tokens and a maximum age together with email recovery, and before the first outside tester. The contract already allows a limit later without a change to its shape.
+  - (b) At most one year in total. Then everyone loses their account after a year unless email recovery exists by then.
+  - (c) No renewal until email recovery exists. Everyone loses the account after 30 days, as today.
+- Waiting on it: the merge of T-033. Building continues.
