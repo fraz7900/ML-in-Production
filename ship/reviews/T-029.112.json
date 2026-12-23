@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "520cb173b39901d2c3ebc5e9a8a1d42384c1501f",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0815c4a4-c391-4ec0-ae0a-41d535ea87d8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T01:31:27.839416+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 520cb173b39901d2c3ebc5e9a8a1d42384c1501f, delta from a015ef64. Zero real-source violations. No new in-scope single-literal bypass or weakened rule found. The own-row exception still matches a single word projection (status or id), with the same requester, handler, predicate and lock checks as before. Static only, YAARIAN_DB_TESTS=0 and --no-fsModuleCache. Original scan assertions passed 1/1, S5d-2 passed 69/69, aliases passed 27/27.",
+    "findings": [
+      {
+        "id": "F-T-029-2721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 541,
+        "title": "An inner WHERE hides an outer FOR UPDATE OF accounts from S5d-2",
+        "evidence": "S5d-2 now checks the full literal for accounts and lock words independently of table parsing. The original static reproduction and its control both flagged chat.ts, with and without the inner WHERE. The two OF calls-only fixtures now require exactly S5d-2. Differential probes retained rejections for a changed lock mode, predicate, requester binding, route and second locking statement. No database was used in round 2.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-2721.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
