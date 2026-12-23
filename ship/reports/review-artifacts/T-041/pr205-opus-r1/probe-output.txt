@@ -1,0 +1,121 @@
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/s205/services/backend
+stdout | src/routes.test.ts > new server > second read: the caller's own call ends between the INSERT and the read, so the reply is about the friend
+SECOND READ: friend B is free and receives calls; caller A reads 409 {"error":"receiving_off"}
+stdout | src/routes.test.ts > new server > whole reply for a busy friend equals receiveCalls off: first, on a retry, busy as caller or callee, ringing or accepted
+rows of calls after refusals [ { state: 'ringing' } ]
+stdout | src/migration.test.ts > random live data: greedy choice is right, no survivor overlap, every loser cleaned; second run refuses and changes nothing
+live 141 kept 25
+stdout | src/scan-evasions.test.ts > prints what S0-12 sees
+GAP want=true got=-  alias AS c
+GAP want=true got=-  alias c
+GAP want=true got=-  alias c in calls/, no state
+ok  want=true got=S0-12b  quoted name
+GAP want=true got=-  SET (state, x) =
+GAP want=true got=-  MERGE
+ok  want=false got=-  other place delivery.ts (outside the four folders by design)
+ok  want=false got=-  INSERT in friends.ts (outside by design)
+ok  want=true got=S0-12a  INSERT with alias in safety/
+GAP want=true got=-  state only in RETURNING
+GAP want=true got=-  state only in an SQL comment
+GAP want=true got=-  state of another table
+GAP want=true got=-  state = state
+GAP want=true got=-  state OR true
+ok  want=true got=S0-12b  no WHERE
+ok  want=true got=S0-12b  second UPDATE in finishCall
+GAP want=true got=-  second UPDATE in actions with the known phrase
+ok  want=true got=S0-12b  second UPDATE in actions
+ok  want=true got=S0-12a  second INSERT in POST without DO NOTHING
+GAP want=true got=-  DO NOTHING only in an SQL comment
+GAP want=false got=S0-12b  false alarm: room column write naming state in WHERE, rooms/
+stdout | src/shapes.test.ts > the SQL rule equals the contract for call ids and room nonces
+call made length Set(1) { 29 }
+stdout | src/shapes.test.ts > the SQL rule equals the contract for call ids and room nonces
+room made length Set(1) { 29 }
+stdout | src/shapes.test.ts > a real LiveKit SID fits
+real sid shape RM_xxxxxxxxxxxx
+stdout | src/routes.test.ts > new server > LiveKit down, 10 clean-ups due: how long a finished ring keeps both people busy
+LOCKOUT ms between 'expired' on GET and the next allowed ring: 19600 refusals: 86 [ '409 {"error":"conflict"}' ]
+stdout | src/routes.test.ts > old server (base 4e98401d) on a database with 027 > starts with maintenance, obeys the limit, says conflict, frees people on every end, and a circle has no deadlock
+OLD SERVER busy friend: 409 {"error":"conflict"} | own busy: {"error":"conflict"}
+stdout | src/storm.test.ts > storm
+{
+ "errors": {},
+ "replies": {
+  "consent-false:200:": 223,
+  "ring:409:{\"error\":\"no_mutual_consent\"}": 85,
+  "ring:201:": 257,
+  "ring:409:{\"error\":\"receiving_off\"}": 362,
+  "accept:409:{\"error\":\"no_mutual_consent\"}": 14,
+  "ring:409:{\"error\":\"conflict\"}": 738,
+  "consent-true:200:": 223,
+  "decline:200:": 69,
+  "cancel:200:": 73,
+  "accept:409:{\"error\":\"conflict\"}": 158,
+  "decline:409:{\"error\":\"conflict\"}": 132,
+  "cancel:409:{\"error\":\"conflict\"}": 141,
+  "accept:200:": 220,
+  "end:503:{\"error\":\"internal\"}": 35,
+  "end:200:": 194,
+  "token:503:{\"error\":\"internal\"}": 107,
+  "token:403:{\"error\":\"no_mutual_consent\"}": 19,
+  "token:403:{\"error\":\"not_accepted\"}": 48,
+  "token:200:": 49,
+  "accept:503:{\"error\":\"internal\"}": 2,
+  "block:204:": 3,
+  "ring:404:{\"error\":\"not_found\"}": 287,
+  "consent-false:404:{\"error\":\"not_found\"}": 57,
+  "consent-true:404:{\"error\":\"not_found\"}": 57
+ },
+ "twice": 0,
+ "left": 0,
+ "after": [
+  201,
+  201,
+  201,
+  201,
+  201,
+  201,
+  201
+ ]
+}
+stdout | src/routes.test.ts > new server, circles through the real route > 40 released circles give one call each
+circles { '201,409conflict,409receiving_off': 40 }
+ Test Files  5 passed (5)
+      Tests  13 passed (13)
+   Start at  01:35:06
+   Duration  34.91s (tests 99%, import 1%)
+
+MUTANTS (make_mutants.py; tests of the PR only)
+busy-before-refusals: fails test 5: busy friend matches receiveCalls:false verbatim (status, body, headers), own busy is conflict, practice call untouched
+clean: all green
+kind-previous: all green
+kind-probe: all green
+loser-any-order: fails ends duplicate live calls (accepted over ringing, then newest), queues room_cleanup, and is idempotent
+loser-cleanup-not-due: all green
+loser-newest: fails ends duplicate live calls (accepted over ringing, then newest), queues room_cleanup, and is idempotent
+loser-no-cause: fails ends duplicate live calls (accepted over ringing, then newest), queues room_cleanup, and is idempotent
+loser-no-cleanup: fails ends duplicate live calls (accepted over ringing, then newest), queues room_cleanup, and is idempotent
+mine-not-checked: fails test 5: busy friend matches receiveCalls:false verbatim (status, body, headers), own busy is conflict, practice call untouched
+mine-practice-of-pair-ignored: fails test 5: busy friend matches receiveCalls:false verbatim (status, body, headers), own busy is conflict, practice call untouched
+no-accepted: fails refuses one person in two live calls across every role mix, state, and kind, and ignores ended calls
+no-callee: fails refuses one person in two live calls across every role mix, state, and kind, and ignores ended calls
+no-ringing: fails refuses one person in two live calls across every role mix, state, and kind, and ignores ended calls
+no-table-lock: all green
+reread-always-conflict: fails test 3: friend busy as caller of held call; COMMIT gives the right reply
+reread-always-off: fails test 3: caller busy as caller of held call; COMMIT gives the right reply
+scan-a-conflict: fails rejects INSERT INTO calls without ON CONFLICT DO NOTHING
+scan-a-place: fails rejects INSERT INTO calls outside POST /V1/CALLS
+scan-b-missing: fails rejects disappearing known S3b UPDATE (the list must stay exact)
+scan-b-place: fails rejects UPDATE calls SET state outside calls/
+scan-b-where: fails rejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state
+shape-id-loose: all green
+shape-nonce-loose: fails enforces F-T-041-382 shapes on non-friend id, room_sid, and room_nonce and leaves friend rows unchecked
+shape-sid-loose: fails enforces F-T-041-382 shapes on non-friend id, room_sid, and room_nonce and leaves friend rows unchecked
+theirs-conflict: fails test 5: busy friend matches receiveCalls:false verbatim (status, body, headers), own busy is conflict, practice call untouched
+theirs-first: fails test 5: busy friend matches receiveCalls:false verbatim (status, body, headers), own busy is conflict, practice call untouched
+theirs-not-checked: all green
+
+TIMING (timing.test.ts, 300 pairs each, in process)
+1 live call: busy p50 3.49 ms, off 3.40 ms, auc 0.529
+1,001 live calls: busy 3.30, off 3.44, auc 0.421
+1,001 live and 20,000 ended: busy 3.64, off 3.78, auc 0.442

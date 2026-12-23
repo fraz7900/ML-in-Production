@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3208f1f23c5dd026af937cfbe95b0f2d0f72392d",
+  "base": "4e98401dbc71c506280616563ecc4e107a04305c",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "a1d9bf53-6279-4a74-9725-d5f1a53ad5bf"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-23T06:45:34.817439+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3208f1f23c5dd026af937cfbe95b0f2d0f72392d (base 4e98401dbc71c506280616563ecc4e107a04305c). No BLOCKER or MAJOR. No path to two live calls, no deadlock and no permanent lockout was found: a 25-second storm of real requests (ring, accept, decline, cancel, end, token, consent, sweep, clean-up, block) gave no database error, and 40 released three-person circles gave one call each. A busy friend's whole reply equals receiveCalls off. The reply time differs by about 0.1 ms with 1,001 live calls, which a caller limited to 6 calls a minute cannot use in practice. Migration 027 keeps the right calls, cleans every loser and refuses a second raw run without changing anything. The old server obeys the limit and says conflict. Six new MINOR findings: 401 to 406. F-T-041-381 and 382 are fixed.",
+    "findings": [
+      {
+        "id": "F-T-041-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "Catalog test ignored column types and other indexes on calls",
+        "evidence": "[ordinary mistake] data_type is compared for every listed column and every index on calls is listed. Each old row is still there with one more field, and the index filter was widened, so no assertion was weakened.",
+        "test": "talk-schema.test.ts 'matches the catalog nullability, data type and index list'; the copy whose constraint leaves out accepted calls fails it",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/027_one_live_call.sql",
+        "line": 33,
+        "title": "id, room_sid and room_nonce of a practice call had no shape rule",
+        "evidence": "[missing context] The id and nonce rules agree with opaqueId('call') and opaqueId('room') on 3,000 made ids each and on 102 odd values each (lengths 0 to 79, line breaks, spaces, non-ASCII, the legacy: prefix). The server always makes 24 characters after the prefix; the rule allows 22 to 64, as the contract does. A SID from the project's LiveKit is RM_ and 12 characters and fits. No value made today is refused.",
+        "test": "data/pr205-opus-r1/shapes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-401",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 218,
+        "title": "While LiveKit does not answer, a ring that has run out keeps both people busy for about 20 seconds, not about one",
+        "evidence": "[missing context] The ring sweep runs once per maintenance pass, after retryRoomCleanup, which handles up to 10 rooms one after another. With 10 clean-ups due and LiveKit calls that fail after 2 s, GET said 'expired' while the caller's next ring to a third person was refused with 409 conflict for 19.6 s (86 refusals). The design note and the PR text say about a second. Before this PR the state of another pair's call was not looked at. An error earlier in the pass skips the sweep for that pass in the same way. MINOR: it ends by itself, the documents say 'normally' and 'typically', and calls cannot connect during such an outage. Moving the sweep to the front of the pass is not enough, because the pass itself is long. Proposed fix: give expireRingingCalls its own timer, as the notice sweep has.",
+        "test": "data/pr205-opus-r1/routes.test.ts 'LiveKit down, 10 clean-ups due'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 462,
+        "title": "If the caller's own call ends between the INSERT and the second read, the caller is told that a free friend cannot take calls",
+        "evidence": "[missing context] The order of events is invented: a call to the caller must commit while the INSERT waits, and end before the next statement. The caller then reads 409 receiving_off ('This friend can't take calls right now') although the friend is free and has calls switched on. It is false for a moment and reveals nothing true about the friend. The brief asks for exactly this second read. Answering conflict instead would give a busy friend away, so I recommend keeping the code and writing the case down.",
+        "test": "data/pr205-opus-r1/routes.test.ts 'second read'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 439,
+        "title": "All 19 tests stay green when the check for a busy friend is removed",
+        "evidence": "[ordinary mistake] Without the theirsBusy line in decideRing the INSERT still refuses and the reply is the same. What is lost is untested: the caller then waits behind the friend's call row while a room write holds it (prepareRoom does so across a LiveKit call of up to 2 s), and that wait would tell busy from switched off. The code at this head is right: it does not wait.",
+        "test": "data/pr205-opus-r1/busy-no-wait.test.ts, first test: green at this head, red without the line. It can be added as it is.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 234,
+        "title": "Three parts of migration 027 can be removed without a failing test",
+        "evidence": "[ordinary mistake] Green after each of these: no LOCK TABLE at the top; DO NOTHING for a loser that already has a clean-up row (it then stays bound to an old room and is not due); no upper length in the id rule. The migration itself is right: with a call being created while 027 waits, a loser with digest, provisioning record and bound clean-up, and a practice loser, all results are correct.",
+        "test": "data/pr205-opus-r1/migration.test.ts and shapes.test.ts: green at this head, and each of the three copies fails one of them",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-405",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 591,
+        "title": "S0-12 misses a state change written with an alias, and takes any mention of the word state as a condition",
+        "evidence": "[ordinary mistake] Not seen in safety/: UPDATE calls c SET state, UPDATE calls AS c SET state, SET (state, accepted_at) = ..., MERGE INTO calls. Accepted in calls/ as naming a state: RETURNING state, a state in an SQL comment, the state of another table, state = state, (state = 'ringing' OR true). Also accepted: DO NOTHING only in an SQL comment, and a second UPDATE in the actions route that holds the known S3b phrase. Seen: a quoted name, an aliased INSERT, a second UPDATE in finishCall, no WHERE. No production code does any of the missed forms, and the constraint holds whatever the scan sees. MINOR as in D-207, which accepted the limits of the text scan. Worth closing cheaply: the alias, and cutting RETURNING and comments off before the check.",
+        "test": "data/pr205-opus-r1/scan-evasions.test.ts prints each form",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-406",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 606,
+        "title": "S0-12 raises a false alarm on a room write that names the state in its WHERE",
+        "evidence": "[ordinary mistake] UPDATE calls SET room_ready_at = NULL WHERE id = $1 AND state = 'accepted' in rooms/ is reported as 'UPDATE calls SET state outside calls/', because the pattern also reads the WHERE part. No such statement exists today, but S4 works in rooms/ and may well write one. Fix: look for 'state =' only before WHERE.",
+        "test": "data/pr205-opus-r1/scan-evasions.test.ts, last row",
+        "decision": null
+      }
+    ]
+  }
+}
