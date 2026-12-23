@@ -5968,3 +5968,5 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Astra 905224eb (codex-personal): FAIL at 34b097c3: ten earlier points fixed; 1141 (Call can come back when a Block takes long) and 1144 not fixed; five new MAJOR and two MINOR (F-T-039-1261 to 1267), most of them in the report to the computer (S4.2b), which nobody had reviewed before: the numbers of the calls, the last reading, the second "I hear" tap.
 - As the rules allow after a second round: ONE narrow pass on exactly the open points (S4.2e, 09dc037a), together with what the fresh Opus (1df38d88, still running) finds. Then a fresh Opus (F-T-039-1361 to 1380) and a fresh Astra (1381 to 1400). An open MAJOR after that goes to the user.
+
+- Addition to D-437 (14:54 EST): the fresh Opus 0ff799b2 (claude5) gives PASS at 65d3780e: 901 to 913 fixed, 5 MINOR (F-T-039-1161 to 1165). 1163 to 1165 are the points of Astra in another form. 1161 (Android 14 reports success although the app did not open) and 1162 (a slow install is called "refused") join the last narrow pass S4.4h.
