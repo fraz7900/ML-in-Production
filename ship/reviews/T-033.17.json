@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "98a1055770c2d1d4f23a43b8bc7b7a2815a19268",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "a87f99ed-4130-4813-a8ca-68592047208a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T06:17:28.742154+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #200 at 98a1055770c2d1d4f23a43b8bc7b7a2815a19268, round 4 (Opus, fresh reviewer), delta 689ddc11..98a10557 (D-294). F-T-033-245, 281, 282, 284, 285 and 261 are fixed. Six open MINOR findings (301 to 306; 306 is pre-existing), no BLOCKER or MAJOR. 42 jest suites with 600 tests, typecheck and lint pass. Of 20 rules taken out one at a time, 13 make a branch test fail or hang and 7 do not; the six proposed tests catch 6 of those 7. No assertion was weakened beyond what D-294 changes. Sleep: performance.now() reads CLOCK_MONOTONIC on Android (disassembled from the NDK library) and mach_absolute_time on iOS (React Native source); both stand still while the phone sleeps. In a simulation a sign-in was lost only when the phone was awake for less than about one hour in total between the last attempt and the expiry, which is not normal use. Nothing was measured on a phone. Verdict PASS.",
+    "findings": [
+      {
+        "id": "F-T-033-245",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 227,
+        "title": "The hourly limit now runs on elapsed time",
+        "evidence": "[ordinary mistake] Clock changes of an hour or 400 days no longer allow an extra attempt. Putting the wall clock back fails test 245 and S3; removing the limit or making it inexact fails 5 and 6 tests. In React Native 0.88.2 performance.now is installed before app code by setUpDefaultReactNativeEnvironment and comes from a required native module, so the app cannot start without it. It does not go backwards; it restarts only with the phone, which also ends the app process. See 302 for sleep and 303 for the default clock.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-281",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 38,
+        "title": "A late 401 of a timed-out renewal no longer signs the person out",
+        "evidence": "[ordinary mistake] A 401 in time still ends the session once, through the same sessionRejected call, with the same text and erase; taking that call out fails 3 tests. It also ends once when a second load overlaps the renewal, and when the 401 lands during a reload (probes P3 and P4). After a 401 that came too late, the next ordinary request ends the session (P2); the signed-in screen sends listFriends and getMyProfile when it opens. The root client and the session scope keep their 401 callbacks unchanged. See 301 and 303.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-282",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 175,
+        "title": "A synchronous retry joins the running load or starts one new read",
+        "evidence": "[ordinary mistake] Both reported orders work, and undoing either change fails its own test. load() resolves only after the state is published; resolving early fails 39 tests, never resolving hangs the run. It stays pending only while the secure store itself does not answer, as before. See 304 for a throwing subscriber.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-284",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 107,
+        "title": "The four ways to invalidate a pending restore are tested",
+        "evidence": "[ordinary mistake] Taking out the epoch bump in register, the liveEpoch bump in save, the check after opened and the check in the catch fails 3, 3, 1 and 3 tests.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-285",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 178,
+        "title": "The order of two renewal replies is tested again",
+        "evidence": "[ordinary mistake] Taking out the generation check after the renewal fails the new 285 test.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "line": 197,
+        "title": "G1 and G2 are in the branch and hold their guards",
+        "evidence": "[ordinary mistake] G1 fails without the check in the catch, G2 without the epoch bump in register.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+        "decision": "D-294"
+      },
+      {
+        "id": "F-T-033-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 240,
+        "title": "A 401 that arrives in time is lost if its body does not finish within 10 seconds",
+        "evidence": "[ordinary mistake] The client reads the error body before it throws, so a 401 status followed by a stalled body ends as a timeout and the dead session stays signed in. At 689ddc11 the callback ended it at once. Probe P1 passes there and fails here. MINOR: the server sends this tiny body together with the status, so a 10-second gap is an unlikely edge case, and the next ordinary request ends the session (P2). Fix: in client.ts throw the 401 of a renewal before reading the body, as statusOnly does.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P1, P2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 226,
+        "title": "The comment's 20-day margin is not always true, and no decision covers the delay by sleep",
+        "evidence": "[missing context] The clock stands still during sleep on both systems. After a successful renewal the margin holds: the next one is due 10 days later. After a failed attempt the margin is only what is left of the sign-in. Simulation P7, app process never restarted: with 30 days left the sign-in is lost at 2 awake minutes a day and kept at 3; after an offline start with 1 day left it is lost at 60 awake minutes a day and kept at 120. A clock that ran all day kept it in every case. MINOR: a phone in normal use is awake far longer, every app start tries again, and the brief's limit of one attempt an hour is met. Fix: correct the comment and log the choice as a decision.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P7)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 38,
+        "title": "The two production lines that fix 281 and 245 have no test",
+        "evidence": "[ordinary mistake] The code is right. The tests for 281 and 245 use harnesses that copy the App.tsx wiring and inject their own clock. The branch's session tests stay green when App.tsx line 38 reports the 401 to the app again, and when the default clock at authController.ts line 145 is Date.now. The PR body says the first change is caught; that is true only for the copy in test-support. Proposed tests A1 (real AppRoot) and B2 pass here and each fails on its change. Fix: copy both to apps/mobile/__tests__/.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-gaps.test.ts (A1, B2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-304",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 182,
+        "title": "If a subscriber throws while loading is published, load() resolves and no later load() reads",
+        "evidence": "[ordinary mistake] The first update is outside the try, so the finally that clears this.loading never runs. The caller sees a resolved promise, the error becomes an unhandled rejection, and every later load() returns the finished promise while the screen stays on loading. At 689ddc11 load() rejected and the next one worked. Probe P5 passes there and fails here. MINOR: the only subscriber is React's useSyncExternalStore, and no throwing one was found in the app. An error inside the try, such as a failing store or hook, is handled as before. Fix: move the first update into the try.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 206,
+        "title": "Four of the new this.loading rules can be removed without a branch test failing",
+        "evidence": "[ordinary mistake] The code is right. The session tests stay green without the clear before signedOut (line 187), without the one before signedIn (line 197), without the one in finally (line 206), and without the check that the load being cleared is the current one. All four need a synchronous subscriber or a second load() that the app does not make today. Proposed tests C3, C4, C5 and C8 pass here and each fails on its change.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-gaps.test.ts (C3, C4, C5, C8)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-306",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 32,
+        "title": "No test holds the root client's 401 wiring in App.tsx",
+        "evidence": "[ordinary mistake] Backlog. Without onUnauthorized: rejected in App.tsx no further mobile test fails: 15 failures appear with and without the change, all in suites that need files missing from the scratch copy, and none of those suites imports App.tsx. The line is the same on main and is not in this delta.",
+        "test": "rule A3 in data/pr200-opus-r4-tests/rule.py",
+        "decision": null
+      }
+    ]
+  }
+}
