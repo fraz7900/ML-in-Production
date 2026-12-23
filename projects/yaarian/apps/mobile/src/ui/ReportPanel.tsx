@@ -91,9 +91,9 @@ export function SafetyPanel({
           setNotice(null); // it has worked since: the old failure is not true any more
         }
         // A success nobody else acts on does here what a successful Block does here.
-        if (unseen && request.kind === "block" && request.accountId === target.accountId) onBlockedRef.current();
+        if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
       }),
-    [outbox, target.accountId],
+    [outbox], // `shownFor` and the refs read what is shown at the time
   );
 
   /** A request that failed where this panel can no longer say so goes to the session's box. */

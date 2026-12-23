@@ -1,9 +1,11 @@
 /**
  * T-033 S3e (F-T-033-541, D-351): a block or a report that fails after the person has left its screen must reach them,
- * on whatever screen they are on, until they act. And the two tests of F-T-033-542.
+ * on whatever screen they are on, until they act. And the two tests of F-T-033-542. Fix pass 1 adds what the reviewer's
+ * reproductions (t033-s3e-opus-r1.test.ts) do not hold.
  */
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
+import { ScrollView, StyleSheet } from "react-native";
 
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
@@ -23,7 +25,7 @@ import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { consentSyncFor } from "../src/viewmodel/consentSync";
 import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { safetyOutboxFor, unsentText, type SafetyOutbox } from "../src/viewmodel/safetyOutbox";
-import { CALL_B, FakeClock, incoming, ringing } from "../test-support/callFakes";
+import { blockEvent, CALL_B, FakeClock, incoming, ringing } from "../test-support/callFakes";
 import { FRIEND, FRIENDSHIP, jsonResponse, ME } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, iso, type Sent } from "../test-support/pr200";
@@ -33,6 +35,8 @@ import { loaderOf, setLoaders } from "../test-support/uiHarness";
 
 /** Effect cleanups, in the order the effects ran: running a mount's own is that screen going away. */
 const mockCleanups: (() => void)[] = [];
+/** One entry each time a store tells a component to draw again. */
+const mockRedraws: number[] = [];
 jest.mock("react", () => {
   const hooks = (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(
     jest.requireActual("react"),
@@ -44,6 +48,11 @@ jest.mock("react", () => {
         const cleanup = effect();
         if (typeof cleanup === "function") mockCleanups.push(cleanup as () => void);
       }),
+    // The shim alone never subscribes, so a component that would not appear by itself would pass (F-T-033-589).
+    useSyncExternalStore: (subscribe: (listener: () => void) => () => void, getSnapshot: () => unknown) => {
+      hooks.useEffect(() => void mockCleanups.push(subscribe(() => mockRedraws.push(1))), []);
+      return getSnapshot();
+    },
   };
 });
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
@@ -55,6 +64,7 @@ jest.mock("../src/hooks/useLoader", () => ({
 
 afterEach(() => {
   mockCleanups.length = 0;
+  mockRedraws.length = 0;
   jest.useRealTimers();
 });
 
@@ -312,23 +322,24 @@ describe("541 the result belongs to the session, not to the screen", () => {
   });
 });
 
-describe("541 a block on a call", () => {
-  function call(friends: { friend: string; friendHandle: string }[] = [{ friend: FRIEND, friendHandle: "Sam" }]) {
-    const w = world();
-    const clock = new FakeClock();
-    const options = { selfId: ME, environment: "test" as const, now: clock.now, setTimer: clock.setTimer };
-    const runtime = callRuntimeFor(w.scope, options)!;
-    const layer = mountShimmed(CallLayer, { scope: w.scope, api: w.api as never, friends: friends as never, notices: "the box", ...options });
-    const render = () => layer.render() as React.ReactElement<Record<string, unknown>>;
-    w.scope.bus.publish(ringing(incoming(clock)));
-    const pressBlock = () => {
-      const safety = render().props.safety as React.ReactElement<{ blockPeer: (id: string) => Promise<string> }>;
-      return safety.props.blockPeer(FRIEND);
-    };
-    const dismiss = () => runtime.controller.dismiss(runtime.controller.snapshot().gen);
-    return { ...w, clock, runtime, render, pressBlock, dismiss };
-  }
+/** A ringing call from Sam on a mounted call layer. */
+function call(friends: { friend: string; friendHandle: string }[] = [{ friend: FRIEND, friendHandle: "Sam" }]) {
+  const w = world();
+  const clock = new FakeClock();
+  const options = { selfId: ME, environment: "test" as const, now: clock.now, setTimer: clock.setTimer };
+  const runtime = callRuntimeFor(w.scope, options)!;
+  const layer = mountShimmed(CallLayer, { scope: w.scope, api: w.api as never, friends: friends as never, notices: "the box", ...options });
+  const render = () => layer.render() as React.ReactElement<Record<string, unknown>>;
+  w.scope.bus.publish(ringing(incoming(clock)));
+  const pressBlock = () => {
+    const safety = render().props.safety as React.ReactElement<{ blockPeer: (id: string) => Promise<string> }>;
+    return safety.props.blockPeer(FRIEND);
+  };
+  const dismiss = () => runtime.controller.dismiss(runtime.controller.snapshot().gen);
+  return { ...w, clock, runtime, render, pressBlock, dismiss };
+}
 
+describe("541 a block on a call", () => {
   test("it fails after the ended call was closed: kept, with the friend's name", async () => {
     const t = call();
     const result = t.pressBlock();
@@ -395,6 +406,7 @@ describe("541 a block on a call", () => {
     const tree = CallOverlay({ model: t.render().props.model as never, onAction: () => undefined, safety: "safety", notices: "the box" }) as React.ReactElement<{ children: unknown[] }>;
     const children = tree.props.children;
     expect(children.indexOf("the box")).toBeGreaterThan(children.findIndex((child) => React.isValidElement(child) && child.type === Row));
+    expect(children.indexOf("the box")).toBeGreaterThan(children.indexOf("safety")); // it pushes "Send report" nowhere
     t.runtime.controller.hangUp(t.runtime.controller.snapshot().gen, t.runtime.controller.snapshot().callId);
     t.dismiss();
     expect(t.render()).toBe("the box");
@@ -413,6 +425,10 @@ describe("541 the signed-in app", () => {
     return { ...w, reload, render: () => mounted.render() };
   }
   const notices = (tree: unknown) => find(tree, (element) => element.type === SafetyNotices);
+
+  test("the box stands on the waiting screen too", () => {
+    expect(notices(signedIn(loaderOf(null)).render())).toHaveLength(1);
+  });
 
   test("the box goes to the call layer on the tabs, and stands alone on the set-up screen", () => {
     const tabs = signedIn();
@@ -441,6 +457,162 @@ describe("541 the signed-in app", () => {
     void t.outbox.retry(SAM);
     await t.succeed(0);
     expect(t.reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("581 the server's own word, block.applied", () => {
+  test("it takes the failure off the ended call, and one that came first keeps it from being said", async () => {
+    const after = call();
+    const first = after.pressBlock();
+    await after.fail(0);
+    await first;
+    after.scope.bus.publish(blockEvent(FRIEND));
+    expect([(after.render().props.model as { note: string | null }).note, held(after.outbox)]).toEqual([null, []]);
+
+    const before = call();
+    const second = before.pressBlock();
+    before.scope.bus.publish(blockEvent(FRIEND));
+    await before.fail(0);
+    await second;
+    expect([(before.render().props.model as { note: string | null }).note, held(before.outbox)]).toEqual([null, []]);
+  });
+
+  test("during a Try again it counts as success although the answer is an error", async () => {
+    const w = world();
+    const told = jest.fn();
+    w.outbox.onSent(told);
+    w.outbox.keep(block(SAM), "Sam");
+    void w.outbox.retry(SAM);
+    w.scope.bus.publish(blockEvent(SAM));
+    await w.fail(0);
+    expect(held(w.outbox)).toEqual([]);
+    expect(told).toHaveBeenLastCalledWith(block(SAM), true);
+  });
+});
+
+describe("582 the failure on a call belongs to the session", () => {
+  const note = (tree: unknown) => (tree as React.ReactElement<{ model: { note: string | null } }>).props.model.note;
+  async function failedCall() {
+    const t = call();
+    const result = t.pressBlock();
+    await t.fail(0);
+    await result;
+    return t;
+  }
+
+  test("already said on the call, and the screen is built again: still said, not in the box too", async () => {
+    const t = await failedCall();
+    const again = mountShimmed(CallLayer, { scope: t.scope, api: t.api as never, friends: [], selfId: ME, environment: "test" });
+    expect(note(again.render())).toBe("This person may not be blocked. Please try again.");
+    expect(held(t.outbox)).toEqual([]);
+  });
+
+  test("another call replaces it before the person closed it: the box takes over", async () => {
+    const t = await failedCall();
+    t.render();
+    t.scope.bus.publish(ringing(incoming(t.clock, { id: CALL_B })));
+    expect(held(t.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+    expect([note(t.render()), t.outbox.getSaidOnCall()]).toEqual(["Answering calls isn't available in this version yet.", null]);
+  });
+
+  test("Close on the ended call: the person has read it, and no box follows", async () => {
+    const t = await failedCall();
+    (t.render().props.onAction as (key: string) => void)("dismiss");
+    expect([held(t.outbox), t.outbox.getSaidOnCall(), t.render()]).toEqual([[], null, "the box"]);
+  });
+
+  test("the call's screen is drawn again by itself when the failure arrives", async () => {
+    const t = call();
+    const result = t.pressBlock();
+    mockRedraws.length = 0;
+    await t.fail(0);
+    await result;
+    expect(mockRedraws.length).toBeGreaterThan(0);
+  });
+});
+
+describe("584 Close during Try again", () => {
+  test("the call controller's Block fails after it: the box comes back with the name", async () => {
+    const w = world();
+    const reply = deferred<"ok" | "failed">();
+    w.outbox.keep(block(SAM), "Sam");
+    const retry = w.outbox.retry(SAM, () => reply.promise);
+    w.outbox.dismiss(SAM);
+    reply.resolve("failed");
+    await retry;
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+  });
+});
+
+describe("586 a late success leaves only the screen of that person", () => {
+  const chat = (accountId: AccountId) => ({ target: { accountId, context: "chat" as const } });
+
+  test("the screen that asked is gone and somebody else is shown: nothing is left", async () => {
+    const w = world();
+    const sam = panel(w, chat(SAM));
+    sam.block();
+    sam.leave();
+    const kim = panel(w, chat(KIM));
+    await w.succeed(0);
+    expect([sam.onBlocked.mock.calls.length, kim.onBlocked.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  test("the same when the screen now shows somebody else, and through the call controller", async () => {
+    const w = world();
+    const reply = deferred<"ok" | "failed">();
+    const reused = panel(w, chat(SAM));
+    reused.block();
+    reused.props.target = chat(KIM).target;
+    reused.render();
+    const gone = panel(w, { ...chat(SAM), blockPeer: () => reply.promise });
+    gone.block();
+    gone.leave();
+    await w.succeed(0);
+    reply.resolve("ok");
+    await flush();
+    expect([reused.onBlocked.mock.calls.length, gone.onBlocked.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  test("the person was opened again meanwhile: that screen is left, and it counts as unseen", async () => {
+    const w = world();
+    const told = jest.fn();
+    w.outbox.onSent(told);
+    const first = panel(w, chat(SAM));
+    first.block();
+    first.leave();
+    const again = panel(w, chat(SAM));
+    await w.succeed(0);
+    expect(again.onBlocked).toHaveBeenCalledTimes(1);
+    expect(told).toHaveBeenLastCalledWith(block(SAM), true);
+  });
+
+  test("a call has nothing to leave: its late success closes no chat", async () => {
+    const w = world();
+    const told = jest.fn();
+    w.outbox.onSent(told);
+    const onCall = panel(w, { blockFailureSeen: () => true });
+    onCall.block();
+    onCall.leave();
+    await w.succeed(0);
+    expect(told).toHaveBeenLastCalledWith(block(SAM), false);
+  });
+});
+
+describe("589 and 590 the box itself", () => {
+  test("it is told of a new failure and of its end, so it appears by itself", () => {
+    const w = world();
+    box(w.outbox)();
+    w.outbox.keep(block(SAM), "Sam");
+    w.outbox.sent(block(SAM));
+    expect(mockRedraws).toHaveLength(2);
+  });
+
+  test("it takes at most a third of the height, scrolls inside, and takes no room it does not need", () => {
+    const w = world();
+    w.outbox.keep(block(SAM), "Sam");
+    const tree = box(w.outbox)() as Found;
+    expect(tree.type).toBe(ScrollView);
+    expect(StyleSheet.flatten(tree.props.style as never)).toMatchObject({ maxHeight: "33%", flexGrow: 0, flexShrink: 1 });
   });
 });
 

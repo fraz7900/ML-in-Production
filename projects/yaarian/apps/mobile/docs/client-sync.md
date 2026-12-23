@@ -21,11 +21,13 @@ entries, in-flight requests and owed reads still complete, and failed reads keep
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
 The scope also owns the box for a block or a report that failed where no screen could say so (`viewmodel/safetyOutbox.ts`,
-F-T-033-541, D-351). A failed request is kept there only if its screen is gone (or, on a call, the ended call is closed
-or replaced). It is shown by one `SafetyNotices` on whatever screen is there, until the person taps "Try again" or
-"Close", or the same request succeeds. It is memory only, is emptied when a sign-out drain starts or the scope closes,
-and sends nothing by itself. "Calls off" (`SettingsScreen`) and the consent toggle are not mounted today; their failed
-writes need the same before they are switched on.
+F-T-033-541, D-351). A failed request is kept there only if its screen is gone. A failed block on a call is held by the
+scope too: the ended call says it, also after the screen is built again, and the box takes over if another call replaces
+it before the person closed it (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the
+person taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`). A lost
+answer does not show that nothing was stored, so the words say "may not" (F-T-033-581). The box is memory only, is
+emptied when a sign-out drain starts or the scope closes, and sends nothing by itself. "Calls off" (`SettingsScreen`)
+and the consent toggle are not mounted today; their failed writes need the same before they are switched on.
 
 ## 2. Resource state and ordering
 
