@@ -237,7 +237,48 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await refused(close(late, "accepted", "expires_at"), "talk_requests_guard");
     await refused(close(late, "accepted", "expires_at + interval '1 microsecond'"), "talk_requests_guard");
     await refused(close(late, "accepted", "NULL"), "talk_requests_closed_check");
+    await refused(close(late, "accepted", "created_at - interval '1 day'"), "talk_requests_closed_after_created_check");
+    await refused(insert(pool, "talk_requests", request(...await pair(), { status: "accepted", closed_at: at(10) })),
+      "talk_requests_accept_in_time_check");
+    await refused(insert(pool, "talk_requests", request(...await pair(), { status: "accepted", closed_at: at(1) })),
+      "talk_requests_accept_in_time_check");
+    await refused(insert(pool, "talk_requests", request(...await pair(), { status: "accepted", closed_at: at(-10) })),
+      "talk_requests_closed_after_created_check");
     await close(late, "expired", "expires_at");
+  });
+
+  it("uses each request id once, and both people are accounts", async () => {
+    const [x, y] = await pair();
+    const first = await add("talk_requests", request(x, y));
+    await refused(insert(pool, "talk_requests", request(...await pair(), { id: first.id })), "talk_requests_pkey");
+    await refused(insert(pool, "talk_requests", request("acct_none", y)), "talk_requests_requester_fkey");
+    await refused(insert(pool, "talk_requests", request(x, "acct_none")), "talk_requests_recipient_fkey");
+  });
+
+  it("stores every end cause", async () => {
+    for (const end_kind of ["hangup", "time_up", "blocked", "lost", "staff", "legacy"]) {
+      await add("calls", practiceCall(await accepted(), { state: "ended", ended_at: at(2), end_kind }));
+    }
+  });
+
+  it("writes attendance without waiting on a locked call row, and ends a call without waiting on a key share", async () => {
+    const call = await add("calls", practiceCall(await accepted()));
+    const [holder, other] = [await pool.connect(), await pool.connect()];
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.id]);
+      await other.query("SET lock_timeout = '300ms'");
+      await insert(other, "call_attendance", { call_id: call.id, account_id: call.caller, room_sid: "RM_1", participant_sid: "PA_1", joined_at: T0 });
+      await holder.query("ROLLBACK");
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR KEY SHARE", [call.id]); // consent/off.ts
+      await other.query("UPDATE calls SET state = 'ended', ended_at = now(), end_kind = 'staff' WHERE id = $1", [call.id]);
+    } finally {
+      await holder.query("ROLLBACK");
+      await other.query("RESET lock_timeout");
+      holder.release();
+      other.release();
+    }
   });
 
   it("refuses each wrong request by name", async () => {

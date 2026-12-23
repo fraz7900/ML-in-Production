@@ -28,6 +28,8 @@ CREATE TABLE talk_requests (
   -- MAX_TALK_REQUEST_TTL_SECONDS
   CONSTRAINT talk_requests_window_check CHECK (expires_at > created_at AND expires_at - created_at <= interval '5 minutes'),
   CONSTRAINT talk_requests_closed_check CHECK ((status = 'pending') = (closed_at IS NULL)),
+  CONSTRAINT talk_requests_closed_after_created_check CHECK (closed_at >= created_at),
+  CONSTRAINT talk_requests_accept_in_time_check CHECK (status <> 'accepted' OR closed_at < expires_at),
   CONSTRAINT talk_requests_requester_key_key UNIQUE (requester, idempotency_key),
   -- The target of the key that binds a call to its accepted request.
   CONSTRAINT talk_requests_call_binding_key UNIQUE (id, kind, requester, recipient, status)
@@ -37,6 +39,7 @@ CREATE UNIQUE INDEX pending_talk_request_pair ON talk_requests (least(requester,
 CREATE INDEX talk_requests_expiry ON talk_requests (expires_at) WHERE status = 'pending';
 
 -- A request changes once: from pending, only status and closed_at, and it is expired AT expires_at (F-T-041-24).
+-- A stored generated column added to this table later is NULL in NEW inside a BEFORE trigger, so the guard would then refuse every close.
 CREATE FUNCTION guard_talk_request() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF OLD.status <> 'pending'
