@@ -5279,3 +5279,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Within ten minutes three reviewers were stopped by dcg for the same harmless reason: a script or a log written to a path that was hidden in a variable (codes 926790, 665078, 451238; also 186636 and 921493, a program named through a variable). None was approved and none of those commands ran.
 - From now on each brief says so from the start: new scratch files with the Write tool, full paths, short plain commands, no variable in a redirect, no heredoc. If a plain command is blocked, the step ends and is reported as not verified. Not for git commands, deletions, installs or anything outside the agent's folder. The guard itself is not changed and nobody uses `dcg allow-once`.
+
+## D-332 (2026-12-23, 04:38 EST): orchestrator: T-046 S1a is cut into four parts, and the work pauses after the second one
+
+- The implementer's first half came to about 940 lines with tests; all of S1a would be about 1,800 instead of 400. It is cut into four stacked parts of about 500 lines: outside commands; processes, containers and events; classify with the git facts; the remaining codes.
+- Parts 1 and 2 are written and get finished. Parts 3 and 4 wait for the user's answer to D-327/D-328. New fact for that question: the list alone is about four times as much code as planned, for a tool that would move 0.49 GiB today.
