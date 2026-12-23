@@ -12,6 +12,13 @@ export interface MeasureContext {
   phones: PhoneInfo[];
   backendBase: URL;
   signal: AbortSignal;
+  adb: string;
+  execAdb: ExecAdb;
+  /** The name of the run's own database. */
+  database: string | undefined;
+  /** When each phone's app was launched, on `performance.now()`. */
+  launched: ReadonlyMap<string, number>;
+  say: (line: string) => void;
 }
 
 export interface PhoneCallTestDeps {

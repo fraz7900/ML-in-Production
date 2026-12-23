@@ -181,6 +181,12 @@ async function runGuarded(
   };
 
   const adbCalls = trackAdb(deps.execAdb);
+  // The recorder reads each phone's log from the launch of the app on.
+  const launched = new Map<string, number>();
+  const stepAdb: typeof adbCalls.exec = (adb, args) => {
+    if (args[3] === "am" && args[4] === "start") launched.set(args[1]!, performance.now());
+    return adbCalls.exec(adb, args);
+  };
   let waitingForAdb = false;
   let phones: PhoneInfo[] = [];
   const phoneName = (args: readonly string[]) => {
@@ -329,15 +335,18 @@ async function runGuarded(
             ...phoneSteps({
               adb, phones, phoneRecords, note, saveNote, backendBase, options, say, innerCleanup,
               // Every adb command of these steps is remembered until it has come back.
-              deps: { ...deps, execAdb: adbCalls.exec },
+              deps: { ...deps, execAdb: stepAdb },
               cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
             }),
           ], say, abortController.signal, stepErrorText);
           if (!ok) return;
 
           say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
-          say("Step 7: watch and measure ... (not measured yet). Press Ctrl-C to stop everything.");
-          const result = await deps.measureStep({ proof: options.proof, phones, backendBase, signal: abortController.signal });
+          say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
+          const result = await deps.measureStep({
+            proof: options.proof, phones, backendBase, signal: abortController.signal,
+            adb, execAdb: adbCalls.exec, database: plannedDb, launched, say,
+          });
           if (result === "not_measured") {
             say("Step 7: not measured yet (exiting non-zero so it is not read as PASS).");
             exitCode = 2;

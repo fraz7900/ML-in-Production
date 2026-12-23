@@ -5,6 +5,8 @@ import { join } from "node:path";
 
 import { withBackend } from "./e2e-backend.js";
 import type { PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test.js";
+import { recordCall } from "./phone-recorder.js";
+import { defaultRecordDeps } from "./phone-record-io.js";
 import { dropIsolatedDatabase, readProcessStartTime } from "./phone-test-cleanup.js";
 import { ADB_INSTALL_TIMEOUT_MS, resolveAdb, type ExecResult }from "./phone-test-phones.js";
 import {
@@ -67,10 +69,8 @@ async function computeFileSha256(path: string): Promise<string> {
   return hash.digest("hex");
 }
 
-function waitForAbort(signal: AbortSignal): Promise<"not_measured"> {
-  if (signal.aborted) return Promise.resolve("not_measured");
-  return new Promise((resolve) => signal.addEventListener("abort", () => resolve("not_measured"), { once: true }));
-}
+/** A look at the phone's sound state or clock that takes this long is of no use; its process is ended. */
+const LOOK_TIMEOUT_MS = 5_000;
 
 export function createDefaultDeps(defaults: {
   notePath: string;
@@ -87,8 +87,10 @@ export function createDefaultDeps(defaults: {
     expectedApkSha256: defaults.expectedApkSha256,
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
-    execAdb: (adb, args) =>
-      defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : defaults.adbCallTimeoutMs),
+    execAdb: (adb, args) => {
+      const look = args[3] === "dumpsys" || args[4] === "+%s.%N";
+      return defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : look ? LOOK_TIMEOUT_MS : defaults.adbCallTimeoutMs);
+    },
     execLiveKit: (cmd, signal, owner, onNotice) => execLiveKitScript(cmd, signal, undefined, undefined, owner, onNotice),
     checkPort: isPortInUse,
     runWithBackend: withBackend,
@@ -112,7 +114,11 @@ export function createDefaultDeps(defaults: {
       process.on("SIGINT", handler);
       return () => { process.off("SIGINT", handler); };
     },
-    measureStep: (ctx) => waitForAbort(ctx.signal),
+    // Records until Ctrl-C. Two people judge the record, so the program itself measures nothing (D-450).
+    measureStep: async (ctx) => {
+      await recordCall(ctx, defaultRecordDeps());
+      return "not_measured";
+    },
   };
 }
 
