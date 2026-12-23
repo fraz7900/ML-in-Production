@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "c7c03b5dbdb3581d8f515594e475737bf79bad1b",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7b8c4984-2dac-4409-bcb7-3037734c8b54"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts"
+  ],
+  "written_at": "2026-12-23T20:12:00.373656+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at c7c03b5d against dfe0e94d. One new MAJOR timing failure and two new MINOR test gaps. A 51-call switch-off took three ticks despite no held rows. All 71 tests in calls-must-end, calls-must-end-app, calls-end-races and calls-end passed with cache off and one worker. The S5a follow-ups are present. The role and cause order, expiry, deferred cleanup and shutdown match the design where checked. A missing switch ended practice, and one full pass over 3,000 healthy calls with unconfirmed email took 23.2 ms and left them live. A simulated database failure retried, a pending list did not overlap the next tick and close waited for it. Each loop uses at most one maintenance connection at once. With one cleanup parked and both loops observed waiting for a call row, one healthy join on the three-connection pool was allowed in 302 ms. This supports the plausibility of test 13 without reproducing its load runs. The first scratch join harness stopped during teardown, so its schema cleanup is unconfirmed. The corrected harness passed. Scratch and reproductions retained in data/t041-s5c1-astra-r1/ for copying. No full suite, real media, external services or future slices tested.",
+    "findings": [
+      {
+        "id": "F-T-041-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 53,
+        "title": "Switching practice off takes another three seconds per 25 calls",
+        "evidence": "[ordinary mistake] T-041 requires practice calls to end at once on switch-off. The S5c1 brief and backend README promise about three seconds. The query correctly caps one page at 25 as designed, but each tick processes only one page, even when every row is free. With 51 accepted practice calls and no competing work, switching off left 26 accepted at 4 s, one at 7 s and zero at 10 s. No pass failed. Later calls have no cleanup record from this loop until their turn. The design's page size and the timing promise need reconciling. Continue through full pages promptly within a bounded traversal, preserving the cursor, one connection, stop checks and backoff for failed rows.",
+        "test": "data/t041-s5c1-astra-r1/batch.mts, from projects/yaarian/services/backend with ../../node_modules/.bin/tsx --no-cache ../../../../data/t041-s5c1-astra-r1/batch.mts. Final assertion failed with 26 accepted instead of zero. Uses startMustEnd with the real timer and an isolated schema.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-must-end.test.ts",
+        "line": 146,
+        "title": "The changed-cause test cannot detect reuse of the original person",
+        "evidence": "[ordinary mistake] Design §4 requires both cause and by from the second query. The test changes a caller suspension to a callee block on a practice call and checks only end_kind. Both people would produce hangup. Keeping the fresh cause but taking by from the initial list left all 30 tests green. The production code is correct. A live ring with the suspension moved from caller to callee must be declined.",
+        "test": "data/t041-s5c1-astra-r1/stale.mjs applied in memory to src/calls-must-end.test.ts with --config ../../../../data/t041-s5c1-astra-r1/stale.mjs --configLoader native --no-cache --maxWorkers=1. data/t041-s5c1-astra-r1/focused.mts checks the role change at head.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1243",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 146,
+        "title": "Race tests use sleeps and never require both orders",
+        "evidence": "[ordinary mistake] T-041 Tests calls for parking transactions without sleeps. Odd rounds sleep 1–19 ms before the suspension, even rounds start both operations together, and a second pass runs before the final state check. A scheduler that always lets one side win can satisfy all the assertions. Three sampled contests did produce both outcomes locally, but the suite does not establish that either order occurred. Use a lock barrier and observe the waiter before releasing it in each direction.",
+        "test": "data/t041-s5c1-astra-r1/observe.mjs sampled end_kind before the extra pass using Vitest --configLoader native on calls-end-races.test.ts. In 20 rounds per writer, staff/hangup was 7/13, staff/blocked 8/12 and staff/lost 3/17. No forced-order proof for the other writers.",
+        "decision": null
+      }
+    ]
+  }
+}

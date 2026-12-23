@@ -1,0 +1,49 @@
+1301 actual mode never normal overall PASS rule 5 PASS phone 1: released 1.1 s after the End tap. phone 2: released 1.1 s after the End tap. the server ended the call
+1302 cut precisely before first recorder overall PASS rule 5 PASS phone 1: released 1.1 s after the End tap. phone 2: released 1.1 s after the End tap. the server ended the call
+1303 active recorder with unresolved package overall PASS rule 5 PASS phone 1: released 1.1 s after the End tap. phone 2: released 1.1 s after the End tap. the server ended the call
+1304 first 15 s zero sent bytes overall PASS rule 3 PASS phone 1: the sent bytes grew in every 15 s. phone 2: the sent bytes grew in every 15 s
+1305 falling counter at second 304 overall PASS rule 3 PASS phone 1: the sent bytes grew in every 15 s. phone 2: the sent bytes grew in every 15 s
+1306 overall PASS {
+  rule: 6,
+  verdict: 'PASS',
+  sentence: 'phone 1: released 1.1 s after the Block tap. phone 2: released 1.1 s after the Block tap. the server ended the blocked call. the server refused a new call'
+}
+1307 ended line precedes tap in same ms overall PASS rule 5 PASS phone 1: released 0.1 s after the End tap. phone 2: released 0.1 s after the End tap. the server ended the call
+1308 all messages two seconds late, release six seconds after tap overall PASS rule 5 PASS phone 1: released 4.1 s after the End tap. phone 2: released 4.1 s after the End tap. the server ended the call
+1308 late delivery makes healthy in-call audio fail overall FAIL rule 4 FAIL phone 1: 2 of 604 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). phone 2: 2 of 604 dumps show no recording, another mode or the speaker on (mode and speaker are the whole phone's, not only this app's). Send this result; do not repeat yet
+1309 no evidence ten seconds after ended overall PASS rule 7 PASS phone 1: microphone off 10 s after call 1. phone 2: microphone off 10 s after call 1. phone 1: microphone off 10 s after call 2. phone 2: microphone off 10 s after call 2
+1310 incomplete proof B overall UNKNOWN rule 6 PASS phone 1: released 1.1 s after the Block tap. the server ended the blocked call. the server refused a new call
+1311 one delayed sample in five-second schedule overall UNKNOWN rule 2 UNKNOWN phone 1: 47 of 60 readings up are known, 48 are needed; next time keep the call screen open and the phone awake
+1312 waiting for ended inflates both durations overall PASS rule 1 PASS phone 1: connected for 300 s of 300. phone 2: connected for 300 s of 300
+1313 known late release hidden by missing before evidence overall UNKNOWN rule 6 UNKNOWN phone 1: call 2 was not seen with the microphone on; next time talk for a few seconds before you tap Block, and report the Android version if it repeats
+1315 only 14.1 seconds observed flat overall FAIL rule 3 FAIL phone 1: the received bytes did not grow from second 105 to 120. Send this result; do not repeat yet
+✔ control (15.136665ms)
+✖ 1301 actual mode never normal (6.026387ms)
+✖ 1302 cut precisely before first recorder (3.900532ms)
+✖ 1303 active recorder with unresolved package (3.420873ms)
+✖ 1304 first 15 s zero sent bytes (6.601031ms)
+✖ 1305 falling counter at second 304 (2.239317ms)
+✖ 1306 End and Block on just one call (1.791298ms)
+✖ 1307 ended line precedes tap in same ms (2.001133ms)
+✖ 1308 all messages two seconds late, release six seconds after tap (3.276336ms)
+✖ 1308 late delivery makes healthy in-call audio fail (3.416556ms)
+✖ 1309 no evidence ten seconds after ended (3.357934ms)
+✖ 1310 incomplete proof B (0.93921ms)
+✖ 1311 one delayed sample in five-second schedule (1.358123ms)
+✖ 1312 waiting for ended inflates both durations (1.514513ms)
+✖ 1313 known late release hidden by missing before evidence (1.825405ms)
+✖ 1314 prefixed message beyond 400 characters (0.241681ms)
+✖ 1314 duplicate key hides invalid word (0.130538ms)
+✖ 1315 only 14.1 seconds observed flat (1.379934ms)
+✖ 1316 reordered lines are reported as app restart (0.427313ms)
+✔ privacy and stream controls (1.036264ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 2
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306.117279
+
+
