@@ -43,6 +43,7 @@ function session(root: ApiClient, letter: string, rejected: string[]) {
       api: createCallApi(scope.api, { environment: "test" }),
       bus: scope.bus,
       selfId,
+      environment: "production",
       blockPeer: () => Promise.resolve(),
       native,
       now: clock.now,

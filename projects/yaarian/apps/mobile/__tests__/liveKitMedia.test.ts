@@ -32,6 +32,7 @@ function setup(options: { captureEnabled?: boolean; guardInstalled?: boolean } =
   };
   const media = createLiveKitMedia({
     sessionId: "S1",
+    environment: "production",
     createRoom: () => room,
     audio,
     capture,

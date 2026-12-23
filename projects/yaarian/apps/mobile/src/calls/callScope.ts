@@ -44,6 +44,7 @@ export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): 
       api: createCallApi(scope.api, { environment: options.environment }),
       bus: scope.bus,
       selfId: options.selfId,
+      environment: options.environment,
       blockPeer: (peerId) => scope.api.block({ accountId: peerId }),
       native: options.native ?? shippedNative(),
       now: options.now ?? Date.now,

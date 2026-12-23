@@ -11,7 +11,8 @@ import { z } from "zod";
 /**
  * Every REST path and response shape the app uses, in one place. The paths and list shapes follow the
  * binding "API alignment" table in tasks/T-009.md (lists are `{ items: T[] }`, at most 200 items).
- * Response bodies are always parsed with strict schemas built from the shared ones.
+ * Response bodies are always parsed with strict schemas built from the shared ones, after unknown keys are
+ * dropped (`serverData.ts`, D-260).
  */
 export const PATHS = {
   accounts: "/v1/accounts",

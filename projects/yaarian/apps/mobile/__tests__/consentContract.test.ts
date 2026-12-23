@@ -106,12 +106,14 @@ describe("v2 fixtures round-trip through REST and socket", () => {
 });
 
 describe("wrong version or revision-bearing offer fails closed", () => {
-  it("a v1 frame on the v2 parser asks for an update; a v2 consent frame with a revision, no receipt or an extra key is ignored", () => {
+  it("a v1 frame on the v2 parser asks for an update; a v2 consent frame with no receipt is ignored; unknown keys are dropped", () => {
     const v1 = { v: 1, eventId: fixtures.consentUpdatedEvent.eventId, type: "call.accepted", callId: "call_DDDDDDDDDDDDDDDDDDDDDD" };
     expect(parseServerFrameV2(JSON.stringify(v1))).toEqual({ kind: "update_required" });
     const withOffer = (offer: Record<string, unknown>) => JSON.stringify({ ...fixtures.consentUpdatedEvent, offer });
-    expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, revision: 4 }))).toEqual({ kind: "ignored" });
-    expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, extra: 1 }))).toEqual({ kind: "ignored" });
+    // D-260: `revision` is not a key of an offer, so it is dropped like any other unknown key.
+    const clean = { kind: "event", event: fixtures.consentUpdatedEvent };
+    expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, revision: 4 }))).toStrictEqual(clean);
+    expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, extra: 1 }))).toStrictEqual(clean);
     const noReceipt = Object.fromEntries(Object.entries(fixtures.consentUpdatedEvent.offer).filter(([key]) => key !== "receipt"));
     expect(parseServerFrameV2(withOffer(noReceipt))).toEqual({ kind: "ignored" });
     expect(parseServerFrameV2(JSON.stringify({ ...fixtures.consentUpdatedEvent, offer: undefined, state: { friendshipId: FRIENDSHIP_ID, warmedUp: true, mine: true, mutual: false } }))).toEqual({ kind: "ignored" });
@@ -152,10 +154,10 @@ describe("wrong version or revision-bearing offer fails closed", () => {
     }
   });
 
-  it("a REST reply that carries a revision on the offer is an invalid_response", async () => {
+  it("a revision on an offer in a REST reply is dropped, never read (D-260)", async () => {
     const { client } = clientWith(() => jsonResponse({ ...fixtures.consentGet, revision: 4 }));
-    await expect(client.getCallConsentOffer(FRIENDSHIP_ID as never)).rejects.toMatchObject({ code: "invalid_response" });
-    await expect(client.setCallConsentOffer({ friendshipId: FRIENDSHIP_ID, enabled: true })).rejects.toMatchObject({ code: "invalid_response" });
+    await expect(client.getCallConsentOffer(FRIENDSHIP_ID as never)).resolves.toStrictEqual(fixtures.consentGet);
+    await expect(client.setCallConsentOffer({ friendshipId: FRIENDSHIP_ID, enabled: true })).resolves.toStrictEqual(fixtures.consentGet);
   });
 });
 
@@ -172,8 +174,10 @@ describe("wrong friendship never confirms", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("a confirm reply with a stray key or a non-positive revision is an invalid_response", async () => {
-    for (const body of [{ revision: 1, receipt: fixtures.consentGet.receipt }, { revision: 0 }, { revision: 1.5 }, {}]) {
+  it("a confirm reply with a non-positive or missing revision is an invalid_response; a stray key is dropped", async () => {
+    const stray = clientWith(() => jsonResponse({ revision: 1, receipt: fixtures.consentGet.receipt })).client;
+    await expect(stray.confirmCallConsent(FRIENDSHIP_ID as never, fixtures.consentGet.receipt as never)).resolves.toStrictEqual({ revision: 1 });
+    for (const body of [{ revision: 0 }, { revision: 1.5 }, {}]) {
       const { client } = clientWith(() => jsonResponse(body));
       await expect(client.confirmCallConsent(FRIENDSHIP_ID as never, fixtures.consentGet.receipt as never)).rejects.toMatchObject({ code: "invalid_response" });
     }

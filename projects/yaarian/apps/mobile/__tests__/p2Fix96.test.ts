@@ -38,7 +38,7 @@ describe("713 the egress guard inspects string bodies", () => {
 });
 
 describe("715 the signaling adapter accepts only a plain origin", () => {
-  const base = { token: "synthetic", expiresAtMs: NOW + 30_000, signal: new AbortController().signal, guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, now: () => NOW };
+  const base = { environment: "production" as const, token: "synthetic", expiresAtMs: NOW + 30_000, signal: new AbortController().signal, guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, now: () => NOW };
 
   test.each(["wss://rtc.example.test/path", "wss://rtc.example.test/a/b", "wss://rtc.example.test//"])("refuses %s before SDK entry", async (serverUrl) => {
     const connect = jest.fn(async () => undefined);
