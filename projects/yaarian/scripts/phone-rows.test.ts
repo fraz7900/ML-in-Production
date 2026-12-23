@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import type { Verdict } from "./phone-fact.js";
 import { phoneVerdict } from "./phone-verdict.js";
-import { OFF, ON, drop, dumpsIn, evidence, find, good, readings, type Line, type Phone, type World } from "./phone-world.js";
+import { CLOCK, OFF, ON,drop, dumpsIn, evidence, find, good, readings, type Line, type Phone, type World } from "./phone-world.js";
 
 interface Row {
   what: string;
@@ -82,6 +82,12 @@ const ROWS: Row[] = [
   { what: "the readings stop early", change: (_, one) => drop(one, (l) => l.k === "reading" && l.c === 1 && l.t > 290_000), expect: { 3: "UNKNOWN" } },
   { what: "one null and a late timer: the half second of slack", change: (_, one) => { set(100, 100, () => ({ bytesUp: null }))(one); readings(one)[20]!.t += 300; }, expect: {} },
   // Rules 4 to 7.
+  { what: "off just after the tap says nothing about the call", change: dumps(1, 315_500, 316_000, OFF), expect: {} },
+  { what: "End tapped before any dump of the call", change: (_, one) => (find(one, "end").t = 12_000), expect: { 1: "UNKNOWN", 2: "UNKNOWN", 3: "UNKNOWN", 4: "UNKNOWN", 5: "FAIL" } },
+  { what: "End tapped after both calls were over (1111)", change: (w) => w.phones.forEach((p) => { find(p, "ended").t = 312_000; dumpsIn(p, 312_000, 317_000, OFF); }), expect: { 5: "UNKNOWN" } },
+  { what: "End tapped just after the call was over (1111)", change: (w) => { ended(0, { t: 314_800 })(w); dumpsIn(w.phones[0]!, 314_800, 317_000, OFF); }, expect: { 5: "UNKNOWN" } },
+  { what: "one slow dump around the limit (1117)", change: (_, __, two) => { dumpsIn(two, 316_000, 320_000, null); two.dumps = [...two.dumps, { from: CLOCK + 315_900, to: CLOCK + 320_100, audio: ON }].sort((a, b) => a.from - b.from); }, expect: { 5: "UNKNOWN" } },
+  { what: "a second End tap does not move the release limit (1119)", change: (w, _, two) => { two.lines.push({ t: 315_900, k: "tap", b: "end", c: 1 }); dumpsIn(w.phones[0]!, 316_000, 321_500, ON); }, expect: { 5: "FAIL" } },
   { what: "no dump in the 10 s before Block", change: dumps(0, 420_000, 430_000, null), expect: { 6: "UNKNOWN" } },
   { what: "the speaker on", change: dumps(0, 100_000, 101_000, { speakerOff: "no" }), expect: { 4: "FAIL" } },
   { what: "no recording during the call", change: dumps(0, 100_000, 101_000, { recording: "no" }), expect: { 4: "FAIL" } },
