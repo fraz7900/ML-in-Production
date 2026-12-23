@@ -54,5 +54,6 @@ Spare time is estimated from the code, except where a number was measured.
 | 1,350 ms reply window, both `postcommit cleanup` tests | about 1.1 s or more | |
 | `F-T-019-1221` | about 1.2 s | It took 4.3 s of its 5.5 s window in the failed full run |
 | `treats an exhausted lock budget as a check error` | about 1 s | |
+| `expect.poll` in `join-removal.test.ts:121` | up to 1 s (default limit of vitest) | Older line, never failed on correct code |
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
