@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0c5b2766-36cc-4ed3-932e-1bd27eba6e5e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:51:41.993507+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 097613cf. Five selected cases passed on head, and seven targeted fault checks failed as expected. The 5 s decision budgets leave the 1.35 s reply checks intact. The new poll is scoped to this suite and limited to 5 s. Observing the 2.4 s COMMIT sleep does not guarantee the holder queues before it ends if scheduling stalls. The two 350 ms denial pauses and Vitest's 5 s default test limit also remain. Two MINOR findings. Not verified: point 4 including loaded runs and timings, full suite, CI, author's historical runs or base comparisons.",
+    "findings": [
+      {
+        "id": "F-T-047-141",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 482,
+        "title": "The uncertain-listing test can return 204 after a delayed webhook start",
+        "evidence": "[ordinary mistake] The 900 ms release timer starts before signing and sending the request. The 650 ms decision budget starts in webhook.ts:158 after intake validation. A delay over 250 ms can let both locks clear before the deadline. With a 450 ms delay before postSigned and unchanged server code I got 204 instead of 503. The PR's remaining timing risks omit this case. Start the release schedule on an observed wait or hold the second lock through deadline expiry.",
+        "test": "data/t047-s2-astra-r1/review.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+        "line": 253,
+        "title": "Elapsed time alone cannot identify why retries stopped",
+        "evidence": "[ordinary mistake] The comment and PR table attribute the rejection to budget exhaustion. processInboxEvent converts any attempt error to JoinCheckError here. A database error at 1,450 ms after two probes with the row still pending would pass, as would a late rejection beyond 1,500 ms. Describe the measured lower bound and probe count. The monotonic clock matches joinClock and the sub-millisecond deadline rounding fits within the 100 ms allowance.",
+        "test": "Inspect src/rooms/join-check.ts:230-244 and src/join-check.test.ts:241-256. Removing the generation guard returned denied at line 252.",
+        "decision": null
+      }
+    ]
+  }
+}

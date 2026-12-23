@@ -5690,3 +5690,10 @@ six are the recommended options"). The operator's message, quoted:
 - 322: PostgreSQL's 25P03 and 57P05 also end a connection. Both join the list of D-392 when the stack goes onto main, together with 323 (one sentence in the README) and 324 (two tests). 25P03 needs a process that stands still for about 30 s; the old code does the same.
 - 321 (a connection lost while LISTEN runs gives no log line, and the listener comes back only with the next listen()) joins the listener gap F-T-048-283, before beta. 325 is accepted: harmless.
 - T-041 S5b is pushed at b224d07d (full suite green, 1,794 tests); fresh Opus (1141 to 1160), then a fresh Astra (1161 to 1180).
+
+## D-396 (2026-12-23, 10:51 EST): orchestrator (spec owner): T-047 S2 has both reviews
+
+- Fresh Astra 0c5b2766 (codex-academic): PASS at 097613cf, 2 MINOR; the Opus review had passed before. S2 waits for the GitHub checks, after S1.
+- F-T-047-141 (pre-existing: the "uncertain listing" test answers 204 instead of 503 when the request starts more than 250 ms late) joins the list of tight places for the next T-047 slice; the text of the pull request names it when it is opened.
+- F-T-047-142 (the elapsed time alone does not prove why the retries stopped): the comment and the table say only what is measured, with the same next slice.
+- Not verified by Astra: repetitions under load. The author's 20 loaded runs were looked at by the Opus reviewer.
