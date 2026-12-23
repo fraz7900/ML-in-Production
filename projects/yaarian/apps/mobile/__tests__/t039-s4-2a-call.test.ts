@@ -119,11 +119,13 @@ test("from Call to End on both sides, then Call again with everything of the fir
   a.panel.heard();
   expect(a.view()).toMatchObject({ seconds: expect.any(Number), heard: true, canCall: false });
   expect(a.view().seconds).toBeGreaterThanOrEqual(64);
+  expect([a.mic.tracks[0]!.live, b.mic.tracks[0]!.live]).toEqual([true, true]);
   a.end();
   await wait(1);
   expect([a.state().phase, b.state().phase]).toEqual(["ended", "ended"]);
   expect([a.view().seconds, b.view().seconds]).toEqual([null, null]);
   for (const phone of [a, b]) {
+    expect(phone.mic.tracks.map((track) => track.live)).toEqual([false]);
     expect(phone.rooms[0]!.disconnects).toBeGreaterThan(0);
     phone.close();
   }
@@ -158,8 +160,10 @@ test("a lost connection ends the clock and the call", async () => {
 test("after a block neither phone is offered Call, and the panel says it is refused", async () => {
   const w = await world();
   await connect(w);
-  await w.a.controller.blockPeer(B);
+  void w.a.controller.blockPeer(B);
+  expect(w.a.mic.tracks[0]!.live).toBe(false); // at once, before the server has answered
   await wait(4);
+  expect(w.b.mic.tracks[0]!.live).toBe(false);
   w.a.close();
   w.b.close();
   await wait(4);
