@@ -209,7 +209,7 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
 
   it("refuses a plain id by UPDATE and by an insert without triggers, but not the old server's insert", async () => {
     const refused = { code: "23514", constraint: "accounts_no_install_id" };
-    await expect(old.pool.query("UPDATE accounts SET install_id = $1 WHERE id = 'acct_known'", [randomUUID()]))
+    await expect(old.pool.query("UPDATE accounts SET install_id = $1 WHERE id = 'acct_banned'", [randomUUID()]))
       .rejects.toMatchObject(refused);
     const restore = await old.pool.connect();
     try {

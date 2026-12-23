@@ -3,10 +3,13 @@ ALTER TABLE accounts ADD COLUMN install_hash text;
 -- The same value as the server's SHA-256 of the lower-case id: the uuid type prints lower case.
 UPDATE accounts SET install_hash = encode(sha256(convert_to(install_id::text, 'UTF8')), 'hex')
   WHERE install_id IS NOT NULL;
--- Empties install_id by rewriting the column. An UPDATE to NULL would leave the ids in planner statistics, old row
--- versions and old index entries; the rewrite makes a new table and new indexes and drops the column's statistics.
--- No new lock: ADD COLUMN already holds accounts exclusively. It does not clear the write-ahead log (README).
-ALTER TABLE accounts ALTER COLUMN install_id TYPE uuid USING NULL::uuid;
+-- No table rewrite here, or in any migration of a table that snapshot() in db.ts reads: a rewrite (ALTER COLUMN ...
+-- TYPE) is not MVCC-safe, so a running server can find no account and answer 401 (F-T-048-31). ANALYZE takes the old
+-- ids out of the planner statistics. Old row versions keep them until VACUUM, which cannot run here (README).
+UPDATE accounts SET install_id = NULL WHERE install_id IS NOT NULL;
+ANALYZE accounts;
+-- A plain id is never stored again, by any statement, also with triggers off.
+ALTER TABLE accounts ADD CONSTRAINT accounts_no_install_id CHECK (install_id IS NULL);
 
 -- A rolled-back server still writes install_id: it is hashed before the row is stored or checked for a conflict.
 CREATE FUNCTION hash_install_id() RETURNS trigger LANGUAGE plpgsql AS $$
