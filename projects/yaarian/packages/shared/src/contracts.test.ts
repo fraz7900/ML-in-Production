@@ -39,6 +39,7 @@ import {
   projectConsentState,
   RegisterRequest,
   RegisterResponse,
+  RenewSessionResponse,
   Report,
   RoomParticipantClaims,
   roomTokenEligibility,
@@ -108,6 +109,7 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
     RegisterResponse,
     { accountId: alice, handle: "chai_lover", sessionToken, expiresAt: later, ageAssurance: "declared" },
   ],
+  ["RenewSessionResponse", RenewSessionResponse, { expiresAt: later }],
   [
     "ProfileCard",
     ProfileCard,
@@ -214,6 +216,12 @@ describe("registration", () => {
     const res = valid[1]![2];
     expect(RegisterResponse.safeParse({ ...res, sessionToken: jwt }).success).toBe(false);
     expect(RegisterResponse.safeParse({ ...res, sessionToken: "t".repeat(43) }).success).toBe(false);
+  });
+
+  it("renews with the new expiry only: a token, new or repeated, is rejected", () => {
+    expect(Object.keys(RenewSessionResponse.shape)).toEqual(["expiresAt"]);
+    expect(RenewSessionResponse.safeParse({ expiresAt: later, sessionToken }).success).toBe(false);
+    expect(RenewSessionResponse.safeParse({}).success).toBe(false);
   });
 
   it.each(["a@b.co", "+15555550100", "x15555550100", "203.0.113.7", "fe80::1", "ab", "1abc", "Ali Khan"])(
