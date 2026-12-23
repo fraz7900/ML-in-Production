@@ -1,0 +1,15 @@
+export const BREAKS = {
+  none: null,
+  "no gate before the backend process": ["phone-call-test.ts", "onProcessPlanned: holdBackend,", ""],
+  "no gate before Metro": ["phone-call-test.ts", "if (no !== undefined) return no;", ""],
+  "database intention kept after a failed write": ["phone-call-test.ts", "            delete note.database;\n", ""],
+  "port intention kept after a failed write": ["phone-test-steps.ts", "              record.reversePorts = before;\n", ""],
+  "app intention kept after a failed write": ["phone-test-steps.ts", "              record.appOpened = was;\n", ""],
+  "late removal after the list": ["phone-test-steps.ts", "if (!expired() && hasReverseMapping", "if (hasReverseMapping"],
+  "late note write after a removal": ["phone-test-steps.ts", "              if (expired()) return;\n              record.reversePorts", "              record.reversePorts"],
+  "late note write after a force-stop": ["phone-test-steps.ts", "                if (expired()) return;\n", ""],
+  "no look at Ctrl-C before an act on the app": ["phone-test-steps.ts", "            if (signal.aborted) return null;\n            const was", "            const was"],
+  "--stop goes on after an unreadable list": ["phone-test-stop.ts", "if (mappings === null) {", "if (false) {"],
+  "Error line of am start ignored": ["phone-test-phones.ts", "if (/^Error/m.test(", "if (/^Never/m.test("],
+  "install has the short limit": ["phone-call-test-deps.ts", 'args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : defaults.adbCallTimeoutMs', "defaults.adbCallTimeoutMs"],
+};

@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "6dc1b45e4ec78e732b080b091315a5cd4dda86ca",
+  "base": "15400159b5a829c2eae829e45526ebe4245641a6",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "fda20a4d-8e5c-43f4-9694-f59b70835512"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T20:21:44.085581+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6dc1b45e. 905, 911, 1161 to 1165 and 1181 to 1184 are fixed; 4 new MINOR (F-T-039-1321 to 1324), no BLOCKER or MAJOR. Run, all with stand-ins: the 24 checks of the second Astra round (all pass); the probes and real-process checks of the second Opus round; an own sweep with the real withBackend that puts Ctrl-C and an unwritable note at each wait up to the measuring step (37 waits with the app installed, 39 without), one failed write at each access of the note, and a comparison of the world with the note at each wait (nothing left behind, every --stop afterwards ends 0); late answers across runs; a restart of the computer; 12 deliberate breakages (all noticed); scripts type check clean; the tool's seven test files except one test. Not run: 'the guard holds against another process' in phone-test-gaps.test.ts (my folder's path is too long for the socket of tsx; the same guard was tried with real processes in proc.mjs). Not verified: real phones, adb, Docker, Metro, LiveKit, usbipd; phone-test-livekit.sh beyond the existing tests (unchanged in this pass); lint, jest, scripts/check.sh; a closed terminal; am start on Android versions other than 14; pm on Android 15 and 16.",
+    "findings": [
+      {
+        "id": "F-T-039-1321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 111,
+        "title": "One wait lies between the gate and the making of the database",
+        "evidence": "[ordinary mistake] The gate for the database runs in onDatabasePlanned (line 106); after it withBackend waits for admin.connect() (up to 2.5 s) and then sends CREATE DATABASE without another look. In the sweep this is the only beginning, of all, that still happens after Ctrl-C or with a note that has just become unwritable. MINOR: the name is already in the note, the next gate stops the run before the backend, and the database is dropped; nothing is left. The double of runWithBackend in phone-test-gate.test.ts has no such wait, so its case 'database' cannot see it. Repair: look once more between connect and CREATE, or call the hook there.",
+        "test": "data/phone-command-opus-r3/sweep.mjs ('begun after it')",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-steps.ts",
+        "line": 74,
+        "title": "A removal already on its way can still take a port of the next run",
+        "evidence": "[ordinary mistake] The rest of 1183, admitted in the text of the pass. One port's clean-up is a list and a removal of up to 60 s each under one limit of 75 s. A removal that began before the limit is not called back, and the guard is let go. If it lands after --stop and a new start, it removes port 3000 of the new run, whose note still lists it. MINOR: it needs an adb that takes about 75 s for two short calls and still answers, and a --stop and steps 1 to 5 of a new run within at most about 45 s; the cost is a repeat, and the note stays right. Repair: a limit that covers both calls, or no removal when too little time is left.",
+        "test": "data/phone-command-opus-r3/late.mjs L1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1323",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 180,
+        "title": "Ctrl-C during an install can wait up to five minutes without saying for what",
+        "evidence": "[ordinary mistake] A running adb call is waited for after Ctrl-C. With the new limit of the install that is up to 300 s instead of 60 s, for example while the phone shows a question that nobody answers. The screen says 'Stopping on Ctrl-C ...' and then 'Already stopping; please wait for clean-up to finish.', although no clean-up has begun. MINOR: the line before the install names the question on the phone, answering it or pulling the cable should end the wait, and everything is cleaned up afterwards. Repair: say that the install is waited for and that answering the phone or unplugging it ends the wait, or end the install on Ctrl-C.",
+        "test": "data/phone-command-opus-r3/late.mjs L2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1324",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 264,
+        "title": "On Android 10 '--user current' is not turned into the real user",
+        "evidence": "[missing context] A helper read runListPackages in the public source: Android 11, 12 and 13 translate the user before the query; Android 10 gives the parsed value (-2 for 'current') directly to getInstalledPackages. What that call then does was not read. If the list is empty, the app counts as missing and its 227 MB are installed again at each start; if it fails, step 6 stops with 'Replug it and try again', which would not help. The app's minSdk is 24, so such a phone is possible, and step 1 names no lowest version. For Android 15 and 16 the relevant lines could not be read. MINOR: not shown on a phone, and only for an old Android. Way to settle it: ask for the Android version of both phones before the first run. Repair if needed: 'am get-current-user' first and that number after --user.",
+        "test": "none; source reading only. The effect of an empty list is shown by case 906 in data/phone-command-opus-r3/astra-r2-checks.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-905",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 167,
+        "title": "Ctrl-C begins nothing new",
+        "evidence": "[ordinary mistake] Tried at every wait of a run up to the measuring step, both phones, app installed and missing: no backend, Metro, mapping, install or app start after it. The one rest, a database that is dropped again at once, is 1321.",
+        "test": "data/phone-command-opus-r3/sweep.mjs; astra-r2-checks.mjs 905, 905 port 6379, 905 port 8081: PASS",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-911",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 167,
+        "title": "A note that cannot be written begins nothing new",
+        "evidence": "[ordinary mistake] Tried at every wait: nothing begins after it except as in 1321, all is cleaned up, and once the folder can be written again --stop ends 0.",
+        "test": "data/phone-command-opus-r3/sweep.mjs; astra-r2-checks.mjs 911 (two cases), 911 database: PASS",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-phones.ts",
+        "line": 306,
+        "title": "An app that Android did not open is a failure of step 6",
+        "evidence": "[ordinary mistake] An Error line with exit code 0 now stops step 6 with a sentence about another build; a Warning line does not.",
+        "test": "data/phone-command-opus-r3/opus-r2-probes.mjs P1; breakage 'Error line of am start ignored' is noticed",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test-deps.ts",
+        "line": 89,
+        "title": "A slow install has its own limit and sentence",
+        "evidence": "[missing context] 5 minutes for the install only, a line before it, and its own sentence when the time is up. The real speed is still unknown. The effect on Ctrl-C is 1323.",
+        "test": "data/phone-command-opus-r3/opus-r2-probes.mjs P2; breakage 'install has the short limit' is noticed",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1163",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-steps.ts",
+        "line": 77,
+        "title": "A late port clean-up no longer writes the note",
+        "evidence": "[ordinary mistake] The note of the later run stays as it was.",
+        "test": "data/phone-command-opus-r3/opus-r2-probes.mjs P5",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1164",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 314,
+        "title": "An unwritable note before step 3 stops the run there",
+        "evidence": "[ordinary mistake] No database, backend or Metro; the screen names the cause, and the intention is taken back.",
+        "test": "data/phone-command-opus-r3/opus-r2-probes.mjs P3; sweep.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 273,
+        "title": "Ctrl-C during a look at a port of the computer starts nothing",
+        "evidence": "[ordinary mistake] Tried at 5432, 6379 and 8081 with the real withBackend. The old probe P4 still prints 'backend started', because its own double does not call the new hooks.",
+        "test": "data/phone-command-opus-r3/sweep.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1181",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 163,
+        "title": "--stop reads the list again before each removal",
+        "evidence": "[ordinary mistake] A mapping replaced during the removal before it stays; an unreadable list keeps the port in the note.",
+        "test": "data/phone-command-opus-r3/astra-r2-checks.mjs 1181: PASS; breakage '--stop goes on after an unreadable list' is noticed",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1182",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-steps.ts",
+        "line": 124,
+        "title": "An app this run did not touch is not closed",
+        "evidence": "[ordinary mistake] With Ctrl-C or an unwritable note at every wait there is no force-stop unless this run had already acted on an app.",
+        "test": "data/phone-command-opus-r3/astra-r2-checks.mjs 1182 offline, 1182 interrupt: PASS; sweep.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1183",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 73,
+        "title": "A clean-up step whose time is up sends no further command and writes nothing",
+        "evidence": "[ordinary mistake] The note of the next run is untouched and no new command follows. A command that was already on its way is 1322.",
+        "test": "data/phone-command-opus-r3/astra-r2-checks.mjs 1183: PASS; three breakages of the late part are noticed",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1184",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-steps.ts",
+        "line": 121,
+        "title": "An intention that was not written is not kept",
+        "evidence": "[ordinary mistake] One failed write at each access of the note: no later --stop touches an app or a port that was not used.",
+        "test": "data/phone-command-opus-r3/astra-r2-checks.mjs 1184: PASS; sweep.mjs; three breakages of taking back are noticed",
+        "decision": null
+      }
+    ]
+  }
+}
