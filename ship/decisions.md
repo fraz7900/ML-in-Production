@@ -5467,3 +5467,11 @@ six are the recommended options"). The operator's message, quoted:
 ## D-361 (2026-12-23, 07:41 EST): orchestrator (owner of the contract): T-048 S0
 
 - Two header names and the form of one value in packages/shared/src/auth.ts (7ccd786e, branch agent/T-048-s0-contract): Existing-Account, Close-Account, ExistingAccountValue. No request, reply or error code changes. It is reviewed by a fresh Opus and a fresh Astra like every contract change, together with S3a, which uses it.
+
+## D-362 (2026-12-23, 07:59 EST): orchestrator (spec owner): the design of T-041 S5 (a call ends when it must; a block looks like any other end)
+
+- Design: ship/reports/review-artifacts/T-041/t041-s5-design.md (Opus be921d4d on claude3, 160 lines, read completely by me). Accepted for a fresh check; nothing is built before it.
+- A block ends a call through the same function as hanging up, cancelling or declining, so the other person gets the same events, states, codes and waiting. Only the database knows the cause. A small loop ends calls that may not go on (suspension, closed account, restriction, a kind that is switched off).
+- It closes the places of D-345 and D-347 and three more that the designer found on main: a ring that ended by a block reads "ended" for ever, the action "end" on it answers 200 instead of 409, and a new call can answer 201 with "ended".
+- It also found that a block can fail completely while the clean-up of a live call's room waits for LiveKit (up to 12 seconds). Calls are off; S5c repairs it.
+- All of S5 is a condition for switching calls on, for friends too.
