@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "45de7c7c198ffdbac45dfc91226b06bc86523375",
+  "base": "93c1fc027576bdadacb7c56b46fb2f39c84831b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "62c42717-401d-4c32-a4c2-6ace6baf991c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:10:20.489504+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 45de7c7c, no BLOCKER or MAJOR, 8 MINOR. The delays are right: one way 50/150/500 ms arrive 0.3 to 1.5 ms late when quiet and at most 8.8 ms late with two busy workers on the same two cores, never early; 200 small pieces do not add up; an HTTP exchange costs one round trip on a kept connection and two on a new one. Bytes: 24 random two-way transfers with changing settings, all equal; closing 40 busy connections ten times leaves nothing open. Errors in the serious direction (30 seconds look safer than they are): the rate limit gives one phone three times the set rate when used as the PR text says (561); a hold ends up to 1.5 round trips too early (562); the first 1/20 s of a message at a rate limit is free (563). None of them touches the plain delay settings of D-324. 561, 562 and 568 should be settled before S4.4 uses the rate limit or the hold. Estimate from the code, not measured on a phone: from the server's accept to being listed, each side needs about 3 round trips, one of them the handshake of LiveKit's new signalling socket.",
+    "findings": [
+      {
+        "id": "F-T-039-561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 176,
+        "title": "Used as the PR text says, one phone gets three times the rate that was set",
+        "evidence": "[missing context] The limit belongs to one startDelay, and one startDelay has one target port. The PR text tells S4.4 to start one for each phone AND each of the ports 3000, 17880 and 17881, and then calls this 'one instance per phone'. Measured with 16,000 bytes/s set: 47,997 bytes/s for the one phone. API, signalling and sound do not compete, as they would on a real slow link. This is the serious direction (30 seconds look safer). The effect on being listed is probably small, because the token request and the signalling socket follow each other and a phone sends no sound before it is listed. The effect on the sound, and on whether a person drops out after about 15 s, is larger. Not MAJOR: the program does what its own comment says and S4.4 is not written. Suggestion: let several startDelay share one limit, or divide the rate and say so in the text.",
+        "test": "data/s4-6-opus-r1/rate-hold.mts, step 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 78,
+        "title": "After a hold, waiting bytes arrive at once instead of after the delay; a connection opened during the hold loses its handshake",
+        "evidence": "[ordinary mistake] The hold and the delay run at the same time (Math.max), not one after the other. Round trip 1,000 ms, hold of 2,000 ms, message sent 1,000 ms into the hold: it arrives at 2,001 ms on an old connection (a link that carried nothing until 2,000 would give 2,500) and at 2,502 ms on a new one (would give 3,500: handshake after the hold, then half a round trip). The largest possible error is 1.5 round trips for each hold: 1.5 s at 1,000 ms, 0.45 s at 300 ms. Serious direction, but limited, and only when hold is used. The PR text does not say it. Suggestion: count the delay from the end of the hold for everything that enters during it, the handshake too; or state the error in the text.",
+        "test": "data/s4-6-opus-r1/rate-hold.mts, step 4",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 97,
+        "title": "At a rate limit the first 1/20 second of every message is free",
+        "evidence": "[ordinary mistake] A slice is written first and its time is charged afterwards. At 16,000 bytes/s, 800 bytes take 0 ms instead of 50, 1,600 take 51 instead of 100, 8,000 take 456 instead of 500. So every message on an idle link is up to 50 ms too fast in each direction, at most about 0.3 s over the 3 round trips to being listed. Serious direction, small. The text says 'approximate (slices of 1/20 s)' but not that the error is always on the fast side.",
+        "test": "data/s4-6-opus-r1/rate-hold.mts, step 1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 78,
+        "title": "At a rate limit a busy connection can keep another one waiting for seconds",
+        "evidence": "[ordinary mistake] All connections wait for the same freeAt, and whichever timer runs first takes the next slice; there is no turn-taking. While one connection sent 80,000 bytes at 16,000 bytes/s, a 300-byte message on a second one waited 356, 1,772 and 2,729 ms in three runs; taking turns would give about 100 ms. The harmless direction (too slow), but it makes the numbers jump. It concerns port 3000, where REST calls and the event socket share a limit; with the limit shared over the ports (561) it would also hit signalling behind sound.",
+        "test": "data/s4-6-opus-r1/rate-hold.mts, step 2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-565",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 133,
+        "title": "Without setNoDelay the program adds about 40 ms when a message comes in two writes, also at a delay of 0",
+        "evidence": "[missing context] Node's sockets keep a small second write back until the first is acknowledged, and Linux delays that acknowledgement by about 40 ms. A request in two writes 3 ms apart, with its answer: 3.3 ms directly, 44.0 ms through the program, 3.4 ms through a copy with setNoDelay(true) on near and far. It changes the 0 ms baseline and can bunch the small sound packets on 17881 (not measured with real sound). The harmless direction. Two lines fix it.",
+        "test": "data/s4-6-opus-r1/nagle.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.test.ts",
+        "line": 65,
+        "title": "No test notices when the delays of many small pieces add up",
+        "evidence": "[ordinary mistake] Changed copy: each piece is due one delay after the piece before it (Math.max(sentAt, last due) + ms). All 12 tests pass. This is the error that would falsify a measurement most, and the present code does not have it (200 pieces, one way 150 ms: every piece 150.2 to 152.4 ms late). A test with some 20 separate small pieces and an upper limit for the last one would hold it. Of 16 changed copies 14 made the test run fail; the other survivor is the removed gone() call, which only leaves finished connections in the set until close.",
+        "test": "data/s4-6-opus-r1/mutate.mjs, 'delays add up piece by piece'",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-567",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 163,
+        "title": "listenPort and the delay are not checked for being numbers: an object moves the listener, a text switches the delay off",
+        "evidence": "[ordinary mistake] Both need a caller that goes around TypeScript. (a) listenPort { port: 0, host: '127.0.0.2' } is accepted and listens on 127.0.0.2: Node takes the host from the object and ignores the second argument. I tried only a loopback address; by Node's code any other host would work the same way. (b) delayMsPerDirection '150', for example straight from an environment variable, passes the check and gives a round trip of 0 ms instead of 300, without an error: the serious direction. targetPort and the rate are already checked properly. Suggestion: Number.isInteger for listenPort, Number.isFinite for the delay. All other addresses tried (localhost, ::, ::1, 0.0.0.0, empty, null, a trailing space, names) are refused.",
+        "test": "data/s4-6-opus-r1/bytes-close.mts, steps 6 and 7",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-568",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-delay.ts",
+        "line": 193,
+        "title": "One hold for each startDelay does not fit 20 calls per setting, and the text leaves out some limits",
+        "evidence": "[missing context] reachable-test-server.md section 6 plans 20 calls for each setting, the 5-second hold among them. A second hold throws, so S4.4 would have to restart the program and map the ports again before every call. The author followed the brief ('can be switched on once while it runs'), so this is a question to the brief: allow a new hold when the last one is over? Also missing in the text: (a) the direction of the errors in 561 to 563; (b) a reset is passed on 'at once' only while the program is still reading: with a full buffer the target saw it after 4.4 s (buffer set to 1,000 bytes, delay 1,500 ms; unlikely with 1 MiB); (c) TLS is named as not imitated, but not its weight: at least one more round trip for every new wss connection, so about 1 more on top of the roughly 3 to being listed.",
+        "test": "data/s4-6-opus-r1/bytes-close.mts, step 5",
+        "decision": null
+      }
+    ]
+  }
+}
