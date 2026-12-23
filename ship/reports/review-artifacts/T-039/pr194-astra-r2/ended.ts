@@ -1,0 +1,104 @@
+import type { CaptureTrack, RoomPublication } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/apps/mobile/src/calls/mediaTypes";
+
+/** The slice of the SDK's `LocalAudioTrack` used here. It stays the same object when the SDK republishes it. */
+export interface SdkLocalTrack {
+  readonly isMuted: boolean;
+  readonly isUpstreamPaused: boolean;
+  mute(): Promise<unknown>;
+  unmute(): Promise<unknown>;
+  getRTCStatsReport(): Promise<unknown>;
+  on(event: string, handler: () => void): unknown;
+  off(event: string, handler: () => void): unknown;
+}
+
+export interface SdkPublicationLike {
+  readonly track?: unknown;
+}
+
+/** The SDK `Room` events and publication list this view reads. */
+export interface PublicationRoom {
+  on(event: string, handler: (publication?: SdkPublicationLike) => void): unknown;
+  off(event: string, handler: (publication?: SdkPublicationLike) => void): unknown;
+  readonly localParticipant: { readonly trackPublications: ReadonlyMap<string, SdkPublicationLike> };
+}
+
+const TRACK_EVENTS = ["muted", "unmuted", "upstreamPaused", "upstreamResumed"] as const;
+const PUBLISHED_EVENT = "localTrackPublished";
+const UNPUBLISHED_EVENT = "localTrackUnpublished";
+
+const noop = (): void => undefined;
+
+export interface SdkPublicationDeps {
+  room: PublicationRoom;
+  track: CaptureTrack;
+  local: SdkLocalTrack;
+  isClosed(): boolean;
+  stopTrack(): void;
+  onUnpublished?(): void;
+}
+
+export const isLocalTrackPublished = (room: PublicationRoom, local: SdkLocalTrack): boolean =>
+  [...room.localParticipant.trackPublications.values()].some((item) => item.track === local);
+
+/**
+ * The app's `RoomPublication` over one published SDK track. It looks the SDK publication up by the track each time,
+ * because the SDK replaces the publication object when it republishes. A track that is no longer published reads as
+ * muted, so the `connected` check can never be true for it.
+ */
+export function createSdkPublication({ room, track, local, isClosed, stopTrack, onUnpublished }: SdkPublicationDeps): RoomPublication {
+  let wantMuted = false;
+  const isPublished = (): boolean => isLocalTrackPublished(room, local);
+
+  // A server unmute goes through `LocalParticipant.ts:260-269` -> `LocalTrackPublication.ts:71` -> `local.unmute()`,
+  // which enables the raw track (`LocalTrack.ts:484`) before emitting `unmuted`. Gate `unmute` on this instance in the
+  // same turn `publishTrack` resolves so the user's mute or a closed room stops it before the raw track is touched.
+  const rawUnmute = local.unmute.bind(local);
+  local.unmute = async () => {
+    if (wantMuted || isClosed()) return local;
+    return rawUnmute();
+  };
+
+  // Second net if anything ever emits `unmuted` past the `unmute` gate while user mute is in effect.
+  local.on("unmuted", () => {
+    if (!wantMuted) return;
+    track.setEnabled(false);
+    void local.mute().catch(noop);
+  });
+  // A server unpublish stops the raw track without an `ended` event, so the owned track is stopped here too.
+  room.on(UNPUBLISHED_EVENT, (publication) => {
+    if (publication?.track === local) {
+      stopTrack();
+      onUnpublished?.();
+    }
+  });
+
+  return {
+    kind: "audio",
+    track,
+    get muted(): boolean {
+      return local.isMuted || !isPublished();
+    },
+    get sdkTrackMuted(): boolean {
+      return local.isMuted || local.isUpstreamPaused || !isPublished();
+    },
+    // Known limit (F-T-039-61): a mute requested before publishAudio finishes returns early in `liveKitMedia.ts`
+    // (`applyMute` sees `publication === null`) and reports done while the raw track is still open; the mute applies
+    // only after `publishTrack` resolves. Fix in `liveKitMedia.ts` before shipping a mute button (T-039 S5).
+    setMuted: async (muted) => {
+      wantMuted = muted;
+      if (muted) await local.mute();
+      else if (!isClosed()) await local.unmute();
+    },
+    onChange: (listener) => {
+      const notify = (): void => listener();
+      for (const event of TRACK_EVENTS) local.on(event, notify);
+      room.on(PUBLISHED_EVENT, notify);
+      room.on(UNPUBLISHED_EVENT, notify);
+      return () => {
+        for (const event of TRACK_EVENTS) local.off(event, notify);
+        room.off(PUBLISHED_EVENT, notify);
+        room.off(UNPUBLISHED_EVENT, notify);
+      };
+    },
+  };
+}

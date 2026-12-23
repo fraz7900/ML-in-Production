@@ -8,30 +8,29 @@
     "agent_id": "b5e4b41e-d86b-4c11-a249-1a507aa08bd3"
   },
   "branch": "agent/T-033-s3-app-session",
-  "head_commit": "689ddc11066852c319ceb8b2b6cfc64ef336e3f8",
+  "head_commit": "98a1055770c2d1d4f23a43b8bc7b7a2815a19268",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-s3-app-session",
   "files_changed": [
-    "projects/yaarian/apps/mobile/src/api/client.ts",
-    "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+    "projects/yaarian/apps/mobile/App.tsx",
     "projects/yaarian/apps/mobile/src/session/authController.ts",
-    "projects/yaarian/apps/mobile/docs/client-sync.md",
-    "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-r2-opus.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-r2-approot-signals.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-r2-deaf-fetch.test.ts"
+    "projects/yaarian/apps/mobile/test-support/pr200.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-r3-d294.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-proofs.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-approot.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/sessionRenewSignOut.test.ts"
   ],
   "commands_run": [
-    "npx --workspace=@yaarian/mobile jest --runInBand (15 suites)",
+    "npx --workspace=@yaarian/mobile jest --runInBand (16 suites)",
     "npm run lint",
     "npm run typecheck"
   ],
-  "test_output_tail": "Astra r1 + Opus r2 RED (10 failed) -> GREEN; 15 suites 296/296 PASS; 9/9 mutations killed; lint 0 errors; typecheck clean except uncommitted overwritten sessionLifecycle.test.ts (dcg 736217)",
+  "test_output_tail": "D-294 RED (4 failed) -> GREEN; 16 suites 310/310 PASS; 10/10 mutations killed; lint 0 errors; typecheck clean except uncommitted overwritten sessionLifecycle.test.ts (dcg 736217)",
   "metrics_files": [
-    "slice=S3-fix2",
-    "head=689ddc11",
+    "slice=S3-d294",
+    "head=98a10557",
     "pr=200"
   ],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-23T05:46:34.229446+00:00"
+  "written_at": "2026-12-23T06:03:16.860120+00:00"
 }
