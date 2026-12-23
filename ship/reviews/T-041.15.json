@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "4e98401dbc71c506280616563ecc4e107a04305c",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "design-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "cc461f76-7fc7-4df9-a6da-bb8dffb8524c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:53:46.896037+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 4e98401dbc71c506280616563ecc4e107a04305c. F-T-041-341 to 347 are fixed or answered truthfully in the PR text. Two new MINOR findings: 381 (catalog test ignores column types) and 382 (older text columns of calls). None of the three new rules refuses a planned write path. guard_null is redundant: both sides are jsonb built from a row, never NULL, and the changed copy stays green. Nothing in migration 026 has to change before the merge.",
+    "findings": [
+      {
+        "id": "F-T-041-341",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 10,
+        "title": "A request id could hold a message",
+        "evidence": "[ordinary mistake] talk_requests_id_shape refuses 'call me at the cafe'. The rule equals opaqueId('treq') for every code point as 22nd, 23rd, first and 65th character, for lengths 0 to 79, seven line-break or space tails and 500 ids from newOpaqueId.",
+        "test": "talk-schema.test.ts 'refuses each wrong request by name'; copies without the rule, with 21, with 65 and with a line break allowed all fail it",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 54,
+        "title": "Delete and re-create under the same id and key",
+        "evidence": "[ordinary mistake] Answered truthfully in the PR text ('Request history'): the server must never delete and re-create a request under the same id or key. The guard is still BEFORE UPDATE only, as the brief asks. [Reviewer's decision note: Carry the duty into the S6 brief.]",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 108,
+        "title": "A live practice call could lack its accepting session",
+        "evidence": "[ordinary mistake] calls_talk_session_check refuses it on INSERT and on UPDATE. The planned accept, a repeated accept from the same and another session, two accepts at once, room updates and an SQL end with time and cause all work.",
+        "test": "talk-schema.test.ts 'refuses each wrong call state by name'; the copy without the rule fails it",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-344",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 22,
+        "title": "Two spellings of one key",
+        "evidence": "[ordinary mistake] Only lower case is stored. 500 mixed-case keys that z.uuidv4() accepts all fit after lower(); unlowered they give 23514. [Reviewer's decision note: S6 must use lower(key) in the INSERT and in every lookup, with a route test that repeats a create in upper case.]",
+        "test": "talk-schema.test.ts 'refuses each wrong request by name'; the copy that accepts upper case fails it",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-345",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 119,
+        "title": "A very long old call id can stop the migration",
+        "evidence": "[ordinary mistake] Answered truthfully in the PR text ('Legacy call IDs'). There is no production database and the server makes ids of at most 64 random characters. The 54000 error itself was not re-run.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "Missing NOT NULLs and indexes stayed green",
+        "evidence": "[ordinary mistake] One copy without the 14 NOT NULLs and one without the 3 indexes both fail the catalog test, and the diff names each column and index. Column types are not compared: see F-T-041-381.",
+        "test": "talk-schema.test.ts 'matches the catalog nullability and index list'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 328,
+        "title": "The digest test passed when no digest was stored",
+        "evidence": "[ordinary mistake] The test now reads the digest before the end. With a trigger that drops the digest on INSERT it fails, also when calls_talk_session_check is removed.",
+        "test": "talk-schema.test.ts 'runs the two existing triggers of calls for a practice call'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "The catalog test does not compare column types",
+        "evidence": "[ordinary mistake] With call_kind_restrictions.restricted_until changed from timestamptz to text, a free-text column, all 14 selected tests stay green. The shipped type is right, so this is a test gap only. [Reviewer's decision note: Optional before the merge: it changes the test, not the migration.]",
+        "test": "Add data_type to the SELECT and to each expected row; the changed copy must then fail.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 91,
+        "title": "A practice call's own id, room_sid and room_nonce have no shape rule",
+        "evidence": "[missing context] A practice call with id 'call me at the cafe' was accepted, and call_attendance can then reference it. calls.room_sid and calls.room_nonce also take any text. These three columns are older than this PR and the server fills them itself, but the PR text says the database enforces 'no free text in any table'. [Reviewer's decision note: Correct the sentence in the PR text to 'the new columns'. A later migration can still add a CHECK on calls.id; it need not be in 026.]",
+        "test": "data/fresh3/probe.ts.txt, 'free text in every text column'",
+        "decision": null
+      }
+    ]
+  }
+}
