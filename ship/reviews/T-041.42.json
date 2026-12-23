@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "554886fdbdb8c2c29c02b8b46c1628525e3578ac",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0cc2a4f6-2d05-4324-a023-08da3fef2754"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-23T12:32:05.539186+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS by the gate: no open BLOCKER or MAJOR, four new MINOR (941 to 944). T-041 S4c at 554886fd (b006ea5a..554886fd, above all de34b581..554886fd), round 2, fresh Opus second reviewer. F-T-041-901 is closed for a join that has time left: a lock wait, a slow statement and a row that the table refuses all cost the row and not the person, and the decision's own limits are back on both paths. A COMMIT cannot wait because of the record: 026 has no deferrable constraint or trigger on call_attendance. A SAVEPOINT or ROLLBACK TO that fails means a dead connection, where every other statement of the decision fails too. The author's first open point is real: with about 500 ms or less of the budget left AND a record that has to wait, the allowed person is still removed (941). To be safe, more than 500 ms plus the round trips must be left; I recommend skipping the record below 1,000 ms, which is the smallest repair I found (one argument and one comparison, tried and green). 904, 905, 909 and 910 are fixed as reported; 942 and 943 are what remains around 904 and 905. No existing test was weakened. Counts are from my own runs on the local compose Postgres; nothing was tried against a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 30,
+        "title": "When the attendance INSERT has to wait for a lock, the allowed person is removed: the savepoint has no time limit of its own",
+        "evidence": "[ordinary mistake] Fixed for the reported cases and for the wider rule while time is left. The author's cases (account row locked, table locked, a trigger that sleeps 3 s) are green, each under a second, 204, nobody removed. The statement limit of 500 ms also bounds several lock waits inside one INSERT (table, unique index, two foreign keys). Taking the limits out turns the three waiting cases red; not putting them back after a release, or setting them before the savepoint, turns the limits test red. With a 1,500 ms budget and the record blocked by a lock, the join stayed at 300 ms left and more; with a slow record it stayed at 600 ms left and more. What remains below that is F-T-041-941.",
+        "test": "projects/yaarian/services/backend/src/attendance.test.ts, S4c-7 cases; data/s4c-opus-r2/mutants.py; data/s4c-opus-r2/extra-cases.ts.txt, case '941 matrix'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 48,
+        "title": "Leaves now use the join check's three connections; leaves that wait can cost a friend's join its check, and that friend is removed",
+        "evidence": "[ordinary mistake] Fixed as reported: six and twenty waiting leaves no longer cost a friend's join its check (join answered 204 after 0.5 s and 1.6 s with the table locked). The leave as it was before the fix (no short limits, 2 s for a statement) turns the author's test red. A much larger crowd is F-T-041-942.",
+        "test": "projects/yaarian/services/backend/src/attendance.test.ts, 'S4c-7: leaves that wait ...'; data/s4c-opus-r2/mutant-leave.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-905",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 226,
+        "title": "The closing pass is last in one chain: while any earlier step keeps failing, it never runs",
+        "evidence": "[missing context] Fixed: the step runs after a failed earlier step, and the test turns red when it is chained only after success. The earlier steps are unchanged. The PR text now says that an open row means 'does not count', never 'still talking' (S6).",
+        "test": "projects/yaarian/services/backend/src/attendance.test.ts, 'S4c-7: rows close although an earlier step ...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-909",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 172,
+        "title": "Two properties of the refusal memory have no test: the person in its key, and the limit where it is used",
+        "evidence": "[ordinary mistake] Fixed: a key with the room only and a memory without its limit now each turn a test red.",
+        "test": "data/s4c-opus-r2/mutants.py, faults 'memory keyed by the room only' and 'memory without a limit where it is used'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-910",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 128,
+        "title": "attendance_unwritten: also logged for friend calls, sometimes for a join that was not allowed, and explained in no operator text",
+        "evidence": "[ordinary mistake] Fixed: README and docs/join-check.md explain both codes, the friend's leave and LiveKit's one queue per room. Two small gaps, no new ID: the README names only a slow, locked or down database as the cause, but a row that the table refuses (for example if LiveKit changes the form of its ids) gives the same line for every join; and the line is still written before the COMMIT, so in case 941 it stands beside livekit_check_failed for a person who was removed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 139,
+        "title": "With about half a second or less of the join's budget left, a record that has to wait still costs the allowed person the call",
+        "evidence": "[ordinary mistake] The record's limits are fixed (250 and 500 ms) and do not look at what is left of JOIN_CHECK_LOCK_WAIT_MS. Reproduced with the default 5,000 ms budget: another session holds the call row until 200 ms are left and the account row is locked, or until 400 ms are left and the INSERT is slow. Both: 503, one removal, no row, lines livekit_check_failed and attendance_unwritten. The control with the same time left and a free table is 204 with nobody removed, so it is the record that costs the join. Matrix with a 1,500 ms budget: locked, lost at 30, 100 and 200 ms left, kept from 300; slow, lost at 30 to 500, kept from 600; free, kept even at 30. HOW MUCH MUST BE LEFT: more than the statement limit (500 ms) plus the round trips for the cancel, the roll-back and the gate; 1,000 ms is a round number with a margin. This covers waits that Postgres itself ends; if the server stops answering, the join is lost as with any other statement. SMALLEST REPAIR: yes, skip the record below that and log attendance_unwritten. Tried in data/s4c-opus-r2/fix (decideUnderLock gets the deadline, one comparison before openAttendance): both cases 204, and the author's attendance and rooms-kind tests stay green (66). Its price: a late join gets no row even when the table is free, so that connection does not count. WHY MINOR: section 3 of the design ('must not throw an allowed person out') is written without this exception, but two rare things must meet, more than 4.5 s already spent and a record that waits; round 1 found no production code that takes such a lock, the PR text states the limit, and practice calls are off. I still recommend the repair before they are switched on.",
+        "test": "data/s4c-opus-r2/extra-cases.ts.txt, the two cases '941: ...' (red at head, green in fix) and '941 matrix'. Setup: python3 -I data/s4c-opus-r2/setup.py; then from data/s4c-opus-r2/head: npx vitest run --maxWorkers=1 --reporter=verbose --root . src/zz-r2.test.ts -t \"941: \"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 58,
+        "title": "The closing pass has no short limit: while call_attendance is locked, the whole maintenance pass runs only about every 12 s, for friend calls too",
+        "evidence": "[missing context] The fix gave the join and the leave short limits, but closeUnknownAttendance uses the pool's default of 12 s. The next maintenance pass starts only when this one is over, so ring expiry, the retry of removals and the room clean-up wait with it, and one of the three connections is held. Reproduced: with the table locked IN SHARE MODE a friend call whose ring had run out was ended after 12.5 s; with the table free the same case passes its 3 s limit (0.5 s when I measured it in the repaired copy). Before this slice no maintenance step touched this table, so 'calls between friends: one difference' in the PR text is not complete. MINOR because it needs a lock on the whole table, which only a migration or an operator takes, and it repairs itself. Smallest repair, tried in fix: run the UPDATE in transact() with the same SET_LIMITS; the ring then ended after 0.5 s with the table locked.",
+        "test": "data/s4c-opus-r2/extra-cases.ts.txt, case '943: ... attendance table locked' (red at head, green in fix)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 130,
+        "title": "Seventy waiting leaves in the same moment can still cost a friend's join its check",
+        "evidence": "[missing context] Each waiting leave holds one of three connections for up to 250 ms, and the pool gives up on a request after 2.5 s, so about 30 leaves fill that time. With the table locked, 70 leaves of different rooms and a friend's join 0 or 20 ms after them: join 503 (livekit_inbox_unavailable), friend removed. With the join 40 or 100 ms after them it was 204 after about 2.6 s, because the waiting leaves then give up first. Controls without the lock: always 204. It needs a lock on the whole table, dozens of calls that end at once (M1 expects fewer than 50 calls) and a join in the same moment. Good enough for M1; the sentence 'waiting leaves do not fill the pool' in the PR text is true for small numbers only. A later repair could let leaves use one connection at a time.",
+        "test": "data/s4c-opus-r2/extra-cases.ts.txt, cases '942: ...' (red with 20 and 0 ms, green with 40 and 100 ms)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-944",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 224,
+        "title": "No test holds the 250 ms lock limit: without it the suite stays green",
+        "evidence": "[ordinary mistake] Two planted faults left attendance.test.ts green: (1) lock_timeout 0, only the statement limit kept, for the record and the leave; (2) the leave without SET_LIMITS. In both the 500 ms statement limit hides the loss, so the person still stays; only the time doubles. The lock limit matters for how much time a join must have left (941) and for how long leaves hold a connection (942). Either a time under 450 ms in the lock cases, or drop the lock limit and keep one number.",
+        "test": "data/s4c-opus-r2/mutants.py, faults 'no lock limit (statement limit only)' and 'leave without limits' (python3 -I mutants.py m2)",
+        "decision": null
+      }
+    ]
+  }
+}
