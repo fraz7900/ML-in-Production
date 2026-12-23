@@ -4704,3 +4704,28 @@ six are the recommended options"). The operator's message, quoted:
 - Asked by: orchestrator claude2, 2026-12-22. Options: (a, recommended) Google Drive; (b) the computer's D: drive.
 - Answer: (a). "This settles the wording only. It approves no deletion."
 - What it changes: the offload plan targets Google Drive. Every deletion still needs the human.
+
+## D-256 (PENDING; asked 2026-12-22 19:08 EST): #171 (T-029 S5d-1) after round 2, severity disagreement
+
+- Background: the join check in #171 is correct and both reviewers found no fault in production code. The open point is the static scan that guards it. The round-1 fix lets the scan follow renamed functions. As a side effect, an unrelated renaming in any other file can make the scan believe a required lock is taken when it is not (rules S0-2 and S0-6). No file does this today. Opus rates it MINOR (F-T-029-2662), Astra MAJOR (F-T-029-2681). Both saved a failing test. A second, smaller side effect (F-T-029-2661, 2682) is MINOR for both.
+- Question: how do we close #171?
+  - (a) RECOMMENDED: one narrow extra pass, in the scan only: rules that REQUIRE a lock use only the names written in the code, as before; rules that FORBID a lock keep following renames; and one table alias may stand for more than one table. The saved tests go in first. At most about 20 production lines. Then one Opus and one Astra check of that change only.
+  - (b) Accept 2681 as a documented limit until the syntax-tree scan planned in D-207. #171 then needs the human's explicit merge, because a FAIL is recorded at its head.
+  - (c) Undo the round-1 fix and accept both round-1 findings as limits under D-207. This also needs new checks at the new head.
+- Waiting on it: #171, then S5d-2, which completes T-029.
+
+## D-257 (PENDING; asked 2026-12-22 19:08 EST): who merges code PRs
+
+- Background: `PROJECT.md` says the human merges everything outside `tasks/**`. A script merged code by a standing rule; the only approval found is `ship/m1-progress.md:1408` (Dec 20, "until 19:15 EST"), with no extension found. The service is off.
+- Question: may the script merge a code PR by itself when Opus and Astra both pass at its head, there is no FAIL at that head, CI is green and it has no conflicts?
+  - (a) RECOMMENDED: yes, recorded in `PROJECT.md`. Rules, scripts, workflows and the critical-path list still wait for the human.
+  - (b) No, the human merges every code PR.
+- Waiting on it: #172 is ready now (head c455704d0347a32128137a8b0e8d4ba704bd9975).
+
+## D-258 (PENDING; asked 2026-12-22 19:08 EST): unknown fields in server replies
+
+- Background: `PROJECT.md` says all contract objects are strict, so an app that is already installed stops working when the server adds a field.
+- Question: may the app ignore unknown fields in replies?
+  - (a) RECOMMENDED: yes, on the app side only. The server still never sends private fields and its own tests stay strict.
+  - (b) No, stay strict everywhere.
+- Waiting on it: T-042.

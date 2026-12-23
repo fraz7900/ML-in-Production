@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "e8ecc2ba48625fae9deca0488316002dfd39435d",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "76de4d25-139d-4cfa-8354-d6f99bcabf39"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-23T00:06:04.748819+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on e8ecc2ba48625fae9deca0488316002dfd39435d against 17903127. Both requested fixes verified. F-T-029-2681 is an open MAJOR regression in required key checks. Neither new regression appears in real source. Both scanners report zero violations there and agree on all 24 locking statements. Vitest ran one file at a time across 12 files with 199 static tests passing and one Compose case skipped on rerun with YAARIAN_DB_TESTS=0 after localhost EPERM. No existing tests changed. Fetch denied, reviewed the already detached exact local head and local origin/ship-ledger. Static review only.",
+    "findings": [
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 205,
+        "title": "An imported alias hid an account-locking callee",
+        "evidence": "The original holdAccount as hold mutation now triggers S0-10 and S5d-1. All seven alias forms and the read and calls-only controls pass in lock-sites.aliases.test.ts.",
+        "test": "data/pr171-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 171,
+        "title": "ONLY, comma list and JOIN account locks escaped both join rules",
+        "evidence": "The three requested mutations now each trigger S0-10 and S5d-1. The original script exits 1 solely for the split literal, documented at lock-sites.ts:403 and accepted under D-207.",
+        "test": "data/pr171-scan.mjs",
+        "decision": "D-207"
+      },
+      {
+        "id": "F-T-029-2681",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 214,
+        "title": "An unrelated export can satisfy the required pair-key checks in S0-6 and S0-2",
+        "evidence": "Lines 205-216 expand every call by aliases from every file. Both versions reject job.lock() followed by lockCallKey without A/P. Add an unimported barrel exporting lockPairKeys as lock and only the head returns []. Likewise exporting takeExclusive as lock erases the missing exclusive P violation on POST /v1/blocks. This breaks the required acquisitions documented at lines 255 and 265-266. D-207 covers viewer shadowing and rebinding, not crediting an unrelated export as an acquisition. No current collision found. The only additional resolved function observed was snapshotOf to snapshot, which reaches neither key condition. Use the original call graph for required acquisitions or resolve actual bindings there. Keep conservative alias expansion for prohibited calls.",
+        "test": "data/pr171-r2-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2682",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 174,
+        "title": "A later comma-list table name can overwrite a visible SQL alias",
+        "evidence": "In FROM accounts AS calls, calls c ... FOR UPDATE OF calls the second table is visible as c. The new loop overwrites calls → accounts with calls → calls. The baseline reports S0-1, S0-10 and S5d-1 and the head reports nothing. This unusual alias collision is absent from the 24 real locking statements. D-207 covers comma-join scan limitations as a class, though it did not name this collision. Register the alias alone for an aliased table when resolving OF and retain a separate list for unqualified locks.",
+        "test": "data/pr171-r2-scan.mjs",
+        "decision": "D-207"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "verdict": "PASS",
+  "reviewed_head": "dd91824ade77d28a2eedfae5174a8fcc985aa792",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "7ce6364c-2b8c-4f50-94f2-12449d17caed"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:06:04.810589+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at dd91824ade77d28a2eedfae5174a8fcc985aa792 (base 661dff31). Old accounts keep NULL and new accounts get the date; no insert path sets it from client input. All four indexes are used by a production query on PostgreSQL 16.16 with 200k-row tables, and the partial condition on friendships(account_b) matches the only query that looks up by account_b alone. blocks_by_target helps discovery only: the profile read and the exact-pair check use blocks_pkey with or without it. 022 to 024 takes accounts before the social tables, the same order as every production transaction, and ran 6 of 6 times under live traffic without a deadlock. The 021 to 024 deadlock reproduces as the PR body says, and stop-then-start recovers. created_at was found in no reply, push, event or log line. Every mutation of the guarantees turned a test red. One MINOR finding, not gating.",
+    "findings": [
+      {
+        "id": "F-T-034-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/023_account_created_at.sql",
+        "line": 4,
+        "title": "The stop-the-old-process rule for upgrades from below 022 is only in the PR body, and the seed command also migrates",
+        "evidence": "022 locks calls and 023 then needs ACCESS EXCLUSIVE on accounts in the same transaction, while a call transaction reads accounts first and then locks calls. Reproduced from 021 (data/pr175/race.mts, part B): migration 40P01, request ok; a second migrate() after the old transaction ended succeeds. The procedure in the PR body is sufficient for a single instance, but no file in the repo states it: services/backend/README.md:13 says only that the server applies migrations on startup, and the operator sees only the fixed line startup_failed (src/index.ts:22-25). The procedure also names only the server, while src/seed.ts:30 calls migrate() too, so running seed:m1 beside an old server takes the same path. Suggested fix: two sentences in the README: stop every backend process before starting a new version or running the seed; if startup_failed follows an upgrade, confirm the old process is down and start again.",
+        "test": "data/pr175/race.mts",
+        "decision": null
+      }
+    ]
+  }
+}
