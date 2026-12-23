@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "fbe8d67bd56dbade180ab06ac602f7c142982311",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "e2d726cd-0d47-4901-ab4e-e0defe048c79"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:39:08.062422+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #200 at fbe8d67b, round 2 (Opus, fresh reviewer), delta ab589e9d..fbe8d67b. F-T-033-201 to 206 are fixed; taking back each of the four code fixes turns the matching round-1 test red. The forced renewal at start does no new harm in the cases asked about (401, slow or hung server, overlapping loads, a session still being saved). The sign-out line was right in every case tried, and the kept flag does not reach the next account. The saved tests that were changed still prove the same: S4 catches all four limits moved by 1 ms. Two new MINOR findings: 221 (four parts of the fixes are not guarded by a test) and 222 (both time limits rely on fetch honouring the abort; the installed Expo source does). Verdict PASS.",
+    "findings": [
+      {
+        "id": "F-T-033-201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 275,
+        "title": "Sign-out says nothing when the server answered but did not confirm the end of the sign-in",
+        "evidence": "[missing context] drainAndDeleteOnServer now returns false only for 204 and 401 and true otherwise; the text is the one in D-289. Taking the fix back makes the five cases of the saved test fail (429, 500, 503, 404, 200); showing the line on 401 as well makes two other tests fail.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+        "decision": "D-289"
+      },
+      {
+        "id": "F-T-033-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 247,
+        "title": "The server line is lost when the erase fails first and its retry succeeds",
+        "evidence": "[ordinary mistake] signOutUnconfirmed keeps the result until signedOut is published. Probed: two failed erases and a third that works show the line; a 204 or 401 with a failed erase shows none; account B's confirmed sign-out after A's unconfirmed one shows none. Still one DELETE per sign-out. Taking the fix back makes the saved test fail.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 172,
+        "title": "A renewal that never answers blocks every later renewal until the app restarts",
+        "evidence": "[ordinary mistake] The renewal is aborted after 10 s, also when the headers arrived and only the body hangs, and the next trigger after the hour sends a new one. App.tsx passes the signal on. In the installed Expo source an abort cancels the native request and rejects both the pending start and a pending text() on Android and iOS. Taking the fix back makes the saved test fail.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 140,
+        "title": "A phone clock 20 to 31 days behind has a range in which a sign-in is never renewed and runs out",
+        "evidence": "[missing context] load() tries one renewal whatever the stored expiry says; the foreground trigger keeps the 20 and 31 day limits and the hour. Taking the fix back makes three tests fail; forcing the foreground trigger too makes two fail.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+        "decision": "D-289"
+      },
+      {
+        "id": "F-T-033-205",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-proofs.test.ts",
+        "line": 1,
+        "title": "Ten guarantees can be removed without any test failing, including the wiring in App.tsx",
+        "evidence": "[ordinary mistake] All ten named mutants (M02, M03, M04, M06, M13, M16, M17, M19, M20, M21) are now caught by the branch's own tests. pr200-approot is taken over unchanged. S4 now checks the limits on return to the foreground, because every start renews; moving either limit by 1 ms in either direction still makes it fail.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr200-proofs.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-206",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 351,
+        "title": "The docs still say the sign-out drain does not wait for the hang-up reply",
+        "evidence": "[ordinary mistake] call-lifecycle.md now says the drain resolves once the tracked requests settle, within 5 s. client-sync.md section 6 describes the DELETE after the drain, its 5 s limit, the 10 s total and that registration waits for it. Both match the code.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-207",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 295,
+        "title": "A suspended account gets 401, and the app then erases its only token",
+        "evidence": "[missing context] Backlog. The forced renewal adds no new loss: SignedInApp loads friends and the profile with the same token at every start, and a 401 to either already ends the session. By reading. To add to the backlog item: the 401 to a suspended account's DELETE is not proof that the session row is gone, so no line is shown although the row stays.",
+        "test": null,
+        "decision": "D-289"
+      },
+      {
+        "id": "F-T-033-208",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
+        "line": 97,
+        "title": "A call whose create request is still pending at sign-out is not cancelled",
+        "evidence": "[missing context] Backlog, not touched by the delta and not looked at again.",
+        "test": null,
+        "decision": "D-289"
+      },
+      {
+        "id": "F-T-033-209",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 230,
+        "title": "\"Sign in again\" after a storage read error erases a token the server still accepts, without a DELETE or a line",
+        "evidence": "[missing context] Backlog, not changed by the delta.",
+        "test": null,
+        "decision": "D-289"
+      },
+      {
+        "id": "F-T-033-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 38,
+        "title": "Four parts of the fixes can be removed without any of the four S3 test files failing",
+        "evidence": "[ordinary mistake] sessionRenewSignOut, pr200-findings, pr200-proofs and pr200-approot stay green when App.tsx drops the renewal's abort signal (N1), when it drops the DELETE's signal (N2, older than the delta: sign-out would then wait without a limit), when signOutUnconfirmed is never cleared (N3: the next account would see a false line), and when the renewal limit is 10 minutes instead of 10 s (N5). pr200-approot mounts App.tsx but never lets a request hang; the other tests copy the wiring. The code itself is right. Two saved tests catch all four and pass on fbe8d67b: pr200-r2-approot-signals.test.ts (N1, N2, N5) and pr200-r2-opus.test.ts (N3, N5). Fix: copy both to apps/mobile/__tests__/.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-r2-approot-signals.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 174,
+        "title": "The time limits of renewal and sign-out only work if fetch honours the abort",
+        "evidence": "[missing context] The timers only call abort(); the code then waits for the request itself. With a fetch that ignores the signal, no later renewal is sent until a restart, and sign-out stays on the spinner (the stored session is erased, so a restart helps). Not reachable with the installed Expo 58.1.4 source: fetch.ts calls request.cancel(), and emitRequestCanceled in NativeResponse.kt and NativeResponse.swift sets the error state on which both start and text() reject. Optional hardening: race each request against its timer, so that the 10 s total in client-sync.md does not depend on the library. Both saved tests fail on fbe8d67b.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-r2-deaf-fetch.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
