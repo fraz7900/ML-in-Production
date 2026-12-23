@@ -5301,3 +5301,8 @@ six are the recommended options"). The operator's message, quoted:
 - The fresh Opus review of T-033 S3b passed and named the most likely way that is left to lose an account (F-T-033-362): somebody who opens the app rarely, whose only visit in the last 20 days begins without network and lasts less than an hour. The failed attempt used up the hour.
 - Now: an attempt that got no useful answer (no network, time-out, 5xx) blocks the next one for one minute. After a success, a 429 or another 4xx it stays an hour. The app also tries when its connection for events opens. The server allows 10 renewals a minute.
 - These points go into S3b before its Astra review, so that one review round is saved; the Opus review is then done again by a fresh reviewer.
+
+## D-336 (2026-12-23, 04:56 EST): orchestrator (spec owner): after a renewal without an answer the app checks again by itself (completes D-335)
+
+- The builder of T-033 S3b named what D-335 left open: a phone that gets online within the first minute has no later trigger, and that is the ordinary case.
+- Now: after an attempt without a useful answer there is one pending check when the minute is over, and so once a minute while the app is open, somebody is signed in and fewer than 20 days are left. It ends with a success, a 4xx, a sign-out or a new session.
