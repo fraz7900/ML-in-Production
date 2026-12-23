@@ -5425,3 +5425,8 @@ six are the recommended options"). The operator's message, quoted:
 - The builder of S4c read LiveKit v1.14.1: it keeps one queue for each room and repeats a 503 inside it for about 15 s; an event that has waited more than 30 s is dropped. So a failed leave could hold up the join behind it, and two in a row could leave a join unchecked. Checking who comes in matters more than a complete record of who left.
 - Now: 204 and the fixed log code attendance_unwritten; the row ends as "unknown" and never counts. If this turns out to happen often, the server repeats the write itself.
 - Backlog (older): a join or a room start that we answer 503 holds up the events behind it in the same way. docs/join-check.md gets a sentence, and the logged test with a real LiveKit measures it.
+
+## D-355 (2026-12-23, 07:20 EST): orchestrator, applying D-269: one last narrow pass on T-033 S3e (the notice for a failed block or report)
+
+- Second fresh Opus at 6e48b50a: FAIL with one new MAJOR (F-T-033-621): a failure that was already shown on a chat or a profile is lost when Android builds the screen anew; the person then believes that somebody is blocked who is not. The first pass repaired this for calls only.
+- As in D-294, D-296, D-325, D-337: ONE narrow pass on exactly 621, 622, 624 (tried repairs exist) and 623 (a time limit, because a request without any answer is never told to the person), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.

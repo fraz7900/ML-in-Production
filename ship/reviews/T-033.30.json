@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "6e48b50ab6baf201c0cbdead415e85355caea9e4",
+  "base": "9449668df1a5491c1ef23a73f8fab0a1b4c11ec0",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1c9977aa-93ca-4b10-a0d6-e5e2fde80beb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T12:20:37.987772+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 6e48b50ab6baf201c0cbdead415e85355caea9e4 (object 9449668d..6e48b50a, above all 70003b7f..6e48b50a): one open MAJOR of class new (621), three MINOR. EARLIER FINDINGS: 581, 583, 584, 585, 586, 587, 589 and 590 are closed (590 by the layout code only). 582 is closed for a block on a call in every order I tried: rebuild before and after the failure, a second Block, another call, Close, sign-out. The second half of its order, 'the same for reports and for the other two screens', is not done; that is 621: a failure that a chat or a profile has already put up is lost without a word when the screen is built again. The person may never have looked at that screen, and then believes that somebody is blocked who is not. 588 stays in the server's backlog. THE 'STILL THE CASE' POINTS, by the measure of the orchestrator: (a) a failure shown on a chat or profile is not repeated later: acceptable only if the person left that screen themselves, not after a rebuild (621). (b) A chat hidden beneath an incoming call: acceptable, the message is still there after the call (tested with real React). (c) A 'Try again' that fails gives no new message: acceptable, the box still says 'may not be blocked'. (d) The message goes away when block.applied comes later: acceptable, the person is blocked. (e) The screen's message and an older box together: acceptable. PRIVACY: after a sign-out drain nothing is left on the screen, also not from the ended call; nothing goes to storage or a log; no id is shown. The box follows the call's buttons and Report/Block in the layout and does not cover the button that ends the call. TEXT: the author's counts that I checked are right (8 of 17 red before the code; 146 suites, 1960 passed, 10 todo). 'The words are true in every case' is right for the box, and not quite for a chat (622). RAN: all mobile tests, typecheck and lint pass; 14 whole-app tests with real React of my own (7 red, for 621 to 624); 9 rules of the fix pass broken on purpose, all noticed. Repairs for 621, 622 and 624 tried in a scratch copy: my tests for them turn green, and the slice's own and the related call tests pass (6 suites, 112 tests). NOT VERIFIED: bash scripts/check.sh, the backend tests, anything on a phone (small screen with large letters, box above the keyboard, box next to the navigation bar, gap of the empty box, how often Android really takes the screen down).",
+    "findings": [
+      {
+        "id": "F-T-033-621",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 100,
+        "title": "A failure already put on a chat or profile is lost when the screen is built again",
+        "evidence": "[ordinary mistake] Broken criteria: s3e-fix1-brief.md point 3 ('whatever happens to the screen, a failure is found again. The same for reports and for the other two screens, if they have the same gap') and D-351 ('the message stays until it is seen, also after a change of the screen'). keepUnseen treats 'the panel is mounted' as 'the person has seen it'. Order: Block in the chat with Sam, switch to another app, the request fails (the message is put on a screen nobody looks at), the screen is taken down and built again (S3c, D-342: this can happen at any moment). The person comes back to the friends list, and neither the list nor the box says a word: they believe that Sam is blocked. Reproduced with real React on the whole signed-in app for a block from the chat, a report from the chat and a block from a profile. Two controls are green: the same order on a call is told again (582), and a rebuild before the failure brings up the box. The author's 'Known edges' name only the person leaving the screen, not a rebuild. How often Android does this was not measured. Repair tried: when the panel goes away while its failure still stands, it hands it to the box (not the block on a call, which the session already holds). My three tests turn green and the slice's and call tests pass. Its price: a person who has read the message and goes back sees it once more in the box, until 'Close'. That also covers a message that appears just as the person presses Back.",
+        "test": "data/t033-s3e-opus-r2/app/__tests__/t033-s3e-opus-r2-real.test.ts, 621 (3 tests red, 2 controls green); run with data/t033-s3e-opus-r2/jest.cjs. Repair: data/t033-s3e-opus-r2/propose.cjs, applied in data/t033-s3e-opus-r2/fixed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 129,
+        "title": "A chat says \"may not be blocked\" although the server's block.applied came first",
+        "evidence": "[ordinary mistake] The server stores the block, queues block.applied and may then answer 503 (services/backend/src/safety/routes.ts). The box and the ended call check whether the server's word came before the failure; the panel on a chat or profile does not. So the chat with Sam stays open and says 'This person may not be blocked. Please try again.' although the app already knows better. In the other order the message is taken away. The error is on the safe side and 'may' is not false, so MINOR; a second Block is harmless and clears it. Repair tried: the panel asks the box the same question and then treats the answer as a success (the chat closes).",
+        "test": "data/t033-s3e-opus-r2/app/__tests__/t033-s3e-opus-r2-real.test.ts, 622 (red); the other order is green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-623",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 180,
+        "title": "A block or report that never gets an answer is never told",
+        "evidence": "[missing context] The box needs a failure, and a request without an answer does not fail in the app: ApiClient sets no time limit on a block or a report, and React Native's Android client sets its connect, read and write limits to 0, which means none (OkHttpClientProvider.kt:52-54). On a stalled connection the person presses Block, sees nothing, leaves, and hears nothing for as long as the connection hangs. Neither the screen nor the box says that a request is still under way. By the orchestrator's measure this matters: the person may believe that somebody is blocked who is not. MINOR and pre-existing only because the rubric asks for a defect in the changed code; the client is older and this slice does not touch it. I would close it before the first outside tester. Repair idea, not tried: after about 20 seconds without an answer count the request as failed for the person ('may not be blocked' is true then) and let it run on; a late success already takes the message away. How long a phone really waits was not measured.",
+        "test": "data/t033-s3e-opus-r2/app/__tests__/t033-s3e-opus-r2-real.test.ts, 623 (red: no result after one hour of test time). The React Native limits by reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-624",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 68,
+        "title": "What stood on Sam's call stands on Kim's: a wrong message, and a report form aimed at Kim",
+        "evidence": "[missing context] When another call replaces the shown one, React keeps the same Report and Block panel with everything in it. (a) Sam's block failed twice on his ended call, then Kim rings: beneath 'Kim is calling you' stands 'This person may not be blocked. Please try again.', which is about Sam, and the box about Sam below it. (b) The person has opened Report on Sam's call and chosen 'Harassment'; Sam's call ends and Kim rings. The form is still open with the choice made, and 'Send report' now reports Kim with Kim's call: the request that went out names Kim. (b) is red at 9449668d too, and the panel had no key there either, so this is not from this slice. (c) Smaller, same place: after a second failed Block the ended call shows the same sentence twice. Nobody can meet this while friend calls are switched off, so it can also be a condition for switching them on. Repair tried for (a) and (b): key={model.peerId} on the panel, one line.",
+        "test": "data/t033-s3e-opus-r2/app/__tests__/t033-s3e-opus-r2-real.test.ts, 624 (2 tests red, one prints the request); (b) also red in data/t033-s3e-opus-r2/at-9449668d.",
+        "decision": null
+      }
+    ]
+  }
+}
