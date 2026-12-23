@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8d424063f106b7b6abc8ce2328e4f512ae94bbb9",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "9ada17fb-dc95-422f-9822-3abebb8bdcf6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:39:00.037276+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8d424063f106b7b6abc8ce2328e4f512ae94bbb9, delta against b4a607be. No BLOCKER or MAJOR. F-T-041-201, 202 and 204 are fixed; 203 is told truthfully in the PR text. Two new MINOR findings, 361 (test gap) and 362 (a rule that must be written down before S5). talk-schema 15/15, call-refs-migration 2/2, migration-loader 13/13; eslint on the changed test file and the backend typecheck pass. 17 mutants of the migration: 16 turn talk-schema.test.ts red, 1 survives (361). Clock rule: closed_at = GREATEST(clock_timestamp(), created_at), computed in SQL, is enough for all eight closing words, and closed_at = created_at is always allowed. Without it, a clock behind created_at makes every close fail and rolls back the block or suspension around it.",
+    "findings": [
+      {
+        "id": "F-T-041-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 250,
+        "title": "Five rules of the migration could be removed without a red test",
+        "evidence": "[ordinary mistake] Each of the five mutants now turns a new test red: talk_requests_pkey, the requester key and the recipient key ('uses each request id once'), call_attendance.call_id referencing calls ('writes attendance without waiting'), and 'staff' removed ('stores every end cause'). Taking out any of the other five end words is red too.",
+        "test": "data/fresh/mutants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 31,
+        "title": "The late-accept rule was only in the update trigger, and closed_at could lie before created_at",
+        "evidence": "[missing context] Both CHECKs are in place and work on INSERT and UPDATE. Removing either one is red. So are > for >=, <= for <, and the in-time rule applied to every word.",
+        "test": "data/fresh/mutants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 92,
+        "title": "The PR text did not say that an UPDATE or DELETE of calls can free a used request or reopen an ended call",
+        "evidence": "[ordinary mistake] The PR text now says it, and it matches what was measured on Postgres 16.16: a second call for a request is refused by calls_talk_request_id_key; reopening an ended call, moving it to another accepted request of the same people, and deleting it all succeed, and the first request can then carry another call. Swapping the people or changing the kind alone is refused by calls_talk_request_binding_fkey, so there the text asks for more care than strictly needed, which is harmless. The rule still has to be copied into the S3 to S6 briefs.",
+        "test": "data/fresh/clock-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 42,
+        "title": "A stored generated column added to talk_requests later would make every request impossible to close",
+        "evidence": "[ordinary mistake] The comment is above the guard and is true: with such a column all eight closing words are refused by talk_requests_guard; with a plain added column a decline works.",
+        "test": "data/fresh/clock-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-205",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 464,
+        "title": "The intermittent accept-marker failure is a race in the test, not an effect of 026",
+        "evidence": "[missing context] Not touched by this delta and not checked again in this round. Status carried over from round 1.",
+        "test": "none in this round",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 240,
+        "title": "The rule closed_at >= created_at is tested only for accepted requests",
+        "evidence": "[ordinary mistake] With the CHECK weakened to (status <> 'accepted' OR closed_at >= created_at), talk-schema.test.ts stays green (12 of 12 constraint tests), because both tests of the rule use 'accepted'. A decline, a cancel or a block could then be stored as closed before the request existed. The probe test 'clock two seconds back' turns red on this mutant. Fix, one line next to line 240: await refused(close(late, \"declined\", \"created_at - interval '1 microsecond'\"), \"talk_requests_closed_after_created_check\"); The migration itself is right.",
+        "test": "data/fresh/clock-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 31,
+        "title": "A close stamped before created_at is refused and rolls back the block or suspension around it; the rule against that is not written down for S5",
+        "evidence": "[missing context] Measured with created_at two seconds ahead of the clock: clock_timestamp() alone is refused by talk_requests_closed_after_created_check for all eight words; a block inserted in the same transaction is rolled back with it; one such row refuses a whole batch of three. It needs no clock step if a writer uses now(): the transaction can have started before the request was made. At b4a607be such a close would have been stored. closed_at = GREATEST(clock_timestamp(), created_at) passes in every one of these cases. No server code closes a request yet, so nothing is broken today. But S5 (block, suspension, restriction, switch-off) closes requests before S6 exists, so the rule belongs in the S5 brief too, not only in S6. Also add it to the PR text under 'Not enforced by the database', which today says only that S6 must write the database clock. No change to the migration is needed.",
+        "test": "data/fresh/clock-probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
