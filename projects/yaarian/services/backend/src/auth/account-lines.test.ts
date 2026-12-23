@@ -1,12 +1,14 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 
+import { newOpaqueId } from "@yaarian/shared";
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app.js";
 import { DAY_MS } from "../config.js";
+import * as database from "../db.js";
 import { migrate } from "../db.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 
@@ -204,6 +206,82 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
     await expect(set(`line_id = '${line}'`, "acct_banned"))
       .rejects.toMatchObject({ code: "23505", constraint: "accounts_living_line" });
   });
+
+  it("refuses a plain id by UPDATE and by an insert without triggers, but not the old server's insert", async () => {
+    const refused = { code: "23514", constraint: "accounts_no_install_id" };
+    await expect(old.pool.query("UPDATE accounts SET install_id = $1 WHERE id = 'acct_known'", [randomUUID()]))
+      .rejects.toMatchObject(refused);
+    const restore = await old.pool.connect();
+    try {
+      await restore.query("BEGIN; SET LOCAL session_replication_role = replica"); // as pg_restore --disable-triggers
+      await expect(restore.query(OLD_INSERT, ["acct_restore", randomUUID(), "h_restore", "1.0.0", "2026-12-16"]))
+        .rejects.toMatchObject(refused);
+    } finally {
+      await restore.query("ROLLBACK");
+      restore.release();
+    }
+    expect((await oldInsert("acct_through", randomUUID())).rowCount).toBe(1);
+  });
+
+  it("keeps the hash index partial and has both line indexes", async () => {
+    const { rows } = await old.pool.query(`
+      SELECT indexname AS name, regexp_replace(indexdef, '.* USING btree ', '') AS definition FROM pg_indexes
+      WHERE schemaname = $1 AND indexname IN ('accounts_install_hash', 'accounts_living_line', 'accounts_by_line')
+      ORDER BY 1`, [old.schema]);
+    expect(rows).toEqual([
+      { name: "accounts_by_line", definition: "(line_id) WHERE (line_id IS NOT NULL)" },
+      { name: "accounts_install_hash", definition: "(install_hash) WHERE (install_hash IS NOT NULL)" },
+      { name: "accounts_living_line", definition: "(line_id) WHERE (status <> 'closed'::text)" },
+    ]);
+  });
+
+  it("never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)", async () => {
+    const before = await schemaBeforeFile();
+    // The block route and its precheck did not change with this file: they run the old server's own statements.
+    const server = buildApp({ config: { ...db.config, DATABASE_URL: before.url }, pool: before.pool,
+      redisPrefix: `${db.redisPrefix}:during` });
+    let reached = false;
+    let go!: () => void;
+    const gate = new Promise<void>((resolve) => { go = resolve; });
+    const snapshot = database.snapshot;
+    const spy = vi.spyOn(database, "snapshot").mockImplementation((pool, read) => snapshot(pool, async (client) => {
+      reached = true; // BEGIN is sent and no snapshot is taken yet
+      await gate;
+      return read(client);
+    }));
+    const renewal = await before.pool.connect();
+    try {
+      const [me, other] = [newOpaqueId("acct"), newOpaqueId("acct")];
+      for (const id of [me, other]) await before.pool.query(OLD_INSERT, [id, randomUUID(), `h_${id}`, "1.0.0", "2026-12-16"]);
+      const token = `yr1_${randomBytes(32).toString("base64url")}`;
+      await before.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')",
+        [createHash("sha256").update(token).digest("hex"), me]);
+      const reply = server.inject({ method: "POST", url: "/v1/blocks", payload: { accountId: other },
+        headers: { authorization: `Bearer ${token}` } }).then((response) => response.statusCode);
+      await vi.waitFor(() => expect(reached).toBe(true), { timeout: 5_000, interval: 10 });
+
+      await renewal.query("BEGIN; UPDATE sessions SET expires_at = expires_at"); // holds the file at its last statement
+      const upgrade = migrate(before.pool);
+      const waitingFor = (table: string) => vi.waitFor(async () => {
+        const waiting = await before.pool.query("SELECT 1 FROM pg_locks WHERE NOT granted AND relation = to_regclass($1)",
+          [`${before.schema}.${table}`]);
+        expect(waiting.rowCount).toBe(1);
+      }, { timeout: 5_000, interval: 10 });
+      await waitingFor("sessions");
+      go();
+      await waitingFor("accounts"); // the precheck's read, sent before the file commits
+      await renewal.query("COMMIT");
+      await upgrade;
+      expect(await reply).toBe(204);
+    } finally {
+      go();
+      spy.mockRestore();
+      await renewal.query("ROLLBACK");
+      renewal.release();
+      await server.close();
+      await before.drop();
+    }
+  }, 30_000);
 
   it("locks accounts first and then sessions, and no other table", async () => {
     const before = await schemaBeforeFile();
