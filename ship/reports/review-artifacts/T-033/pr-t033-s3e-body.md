@@ -9,12 +9,13 @@ blocked. The same with a report.
 
 ## Rounds and passes
 
-| step | head | result |
-| --- | --- | --- |
-| slice built | `70003b7f` | review round 1, fresh Opus: FAIL (581, 582 MAJOR; 583 to 590 MINOR) |
-| fix pass 1 | `6e48b50a` | review round 2, fresh Opus: FAIL (621 MAJOR; 622 to 624 MINOR) |
-| fix pass 2 (D-355) | `a37a6c4d` | review round 3, fresh Opus: FAIL (641 MAJOR; 642 to 645 MINOR) |
-| last small correction (D-360) | `4ab81c1e` | a fresh Opus and a fresh Astra review follow |
+| step | head |
+| --- | --- |
+| slice built | `70003b7f` |
+| fix pass 1 | `6e48b50a` |
+| fix pass 2 (D-355) | `a37a6c4d` |
+| last small correction (D-360) | `4ab81c1e` |
+| fix pass 4 (D-370) | `ef354c3e` |
 
 588 is the server's and is in the backlog.
 
@@ -23,7 +24,7 @@ blocked. The same with a report.
 - A failed block or report is told on its own screen. If that screen can no longer say it, a box on whatever screen is
   there says it, with "Try again" and "Close". The newest person is shown, with "and N more". One person has one box.
 - **One rule for a failure that a screen says (621, 641):** it counts as read only once the person does something with
-  it: tries again, sends a new report about the same person from that screen (642), or presses "Close" on the ended call.
+  it: tries again, sends a new report about the same message or call from that screen (642, 661), or presses "Close" on the ended call.
   **Going back is not reading (D-360):** leaving a chat or a profile, also by another tab, hands it to the box, and so
   does a screen that is built again. Somebody who had already read it sees it once more. For block and report, from chat,
   profile and call.
@@ -67,6 +68,8 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
 - If `block.applied` arrives after a chat has said "We don't know…", the message goes away and nothing replaces it.
 - A chat or profile beneath an incoming call still counts as there: its message is seen after the call.
 - A "Try again" that fails gives no new message; the box stays and the button is enabled again.
+- After going back and opening the chat again, the box still doubts a report that was since sent with another reason (662).
+- The box can come back once after "Close" if the chat says the same failure (663).
 
 ## Tests
 

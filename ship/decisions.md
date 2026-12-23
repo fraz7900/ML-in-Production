@@ -5596,3 +5596,8 @@ six are the recommended options"). The operator's message, quoted:
 - D-370 = (a): the one condition and its test for the notice about a failed report (T-033 S3e), then a fresh Opus (681 to 700) and a fresh Astra (601 to 620). 662 and 663 are written down as known. The author's account is at its limit until 10:50, so Helium takes this over (brief T-033/s3e-fix4-brief.md).
 - D-364 = (a), which changes D-054: when staff suspend or ban somebody during a call, it ends for the other person like an ordinary hang-up, cancel or decline. In S5a the value STAFF_END is set to (a).
 - Not answered by this, in the session's words: "This answers nothing about D-309, D-315 question 1, D-352 or merging #202."
+
+## D-380 (2026-12-23, 09:58 EST): orchestrator: #201 (Android audio, development builds) has passed both reviews
+
+- Fresh, short Astra review d7b3eaa8 (codex-personal): PASS at 3e6ac79e (F-T-039-701 to 720 unused or in the record), after the user's decision D-379 on F-T-039-641. The fresh Opus had passed the same version. The ledger also holds the earlier Astra FAIL at this version (r5); it is settled by D-379, not waived by me. If the operator's merge script stops at that record, the user merges by hand.
+- It still needs GitHub's checks at this version (D-315, question 1).
