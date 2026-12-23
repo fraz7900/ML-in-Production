@@ -142,10 +142,11 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
     }
 
     // The clean-up of the room holds the call row while it waits for LiveKit. A refused token must wait for nothing.
-    it.each([
-      ["a hang-up", (call: TestCall) => people.action(call.caller, call.id, "end")],
-      ["a block", (call: TestCall) => people.block(call.caller, call.callee)],
-    ])("4: after %s the event arrives and the token answers while the clean-up is still held", async (_what, end) => {
+    const ends: Array<[string, (call: TestCall) => PromiseLike<unknown>]> = [
+      ["a hang-up", (call) => people.action(call.caller, call.id, "end")],
+      ["a block", (call) => people.block(call.caller, call.callee)],
+    ];
+    it.each(ends)("4: after %s the event arrives and the token answers while the clean-up is still held", async (_what, end) => {
       const call = await people.friendCall("accepted");
       const theirs = await events(call.callee);
       const held = barrier();
@@ -165,6 +166,31 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
         held.release();
         await ending;
         theirs.close();
+      }
+    });
+
+    // The request found the call live and is in the room probe when the call ends; it then comes to the locks (F-T-041-1143).
+    it.each(ends)("4: a token asked before %s answers while the clean-up is still held", async (_what, end) => {
+      const call = await people.friendCall("accepted");
+      const held = barrier();
+      holdClose = held.wait;
+      const probe = stub.armProbe();
+      const asked = Promise.resolve(token(call.callee, call));
+      await probe.entered;
+      logged.skip();
+      const ending = Promise.resolve(end(call));
+      try {
+        await held.reached;
+        probe.release();
+        const reply = await Promise.race([asked, sleep(3_000).then(() => "waited" as const)]);
+        if (reply === "waited") throw new Error("the token waited for the clean-up");
+        expect([reply.statusCode, reply.json()]).toEqual([403, { error: "not_accepted" }]);
+        expect(await logged.refusals()).toEqual(["not_accepted"]);
+      } finally {
+        holdClose = undefined;
+        probe.release();
+        held.release();
+        await Promise.all([asked, ending]);
       }
     });
 
