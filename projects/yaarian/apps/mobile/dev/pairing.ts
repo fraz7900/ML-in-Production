@@ -31,6 +31,7 @@ export interface PairingOptions {
 
 const POLL_MS = 3_000;
 const STEP_LIMIT_MS = 300_000;
+const ROUND_LIMIT_MS = 10_000;
 
 class Stopped extends Error {
   constructor(readonly reason: PairingStop) {
@@ -56,6 +57,7 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
   let step: PairingStep = "profile";
   let end = 0; // of the present step
   let over = false;
+  let round = 0;
 
   /** F-T-039-1084: before and after every call, so that nothing new is sent after a stop, a time limit or leaving. */
   const check = () => {
@@ -67,8 +69,10 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
       const call = Reflect.get(target, name) as (...args: unknown[]) => Promise<unknown>;
       return async (...args: unknown[]) => {
         check();
+        const mine = round;
         const answer = await call.apply(target, args);
         check();
+        if (mine !== round) throw new Stopped("timeout"); // its round was given up
         return answer;
       };
     },
@@ -82,11 +86,14 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
     for (;;) {
       if (signal?.aborted === true) throw new Stopped("cancelled");
       try {
-        const answer = await within(read(), end - Date.now());
+        // F-T-039-1062: a request has no time limit of its own, and a lost reply must not hold the whole step.
+        const answer = await within(read(), Math.min(ROUND_LIMIT_MS, end - Date.now()));
         if (answer !== undefined) return answer;
       } catch (error) {
-        if (error instanceof Stopped) throw error;
+        if (error instanceof Stopped && (error.reason !== "timeout" || Date.now() >= end)) throw error;
         if (error instanceof ApiError && error.code === "unauthorized") throw new Stopped("signed_out");
+      } finally {
+        round += 1;
       }
       if (Date.now() >= end) throw new Stopped("timeout");
       await new Promise((resolve) => setTimeout(resolve, pollMs));

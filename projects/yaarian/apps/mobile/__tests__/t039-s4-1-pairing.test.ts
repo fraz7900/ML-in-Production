@@ -185,6 +185,27 @@ test.each(["timeout", "cancelled"] as const)("F-T-039-1084: after %s, a late ans
   expect(write).not.toHaveBeenCalled();
 });
 
+test("F-T-039-1062: a reply that never comes costs one round of 10 s, and its late answer writes nothing", async () => {
+  jest.useFakeTimers();
+  const api = server().api(A);
+  const catalog = await api.getCatalog();
+  let release!: () => void;
+  jest.spyOn(api, "getCatalog").mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve(catalog))));
+  const saved = jest.spyOn(api, "saveMyProfile");
+  const leaving = new AbortController();
+  const running = pairPhones({ api, me: A, requestMicrophone: granted, signal: leaving.signal });
+  await jest.advanceTimersByTimeAsync(11_000);
+  release();
+  await jest.advanceTimersByTimeAsync(0);
+  expect(saved).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(3_000);
+  expect(saved).toHaveBeenCalledTimes(1);
+  leaving.abort();
+  await jest.advanceTimersByTimeAsync(3_000);
+  expect(await running).toMatchObject({ step: "search", reason: "cancelled" });
+  jest.useRealTimers();
+});
+
 test("closed in the middle and opened again: it goes on from what the server holds", async () => {
   const s = server();
   const closing = new AbortController();
