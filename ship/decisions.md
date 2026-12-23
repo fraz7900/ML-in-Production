@@ -5643,3 +5643,8 @@ six are the recommended options"). The operator's message, quoted:
 - Question:
   - (a) Recommended: accept both as known limits now, because staff have the reported message in both cases; a short fresh Astra review of the same version. The reviewer's repair (tried, 232 checks green) goes into the small app slice of D-382, which gets its own two reviews.
   - (b) One more small correction in this slice first, then a fresh Opus and a fresh Astra review.
+
+## D-388 (2026-12-23, 10:19 EST): orchestrator (spec owner): #203 after its first review
+
+- Fresh Opus 3e38cb3d (claude5): PASS at d7419d23, 8 MINOR (F-T-039-721 to 728). Nothing foreign is touched and nothing is left behind, tried with the real backend and database. #203 does not change now; Astra reviews this version (741 to 760).
+- 721 to 725, 727 and 728 go into #204, which uses these functions and takes in #203 anyway; 726 (what the text filter lets through) must be closed before S4.4, when raw lines pass through it for the first time.

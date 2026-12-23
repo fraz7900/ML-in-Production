@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "d7419d23276c283e32f8133ad32ee2e00430ec03",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "3e38cb3d-df35-4abb-a86f-1b988f94ea27"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:19:25.079429+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS (Opus, round 1) for #203 at d7419d23. No BLOCKER or MAJOR; six MINOR findings in the diff, one MINOR pre-existing, one MINOR out-of-diff for the review of #204. The main question holds: with the real backend and the real Postgres, a hook that throws (synchronously or asynchronously) after the child and the database exist leaves neither behind; a throw in onDatabasePlanned starts nothing. DROP refuses a database that has another session; the process check reads the right /proc field, also for a name with brackets and spaces, and wrongly typed records never match a process. withBackend defaults, environment and step order are as before, by diff and by the existing smoke test. The weak side is the tests: they stay green when the /proc field is wrong or when a throwing hook would lose the child.",
+    "findings": [
+      {
+        "id": "F-T-039-721",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.test.ts",
+        "line": 58,
+        "title": "The tests stay green when the two most important protections are broken",
+        "evidence": "[ordinary mistake] The code is right (own probes pass), but nothing guards it. 22 changed copies were run against the PR's own test; 13 stayed green. The important ones: (1) fields[19] -> fields[0] in readProcessStartTime (line 95): the 'start time' is then the state letter, so a reused process id with the same state would match and could be killed; lastIndexOf -> indexOf also survives. readProcessStartTime is not called by any test, only its replacement is. (2) onProcessStarted called before withBackend knows the child: a throwing hook then loses the child; no test has a hook that throws. (3) onDatabasePlanned moved to after CREATE DATABASE: hooks and queries are recorded in separate lists, so their order is not checked. (4) `if (child) await stop(child)` removed: the PR's own test does not see it; by reading, the existing e2e-smoke.ts would (it asserts create, stop, drop in order, and the yaarian CI job runs it through test:e2e), so this one is covered elsewhere. Also green: the database name guard loosened to a prefix, admin.end() removed, no version check, mode or chmod removed singly, warmupMinAgeHours ignored. Rated MINOR because no shipped behaviour is wrong. The probes named under test can be taken over as they are.",
+        "test": "projects/yaarian/data/pr203-opus-r1/mutants.mjs; ready replacements in probe-pure.test.ts ('process start time') and probe-db.test.ts ('onProcessStarted throws')",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 120,
+        "title": "Dropping a planned database that was never created, or is already gone, counts as a failure",
+        "evidence": "[ordinary mistake] onDatabasePlanned records the name before CREATE DATABASE, on purpose. If the run ends between the two, or after the DROP but before the note is rewritten, dropIsolatedDatabase rejects with 3D000 'does not exist' (reproduced on Postgres). By reading #204 (stopFromNote): --stop then names a leftover that does not exist, returns 1 and leaves the note as it is, so every further --stop says the same. Nothing is really left and nothing foreign is touched, hence MINOR. Smallest change: DROP DATABASE IF EXISTS, or treat code 3D000 as done.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-db.test.ts, 'drop of a planned database that was never created counts as clean' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-723",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 69,
+        "title": "A damaged note looks exactly like no note, and field types are not checked",
+        "evidence": "[ordinary mistake] readRunNote returns null for a missing file, for a half written one and for another version. #204 turns null into 'No previous phone-test run to stop.' and exit 0, although a backend, a database and LiveKit may still be there (checklist class 10, unknown treated as good). writeRunNote empties the file and then writes it, so a kill or a full disk in between produces this state; the window is very small, hence MINOR. Also, `raw as RunNote` accepts {backend:'x', metro:true, reversePorts:'abc', database:5}. That never leads to something foreign (isSameProcess is false for all wrong shapes tried, and the name guard holds), but by reading, reversePorts:'abc' makes .join throw in #204's stopFromNote after the stops. Suggested: write to a second file and rename it; return 'missing' and 'unreadable' separately; check the fields.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-pure.test.ts, 'a half written note is not the same as no note' and 'fields of the wrong type are refused' (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-724",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 48,
+        "title": "CleanupStack silently drops an entry that is added during or after the clean-up",
+        "evidence": "[ordinary mistake] The loop starts at the last index and only counts down, and activeRun is never reset. An entry pushed while runAll is running, or after it, is neither run nor named as a leftover, also not by a further runAll (reproduced, both cases). By reading #204: its clean-up starts only after the steps have ended, so it does not hit this today; hence MINOR. The class should either run late entries (loop while an entry is not done) or refuse the push with an error.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-pure.test.ts, 'an entry added while the clean-up runs ...' and 'an entry added after the clean-up ...' (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-725",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 60,
+        "title": "One hanging entry keeps all later entries from running",
+        "evidence": "[ordinary mistake] There is no limit on an entry: if its promise never settles, the entries below it never run, nothing is named as a leftover, and a second call waits on the same promise (reproduced). The brief asks only that a FAILING entry does not stop the others, and by reading, the entries of #204 have limits of their own (adb 60 s, LiveKit script 90 s, Metro SIGKILL after 2 s); hence MINOR. A limit for each entry that turns it into a leftover would make this independent of the callers.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-pure.test.ts, 'a hanging entry does not keep the others from running' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-726",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 130,
+        "title": "sanitizeText lets IPv6 addresses, token values and handles through, and damages package names",
+        "evidence": "[ordinary mistake] Unchanged by the filter: fe80::1c2d:3eff:fe4a:5b6c, [2001:db8::42]:17881, 'Authorization: Bearer <opaque>', {\"access_token\":\"...\"}, access_token%3D..., handle=alice_user, Bluetooth names and MAC addresses, home paths, a serial in other letter case. 'secret=s3cr3tvalue' becomes '[redacted-key]=s3cr3tvalue': the word goes and the value stays. Damaged: '@livekit/react-native' and '@expo/metro-config' lose their name, '0.0.0.0:8081' and the version '14.0.0.1' become an address. It does not matter today: #204 prints fixed sentences, and the only foreign text it passes on is the match of /WARNING:.*token/ from our own LiveKit script; Metro and backend output is ignored. So nothing reaches a file or the screen; hence MINOR. It must be closed before S4.4 passes logcat, dumpsys or a LiveKit log through it (design, section 6); a strict list of allowed lines is safer there than this filter.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-pure.test.ts, 'sanitizeText: what gets through' (prints a table)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-727",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 75,
+        "title": "If Postgres closes the admin connection during a run, the process would end without clean-up",
+        "evidence": "[missing context] withBackend holds one admin connection open for the whole run, without an 'error' listener. I ended exactly that session of my own run: the client raises 'Connection terminated unexpectedly' as an uncaught exception, which by default ends Node at once (my probe caught it to be able to go on). Even when caught, the later DROP uses the dead connection and fails, so the database stays (reproduced; I dropped it afterwards). The base commit has the same code, so it does not gate. It matters more now: the end-to-end tests hold the connection for seconds, the phone test for many minutes, and a restart of the shared Postgres is enough. The note for --stop covers it in part. Suggested: an error listener, and a fresh connection for the DROP.",
+        "test": "projects/yaarian/data/pr203-opus-r1/probe-admin-lost.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-728",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 1,
+        "title": "For the review of #204: a failed DROP in withBackend is not named, and the note with the name is erased",
+        "evidence": "[missing context] By reading 93c1fc02 only, not run; the severity is for the #204 review to decide. When withBackend's own clean-up cannot drop the database, it throws 'could not drop run-owned test database <name>'. runPhoneCallTest catches this without looking at it and prints 'Stopped after an unexpected error.'. The failure is in neither CleanupStack, so allLeftovers is empty and the note is overwritten with stopped:true: the name is gone and --stop says there is nothing to stop. The brief requires that a leftover is named with the command that ends it. Second point: a new run writes its note over the note of a crashed run without looking at it; only LiveKit's 'already running' refusal stops that, and not if the container is gone (for example after a restart of Docker).",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
