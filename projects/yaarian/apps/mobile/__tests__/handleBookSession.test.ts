@@ -14,7 +14,7 @@ import { ScopeOwner, type SessionScope } from "../src/sync/sessionScope";
 import { HandleBook, handleBookFor, UNKNOWN_HANDLE } from "../src/viewmodel/handleBook";
 import { FRIEND, makeRequest } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
-import { accountFor, sessionOf, tokenFor } from "../test-support/storageFakes";
+import { accountFor, deferred, sessionOf, tokenFor } from "../test-support/storageFakes";
 import { useLoaderData } from "../test-support/uiHarness";
 
 jest.mock("react", () =>
@@ -51,12 +51,12 @@ function fakeServer() {
   const reads: { token: string; id: string }[] = [];
   const held: { token: string; answer: () => void }[] = [];
   const holding = new Set<string>();
-  const failing = new Map<string, { status: number; error: ApiErrorCode }>();
+  const failing = new Map<string, { status: number; body: unknown }>();
   const window = { start: 0, used: 0 };
 
   const answer = (token: string, id: string): Response => {
     const failure = failing.get(id);
-    if (failure !== undefined) return reply(failure.status, { error: failure.error });
+    if (failure !== undefined) return reply(failure.status, failure.body);
     if (clock.now - window.start >= WINDOW_MS) Object.assign(window, { start: clock.now, used: 0 });
     window.used += 1;
     if (window.used > PROFILE_READS) return reply(429, { error: "rate_limited" });
@@ -155,8 +155,8 @@ describe("the Requests tab under the profile read limit", () => {
     const t = app();
     const scope = t.signIn("A");
     const [gone, limited] = ids(2) as [AccountId, AccountId];
-    t.server.failing.set(gone, { status: 404, error: "not_found" });
-    t.server.failing.set(limited, { status: 429, error: "rate_limited" });
+    t.server.failing.set(gone, { status: 404, body: { error: "not_found" } });
+    t.server.failing.set(limited, { status: 429, body: { error: "rate_limited" } });
     const asked = async () => {
       const tab = openTab(scope.api, scope, "A", [gone, limited]);
       await flush();
@@ -170,6 +170,43 @@ describe("the Requests tab under the profile read limit", () => {
     expect(await asked()).toEqual([gone, limited, limited]);
     clock.now += 10 * WINDOW_MS;
     expect(await asked()).toEqual([gone, limited, limited, limited]);
+  });
+
+  it.each([
+    { name: "a reply that fails the schema (invalid_response)", status: 200, body: { handle: 7 } },
+    { name: "an error code the app does not know", status: 418, body: { error: "teapot" } },
+  ])("asks again after 60 seconds, not sooner, after $name", async ({ status, body }) => {
+    const t = app();
+    const scope = t.signIn("A");
+    const [odd] = ids(1) as [AccountId];
+    t.server.failing.set(odd, { status, body });
+    const open = async () => {
+      const tab = openTab(scope.api, scope, "A", [odd]);
+      await flush();
+      return tab.names();
+    };
+    expect(await open()).toEqual([UNKNOWN_HANDLE]);
+    t.server.failing.delete(odd);
+    clock.now += WINDOW_MS - 1;
+    expect(await open()).toEqual([UNKNOWN_HANDLE]);
+    expect(t.server.reads).toHaveLength(1);
+    clock.now += 1;
+    expect(await open()).toEqual(["from_a"]);
+    expect(t.server.reads).toHaveLength(2);
+  });
+
+  it("asks again for a lookup that has not answered in 60 seconds", async () => {
+    const t = app();
+    t.server.hold(tokenFor("A"));
+    const scope = t.signIn("A");
+    const all = ids(2);
+    openTab(scope.api, scope, "A", all);
+    clock.now += WINDOW_MS - 1;
+    openTab(scope.api, scope, "A", all);
+    expect(t.server.reads).toHaveLength(2);
+    clock.now += 1;
+    openTab(scope.api, scope, "A", all);
+    expect(t.server.reads).toHaveLength(4);
   });
 
   it("looks nothing up without a session scope", async () => {
@@ -269,28 +306,82 @@ describe("HandleBook", () => {
     { name: "rate_limited", failure: new ApiError("rate_limited", 429), reads: 2 },
     { name: "network", failure: new ApiError("network", 0), reads: 2 },
     { name: "internal", failure: new ApiError("internal", 500), reads: 2 },
+    { name: "invalid_response", failure: new ApiError("invalid_response", 200), reads: 2 },
+    { name: "unauthorized", failure: new ApiError("unauthorized", 401), reads: 2 },
+    { name: "unknown code", failure: new ApiError("brand_new" as ApiErrorCode, 418), reads: 2 },
+    { name: "non-ApiError", failure: new Error("boom"), reads: 2 },
     { name: "not_found", failure: new ApiError("not_found", 404), reads: 1 },
-    { name: "invalid_response", failure: new ApiError("invalid_response", 200), reads: 1 },
-    { name: "unauthorized", failure: new ApiError("unauthorized", 401), reads: 1 },
-    { name: "non-ApiError", failure: new Error("boom"), reads: 1 },
+    { name: "invalid_request", failure: new ApiError("invalid_request", 400), reads: 1 },
   ])("makes $reads read(s) in all when asked again a minute after a $name failure", async ({ failure, reads }) => {
     const lookup = failingWith(failure);
     const book = new HandleBook(lookup);
     book.request([FRIEND]);
     await flush();
-    clock.now += WINDOW_MS;
+    clock.now += WINDOW_MS - 1;
+    book.request([FRIEND]);
+    expect(lookup).toHaveBeenCalledTimes(1);
+    clock.now += 1;
     book.request([FRIEND]);
     await flush();
     expect(lookup).toHaveBeenCalledTimes(reads);
   });
 
-  it("never asks twice while a lookup is in flight", () => {
-    const lookup = jest.fn(() => new Promise<{ handle: string }>(() => undefined));
-    const book = new HandleBook(lookup);
-    book.request([FRIEND]);
+  /** A lookup the test answers by hand, one entry of `sent` per read. */
+  function handAnswered() {
+    const sent: ReturnType<typeof deferred<{ handle: string }>>[] = [];
+    const lookup = jest.fn(() => {
+      const answer = deferred<{ handle: string }>();
+      sent.push(answer);
+      return answer.promise;
+    });
+    return { sent, book: new HandleBook(lookup) };
+  }
+
+  /** The id's first read has been pending for a minute, so a second one is out. */
+  function askedTwice() {
+    const t = handAnswered();
+    t.book.request([FRIEND]);
+    clock.now += WINDOW_MS;
+    t.book.request([FRIEND, FRIEND]);
+    expect(t.sent).toHaveLength(2);
+    return { ...t, first: t.sent[0]!, second: t.sent[1]! };
+  }
+
+  it.each([
+    { name: "handle", answer: (first: ReturnType<typeof deferred<{ handle: string }>>) => first.resolve({ handle: "old_name" }) },
+    { name: "not_found", answer: (first: ReturnType<typeof deferred<{ handle: string }>>) => first.reject(new ApiError("not_found", 404)) },
+    { name: "network failure", answer: (first: ReturnType<typeof deferred<{ handle: string }>>) => first.reject(new ApiError("network", 0)) },
+  ])("keeps the newer handle when the first read's $name arrives late", async ({ answer }) => {
+    const t = askedTwice();
+    t.second.resolve({ handle: "new_name" });
+    await flush();
+    answer(t.first);
+    await flush();
     clock.now += 10 * WINDOW_MS;
-    book.request([FRIEND, FRIEND]);
-    expect(lookup).toHaveBeenCalledTimes(1);
+    t.book.request([FRIEND]);
+    expect(t.book.get(FRIEND)).toBe("new_name");
+    expect(t.sent).toHaveLength(2);
+  });
+
+  it("keeps a newer not_found when the first read's handle arrives late", async () => {
+    const t = askedTwice();
+    t.second.reject(new ApiError("not_found", 404));
+    await flush();
+    t.first.resolve({ handle: "old_name" });
+    await flush();
+    clock.now += 10 * WINDOW_MS;
+    t.book.request([FRIEND]);
+    expect(t.book.get(FRIEND)).toBe(UNKNOWN_HANDLE);
+    expect(t.sent).toHaveLength(2);
+  });
+
+  it("does not let a superseded not_found end the newer lookup", async () => {
+    const t = askedTwice();
+    t.first.reject(new ApiError("not_found", 404));
+    await flush();
+    t.second.resolve({ handle: "new_name" });
+    await flush();
+    expect(t.book.get(FRIEND)).toBe("new_name");
   });
 
   it("asks again when the phone's clock was moved back after the failure", async () => {
