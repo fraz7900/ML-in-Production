@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c3dec9ee7d4257b198946372fbfd06aa3ac46a59",
+  "base": "72b3d240fe30c360e459cf2498001daa03b2ec33",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "85f0033d-bfac-4c53-9f7a-a99ce4e639f7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T10:51:44.949387+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS with three MINOR findings at c3dec9ee. No changed admission outcome found in scope. Reviewed 72b3d240..c3dec9ee and ran the unchanged backend at 80f16624 with isolated schemas and stub media. The 28 room-kind and 33 rooms-s4* tests passed. Additional checks covered both people returning after changes, missing results and switch, removal with a listed participant, a restriction or call end committed during the call-row wait, and combined friend refusal priorities. Two additional assertions failed on callee log codes (721). Disabling the missing-friend guard and treating expired restrictions as active each failed the relevant test. Practice pair and request facts are read together after the call lock. The call, session marker and generation are checked separately under that lock. The statement sees changes committed before its snapshot. Later live-call termination belongs to S5. The two friendship assertions are on friend-only paths backed by the FK and 026 kind constraint. The 43 token and 21 join records have identical hashes across the three captures. They mask IDs, times, large values and timeouts, inspect only the video grant and success keys, and do not prove timing equality. Friend SQL and reason order are unchanged by inspection, with an additional schema parse. Compared 403 headers excluding Date and checked generic bodies and fixed log codes. Wrong sessions and expired calls follow different paths, so equal latency is not established. Refused joins have no HTTP error log. No full CI, independent regeneration of all recordings, real LiveKit or latency benchmark. Reproductions kept under data/ per brief.",
+    "findings": [
+      {
+        "id": "F-T-041-721",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 51,
+        "title": "The accepting callee is logged as other_session after the call ends",
+        "evidence": "[ordinary mistake] When expireCall ends a practice call, migration 013 clears accept_session_digest. The callee who accepted now fails sessionAllowed. The shared rule checks that flag before callAccepted, so the log says other_session even on the first request after the deadline. An already-ended call does the same at rooms/mint-precheck.ts:31. The caller gets not_accepted. The PR text describes only the caller case. This is the contract ordering for a missing marker and does not change the public 403 or grant access. Document both outcomes and test them explicitly.",
+        "test": "data/s4b-astra-check.py, Astra deadline first token and normalised headers and Astra both rejoining the call has ended. Both expected not_accepted and got other_session for the callee.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/email-confirmed-at.test.ts",
+        "line": 18,
+        "title": "The scan permits repeated reads of either email flag in eligibility.ts",
+        "evidence": "[ordinary mistake] The global replacement erases every matching expression in the file. A second SELECT of just a.email_confirmed_at IS NOT NULL passes even though the PR describes one combined read. The bare column and the planted writers are still detected. Match the complete two-account expression once, then scan the remainder.",
+        "test": "data/s4b-astra-compare.py, finds no writer at c3dec9ee passes with an additional boolean SELECT and fails with an additional bare-column SELECT.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-723",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms-kind.test.ts",
+        "line": 157,
+        "title": "The practice join tests check denial but never observe removal",
+        "evidence": "[ordinary mistake] The S4b-2 test asserts denied. The roomStub returns an empty participant list, so removeParticipant treats the person as gone and never calls media.remove. The design asks to check removal. A separate run with the participant listed observed the correct removal. Keep a case that checks the room and identity and the subsequent empty list.",
+        "test": "data/s4b-astra-check.py, Astra refusal with listed participant passed. Compare test-room-media.ts and rooms/join-check.ts:296-307.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "80f166246dae2b7cf15eea9257fca5bbb36aa083",
+  "base": "c3dec9ee7d4257b198946372fbfd06aa3ac46a59",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "85f0033d-bfac-4c53-9f7a-a99ce4e639f7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:51:45.015564+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 80f16624. The three privacy tests and four migration/scan tests pass without modifications. The additional consent routes, sockets, refusals and pushes address 541. The new matcher and script extensions address 542 and 543. The titles in 544 were split, but the split lost existing email checks on four responses. An identical synthetic marker failed the old test and passed the new suite. This is a test regression only. No production disclosure was observed. I did not rerun every historical mutant or full CI.",
+    "findings": [
+      {
+        "id": "F-T-041-724",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 189,
+        "title": "Splitting the privacy journey drops the email assertions on four profile and discovery replies",
+        "evidence": "[ordinary mistake] At c3dec9ee the loop put own, theirs, discovery and updated bodies in replies, where the final assertions checked EMAIL_MARKER and the column name. At 80f16624 the loop checks only the creation date and name. The separate journey never receives those four bodies. This breaks the S4a privacy test requirement for account replies, the S4b2 requirement to retain older checks and the PR claim under 544. In a scratch copy I added the synthetic email date to GET /v1/me/profile. The old assertion failed at line 142 and all three new tests passed. Apply leaks(response.body) inside the first test loop while retaining both creation checks.",
+        "test": "data/s4b-astra-compare.py, first two runs. The same profiles.ts copy adds testMarker with value 1998-03-04 to the first ProfileCard.parse reply. old-profile fails on EMAIL_MARKER, account-created-at-privacy passes 3/3.",
+        "decision": null
+      }
+    ]
+  }
+}
