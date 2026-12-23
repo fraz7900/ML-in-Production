@@ -5,7 +5,7 @@ import type { PoolClient } from "pg";
 
 import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
 import { warmedProjection } from "../consent/warmup.js";
-import { dbNow, lockPairKeys, one, setStatementTimeout, shareAccountRows, transact, type Db } from "../db.js";
+import { dbNow, lockPairKeys, one, setStatementTimeout, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
@@ -199,16 +199,14 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     if (!locked) return { outcome: "done" };
     if (locked.work !== "check") return { outcome: "removal", target: targetOf(locked) };
     // lockCall takes these locks in this order with no budget of its own, and a wait per statement could add up to
-    // more than the budget (F-T-019-1201). Take them here, in lockCall's order and modes (A S, P S, the account key share, the
-    // call row FOR UPDATE; never an account FOR UPDATE, T-029 S4), each wait limited to what is left; lockCall then finds
-    // them already held.
+    // more than the budget (F-T-019-1201). Take them here, in lockCall's order and modes (A S, P S, then the call row FOR
+    // UPDATE; no account row lock of any mode, T-029 S5d-1), each wait limited to what is left; lockCall then finds them
+    // already held.
     const parties = await one<{ caller: string; callee: string }>(db, "SELECT caller, callee FROM calls WHERE id = $1", [locked.room_name]);
     if (!parties) throw new JoinCheckError();
     const limit = () => limitWaits(db, deadline);
     await limit();
     await lockPairKeys(db, [parties.caller, parties.callee], "shared", limit);
-    await limit();
-    await shareAccountRows(db, [parties.caller, parties.callee]);
     await limit();
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     await limit();
@@ -367,7 +365,7 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
 
 // A sweep item whose participant already has a pending removal adds no second row, however it got here: a denial, a
 // check that failed closed, or a check row that could not be written (F-T-019-7, F-T-019-2061, F-T-019-2081). Like a
-// denial it looks under the call lock, taken in the decision's order (inbox row, accounts, call), so it cannot race one.
+// denial it looks under the call lock, taken in the decision's order (inbox row, pair keys, call), so it cannot race one.
 async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Promise<boolean> {
   if (!item.id.startsWith(SWEEP_EVENT_PREFIX)) return false;
   // An uncertain intake can still commit. Claim the event even if its row is not visible yet (F-T-019-2121).

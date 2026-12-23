@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { lockCall } from "./calls/routes.js";
-import { lockMembership, lockPairKeys, shareAccountRows, transact } from "./db.js";
+import { lockMembership, lockPairKeys, transact } from "./db.js";
 import { PairLockScenario, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -272,11 +272,11 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect((await posting.promise).statusCode).toBe(201);
   });
 
-  // Join-check re-entry (D-215, S4): the join check holds A S, P S, the account key share (its own until S5d) and the call row when
-  // it calls lockCall, and a mint is already queued behind it. lockCall's keys and call FU are re-acquisitions of locks the check
-  // holds, granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock
-  // held the account rows FOR UPDATE; the schedule and the assertions are unchanged, D-155 item 2.)
-  it("join-check re-entry: lockCall under the keys, account KS and call FU prelock is granted while a mint is queued behind it", async () => {
+  // Join-check re-entry (D-215, S4, S5d-1): the join check holds A S, P S and the call row when it calls lockCall, and a mint is already
+  // queued behind it. lockCall's keys and call FU are re-acquisitions of locks the check holds, granted at once, so the check decides
+  // without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock held the account rows FOR UPDATE and until
+  // S5d-1 their key share; the model follows the real prelock and the assertions are unchanged, D-155 item 2.)
+  it("join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(v, f, id);
     const [joiner, minter] = [s.role("joiner"), s.role("minter")];
@@ -286,7 +286,6 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const join = s.start(() => transact(joiner.pool, async (db) => {
       await lockPairKeys(db, [f.accountId, v.accountId], "shared");
-      await shareAccountRows(db, [f.accountId, v.accountId]);
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
       holding();
       await gate;
