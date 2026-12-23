@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6e8f9bb4-6e22-4662-86f4-98b9b6191f7e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:49:04.211068+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Fresh Opus review of the T-048 design. Verdict: FAIL as a whole (5 MAJOR, 11 MINOR), but nothing needs a new architecture. S1 may start. S2 may start once its brief contains F-T-048-2, 7 and 10. S3 waits for 1, 3, 6 and 8; S4 for 4; S5 for 1 and 5. Run on Postgres 16.16 with the real migrations 001-028, in a schema of my own (dropped afterwards): the design's migration applies with rows and foreign keys present; block first, then replacement: the new account is blocked; two people replaced at once: the new pair is blocked; event sender and renewal against a replacement: no deadlock, no old sign-in left. The hash is enough: an install id is a version 4 UUID (122 random bits), so an unsalted SHA-256 cannot be guessed back. The keys (0,0) and (0, lock_seq) meet no other key in use. SQL and race script: data/t048-opus/.",
+    "findings": [
+      {
+        "id": "F-T-048-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 42,
+        "title": "The server takes any registration as proof that the phone lost its sign-in, so a late one closes the account in use",
+        "evidence": "[ordinary mistake] Harm: a person loses for good an account they are using. Steps: (1) On a bad network the person taps Continue; the request hangs. register() has no deadline and no abort (authController.ts register, client.ts register). (2) They close and reopen the app, which is signed out, and register again. This works and they use the account. (3) The first request now reaches the server. Step 1 finds the account in use, closes it, deletes its sign-in and gives a new one to a connection nobody reads. (4) The app gets our own 401 and erases the key. Reproduced with the SQL of 3.3 (probes.sql, P2): the sign-ins of the account in use go from 1 to 0. Today the late request gets a harmless 409. The same rule lets a copied emulator, or anybody with the install id, close a living account without a question. The design covers only the lost reply (line 39), not the late request. RECOMMENDED: ask first, then compare. If the phone's account is in use, the server closes nothing and answers 409 'conflict' with a header holding a digest of that account's id. The app asks 'This phone already has an account. Close it for good?' and repeats the request with that value in a header. The server closes only if the value still names the phone's living account; a late request names an older one and gets 409. An account that was never used (same definition as F-T-048-3) is replaced without a question, so a lost reply stays easy. Cost, estimated: 40 lines in S3, 60 in S5, one more round trip, no table, no change to RegisterRequest. It leaks only 'this phone has an account', and only to a holder of the install id, who learns that from today's 409 too. An old app gets the 409 of today and closes nothing. Other ways: a flag in the request is cheaper but does not stop the late request; a phone cannot prove that it holds no key; a delay or a way back for some days needs a third state in the sign-in check, two living accounts in one line, and shows friends an account that vanishes and returns (which a block does not do). I would not build that before email.",
+        "test": "S3: (a) register, use the account, then deliver an earlier registration of the same phone: 409 and the account in use keeps its sign-in. (b) Used account, no header: 409 with the value, nothing written. (c) Right value: 201. (d) Never-used account, no header: 201. Settling sentence for 3.1: 'A used account is closed only by a request that names it.'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 58,
+        "title": "After a rollback the README step fails, and a banned or blocked phone has two living accounts",
+        "evidence": "[ordinary mistake] Harm: a banned or blocked person comes back. Steps (probes.sql, P3): (1) The new file is applied, then the server is rolled back. (2) The phone of a banned account registers; the old INSERT succeeds, because the hash is in another column. (3) The new server returns. Its lookup 'install_hash = $1 OR install_id = $2' finds two accounts, one banned and one active, and one() takes whichever comes first. (4) The README step 'run the backfill again' fails: duplicate key value violates unique constraint accounts_install_hash. The same happens for a phone whose account is not banned: two living accounts outside any line, without the copied blocks. The design names step 2 but believes that the backfill repairs it.",
+        "test": "Put a BEFORE INSERT trigger into the S2 file: if install_id is given, store its hash in install_hash and set install_id to NULL. Tried (P4): the old server's own INSERT then refuses the banned phone (its ordinary 409) and stores a new phone only as a hash. The OR lookup, the replacing of plain ids and the README step can go. S2 test: run the INSERT of main against the new tables for a known, a banned and a new phone.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-3",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 66,
+        "title": "The limit of three used accounts counts only profiles, but an account without a profile can already contact people",
+        "evidence": "[missing context] Breaks the accepted rule 'at most three used accounts for each phone in 30 days' (D-350). friends.ts checkCreate asks for a profile only when the prompt has a placeholder, and five of the fixed prompts have none (packages/shared/src/friends.ts, INTRO_PROMPTS: hi_connect, say_salaam, new_here, culture_chat, voice_later). Steps with a changed app or a script: register, send requests without a profile, register again, send again, five accounts a minute and without an end. Somebody who only declines gets the same person again and again as a new one; only a block stops it. Read in the code, not run.",
+        "test": "Define 'used' once: profile_set, or the account has sent or answered a friend request (later also a talk request). S3 test: three accounts that each sent one request and have no profile; the fourth registration gets 429. The same definition serves F-T-048-1.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-4",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 106,
+        "title": "A late block on a closed account shows the blocker which new account is the same person",
+        "evidence": "[ordinary mistake] Contradicts line 110 ('Who learns what: nobody anything'). Harm: somebody who closed an account to get away from X is found again. Steps: (1) O and X are friends; O closes and lives on as S under another handle. (2) X still has O's id, from an open chat or a changed app, and loads discovery. (3) X blocks O. (4) X loads discovery again: exactly S is missing. X now knows S's handle and can look for S from another phone. Reproduced with the discovery query of main: the only difference is the unrelated handle of S. The exception in the design covers friends and pending requests, not discovery, where S is normally seen. S4 test 2 would not find it.",
+        "test": "Make the late block work in one direction: store only (X, O), and let S, as the one who acts, be stopped by a block on any account of S's line: S does not see X in discovery or profile, and S's request to X gets 404. X's own view does not change. The places are few, because chat and calls need a friendship first (and later the talk request of T-041). Cheaper: drop S4 and accept that X blocks S when S writes, with one tap; that must then be told to the user. S4 test: X's discovery before and after the late block is the same.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-5",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 124,
+        "title": "\"Sign out for good\" lets a person believe that the account is gone, but it stays public without an end",
+        "evidence": "[ordinary mistake] Harm: a person who wants to disappear stays findable and can never change that. Steps: (1) The person reads 'Sign out for good?' and 'You will lose your friends and your chats', and agrees. (2) The server deletes only the sign-in; the account stays 'active'. (3) Discovery and profile (profiles.ts) ask for status, adulthood, profile and block, not for a sign-in, so handle, interests and languages stay visible to everybody, friends still see the person and can write. (4) Nobody can reach that account any more, and there is no deletion. Line 180 names this only for a lost phone and as unsolved; here our own text leads people into it. The visible orphan itself is older than this design; the text is new.",
+        "test": "Least: add to the text 'This does not delete your account. Other people can still see your profile.' Better, as a small server slice: discovery and the reading of a profile also ask for a valid sign-in of that account, so a signed-out or expired account disappears by itself. Test: sign out, then another person's discovery and profile read do not find the account.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 158,
+        "title": "S3 test 7 cannot pass in S3 for one of its two orders",
+        "evidence": "[ordinary mistake] 'A block on O while the replacement waits, both orders: N is blocked.' If the replacement commits first, the waiting block writes only (X, O); the new account gets nothing until S4 exists. Run (races.sh, R2): only r2x -> r2o. Block first works (R1).",
+        "test": "In S3 test only the order 'block first'. Move the other order to S4, with the answer chosen for F-T-048-4.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 159,
+        "title": "More existing tests change than the two that the brief would allow",
+        "evidence": "[ordinary mistake] (1) S2: consent-migration.test.ts:46-62 runs all migrations and then expects the plain install ids of two accounts; after S2 they are NULL. The design lists no changed test for S2. (2) S3: in backend.test.ts:271 a registration with the same install id is followed by lines that go on using the first account; if that registration succeeds, its sign-in is dead and the rest of the test fails, not only the one expectation. With F-T-048-1 the expectations need another look: a never-used account is replaced, a used one still gets 409.",
+        "test": "Name consent-migration.test.ts in the S2 brief and the whole test around backend.test.ts:271 in the S3 brief, and run the full suite once before the briefs are fixed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 62,
+        "title": "Two first registrations of a new phone at once: the second is told that the handle is taken",
+        "evidence": "[ordinary mistake] Step 1 finds nothing for either, so both take today's path without a key; the second fails on install_hash and gets 409 (races.sh, R4). The new text for 409 says 'That handle is taken', which is false, and the person now has an account nobody told them about.",
+        "test": "After a conflict on the first path, read once more by hash: if the phone now has an account, continue as for a phone with an account. Test: two first registrations at once with different handles.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-9",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 63,
+        "title": "The key (0, 0) is shared by all test suites in the common test database",
+        "evidence": "[missing context] Advisory keys belong to the database, not to a schema; test-db.ts says so and gives each suite its own range of lock_seq for that reason. (0, 0) is the same for every suite, so a race test that holds it stops the replacements of all suites that run beside it, and a test that looks for a waiter can see somebody else's (lesson 15).",
+        "test": "Keep (0, 0) in production, but let S3's tests watch only their own sessions, or derive the key from current_schema() as admission.test.ts does.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-10",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 67,
+        "title": "No index on sessions(account_id), and expired sign-ins are never removed",
+        "evidence": "[ordinary mistake] 'DELETE FROM sessions WHERE account_id' reads the whole table (P5: Seq Scan with sequential scans switched off), while the server-wide replacement key is held. I found no code that removes expired rows; the discovery condition of F-T-048-5 would need the index as well.",
+        "test": "One line in the S2 migration: CREATE INDEX sessions_by_account ON sessions (account_id).",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-11",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 19,
+        "title": "D-269 wants the changing key and the maximum age decided before the first outside tester; the design moves them behind it",
+        "evidence": "[missing context] D-269 (D-267 a): 'Token rotation and a maximum age are decided with email recovery, before the first outside tester.' Part A is made for the first outside tester, without email. Both conditions cannot hold, and the year makes an old copied key useful for longer. It does not stop S1.",
+        "test": "One logged decision before the first outside tester: either the condition of D-269 moves to the email task, or a maximum age is set now.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-12",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 122,
+        "title": "Several texts are not quite true or not understandable, and three old ones are missing from the list",
+        "evidence": "[ordinary mistake] (1) 'Your account lives only on this phone': only the key does; the account is on our server and stays visible. (2) 'delete the app ... no way back': on an iPhone the key probably survives, so the account may come back by itself, also for the next person with the phone (section 9 says so). (3) 'sign-in' as a noun is unclear to somebody who never had a password. (4) 'You can't make a new account on this phone' names nobody to ask. (5) Not in the list: STORAGE_SAVE_TEXT 'you may need to sign in again next time' (there is no signing in again; the account would be lost), STORAGE_CLEAR_TEXT and SIGN_OUT_UNCONFIRMED_TEXT 'until it expires' (now up to a year). No text gives away a block; 403 tells of a ban, which is intended.",
+        "test": "Suggested: 'Only this phone can open your account. If you sign out or lose the phone, you can't get back in, and we can't help you with that yet.' For a failed save: 'You're in, but this phone couldn't save your account key. If you close the app, you may lose this account.' Put the three old texts into the S5 list.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-13",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 92,
+        "title": "Closing is not deletion for Apple, and the design does not say before which test stage deletion must exist",
+        "evidence": "[missing context] Apple (offering-account-deletion-in-your-app): 'only offering to temporarily deactivate or disable an account is insufficient'; the duty is worded for 'apps submitted to the App Store that support account creation'. Google (answer 13327111) asks for a way in the app and on the web. Neither page read says whether test versions are exempt. Closing breaks nothing that works today, because deletion does not exist at all (docs/store-readiness.md). But closed accounts keep chats, handle and blocks until the deletion task is built, and nothing is planned that removes them after 30 days before that.",
+        "test": "One sentence in section 3.5: 'Before the first tester outside our own team there is at least a way to ask for deletion and a person who does it; before a store review the deletion task is merged.'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-14",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 46,
+        "title": "Copies of the database made before S2 keep the plain install ids",
+        "evidence": "[ordinary mistake] The design says that the leak from the database 'or a backup' is closed by S2. A dump or backup made earlier still holds the ids, and after S3 each of them can close an account. F-T-048-1 does not help against a holder of the id, who can answer the question too.",
+        "test": "README line in S2: dumps and backups from before this file are deleted (by the human) before S3 is switched on.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-15",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 106,
+        "title": "A late block does not say what happens to a practice call or talk request between X and the new account",
+        "evidence": "[missing context] The exception names friends and pending friend requests. With T-041, X and S can be in a practice call or have a talk request without being friends. PROJECT.md: a block ends live calls of that kind. A bare row would leave the call running; ending it would show X that S is the same person. Calls are off today.",
+        "test": "Add talk requests and live calls to the rule chosen for F-T-048-4, and list it among the conditions of T-041 S5.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-16",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-048/design.md",
+        "line": 30,
+        "title": "What gets worse with the year is not said completely",
+        "evidence": "[ordinary mistake] Missing: (1) A phone sold or given away without a reset opens the old owner's account, with friends and chats, and each start renews it. Line 115 tells only of blocks and a ban. (2) A key copied once can now lie unused for up to a year and still work; before, 30 days. (3) A suspended person keeps a valid row and, if the app has not erased the key, comes back by themselves when the suspension ends; if it has (F-T-033-207), the year does not help. The year is decided; this is only about telling the user plainly.",
+        "test": "Add the first two points to line 30 and to the message to the user: 'Sign out before you give the phone away.'",
+        "decision": null
+      }
+    ]
+  }
+}
