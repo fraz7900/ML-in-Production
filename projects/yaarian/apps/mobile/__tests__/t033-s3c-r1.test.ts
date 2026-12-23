@@ -171,6 +171,25 @@ test("482, the other order: \"Sign in again\" while another screen's \"Try again
   expect([one.now().session, two.now().session, p.renewals()]).toEqual([undefined, undefined, 0]);
 });
 
+test("482: a \"Sign in again\" button that is out of date does not sign out a sign-in that was restored since", async () => {
+  const p = phone(async () => unanswered(), signedInAs(30));
+  const { getItem } = p.storage;
+  let unreadable = true;
+  p.storage.getItem = async (key) => {
+    if (unreadable && key === KEY) throw new Error("read");
+    return getItem(key);
+  };
+  const one = await p.show();
+  const two = await p.show();
+  const startOver = two.button("Sign in again");
+  unreadable = false;
+  one.button("Try again")();
+  await flush();
+  startOver();
+  await flush();
+  expect([!!two.now().session, storedAccount(p.storage), p.count("DELETE /v1/session")]).toEqual([true, sessionOf("A").accountId, 0]);
+});
+
 // Point 4 (461): the third screen now reads again by itself, so the two taps that follow come from buttons drawn before
 // it appeared, and do nothing. What is asserted is unchanged: two reads in all, one renewal, one shared session.
 test("a slow restore with overlapping screens, and a retry after its failure, reads twice and renews once", async () => {
