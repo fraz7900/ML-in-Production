@@ -56,4 +56,27 @@ describe("S0-12: calls INSERT and state UPDATE sites", () => {
       text.replace("UPDATE calls SET state = 'ended' WHERE id = $1", "UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'"));
     expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12b/)]));
   });
+
+  it.each([
+    ["safety/routes.ts", "UPDATE calls AS c SET state = 'ended' WHERE c.id = $1", "S0-12b"],
+    ["safety/routes.ts", "UPDATE calls c SET state = 'ended' WHERE c.id = $1", "S0-12b"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state", "S0-12b"],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */", "S0-12b"],
+  ])("F-T-041-405: rejects %s (%s)", (file, sql, prefix) => {
+    const changed = mutated(file, (text) =>
+      `${text}\nasync function rogue(db: { query: (sql: string) => unknown }) { await db.query("${sql}"); }\n`);
+    expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(new RegExp(`^${prefix}`))]));
+  });
+
+  it("F-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS", () => {
+    const changed = mutated("calls/routes.ts", (text) =>
+      text.replace("ON CONFLICT DO NOTHING RETURNING *", "/* ON CONFLICT DO NOTHING */ RETURNING *"));
+    expect(s012(changed).map(({ rule }) => rule)).toEqual(expect.arrayContaining([expect.stringMatching(/^S0-12a/)]));
+  });
+
+  it("F-T-041-406: allows a room write in rooms/ that names state only in WHERE", () => {
+    const changed = mutated("rooms/media.ts", (text) =>
+      `${text}\nasync function helper(db: { query: (sql: string) => unknown }) { await db.query("UPDATE calls SET room_ready_at = NULL WHERE id = $1 AND state = 'accepted'"); }\n`);
+    expect(s012(changed)).toEqual([]);
+  });
 });

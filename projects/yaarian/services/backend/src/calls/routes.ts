@@ -459,6 +459,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("call"), friendshipId, me, callee, ringStart, ringEnd]);
       if (!call) {
+        // If the caller's own call ends between the INSERT and this read, the caller hears receiving_off for a moment; answering conflict instead would give a busy friend away (F-T-041-402).
         const mineBusy = await one(db, "SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND $1 IN (caller, callee) LIMIT 1", [me]);
         throw new HttpError(409, mineBusy ? "conflict" : "receiving_off", true);
       }

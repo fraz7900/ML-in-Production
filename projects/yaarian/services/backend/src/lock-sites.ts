@@ -578,8 +578,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // S0-12 (T-041 S3a, D-292): over calls/, rooms/, safety/, consent/:
   // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
-  // (b) UPDATE calls SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
+  // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
   // Exact known S3b list: fails if a fourth appears OR if any of the three disappears.
+  // Known text-scan limits (D-207, F-T-041-405): SET (state, ...) =, MERGE INTO calls, state of another table, tautologies (state = state, OR true), and duplicate S3b phrase in the actions route.
   if (!legacyFixture) {
     const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
     const KNOWN_S3B = [
@@ -588,14 +589,16 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       { file: "calls/routes.ts", name: "POST /V1/CALLS/:CALLID/ACTIONS", why: "S3b", match: /state <> 'ringing' OR ring_expires_at > clock_timestamp\(\)/i },
     ];
     const seenS3b = new Set<string>();
+    const stripSqlComments = (sql: string) => sql.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ");
     const hasStatePredicate = (text: string) => {
-      const where = text.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
+      const where = text.split(/\bRETURNING\b/i)[0]!.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
       return where.length > 0 && /\bstate\b/i.test(where) && !/\bstate\s*<>\s*'ringing'\s+OR\b/i.test(where);
     };
+    const UPDATE_CALLS_SET = /\bUPDATE\s+(?:ONLY\s+)?(?:\w+\.)?calls(?:\s+(?:AS\s+)?(?!SET\b)\w+)?\s+SET\b/i;
     for (const segment of scope) {
       const statements = sqlStatements(stripComments(segment.text));
       for (const { text } of statements) {
-        const norm = text.replace(/\s+/g, " ").trim();
+        const norm = stripSqlComments(text).replace(/\s+/g, " ").trim();
         if (/\bINSERT\s+INTO\s+(?:\w+\.)?calls\b/i.test(norm)) {
           if (segment.file !== "calls/routes.ts" || segment.name !== "POST /V1/CALLS") {
             out.push(violation("S0-12a INSERT INTO calls outside POST /V1/CALLS", segment, norm.slice(0, 100)));
@@ -603,7 +606,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
             out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));
           }
         }
-        if (/\bUPDATE\s+(?:ONLY\s+)?(?:\w+\.)?calls\s+SET\b[^;]*\bstate\s*=/i.test(norm)) {
+        const setPart = norm.split(/\bWHERE\b/i)[0]!.split(/\bRETURNING\b/i)[0]!;
+        if (UPDATE_CALLS_SET.test(setPart) && /\bstate\s*=/i.test(setPart)) {
           if (!segment.file.startsWith("calls/")) {
             out.push(violation("S0-12b UPDATE calls SET state outside calls/", segment, norm.slice(0, 100)));
             continue;

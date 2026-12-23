@@ -197,6 +197,7 @@ describe.skipIf(skipDbTests)("S3a test 1: exclusion constraint and F-T-041-382 s
     await badPractice("calls_talk_id_shape", { id: "free text" });
     await badPractice("calls_talk_id_shape", { id: `call_${"a".repeat(22)}\n` });
     await badPractice("calls_talk_id_shape", { id: `call_${"a".repeat(21)}` });
+    await badPractice("calls_talk_id_shape", { id: `call_${"a".repeat(65)}` });
     await badPractice("calls_talk_room_sid_shape", { room_sid: "free text" });
     await badPractice("calls_talk_room_sid_shape", { room_sid: "RM_abc\n" });
     await badPractice("calls_talk_room_nonce_shape", { room_nonce: "free text" });
@@ -259,6 +260,8 @@ describe.skipIf(skipDbTests)("S3a test 2: migration 027 upgrade", () => {
       // Unrelated ended call stays untouched.
       const endedCall = makeId("call");
       await insert(s.pool, "calls", friendRow(ab, a!, b!, { id: endedCall, state: "ended" }));
+      // Existing clean-up row on a loser must be reset (stale_sid cleared, retry_at due now, attempts kept).
+      await s.pool.query("INSERT INTO room_cleanup (call_id, stale_sid, attempts, retry_at) VALUES ($1, 'RM_old', 7, now() + interval '1 hour')", [abCall]);
 
       await migrate(s.pool);
       const read = async () => (await s.pool.query<{ id: string; state: string; end_kind: string | null; ended_at: Date | null }>(
@@ -273,13 +276,35 @@ describe.skipIf(skipDbTests)("S3a test 2: migration 027 upgrade", () => {
       expect(byId[efCall]).toMatchObject({ state: "expired", end_kind: null, ended_at: null });
       expect(byId[endedCall]).toMatchObject({ state: "ended", end_kind: null, ended_at: null });
 
-      const cleanups = (await s.pool.query<{ call_id: string }>("SELECT call_id FROM room_cleanup ORDER BY call_id")).rows.map((r) => r.call_id);
-      expect(cleanups.sort()).toEqual([abCall, cdCall, efCall, geCall].sort());
+      const cleanups = (await s.pool.query<{ call_id: string; stale_sid: string | null; attempts: number; due: boolean }>(
+        "SELECT call_id, stale_sid, attempts, retry_at <= clock_timestamp() AS due FROM room_cleanup ORDER BY call_id")).rows;
+      expect(cleanups.map((r) => r.call_id).sort()).toEqual([abCall, cdCall, efCall, geCall].sort());
+      expect(cleanups.find((r) => r.call_id === abCall)).toMatchObject({ stale_sid: null, attempts: 7, due: true });
 
       const afterFirst = await read();
       await migrate(s.pool);
       expect(await read()).toEqual(afterFirst);
     } finally { await s.close(); }
+  }, 60_000);
+
+  it("F-T-041-404: a call being created by the old server while 027 waits is not missed, and nothing deadlocks", async () => {
+    const s = await before027();
+    const old = await s.pool.connect();
+    try {
+      const [a, b, c] = await Promise.all([seedAccount(s.pool), seedAccount(s.pool), seedAccount(s.pool)]);
+      const [ab, bc] = [await seedFriendship(s.pool, a, b), await seedFriendship(s.pool, b, c)];
+      await insert(s.pool, "calls", friendRow(ab, a, b, { state: "ringing", created_at: at(0), ring_expires_at: at(1) }));
+      await old.query("BEGIN");
+      await old.query("SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND caller = $1 FOR UPDATE", [c]);
+      const running = migrate(s.pool);
+      await expect.poll(async () => (await s.pool.query("SELECT 1 FROM pg_locks WHERE NOT granted AND mode = 'AccessExclusiveLock' AND relation = 'calls'::regclass")).rowCount, { timeout: 4000 }).toBe(1);
+      await old.query(`INSERT INTO calls (id, friendship_id, caller, callee, created_at, ring_expires_at)
+        VALUES ($1, $2, $3, $4, clock_timestamp(), clock_timestamp() + interval '1 minute') ON CONFLICT DO NOTHING`, [makeId("call"), bc, b, c]);
+      await old.query("COMMIT");
+      await running;
+      const states = (await s.pool.query<{ state: string }>("SELECT state FROM calls ORDER BY state")).rows.map((r) => r.state);
+      expect(states).toEqual(["expired", "ringing"]);
+    } finally { old.release(); await s.close(); }
   }, 60_000);
 });
 
@@ -464,5 +489,15 @@ describe.skipIf(skipDbTests)("S3a tests 3-5: routes, races, endings, and privacy
     expect(againstPractice.json()).toEqual({ error: "conflict" });
     const row = (await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [practice.id as string])).rows[0];
     expect(row?.state).toBe("accepted");
+  });
+
+  it("F-T-041-403: a caller never waits behind the busy friend's own call", async () => {
+    const [a, b, c] = await s.users(3) as [User, User, User];
+    const [ab, bc] = [await s.callEnabled(a, b), await s.callEnabled(b, c)];
+    expect((await post(s.role("setup"), b, bc)).statusCode).toBe(201);
+    await s.hold(s.role("room"), [["UPDATE calls SET room_retry_at = clock_timestamp() WHERE friendship_id = $1", [bc]]]);
+    const caller = s.role("caller");
+    const verdict = await s.observe(caller, s.role("room"), () => post(caller, a, ab));
+    expect(verdict.kind).toBe("completed");
   });
 });
