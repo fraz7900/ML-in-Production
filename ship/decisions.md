@@ -5125,3 +5125,9 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by a Claude session on claude2: "The user said 'Yes' to adding the folders to the Drive cleaner's protected list. Done". The session made the change; no agent of this project did.
 - Checked by me by reading the file: `mlship/*`, `restic-wsl/*` and `archive/*` are on the list.
 - What it changes: this condition for the first upload of T-046 is met. Still open under H4: the user's nightly restic job. If the cleaner is ever repaired, it needs a new scan first, because an old report does not read the list again.
+
+## D-311 (2026-12-23, 02:57 EST): orchestrator: the ring sweep fix (T-041 S3c) is written by claude3
+
+- The slice comes from F-T-041-401: while LiveKit does not answer, a finished ring can block two people for about 20 seconds. It must be in before calls are switched on.
+- Exception to "new code goes to Helium" (D-237, D-281), reason as in D-306: Gemini has about a quarter of its week left until Dec 28, and the fix passes need it. claude3 (Sonnet) is idle. Reviews stay as they are: fresh Opus and fresh Astra.
+- It reuses an existing worktree, so no new copy of the packages is made. No pull request is opened while GitHub starts no checks (D-308).
