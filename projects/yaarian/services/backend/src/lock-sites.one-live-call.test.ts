@@ -108,6 +108,7 @@ describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => 
     // Two UPDATEs in one statement: both are looked at.
     ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2", [NO_STATE]],
     ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'", [NO_STATE]],
     ["rooms/media.ts", "WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2", [OUTSIDE]],
     // 602: the state is still found as a target anywhere in the SET list.
     ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1", [OUTSIDE]],
