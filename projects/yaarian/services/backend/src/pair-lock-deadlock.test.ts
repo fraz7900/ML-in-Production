@@ -41,8 +41,9 @@ for (const operation of ["block", "request"] as const) {
       const [gate, first, second, third] = [s.role("gate"), s.role("bc"), s.role("ab"), s.role("ca")];
       // Hold A(b) exclusive so B-C and A-B both queue on A(b). A three-way wait behind A(b) is impossible here: A keys are shared,
       // so C->A does not wait behind A-B's shared A(a) and never touches A(b). Its strongest overlap is running C->A while B-C and
-      // A-B are both parked on A(b); at head C->A completes at once (mutant: lockMembership taking A(x) exclusive in argument order
-      // parks A-B holding A(a) exclusive, so C->A couples behind A-B and this assertion goes red).
+      // A-B are both parked on A(b); at head C->A completes at once. Mutant "lockMembership takes A(x) exclusive in argument
+      // order" fails the ShareLock assertions below first; it also parks A-B holding A(a) exclusive, so with those two removed C->A
+      // couples behind A-B and the C->A "completed" assertion goes red.
       const held = await s.hold(gate, [["SELECT pg_advisory_xact_lock(0, $1)", [midSeq]]]);
       const one = await s.park(first, () => membershipHolder(first, b!.accountId, c!.accountId), gate);
       const two = await s.park(second, () => membershipHolder(second, a!.accountId, b!.accountId), gate);
