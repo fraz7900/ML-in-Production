@@ -5326,3 +5326,8 @@ six are the recommended options"). The operator's message, quoted:
 - Not solved by this: somebody who stays away for more than 30 days loses the account. That needs a longer sign-in on the server or a way to recover an account, and is a question for the user before the beta.
 - Backlog: the same care with a 401 for all other signed-in requests, as a slice of its own (F-T-033-384).
 - Together with D-338 this is ONE more pass, then a fresh Opus and a fresh Astra review. If a BLOCKER or MAJOR is open after that, the question goes to the human.
+
+## D-340 (2026-12-23, 05:18 EST): orchestrator: T-041 S4b starts before its base is merged, on claude5
+
+- S4b (who may get a room token and stay in the room, by kind of call) needs S3b (#206) and S4a. Both have passed two reviews; #206 then took in small points (aa65f224) that are not reviewed yet. S4b starts on top of both, so that finished seats are used while GitHub's checks are stopped (D-315). If the review of #206 changes something, S4b takes it in.
+- Exception to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28. A Sonnet on claude5.
