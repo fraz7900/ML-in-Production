@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { s0Violations } from "./lock-sites.js";
 
 const src = fileURLToPath(new URL(".", import.meta.url));
-it.each(["lockPairKeys", "shareAccountRows"])("S0-11 requires the target in %s", helper => {
+it.each(["lockPairKeys"])("S0-11 requires the target in %s", helper => {
   const sources = new Map(readdirSync(src, { recursive: true, encoding: "utf8" })
     .filter(entry => entry.endsWith(".ts") && !/\.test\.ts$|test-|pair-lock-harness|lock-sites\.ts$/.test(entry))
     .map(entry => [entry, readFileSync(src + entry, "utf8")] as const));

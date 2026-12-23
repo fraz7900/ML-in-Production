@@ -18,7 +18,7 @@ import { readServingEra } from "./era.js";
 import { lockLiveCalls } from "./off.js";
 import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentScope } from "./ordering.js";
 import { issueOffer, openReceipt } from "./receipts.js";
-import { warmedProjection } from "./warmup.js";
+import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 
 /**
  * The v3 consent routes (T-030 slice 6a; design #106 section 11 W2/W3; lock-coupling-design section 3; D-182). Mounted only
@@ -110,11 +110,28 @@ async function bothToggles(db: PoolClient, { friendshipId, account, friend }: Pa
   `, [friendshipId, account, friend]))!;
 }
 
-async function sealOffer(db: PoolClient, { scope, arrivedAt }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number) {
-  const owner = (await one<{ generation: string }>(db,
-    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [scope.friendshipId, scope.account]))!;
-  const { receipt } = issueOffer(state, scope.account, owner.generation, scope.era, arrivedAt);
+function sealOffer({ scope, arrivedAt }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number,
+  generation: string) {
+  const { receipt } = issueOffer(state, scope.account, generation, scope.era, arrivedAt);
   return OrderedConsentOffer.parse({ ...state, receipt, era: scope.era, ownVersion });
+}
+
+// Called only under the viewer's consent_owners FOR UPDATE lock (readReply and writeConsent).
+async function ownGeneration(db: PoolClient, { friendshipId, account }: PairScope): Promise<string> {
+  return (await one<{ generation: string }>(db,
+    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]))!.generation;
+}
+
+// One statement, so one snapshot (F-T-030-1901, 1301): the viewer's own_version and generation, both toggles, and warm-up.
+// No row lock is taken; the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
+async function mintFacts(db: PoolClient, { friendshipId, account, friend }: PairScope, { config }: Services) {
+  return (await one<{ own_version: string; generation: string; mine: boolean; friend: boolean; warmed: boolean }>(db, `
+    SELECT own_version::text, generation::text,
+      EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2) AS mine,
+      EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $3) AS friend,
+      ${warmedSql("$1", 4)} AS warmed
+    FROM consent_owners WHERE friendship_id = $1 AND account_id = $2
+  `, [friendshipId, account, friend, ...warmupArgs(config.warmup)]))!;
 }
 
 // The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
@@ -128,21 +145,29 @@ async function ownState(db: PoolClient, services: Services, { scope }: PairReque
 
 async function readReply(db: PoolClient, services: Services, request: PairRequest, writer: string) {
   const rows = await loadOrderedConsent(db, { ...request.scope, warmedUp: false }, writer);
-  return OrderedConsentReply.parse({ offer: await sealOffer(db, request, await ownState(db, services, request), rows.ownVersion), high: rows.high });
+  const state = await ownState(db, services, request);
+  return OrderedConsentReply.parse({ offer: sealOffer(request, state, rows.ownVersion, await ownGeneration(db, request.scope)), high: rows.high });
 }
 
 /**
  * The ordered offer a v3 socket receives for a consent.updated, minted at dispatch for that recipient (D-182 item 4), so
  * every producer (v3 echo, legacy routes, the warm-up edge) reaches a v3 socket with a valid ordered offer. Pair keys and
- * the era fence as a pair request, then plain reads only: no owner or writer row is locked. The TTL counts from the mint.
+ * the era fence as a pair request, then one plain read after the session wait: no owner or writer row is locked. The TTL
+ * counts from the mint.
  */
 export function orderedDelivery(services: Services): V3Delivery {
+  const prepare = async (db: PoolClient, account: string, friendshipId: string) => {
+    const request = await openPairRequest(db, services, friendshipId, account, false, Date.now());
+    return async () => {
+      const facts = await mintFacts(db, request.scope, services);
+      const state = { friendshipId, mine: facts.mine, mutual: facts.mine && facts.friend, warmedUp: facts.warmed };
+      return sealOffer({ ...request, arrivedAt: Date.now() }, state, Number(facts.own_version), facts.generation);
+    };
+  };
   return {
+    prepare,
     async mint(db, account, friendshipId) {
-      const request = await openPairRequest(db, services, friendshipId, account, false, Date.now());
-      const owner = (await one<{ own_version: string }>(db,
-        "SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]))!;
-      return sealOffer(db, request, await ownState(db, services, request), Number(owner.own_version));
+      return (await prepare(db, account, friendshipId))();
     },
   };
 }
@@ -156,7 +181,7 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
   const decision = await decideOrderedConsent(db, scope, rows, update);
   if (decision.kind === "refused") return { status: 409, body: decision.conflict } as const;
   const { mine, mutual, warmedUp, ownVersion } = decision.offer;
-  const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
+  const offer = sealOffer(request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion, await ownGeneration(db, request.scope));
   const state = projectConsentState(id, mine, mutual, warmedUp);
   // After COMMIT (and the W5 release): the notice job decides the rise, never this request (S2b).
   deliver.required(async () => { services.notice?.enqueue(id); });

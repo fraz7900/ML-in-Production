@@ -1,7 +1,8 @@
-// T-029 S5a (safety/**): the report path takes A S, P S and the transitional account KEY SHARE (never an account FOR UPDATE), and
-// reports.call_id references call_refs, so a report's foreign-key check no longer waits on the call row's FOR UPDATE.
+// T-029 S5a/S5d-2 (safety/**): the report path takes A S and P S (no explicit account row lock since S5d-2; the account KEY SHARE
+// comes only from the foreign-key check of the reports INSERT), and reports.call_id references call_refs, so a report's foreign-key
+// check no longer waits on the call row's FOR UPDATE.
 // Rows: H-104 (F's call report parked AFTER its INSERT; V's GET call and V's token complete and equal their idle twins), the
-// report FK against a held call row, the preserved party check, and the lock-order guard that keeps the account KEY SHARE (D-215).
+// report FK against a held call row, the preserved party check, and the ascending A(x) advisory-key order guard (OQ-6).
 import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -147,42 +148,82 @@ describe.skipIf(skipDbTests)("T-029 S5a report path and call_refs (requires comp
   });
 
   describe("no account row lock", () => {
-    // Main's report holds FOR UPDATE on both account rows to its commit. A KEY SHARE (the transitional share, D-215) does not
-    // conflict with FOR NO KEY UPDATE, which is what an own-row writer (call-settings PUT) takes.
+    const probeRows = async (sql: string, args: unknown[]) => {
+      const client = await s.role("probe").pool.connect();
+      try {
+        await client.query("BEGIN");
+        return (await client.query(sql, args)).rowCount;
+      } finally {
+        await client.query("ROLLBACK").catch(() => undefined);
+        client.release();
+      }
+    };
+
+    // Main's report holds FOR UPDATE on both account rows to its commit. Even after INSERT (where PostgreSQL's RI triggers have
+    // taken implicit FOR KEY SHARE on accounts and call_refs), FOR NO KEY UPDATE on both account rows is granted, while a control
+    // probe on the referenced call_refs row fails with 55P03 (its FK KEY SHARE conflicts with FOR UPDATE).
     it("a parked report of F by V leaves both account rows free for FOR NO KEY UPDATE", async () => {
       const { f, v, callId } = await scenario();
       await parkAfterInsert();
       const friend = s.role("friend");
       await s.park(friend, () => report(friend, v, f, callId), s.role("holder"));
-      const probe = s.role("probe");
-      const client = await probe.pool.connect();
-      try {
-        await client.query("BEGIN");
-        await client.query("SET LOCAL lock_timeout = 1500");
-        const taken = await client.query("SELECT 1 FROM accounts WHERE id = ANY($1) FOR NO KEY UPDATE", [[f.accountId, v.accountId]]);
-        expect(taken.rowCount).toBe(2);
-      } finally {
-        await client.query("ROLLBACK");
-        client.release();
-      }
+      expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR NO KEY UPDATE NOWAIT", [[f.accountId, v.accountId]])).toBe(2);
+      await expect(probeRows("SELECT 1 FROM call_refs WHERE id = $1 FOR UPDATE NOWAIT", [callId])).rejects.toMatchObject({ code: "55P03" });
     });
 
-    // D-215 (the order F-T-029-401 and 1641 found): a legacy transaction holds the LOWER account row FOR UPDATE and then wants the
-    // HIGHER one. A report by the higher account of the lower one must queue at the lower row before it holds anything on the higher
-    // one (the account key share in ID order), or its foreign-key checks (reporter, then target) cross the legacy holder in a cycle.
-    it("a legacy account FOR UPDATE holder that goes on to the higher account row does not deadlock with a report by the higher account", async () => {
+    // T-029 S5d-2: parked BEFORE its INSERT (so no FK KEY SHARE has fired yet), the report holds its pair key P shared and NO
+    // account row lock at all, so FOR UPDATE NOWAIT on both account rows is granted. (After INSERT, PostgreSQL's FK KEY SHARE
+    // on accounts always conflicts with FOR UPDATE NOWAIT.) Red before S5d-2 (shareAccountRows causes 55P03).
+    it("a report parked before its INSERT leaves both account rows free for FOR UPDATE NOWAIT", async () => {
+      const { f, v, callId } = await scenario();
+      const [holder, friend] = [s.role("holder"), s.role("friend")];
+      await s.hold(holder, ["LOCK TABLE reports IN SHARE MODE"]);
+      await s.park(friend, () => report(friend, v, f, callId), holder);
+      expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[f.accountId, v.accountId]])).toBe(2);
+      expect(await probeRows(`SELECT 1 FROM (SELECT min(lock_seq) AS lo, max(lock_seq) AS hi FROM accounts WHERE id = ANY($1)) k
+        WHERE pg_try_advisory_xact_lock(k.lo, k.hi)`, [[f.accountId, v.accountId]])).toBe(0);
+    });
+
+    // T-029 S5d-2: a membership change (request accept) parked after locking friend_requests and before inserting friendships
+    // (so no account FK KEY SHARE has fired yet) leaves both account rows free for FOR UPDATE NOWAIT, while holding its
+    // friend_requests row (55P03 control). Red before S5d-2 (lockMembership's shareAccountRows causes 55P03).
+    it("a membership change (accept) parked under its locks leaves both account rows free for FOR UPDATE NOWAIT", async () => {
+      const [a, b] = await s.users(2);
+      const sent = await s.send(s.role("setup"), "POST", "/v1/friend-requests", a, { to: b!.accountId, introPromptId: "new_here" });
+      expect(sent.statusCode).toBe(201);
+      const requestId = sent.json<{ id: string }>().id;
+      const [holder, acceptor] = [s.role("holder"), s.role("acceptor")];
+      await s.hold(holder, ["LOCK TABLE friendships IN SHARE MODE"]);
+      await s.park(acceptor, () => s.send(acceptor, "POST", `/v1/friend-requests/${requestId}/actions`, b, { requestId, action: "accept" }), holder);
+      expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[a!.accountId, b!.accountId]])).toBe(2);
+      await expect(probeRows("SELECT 1 FROM friend_requests WHERE id = $1 FOR UPDATE NOWAIT", [requestId])).rejects.toMatchObject({ code: "55P03" });
+    });
+
+    // D-215 / D-230, re-pointed in S5d-2 (D-155 item 2): no route takes an account FOR UPDATE any more, so the ordering that replaces
+    // the legacy account-row cycle is the account advisory key order A(x) = (0, lock_seq) ascending (OQ-6). A holder takes A(low)
+    // exclusive, waits for the report by the higher account to queue on A(low) (pg_locks assertion), then takes A(high) exclusive.
+    // Mutant "lockPairKeys orders lock_seq DESC" grabs A(high) shared first and deadlocks (40P01).
+    it("an ascending A(x) exclusive holder that goes on to the higher account key does not deadlock with a report by the higher account", async () => {
       const { f, v } = await scenario();
-      const [low, high] = f.accountId < v.accountId ? [f, v] : [v, f];
+      const seqs = (await suite.pool.query<{ id: string; lock_seq: number }>(
+        "SELECT id, lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[f.accountId, v.accountId]])).rows;
+      const [low, high] = seqs.map((row) => (row.id === f.accountId ? f : v)) as [User, User];
+      const [lowSeq, highSeq] = seqs.map((row) => row.lock_seq) as [number, number];
       const holder = s.role("holder");
       const client = await holder.pool.connect();
+      let request: ReturnType<typeof s.start<Reply>> | undefined;
       try {
         await client.query("BEGIN");
         await client.query("SET LOCAL lock_timeout = 4000");
-        await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [low.accountId]);
+        await client.query("SELECT pg_advisory_xact_lock(0, $1)", [lowSeq]);
         const reporter = s.role("reporter");
-        const request = s.start(() => report(reporter, high, low));
+        request = s.start(() => report(reporter, high, low));
         await s.waitBlocked(reporter, holder, request);
-        await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [high.accountId]);
+        const waiting = await suite.pool.query(
+          "SELECT locktype, mode, classid::int8 AS classid, objid::int8 AS objid FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
+          [await s.blockedBackends(reporter, holder)]);
+        expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", classid: "0", objid: String(lowSeq) }]);
+        await client.query("SELECT pg_advisory_xact_lock(0, $1)", [highSeq]);
         await client.query("COMMIT");
         expect((await request.promise).statusCode).toBe(204);
       } finally {

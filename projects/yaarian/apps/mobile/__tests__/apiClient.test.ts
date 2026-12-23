@@ -132,6 +132,22 @@ describe("API client requests", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("encodes multiple discovery interests and languages as repeated keys in order", async () => {
+    const { client, calls } = clientWith(() => jsonResponse({ items: [], nextCursor: null }));
+    await client.discover({ interests: ["cricket", "chess"], languages: ["en", "ur"] });
+    expect(calls[0]!.url).toBe(
+      "https://api.example.test/v1/discovery?interests=cricket&interests=chess&languages=en&languages=ur&limit=20",
+    );
+  });
+
+  it("keeps single discovery filters, cursor and limit in the existing URL format", async () => {
+    const { client, calls } = clientWith(() => jsonResponse({ items: [], nextCursor: null }));
+    await client.discover({ interests: ["cricket"], languages: ["en"], cursor: "cursor_1", limit: 7 });
+    expect(calls[0]!.url).toBe(
+      "https://api.example.test/v1/discovery?interests=cricket&languages=en&cursor=cursor_1&limit=7",
+    );
+  });
+
   it("sends block and report bodies exactly as the contract defines", async () => {
     const { client, calls } = clientWith(() => new Response(null, { status: 204 }));
     await client.block({ accountId: FRIEND });
