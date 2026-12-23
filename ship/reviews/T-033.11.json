@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "d823bc461cee213e72800f14a87585418f0f58af",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6473b6fe-c584-4707-a2e9-e72b9446fc6e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T05:28:26.882629+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at d823bc461cee213e72800f14a87585418f0f58af (round 2, deltas 98fdfee1..25ced85f and 19638312..d823bc46). No open BLOCKER or MAJOR and no new finding. Round 1: F-T-033-21, 22, 23, 24, 81, 83 and 84 are fixed; 82 is not fixed and needs no fix, because the spec sets the expiry to 30 days from now. An expired or deleted session could not be revived in any schedule tried: expiry during the wait for the row lock, between the lock and the UPDATE, and during the limit check; a delete that commits while the renewal waits; and renew, sign-out, renew queued behind a delivery lock (200, 204, 401, row gone). Bodies are refused before the session lookup, the limit and any write: 12 raw HTTP variants per route gave 400 or 415 with no lookup or limit call and an unchanged row. A request with no body and no content type, with or without Content-Length: 0, which is how the app slice (#200) sends both, gave 200 and 204. No test is weaker: both saved reproductions were first committed byte for byte, the later change to F-T-033-81.test.ts only adds lines, test 7 keeps its old assertions, and read-limits.test.ts is byte-identical to the saved pr176-fixed-limits.test.ts, so only the session lookup mock, its import and its restore call were removed. 12 mutants each turn at least one committed test red. The five named test files pass 68/68, and the backend typecheck and eslint on src/auth and read-limits.test.ts are clean. The required CI check 'yaarian' was still pending at this head. Known findings F-T-033-25, 41, 61, 62, 121 and 122 are not repeated; the 415 replies seen here belong to 122.",
+    "findings": [
+      {
+        "id": "F-T-033-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 73,
+        "title": "Renewal revives a session that expired while the UPDATE waited for a row lock held by a delivery",
+        "evidence": "[missing context] The transaction now takes the row FOR NO KEY UPDATE first and tests expires_at > clock_timestamp() in a second statement, so the clock is read after the wait. Probe A passes; without the lock statement it goes red (mutant m1), and also with now() in place of clock_timestamp() (m2). New probes R1 to R5 pass: expiry between the lock and the UPDATE, a delete that commits or rolls back during the wait, renew/sign-out/renew queued behind FOR SHARE, a holder that moves the expiry into the past, and expiry or deletion during the limit check. The transaction locks one sessions row and nothing else, so it cannot form a lock cycle with delivery.ts.",
+        "test": "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts (A); data/fresh/base/src/auth/fresh-probes.test.ts (R1 to R5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 456,
+        "title": "Three wrong implementations of renewal pass all eight tests",
+        "evidence": "[ordinary mistake] All three mutants were run here and each turns test 9 red: the limit counted per session (m9), the limit checked after the UPDATE (m8), and a renewal that extends every session of the account (m12).",
+        "test": "projects/yaarian/services/backend/src/auth/session-routes.test.ts (9)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-23",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 178,
+        "title": "F-T-034-25 is not fixed, although commit 0bf7cd27 names it; F-T-034-23 is fixed",
+        "evidence": "[ordinary mistake] The file has the same git blob (6c408950) as the saved pr176-fixed-limits.test.ts. The 8 removed lines are the lookupSession mock, its import and its mockRestore call; no assertion went with them. With a pool.query planted before the session check in GET /v1/profiles/:accountId (m10), the test 'rejects rate-limited reads before issuing any database query' is now red.",
+        "test": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 19,
+        "title": "The backend README does not list the two new routes",
+        "evidence": "[ordinary mistake] Both routes are in the table, and the text says that renewal keeps the token and that sign-out ends one session and not an active call. The inexact status code for refused bodies is the known F-T-033-122.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-81",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 66,
+        "title": "Both bodyless routes accept unexpected JSON fields",
+        "evidence": "[ordinary mistake] Both handlers start with a check that request.body is undefined (lines 66 and 89). Over raw HTTP, 12 body variants per route (chunked, no content type, octet-stream, form, invalid type, malformed JSON, false, 0, empty string and others) gave 400 or 415, with no call to lookupSession or to the Redis limit and an unchanged row. The same spies do see an accepted request. Moving the check after the lookup (m3) or after the limit (m4), or accepting JSON null (m5), turns the committed file red.",
+        "test": "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts; data/fresh/base/src/auth/fresh-probes.test.ts (R6)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 77,
+        "title": "Renewal can shorten an expiry already more than 30 days away",
+        "evidence": "[missing context] The behaviour is unchanged, and no fix is needed: tasks/T-033.md sets the expiry to 30 days from the database's current time, and registration never issues more than 30 days, so a later expiry can only come from a clock correction or a manual change. Can be closed as working as specified.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 356,
+        "title": "Privacy assertions omit response headers and socket message contents",
+        "evidence": "[ordinary mistake] Test 7 now goes red when the token hash is put in a renewal reply header (m6) or in a socket frame (m11). Its earlier assertions on status codes, reply bodies and log lines are kept. It does not check the other WebSocket handshake headers or the close reason; the finding as filed did not ask for those, and this change does not touch the code that sends them.",
+        "test": "projects/yaarian/services/backend/src/auth/session-routes.test.ts (7)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 138,
+        "title": "The REST check runs before the original expiry",
+        "evidence": "[ordinary mistake] Test 1b waits until the database clock has passed the original expiry and then reads the profile with the same token. It goes red when the renewal extends nothing (m7). Its one-second setup window is the known F-T-033-121.",
+        "test": "projects/yaarian/services/backend/src/auth/session-routes.test.ts (1b)",
+        "decision": null
+      }
+    ]
+  }
+}

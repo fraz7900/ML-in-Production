@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "ab589e9db7c5112150fdda4e4cefacb61fbab3d2",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "a647b09a-cc47-44f9-b132-10cb2a771c20"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:28:27.087871+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #200 at ab589e9d, round 1 (Opus). The two points asked for proof hold: a held or late expiry write never brings an ended session back and never removes a live one (real SessionStore, 4000 random orders with failures), and a hung call request cannot delay the DELETE past 5 s or the local stop at all (real scope, fake clock; sign-out ends at 10 s at most). One MAJOR: sign-out is silent when the server answers without confirming (F-T-033-201), measured against the rule set after the read-back. Five new MINOR and three pre-existing MINOR findings. Verdict FAIL until F-T-033-201 is fixed.",
+    "findings": [
+      {
+        "id": "F-T-033-201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 262,
+        "title": "Sign-out says nothing when the server answered but did not confirm the end of the sign-in",
+        "evidence": "[missing context] drainAndDeleteOnServer returns true only for code \"network\". A 429, 500, 503 with an unreadable body, 404 or a 200 ends on the sign-in screen with error null, although the token may still be valid on the server. The code follows the brief's words (\"could not be reached\"); it is MAJOR against the rule the orchestrator set after the read-back: show the line for anything but 204 or 401. The present text is also untrue for the 5-second timeout: the server may have processed the DELETE, so \"could not reach\" and \"stays valid\" can both be wrong. Proposed text: \"You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.\" Fix: return false on 204 and 401, true on every other outcome; update the constant and the doc comment. Run: copy pr200-support.ts to apps/mobile/test-support/pr200.ts and the test to apps/mobile/__tests__/.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 241,
+        "title": "The server line is lost when the erase fails first and its retry succeeds",
+        "evidence": "[ordinary mistake] eraseStoredSession(null) on the retry resolves serverSignOut to false, and the first result was dropped in the else branch. Offline sign-out, failed erase, retry: state signedOut, error null. The erase message should win only while it is shown. Fix: keep the unconfirmed result in a field until signedOut is published; still send no second DELETE. MINOR because two failures must coincide. Run: copy pr200-support.ts to apps/mobile/test-support/pr200.ts and the test to apps/mobile/__tests__/.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 154,
+        "title": "A renewal that never answers blocks every later renewal until the app restarts",
+        "evidence": "[ordinary mistake] renewSession has no timeout and renewAttempt is cleared only when it settles. Android's React Native OkHttp client, which Expo's fetch uses, has connect, read and write timeouts of 0 (none). In the reproduction one hung request gives 1 renewal in 18 days of foregrounds. The brief says \"try again next time\". A restart cures it, so losing the account needs a process that lives until expiry: MINOR. Fix: pass an AbortSignal with a time limit, as for the DELETE. Run: copy pr200-support.ts to apps/mobile/test-support/pr200.ts and the test to apps/mobile/__tests__/.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 149,
+        "title": "A phone clock 20 to 31 days behind has a range in which a sign-in is never renewed and runs out",
+        "evidence": "[missing context] The 20 and 31 day limits come from the brief. With the clock N days behind, the phone sees N more days than are left, so nothing is sent while the real time left is between 20-N and 31-N days. Reproduced with N=25: someone returns with 5 days left, starts the app daily, no renewal is sent and the server then answers 401, which loses the account. It needs a badly wrong clock and an absence of weeks. Fix: also try once at every app start whatever the stored expiry says (server limit: 10 a minute). Run: copy pr200-support.ts to apps/mobile/test-support/pr200.ts and the test to apps/mobile/__tests__/.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-findings.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-205",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sessionRenewSignOut.test.ts",
+        "line": 92,
+        "title": "Ten guarantees can be removed without any test failing, including the wiring in App.tsx",
+        "evidence": "[ordinary mistake] Twelve test files (312 tests) stay green when each of these is removed: the live check in updateExpiry (M02), the guard after a late renewal reply (M03), the store queue (M04), the immediate local stop when a request hangs (M06), the backward-clock rule (M13), the foreground trigger in App.tsx (M16), the session api passed in App.tsx (M17), the cleanup-record pin (M19), surviving a failed expiry write (M20), and surviving a 5xx on renewal (M21). The new tests copy App.tsx's wiring instead of mounting AppRoot. The code itself is right. pr200-proofs.test.ts and pr200-approot.test.ts catch all ten; adding them closes this.",
+        "test": "ship/reports/review-artifacts/T-033/pr200-proofs.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-206",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 351,
+        "title": "The docs still say the sign-out drain does not wait for the hang-up reply",
+        "evidence": "[ordinary mistake] Line 351 says \"the drain does not await the REST reply\"; finish now waits for it. docs/client-sync.md section 6 also lacks the DELETE after the drain and that registration now waits for it (up to 10 s in total).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-207",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 282,
+        "title": "A suspended account gets 401, and the app then erases its only token",
+        "evidence": "[missing context] The server's session lookup requires accounts.status = 'active', so a suspended account gets 401 on every route, renewal included, and sessionRejected erases the token. If the suspension is lifted the session row may still be valid, but the phone no longer has the token and there is no recovery. Same on the base commit. By reading, not run. Needs a server answer that differs from 401: backlog.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-208",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
+        "line": 97,
+        "title": "A call whose create request is still pending at sign-out is not cancelled",
+        "evidence": "[missing context] In outgoingStarting there is no call id, so hangUp sends no act and finish resolves at once; the late create reply cannot cancel because the controller is destroyed. The other phone rings until the ring expires. The same holds for the corrective read after an accept that wins against the decline. Same on the base commit, and docs/call-lifecycle.md makes the refusal after destroy deliberate. CALL_START_ENABLED and CALL_ACCEPT_ENABLED are false, so users cannot reach it today. By reading, not run. Decide before the switches go on.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-209",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 224,
+        "title": "\"Sign in again\" after a storage read error erases a token the server still accepts, without a DELETE or a line",
+        "evidence": "[missing context] From storageError currentSession() is null, so signOut erases whatever is stored, sends no DELETE and shows no line. After a passing keystore error one tap loses the account, and the button does not say so. Same erase on the base commit. By reading, not run. Suggest a warning on that button: backlog.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

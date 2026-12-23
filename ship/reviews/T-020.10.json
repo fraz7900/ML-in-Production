@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-020",
+  "verdict": "FAIL",
+  "reviewed_head": "bf832024d7248c2ebd5c2d8d8aa4c7a2935a1696",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "cba02725-291b-4020-9280-d9e4f3cf5437"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:28:27.028420+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for PR #167 at bf832024d7248c2ebd5c2d8d8aa4c7a2935a1696 (delta from 25b97645). F-T-020-401 to 404 are fixed: no command in the runbook can stop, start, recreate or remove a shared container, and the LiveKit configuration equals the one of the proven #190 probe container. One new MAJOR, F-T-020-421: step 14 does not name a terminal, and by the runbook's own rule it runs in T3, where LK_ID does not exist. The run's own container then keeps running, its log is not saved, and the next run is refused. Nothing shared is harmed and the fix is a few words, but it breaks step 14's written pass criterion on a normal run, so the rubric gives MAJOR. Four new MINOR (422 to 425). No container was started, stopped or changed; no real docker logs or stop, phone or adb run was done.",
+    "findings": [
+      {
+        "id": "F-T-020-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 47,
+        "title": "A repeated start step leaves the shared LiveKit stopped",
+        "evidence": "[ordinary mistake] The runbook only runs `port` and `ps` on project yaarian. Repeating step 2, a failed `up` and a leftover container were replayed with a fake docker: nothing shared is touched. Changed copies that stop, start or take down a shared service turn check_two_phone_review.py red. The milder rest, a refusal caused by the run's own container, is F-T-020-422.",
+        "test": "projects/yaarian/apps/mobile/scripts/check_two_phone_review.py",
+        "decision": "D-285"
+      },
+      {
+        "id": "F-T-020-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 173,
+        "title": "Step 14 removes whatever is in the project, not this run's container",
+        "evidence": "[ordinary mistake] The only stop is `docker stop \"$LK_ID\"`, with the full ID read right after `up` by project and service label. There is no rm or down. Changing the stop target turns the checks red.",
+        "test": "projects/yaarian/apps/mobile/scripts/check_two_phone_review.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_review.py",
+        "line": 280,
+        "title": "The runbook tests accept dangerous or missing clean-up commands",
+        "evidence": "[ordinary mistake] 17 of 23 changed copies are caught, including every one that stops, starts or removes something shared, a dropped stop, a dropped health filter and a substring configuration match. The six that stay green are in F-T-020-424.",
+        "test": "data/fresh/mutate_r5.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 173,
+        "title": "Clean-up deletes the container before its log is saved",
+        "evidence": "[ordinary mistake] No container is removed any more, so its log stays available, and step 14 saves it before the stop to data/two-phone-livekit.log, which git ignores (.gitignore:3). Problems with that save are F-T-020-421 and 423.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-020-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 173,
+        "title": "Step 14 run in T3 has no LK_ID, so the run's container keeps running and its log is not saved",
+        "evidence": "[ordinary mistake] Section B sets LK_ID as a shell variable in T1. Line 26 says 'T3 for the commands you type', and step 14 starts with a command that needs $A and $B, which exist only in T3. Every other section names its terminal; the docker part of step 14 does not. In T3 the condition '`LK_ID` is set' is false, so the operator skips the save and the stop. If they type the commands anyway, the log file holds only docker's error, the token check prints 0 and `docker stop` fails. The next run then prints REFUSED, and line 67 forbids step 14. This breaks step 14's own pass criterion (log saved, noted container stopped) and line 177 ('always do step 14'). At 25b97645 step 14 used no shell variable for this, so the delta introduced it. Limits of the finding: it works if the operator goes back to T1, the noted ID can be pasted by hand, and nothing shared is affected. The rubric does not weigh harm, so this is MAJOR. The repository tests miss it because test_401 runs both blocks in one shell. Fix: 'in T1 (where `LK_ID` is set), from `projects/yaarian/`'; the saved test passes on a copy with those words.",
+        "test": "data/fresh/test_pr167_opus_r5.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 67,
+        "title": "REFUSED always means 'another run', also when the container is this run's own",
+        "evidence": "[ordinary mistake] Repeating step 2 after it started the container, or starting again after T1 was closed, prints REFUSED. Line 67 then says another run is active and forbids step 14, while line 177 says always do step 14 if this run started a container. No step says who stops a leftover that is still running. MINOR: the runbook never asks for this repeat, the ID was printed, and only this test's own container is affected. Fix: say that if the running container has your noted ID, do step 14; otherwise ask its owner.",
+        "test": "data/fresh/pr167-opus-r5.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 173,
+        "title": "The token check on the saved log is weak",
+        "evidence": "[ordinary mistake] The check finds the development key and an `access_token=` URL. It prints 0 for a token without such a word (`Authorization: Bearer eyJ...`) and 0 for a file that holds only a docker error. The text names no expected value and no action for another number, and the check runs after the file is written, while the brief asked for it before. MINOR: no evidence that LiveKit logs a bare token, the file is local and git-ignored, the key is a public development key and room tokens live at most 60 s. Fix: add `eyJ` to the pattern, say '0 expected; otherwise do not share the file and tell the orchestrator'.",
+        "test": "data/fresh/pr167-opus-r5.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-424",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_review.py",
+        "line": 280,
+        "title": "Six changed copies of the runbook still pass both checks",
+        "evidence": "[ordinary mistake] Both Python checks stay green when the query for the noted ID loses its filters, when that query points at the shared project (step 14 would then stop the shared LiveKit), when the Redis port check, the log save or the token check is removed, and when the backend command uses the shared LiveKit on 7880. The shipped text is correct in all six places. The jest twoPhone tests were not run on these copies. Fix: compare the exact ID query and the backend command in test_403.",
+        "test": "data/fresh/mutate_r5.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-425",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 76,
+        "title": "The runbook does not say what to do when a port is taken",
+        "evidence": "[ordinary mistake] Backend: if 3000 is taken, the backend prints only `startup_failed` (services/backend/src/index.ts), without the port. The override sentence follows the command but does not link to this failure or show `PORT=...`, and Pass 1 still asks port 3000, so another server's /health there can pass. LiveKit: if 17880 or 17881 is taken, step 2 prints an empty `LK_ID=` and the text gives no next step; the main README uses exactly these two ports as its example for a worktree stack. The runbook never tells anyone to stop something. From reading the code and a fake docker, not from a real port clash. Fix: one line for each case.",
+        "test": "data/fresh/pr167-opus-r5.py",
+        "decision": null
+      }
+    ]
+  }
+}

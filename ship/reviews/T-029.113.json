@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "520cb173b39901d2c3ebc5e9a8a1d42384c1501f",
+  "base": "a015ef64f0c0461ce0699ce4437c2208fedd65bd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3d1b91b2-ec7b-4ee7-b97f-42907fbf1c75"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:28:27.149002+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "A #171 e8ecc2ba..a816ce57 PASS. B #184 a015ef64..520cb173 PASS. All four MAJORs and the additional MINOR in T-029.106 and T-029.110 are fixed. No BLOCKER, new finding or regression found. Lines refer to the respective fixed head. Both deltas change only the test scanner and tests.\nLocal origin/main bef638434973cf3369651863598e95f7e7e2f655 has the same scanner as 520cb173. No real SQL wrongly accepted under the reviewed rules found. git grep and a TypeScript literal walk covered the 45 source files in the scan and identified 22 explicit row-lock literals. The only one naming accounts is consent/routes.ts:124, the viewer's own FOR NO KEY UPDATE after the shared key at 123. Removing the key or changing the binding triggers S0-1 and S5d-2. The profile and settings UPDATEs target the viewer. Account inserts have no conflict update. The dynamic table list at consent/era.ts:53,72 excludes accounts. Calls creation takes A/P before C at calls/routes.ts:417-418. Consent C callers reach A/P via offFriendship and keyedActiveFriendship. Membership uses lockMembership and db.ts:195-196 takes exclusive P. Join takes A/P before calls at rooms/join-check.ts:209-211.\nT-041 coverage advice, outside the two deltas. The scan accepted each of these synthetic mutations. S3 calls can delete live_slots before queueRoomCleanup or lock talk_requests before A/P. The existing calls/routes.ts:131-156 updates calls before cleanup and uses expiry order for the batch. S3 needs its own checks for cleanup before the update, ascending call IDs and ordered slot release last. S4 rooms can take a switch FOR SHARE after lockCall or concatenate an accounts read and FOR SHARE from separate strings. Keep the post-wait facts read lock-free. A single literal joining accounts with FOR UPDATE OF c is conservatively refused even if only calls is locked. S5 safety can lock calls in descending ID order before talk_requests. Check request IDs first, then ascending call IDs, cleanup and slots. The current pair block at safety/routes.ts:55-57 lacks ORDER BY but active_call_pair limits it to one live row per pair (001_core.sql:78-79). That protection does not generalize to future bulk enforcement. Add per-path ordering tests for S3-S5.\nVitest on HEAD passed 137 tests in four allowed files. Modified copies under data/t029-astra-d286 passed 30 differential, inventory and mutation tests plus 139 tests across A-tests and current-tests. The initial scratch control omitted S0-1 alongside S5d-2 on the unfiltered query. Corrected the expectation and reran. Static review only. No database, runtime race tests, full suite, CI, remote refresh or exhaustive dynamic SQL evaluation.",
+    "findings": [
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 221,
+        "title": "An imported alias hid an account-locking callee",
+        "evidence": "[ordinary mistake] The prohibited-call walk still expands aliases. The aliased import, multiline import, local aliases, namespace member, chained alias and re-exports all trigger S0-10 and S5d-1 at a816ce57 and on origin/main. Plain reads still pass.",
+        "test": "data/t029-astra-d286/A-tests/lock-sites.aliases.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 175,
+        "title": "ONLY, comma list and JOIN account locks escaped both join rules",
+        "evidence": "[ordinary mistake] At a816ce57 and on origin/main the join mutations with ONLY, comma lists and an unaliased join input trigger S0-10 and S5d-1. Both rules still allow a lock restricted to calls. At 520cb173 the separate global S5d-2 rule rejects a calls-only lock in a literal mentioning accounts.",
+        "test": "data/t029-astra-d286/current-tests/lock-sites.aliases.test.ts",
+        "decision": "D-207"
+      },
+      {
+        "id": "F-T-029-2681",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 271,
+        "title": "An unrelated export can satisfy the required pair-key checks in S0-6 and S0-2",
+        "evidence": "[ordinary mistake] Replacing the required key with job.lock() and exporting an unrelated helper as lock produced no violations at e8ecc2ba. At a816ce57 and on origin/main S0-2 rejects missing exclusive P and S0-6 rejects C before A/P. Both traversals use writtenNames (a816ce57 lines 271 and 293). The job.lock and takeExclusive controls also pass.",
+        "test": "data/t029-astra-d286/lock-sites.alias-sides.test.ts",
+        "decision": "D-259"
+      },
+      {
+        "id": "F-T-029-2682",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 175,
+        "title": "A later comma-list table name can overwrite a visible SQL alias",
+        "evidence": "[ordinary mistake] With accounts AS calls, calls c ... FOR UPDATE OF calls, e8ecc2ba returned no violations. The table map retains both meanings at a816ce57, triggering S0-1, S0-10 and S5d-1. Current main also triggers S5d-2.",
+        "test": "data/t029-astra-d286/lock-sites.alias-sides.test.ts",
+        "decision": "D-207"
+      },
+      {
+        "id": "F-T-029-2721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 539,
+        "title": "An inner WHERE hides an outer FOR UPDATE OF accounts from S5d-2",
+        "evidence": "[ordinary mistake] The filtered friend_requests subquery followed by accounts a and FOR UPDATE OF a passed at a015ef64. At 520cb173 and on origin/main S5d-2 rejects it. Removing the inner WHERE triggers S0-1 and S5d-2 on all three versions. Removing the row lock passes. The two changed calls-only controls now require exactly S5d-2, preserving the other rules' OF checks.",
+        "test": "data/t029-astra-d286/lock-sites.alias-sides.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

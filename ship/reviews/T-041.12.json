@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d3c9d0ba-615b-4742-8c4a-91b96fcb8300"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T05:28:26.953964+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3fd359d472e8e5b92b9309fa8e2eb3a12c5a78c6 (base 95e56380): no findings. Only comments and one test value changed: with comments left out, talk.ts (1878 tokens) and auth.ts (282) are identical to the base, and contracts.test.ts gains only the string \"2026-12-25T12:00:00+02:00\". Every changed sentence was compared with the code. ring: decideRing at creation (calls/routes.ts:364-396), eligibleRing per socket send (:247-263, delivery.ts:436-447), a fresh query and ringIsLive before the VoIP push (:264-292). accept: callee (:495), ringing (:507), no pending clean-up (:509), window again at the UPDATE (:521), repeat by the accepting session (:501-506), other repeats refused (:504, calls/terminal.ts:27-35). token: deadline and capped token expiry (rooms/routes.ts:65-74, 103, 126), accepting session (:52), clean-up (:54, :63), current generation (:82-99). join: every participant_joined is stored and checked (rooms/webhook.ts:76-84, 172-192; rooms/join-check.ts:110-150). talkRequestBindsCall: its input has no status or callId, so it cannot prove the accepted request names this call; this agrees with the facts at talk.ts:175 and :204. Renewal: the UPDATE needs expires_at > clock_timestamp() and sets no maximum age, and DELETE removes the current session (origin/agent/T-033-s2-session-routes at d823bc46). The new test case fails when the renewal field alone or UtcTimestamp itself accepts an offset, and the same field mutation passes without the new case. Considered and not raised: a repeated accept by the accepting session can get a retryable 503 while the room is not ready (calls/routes.ts:536-539); that is a failure to try again, not a refusal, so the sentence holds. Not verified: that LiveKit sends no participant_joined when a connection resumes (not measured, as the PR says). No database test was run.",
+    "findings": []
+  }
+}
