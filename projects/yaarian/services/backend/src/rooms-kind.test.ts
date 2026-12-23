@@ -86,14 +86,16 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
   }
   const refused = (code: CallRefusalReason | "not_accepted") => ({ status: 403, body: { error: "not_accepted" }, code });
 
-  async function join(call: Practice, who: Person, over: { identity?: string; rs?: string } = {}) {
+  // A stored `participant_joined` of this person, still to be decided.
+  async function arrived(call: Practice, who: Person, over: { identity?: string; rs?: string } = {}) {
     const { rows } = await sql(`INSERT INTO call_participants VALUES ($1, $2, $3)
       ON CONFLICT (call_id, account_id) DO UPDATE SET identity = call_participants.identity RETURNING identity`,
     [call.callId, who.accountId, newOpaqueId("cp")]);
     const world = { id: call.callId, sid: call.sid, identity: { callee: (rows[0] as { identity: string }).identity } } as World;
-    const event = await insertJoin(suite.pool, world, over);
-    return processInboxEvent(services, event.id);
+    return (await insertJoin(suite.pool, world, over)).id;
   }
+  const join = async (call: Practice, who: Person, over: { identity?: string; rs?: string } = {}) =>
+    processInboxEvent(services, await arrived(call, who, over));
 
   // What the join check is told, for a participant in the current room.
   async function decide(call: Practice, over: Partial<RoomContext> = {}) {
@@ -225,7 +227,7 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     }
   });
 
-  // The request is parked on the call row lock; what commits meanwhile must count.
+  // The request is parked on its own call row lock; what commits meanwhile must count.
   async function whileParked<T>(call: Practice, request: () => Promise<T>, change: (holder: PoolClient) => Promise<unknown>) {
     const holder = await suite.pool.connect();
     try {
@@ -234,7 +236,8 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
       const { pid } = (await holder.query("SELECT pg_backend_pid() AS pid")).rows[0] as { pid: number };
       let done = false;
       const pending = request().finally(() => { done = true; });
-      for (let turn = 0; !(await sql("SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rowCount; turn += 1) {
+      const parked = "SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid)) AND query LIKE '%FOR UPDATE'";
+      for (let turn = 0; !(await sql(parked, [pid])).rowCount; turn += 1) {
         if (done || turn > 300) throw new Error("the request never waited for the call row");
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
@@ -257,6 +260,7 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
   });
   it.each(commits)("S4b-5: %s committed while the join check waits for its lock wins", async (_reason, change) => {
     const call = await practice();
-    expect(await whileParked(call, () => join(call, call.callee), change(call))).toBe("denied");
+    const event = await arrived(call, call.callee);
+    expect(await whileParked(call, () => processInboxEvent(services, event), change(call))).toBe("denied");
   });
 });
