@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a816ce578bb648e0223a0ac5adfe4741fc23d5dc",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "76de4d25-139d-4cfa-8354-d6f99bcabf39"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-23T00:20:07.422731+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS on detached a816ce578bb648e0223a0ac5adfe4741fc23d5dc for e8ecc2ba..a816ce57. No new findings. Required acquisitions use written names or text matches. Prohibited calls keep alias expansion. S0-5 and S0-8 remain textual. The round 2 reproduction passed against 17903127. Both scanners give zero real-source violations and identical lock targets for all 24 locking statements. All 13 lock-sites test files passed individually with YAARIAN_DB_TESTS=0 (215 passed, one database case skipped). Static delta only. No database, runtime concurrency checks or full CI.",
+    "findings": [
+      {
+        "id": "F-T-029-2681",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 220,
+        "title": "Unrelated exports no longer satisfy required pair-key checks",
+        "evidence": "The saved member-call and unrelated export mutations trigger S0-6 and S0-2 with and without the export. Lines 229–231 preserve the selected name lookup recursively. Required checks at 270–271, 293 and 339 use writtenNames. Prohibitions retain alias expansion.",
+        "test": "data/pr171-r2-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2682",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 175,
+        "title": "A later table name no longer hides an account alias",
+        "evidence": "FOR UPDATE OF calls on accounts AS calls, calls c resolves to both accounts and calls. S0-1, S0-10 and S5d-1 all fire. The new reused-alias and no-OF tests also pass.",
+        "test": "data/pr171-r2-scan.mjs",
+        "decision": "D-207"
+      },
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 221,
+        "title": "The aliased account-lock helper remains detectable",
+        "evidence": "The original holdAccount as hold reproduction still triggers S0-10 and S5d-1. The alias and nonlocking controls pass.",
+        "test": "data/pr171-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 171,
+        "title": "ONLY, comma list and JOIN account locks remain detectable",
+        "evidence": "All three original cases trigger S0-10 and S5d-1. The original script exits 1 solely for the accepted split literal documented at line 413 under D-207.",
+        "test": "data/pr171-scan.mjs",
+        "decision": "D-207"
+      }
+    ]
+  }
+}
