@@ -4860,3 +4860,9 @@ six are the recommended options"). The operator's message, quoted:
 - Answer, verbatim: "2.I'd have them in two days"
 - Channel: relayed by that session.
 - What it changes: both phones are expected about 2026-12-24. T-039 slice S4 (test harness, proof A with one phone, proof B with two) is planned for then. Models, Android versions and headsets are still open.
+
+## D-276 (2026-12-22 22:54 EST): orchestrator, applying D-269: practice calls (T-041)
+
+- The two questions left in the design note, answered with their recommended option: (1) two friends may also start a practice call with each other; each one must still be accepted, and it never replaces the friend-call consent; (2) no call extension in the first version, one mutual extension may be planned later.
+- Spec owner's choices, each on the stricter side of the design: `open` is refused by the rule function until its own task; the person who asked sees one neutral "closed" state for declined, expired, blocked or busy; both people need a confirmed email (D-252) before a practice call, so the feature cannot be switched on before email sign-in exists.
+- The feature stays off until S1 to S6 are merged AND the human gives a separate yes. The plan's legal and age-signal work comes before that yes.
