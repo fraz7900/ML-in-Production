@@ -232,6 +232,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     await pass();
     expect([repair.seen.answered, await state(call)]).toEqual([false, "accepted"]);
     await repair.reply;
+    expect(await record(call.id)).toEqual({ attempts: 0, paused: true }); // cut off after the list, not counted
     expect(await join()).toBe("denied");
     await pass();
     expect(await row("SELECT state, end_kind FROM calls WHERE id = $1", call.id)).toEqual({ state: "ended", end_kind: "blocked" });
