@@ -129,7 +129,7 @@ test.each(["resolve", "reject"] as const)("284 a registration asked for during a
   await h.auth.settled();
   expect(h.auth.getView().state.kind).toBe(outcome === "resolve" ? "signedIn" : "storageError");
   expect(h.auth.token()).toBe(outcome === "resolve" ? seed.sessionToken : null);
-  expect(h.sent.filter((r) => r.url.endsWith("/v1/accounts"))).toHaveLength(0);
+  expect(h.registrations()).toBe(0);
   expect((JSON.parse(h.storage.data.get(KEY)!) as { accountId: string }).accountId).toBe(seed.accountId);
 });
 

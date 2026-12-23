@@ -234,10 +234,12 @@ test("a slow restore with overlapping screens, and a retry after its failure, re
   gate.reject(new Error("read"));
   await flush();
   const retry = two.button("Try again");
+  const over = two.button("Sign in again");
   const three = await p.show();
   retry();
+  over();
   await flush();
-  expect(p.renewals()).toBe(1);
+  expect([p.renewals(), p.count("DELETE /v1/session")]).toEqual([1, 0]);
   expect(two.now().scope).toBe(three.now().scope);
   expect((three.now().session as StoredSession).accountId).toBe(sessionOf("A").accountId);
   expect(p.storage.log.filter((line) => line === `get ${KEY}`)).toHaveLength(2);

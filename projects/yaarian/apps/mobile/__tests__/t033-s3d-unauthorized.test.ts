@@ -139,9 +139,29 @@ test("384 a 401 whose body never ends holds its request for 10 seconds, then fai
   expect(h.renewals()).toBe(2);
 });
 
+test("384 the running app: the renewal is not asked again because of its own 401, however late its body gives up", async () => {
+  jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask", "performance"] });
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }) });
+  const stalled = { status: 401, ok: false, headers: new Headers(), text: () => new Promise<string>(() => undefined) } as unknown as Response;
+  let renewals = 0;
+  // The head of the reply comes after 9 s, so the body gives up after 19 s: the attempt is over and its wait too.
+  const fetchImpl = (async () => {
+    renewals += 1;
+    return new Promise<Response>((resolve) => setTimeout(() => resolve(stalled), 9_000));
+  }) as unknown as typeof fetch;
+  const owner = appOwnerFor(new SessionStore(storage, () => INSTALL_ID), { origins: { http: "https://api.example.test", ws: "wss://api.example.test" }, fetchImpl });
+  owner.screenShown();
+  await flush();
+  await jest.advanceTimersByTimeAsync(40_000);
+  await flush();
+  expect([renewals, owner.auth.getView().state.kind]).toEqual([1, "signedIn"]);
+});
+
 /** The wiring of the running app itself, not the copy in `test-support`. */
-test.each(["the root client", "the scope's client"])("384 the running app: a foreign 401 on %s keeps the sign-in, and ours then ends it", async (which) => {
-  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 5 * DAY) }) });
+test.each(["the root client", "the scope's client"])("384 the running app: a foreign 401 on %s asks our server and keeps the sign-in; ours then ends it", async (which) => {
+  jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask", "performance"] });
+  // Nothing is due, so no check of its own follows the start's unanswered renewal: only a 401 makes the app ask.
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }) });
   const renewals: unknown[] = [];
   let body = "<html/>";
   const fetchImpl = (async (url: string) => {
@@ -152,8 +172,11 @@ test.each(["the root client", "the scope's client"])("384 the running app: a for
   owner.screenShown();
   await flush();
   const api = which === "the root client" ? owner.api : owner.scopes.current()!.api;
+  await jest.advanceTimersByTimeAsync(16_000); // past the wait of the start's attempt
+  expect(renewals.length).toBe(1);
   expect(await failureOf(api.listFriends())).toMatchObject({ code: "network" });
-  expect([owner.auth.getView().state.kind, storage.data.has(KEY), renewals.length]).toEqual(["signedIn", true, 1]); // within 15 s of the start's
+  await flush();
+  expect([owner.auth.getView().state.kind, storage.data.has(KEY), renewals.length]).toEqual(["signedIn", true, 2]);
   body = OURS;
   await failureOf(api.listFriends());
   await owner.auth.settled();

@@ -139,7 +139,7 @@ export class AuthController {
   private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
-  /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
+  /** Bumped whenever a load, sign-out or rejection supersedes an earlier restore. */
   private sessionEpoch = 0;
   /** Kept across failed-erase retries until `signedOut` is published (F-T-033-202). */
   private signOutUnconfirmed = false;
@@ -277,9 +277,8 @@ export class AuthController {
     return elapsedMs - last.elapsedMs < last.waitMs && nowMs - dateMs < last.waitMs;
   }
 
-  /** A new session starts with no attempt made, none running and no check pending. */
+  /** A new session starts with no attempt made and none running; whatever ended the last one cancelled its check. */
   private resetRenewal(): void {
-    this.cancelCheck();
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
   }
@@ -371,7 +370,6 @@ export class AuthController {
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
-      this.sessionEpoch += 1;
       this.hooks.opened(session);
       const generation = (this.saveGeneration += 1);
       this.resetRenewal();
