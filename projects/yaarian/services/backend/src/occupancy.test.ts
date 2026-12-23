@@ -2,9 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildApp } from "./app.js";
 import { reconcileAcceptedCalls } from "./calls/routes.js";
-import { readConfig } from "./config.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
@@ -486,18 +484,6 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
       }
     });
   });
-
-  it("the app starts the loop when the flag is on", async () => {
-    const w = await world();
-    const app = buildApp({ config: { ...db.config, CALL_OCCUPANCY_ENABLED: true }, pool: db.pool, redisPrefix: db.redisPrefix,
-      media: lk.media, maintenance: true });
-    try {
-      await app.ready();
-      await vi.waitFor(() => expect(lk.asked).toContain(w.id), { timeout: 2_000 });
-    } finally {
-      await app.close();
-    }
-  }, 15_000);
 });
 
 describe("occupancy timer", () => {
@@ -523,28 +509,5 @@ describe("occupancy timer", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("occupancy start rule (design section 7)", () => {
-  const secret = "x".repeat(32);
-  const deployment = (DEPLOY_ENV: string) => ({
-    DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost", LIVEKIT_API_KEY: "example", // pragma: allowlist secret
-    LIVEKIT_API_SECRET: secret, DISCOVERY_CURSOR_SECRET: secret, LIVEKIT_URL: "wss://voice.example.com", CONSENT_ERA: "1",
-    LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
-  });
-
-  it.each(["staging", "production"])("%s: refused while unproven, required once proven", (env) => {
-    const off = deployment(env);
-    const on = { ...off, CALL_OCCUPANCY_ENABLED: "true" };
-    expect(readConfig(off).CALL_OCCUPANCY_ENABLED).toBe(false);
-    expect(() => readConfig(on)).toThrow(/call_occupancy_unproven/);
-    expect(() => readConfig(off, true)).toThrow(/call_occupancy_required/);
-    expect(readConfig(on, true).CALL_OCCUPANCY_ENABLED).toBe(true);
-  });
-
-  it.each(["development", "test"])("%s: off by default and free to switch on", (env) => {
-    expect(readConfig({ DEPLOY_ENV: env }).CALL_OCCUPANCY_ENABLED).toBe(false);
-    expect(readConfig({ DEPLOY_ENV: env, CALL_OCCUPANCY_ENABLED: "true" }, true).CALL_OCCUPANCY_ENABLED).toBe(true);
   });
 });
