@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "2b1a12212e511902b80ed0d24e5d7852b52c94c5",
+  "base": "b0c9cdb2788b5bdc895f8925bac4f6c94b3e3e3b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "c0a99c6b-5885-4388-88a4-ff2983497520"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:29:12.944895+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Verdict PASS for A (b0c9cdb2..2b1a1221, the reader of the phone's line and of Android's audio dump). No BLOCKER or MAJOR; 5 MINOR. The line reader takes exactly the locked fields and words, gives back nothing of an invalid line, and only counts it; no text of the dump leaves the dump reader (closed words only). The dump words were compared with Android's published source for 12, 13, 14, 15 and 16: head, recorder line, configuration line, requested mode and communication device fit in all five. One documented line ('no config') is not known to it, which makes a healthy run UNKNOWN, never PASS. Ran: author's tests (31 green, both parts), scripts type check, eslint on the five files, the two jest entries, 17 line texts, 7 dump texts, 15 breakages of the readers. Not verified: a dump of a real phone or of a maker's own Android; bash scripts/check.sh; the whole typecheck, lint and jest suites.",
+    "findings": [
+      {
+        "id": "F-T-039-1101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-audio-dump.ts",
+        "line": 30,
+        "title": "The documented line 'no config' of another app's recorder makes the recording answer unknown and hides our own entry",
+        "evidence": "[missing context] RecordingState.dump() in RecordingActivityMonitor.java prints, in 12 to 16 alike, 'riid N; active? B' and then EITHER the configuration OR '  no config'. trackRecorder() lists a recorder as soon as it is made, and it gets a configuration only when it first starts. Any app that has made but not started a recorder therefore puts this line in the list. The reader stops there: our active entry after it is not read (rule 4 UNKNOWN), and after the call 'no' is never reached (rules 5, 6, 7 UNKNOWN) for as long as that recorder exists, which can be the whole evening. Never a wrong PASS. Suggestion: 'active? false' with 'no config' is a read entry that is not recording; 'active? true' with 'no config' stays unknown; in both cases read on, because a later active entry of ours is a yes. MINOR because the design expects one correction with the real phones; still worth doing before they are used.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, test 1101 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-line.ts",
+        "line": 84,
+        "title": "A line that arrives twice counts as a restart of the app, and a phone time that goes back is not noticed",
+        "evidence": "[ordinary mistake] The format says that n beginning again at 1 means a restart. The reader takes every n that is not larger than the last as one, drops everything after it, and the person reads 'the app was started anew', which is not true if the log was only replayed (for example adb logcat started again after a short loss of the cable). The verdict is UNKNOWN, so not a wrong PASS. The other way round, t is never compared: a restart whose first lines were lost, with n above the last, goes on as the same run, with a wrong delay for every tap. Suggestion: same n and same content: skip; t smaller than the last: restart.",
+        "test": "data/s4-4d1-opus-r1/probes.ts, X5 and H1",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-reading.test.ts",
+        "line": 13,
+        "title": "Protections of the readers that no test holds",
+        "evidence": "[ordinary mistake] Taken out one at a time in a copy, with the tests of both parts, these stay green: strictness of a reading, of a tap and of the transport object (an unknown field would pass; only the phase line is tested with one), energy below 0, 'stopped' with a wrong why, speaker_safe, MODE_IN_CALL. 8 other breakages turn red. The brief asks that each protection turns its test red once; the text says so of 12 without naming them.",
+        "test": "data/s4-4d1-opus-r1/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-audio-dump.ts",
+        "line": 41,
+        "title": "Mode and speaker are answers about the phone, not about our app; the file and the text do not say so",
+        "evidence": "[missing context] Read in Android's source, not seen on a phone. (1) 'Requested mode' is the mode of whichever app owns it (getMode() -> getAudioModeOwnerHandler()); the dump names the owner a few lines later under 'Mode owner'. Another calling app in communication mode would answer 'communication' for us during the call, and hold it after the call (then a wrong FAIL). (2) 'Active communication device' is a kept value: it is refreshed at start, when an app asks for it and when the communication device changes, and names the device for the voice route. If our sound were played on the media route, the loudspeaker could be on while this line says earpiece. Rule 4 leans on the person's ear for that, but no tap asks for it. Suggestion: say both limits in the head of the file and in the text; if cheap, read the package of the mode owner.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-line.ts",
+        "line": 63,
+        "title": "The prefix is found anywhere in the raw text, also inside other text, and a key given twice is taken",
+        "evidence": "[ordinary mistake] 'xYHARNESS1 {valid}' and 'other app said YHARNESS1 {valid}' are taken as lines of ours, and {\"c\":1,\"c\":2} gives call 2. Harmless as long as part 2 lets only the tag ReactNativeJS of our own process through; the reader neither asks for that nor says it. Suggestion: ask for the tag directly before the prefix, or write the condition for part 2 into the head of the file. Half lines, very long lines (10 MB), text after the object, two objects, an array, 1e400 and __proto__ are all refused; the longest line that can occur has about 240 of 400 characters.",
+        "test": "data/s4-4d1-opus-r1/probes.ts, part 'line reader'",
+        "decision": null
+      }
+    ]
+  }
+}

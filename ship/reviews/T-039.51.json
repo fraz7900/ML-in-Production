@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "bf3f1b21ce01e082b9d70743fc857923635489a5",
+  "base": "2b1a12212e511902b80ed0d24e5d7852b52c94c5",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "c0a99c6b-5885-4388-88a4-ff2983497520"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T19:29:13.003003+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Verdict FAIL for B (2b1a1221..bf3f1b21, the verdict). 4 MAJOR, 6 MINOR. PASS comes out although a rule does not hold: End or Block tapped after the call was already over or lost (1111); one of two phones missing, or one phone without anything of the tone peer (1112); a call that the phone itself reports as interrupted, or as ended twice (1113); the second 'I hear' tap after the call had ended (1114). Own model of the seven rules against the code: 21,520 randomly damaged runs, 8,213 PASS, 3,118 of them against the model, all in these classes and in 1115 (one seed; my model is stricter than the design in asking for each phase exactly once). The other direction is good: 23,418 random healthy runs with lines up to 3 s late and dumps up to 1.5 s long gave no FAIL and no UNKNOWN; two narrow false FAILs were found by hand (1116, 1117). Also ran: the author's tests (31 green), scripts type check, eslint on the five files, the two jest entries, 37 breakages of the verdict. Not verified: real phones, real delays of adb, how part 2 will stamp and feed the inputs; bash scripts/check.sh and the whole typecheck, lint and jest suites.",
+    "findings": [
+      {
+        "id": "F-T-039-1111",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 181,
+        "title": "End and Block PASS although the call was already over, or lost, before the tap",
+        "evidence": "[ordinary mistake] Rules 5 and 6: after the tap the call ends and the microphone is released. releasedAfterTap only asks that 'ended' is not too LATE; ended before the tap, and ended with why 'lost', are fine. Reproduced: (a) call 2 is lost on both phones at 410 s, Block is tapped 20 s later: PASS, with the sentence 'phone 1: released 0.1 s after the tap', which is not true; (b) call 1 ends by itself on both phones at 312 s, End is tapped at 320 s: PASS. The server's answers do not help: the call is ended and a new one is refused in both cases. So Block, the safety function, would be recorded as proven on a live call when it was never tried on one. Suggestion: ended must lie at or after the tap (about 1 s of tolerance for the other phone's clock), why must be local on the phone that tapped and remote on the other, and the last dump before the tap must show the microphone on; ended before the tap is UNKNOWN with 'tap Block while you still hear each other', lost is FAIL.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, tests 1111a and 1111b (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1112",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 22,
+        "title": "One phone alone is a PASS: a missing second phone is not noticed, and the tone peer has no input at all",
+        "evidence": "[ordinary mistake] The brief: a missing input is UNKNOWN. The evidence does not say which proof is meant, so a two-phone run from which phone 2 is missing gives PASS in all eight rules. For proof A the design wants the peer to measure the level of what the phone sends, aloud and silent, 'the two must differ clearly', and slice S4.4 names 'a silent phone fails proof A'. The verdict has no field for that and says nothing about it: PASS. This answers point 6: that the one-phone case has no test is not acceptable as it is, because behind the missing test is a wrong PASS. Suggestion: the evidence names the proof; two phones: exactly two streams, otherwise UNKNOWN; tone peer: its measurement is a required input and UNKNOWN until part 2 delivers it.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, test 1112 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1113",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 65,
+        "title": "Only the first 'connected' and the first 'ended' of a call are looked at: an interruption written by the phone is a PASS",
+        "evidence": "[ordinary mistake] Rule 1: the call STAYS connected for 300 s, and a lost connection ends it (D-280). The locked format gives one order: connecting, connected, ended. If the phone writes connected, connecting (100 s), connected (130 s), ended, the verdict says 'connected for 310 s' and PASS. The same if a second ended line of the call says 'lost'. An app that reconnects by itself, against D-280, is exactly what this run should catch. Suggestion: the phases of each judged call must be the expected ones, each once and in order; connecting or connected again, or any 'lost', is FAIL; every other disorder UNKNOWN.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, tests 1113a and 1113b (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1114",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 134,
+        "title": "The second 'I hear the other side' tap counts when it comes after the call has ended, or long before its last minute",
+        "evidence": "[ordinary mistake] Rule 3 asks for a tap in the first and in the last minute. The second one only has to come later than 240 s after the start, with no upper limit. Reproduced: tapped 5 s after the end, which a person who forgot it may well do: PASS, 'heard in the last minute', although nobody confirmed any sound after the first minute. Also a call of 600 s with the tap at second 245 passes, and in such a call the readings may stop at second 296 (probe G1). Suggestion: the tap must lie between connected and the end tap or 'ended', in the last minute before it, with some tolerance for a call a little longer than 5 minutes; the readings must reach to the end of the call.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, tests 1114a and 1114b (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1115",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 179,
+        "title": "A single 'off' within the limit is enough, even when a later dump within the limit shows the microphone on again",
+        "evidence": "[ordinary mistake] Off at 1 s, on again from 1.5 s to 4.4 s, then no dump, or only dumps that were not understood, until 10 s: PASS for rule 5. The last thing seen within the limit was a microphone that was on. MINOR because it needs a microphone that comes back AND a hole in the dumps. Suggestion: the last clear dump within the limit must be 'off', and the dumps between the tap and 10 s may have no hole over 5 s (as in rule 4).",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, test 1115 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1116",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 98,
+        "title": "End tapped one or two seconds early is a FAIL, also when only the other phone is short of 300 s",
+        "evidence": "[missing context] Phone 2 connects 1.5 s after phone 1; End is tapped 301 s after phone 1 connected. Phone 1 has its 300 s, phone 2 has 299: FAIL, 'phone 2: connected for 299 s of 300, ended: remote'. Nothing failed; a person was a moment early, and two failed attempts mean stop and report. The sentence does not say what to do. The design makes a LOST connection a FAIL; it does not speak of a tap that is too early, so this is MINOR. Suggestion: ended local or remote after an End tap, before 300 s: UNKNOWN with 'wait until both phones show 5:10 before you tap End'; lost, or ended without a tap: FAIL.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, test 1116 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1117",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 178,
+        "title": "A dump that hangs for some seconds just after the tap is a FAIL, because only its end is known",
+        "evidence": "[missing context] A dump is stamped when its reading has ended. That is the safe side for 'off', but the wrong side for 'still on': a dump that began 0.3 s after the tap and took 4.4 s shows the microphone on at 4.7 s: FAIL. Ordinary delays do no harm (23,418 random healthy runs, dumps up to 1.5 s long, none wrong), so this needs a stall of about 4 s at that moment. Suggestion: a dump carries the start and the end of its reading; 'still on' counts from the start, 'off' from the end. Part 2 needs to know this before it is built.",
+        "test": "data/s4-4d1-opus-r1/repro.test.ts, test 1117 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1118",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 138,
+        "title": "The received audio energy and the phone's own microphone field are never looked at, and the text does not say so",
+        "evidence": "[missing context] Section 4 names as the source for 'Sound arrives' the growth of the received audio energy, plus the taps; the numbered rule 3 names only the bytes and the taps, and the code follows the rule. With energy 0 in all readings, or mic false in all readings, the verdict is PASS. The bytes are the sum over all candidate pairs, so they may grow without any sound (not measured here). The middle three minutes then rest on no sign of sound at all. Not counted as MAJOR because the numbered rule is met. Question for the owner of the design: should energy that is known and does not grow make rule 3 UNKNOWN, and mic false during the call too? I recommend yes to both.",
+        "test": "data/s4-4d1-opus-r1/probes.ts, E1 and E2",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1119",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.test.ts",
+        "line": 59,
+        "title": "Several limits of the rules can be taken out without a red test",
+        "evidence": "[ordinary mistake] The brief asks for each protection to turn its test red once. Taken out one at a time in a copy, 17 of 37 stay green, among them: 200 s are enough instead of 300 (no test has a call that is only too short); the port is not compared; doubled readings count towards the 48; no recording, or a normal or other mode, during the call is allowed; the first 'I hear' tap at any time; a hole in the readings and readings that do not cover the call; rule 5 without the mode; rule 7 with a dump that was not understood; lost lines in call 2; the last tap instead of the first. The code is right in each of these today. The random test damages in six fixed ways, none of which is one of the four MAJOR findings.",
+        "test": "data/s4-4d1-opus-r1/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1120",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 201,
+        "title": "Some sentences are not plain, or leave out what was judged; one number in the text is off",
+        "evidence": "[ordinary mistake] 'the server says it is not so that it refused a new call' (better: 'after Block the server still allowed a new call'); 'bytesUp grew in every 15 s' is a name from the code, and the PASS sentence of rule 3 mentions neither the other direction nor the taps; 'at most 3 lines lost in a call' does not give the real number; 'connected for 310 s of 300, ended: lost'. A FAIL has no next step (only asked for UNKNOWN, but useful: 'send this result, do not repeat yet'). When no dump was understood, rule 5 advises to 'talk for a few seconds before you tap End', which would not help. The text says 30 script tests for both parts; there are 31.",
+        "test": "data/s4-4d1-opus-r1/say.ts",
+        "decision": null
+      }
+    ]
+  }
+}

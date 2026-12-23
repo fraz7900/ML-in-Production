@@ -5928,3 +5928,9 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Astra e276d480 (codex-personal): PASS at ec2fb1fe, 2 MINOR (F-T-041-921, 922); the Opus review had passed before. S4c can go into group P1 as it is.
 - 921 (a test that would miss a slightly wrong limit) and 922 (one row that stays locked can hold up the closing batch) are repaired with 961 and 962 in the next server slice, 922 before practice calls are switched on.
 - Still missing for P1: the answer to D-431 (S4d), the closing message of the Opus review of S4d, and Astra for T-047 S3.
+
+## D-433 (2026-12-23, 14:29 EST): orchestrator (spec owner): T-039 S4.4d1 after its first review: fix pass 1
+
+- Fresh Opus c0a99c6b (claude5): the readers PASS at 2b1a1221 (5 MINOR, F-T-039-1101 to 1105); the verdict FAIL at bf3f1b21 (4 MAJOR, 1111 to 1114; 6 MINOR, 1115 to 1120): it could say PASS when End or Block was tapped after the call was over, when one phone was missing, or when a call was interrupted.
+- Rulings: 1112 the verdict is told how many phones belong to the run, and the tone peer has an input of its own; 1118 the received sound energy and the phone's own mic field are used.
+- Fix pass 1 by the author (6ce79c9b) after S4.4f, brief T-039/s4-4d1-fix1-brief.md. Then a fresh Opus (F-T-039-1281 to 1300) and a fresh Astra (1301 to 1320) for both parts together.
