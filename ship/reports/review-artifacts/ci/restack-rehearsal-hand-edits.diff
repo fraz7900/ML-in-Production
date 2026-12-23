@@ -1,0 +1,436 @@
+== 12b04aea rehearsal: T-047 S1
+== 153f5bf9 rehearsal: T-047 S2
+== 06fd7484 rehearsal: T-047 S3
+== d837b9aa rehearsal: #197
+== 8ff696d1 rehearsal: #205
+== 72473139 rehearsal: T-041 S3c
+== 662a6dee rehearsal: #206
+== e40596e9 rehearsal: T-041 S4a
+== 9f0af88a rehearsal: T-041 S4b
+== 161c5719 rehearsal: T-041 S4b2
+== ac4be7fc rehearsal: T-041 S4e
+== a970e360 rehearsal: T-041 S4c
+== 200a7df1 rehearsal: T-041 S4d (19377682)
+
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index 9fbbac5f..69facf94 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -6,13 +6,8 @@ import pino from "pino";
+ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+-<<<<<<< a970e360 (rehearsal: T-041 S4c)
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed",
+->>>>>>> 19377682 (fix(yaarian): T-041 S4d a visit before the first look makes the next one a return (F-T-041-1081))
++  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+@@ -82,13 +77,10 @@ export function createLogging(write: (line: string) => void) {
+       logger.warn({ [key]: { error: code } });
+     },
+     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+-<<<<<<< a970e360 (rehearsal: T-041 S4c)
+     warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
+     /** Fixed code and fixed reason only: never a call, account, handle or language. */
+     warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+-=======
+     warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+->>>>>>> 19377682 (fix(yaarian): T-041 S4d a visit before the first look makes the next one a return (F-T-041-1081))
+     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
+     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
+   };
+== 2e68b772 rehearsal: T-041 S4d (caa0299e)
+== f5d8029d rehearsal: T-041 S5a
+
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/app.ts
+index 645d494b..126fdbef 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -229,17 +229,6 @@ export function buildApp(options: Options = {}) {
+   let noticeTimer: NodeJS.Timeout | undefined;
+   let ringTimer: NodeJS.Timeout | undefined;
+   let ringSweep: Promise<void> | undefined;
+-<<<<<<< 2e68b772 (rehearsal: T-041 S4d (caa0299e))
+-=======
+-  let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+-  let occupancyClosed: Promise<void> | undefined;
+-  // onClose waits for the open requests first, so the loop is stopped here (F-T-041-862): no question and no end from
+-  // now on, and an onReady hook that is still under way does not start it. Awaited in onClose.
+-  app.addHook("preClose", async () => {
+-    closing = true;
+-    occupancyClosed = occupancyLoop?.close();
+-  });
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+   if (options.maintenance) {
+     app.addHook("onReady", async () => {
+       await redis.ping();
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index 30d114db..69facf94 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -7,12 +7,7 @@ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-<<<<<<< 2e68b772 (rehearsal: T-041 S4d (caa0299e))
+   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused",
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+@@ -82,16 +77,10 @@ export function createLogging(write: (line: string) => void) {
+       logger.warn({ [key]: { error: code } });
+     },
+     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+-<<<<<<< 2e68b772 (rehearsal: T-041 S4d (caa0299e))
+     warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
+     /** Fixed code and fixed reason only: never a call, account, handle or language. */
+     warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+     warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+-=======
+-    warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+-    /** Fixed code and fixed reason only: never a call, account, handle or language. */
+-    warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
+     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
+   };
+== dc9a13ca rehearsal: T-041 S5b
+== 36151e32 rehearsal: T-041 S5c1
+
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/app.ts
+index 709c5f40..bc9c23f3 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -160,7 +160,6 @@ export function buildApp(options: Options = {}) {
+   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
+   app.get("/health", async () => ({ ok: true }));
+   app.get("/healthz", async () => ({ ok: true }));
+-<<<<<<< dc9a13ca (rehearsal: T-041 S5b)
+   let closing = false;
+   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+   let occupancyClosed: Promise<void> | undefined;
+@@ -170,7 +169,7 @@ export function buildApp(options: Options = {}) {
+   app.addHook("preClose", async () => {
+     closing = true;
+     occupancyClosed = occupancyLoop?.close();
+-=======
++  });
+   // The loop that ends what may not go on (T-041 S5c1). Stopping it is the first thing a close does, so this hook stays
+   // above registerEvents: its preClose can wait on a hanging connection (F-T-041-862).
+   let closeRequested = false;
+@@ -179,7 +178,6 @@ export function buildApp(options: Options = {}) {
+   app.addHook("preClose", async () => {
+     closeRequested = true;
+     mustEndClosed = mustEnd?.close();
+->>>>>>> c7c03b5d (fix(yaarian): T-041 S5c1 one warning a minute while passes fail)
+   });
+   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
+   registerAuth(app, pool, services.rate);
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index 99a6bdc5..6c1a74cf 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -7,12 +7,7 @@ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-<<<<<<< dc9a13ca (rehearsal: T-041 S5b)
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "call_must_end_failed",
+->>>>>>> c7c03b5d (fix(yaarian): T-041 S5c1 one warning a minute while passes fail)
++  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed",
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+== a784310e rehearsal: T-041 S5d
+== 6317df99 rehearsal: #200
+== 59bcd7f6 rehearsal: T-033 S3b
+== 850e4b6c rehearsal: T-033 S3c
+== 65bf4354 rehearsal: T-033 S3d
+
+diff --git a/projects/yaarian/apps/mobile/docs/call-lifecycle.md b/projects/yaarian/apps/mobile/docs/call-lifecycle.md
+remerge CONFLICT (content): Merge conflict in projects/yaarian/apps/mobile/docs/call-lifecycle.md
+index bfb5c2e7..d9d23057 100644
+--- a/projects/yaarian/apps/mobile/docs/call-lifecycle.md
++++ b/projects/yaarian/apps/mobile/docs/call-lifecycle.md
+@@ -216,13 +216,9 @@ request by the remaining budget. A 429 may retry only with a valid `Retry-After`
+ the greater of that delay and the scheduled backoff. An absent or invalid hint, or one beyond budget,
+ ends the attempt with a fixed rate-limit notice. Expose the header only through the token adapter's typed
+ error. Other 4xx are terminal, including missing call, invalid request, conflict, ended/expired or no longer
+-<<<<<<< 850e4b6c (rehearsal: T-033 S3c)
+ eligible responses. Every 403, whatever its code, means the call is over for this phone and reads "The call ended.":
+ the route answers `not_accepted` after a hang-up and `not_friends` after a block, and the two must not read
+-differently (F-T-041-781). A 401 destroys the scope. Schema, URL, lifetime and signaling
+-=======
+-eligible responses (including `not_accepted`). Our server's 401 destroys the scope; any other 401 is a transport failure. Schema, URL, lifetime and signaling
+->>>>>>> 9449668d (wip(mobile): drop two guards without effect, tighten three tests (T-033 S3d part 3, 503, 521-523))
++differently (F-T-041-781). Our server's 401 destroys the scope; any other 401 is a transport failure. Schema, URL, lifetime and signaling
+ policy failures are terminal. Exhaustion tears down once. No retry can start at or beyond the budget, after
+ a terminal event or for a retired generation. At most one accepted token advances the room to connect.
+ 
+== 445f2d5f rehearsal: T-033 S3e
+
+diff --git a/projects/yaarian/apps/mobile/src/SignedInApp.tsx b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
+remerge CONFLICT (content): Merge conflict in projects/yaarian/apps/mobile/src/SignedInApp.tsx
+index d5fd53c7..8d920a48 100644
+--- a/projects/yaarian/apps/mobile/src/SignedInApp.tsx
++++ b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
+@@ -82,11 +82,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
+   const onOnlineRef = useRef(onOnline);
+   onOnlineRef.current = onOnline;
+   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+-<<<<<<< 65bf4354 (rehearsal: T-033 S3d)
+-  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
+-  const callLayer =
+-    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
+-=======
+   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
+   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
+   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+@@ -94,9 +89,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
+     () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
+     [outbox, reloadFriends],
+   );
++  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
+   const callLayer =
+-    scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
+->>>>>>> ef354c3e (fix(mobile): replace a failed report only for the same message or call (T-033 S3e fix 4, 661, D-370))
++    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
+ 
+   useEffect(
+     () =>
+diff --git a/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx b/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
+remerge CONFLICT (content): Merge conflict in projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
+index 62d61230..88146318 100644
+--- a/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
++++ b/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
+@@ -1,10 +1,5 @@
+-<<<<<<< 65bf4354 (rehearsal: T-033 S3d)
+-import type { CallId, Friendship } from "@yaarian/shared";
+-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+-=======
+ import type { AccountId, CallId, Friendship } from "@yaarian/shared";
+-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+->>>>>>> ef354c3e (fix(mobile): replace a failed report only for the same message or call (T-033 S3e fix 4, 661, D-370))
++import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+ import { AppState } from "react-native";
+ 
+ import { callRuntimeFor, type CallScopeOptions } from "../calls/callScope";
+@@ -13,11 +8,8 @@ import { createSnapshotStore } from "../calls/snapshotStore";
+ import type { ApiClient } from "../api/client";
+ import type { SessionScope } from "../sync/sessionScope";
+ import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
+-<<<<<<< 65bf4354 (rehearsal: T-033 S3d)
+ import { nextPeerLabel, UNKNOWN_FRIEND, type PeerLabel } from "../viewmodel/peerLabel";
+-=======
+ import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
+->>>>>>> ef354c3e (fix(mobile): replace a failed report only for the same message or call (T-033 S3e fix 4, 661, D-370))
+ import { CallOverlay } from "./CallOverlay";
+ import { SafetyPanel } from "./ReportPanel";
+ 
+@@ -41,31 +33,22 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices =
+   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
+   useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
+   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
+-<<<<<<< 65bf4354 (rehearsal: T-033 S3d)
+-  /** F-T-015-710: a failed Block ends the call locally and unmounts the panel, so its notice lives here, fenced to that ended slot. */
+-  const [blockFailure, setBlockFailure] = useState<{ runtime: CallRuntime; gen: number } | null>(null);
+-  /** F-T-041-822: keep the shown peer handle until the call screen closes so a block removal never falls back. */
+-  const keptPeer = useRef<PeerLabel | null>(null);
+-  const shown = runtime !== null && snapshot !== null && snapshot.phase !== "idle" && snapshot.overlay;
+-  const found = shown ? friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle : undefined;
+-  keptPeer.current = nextPeerLabel(keptPeer.current, shown ? snapshot.peerId : null, found, shown);
+-  if (!shown) return null;
+-
+-  const peerLabel = keptPeer.current?.name ?? UNKNOWN_FRIEND;
+-  const blockFailed = blockFailure !== null && blockFailure.runtime === runtime && blockFailure.gen === snapshot.gen && snapshot.phase === "ended";
+-=======
+   /**
+    * F-T-015-710: a failed Block ends the call locally and unmounts the panel, so the ended call says it. It is kept with
+    * the session, fenced to that ended slot, so that a screen built again still says it (F-T-033-582).
+    */
+   const outbox = safetyOutboxFor(scope);
+   const saidOnCall = useSyncExternalStore(outbox?.subscribe ?? (() => noop), outbox?.getSaidOnCall ?? (() => null));
++  /** F-T-041-822: keep the shown peer handle until the call screen closes so a block removal never falls back. */
++  const keptPeer = useRef<PeerLabel | null>(null);
++  const shown = runtime !== null && snapshot !== null && snapshot.phase !== "idle" && snapshot.overlay;
++  const found = shown ? friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle : undefined;
++  keptPeer.current = nextPeerLabel(keptPeer.current, shown ? snapshot.peerId : null, found, shown);
+   if (runtime === null || snapshot === null) return null;
+ 
+-  const peerHandle = friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle ?? null;
++  const peerHandle = keptPeer.current?.name ?? null;
+   const peerLabel = peerHandle ?? UNKNOWN_FRIEND;
+   const blockFailed = saidOnCall !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
+->>>>>>> ef354c3e (fix(mobile): replace a failed report only for the same message or call (T-033 S3e fix 4, 661, D-370))
+   const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
+   if (model === null) return notices;
+ 
+== 51d3849c rehearsal: T-033 S3f
+== 647c2153 rehearsal: T-048 S1+S2
+== 394aacdf rehearsal: T-048 S3a
+== 88a92ae2 rehearsal: T-048 S3b
+
+diff --git a/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts b/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts
+index 86c0b152..fa83c7b7 100644
+--- a/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts
++++ b/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts
+@@ -234,13 +234,10 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
+     ["the replacement key elsewhere", "db.ts", taking("0, 0")],
+     ["a key passed as two values", "chat.ts", taking("$1, $2")],
+     ["two values with casts", "db.ts", taking("$1::int, $2::int")],
+-<<<<<<< 394aacdf (rehearsal: T-048 S3a)
+     ["a value and a column (F-T-048-166)", "chat.ts", taking("$1, a.lock_seq")],
+     ["two columns", "chat.ts", taking("a.lock_seq, b.lock_seq")],
+     ["a CAST of a value", "chat.ts", taking("CAST($1 AS int), $2")],
+     ["a negated value outside its helper", "chat.ts", taking("-$1::int, $2::int")],
+-=======
+->>>>>>> fa1db22e (docs(yaarian): T-048 S3b what carries over, the limit, and calls of a closed account (F-T-048-123, 126))
+     ["upper case", "chat.ts", taking("0, 0", "PG_ADVISORY_XACT_LOCK")],
+   ])("rejects %s", (_, file, code) => {
+     expect(found(append(file, code))).toEqual([file]);
+diff --git a/projects/yaarian/services/backend/src/lock-sites.ts b/projects/yaarian/services/backend/src/lock-sites.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/lock-sites.ts
+index bdf80991..a8b474f6 100644
+--- a/projects/yaarian/services/backend/src/lock-sites.ts
++++ b/projects/yaarian/services/backend/src/lock-sites.ts
+@@ -57,7 +57,6 @@ const NOTICE_KEY = "lockNoticeKey";
+ const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
+ const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
+ const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+-<<<<<<< 394aacdf (rehearsal: T-048 S3a)
+ // T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
+ const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
+ // Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
+@@ -73,14 +72,6 @@ const SHARED_REPLACEMENT = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock_
+ // session lock on the line of a function declaration, which S0-5 passes over.
+ const EXCLUSIVE_TWO_INTS = new RegExp(
+   String.raw`pg_(?:try_)?advisory_xact_lock\s*\((?!${ZERO},)(?:[^(),]|\((?:[^()]|\([^()]*\))*\))*,`, "gi");
+-=======
+-// T-048 S3a: every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is
+-// the replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
+-const EXCLUSIVE_ZERO = /pg_(?:try_)?advisory_xact_lock\s*\(\s*0(?:::\w+)?\s*,\s*([^),:]+)/gi;
+-// The same with both ints passed as values, the way lockPairKeys writes its key, which may be 0 as well (F-T-048-124).
+-// Not seen: an int built into the SQL text.
+-const EXCLUSIVE_VALUES = /pg_(?:try_)?advisory_xact_lock\s*\(\s*\$\d+(?:::\w+)?\s*,\s*\$\d+/i;
+->>>>>>> fa1db22e (docs(yaarian): T-048 S3b what carries over, the limit, and calls of a closed account (F-T-048-123, 126))
+ // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
+ const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
+ const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
+@@ -602,7 +593,6 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
+       out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
+     }
+   }
+-<<<<<<< 394aacdf (rehearsal: T-048 S3a)
+   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
+   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
+   const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY];
+@@ -611,11 +601,6 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
+     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
+     if (twoInts(source) > inHelpers) {
+       out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
+-=======
+-  for (const segment of all.filter((s) => EXCLUSIVE_VALUES.test(stripComments(s.text)))) {
+-    if (segment.file !== "db.ts" || segment.name !== "lockPairKeys") {
+-      out.push(violation("T-048 exclusive key passed as two values outside lockPairKeys", segment, segment.name));
+->>>>>>> fa1db22e (docs(yaarian): T-048 S3b what carries over, the limit, and calls of a closed account (F-T-048-123, 126))
+     }
+   }
+   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
+== dace72af rehearsal: T-048 S4
+== 9973ef42 rehearsal: T-048 S4b
+
+diff --git a/projects/yaarian/services/backend/src/lock-sites.ts b/projects/yaarian/services/backend/src/lock-sites.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/lock-sites.ts
+index 04e50a28..a8b474f6 100644
+--- a/projects/yaarian/services/backend/src/lock-sites.ts
++++ b/projects/yaarian/services/backend/src/lock-sites.ts
+@@ -57,7 +57,6 @@ const NOTICE_KEY = "lockNoticeKey";
+ const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
+ const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
+ const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+-<<<<<<< dace72af (rehearsal: T-048 S4)
+ // T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
+ const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
+ // Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
+@@ -73,15 +72,6 @@ const SHARED_REPLACEMENT = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock_
+ // session lock on the line of a function declaration, which S0-5 passes over.
+ const EXCLUSIVE_TWO_INTS = new RegExp(
+   String.raw`pg_(?:try_)?advisory_xact_lock\s*\((?!${ZERO},)(?:[^(),]|\((?:[^()]|\([^()]*\))*\))*,`, "gi");
+-=======
+-// T-048 S3a: every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is
+-// the replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
+-const EXCLUSIVE_ZERO = /pg_(?:try_)?advisory_xact_lock\s*\(\s*0(?:::\w+)?\s*,\s*([^),:]+)/gi;
+-// Every other exclusive transaction key with two ints, however they are written (F-T-048-124, 166): a first int not
+-// written as 0, then a comma. Such a key may still be (0, x), so it belongs to one of the helpers of db.ts below.
+-const EXCLUSIVE_TWO_INTS =
+-  /pg_(?:try_)?advisory_xact_lock\s*\((?!\s*0(?:::\w+)?\s*,)(?:[^(),]|\((?:[^()]|\([^()]*\))*\))*,/gi;
+->>>>>>> ad974aec (fix(yaarian): T-048 the S3b review's findings (F-T-048-161 to 164, 166))
+ // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
+ const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
+ const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
+@@ -604,12 +594,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
+     }
+   }
+   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
+-<<<<<<< dace72af (rehearsal: T-048 S4)
+   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
+   const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY];
+-=======
+-  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, "lockAccountForStatus"];
+->>>>>>> ad974aec (fix(yaarian): T-048 the S3b review's findings (F-T-048-161 to 164, 166))
+   const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
+   for (const [file, source] of sources) {
+     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
+== 8c897b8a rehearsal: T-048 S6
+== 3058fce7 rehearsal: T-048 S7
+
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/README.md
+index 36dc68df..eb43e777 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -24,7 +24,8 @@ Startup prints only `startup_failed` (the seed command prints `seed_failed`) and
+ 
+ When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again, with one exception: if the old server kept serving after a failed upgrade from below 022, call-consent changes made in that time may be announced to a friend a second time, so stop it at once. Consent itself stays correct.
+ 
+-<<<<<<< 8c897b8a (rehearsal: T-048 S6)
++When PostgreSQL restarts or fails over and closes a pooled connection (idle or in use), the server handles the connection error, discards that connection (including when PostgreSQL answers with `57P01`, `57P02`, `57P03`, or class `08`), and logs one fixed `{"error":"internal"}` line per lost connection without connection or query details. An in-flight request that was using the lost connection returns 500 or 503, uninvolved requests (including a request waiting on the same pool) continue normally on fresh connections, and the server does not have to be restarted. A failed attempt to open a new connection while PostgreSQL is unreachable rejects its caller without emitting that line.
++
+ ## Install ids
+ 
+ The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one takes the id itself, sent by the phone. Migration 029 sets `install_id` to NULL with an ordinary `UPDATE` and then runs `ANALYZE accounts`, so afterwards neither the rows nor the planner statistics hold an old id, and the database refuses any plain id from then on.
+@@ -65,9 +66,6 @@ An account whose owner signed out, or whose sign-in ran out, cannot answer anybo
+ Two limits are accepted. A request that somebody sent before signing out can still be accepted; the new friend then never answers. And somebody with a second account that is not connected can see that a friend is missing from that account's discovery. A sign-out that the server did not hear of changes nothing until the year of the sign-in is over.
+ 
+ The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or nobody would see them.
+-=======
+-When PostgreSQL restarts or fails over and closes a pooled connection (idle or in use), the server handles the connection error, discards that connection (including when PostgreSQL answers with `57P01`, `57P02`, `57P03`, or class `08`), and logs one fixed `{"error":"internal"}` line per lost connection without connection or query details. An in-flight request that was using the lost connection returns 500 or 503, uninvolved requests (including a request waiting on the same pool) continue normally on fresh connections, and the server does not have to be restarted. A failed attempt to open a new connection while PostgreSQL is unreachable rejects its caller without emitting that line.
+->>>>>>> 0ad6e3e7 (fix(backend): discard fatal connection errors and log once per client)
+ 
+ ## HTTP and signaling
+ 
+== f5e489c5 rehearsal: #201
+== 478a4553 rehearsal: #203
+== 11270d6f rehearsal: T-039 S4.3c
+== 584c759c rehearsal: #204
+== f133e6d1 rehearsal: T-039 S4.4a
+== 935a706c rehearsal: T-039 S4.6

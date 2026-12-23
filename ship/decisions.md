@@ -5849,3 +5849,16 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus d7a9fa85 (claude2; the first reviewer was cut off by a usage limit): PASS at cf805727: 961 to 967, 726, 746 fixed; 6 MINOR (F-T-039-1001 to 1006). The reviewer would let a person use the command after one run with the real Docker.
 - Before that run a small slice S4.4e closes 1001 to 1005 (a refused start that goes in a circle; forms that the Metro file still lets through). 1006 goes into S4.4c (tests), which comes after it.
 - Order until a person uses it: S4.4e, a short fresh Opus (1041 to 1060), a fresh Astra for #204, S4.4a, S4.4b and S4.4e together (one review of the whole command, 901 to 920), one run with the real Docker, then the phones. The separate Astra reviews planned for each of these slices (981 to 1000, 1021 to 1040) are replaced by this one review of the whole, which gives one record for each head on top of the others.
+
+## D-421 (PENDING, 2026-12-23, 13:24 EST): question to the user: how does the finished work go onto main when the checks run again?
+
+- Asked by the orchestrator, after the rehearsal of today (ci/restack-rehearsal.md): all 37 finished slices fit together on one local branch: 8 conflicts, all solved; 4,736 of 4,760 tests green; 3 red ones, a clash of a test helper with a new database rule, with a known repair.
+- PROJECT.md (the user's rule) asks for one slice for each pull request, about 400 lines, at most one critical area. Kept literally: 36 pull requests, at least 72 rounds of checks, nine slices with a repaired head. Grouped: 4 pull requests, 8 rounds; about 2,000 to 9,900 lines each, tests included. By the estimate in D-315 (about 0.16 dollars for each round) that is about 12 against 1.50 dollars; the difference is time, not money.
+- Options: (a, recommended) once, for this backlog only: groups of slices that have each passed both reviews; the reviewers then read only how the slices were joined, and the full tests run here before each push. (b) As the rule says, one slice after the other.
+- It depends on D-315 question 1 (the checks). Nothing waits for the answer today.
+
+## D-422 (2026-12-23, 13:24 EST): orchestrator (spec owner): what the rehearsal showed
+
+- R1: the test helper of calls-must-end.test.ts marks an account as closed in a way that migration 029 forbids: repaired in the slice that brings 029 (T-048 S1+S2), together with S5c3.
+- The maintenance pool has 3 connections while up to 6 users may want one; the measurement of S5c1 (test 13) showed no join undecided with 3. The comment in app.ts is corrected in S5c3; the pool is measured once more with everything together before calls are switched on.
+- The kept name in a failed Block notice (S3e over S5d) gets its test at the real restack. The small points and their places are listed in the report.
