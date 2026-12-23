@@ -16,7 +16,7 @@ import { LanguageCode } from "./profiles.js";
 export const CallKind = z.enum(["friend", "practice", "open"]);
 export type CallKind = z.infer<typeof CallKind>;
 
-/** `join` covers every join and rejoin of the room. */
+/** `join` covers every join of the room, also a rejoin or a reconnect: there is no separate stage for those. */
 export const CallStage = z.enum(["request", "accept", "ring", "token", "join"]);
 export type CallStage = z.infer<typeof CallStage>;
 
@@ -41,7 +41,10 @@ export const TalkPromptId = z.enum(Object.keys(TALK_PROMPTS) as [TalkPromptId, .
 
 const requestChoice = { kind: z.literal("practice"), language: LanguageCode, promptId: TalkPromptId };
 
-/** `POST /v1/talk-requests`. Sending the same key again returns the same request. */
+/**
+ * `POST /v1/talk-requests`. The key belongs to the signed-in requester. Sending it again with the same choice (person, kind,
+ * language, prompt) returns the same request; with a different choice it is a 409 `conflict`, never a request to somebody else.
+ */
 export const TalkRequestCreate = z.strictObject({ ...requestChoice, to: AccountId, idempotencyKey: z.uuidv4() });
 export type TalkRequestCreate = z.infer<typeof TalkRequestCreate>;
 
@@ -49,7 +52,8 @@ export type TalkRequestCreate = z.infer<typeof TalkRequestCreate>;
  * `cancelled` is only ever the asker's own act. Everything else that ends a request without a call is `closed`, for both
  * people: declined, expired, blocked, busy, switched off, or withdrawn by the server because one of them entered another
  * call. The word names no cause. Its timing still shows something (closed early means it was not simply missed), and no
- * text in the app may claim more. The server stores the real cause for itself.
+ * text in the app may claim more. The server stores the real cause for itself, apart from the asker's own cancel, and shows
+ * a request that it withdrew as `closed`. A refusal because of the other person is always 409 `not_available`, whatever the reason.
  */
 export const TalkRequestStatus = z.enum(["pending", "accepted", "cancelled", "closed"]);
 export type TalkRequestStatus = z.infer<typeof TalkRequestStatus>;
@@ -86,6 +90,7 @@ export type TalkRequest = z.infer<typeof TalkRequest>;
  * `POST /v1/talk-requests/:id/actions`. accept, decline: the recipient. cancel: the requester. The reply to accept is the
  * `TalkCallView`, to the others the `TalkRequest`. Repeating an accept from the same session
  * returns the same call while it is running, and never a second one: after its end, or from another session, it is refused.
+ * `requestId` must equal the `:id` of the path, for every action and also for a repeated one.
  */
 export const TalkRequestAction = z.strictObject({
   requestId: TalkRequestId,
@@ -122,11 +127,27 @@ export const TalkCallView = z
   );
 export type TalkCallView = z.infer<typeof TalkCallView>;
 
+type BoundRequest = { id: string; kind: string; requester: string; recipient: string };
+type BoundCall = { requestId: string; kind: string; caller: string; callee: string };
+
+/**
+ * The one meaning of `requestBindingValid`: the call names this very request, is of its kind, and connects its two people in
+ * their roles. At accept, `call` is the call about to be made, with the `requestId` that the recipient sent. The same two
+ * people can have an older request, so comparing only the people is not enough.
+ */
+export function talkRequestBindsCall(request: BoundRequest, call: BoundCall): boolean {
+  return request.id === call.requestId && request.kind === call.kind && request.requester === call.caller && request.recipient === call.callee;
+}
+
 /**
  * Checked at every stage. "Either" covers both people, so a refusal does not say whose state it was. A route decides the
  * state of the ACTING person (the requester when asking, the recipient when accepting: not confirmed, restricted, in a
  * call) by itself first, and never turns these reasons into a reply. The same goes for `eitherInLiveCall` below: a busy
  * partner stays hidden.
+ *
+ * Facts are plain records with their own fields. Two people are kept apart only by a block, a restriction, or the limit on
+ * requests to one person (`withinLimits`). There is no other exclusion of a pair yet; one that is added later (say "not this
+ * person again") gets its own fact here, and strict facts then make every caller supply it.
  */
 const practicePairFacts = {
   /** The server's switch for this kind of call. */
@@ -147,9 +168,11 @@ const practiceCallFacts = {
   ...practicePairFacts,
   /** The account that asks for the token, or joins, is this call's caller or callee. */
   requesterIsParticipant: z.boolean(),
-  /** The call's request is `accepted` and has the same id, kind, caller (requester) and callee (recipient) as the call. */
+  /** The call's request is `accepted`, names this call as its one call, and `talkRequestBindsCall` holds. */
   requestBindingValid: z.boolean(),
+  /** The call's state is `accepted` now. That it once was accepted does not count: an ended call stays ended. */
   callAccepted: z.boolean(),
+  /** Now is at or after the call's `endsAt`. Also true when that time is missing. */
   pastDeadline: z.boolean(),
 };
 
@@ -166,18 +189,23 @@ export type PracticeRequestFacts = z.infer<typeof PracticeRequestFacts>;
 
 /**
  * For the FIRST accept of a pending request. A repeated accept is not this stage: the server checks that the actor is the
- * recipient, finds the request's one call, and decides with the `token` stage. The limits are not counted again: they
- * limit sending, and accepting sends nothing.
+ * recipient, finds the request's one call, and decides with the `token` stage.
  */
 export const PracticeAcceptFacts = z.strictObject({
   ...practicePairFacts,
   actorIsRecipient: z.boolean(),
   requestPending: z.boolean(),
+  /** Now is at or after the request's `expiresAt`. */
   requestExpired: z.boolean(),
-  /** The stored request is of this kind, between exactly the two people the new call is about to connect. */
+  /** `talkRequestBindsCall` holds for the stored request and the call about to be made. */
   requestBindingValid: z.boolean(),
   /** As at the request stage, read again now. */
   languageShared: z.boolean(),
+  /**
+   * The requester still keeps the limits as they are now. This request counts once, as the one already sent: accepting it
+   * never uses up another.
+   */
+  withinLimits: z.boolean(),
   eitherInLiveCall: z.boolean(),
 });
 export type PracticeAcceptFacts = z.infer<typeof PracticeAcceptFacts>;
@@ -226,8 +254,10 @@ export type CallDecision = { eligible: true } | { eligible: false; reason: CallR
 
 const refuse = (reason: CallRefusalReason): CallDecision => ({ eligible: false, reason });
 
+type Check = readonly [refused: boolean, reason: CallRefusalReason];
+
 /** The first pair whose condition is true decides. */
-function firstRefusal(checks: ReadonlyArray<readonly [refused: boolean, reason: CallRefusalReason]>): CallDecision {
+function firstRefusal(checks: readonly Check[]): CallDecision {
   const hit = checks.find(([refused]) => refused);
   return hit === undefined ? { eligible: true } : refuse(hit[1]);
 }
@@ -243,13 +273,15 @@ const pairChecks = (facts: PairFacts) => [
 ] as const;
 
 type RunningCallFacts = { [K in keyof typeof practiceCallFacts]: boolean };
-const runningCallChecks = (facts: RunningCallFacts) => [
+/** Who is asking comes first: `credential` is the login session at token, the room identity at join. */
+const runningCallChecks = (facts: RunningCallFacts, credential: Check): Check[] => [
   [!facts.requesterIsParticipant, "not_participant"],
+  credential,
   [!facts.requestBindingValid, "binding_invalid"],
   [!facts.callAccepted, "not_accepted"],
   [facts.pastDeadline, "past_deadline"],
   ...pairChecks(facts),
-] as const;
+];
 
 function practiceDecision(stage: CallStage, input: unknown): CallDecision {
   switch (stage) {
@@ -273,18 +305,18 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
         [!facts.requestBindingValid, "binding_invalid"],
         ...pairChecks(facts),
         [!facts.languageShared, "language_not_shared"],
+        [!facts.withinLimits, "over_limit"],
         [facts.eitherInLiveCall, "busy"],
       ]);
     }
     case "token": {
       const facts = PracticeTokenFacts.parse(input);
-      return firstRefusal([...runningCallChecks(facts), [!facts.sessionAllowed, "other_session"]]);
+      return firstRefusal(runningCallChecks(facts, [!facts.sessionAllowed, "other_session"]));
     }
     case "join": {
       const facts = PracticeJoinFacts.parse(input);
       return firstRefusal([
-        ...runningCallChecks(facts),
-        [!facts.identityBound, "identity_invalid"],
+        ...runningCallChecks(facts, [!facts.identityBound, "identity_invalid"]),
         [!facts.roomCurrent, "room_outdated"],
       ]);
     }
@@ -295,9 +327,12 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
  * Friend calls keep their own two rules, unchanged. They have no request stage: a friend call starts by ringing.
  *
  * They cover the friendship, and at token and join also that the account takes part in an accepted call. The server keeps
- * checking the rest beside them, as it does today:
- * at accept, that the actor is the callee, the call is ringing and its ring window is open; at token, the deadline and the
- * accepting session (D-112); at join, the deadline, the identity and the current room.
+ * checking the rest beside them, as it does today, in `calls/routes.ts`, `rooms/routes.ts` and `rooms/join-check.ts`:
+ * - ring: these facts are for making the call. Before each delivery (event or push) the server checks again that it still rings;
+ * - accept: the actor is the callee, the call is ringing and its ring window is open, checked again at the UPDATE. A repeat
+ *   from the session that accepted gets the same call; one from another session is refused;
+ * - token: the deadline, the accepting session (D-112), no pending room clean-up, and the room's current generation;
+ * - join: the deadline, the identity, the current and ready room, and no pending clean-up.
  */
 function friendDecision(stage: CallStage, input: unknown): CallDecision {
   switch (stage) {
@@ -318,8 +353,9 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
  *
  * It decides on facts only. The server's own duties (PROJECT.md, D-250):
  * - read all facts in one statement, after its last lock wait;
- * - END a live call on a block, a suspension, a restriction or switching the kind off. Refusing the next token or join is
- *   not enough, because LiveKit keeps connected people connected (D-004);
+ * - END a live call on a block, a suspension, a restriction, switching the kind off, its `endsAt`, and when its kind is one
+ *   this version does not know. Refusing the next token or join is not enough, because LiveKit keeps connected people
+ *   connected (D-004);
  * - never change a pending request in anything but its status: not its id, kind, people, language, prompt, key or times;
  * - use a request up for exactly one call, in the transaction that accepts it. A repeated accept gets that same call
  *   while it is running and a refusal afterwards, never a second call;

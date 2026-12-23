@@ -5,7 +5,7 @@ import {
   callEligibility, CallKind, CallRefusalReason, callRingEligibility, CallStage, MAX_PRACTICE_CALL_MINUTES,
   MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, PracticeAcceptFacts, PracticeJoinFacts, PracticeRequestFacts,
   PracticeTokenFacts, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS, TALK_REQUEST_TTL_SECONDS, TalkCallView, TalkRequest,
-  TalkRequestAction, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
+  TalkRequestAction, talkRequestBindsCall, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
 } from "./index.js";
 
 const alice = newOpaqueId("acct");
@@ -51,11 +51,12 @@ const practice: Record<string, { schema: z.ZodObject; good: Record<string, boole
     schema: PracticeAcceptFacts,
     good: {
       ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, requestBindingValid: true, languageShared: true,
-      eitherInLiveCall: false,
+      withinLimits: true, eitherInLiveCall: false,
     },
     reasons: {
       ...pairReasons, actorIsRecipient: "not_recipient", requestPending: "request_closed", requestExpired: "request_expired",
-      requestBindingValid: "binding_invalid", languageShared: "language_not_shared", eitherInLiveCall: "busy",
+      requestBindingValid: "binding_invalid", languageShared: "language_not_shared", withinLimits: "over_limit",
+      eitherInLiveCall: "busy",
     },
   },
   token: {
@@ -84,9 +85,22 @@ describe("talk contracts", () => {
     }
   });
 
+  it("pins the exact fields of everything that is sent (F-T-041-30)", () => {
+    const keys = (schema: { shape: object }) => Object.keys(schema.shape).sort();
+    expect(keys(TalkRequestCreate)).toEqual(["idempotencyKey", "kind", "language", "promptId", "to"]);
+    expect(keys(TalkRequest)).toEqual([
+      "callId", "createdAt", "expiresAt", "id", "kind", "language", "promptId", "recipient", "requester", "status",
+    ]);
+    expect(keys(TalkRequestAction)).toEqual(["action", "requestId"]);
+    expect(keys(TalkCallView)).toEqual([
+      "acceptedByThisSession", "callee", "caller", "createdAt", "endsAt", "id", "kind", "language", "requestId", "state",
+    ]);
+  });
+
   it("has only fixed prompts, whose one placeholder is the language", () => {
     for (const text of Object.values(TALK_PROMPTS)) expect(text.match(/\{\w+\}/g)).toEqual(["{language}"]);
     expect(TalkRequestCreate.safeParse({ ...create, promptId: "call me on 0300" }).success).toBe(false);
+    expect(TalkRequest.safeParse({ ...request, promptId: "call me on 0300" }).success).toBe(false);
   });
 
   it("asks for a practice call only: friend and open cannot be requested", () => {
@@ -145,6 +159,20 @@ describe("talk contracts", () => {
     expect(StandardPushPayload.safeParse({ kind: "talk.request.received", requestId }).success).toBe(true);
     expect(StandardPushPayload.safeParse({ kind: "talk.request.received", requestId, requester: alice }).success).toBe(false);
     expect(VoipPushPayload.safeParse({ kind: "talk.request.received", requestId }).success).toBe(false);
+    for (const other of [undefined, "", "call me on 0300", callId, alice]) {
+      expect(StandardPushPayload.safeParse({ kind: "talk.request.received", requestId: other }).success).toBe(false);
+    }
+  });
+
+  it("binds a call to its request by id, kind and both people in their roles (F-T-041-21)", () => {
+    const call = { requestId, kind: "practice", caller: alice, callee: bob };
+    expect(talkRequestBindsCall(request, call)).toBe(true);
+    // Accepting an old request's id must not use up a newer request between the same two people.
+    expect(talkRequestBindsCall({ ...request, id: newOpaqueId("treq") }, call)).toBe(false);
+    expect(talkRequestBindsCall(request, { ...call, kind: "open" })).toBe(false);
+    expect(talkRequestBindsCall(request, { ...call, caller: bob, callee: alice })).toBe(false);
+    expect(talkRequestBindsCall(request, { ...call, caller: newOpaqueId("acct") })).toBe(false);
+    expect(talkRequestBindsCall(request, { ...call, callee: newOpaqueId("acct") })).toBe(false);
   });
 });
 
@@ -180,6 +208,10 @@ describe("callEligibility", () => {
       .toEqual({ eligible: false, reason: "not_recipient" });
     expect(wrong("token", ["requesterIsParticipant", "callAccepted", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
     expect(wrong("join", ["requesterIsParticipant", "identityBound", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
+    // F-T-041-28: a wrong login session or identity never learns about the pair either.
+    const everyCallFact = ["requestBindingValid", "callAccepted", "pastDeadline", ...everyPairFact];
+    expect(wrong("token", ["sessionAllowed", ...everyCallFact])).toEqual({ eligible: false, reason: "other_session" });
+    expect(wrong("join", ["identityBound", "roomCurrent", ...everyCallFact])).toEqual({ eligible: false, reason: "identity_invalid" });
     expect(wrong("request", [...everyPairFact, "eitherInLiveCall"])).toEqual({ eligible: false, reason: "kind_disabled" });
   });
 
@@ -202,6 +234,31 @@ describe("callEligibility", () => {
     for (const stage of stages) {
       expect(callEligibility({ kind: "open", stage, facts: everything })).toEqual({ eligible: false, reason: "not_supported" });
     }
+  });
+
+  it("does not read the facts of an unknown kind, an unknown stage or open (F-T-041-30)", () => {
+    for (const [kind, stage] of [["club", "token"], ["practice", "rejoin"], ["friend", "rejoin"], ["open", "token"]] as const) {
+      const input = { kind, stage, get facts(): unknown { throw new Error("facts were read"); } };
+      expect(callEligibility(input).eligible).toBe(false);
+    }
+  });
+
+  it("keeps the order of a friend call's reasons when several facts are wrong at once (F-T-041-30)", () => {
+    const facts: Record<string, boolean> = {
+      areFriends: false, blockedEitherWay: true, eitherSuspended: true, callerDeclaredAdult: false, calleeDeclaredAdult: false,
+      warmedUp: false, mutualConsent: false, calleeReceivesCalls: false, calleeInQuietHours: true,
+    };
+    const seen: string[] = [];
+    // Correct the facts one after the other: each time the next reason must show.
+    for (const fact of Object.keys(facts)) {
+      const decision = callEligibility({ kind: "friend", stage: "ring", facts });
+      seen.push(decision.eligible ? "eligible" : decision.reason);
+      facts[fact] = !facts[fact];
+    }
+    expect(seen).toEqual([
+      "not_friends", "blocked", "suspended", "not_adult", "not_adult", "not_warmed_up", "no_mutual_consent", "receiving_off", "quiet_hours",
+    ]);
+    expect(callEligibility({ kind: "friend", stage: "ring", facts })).toEqual({ eligible: true });
   });
 
   it("decides friend calls exactly as the two friend rules do, for every combination of facts", () => {
