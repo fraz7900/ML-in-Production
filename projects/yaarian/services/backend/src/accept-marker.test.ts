@@ -457,11 +457,12 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
 
     // One scripted call; only the callee session that answers differs between runs.
     async function scripted(answeringSecond: boolean) {
+      voip.length = 0;
       const scenario = await ringing();
+      await expect.poll(() => voip.some((push) => push.payload.kind === "call.ringing" && push.payload.callId === scenario.callId)).toBe(true);
       const winner = answeringSecond ? scenario.s2 : scenario.s1;
       const events = await watch(scenario.caller);
       standard.length = 0;
-      voip.length = 0;
       logLines.length = 0;
       const winnerReply = await accept(winner, scenario.callId);
       const callerGet = await getCall(scenario.caller, scenario.callId);
@@ -471,7 +472,6 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       const loser = answeringSecond ? scenario.s1 : scenario.s2;
       const loserRefused = await accept(loser, scenario.callId);
       await expect.poll(() => events.some((event) => event.type === "call.accepted")).toBe(true);
-      await expect.poll(() => voip.some((push) => push.payload.kind === "call.ringing" && push.payload.callId === scenario.callId)).toBe(true);
       const claims = (reply: Caught) => {
         const payload = JSON.parse(Buffer.from((reply.body as { token: string }).token.split(".")[1]!, "base64url").toString("utf8"));
         return { ...payload, exp: undefined, nbf: undefined };
