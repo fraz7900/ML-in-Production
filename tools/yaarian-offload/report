@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""The list for the user. Start: python3 -I report --run RUN
+
+It reads <state>/class/<run>.json and the folders, starts only `git ls-files`, and writes two new files,
+<state>/list/<run>.txt and .json. It reads no file in the folders, only names and what lstat says.
+"""
+
+import fnmatch
+import json
+import os
+import pwd
+import stat
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offload_common as common  # noqa: E402
+import offload_text  # noqa: E402
+import rules  # noqa: E402
+
+MEASURE = "bytes: space on the disk (512 * st_blocks), every file counted once in the whole list"
+ARCHIVES = ("*.zip", "*.tar*", "*.tgz", "*.bundle", "*.sqlite")
+DATA_LIMIT = 50
+DEPTH_LIMIT = 200
+OPEN_FOLDER = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+NO_GIT = frozenset(("not_registered", "pointer"))
+
+
+class Disk:
+    """Space on the disk. A file with more than one name is counted where it is met first."""
+
+    def __init__(self):
+        self.linked: dict[tuple, list] = {}  # inode -> [bytes, names it has, names met]
+
+    def count(self, info: os.stat_result) -> int:
+        size = info.st_blocks * 512
+        if stat.S_ISDIR(info.st_mode) or info.st_nlink < 2:
+            return size
+        key = (info.st_dev, info.st_ino)
+        first = key not in self.linked
+        self.linked.setdefault(key, [size, info.st_nlink, 0])[2] += 1
+        return size if first else 0
+
+    def shared_outside(self) -> int:
+        """Bytes of files that also have a name outside of what was measured."""
+        return sum(size for size, names, met in self.linked.values() if met < names)
+
+
+def below(descriptor: int, prefix: str, device: int, failed: list):
+    """(path, lstat) of everything below an open folder. No link and no other file system is entered."""
+    try:
+        names = os.listdir(descriptor)
+    except OSError:
+        failed.append(prefix.rstrip("/") or ".")
+        return
+    for name in sorted(names, key=os.fsencode):
+        path = prefix + name
+        try:
+            info = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
+        except OSError:
+            failed.append(path)
+            continue
+        yield path, info
+        if not stat.S_ISDIR(info.st_mode) or info.st_dev != device:
+            continue
+        if path.count("/") >= DEPTH_LIMIT:
+            failed.append(path)
+            continue
+        try:
+            child = os.open(name, OPEN_FOLDER, dir_fd=descriptor)
+        except OSError:
+            failed.append(path)
+            continue
+        try:
+            yield from below(child, path + "/", device, failed)
+        finally:
+            os.close(child)
+
+
+def tree(item: str, failed: list):
+    """The item itself, as the path "", and everything below it."""
+    try:
+        info = os.lstat(item)
+        yield "", info
+        if not stat.S_ISDIR(info.st_mode):
+            return
+        descriptor = os.open(item, OPEN_FOLDER)
+    except OSError:
+        failed.append(".")
+        return
+    try:
+        yield from below(descriptor, "", info.st_dev, failed)
+    finally:
+        os.close(descriptor)
+
+
+def line(path: str, info: os.stat_result) -> str:
+    """One entry of a folder's fingerprint."""
+    mode = info.st_mode
+    kind = "l" if stat.S_ISLNK(mode) else "d" if stat.S_ISDIR(mode) else "f" if stat.S_ISREG(mode) else "o"
+    row = {"path": path, "type": kind, "size": info.st_size, "mode": stat.S_IMODE(mode)}
+    row |= {"mtime_ns": info.st_mtime_ns, "ctime_ns": info.st_ctime_ns, "inode": info.st_ino}
+    return json.dumps(row, separators=(",", ":")) + "\n"
+
+
+def fingerprints(folders: dict) -> list[dict]:
+    made = []
+    for name, (size, lines) in sorted(folders.items()):
+        ordered = "".join(text for _, text in sorted(lines, key=lambda one: os.fsencode(one[0])))
+        row = {"name": name, "entries": len(lines), "bytes": size}
+        made.append({**row, "sha256": common.sha256(ordered.encode("ascii"))})
+    return made
+
+
+def measure(item: str, tracked: set, movable: bool, package_names: list, disk: Disk) -> tuple[dict, list]:
+    """Sizes of one item and what lies in its data folders; fingerprints only if it could be moved."""
+    total = packages = github = 0
+    folders: dict[str, list] = {".": [0, []]}  # name -> [bytes, [(path, line)]]
+    data: dict[str, list] = {}  # name -> [files, bytes, archive]
+    failed: list[str] = []
+    names = frozenset(package_names)
+    for path, info in tree(item, failed):
+        parts = path.split("/")
+        is_folder = stat.S_ISDIR(info.st_mode)
+        packaged = bool(names & set(parts if is_folder else parts[:-1]))
+        size = disk.count(info)
+        total += size
+        packages += size if packaged else 0
+        if not path:
+            continue
+        if movable:
+            top = parts[0] if len(parts) > 1 or is_folder else "."
+            row = folders.setdefault(top, [0, []])
+            row[0] += size
+            row[1].append((path, line(path, info)))
+        if is_folder or packaged:
+            continue
+        if path in tracked:
+            github += size
+        elif "data" in parts[:-1]:
+            entry = data.setdefault("/".join(parts[: parts.index("data") + 2]), [0, 0, False])
+            entry[0] += 1
+            entry[1] += size
+            entry[2] |= any(fnmatch.fnmatchcase(parts[-1].lower(), one) for one in ARCHIVES)
+    ordered = sorted(data.items(), key=lambda one: (not one[1][2], -one[1][1], one[0]))
+    measured = {
+        "bytes": total,
+        "packages_bytes": packages,
+        "github_bytes": github,
+        "folders": fingerprints(folders) if movable and not failed else [],
+        "data": [
+            {"name": name, "files": files, "bytes": size, "archive": archive}
+            for name, (files, size, archive) in ordered[:DATA_LIMIT]
+        ],
+        "data_left_out": max(0, len(ordered) - DATA_LIMIT),
+    }
+    return measured, failed
+
+
+def owner_name(uid: int) -> str:
+    try:
+        return pwd.getpwuid(uid).pw_name
+    except KeyError:
+        return str(uid)
+
+
+def listed(paths: dict, item: dict, disk: Disk) -> dict:
+    folder = f"{paths['root']}/{item['name']}"
+    tracked = set()
+    if not NO_GIT & set(item["reasons"]) and os.path.isdir(folder):
+        out = rules.git(folder, "ls-files", "-z")[1]
+        tracked = set(out.decode("utf-8", "surrogateescape").split("\0"))
+    measured, failed = measure(folder, tracked, item["class"] == "cold", paths["package_names"], disk)
+    made = {**item, **measured}
+    if failed:
+        found = rules.Findings(paths["package_names"])
+        found.add("read_error", failed)
+        detail, left_out = found.detail()
+        made["reasons"] = sorted({*item["reasons"], "read_error"})
+        made["class"] = "never" if item["class"] == "never" else "hot"
+        made["detail"] = {**item["detail"], **detail}
+        made["detail_left_out"] = {**item["detail_left_out"], **left_out}
+    if "not_registered" in item["reasons"] and not os.path.lexists(f"{folder}/.git"):
+        try:
+            made["owner"] = owner_name(os.lstat(folder).st_uid)
+        except OSError:
+            made["owner"] = "unknown"
+    return made
+
+
+def read_class(file: Path, header: dict) -> dict:
+    """The class file of this run, made by this tool with this path list."""
+    found = json.loads(file.read_bytes())
+    if not isinstance(found, dict) or any(found.get(key) != value for key, value in header.items()):
+        raise common.Stop(f"{file} is not of this run, tool and path list")
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = common.run_parser("report").parse_args(argv)
+    try:
+        paths, paths_sha256 = common.load_paths(arguments.paths)
+    except (OSError, ValueError) as error:
+        print(f"report: the path file is unusable: {error}", file=sys.stderr)
+        return common.WRONG_ARGUMENTS
+    state, run = Path(arguments.state), arguments.run
+    header = {"format": 1, "run": run, "tool_sha256": common.tool_sha256(), "paths_sha256": paths_sha256}
+    try:
+        found = read_class(state / "class" / f"{run}.json", header)
+        disk = Disk()
+        items = [listed(paths, item, disk) for item in found["items"]]
+        result = {**found, "measure": MEASURE, "shared_bytes": disk.shared_outside(), "items": items}
+        text = offload_text.render(result, rules.read_facts(state / "facts" / run))
+        folder = state / "list"
+        folder.mkdir(parents=True, exist_ok=True)
+        common.write_new(folder / f"{run}.txt", text.encode("ascii"))
+        common.write_new(folder / f"{run}.json", common.dumps(result))
+    except (common.Stop, OSError, ValueError, KeyError, TypeError) as error:
+        print(f"report: stopped: {error!r}", file=sys.stderr)
+        return common.STOPPED
+    print(folder / f"{run}.txt")
+    return common.PARTIAL if any("facts" in item["reasons"] for item in items) else common.DONE
+
+
+if __name__ == "__main__":
+    sys.exit(main())
