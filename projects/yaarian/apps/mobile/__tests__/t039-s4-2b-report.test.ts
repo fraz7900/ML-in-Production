@@ -48,7 +48,8 @@ test("the exact lines of a good call and of a second one: c counts on, n goes on
   set({ phase: "active", connected: true });
   await jest.advanceTimersByTimeAsync(5_000);
   controller.hangUp();
-  await jest.advanceTimersByTimeAsync(20_000); // the timer has ended with the call
+  expect(jest.getTimerCount()).toBe(0); // the timer has ended with the call
+  await jest.advanceTimersByTimeAsync(20_000);
   set({ phase: "outgoingRinging", gen: 2, endedReason: null });
   set({ phase: "ended", endedReason: "expired" });
   stop();
