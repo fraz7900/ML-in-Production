@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "status": "done",
+  "agent": {
+    "role": "impl-sonnet-claude3",
+    "provider": "claude3/claude-sonnet-5-6",
+    "agent_id": "68cc2536-b358-4698-b436-28c8266400cf"
+  },
+  "branch": "agent/T-039-s1-loopback-gate",
+  "head_commit": "79fb2529c0026cf1675c74fcca34948590363f11",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-s1-loopback-gate",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/liveKitSignaling.ts",
+    "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+    "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
+    "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+    "projects/yaarian/apps/mobile/src/calls/roomTokenPolicy.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/__tests__/loopbackSignaling.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/releaseBundle.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/liveKitSdkContainment.test.ts",
+    "projects/yaarian/apps/mobile/test-support/buildReleaseBundle.cjs",
+    "projects/yaarian/apps/mobile/test-support/releaseSignalingEntry.ts",
+    "14 existing test files: one environment argument each (listed in the PR body)"
+  ],
+  "commands_run": [
+    "old code, 3 new/touched files: 50 failed 81 passed (red)",
+    "jest --runTestsByPath, 32 touched and related files: 443/443 PASS",
+    "npm run typecheck PASS",
+    "npm run lint PASS",
+    "8 mutants of the gate and wiring: all caught",
+    "CI on PR 191: check 3.11, check 3.12, yaarian PASS (107 suites, 1214 passed, 10 todo)"
+  ],
+  "test_output_tail": "Slice S1. Red on old code 50/131 failed; green locally 443/443; CI green. releaseBundle.test.ts builds a Metro dev:false bundle and refuses every ws:// and loopback address.",
+  "metrics_files": [
+    "slice=S1",
+    "head=79fb2529c0026cf1675c74fcca34948590363f11",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/191"
+  ],
+  "assumptions": [
+    "Design consult fe40b36d: connectRoom reads __DEV__ itself; the plan's test-only isDev override is not added.",
+    "Design consult fe40b36d: environment is a required argument of ConnectDeps, LiveKitMediaDeps and CallRuntimeDeps; existing tests pass production.",
+    "Design consult fe40b36d: the gate reuses canonicalLiveKitOrigin, so wss IP literals, loopback (outside development), single-label hosts and :443 are now refused."
+  ],
+  "open_questions": [
+    "PR 191 carries the task-spec commit of PR 189: merge 189 first.",
+    "shipctl report overwrites the per-task file: S0's report was copied to ship/reports/T-039.slice-S0.json before this S1 report."
+  ],
+  "written_at": "2026-12-23T04:06:40.169494+00:00"
+}

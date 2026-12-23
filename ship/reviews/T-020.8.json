@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-020",
+  "verdict": "FAIL",
+  "reviewed_head": "5dbdb2992925af49f9dabee2cb850c150cc26a68",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9360e294-8b5f-4eac-9e4a-ca27943acd3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:24:17.659467+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for PR #167 at 5dbdb2992925af49f9dabee2cb850c150cc26a68. Six new MAJOR findings affect shared-stack isolation, recovery and false positives. Compose rendered loopback-only host publications and distinct default project volume names. The runbook deliberately stops shared LiveKit and reuses its ports. Baseline Jest 20/20 and Python Helper 8/8 passed. Reproductions use fake inputs, command analysis and Compose config only. No live containers, hardware, media or runtime logging were tested.",
+    "findings": [
+      {
+        "id": "F-T-020-381",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 50,
+        "title": "Section B can recreate shared Postgres and Redis",
+        "evidence": "Review.test_381 — Lines 39 and 49 promise no recreation. Plain up -d reconciles existing services on image or configuration drift. The same project and volume render with different host bindings for 15432/16379 versus defaults. Even matching ports do not guard against other drift. This is a command-level check, no recreation was executed. Require healthy existing services or use --no-recreate and verify their actual bindings before continuing.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-382",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 64,
+        "title": "An inherited Compose project name redirects the shared operations",
+        "evidence": "Review.test_382 — With COMPOSE_PROJECT_NAME=yaarian-two-phone, compose config resolves both the B3 stop target and B4 up target to yaarian-two-phone. B1, B2 and step 14 also inherit the caller’s project. This can stop another project’s LiveKit or apply the override in the very project just identified as shared. Pin -p yaarian on every shared command in both files and test with a conflicting environment.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-383",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 170,
+        "title": "Early cleanup can stop a two-phone instance this run never started",
+        "evidence": "Review.test_383 — Replay with shared LiveKit absent and yaarian-two-phone already running. Interrupt after B3 before B4. Lines 43 and 174 still require step 14, whose unconditional stop takes down the pre-existing instance. B4 can also adopt it. Refuse an occupied project before B3, check the status of each state query and condition cleanup on which changes this run made.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-384",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 105,
+        "title": "Helper accepts a container whose published ports disagree with the phone mappings",
+        "evidence": "Review.test_384 — Rendered B4 with YAARIAN_LK_TCP=17881 in T1 and ran the helper with defaults in T3. Both modes returned 0 and setup issued eight writes including 7881 to 7881. Neither B Pass 2 nor the helper verifies the expected TCP bindings. The helper never queries ports despite line 95 of the runbook, and the independent curl cannot identify the inspected container. Check that this ID is running and healthy and owns exactly the intended loopback publications before any writes.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-385",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 105,
+        "title": "An unrelated environment value satisfies the LiveKit override check",
+        "evidence": "Review.test_385 — LIVEKIT_CONFIG with rtc.force_tcp false plus BACKUP_CONFIG with force_tcp true passed both modes and allowed eight writes. B Pass 2 also counts the unrelated line. Inspect the exact LIVEKIT_CONFIG entry, parse the expected rtc fields and verify the command arguments structurally. Keep raw inspect output private.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-386",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 149,
+        "title": "Room probe cannot see the credentials read as instructed",
+        "evidence": "Review.test_386 — The section A read pattern used as directed at lines 145–146 leaves LK_KEY and LK_SECRET as shell locals. The fake Node child received neither, so the process.env arguments are undefined and steps 12–13 lack their documented authenticated probe. Pass both via command-scoped environment assignments, keeping the values out of history.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-387",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 136,
+        "title": "Reverse conflict detection matches host targets too",
+        "evidence": "Review.test_387 — An existing Usb tcp:9191 tcp:3000 rejected setup despite every required phone listener being free. Parse the phone endpoint separately from the host destination.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-388",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 154,
+        "title": "A concurrent reverse can be overwritten after the preflight",
+        "evidence": "Review.test_388 — A simulated competing mapping between list and write allowed setup to return 0. Plain reverse permits rebinding. Use --no-rebind and track successful additions for rollback. The partial-error control attempted all eight writes and SIGINT stopped on write two, with neither path issuing removals. The documented manual cleanup relies on no other owner changing those rules.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-389",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 122,
+        "title": "A failed get-state can still pass authorization",
+        "evidence": "Review.test_389 — A fake get-state printing device and exiting 1 was accepted, then setup issued eight writes. Require both zero status and the exact device response.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-390",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+        "line": 84,
+        "title": "Cleanup after losing port settings can report success with mappings left behind",
+        "evidence": "Review.test_390 — After a custom-port run a fresh shell with default settings saw tcp:7881 tcp:17881 and reported OK, removed 0 on both phones. Keep mismatched rules intact but report incomplete verification and document how to restore the same host settings for --clear.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-391",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 33,
+        "title": "Existing export attributes propagate phone IDs to child processes",
+        "evidence": "Review.test_391 — With A and B already exported as empty strings, read -rs preserved their export flags and a child inherited the fake IDs. This contradicts line 30. No log write was observed. Use private unexported variables, disable tracing and ensure the test also starts with exported variables.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-392",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/infra/docker-compose.two-phone.yml",
+        "line": 12,
+        "title": "The standalone override instructions start a previously stopped shared LiveKit",
+        "evidence": "Review.test_392 — The header sequence always runs start livekit. Replaying those actions from an initially stopped shared service leaves it running, contrary to the conditional restore in step 14. Include the same initial-state check and conditional restore or refer operators to the runbook alone.",
+        "test": "ship/reports/review-artifacts/T-020/pr167-astra-r1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-020-393",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+        "line": 52,
+        "title": "Docker doubles accept the wrong service and hide ignored inspect errors",
+        "evidence": "In scratch helper copies, changing the filter to service=redis or ignoring both docker inspect exit statuses left all 8 Python Helper and 20 Jest tests green. The doubles check only the project substring and always succeed on inspect. Match both labels and the returned ID, and fail each inspect independently even with plausible stdout. Removing the LiveKit curl or bypassing the get-state condition also survived both suites. Exercise each HTTP endpoint and device failure independently.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-020-394",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/infra/docker-compose.two-phone.yml",
+        "line": 22,
+        "title": "The new infrastructure file is outside T-020’s written scope",
+        "evidence": "The task Rules limit changes to projects/yaarian/apps/mobile/**. The override is under infra/. Record the authorized scope expansion in the PR or a follow-up brief, or locate the override within mobile and adjust the paths.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

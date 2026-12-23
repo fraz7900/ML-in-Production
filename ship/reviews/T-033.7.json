@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "196383123a795a0ada3ed83b57f351b63f27148e",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "91639727-55a3-495b-a5b7-ffe77d2bcd00"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T04:24:17.577874+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on 196383123a795a0ada3ed83b57f351b63f27148e against 14fac902. One open new BLOCKER and three MINOR findings. All 50 baseline tests passed and the backend scan recorded 0 violations. The renewal transaction locks one session before testing database time. The shared per-account limit runs after authentication and before the transaction. A sequential repeat sign-out gets 401. Overlapping requests that both authenticated can both return 204 because the affected row count is ignored. Migration 005 sends the digest internally to PostgreSQL listeners for session-specific socket closure. No client event is emitted by either handler. No reverse account or pair lock acquisition was found in the reviewed paths. Scope excludes a full account-path audit and exhaustive mutation coverage. Batch results are in data/pr185-runs.json and data/scan-count.json.",
+    "findings": [
+      {
+        "id": "F-T-033-81",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 65,
+        "title": "Both bodyless routes accept unexpected JSON fields",
+        "evidence": "PROJECT.md:159 requires strict server request validation and rejection of unknown keys. T-033 specifies no body for renewal. With a valid session and { \"extra\": true }, POST returned 200 and DELETE returned 204 instead of rejecting the request. Neither handler checks the parsed body (lines 65–68 and 87–90). The two cases failed separately against the unchanged routes in data/body-POST.json and data/body-DELETE.json. Reject unexpected bodies before charging the budget or changing a row. Test that a refused request leaves the session unchanged.",
+        "test": "ship/reports/review-artifacts/T-033/F-T-033-81.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 76,
+        "title": "Renewal can shorten an expiry already more than 30 days away",
+        "evidence": "The UPDATE assigns database time plus 30 days unconditionally for a live row. A 31-day fixture lost 86,399,995 ms (data/future-expiry.json). Normal issuance and renewal under a forward-moving clock stay within 30 days. The fixed 30-day rule explains this result. If monotonicity is required even after clock corrections, specify that exception and keep the later expiry.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 349,
+        "title": "Privacy assertions omit response headers and socket message contents",
+        "evidence": "Test 7 checks response bodies and logs. Test 5 checks message counts and socket state. A synthetic extra reply header and replacement of all captured messages with a constant each left the targeted test green (data/header-coverage.json and data/event-coverage.json). Check serialized headers and received frames for the fixture token and digest. This is a coverage gap. No client disclosure was observed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-033-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+        "line": 134,
+        "title": "The REST check runs before the original expiry",
+        "evidence": "Test 1 sets the initial expiry one day ahead and immediately reads the profile after renewal. It verifies the persisted timestamp but the original session would still work at that point. Opus B crosses the old deadline on a socket. Add a deterministic check that the original REST deadline has passed before the protected read, as required by T-033 S2 test 1.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

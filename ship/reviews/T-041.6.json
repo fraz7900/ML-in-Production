@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "1985088b3e06a61837045be4cca973b0ccae490a",
+  "base": "20e28779cee187e10fddab2e12aa49b70165e084",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1f4d8835-10a2-435b-b628-8069a0910544"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:24:17.813358+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for delta c4dbf8a9..1985088b3e06a61837045be4cca973b0ccae490a. All three MAJOR findings resolved. Two MINOR documentation issues remain (25 and 51). No weaker grant or removed assertion identified. Clean install, build, 360 shared tests and diff check passed. All 35 mutants detected, including the five previous survivors. All 29,696 practice boolean combinations matched the expected grant bit. The adapted independent suite passed 10 checks and failed only two obsolete F-T-041-22 assumptions about an independent exclusion source. Both tests of the documented sources passed. Route checks by source inspection only. No database, media, push or future endpoint integration run.",
+    "findings": [
+      {
+        "id": "F-T-041-21",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 138,
+        "title": "First acceptance omits the action’s request ID from the binding rule",
+        "evidence": "The helper compares the request ID from the action against the stored ID, plus kind and ordered roles. Line 93 requires path/body equality even on retry. The old-body/new-path case now refuses using the helper alone. Removing each of the four comparisons broke the suite. S6 still has to implement the path check.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-22",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 148,
+        "title": "Pair exclusion has no representation at request or first accept",
+        "evidence": "The alternative clarification is sound for T-041. The independent pairExcluded flag in the original two probes has no separate policy source here. Feedback is out of scope. Both probes remain red by design. A block, staff restriction or exceeded limit independently denies both stages, and strict schemas reject an extra fact. Future exclusions need a contract change.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-23",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 308,
+        "title": "First accept drops the documented limit recheck",
+        "evidence": "First accept now requires withinLimits and refuses over_limit. Lines 205–206 count this request once. The two projected snapshots now yield true and false and deleting the guard fails the suite. Accounting itself belongs to S6.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 171,
+        "title": "Define live binding, current state and exact time boundaries",
+        "evidence": "Live facts require an accepted request naming this call, current accepted call state and a present future deadline. Request expiry includes equality at 198. Lines 356–358 include termination on timeout or unknown kind. This addresses the state and time semantics. See 51 for the narrower helper documentation.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-25",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 332,
+        "title": "Friend route checklist omits delivery, retry and mint safeguards",
+        "evidence": "Partly addressed. Ring delivery checks match calls/routes.ts:252–263,285–292. The retry, mint and join summaries agree with calls/routes.ts:501–505, rooms/routes.ts:46–99,123–126 and rooms/join-check.ts:114–133. First accept still omits the room_cleanup fence at calls/routes.ts:163–167,509. Only expiry is rechecked in the UPDATE at 518–522. Actor and state are checked under lock at 495–507. Mention the cleanup refusal and specify which check repeats. Token issuance also requires room_provisioned_once at rooms/routes.ts:64. No route changed.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-26",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 45,
+        "title": "Same-key creation omits payload mismatch and requester scope",
+        "evidence": "The retry promise now scopes the key to the signed-in requester and requires matching person, kind, language and prompt, with 409 conflict on change, consistent with design §5.2.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-27",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 55,
+        "title": "Server cancellations need a distinct internal cause for neutral projection",
+        "evidence": "The contract distinguishes requester cancellation from server withdrawal, stores the cause privately and gives partner refusals one 409 not_available response. This is a requirement for S2/S6. No persistence or HTTP projection exists in this delta.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-28",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 279,
+        "title": "Wrong sessions and identities can receive a pair reason internally",
+        "evidence": "Membership takes precedence, then the session or identity, then binding, state, time and pair. All 6,144 wrong-credential token and join combinations returned the expected first refusal. Moving the credential after binding broke the suite.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-29",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 19,
+        "title": "The reserved stage names disagree with the design on rejoin",
+        "evidence": "The stage comment explicitly routes rejoins and reconnects through join. A literal rejoin remains an unknown stage. S4 must use join whenever checking a reconnect.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-30",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 246,
+        "title": "Mutation tests expose gaps in wire checks, dispatch order and friend baseline",
+        "evidence": "The shared suite detected all 35 mutations, including all five previous survivors. Exact wire keys, prompt and push validation, unread facts and independent friend refusal precedence now supplement the exhaustive wrapper comparison. Baseline and per-mutant counts are in pr193-astra-r2-mutants.txt.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2-mutants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 148,
+        "title": "Inherited properties can satisfy every required fact",
+        "evidence": "The documented plain-record, own-field input precondition is adequate for this internal API. Runtime validation still accepts inherited values as reproduced. Callers must supply plain records.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 134,
+        "title": "The binding helper describes only part of the live-call fact",
+        "evidence": "The new helper comment calls four-field equality the one meaning of requestBindingValid. Line 171 additionally requires accepted status and a link back to this call for token and join. The helper returns true for a pending request and for an accepted request naming another call when the four fields match. The live fact is correctly specified at 171. Describe the helper as the common comparison and point callers to those additional checks so they do not use its return value alone. No existing route uses it.",
+        "test": "ship/reports/review-artifacts/T-041/pr193-astra-r2.test.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

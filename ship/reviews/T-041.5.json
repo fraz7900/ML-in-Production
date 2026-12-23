@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "1985088b3e06a61837045be4cca973b0ccae490a",
+  "base": "20e28779cee187e10fddab2e12aa49b70165e084",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e071502b-f4d5-420c-b766-7e0ae5d63bab"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-23T04:24:17.736937+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Delta check of PR #193 (T-041 S1) at 1985088b3e06a61837045be4cca973b0ccae490a, delta c4dbf8a9..1985088b (talk.ts, talk.test.ts). PASS: no BLOCKER or MAJOR, two new MINOR findings, both on comments. Astra's F-T-041-21 and 23 are fixed in code and tests; 22 is answered by a stated reason that holds. Nothing is weaker than at c4dbf8a9; calls.ts and the server are unchanged. 360 shared tests, typecheck and lint pass. All 60 mutations are caught: 59 by a named talk test, 1 only by contracts.test.ts. All 29,696 combinations of practice facts give the expected answer.",
+    "findings": [
+      {
+        "id": "F-T-041-71",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 331,
+        "title": "The list of what the friend routes check understates ring delivery and leaves out the clean-up check at accept",
+        "evidence": "Ring: the comment says the facts 'are for making the call' and that before each delivery the server 'checks again that it still rings'. The server does more: deliverRing runs the whole ring rule again on fresh facts before the socket event, again when the event is authorized, and in one new statement before the VoIP push (calls/routes.ts, eligibleRing and the voip callback). An S3 author who follows the comment could keep only ringIsLive, and a block or a withdrawn consent between creation and delivery would still ring. Accept: the route also refuses with 503 while a room clean-up is pending, which the list names for token and join but not for accept; and a repeat gets the same call only while the call is accepted, after its end it is 409 (calls/terminal.ts). Token: the signed expiry may not pass the call's deadline (rooms/routes.ts), which is not listed. No code is wrong today. Fix: 'ring: this rule runs when the call is made and again, on fresh facts, before each event and push, together with the check that it still rings'; add 'no pending room clean-up' and 'while it is running' at accept, and 'no expiry past the deadline' at token.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 19,
+        "title": "'join' does not cover every reconnect",
+        "evidence": "The comment says join covers 'every join of the room, also a rejoin or a reconnect'. The server decides this stage on a participant_joined webhook. Carbon's audit (path 3) notes that a short resume of a dropped connection raises no such event and relies on the room being deleted. So for a resume no stage is asked at all. The duties at the end of the file (END a live call, because LiveKit keeps people connected) cover the risk, but this sentence suggests a check that does not happen. The LiveKit behaviour is taken from Carbon's audit and was not measured here. Fix: 'covers every participant_joined, also after a drop; a resume without that event is not checked, so ending a call must delete its room'.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

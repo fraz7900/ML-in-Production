@@ -1,0 +1,72 @@
+      Tests  360 passed (360)
+RESULT baseline 0
+      Tests  5 failed | 355 passed (360)
+RESULT remove 267 [!facts.kindEnabled, "kind_disabled"], 1
+      Tests  4 failed | 356 passed (360)
+RESULT remove 268 [facts.blockedEitherWay, "blocked"], 1
+      Tests  4 failed | 356 passed (360)
+RESULT remove 269 [facts.eitherSuspended, "suspended"], 1
+      Tests  4 failed | 356 passed (360)
+RESULT remove 270 [facts.eitherRestricted, "restricted"], 1
+      Tests  4 failed | 356 passed (360)
+RESULT remove 271 [!facts.callerDeclaredAdult || !facts.calleeDeclaredAdult, "not_adult"], 1
+      Tests  4 failed | 356 passed (360)
+RESULT remove 272 [!facts.bothEmailConfirmed, "email_not_confirmed"], 1
+      Tests  3 failed | 357 passed (360)
+RESULT remove 278 [!facts.requesterIsParticipant, "not_participant"], 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove 280 [!facts.requestBindingValid, "binding_invalid"], 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove 281 [!facts.callAccepted, "not_accepted"], 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove 282 [facts.pastDeadline, "past_deadline"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 294 [!facts.languageShared, "language_not_shared"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 295 [!facts.withinLimits, "over_limit"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 296 [facts.eitherInLiveCall, "busy"], 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove 302 [!facts.actorIsRecipient, "not_recipient"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 303 [!facts.requestPending, "request_closed"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 304 [facts.requestExpired, "request_expired"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 305 [!facts.requestBindingValid, "binding_invalid"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 307 [!facts.languageShared, "language_not_shared"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 308 [!facts.withinLimits, "over_limit"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 309 [facts.eitherInLiveCall, "busy"], 1
+      Tests  1 failed | 359 passed (360)
+RESULT remove 320 [!facts.roomCurrent, "room_outdated"], 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove session 1
+      Tests  2 failed | 358 passed (360)
+RESULT remove identity 1
+      Tests  1 failed | 359 passed (360)
+RESULT omit request.id === call.requestId 1
+      Tests  1 failed | 359 passed (360)
+RESULT omit request.kind === call.kind 1
+      Tests  1 failed | 359 passed (360)
+RESULT omit request.requester === call.caller 1
+      Tests  1 failed | 359 passed (360)
+RESULT omit request.recipient === call.callee 1
+      Tests  1 failed | 359 passed (360)
+RESULT credential after binding 1
+      Tests  2 failed | 358 passed (360)
+RESULT friend wrapper ignores quiet hours 1
+      Tests  2 failed | 358 passed (360)
+RESULT friend rule loses quiet hours 1
+      Tests  1 failed | 359 passed (360)
+RESULT friend rule reorders refusals 1
+      Tests  1 failed | 359 passed (360)
+RESULT accept free prompt on read 1
+      Tests  1 failed | 359 passed (360)
+RESULT any string push id 1
+      Tests  1 failed | 359 passed (360)
+RESULT allow extra envelope reason 1
+      Tests  1 failed | 359 passed (360)
+RESULT open stage inspected before kind 1
