@@ -1,46 +1,46 @@
-# T-046 design note: moving finished work to Google Drive (S0)
+# T-046 design note: moving finished work to Google Drive (S0, revision 2)
 
-Basis: `tasks/T-046.md` (its eight guarantees, G1 to G8 here), D-303, and section 6 of the plan. Measured 2026-12-23, 02:03 to 02:15 EST, read only. 1 GiB = 1.074 GB.
+Basis: `tasks/T-046.md` (its eight guarantees, G1 to G8 here), D-303, D-306, section 6 of the plan, and the review `t046-s0-opus-r1` (F-1 to F-15, answered in section 14).
+Measured 2026-12-23, 02:03 to 02:50 EST, read only. 1 GiB = 1.074 GB.
 
 ## 0. The design in short
 1. **One kind of item: a whole finished worktree.** Not single files, not the main checkout, not shared caches.
 2. **Listing, packing and checking run by themselves. Deleting never does.** The human starts it in their own terminal, for one exact list.
-3. **The delete command trusts no marker.** For each item it reads the Drive copy again and compares it with the disk just before removing it.
-4. **Everything in an item is archived, `node_modules` too.** That is about 20 GiB of upload for the first list and needs no exception to G2.
-5. **This tool alone cannot keep D: free at this week's pace** (section 1). Fewer copies of `node_modules` are needed too.
+3. **The delete command trusts no marker.** For each item it reads the Drive copy again and compares it with the disk just before deleting. It never calls git to finish.
+4. **Everything in an item is archived**, installed packages too (D-306).
+5. **This tool does not rescue this round.** D: is full around Dec 31; the first deletion cannot come before Jan 2 (section 1).
 
 ## 1. Facts
 | What | Value | Command |
 |---|---|---|
-| Free on D: | 329.6 GiB (353.9 GB) | `df -B1 /mnt/d` |
-| WSL disk file | 606.8 GiB (651.6 GB) | `stat -c %s /mnt/d/WSL/Ubuntu/ext4.vhdx` |
-| Used in WSL | 560.0 GiB, so compacting returns at most 46.8 GiB today | `df -B1 /` |
+| Free on D: | 329.4 GiB (353.6 GB) | `df -B1 /mnt/d` |
+| WSL disk file | 606.9 GiB (651.7 GB) | `stat -c %s /mnt/d/WSL/Ubuntu/ext4.vhdx` |
+| Used in WSL | 560.1 GiB, so compacting returns at most 46.8 GiB today | `df -B1 /` |
 | Worktrees registered | 561: 554 in the worktree folder, 6 in `~/projects`, 1 nested | `git worktree list --porcelain` |
-| All of these together | **168.8 GiB, 14.2 million files** | own `lstat` scan, every one read to the end |
-| of it `node_modules` | **151.5 GiB** | same |
-| `data/`; Android builds; `.venv`; tool caches; the rest | 5.9; 3.2; 2.2; 0.7; 5.2 GiB | same |
+| All of these together | **168.8 GiB, 14.2 million files**; hard-linked files add at most 2.6 | own `lstat` scan, every one read to the end |
+| of it `node_modules` | **151.5 GiB**, so only 17.3 GiB is anything else | same |
 | Main checkout; ledger; four other checkouts (in the total) | 994 MiB (`.git` 576); 45 MiB; 297 to 313 MiB each | `du -sh` |
 | Docker, all projects; restic copy on D: | images 0.65 GB, volumes 2.25 GB; 627 MiB | `docker system df`; `du -sh` |
 
-The plan said Yaarian "is probably not the big part". It is about 30% of everything used in WSL. In the next table, last use is the newest entry in the
-worktree's own git log, and published means that HEAD is reachable from a branch on GitHub (`git ls-remote`, no fetch).
+**The 554 worktrees by the rules of section 3** (first match wins; last use is the newest entry in the worktree's own git log):
 
-| Group (first match wins) | Worktrees | GiB |
-|---|---|---|
-| Other checkouts in `~/projects` | 6 | 0.9 |
-| Open pull request | 24 | 15.6 |
-| HEAD not published | 26 | 5.0 |
-| Changed or untracked files | 21 | 8.0 |
-| Clean and published, used in the last 48 hours | 143 | 55.8 |
-| **Clean, published, idle 48 hours, pull request merged or closed** | **176** | **50.6** |
-| **Clean, published, idle 48 hours, never had a pull request (reviews, designs)** | **165** | **32.9** |
+| Group | Worktrees |
+|---|---|
+| Changed or untracked files 21; HEAD on no GitHub branch 26 | 47 |
+| HEAD is any commit of an open pull request, or its branch has one | 32 |
+| The task has an open pull request (#74, #115, #167, #169 and the current ones) | 174 |
+| Used in the last 48 hours | 46 |
+| `t-022*` 4; nested repository 4; own git log with unpublished commits 4; protected name outside packages 2; protected name in `.venv` 7 | 21 |
+| **Left, pull request merged or closed: 20.3 GiB** | **115** |
+| **Left, never had a pull request (reviews, designs): 21.3 GiB** | **119** |
 
-By pull request alone: 262 merged, 25 closed, 24 open, 250 none. **The first list is at most 341 worktrees and 83.5 GiB**; section 3 takes some out.
+**The first list is at most 234 worktrees and 41.7 GiB, of which 38.4 GiB is `node_modules`.** If the user first removes only those (`quick-relief`, a separate list), about 3 GiB is left.
 
-**Growth.** Worktrees last used Dec 19 to 22 hold 150 GiB: about 38 GiB a day from this project. The disk file grew from 553 GiB (plan, Dec 22) to 607.
-- At 38 GiB a day, D: is full in about 9 days. A 7-day hold alone means about 260 GiB waiting.
-- The disk file may grow to 1 TiB, 417 GiB more, but D: has 330. **D: fills up while Linux still shows free space.**
-- pnpm would have shared the packages, but the human stopped it (D-101). A new task for fewer `node_modules` copies is worth more than any setting here.
+**Growth.** About 38 GiB a day over Dec 19 to 22; by day 18 to 69 (reviewer). The last 45 minutes, at night, added almost nothing.
+- **D: is full around Dec 31** at 38 GiB a day; between Dec 27 and Jan 10 at the extremes.
+- **Earliest first deletion: Jan 2**, and only if listing, packing and verifying ran from tomorrow: 48 hours of quiet, then 7 days of holding, so **9 days**. None of it is built yet, and each
+  slice needs two reviews and a merge by the human. So it will be later. What helps first: fewer copies of `node_modules` (question 4), the quick relief, and a compaction.
+- The disk file may grow to 1 TiB, 417 GiB more, but D: has 329. **D: fills up while Linux still shows free space.**
 
 ## 2. The exact path list
 One root, written into the tool and covered by its hash: `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/`. An item is a **direct child** of it. All must hold:
@@ -50,198 +50,207 @@ One root, written into the tool and covered by its hash: `/home/fraz79/.paseo-tr
 4. `realpath` of the item equals its path, so neither it nor a parent is a link. Owner is uid 1000.
 5. Every folder inside has the item's device number, and `/proc/self/mountinfo` shows no mount at or below it. Today there is none.
 
-**Links inside** are never followed: files are opened with `O_NOFOLLOW` relative to an open folder, and a link is stored as text. A link that leads out refuses the
-item, except `.venv/bin/python*`. Outside `node_modules` and `.venv`, 3 worktrees have such links (36, all to uv's Python).
+**Links inside** are never followed: files are opened with `O_NOFOLLOW` relative to an open folder, and a link is stored as text. A link that leads out refuses the item, except
+`.venv/bin/python*`. **Also in the path list:** the Drive id of the folder `mlship/yaarian-offload/`. Every step compares it, so a login to another account is noticed.
 **Not on the list:** the main checkout, the ledger, the four other checkouts, the rest of `~/.paseo-trial`, Docker, `~/Android`, `~/.npm`, `~/.gradle`, `~/.cache`.
 `~/projects/t007-parked-artifacts` (853 MiB) and `paseo-ml-ship` (268 MiB) have no git remote, so nothing proves whose they are.
 
 ## 3. Classes
-Checked in this order; the first match wins. **No match means refused.**
+Checked in this order; the first match wins. **No match means refused. An unknown, partial or failed answer means refused.**
 
-| Class | Rule a program can check | Real example and size |
+| Class | Rule a program can check | Real example |
 |---|---|---|
-| **Never** | Outside section 2, or an untracked or ignored file with a protected name (below) | n8n volumes; main checkout |
-| **Hot** | On the keep list; open pull request; HEAD unpublished; changed or untracked file; process, container or agent in it; nested repository; idle under 48 hours | `t-046-offload`; 24 with an open pull request, 15.6 GiB |
-| **Cold** | Passes section 2, all ignored names are known, and a trigger in section 8 covers it | up to 341 worktrees, 83.5 GiB |
-| **Regenerable** | A **label** in the report, not a way to skip the archive: `node_modules`, `.venv`, `dist`, `__pycache__`, `.mypy_cache`, `.ruff_cache`, `.pytest_cache`, `.hypothesis`, `.coverage`, Android `build`, `.cxx`, `.gradle` | 77.8 of the 83.5 GiB |
+| **Never** | Outside section 2, or a protected name (below) | n8n volumes; main checkout |
+| **Hot** | On the keep list; changed, untracked or hidden file; unpublished commit; open pull request; process, container or agent in it; nested repository; idle under 48 hours | `t-046-offload` |
+| **Cold** | Passes section 2, all ignored names are known, and a trigger in section 8 covers it | 234 worktrees, 41.7 GiB |
+| **Regenerable** | A **label** in the report, not a way to skip the archive: `node_modules`, `.venv`, `dist`, `__pycache__`, tool caches, `.coverage`, Android `build`, `.cxx`, `.gradle` | 38.4 of the 41.7 GiB |
 
-- **Known ignored names:** the regenerable ones plus `data/`. Any other refuses the item. Today that is one: `t-022-pnpm` (`apps/mobile/android/`).
-- **Keep list**, in the hashed path list: every `t-022*` worktree. The human ordered that evidence kept (D-101), although its pull request is closed.
-- **Nested repository** (a `.git` below the top): it may hold commits that exist nowhere else. `t-029-s5b` contains a whole worktree in `data/s5b/main` with an
-  untracked test. Seven worktrees have one, four of them among the 341. Some are only uv's cache folders; they stay too.
-- **Protected names, decided without opening a file:** `.env*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.kdbx`, `id_rsa*`, `id_ed25519*`,
-  `id_ecdsa*`, `*credentials*`, `auth.json`, `hosts.yml`, `rclone.conf`, `.netrc`, `.pypirc`, `.npmrc`, `*token*.json`, `*secret*`, `*password*`, `*keypair*`,
-  `*_history`, `*.jsonl`, and any folder `.ssh`, `.aws`, `.gnupg`, `.claude*`, `.codex*`. They apply to **untracked and ignored** files. A tracked, unchanged file is on
-  GitHub already: `.npmrc` is tracked in 532 worktrees.
-- **One exception, by exact path ending:** `certifi/cacert.pem` inside `site-packages`, a public file. Without it most worktrees with a `.venv` would probably be refused.
-  Approved with H2. A match inside `node_modules` refuses the item too; how many there are is not measured, and S1 will show it.
-- **Smaller than the plan on purpose:** briefs, diffs and reports in the main checkout are about 100 MiB in all. They stay.
+- **Open pull request:** any of these refuses. HEAD is a commit of an open pull request that is not on `main` (`git rev-list <open heads> --not main`); the branch has an open one; or the
+  task number in the folder name has an open or parked one. All pages of `gh pr list` are read; a full last page or an open head that is unknown here refuses everything.
+- **Unpublished:** HEAD, **every commit in the worktree's own git log** and every `refs/worktree/*` must be reachable from a GitHub branch now (`git ls-remote`, live). Amended or reset work
+  that exists only here therefore keeps its worktree (4 today). That is simpler and safer than packing git bundles.
+- **Hidden file:** `git ls-files -v` shows `skip-worktree` or `assume-unchanged`. None today.
+- **Keep list**, in the hashed path list: every `t-022*` worktree. The human ordered that evidence kept (D-101).
+- **Nested repository** (a `.git` below the top): it may hold commits that exist nowhere else, like the whole worktree inside `t-029-s5b/data/s5b/main`.
+- **Known ignored names:** the regenerable ones plus `data/`. Any other refuses. **`data/` is allowed on purpose** although it can hold anything: 234 of the first 341 worktrees have one, and all
+  of it is archived. The danger left is a secret under an ordinary name. So the report shows, per item, the top names, count and size in `data/`, with everything that is not a known cache marked.
+- **Agents:** Paseo's list is read by status and page; `hasMore` or a count below the total refuses. An idle agent of finished work keeps its folder until someone archives the agent.
+
+**Protected names, decided without opening a file:** `.env*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.kdbx`, `id_rsa*`, `id_ed25519*`, `id_ecdsa*`,
+`*credentials*`, `auth.json`, `hosts.yml`, `rclone.conf`, `.netrc`, `.pypirc`, `.npmrc`, `*token*.json`, `*secret*`, `*password*`, `*keypair*`, `*_history`, `*.jsonl`, and any folder
+`.ssh`, `.aws`, `.gnupg`, `.claude*`, `.codex*`. They apply to every untracked or ignored file. A tracked, unchanged file is on GitHub already.
+
+**Inside `node_modules`** ordinary packages match too: 12 names in every full install, such as `jose/.../generate_secret.js` and a `.claude` folder in `thread-stream`. Rule:
+1. The install record `node_modules/.package-lock.json` agrees with the **committed** `package-lock.json`: every package has the same path, version and integrity.
+2. **No file is newer than that record by more than 5 seconds**, by modification time or by `ctime`, which ordinary tools cannot set back. Only `.vite` and `.vitest-cache` may be newer.
+3. If both hold, a protected name there belongs to a package and is accepted. In those two caches, or if one does not hold, it refuses the item.
+
+The lockfile alone is not enough: it says nothing about a key that someone saved inside a real package. The dates catch that. Tested: all 55 installs of the quick-relief lists pass in 11 seconds,
+and 16 made-up cases (edited file, edited with the old date put back, added file, other version) behave as they should. A key written in the first 5 seconds would be missed.
+**Inside `.venv` there is no exception:** 7 worktrees (6.1 GiB, nearly all `node_modules`) stay because of names like `certifi/cacert.pem`. A rule for them is not worth it now.
 
 ## 4. States of an item
 The id is `<worktree name>-<first 8 of HEAD>-<run number>`. Working records are hints only: `~/.local/state/yaarian-offload/`. The deletion log is root's: `/var/lib/yaarian-offload/`.
+**A log line is flushed to disk, with its folder, before the step it announces.**
 
 | State | Moved on by | What exists where | After a crash here |
 |---|---|---|---|
-| **listed** | timer: `plan` | Report: size, reason, fingerprint (path, type, size, mode, mtime, ctime, inode of every entry) | List again |
-| **packed** | timer: `pack`, after two equal fingerprints at least 48 hours apart | `<id>.tar.gz` on Drive: files, the worktree's git entry, manifest with SHA-256 per file | No record means not packed. New run number, never overwrite; the leftover is reported |
+| **listed** | timer: `plan` | Report: size, reason; per top folder one hash over path, type, size, mode, mtime, ctime, inode | List again |
+| **packed** | timer: `pack`, after two equal hashes at least 48 hours apart | `<id>.tar.gz` on Drive: files, the worktree's git entry, manifest with SHA-256 per file | No record means not packed, also after a quota error. New run number, never overwrite; the leftover is reported |
 | **verified** | timer: `verify` | `VERIFIED.json` here and on Drive: path, HEAD, counts, manifest hash, MD5, Drive file id, tool commit, times | No marker means verify again |
 | **held** | time, 7 days | Nothing new | Nothing to repair |
-| **approved** | **the human**, by typing the code (section 6) | Root's log: hashes of list, tool and path list, time | The approval ends with the command; items not yet deleted are held again |
-| **set aside** | the delete command | Folder renamed to `.offload-<id>` in the same root, noted in root's log first | Nothing is lost. The next run renames it back if the old path is free, and otherwise stops and reports |
-| **deleting** | the delete command, only after the full comparison | Noted in root's log before the first file goes | The Drive copy was just proven. Only the same command with a new approval may finish; what is left must match the archive |
-| **deleted** | the delete command | Files gone, `git worktree remove` done, branch and archive stay | Folder gone but log says "deleting": finish the git entry, log it |
+| **set aside** | the delete command, after the approval (section 6) | Folder renamed to `.offload-<id>` in the same root | Compare with the archive first. Complete and old path free: rename back, held again. Old path taken: leave both, report |
+| **deleting** | the delete command, only after the full comparison | Files are going | The Drive copy was just proven. Only the same command with a new approval may finish; what is left must match the archive |
+| **deleted** | the delete command | Files gone. **Git's entry, the branch and the archive stay** | Folder gone but log says "deleting": log it |
 | **restored** | `restore` | A new empty folder; the archive stays | Restore into another new folder |
 | **refused** | any step | Item and reason in the report | List again |
 
-**Order inside the delete command, per item:** stop file; rules of sections 2 and 3 again; rename; process check again; stream the archive from Drive and compare both ways
-(content, type, mode, link text; nothing missing, nothing extra); ctimes unchanged since the rename; delete; log. Any failure renames it back.
-The rename closes the gap between checking and deleting: an agent that returns finds no folder, instead of losing work.
+**The delete command, per item:** stop file; rules of sections 2 and 3 again; process check **as root**, because uid 1000 cannot see the open files of others; rename, without ever replacing something;
+process check again; stream the archive from Drive and compare both ways (content, type, mode, modification time, link text; nothing missing, nothing extra); ctimes unchanged since the rename; delete
+by open folder handle; log. Any failure renames it back. A file with extra attributes or access lists refuses the item.
 
-**What the tool may call:** `git` (`status`, `rev-parse`, `rev-list`, `ls-remote`, `worktree list`, `bundle create`; when deleting also `worktree remove` without
-`--force`), `gh pr list`, `docker ps` and `inspect`, `rclone` (`lsjson`, `rcat`, `cat`), and Paseo's agent list. Never a shell, `rm`, `git worktree prune`, or `rclone delete`, `move`,
-`sync` or `purge`. `git` runs with `GIT_OPTIONAL_LOCKS=0`, hooks and `core.fsmonitor` off, because a worktree's settings can start programs.
+**Why it never calls `git worktree remove`.** While the folder is set aside, someone can make a new worktree at the old path, and it takes over the same git entry. Tried in a made-up repository:
+
+| Way to finish | New worktree at the old path meanwhile | Killed halfway |
+|---|---|---|
+| Own rename, then `git worktree remove` (revision 1) | **New ignored file and commit lost** | same |
+| `git worktree move`, then `remove` of the set-aside path | Survives | Killed between its rename and its entry update it is the case above: after `git worktree repair` and `remove`, the **new worktree lost its entry** |
+| **Own rename, own deletion, no git at all (chosen)** | Survives | Survives. Rename back works, and does nothing if the old path is taken |
+
+The price: the entry stays, `git worktree list` shows it as "prunable", and its branch counts as used. The report names such entries. `git worktree prune` removes only entries whose folder is missing;
+the orchestrator runs it when wanted. The tool never does. The set-aside folder is also never entered with git.
+
+**What the tool may call:** `git` (`status`, `rev-parse`, `rev-list`, `cat-file`, `ls-files`, `ls-remote`, `for-each-ref`, `worktree list`), `gh pr list`, `docker ps` and `inspect`, `rclone` (`lsjson`, `rcat`, `cat`),
+and Paseo's agent list, each with fixed arguments. Never a shell, or `rclone delete`, `move`, `sync`, `purge`. `git` runs with `GIT_OPTIONAL_LOCKS=0`, hooks, filters and `core.fsmonitor` off.
 
 ## 5. Every way this could lose data
 | # | Danger | Guard | Test (made-up folders, stand-in for Drive) |
 |---|---|---|---|
-| 1 | A file changes while it is packed | Size, mtime, ctime, inode before and after each read; full fingerprint after the pack | Write during the pack: no marker |
+| 1 | A file changes while it is packed | Size, mtime, ctime, inode before and after each read; folder hashes after the pack | Write during the pack: no marker |
 | 2 | A file changes after verification | Full comparison after the rename | Change one byte, set the old mtime back: refused, folder back |
-| 3 | A program still writes through an open file | Check of folders **and** open files in `/proc`; ctime check after the comparison | Child process holds a file: refused |
-| 4 | Two runs at once | One `flock` for all commands; a second run exits | Start two: one does nothing |
-| 5 | It meets the nightly backup or an upload | The timer run stops if `rclone` or `restic` runs or `wsl-backup.service` is active | Fake process: no run |
-| 6 | Wrong clock | 7 days by the local clock **and** by the `Date` header of a Google reply; Drive's creation time (`btime`) must agree. Over 5 minutes apart: stop | Clock 8 days ahead: nothing eligible |
-| 7 | Drive copy missing, trashed or changed later | Exactly one file at the path, same id, size and MD5, then read in full just before deleting | Remove, trash, shorten, swap: each refused |
-| 8 | The user's own Drive cleaner | Section 5.1 | Archive names against the cleaner's rules |
-| 9 | Drive or its login missing, or the daily limit reached | An error or empty reply means "unknown", which means stop | Each command fails or returns nothing |
-| 10 | MD5 matches but the file list is wrong | MD5 only proves the transfer. The comparison is archive against folder, both ways | Leave a file out of the pack: refused |
-| 11 | Worktree used again after it was listed | HEAD, git log and fingerprint again; then the rename | Commit after listing: refused |
-| 12 | Hard links to files elsewhere | Deleting one name leaves the other. Counted as "frees 0" (1.4 GiB today) | Link outside the item: outside file unchanged |
-| 13 | The branch exists only here | HEAD and branch tip reachable from GitHub now, checked live; unknown commit means refused. The tool never deletes a branch | Unpushed commit; branch deleted on GitHub |
-| 14 | Commits only in the worktree's git log (amended, reset) | Added to the archive as a git bundle, which verification reads | Amend, pack, restore, find the old commit |
-| 15 | Ignored files that `git worktree remove` deletes silently | Archived and compared; the folder is already empty when git is called | Ignored cold file is in the archive |
-| 16 | A stale or reused approval | It lives only as long as the command; the list is at most 7 days old | Old list, second use, edited list: refused |
-| 17 | A folder swapped for a link during deletion | Deletion by open folder handle, never by path text; same device | Swap during the run: outside file unchanged |
-| 18 | Strange names (line breaks, invalid UTF-8) | Names are bytes; JSON escapes them | Pack and restore such names |
-| 19 | After deletion, Drive holds the **only** copy | Monthly check of every "deleted" archive (there, not trashed, same MD5) and one restore | Remove one: the check reports it |
-| 20 | Idle agent without a process, or a stopped container | Paseo's agent list and `docker ps -a` must answer and not name the folder. Five stopped containers point to four worktrees today | No answer, or folder named: refused |
+| 3 | A program still writes through an open file | Check of folders **and** open files in `/proc`, as root; ctime check after the comparison | Child process holds a file: refused |
+| 4 | **A new worktree at the old path** | Git is never called to finish; nothing at the old path is ever touched | New worktree (a) during the comparison, (b) after a kill: its ignored file and commit survive |
+| 5 | Two runs at once, or a run beside the nightly backup | One `flock`; the timer run stops if `rclone` or `restic` runs | Start two: one does nothing |
+| 6 | Wrong clock | 7 days since the archive's creation time on Drive, by the `Date` header of a Google reply. The local clock is not used | Local clock 8 days ahead: nothing eligible |
+| 7 | Drive copy missing, trashed or changed before deletion | Exactly one file at the path, same id, size and MD5, then read in full just before deleting | Remove, trash, shorten, swap: each refused |
+| 8 | **After deletion, Drive holds the only copy, and Drive empties its trash after 30 days** | **Weekly** listing of every "deleted" archive (there, not trashed, same MD5), no download. Every report shows its date; older than 10 days: warning, and no deletion | Stand-in trashes a file and removes it after 30 days: reported while it can be restored |
+| 9 | The user's own Drive cleaner | Section 5.1 | Archive names against the cleaner's rules |
+| 10 | Drive or its login missing, another account, the daily limit | An error or empty reply is "unknown", which stops. Folder id compared. Drive takes about 750 GB a day over **all** uploads of the user | Each command fails; same names with another folder id; quota error in the pack |
+| 11 | MD5 matches but the file list is wrong | MD5 only proves the transfer. The comparison is archive against folder, both ways | Leave a file out of the pack: refused |
+| 12 | Worktree used again after it was listed | HEAD, git log and folder hashes again; then the rename | Commit after listing: refused |
+| 13 | Work that exists only here | "Unpublished" in section 3. The tool never deletes a branch | Unpushed, amended and `refs/worktree` commit; branch deleted on GitHub |
+| 14 | A stale or reused approval | Section 6 | List of 8 days, run of 25 hours, second use, edited list: refused |
+| 15 | A folder swapped for a link; hard links to files elsewhere | Deletion by open folder handle, same device. Deleting one name of a hard link leaves the other | Swap during the run; link outside: outside file unchanged |
+| 16 | Strange names (line breaks, invalid UTF-8) | Names are bytes; JSON escapes them | Pack and restore such names |
+| 17 | A log that is ahead of or behind the disk after a hard stop | Flush before each step; repair compares with the archive | Kill with the last log line removed: the missing files are noticed |
+| 18 | An agent or pull request on a later page | Read all pages, compare with the total | Agent on page 2, pull request as entry 31: both refuse |
 
-**File dates do not prove that a worktree is idle.** All 561 git log files had today's date, because something rewrote them, while their last entries go back to Dec 16.
-That is why the tool compares two of its own fingerprints, 48 hours apart.
+**File dates of git's own logs prove nothing about idleness:** all 561 had today's date, while their last entries go back to Dec 16. So the tool reads the entries and compares two of its own hashes.
 
 ### 5.1 The user's Drive cleaner (read, not run)
-- **Strict junk** older than a day is trashed without asking (at most 500 files or 50 GiB a run): `.ds_store`, `thumbs.db`, `desktop.ini`; endings `.tmp`, `.part`, `.partial`,
-  `.crdownload`, `.swp`; beginnings `~$`, `.~lock.`, `._`. Our names are only `<id>.tar.gz` and `<id>.VERIFIED.json`, with `[a-z0-9-]` in the id, so none can match.
-- **`stale_large`** (1 GiB or more, over 2 years old) and **`duplicate`** (same MD5 and size, all but the oldest) are only reported, and trashed if a person approves them.
-  Our large archives would be reported after two years. The id is inside each archive, so no two are identical.
+- **Strict junk** older than a day is trashed without asking: `.ds_store`, `thumbs.db`, `desktop.ini`; endings `.tmp`, `.part`, `.partial`, `.crdownload`, `.swp`; beginnings `~$`, `.~lock.`, `._`.
+  Our names are only `<id>.tar.gz` and `<id>.VERIFIED.json`, with `[a-z0-9-]` in the id, so none can match.
+- **`stale_large`** (1 GiB or more, over 2 years old) and **`duplicate`** (same MD5 and size) are only reported, and trashed if a person approves them. The id is inside each archive, so no two are identical.
 - **It is a sleeping danger:** its nightly run fails today only because it does not find its own program. Repairing that switches the automatic trash on.
-- **Fix (H4, before the first upload):** add `mlship/*`, `restic-wsl/*`, `archive/*` to `~/.config/gdrive-tools/protect.txt` (`*` covers deeper folders too). Then make a new
-  scan, because `delete` with an old report does not read that list again. Our delete command refuses to run without the `mlship/*` line.
+- **Fix (H4, before the first upload):** add `mlship/*`, `restic-wsl/*`, `archive/*` to `~/.config/gdrive-tools/protect.txt`, then make a new scan, because `delete` with an old report does not read
+  that list again. Our delete command refuses to run without the `mlship/*` line.
 
 ## 6. The approval
-The human sees a short summary (invented numbers here), and the full list as a file:
+Root writes the full list to `/var/lib/yaarian-offload/lists/` and shows its path. The summary (invented numbers):
 ```
-Frees 61.4 GiB inside WSL. D: gets it back only after compacting.
-  58 GiB can be rebuilt (npm ci), 3.4 GiB is only in the archive
-  212 finished worktrees, oldest Dec 16, newest Dec 21. 129 left out: unpublished 26, ...
-Largest: t-019-1d 1.1 GiB (merged), t-014-pr79 0.9 GiB (merged) ...
-Drive copies checked: 212 of 212, oldest 9 days. Last restore test: Dec 28, passed.
-Type the code 7f3a-91c2 to delete exactly these, or press Enter to stop.
+Frees 41.7 GiB inside WSL. D: gets it back only after compacting.   Full list: /var/lib/yaarian-offload/lists/7f3a-91c2.txt
+  38.4 GiB installed packages, 3.3 GiB other files. 234 worktrees, oldest Dec 16. 320 left out: task has an open pull request 174, ...
+Look twice: 96 belong to a task that is not accepted, 5 have a pull request closed without merging, 12 have unusual files in data/
+Drive copies checked: 234 of 234. Last weekly check: Jan 1. Last restore test: Dec 28, passed.
+Type the code 7f3a-91c2 to delete exactly these, "without NAME" to take one off (gives a new code), or Enter to stop.
 ```
+- **Two different things:** the list after S1 is only **shown** (H1). The yes that counts is the code typed at the deletion. So the installed version does contain deleting code before that yes, but S4b
+  is installed only after the human has seen the first list. G1 and H1 in the spec need this wording from their owner.
 - **Approved is** the hash over the full list (path, HEAD, manifest hash, archive MD5 and Drive id per item), the tool and the path list. The code is the start of that hash.
-- **Valid** for that one run, at most 24 hours. An item that no longer passes is skipped and stays. Nothing is ever added.
-- **Why "take the recommendations" cannot stand in:** D-303 excludes it, and the code must be typed in the user's own terminal after their password. A chat message or a line in
-  the decision log is not an input to the tool. The orchestrator logs the approval afterwards.
-- **Bearable:** one list when at least 50 GiB is ready, at most once a week, otherwise monthly if anything is ready.
+- **Valid** once, for a list at most 7 days old, and the run ends after 24 hours. Items not reached stay held, and their 7 days do not start again. An item that no longer passes is skipped. Nothing is added.
+- **Why "take the recommendations" cannot stand in:** D-303 excludes it, and the code must be typed in the user's own terminal after their password. The orchestrator logs the approval afterwards.
+- **Bearable:** one list when at least 50 GiB is ready, at most once a week, otherwise monthly if anything is ready (D-306).
 
 ## 7. Keeping agents out
 **Barrier with a separate owner (root).** `/opt/yaarian-offload/<commit>/` and `/var/lib/yaarian-offload/` belong to root; others can only read. The human's steps (H3):
 1. Run the short install command from the S5 note with `sudo`. It copies the one reviewed commit, compares its file hashes with the pull request, and sets the owner to root.
 2. Enable the user timer for `plan`, `pack` and `verify`. It runs the installed copy, not the repository.
-3. To delete: `sudo -k` (so that the password is asked), then `sudo /opt/yaarian-offload/current/offload delete`. The command checks its own hashes, writes root's log and does the
-   file work as uid 1000, so a mistake cannot touch system files. It needs no second Drive login.
+3. To delete: `sudo -k` (so that the password is asked), then `sudo /opt/yaarian-offload/current/offload delete`. The command checks its own hashes, writes root's log and does the file work as uid 1000.
 
 **It stops** an agent changing the installed tool, its path list or the log by accident or on its own idea; an old or relayed "yes"; a deletion by a timer.
 **It cannot stop** these, because agents run as the same user, `fraz79`:
 - That user owns the files. **An agent can delete a worktree, or the Drive copy, without this tool.** dcg and the approval rules guard that, not this design.
 - The user is in the group `docker`, which is as good as root. And `wsl.exe -u root`, started from WSL, normally gives root without a password (not tried).
 - The user is in the group `sudo`. **Please check in your own terminal:** `sudo -k; sudo -n true`. No error means sudo needs no password, and then the barrier is worth little.
-- dcg sees shell commands, not what a Python program deletes. It will not stop this tool, so the guards must be in the tool.
+- dcg sees shell commands, not what a Python program deletes. The guards must be in the tool.
 
-So it prevents mistakes and forgotten rules, not an agent that means harm. For that, agents need their own Linux user without `docker` and Windows access.
-**Without the barrier** the approval would be a file that any agent can write. Then S4 should not be built.
+So it prevents mistakes, not an agent that means harm. **Without the barrier** the approval would be a file that any agent can write. Then S4 should not be built.
 
-## 8. Triggers and the floor
+## 8. Triggers
 | Trigger | Effect |
 |---|---|
-| Pull request merged or closed, idle 48 hours | The worktree can be packed |
-| No pull request, HEAD on GitHub, its task accepted 7 days ago | Same (question 3). The task number comes from the folder name; no number means refused |
-| Daily timer, outside 02:00 to 04:00 | One run: list, pack at most 100 GiB, verify |
-| **D: under 200 GiB free** | The same run now, same list, and a message to the human |
-| **D: under 100 GiB free** | The message also says: stop agents, compact what is already free |
-
-The plan's floor of 100 GiB is less than 3 days at 38 GiB a day; 200 GiB is about 5. Both are shorter than the 7-day hold, **so the floor is a warning, not a rescue**.
-A milestone trigger is not needed: builds and recordings inside worktrees move with them.
+| Pull request merged or closed, none open for the task, idle 48 hours | The worktree can be packed |
+| No pull request, HEAD on GitHub, its task accepted 7 days ago | Same (question 1). The task number comes from the folder name; no number means refused. **Today that is one worktree** |
+| Daily timer, outside 02:00 to 04:00 | One run: weekly check if due, list, pack at most 100 GiB, verify |
+| **D: under 200 GiB free** | A warning to the human: about 5 days are left; stop agents, compact what is free. The list does not change |
 
 ## 9. How the space returns to D:
-- **Deleting inside WSL does not shrink the disk file.** Linux reuses the freed space, so the file should stop growing for a while. That alone helps D:.
+- **Deleting inside WSL does not shrink the disk file.** Linux reuses the freed space, so the file should stop growing for a while.
 - **Compacting shrinks it.** Microsoft: `compact vdisk` needs a dynamically expanding disk that is detached or attached read-only. So WSL is off and all agents are stopped.
-- **Today** at most 46.8 GiB; after the first list at most about 130 GiB. Less if the free space is scattered.
-- **Sparse disk: no.** Installed is WSL 2.7.14. Release 2.5.6 put sparse disks behind `--allow-unsafe`; the message says "due to potential data corruption" (microsoft/WSL issue
-  13075). Release 3.0.2 drops the flag but still calls it experimental. **The old `run_compact.ps1` ends with `--set-sparse true`: after a WSL update that line would work.**
+- **Today** at most 46.8 GiB; after the first list at most about 88 GiB. Less if the free space is scattered.
+- **Sparse disk: no.** Installed is WSL 2.7.14. Release 2.5.6 put sparse disks behind `--allow-unsafe` because of possible data corruption (microsoft/WSL issue 13075). Release 3.0.2 calls them experimental, and
+  its pull request 41726 says that `--set-sparse true` then works without that flag. **The old `run_compact.ps1` ends with exactly that line. Remove it.**
 
-**Steps for the user (S6),** when at least 50 GiB is free inside, together with any other clean-up they plan:
+**Steps for the user (S6),** when at least 50 GiB is free inside:
 1. Agents stopped, work pushed, ledger published, no upload or backup running, containers stopped. Write down `df -B1 / /mnt/d`.
 2. In `run_compact.ps1` and `diskpart_compact.txt`, replace the old C: path with `D:\WSL\Ubuntu\ext4.vhdx`, and remove the `--set-sparse` line.
 3. Optional, the first time: with WSL shut down, copy the disk file to C: (774 GiB free, 607 needed).
 4. Run the script from Windows as administrator, without sleep or interruption. Then start WSL, run `git fsck` in the main checkout, and compare `df` with step 1.
 
-## 10. The nightly restic job (the user's own; described, not changed)
-Today `backup.sh` writes to `/mnt/d/backups/restic-wsl`, copies that to `GDrive_5TB_write:restic-wsl`, and on most nights checks only the copy on D:. New order:
-1. **The password first.** The Drive copy opens only with `~/.config/restic/password`, which the user's upload leaves out. Stored nowhere else, it is lost with the disk.
-2. Protect `restic-wsl/*` (5.1). Run `restic check --read-data` on the Drive repository, restore its latest snapshot into a new empty folder, compare with the sources.
-3. In `backup.sh`: step 3 writes to the Drive repository, step 4 (the copy) goes, step 5 checks the Drive repository. A failed night must still show the Windows message.
-   In the same change: the dump looks for `yaarian-postgres`, but the container is `yaarian-postgres-1`. The newest dump is from Dec 19.
-4. After 7 good nights, restore again from a snapshot written directly to Drive. Only then ask H5: delete the copy on D:. It frees 0.6 GiB, so there is no hurry.
+## 10. The nightly restic job
+It shares nothing with this tool, so S6 describes it in its own note. What that note must keep: store the password outside this computer **first**; protect `restic-wsl/*`; `check --read-data` and a restore test on
+the Drive repository; write straight to Drive; 7 good nights; a second restore test; only then ask H5. Also: its database dump looks for `yaarian-postgres`, but the container is `yaarian-postgres-1`.
 
-**The cost:** no second copy, and no backup on a night without internet. The job covers the main checkout, not the worktrees.
-
-## 11. Slices checked
-About 400 lines with tests is too tight for S1, S2 and S4, so split them. Python standard library only, no new package.
-
-| Slice | Content | Lines (estimate) | Tests (numbers from section 5) |
+## 11. Slices
+| Slice | Content | Lines (estimate) | Tests (section 5) |
 |---|---|---|---|
-| S1a | Path list and refusals (sections 2 and 3) | 400 | 3, 13, 20, every refusal |
-| S1b | Sizes, fingerprint, report. **First list to the human** | 300 | 12, 18, same list below the floor |
-| S2a | Pack: archive, manifest, git bundle | 350 | 1, 5, 9, 14 |
-| S2b | Verify and marker | 300 | 7, 10, killed at each step |
-| S3 | Restore, compare, monthly check | 300 | 14, 18, 19. **Rehearsal on real data** |
-| S5 | Install, hash check, timer for list, pack and verify, floor, clock | 300 | 4, 6, changed tool or path list |
-| S4a | All checks for deletion, prints "would delete". No deleting code | 350 | 2, 6, 7, 11, 16 |
-| S4b | Rename, compare, delete, log, repair | 350 | 2, 3, 15, 17, killed at each step |
-| S6 | Sections 9 and 10 as instructions | text | the user does them |
+| S1a | Path list and refusals (sections 2 and 3), and the proof below | 400 | 3, 13, 18, every refusal |
+| S1b | Sizes, folder hashes, report. **First list to the human** | 300 | 15, 16, odd file in `data/`; 100,000 files keep the records small |
+| S2a, S2b | Pack with manifest; verify and marker | 300 each | 1, 5, 10; 7, 11, killed at each step |
+| S3 | Restore, compare, weekly check | 300 | 8, 16. **Rehearsal on real data** |
+| S5 | Install, hash check, timer for list, pack and verify, clock, warning | 300 | 6, changed tool or path list |
+| S4a | All checks for deletion, prints "would delete". No deleting code | 350 | 2, 7, 12, 14 |
+| S4b | Rename, compare, delete, log, repair | 350 | 2, 3, 4, 15, 17, killed at each step |
+| S6 | Section 9 as instructions; the restic note | text | the user does them |
 
-- **Order changed:** S5 before S4, so that deleting code never exists without its barrier. H4 comes before the first real upload in S2a.
-- **Was missing:** worktrees without a pull request, nested repositories, the keep list for D-101, idle agents, containers, the monthly check, and that D: fills before Linux does.
-- **Where the spec wins over the plan:** unpushed branches are refused, not archived; regenerable files are archived; one approval per list.
+- **S1 proves that it is harmless:** it runs in `bwrap --ro-bind / /` with only the report folder writable. Tests: an audit hook fails on remove, rename, link, chmod, truncate or writing elsewhere; stand-ins for
+  `git`, `gh`, `docker` and `paseo` accept only the listed arguments; the made-up tree and its `.git` are equal before and after; the `ast` module finds no deleting or uploading call; each guard removed once turns a test red.
+- **Order:** S5 before S4, so that deleting code never exists without its barrier. H4 comes before the first real upload in S2a.
 
 ## 12. Questions for the human
-1. **Files that can be rebuilt (77.8 of the first 83.5 GiB): archive them too?** (a) **Recommended: yes.** About 20 GiB of upload that is probably never needed (estimate: one
-   worktree's packages, 75,317 files, packed to 232 MB in 21 seconds), then about 9 GiB a day at this week's pace. The first list takes about 50 minutes plus reading back: your own
-   backup sent 107 GB of this folder in 101 minutes. (b) No, an exception to guarantee 2. That saves the upload, but a file that was not rebuildable (a hand-made fix in a package, a
-   result in the wrong folder, a package removed from npm) is gone for good.
-2. **How often a list?** (a) **Recommended:** at 50 GiB, at most weekly, otherwise monthly. (b) Monthly only: about 1,100 GiB could pile up at this week's pace. (c) Only when D: is low.
-3. **Review and design worktrees without a pull request (165, 32.9 GiB)?** The spec names only merged or closed ones. (a) **Recommended: include them**, 7 days after their task is
-   accepted. (b) They stay.
-4. **The barrier.** (a) **Recommended:** root owns the tool and you start each deletion with your password; the gaps in section 7 stay. (b) Also a separate Linux user for agents:
-   stronger, but a larger task that affects their Docker tests. (c) No barrier: then no deleting part is built.
-5. **Is the restic password stored outside this computer?** (a) Yes. (b) No: **recommended to do now**, in a password manager. Never send it to an agent.
-6. **Start a task for fewer `node_modules` copies?** (a) **Recommended: yes.** Without it this tool at best keeps pace. (b) No.
+1. **Review and design worktrees without a pull request (119, 21.3 GiB): include them?** (a) **Recommended: yes**, 7 days after their task is accepted. (b) They stay.
+2. **The barrier.** (a) **Recommended:** root owns the tool and you start each deletion with your password; the gaps in section 7 stay. (b) Also a separate Linux user for agents: stronger, but a larger task. (c) None:
+   then no deleting part is built.
+3. **Is the restic password stored outside this computer?** (a) Yes. (b) No: **recommended to do now**, in a password manager. Never send it to an agent.
+4. **Start a task for fewer `node_modules` copies?** (a) **Recommended: yes.** They are 90% of this project's space. (b) No.
+5. **How much of this tool do you want?** Without `node_modules`, all worktrees together hold 17 GiB. (a) **Recommended:** build S1 (the list) now, and decide on S2 to S4 when question 4 and the quick relief are
+   answered. (b) Build everything now.
 
 ## 13. Not verified
-- How many local branches exist only here, and a strict pass over key-like names: dcg blocked that command (rule `windows.filesystem:windows-filesystem-semantic-unverified`).
-- Names inside `node_modules` and `.venv`; Paseo's agent list (the command was denied); which program rewrote the git log files; whose the seven unnamed Docker volumes are.
-- Five of the 222 GitHub branches are not in the local copy, so "unpublished" may be slightly too high.
-- `sudo`, `wsl.exe -u root` and root through Docker: not tried. Free space on Drive, the rights of the `GDrive_5TB_write` login (its settings hold a token), the speed of reading back.
-- That Linux reuses freed space without growing the disk file, and how much compacting really returns. Microsoft's page on WSL disk space does not describe shrinking.
-- `git worktree remove` after the rename: worked once in a small test repository (git 2.53), branch kept. S4b must test it fully.
-- Growth rests on four busy days and one comparison with the plan. Sizes were taken while agents were working.
+- How many local branches exist only here (dcg blocked the command). Which program rewrote the git logs. Whose the seven unnamed Docker volumes are. Whether files carry extra attributes.
+- `sudo`, `wsl.exe -u root`, root through Docker, `bwrap`: not tried by me. Free space on Drive, the rights of the `GDrive_5TB_write` login, the speed of reading back.
+- That Linux reuses freed space without growing the disk file, and how much compacting returns. The 30 days of Drive's trash and `bwrap` come from the reviewer, the 750 GB a day from the plan and the reviewer.
+- The three ways to finish were tried once each, with git 2.53, by setting up the state after a crash, not by killing git. S4b must repeat them as tests.
+
+## 14. Findings of the review
+| Finding | Answer |
+|---|---|
+| F-1 | Done: git is never called to finish (section 4), row 4 |
+| F-2 | Done with a different rule: lockfile **and** dates in `node_modules`; no exception in `.venv` |
+| F-3, F-4 | Done: section 3 "open pull request"; weekly check, row 8 |
+| F-5 | Done differently: no bundle, such a worktree is refused; private refs and hidden files are checked |
+| F-6, F-7, F-8 | Done: dates in section 1; one sentence each in section 6, the spec's owner still has to change G1 and H1; root writes the list, "without NAME", "look twice" |
+| F-9, F-10, F-11 | Done: section 11; `data/` named in the report; all pages, process check as root |
+| F-12, F-13 | Done: Drive folder id; flush, repair by comparison, modification times, extra attributes refuse |
+| F-14 | Done, but the 3.0.2 statement stays, with its source: pull request 41726 says it. The 750 GB is in row 10 |
+| F-15 | Done: one hash per top folder, one warning, one outside clock, "approved" is no state, restic in its own note. Four lines on restic stay, or its order would be written nowhere |
