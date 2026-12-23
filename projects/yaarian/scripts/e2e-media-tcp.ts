@@ -101,11 +101,11 @@ async function runTcpProbe(): Promise<void> {
     let stderr = "";
     child.stdout?.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
     child.stderr?.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
-    const exited = once(child, "exit").catch(() => [null]);
+    const closed = once(child, "close").catch(() => [null]);
     const timer = setTimeout(() => child.kill("SIGKILL"), 30_000);
     child.send({ callId, peers }, (error) => { if (error) child.kill("SIGKILL"); });
     try {
-      const [code] = await exited;
+      const [code] = await closed;
       if (stdout.trim()) console.log(stdout.trim());
       if (code !== 0 && stderr.trim()) console.error(stderr.trim());
       assert(code !== 2, "generated audio did not reach both LiveKit peers over TCP");
@@ -114,9 +114,9 @@ async function runTcpProbe(): Promise<void> {
       clearTimeout(timer);
     }
 
-    const expectedToken = `tcp:${port}`;
+    const expectedToken = `tcp:127.0.0.1:${port}`;
     assert(
-      stdout.includes(`TCP_CHECK peer=0`) && stdout.includes(`TCP_CHECK peer=1`),
+      stdout.includes("TCP_CHECK peer=0") && stdout.includes("TCP_CHECK peer=1"),
       "missing expected TCP_CHECK lines for both peers",
     );
     const checkLines = stdout.split(/\r?\n/).filter((line) => line.startsWith("TCP_CHECK "));
@@ -124,7 +124,9 @@ async function runTcpProbe(): Promise<void> {
     assert(checkLines.every((line) => line.includes(expectedToken)), `expected ${expectedToken} in every TCP_CHECK line`);
     console.log(`PASS two-way audio verified over TCP on port ${port} via ${wsOrigin}`);
   } finally {
-    await roomService.deleteRoom(callId).catch(() => undefined);
+    await roomService.deleteRoom(callId).catch(() => {
+      console.error("WARNING failed to delete probe room during cleanup");
+    });
   }
 }
 

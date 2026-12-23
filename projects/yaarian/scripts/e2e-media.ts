@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 
-import type { RtcStats } from "@livekit/rtc-ffi-bindings";
 import {
   AudioFrame, AudioSource, AudioStream, LocalAudioTrack, Room, TrackKind, TrackPublishOptions, TrackSource,
   dispose, type Track,
@@ -12,6 +11,20 @@ export interface MediaPeer {
   access: RoomTokenResponse;
   identity: string;
   name: string;
+}
+
+type RoomRtcStats = Awaited<ReturnType<Room["getRtcStats"]>>;
+type RtcStatsList = RoomRtcStats["publisherStats"];
+
+interface CheckedSide {
+  side: "publisher" | "subscriber";
+  transport: "tcp";
+  remoteAddress: string;
+  remotePort: number;
+  selectedPairId: string | undefined;
+  selectedPairChanges: number | undefined;
+  bytesSent: bigint;
+  bytesReceived: bigint;
 }
 
 const liveKitOrigin = process.env.E2E_LIVEKIT_ORIGIN ?? "ws://localhost:7880";
@@ -29,19 +42,39 @@ function parseExpectedTcpPort(raw: string | undefined): number | undefined {
   return port;
 }
 
-function hasCandidatePairs(stats: readonly RtcStats[]): boolean {
+function isLoopbackAddress(address: string | undefined): address is string {
+  if (address === undefined) return false;
+  if (address === "::1" || address === "[::1]") return true;
+  return /^127(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(address);
+}
+
+function hasCandidatePairs(stats: RtcStatsList): boolean {
   return stats.some((entry) => entry.stats.case === "candidatePair" || entry.stats.case === "transport");
 }
 
-function assertNominatedTcpPort(
-  stats: readonly RtcStats[],
+function checkActiveSide(
+  stats: RtcStatsList,
   expectedPort: number,
-  label: string,
-): { transport: string; remotePort: number } {
+  peerLabel: string,
+  side: "publisher" | "subscriber",
+): CheckedSide {
+  const label = `${peerLabel} ${side}`;
   const localCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
-  const remoteCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
-  const allPairs: Array<{ id: string | undefined; nominated: boolean; localId: string | undefined; remoteId: string | undefined }> = [];
+  const remoteCandidates = new Map<string, {
+    protocol: string | undefined;
+    port: number | undefined;
+    address: string | undefined;
+  }>();
+  const allPairs: Array<{
+    id: string | undefined;
+    nominated: boolean;
+    localId: string | undefined;
+    remoteId: string | undefined;
+    bytesSent: bigint;
+    bytesReceived: bigint;
+  }> = [];
   const selectedIds = new Set<string>();
+  const selectedChangesValues: number[] = [];
 
   for (const entry of stats) {
     if (entry.stats.case === "localCandidate" && entry.stats.value.rtc?.id) {
@@ -53,23 +86,39 @@ function assertNominatedTcpPort(
       remoteCandidates.set(entry.stats.value.rtc.id, {
         protocol: entry.stats.value.candidate?.protocol,
         port: entry.stats.value.candidate?.port,
+        address: entry.stats.value.candidate?.address,
       });
-    } else if (entry.stats.case === "transport" && entry.stats.value.transport?.selectedCandidatePairId) {
-      selectedIds.add(entry.stats.value.transport.selectedCandidatePairId);
+    } else if (entry.stats.case === "transport") {
+      const transport = entry.stats.value.transport;
+      if (transport?.selectedCandidatePairId) selectedIds.add(transport.selectedCandidatePairId);
+      if (transport?.selectedCandidatePairChanges !== undefined) {
+        selectedChangesValues.push(transport.selectedCandidatePairChanges);
+      }
     } else if (entry.stats.case === "candidatePair") {
+      const cp = entry.stats.value.candidatePair;
       allPairs.push({
         id: entry.stats.value.rtc?.id,
-        nominated: Boolean(entry.stats.value.candidatePair?.nominated),
-        localId: entry.stats.value.candidatePair?.localCandidateId,
-        remoteId: entry.stats.value.candidatePair?.remoteCandidateId,
+        nominated: Boolean(cp?.nominated),
+        localId: cp?.localCandidateId,
+        remoteId: cp?.remoteCandidateId,
+        bytesSent: cp?.bytesSent ?? 0n,
+        bytesReceived: cp?.bytesReceived ?? 0n,
       });
     }
   }
-  const nominatedPairs = allPairs.filter((pair) => pair.nominated || (pair.id !== undefined && selectedIds.has(pair.id)));
 
-  assert(nominatedPairs.length > 0, `${label}: no nominated ICE candidate pair found in RTC stats`);
-  let matched: { transport: string; remotePort: number } | undefined;
-  for (const pair of nominatedPairs) {
+  for (const changes of selectedChangesValues) {
+    assert.equal(changes, 1, `${label}: expected selectedCandidatePairChanges=1, got ${changes}`);
+  }
+
+  const activePairs = allPairs.filter((pair) => pair.nominated || (pair.id !== undefined && selectedIds.has(pair.id)));
+  assert(activePairs.length > 0, `${label}: no nominated ICE candidate pair found in RTC stats`);
+
+  let selectedPairId: string | undefined;
+  let remoteAddress: string | undefined;
+  let bytesSent = 0n;
+  let bytesReceived = 0n;
+  for (const pair of activePairs) {
     const remote = pair.remoteId ? remoteCandidates.get(pair.remoteId) : undefined;
     const local = pair.localId ? localCandidates.get(pair.localId) : undefined;
     assert(remote, `${label}: nominated candidate pair is missing remote candidate stats`);
@@ -77,13 +126,89 @@ function assertNominatedTcpPort(
     const localProtocol = local?.protocol?.toLowerCase();
     assert.equal(remoteProtocol, "tcp", `${label}: expected remote transport tcp, got ${String(remoteProtocol)}`);
     assert.equal(remote.port, expectedPort, `${label}: expected remote port ${expectedPort}, got ${String(remote.port)}`);
+    assert(isLoopbackAddress(remote.address), `${label}: expected loopback remote address`);
     if (local !== undefined) {
       assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
     }
-    matched = { transport: remoteProtocol, remotePort: remote.port };
+    if (pair.id !== undefined && selectedIds.has(pair.id)) {
+      selectedPairId = pair.id;
+    } else if (selectedPairId === undefined) {
+      selectedPairId = pair.id;
+    }
+    remoteAddress = remote.address;
+    bytesSent += pair.bytesSent;
+    bytesReceived += pair.bytesReceived;
   }
-  assert(matched, `${label}: no validated nominated candidate pair`);
-  return matched;
+
+  assert(remoteAddress !== undefined, `${label}: missing validated remote address`);
+  return {
+    side,
+    transport: "tcp",
+    remoteAddress,
+    remotePort: expectedPort,
+    selectedPairId,
+    selectedPairChanges: selectedChangesValues.length === 1 ? selectedChangesValues[0] : undefined,
+    bytesSent,
+    bytesReceived,
+  };
+}
+
+export function inspectTcpTransport(
+  stats: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  expectedPort: number,
+  peerLabel: string,
+): { sides: CheckedSide[]; emptySides: Array<"publisher" | "subscriber"> } {
+  const sides: CheckedSide[] = [];
+  const emptySides: Array<"publisher" | "subscriber"> = [];
+  for (const [side, list] of [
+    ["publisher", stats.publisherStats],
+    ["subscriber", stats.subscriberStats],
+  ] as const) {
+    if (hasCandidatePairs(list)) {
+      sides.push(checkActiveSide(list, expectedPort, peerLabel, side));
+    } else {
+      emptySides.push(side);
+    }
+  }
+  assert(sides.length > 0, `${peerLabel}: no active ICE transport in publisher or subscriber stats`);
+  return { sides, emptySides };
+}
+
+export function assertTcpTransportStable(
+  before: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  after: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  expectedPort: number,
+  peerLabel: string,
+): string {
+  const initial = inspectTcpTransport(before, expectedPort, peerLabel);
+  const final = inspectTcpTransport(after, expectedPort, peerLabel);
+  const initialBySide = new Map(initial.sides.map((s) => [s.side, s]));
+  const finalBySide = new Map(final.sides.map((s) => [s.side, s]));
+
+  assert.equal(final.sides.length, initial.sides.length, `${peerLabel}: active ICE transport side count changed during audio`);
+  let totalSent = 0n;
+  let totalReceived = 0n;
+  const parts: string[] = [];
+  for (const side of ["publisher", "subscriber"] as const) {
+    const start = initialBySide.get(side);
+    const end = finalBySide.get(side);
+    if (!start && !end) {
+      parts.push(`${side}=empty`);
+      continue;
+    }
+    assert(start && end, `${peerLabel} ${side}: transport appeared or disappeared during audio`);
+    assert.equal(end.selectedPairId, start.selectedPairId, `${peerLabel} ${side}: selected ICE candidate pair changed during audio`);
+    assert.equal(
+      end.selectedPairChanges,
+      start.selectedPairChanges,
+      `${peerLabel} ${side}: selectedCandidatePairChanges changed during audio`,
+    );
+    totalSent += end.bytesSent;
+    totalReceived += end.bytesReceived;
+    parts.push(`${side}=${end.transport}:${end.remoteAddress}:${end.remotePort}`);
+  }
+  assert(totalSent > 0n && totalReceived > 0n, `${peerLabel}: expected both inbound and outbound bytes on checked TCP connection`);
+  return `TCP_CHECK ${peerLabel} ${parts.join(" ")}`;
 }
 
 async function subscribedAudio(room: Room, peer: MediaPeer): Promise<Track> {
@@ -156,6 +281,9 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       await room.localParticipant.publishTrack(tracks[index]!, options);
     }
     const subscriptions = await Promise.all([subscribedAudio(rooms[0], peers[1]), subscribedAudio(rooms[1], peers[0])]);
+    const statsBefore = expectedTcpPort !== undefined
+      ? await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()])
+      : undefined;
     const sendAudio = async (source: AudioSource, frequency: number) => {
       const data = Int16Array.from({ length: frameSamples },
         (_, sample) => Math.round(8_000 * Math.sin(2 * Math.PI * frequency * sample / sampleRate)));
@@ -170,22 +298,10 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       sendAudio(sources[0]!, tones[0]), sendAudio(sources[1]!, tones[1]),
     ]);
     assert(results.every((result) => result.status === "fulfilled"), audioFailure);
-    if (expectedTcpPort !== undefined) {
+    if (expectedTcpPort !== undefined && statsBefore !== undefined) {
+      const statsAfter = await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()]);
       for (const index of [0, 1] as const) {
-        const stats = await rooms[index].getRtcStats();
-        const activePub = hasCandidatePairs(stats.publisherStats);
-        const activeSub = hasCandidatePairs(stats.subscriberStats);
-        assert(activePub || activeSub, `peer ${index}: no active ICE transport in publisher or subscriber stats`);
-        const parts: string[] = [];
-        if (activePub) {
-          const pub = assertNominatedTcpPort(stats.publisherStats, expectedTcpPort, `peer ${index} publisher`);
-          parts.push(`publisher=${pub.transport}:${pub.remotePort}`);
-        }
-        if (activeSub) {
-          const sub = assertNominatedTcpPort(stats.subscriberStats, expectedTcpPort, `peer ${index} subscriber`);
-          parts.push(`subscriber=${sub.transport}:${sub.remotePort}`);
-        }
-        console.log(`TCP_CHECK peer=${index} ${parts.join(" ")}`);
+        console.log(assertTcpTransportStable(statsBefore[index], statsAfter[index], expectedTcpPort, `peer=${index}`));
       }
     }
   } finally {
