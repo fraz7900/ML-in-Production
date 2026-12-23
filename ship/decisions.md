@@ -4965,3 +4965,8 @@ six are the recommended options"). The operator's message, quoted:
 - In force from now: `docs/project-map.md` is linked in every new brief; every new build, fix or review agent does the five-line read-back; every finding carries a cause tag (`docs/review-protocol.md` sections 3 and 8).
 - Still open for a later docs change, both MINOR: F-T-000-21 (line 4 gives later decisions blanket precedence) and F-T-000-22 (the parts that share `budget.ts` have different time budgets).
 - Correction of times: D-286 was written at 00:01 (not 00:05) and D-289 at 00:32 (not 00:45). Their content stands.
+
+## D-291 (2026-12-23, after 00:36 EST): orchestrator, following D-240: #200's Astra review was stopped by OpenAI's content filter
+
+- The Astra review of #200 (T-033 S3, the app renews its sign-in and signs out; agent 93e0f860, seat codex-academic, head fbe8d67b) ended with "This content was flagged for possible cybersecurity risk". It gave no verdict, so it counts as not run.
+- As the human decided for the same case in D-240: ONE fresh run with an accurate, plainly worded brief. If it is flagged again, there are no more runs and the question goes to the human. This is not a waiver: #200 still needs an Astra PASS at its head.
