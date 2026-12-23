@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "9b207f7f4e68ce15474b879b0aa05ae1b3262457",
+  "base": "5c6cf724c900dc05ae4a8d437df6c89d48582bbf",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c7366160-ee57-4604-8910-4e3cd5977bbf"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T13:36:10.369311+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 9b207f7f (5c6cf724..9b207f7f). In the controller the name is safe: while a call is shown, peerId is never null and overlay is never false (only idle, and ended after a local expiry, hide the screen). The kept name lives in a ref inside CallLayer, however, and SignedInApp draws CallLayer at a different child position in the chat view than in the tabs view. Going from one to the other mounts it again during the same call and loses the name, so the screen turns from 'sam' into 'Your friend' after a block (1001). Test 12 stays green when the friend list is reloaded at the end of a call in SignedInApp, the only place where the app reloads it (1002). No wrong name found. The ref written while drawing is sound in effect, also in Strict Mode.",
+    "findings": [
+      {
+        "id": "F-T-041-1001",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 35,
+        "title": "The kept name is lost when the call layer is mounted again during the same call, so a block still turns 'sam' into 'Your friend'",
+        "evidence": "[missing context] The brief names only CallLayer and peerLabel, not that SignedInApp mounts the layer in two places. Broken criterion: s5d-brief.md, Build 1 and 2 ('A missing friend never replaces a name', 'for every state of the call screen, also after the end until the screen is gone'), and D-345. Cause: SignedInApp.tsx returns {callLayer} as the third child in the chat view (line 147) and as the fifth in the tabs view (line 173), without a key. React therefore unmounts and mounts CallLayer when chatWith changes, and the useRef starts empty. If the friend list has already been loaded without the blocker, the title becomes 'Your friend' while the same call is still shown. Reproduced with the real SignedInApp, useLoader, SessionScope, controller and CallLayer under the real React reconciler; only the network is faked. Reach: (A) Somebody uses Android with a screen reader or a hardware keyboard, with any chat open under the call. The overlay sets only accessibilityViewIsModal, which exists only in the iOS view configuration of the installed React Native (BaseViewConfig.ios.js:198), and nothing hides the views below it. They press 'Back' below the call screen. The block does not have to fall into a short moment: it can come at any time before, during the call or while the ended screen is still open. The list must have been reloaded since the block; an accepted friend request does that (test A), and so does leaving a chat, so leaving a chat and opening another is enough without any third person (test A2; the same steps without a block keep 'sam'). That TalkBack reaches these controls is concluded from the code, not tried on a phone. (B) By touch only, in a short window: the person presses Block on X in X's chat, the request is slow, sam's call arrives, sam blocks, block.applied reloads the list, and only then does the reply to the first block close the chat. If the reply comes before the reload, the name survives (B2). Class: on 5c6cf724 the name was lost even earlier, at the reload; 'new' is used because the code of this slice does not meet the slice's own criterion. Tried fix: key=\"calls\" on the <CallLayer> element in SignedInApp.tsx:80. React then moves the layer instead of mounting it again. A, A2 and B turn green, and the nine test files run with it pass.",
+        "test": "data/s5d-opus/apps/mobile/__tests__/s5dOpusR1.test.ts, describe 'the call layer is mounted again while the same call is shown', tests A, A2 and B (red at 9b207f7f; B2 and the controls green). Run in data/s5d-opus/apps/mobile with its jest.config.js, which maps react to one copy. Please copy both files to ship/reports/review-artifacts/T-041/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1002",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/peerLabel.test.ts",
+        "line": 125,
+        "title": "Test 12 stays green when a friend list reload is added to the end of a call where the app really reloads it",
+        "evidence": "[ordinary mistake] Broken criterion: t041-s5-design.md, section 8, test 12: the mutant 'a resync added to the end of a call' must turn it red; row 17 of section 3 accepts the changed friend list only because 'a test keeps it so'. The product behaviour is right today; only its guard is missing. The test mounts CallLayer alone. The app reloads the friend list in one place for events, SignedInApp.tsx:91 (onEvent), which the test never runs. Mutant 1: call.ended, call.declined and call.cancelled added to that condition. peerLabel.test.ts stays green, and so do the seven other files tried (callRefreshWiring, clientSync.acceptance, parkedModules, sessionLifecycle, handleBookSession, p2-opus-repro-602, callLayer). Mutant 2: a useEffect in CallLayer that calls api.listFriends() when the phase becomes 'ended'. It stays green too, because the hook shim runs effects only once, after the first render. The builder's mutant was red only because the request stood directly in the drawing code. The same three cases through the real SignedInApp are green at 9b207f7f and red for both mutants.",
+        "test": "data/s5d-opus/apps/mobile/__tests__/s5dOpusR1.test.ts, describe 'test 12 in the place where the app really reloads the friend list'; mutants 'resync-in-app' and 'resync-effect-in-layer' in data/s5d-opus/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1003",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s5d-body.md",
+        "line": 2,
+        "title": "The PR text promises the name until the screen is dismissed and does not name the limits",
+        "evidence": "[ordinary mistake] 'Now the call screen keeps showing the last name found for that peer until the call screen is dismissed' is not true in the cases of 1001. 'call.ended, call.declined, and call.cancelled trigger neither listFriends nor getProfile' is shown only for CallLayer (1002). The text should also say that nothing is kept when the phone has ended the app. By reading, that case does not show 'Your friend' for an old call: the server sends call.ringing once, when the call is made (calls/routes.ts:262), and the app never asks for a live call at start, so the call screen does not come back at all.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

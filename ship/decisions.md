@@ -5519,3 +5519,8 @@ six are the recommended options"). The operator's message, quoted:
 - Second check by 53af719b (data/reviews/t041-s5-design-opus-r2.json, files in T-041/s5-design-opus-r2/): all 14 earlier findings are settled. New: F-T-041-995 MAJOR (the refused accept would have left the other person on "Connecting…"), caused by the checker's own earlier suggestion; 996 and 997 MINOR. I wrote the three sentences into revision 3: a refused accept answers 409 "not_accepted", one word for every reason.
 - Measured with a slow LiveKit: a block is stored after 0.2 s, or 5.8 s if the other person's hang-up already waits; a blocked call stays live 2.5 to 13.2 s, at worst about 25 s. Accepted; with a normal LiveKit it ends in the same request.
 - Order: S5d (app) now, by Helium (small, independent). S5-0 (my contract comments) and S5a after 09:21, by the author of S4d; S5b and S5c1 after S5a, S5c2 last. Each server slice gets a fresh Opus and a fresh Astra review.
+
+## D-369 (2026-12-23, 08:36 EST): orchestrator (spec owner): T-041 S5d after its first review
+
+- Opus c7366160 (claude2): FAIL at 9b207f7f, 2 MAJOR and 1 MINOR (F-T-041-1001 to 1003). The kept name is lost when a chat opens or closes during a call, because the app then builds the call layer anew; and the test against reloading the friend list did not run where the app reloads it. My brief named only the inner component. Correction 1 by the author (Helium), then a fresh Opus (1041 to 1060) and Astra (1021 to 1040).
+- For the slice that builds the call screens: on Android a screen reader or a keyboard can reach the controls under the call screen (only the iOS setting is there). Must be closed before calls are switched on.
