@@ -1,0 +1,80 @@
+talk-schema-check.test.ts
+026 constraints {'failed': 1, 'passed': 6} F-T-041-341 refuses a message used as request id
+talk-schema-lock.test.ts
+026 on a database that already has calls {'passed': 1, 'failed': 2} does not deadlock with a transaction that holds a live call row and then inserts a call; deadlocks with a transaction that updated an account and then reads a call, and applies on the next run
+talk-schema-mut.test.ts
+control {'passed': 12} 
+talk_requests_kind_check {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_language_shape {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_prompt_known {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_status_check {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_key_shape {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_parties_check {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_window_check {'passed': 11, 'failed': 1} refuses each wrong request by name
+talk_requests_closed_check {'passed': 10, 'failed': 2} accepts before expires_at only; refuses each wrong request by name
+talk_requests_closed_after_created_check {'passed': 11, 'failed': 1} accepts before expires_at only
+talk_requests_accept_in_time_check {'passed': 11, 'failed': 1} accepts before expires_at only
+talk_requests_requester_key_key {'passed': 11, 'failed': 1} allows one pending request per pair, and one request per asker and key
+talk_requests_call_binding_key {'skipped': 12} 
+call_kind_switches_kind_check {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_kind_restrictions_kind_check {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_attendance_room_sid_shape {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_attendance_participant_sid_shape {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_attendance_left_source_check {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_attendance_left_pair_check {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+call_attendance_left_order_check {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+calls_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_talk_request_id_key {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_end_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_friendship_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_talk_request_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_ring_time_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_talk_stage_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_planned_end_kind_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_planned_end_window_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_end_only_when_ended_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_end_pair_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_talk_end_check {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_id_kind_key {'passed': 11, 'failed': 1} refuses each wrong call state by name
+calls_talk_request_binding_fkey {'passed': 11, 'failed': 1} binds a practice call to an accepted request of the same kind and people (F-T-041-21)
+10_key {'passed': 11, 'failed': 1} uses each request id once, and both people are accounts
+12_key {'passed': 11, 'failed': 1} uses each request id once, and both people are accounts
+13_key {'passed': 11, 'failed': 1} uses each request id once, and both people are accounts
+58_key {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+65_key {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+73_key {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+74_key {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+68_pk {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+81_pk {'passed': 11, 'failed': 1} keeps switches, restrictions and attendance to their fixed shapes
+pending_talk_request_pair {'passed': 11, 'failed': 1} allows one pending request per pair, and one request per asker and key
+talk_requests_expiry {'passed': 12} 
+call_attendance_by_account {'passed': 12} 
+call_attendance_open {'passed': 12} 
+nn_11_kind {'passed': 12} 
+nn_12_requester {'passed': 12} 
+nn_13_recipient {'passed': 12} 
+nn_14_language {'passed': 11, 'failed': 1} refuses each wrong request by name
+nn_16_prompt_id {'passed': 12} 
+nn_19_status {'passed': 12} 
+nn_22_idempotency_key {'passed': 12} 
+nn_24_created_at {'passed': 12} 
+nn_25_expires_at {'passed': 12} 
+nn_59_enabled {'passed': 12} 
+nn_60_updated_at {'passed': 12} 
+nn_65_account_id {'passed': 12} 
+nn_66_kind {'passed': 12} 
+nn_73_call_id {'passed': 12} 
+nn_74_account_id {'passed': 12} 
+nn_75_room_sid {'passed': 12} 
+nn_76_participant_sid {'passed': 12} 
+nn_78_joined_at {'passed': 12} 
+nn_91_kind {'passed': 12} 
+guard_old {'passed': 11, 'failed': 1} refuses every change of a fixed column, and every change after pending
+guard_fixed {'passed': 11, 'failed': 1} refuses every change of a fixed column, and every change after pending
+guard_deadline {'passed': 11, 'failed': 1} accepts before expires_at only
+guard_equality {'passed': 11, 'failed': 1} accepts before expires_at only
+guard_trigger {'passed': 10, 'failed': 2} refuses every change of a fixed column, and every change after pending; accepts before expires_at only
+generated_status {'passed': 11, 'failed': 1} binds a practice call to an accepted request of the same kind and people (F-T-041-21)
+attendance_ref {'passed': 11, 'failed': 1} writes attendance without waiting on a locked call row, and ends a call without waiting on a key share
+digest_loss_control {'passed': 12} 
+guard_null {'passed': 12} 

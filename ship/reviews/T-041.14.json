@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "8d424063f106b7b6abc8ce2328e4f512ae94bbb9",
+  "base": "3c78b407d00d81f68868ba3ba1314cc46f922be3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e8407930-6622-427f-a2b3-71602faf3e08"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:39:42.118123+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 8d424063f106b7b6abc8ce2328e4f512ae94bbb9 against 3c78b407. One MAJOR violates the S2 no-free-text requirement. Six MINOR findings cover server obligations, a noncontract legacy edge and test coverage. The 30 original tests passed. The guard allowed a pending no-op, refused a final no-op, null or changed ID, null language and microsecond changes to immutable times. Concurrent opposite requests admitted one direction. Two conditional accepts produced one call and retained the winning digest. Expiry won both schedules at the exact deadline. The server must use a fresh clock and commit the call together with acceptance. An accepted status alone can commit without a call, as the one-way FK and the PR's accepted-row limitation imply. S3 owns live slots and S4–S6 own runtime checks. The first calls lock avoided the live-row cycle, and removing it gave 40P01. The documented accounts-first cycle reproduced at head. An injected error after attendance creation rolled back the tables and ledger entry and the clean retry succeeded. Friend rows in all six states and legacy writes passed. Both switches were off. Of 75 variations including the first lock, 51 failed assertions or test statements, one could not migrate without the FK target, and 23 stayed green, including four redundant NOT NULL removals and an equivalent comparison of non-null JSON objects. All named CHECKs, PKs, unique constraints, FKs, the pair index and individual guard rules were detected. The sweep used the 12 constraint tests per variant and the three upgrade tests for lock removal. No full suite, CI, production data, mixed-version deployment or future routes were tested. Used data/pr197-body.md after gh was unreachable.",
+    "findings": [
+      {
+        "id": "F-T-041-341",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 10,
+        "title": "A request and its bound call can store a message as the request ID",
+        "evidence": "[ordinary mistake] The S2 brief excludes free text from the new tables. The PR claims the database enforces that rule. Unlike the other new text inputs, talk_requests.id is only a text primary key. In an isolated transaction I inserted “call me at the cafe” as the ID, accepted the pending request and created a call with that exact talk_request_id. The binding FK accepted it. This fails the shape itself, even before checking meaning. TalkRequestId in origin/main uses opaqueId(\"treq\"), which requires treq_ followed by 22–64 base64url characters. Add a named check on the source ID and test malformed and boundary values. No endpoint exists yet.",
+        "test": "data/pr197-astra-r1-repro.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 54,
+        "title": "Deleting a pending request permits replacement under the same ID and key",
+        "evidence": "[ordinary mistake] The guard covers UPDATE only. In one transaction I deleted a pending request, reinserted it with the same ID, people and key but a different language, accepted it and bound a call. The replacement read back as de instead of en. Deleting the bound request then failed with 23503. This is distinct from changing or deleting a call. A stale action only identifies the request by ID. The brief specifies an UPDATE guard, so document the additional server duty to retain request IDs and idempotency history and exclude deletion or replacement in S6. No such writer exists in S2.",
+        "test": "data/astra197/talk-schema-check.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-343",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 107,
+        "title": "A live practice call can lack an accepting session",
+        "evidence": "[ordinary mistake] The stage check requires accepted_at and planned_end_at, but a pending request can be updated to accepted and its live call inserted with a NULL accept_session_digest. The replacement probe read back NULL. Design 5.2 requires the digest for practice and open retries. isAcceptingSession(null, ...) returns false, so this loses the winner and fails closed. S2 follows the prescribed stage check. Either constrain accepted non-friend rows or state the S6 write obligation explicitly and test it. The existing exit trigger clears the digest for ended calls.",
+        "test": "data/astra197/talk-schema-check.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-344",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 33,
+        "title": "UUID casing changes the result of requester-key deduplication",
+        "evidence": "[ordinary mistake] The UUID pattern and z.uuidv4() accept both cases. After closing a request I reused its UUID in uppercase for the same requester and recipient. PostgreSQL accepted a second request because uniqueness is on the original text. Exact spelling retries are protected. The contract does not explicitly define case equivalence. Settle this before S6 and normalize on both write and retry lookup if the key denotes a UUID value.",
+        "test": "data/astra197/talk-schema-check.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-345",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 117,
+        "title": "The wider unique index can prevent upgrading a legacy SQL-only call ID",
+        "evidence": "[ordinary mistake] A 2,688-character ID made of 84 hyphenless random UUIDs inserted successfully into calls at 025, including the call_refs trigger. On the local database, building 026 with the extra (id, kind) index failed with SQLSTATE 54000. The existing single-column key fits close to the B-tree tuple limit. This is outside the CallId contract, whose body is at most 64 characters, so it does not affect ids minted by the server. Check any imported or manual rows before rollout. A restart cannot cure a persistent size error.",
+        "test": "data/astra197/talk-schema-check.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 294,
+        "title": "Fourteen meaningful nullability removals and three missing indexes leave the constraint tests green",
+        "evidence": "[ordinary mistake] In individual copies, all 12 constraint tests passed after dropping NOT NULL from each request field other than language and the primary key, either switch value, attendance account_id, room_sid or joined_at, and calls.kind. In particular a nullable calls.kind defeats checks that evaluate to UNKNOWN and a nullable expiry defeats the deadline. Four other removals were redundant with primary keys. Removing talk_requests_expiry, call_attendance_by_account or call_attendance_open also passed. Test the required flags, index columns and predicates in the schema catalog and use explicit NULL fixtures for binding and deadline fields. See data/matrix197.txt for the per-copy results.",
+        "test": "data/astra197/talk-schema-mut.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 317,
+        "title": "The digest-clearing test also passes when the digest was never stored",
+        "evidence": "[ordinary mistake] The test checks only the NULL after ending. In a scratch copy I simulated losing the digest on INSERT with a BEFORE INSERT trigger. All 12 constraint tests still passed, including the atomic accept at lines 201–209. Read the digest after inserting and before ending, and assert it equals DIGEST. The separate concurrency probe confirmed the real migration preserves it.",
+        "test": "data/astra197/digest_loss_control/026_talk_requests.sql",
+        "decision": null
+      }
+    ]
+  }
+}
