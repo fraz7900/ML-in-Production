@@ -47,12 +47,18 @@ adb() {
 node() { if [[ $FAULT == node ]]; then return 42; fi; echo v24.0.0; }
 docker() {
   case "$*" in
-    "ps "*) if [[ $FAULT == dockerdown ]]; then return 1; fi; if [[ $FAULT != nolk ]]; then echo fakelk; fi ;;
+    "ps "*)
+      if [[ $FAULT == dockerdown ]]; then return 1; fi
+      if [[ $FAULT != nolk && "$*" == *"com.docker.compose.project=yaarian-two-phone "* ]]; then
+        echo fakelk
+        if [[ $FAULT == twoids ]]; then echo fakelk2; fi
+      fi ;;
     *Config.Env*)
-      if [[ $FAULT == noovr ]]; then echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
+      if [[ $FAULT == noovr || $FAULT == nodeiponly ]]; then
+        echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
       else echo 'LIVEKIT_CONFIG={"rtc":{"force_tcp":true,"node_ip":"127.0.0.1"}}'; fi ;;
     *Config.Cmd*)
-      if [[ $FAULT == noovr ]]; then echo '["--dev","--keys","devkey: secret"]'
+      if [[ $FAULT == noovr || $FAULT == forceonly ]]; then echo '["--dev","--keys","devkey: secret"]'
       else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
   esac
 }
@@ -135,10 +141,10 @@ class Helper(unittest.TestCase):
         self.assertNotEqual(invoke("--check-only", fault="node")[0], 0)
 
     def test_322_missing_override_is_refused(self):
-        # F-T-020-322: a running LiveKit without the override, no LiveKit, or docker failing stops the helper
-        # before
-        # any adb write, and the message names the override file.
-        for fault in ("noovr", "nolk", "dockerdown"):
+        # F-T-020-322 and 343: a running LiveKit without the whole override (either setting alone), none or
+        # two LiveKit containers, or docker failing stops the helper before any adb write, and the message
+        # names the override file.
+        for fault in ("noovr", "nolk", "dockerdown", "forceonly", "nodeiponly", "twoids"):
             for args in (("--check-only",), ()):
                 with self.subTest(fault=fault, args=args):
                     status, trace, log = invoke_logged(*args, fault=fault)
