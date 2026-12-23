@@ -8,7 +8,10 @@ import type { PoolClient } from "pg";
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
-import { blocked, dbNow, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Account, type Db } from "./db.js";
+import {
+  blocked, dbNow, lineBlocked, lineBlockedSql, lockMembership, lockPairKeys, one, readAccounts, snapshot,
+  type Account, type Db,
+} from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -135,7 +138,8 @@ async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promi
   const sender = accounts.get(me);
   const target = accounts.get(body.to);
   if (sender?.status !== "active") throw new HttpError(401, "unauthorized");
-  if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to)) {
+  if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to) ||
+    await lineBlocked(db, me, body.to)) {
     throw new HttpError(404, "not_found");
   }
   const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;
