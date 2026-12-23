@@ -1,11 +1,11 @@
 # Yaarian project map
 
-Read this before you start: it shows what your task is part of. It decides nothing. If it disagrees with `PROJECT.md` or
-a newer decision, they win; tell the orchestrator (D-283). How sources are named:
+This map shows what your task is part of (D-283). It decides nothing: `PROJECT.md` and the decision log win over it, and
+later decisions win over earlier ones. How sources are named:
 - `D-NNN`: the decision log, `git show origin/ship-ledger:ship/decisions.md`.
 - **Rules**: `PROJECT.md`, section "yaarian". **TB1** to **TB7**: `docs/threat-model.md`, "Trust boundaries".
 - **Plan**: `plan-v2/execution-plan.md`, outside this repo. A plan is not a decision.
-- **not decided**: no logged decision exists. Do not build on it; ask.
+- **not decided**: no logged decision exists.
 
 ## 1. What Yaarian is
 
@@ -30,7 +30,8 @@ Paths are under `projects/yaarian/`. A change in a row can break every row that 
 depend on it. Easiest to break: the interface lock. Only the orchestrator changes it (Rules, "Interface lock").
 
 **Backend: `services/backend/src`.** Every part also uses `packages/shared`, `db.ts` (Postgres) and `http.ts` (errors).
-All parts except `rooms` read the signed-in account through `auth`; `rooms` does so through `calls`.
+All parts except `rooms` read the signed-in account through `auth`; `rooms` does so through `calls`. All parts use the rate
+limits in `limits.ts`; `chat.ts`, `consent/v3.ts` and `delivery.ts` share the time budgets in `budget.ts`.
 
 | Part | What it does | Also depends on | Easiest to break |
 |---|---|---|---|
@@ -38,14 +39,14 @@ All parts except `rooms` read the signed-in account through `auth`; `rooms` does
 | `profiles.ts` | Own profile, discovery, reading a profile | `catalog`; reads the blocks table | Filtered browsing only, never a suggested partner (TB6) |
 | `friends.ts` | Friend requests and friendships; pair locks used by others | `catalog`, `delivery` | Fixed prompt, no free text (Rules, "Product rules") |
 | `chat.ts` | Messages between friends | `friends`, `consent`, `delivery` | No message before a request is accepted (TB2) |
-| `consent/` | Private call switch for each friend, warm-up | `friends`, `delivery` | A friend must not learn of a switch-off, also not from timing (D-143). Switching off never ends a live call (D-147) |
+| `consent/` | Private call switch for each friend, warm-up | `friends`, `delivery` | Switching off is silent: a friend sees only their own switch and whether both are on, and must not learn more from timing (Rules, D-143, D-200). It refuses new tokens and joins but does not end a live call (D-147) |
 | `calls/` | Ring, accept, end | `consent`, `friends`, `rooms/media`, `delivery` | Only the session that accepted gets the callee's token (D-112) |
 | `rooms/` | LiveKit rooms, tokens, join checks, clean-up | `calls`, `consent`, `friends`, `delivery`, LiveKit | Token expiry does not end audio, so every join is checked (D-004). Uncertain clean-up is never settled by a timer (D-001) |
 | `safety/` | Block and report | `calls`, `friends`, `delivery`; reads messages, deletes consent rows | A block ends the call and stops new requests (TB4) |
 | `delivery.ts` | WebSocket events, push queue | `auth`, `consent/warmup`, `admission`, `limits` | Events are hints and can be lost; the app must re-read over REST (Rules, "M1 delivery model"). No push sender is connected |
 
-`calls` and `rooms` import each other, and `consent` feeds both: read all three before you change one. Redis is used only
-for rate limits (`limits.ts`). Table changes go in `services/backend/migrations/`.
+`calls` and `rooms` import each other, and both use `consent`: a change to who may call can affect all three. Redis is used
+only for rate limits. Table changes go in `services/backend/migrations/`.
 
 **App: `apps/mobile/src`.** Talks to the backend only through `api/` and `events/`.
 
@@ -55,13 +56,14 @@ for rate limits (`limits.ts`). Table changes go in `services/backend/migrations/
 | `session/`, `sync/` | Stored sign-in; data tied to one session | `sync` on `session`, `api`, `events`; `session` on `viewmodel` | Work left over from an old sign-in must never reach a new account (`SignedInApp.tsx`) |
 | `viewmodel/`, `hooks/` | Screen logic without layout | `api`, `events`, `sync`, `calls` | No private detail in error text (TB5) |
 | `screens/`, `ui/` | What people see | `viewmodel`, `hooks`, `api`, `events`, `sync`, `session`, `calls` | The consent switch and Call button stay hidden (D-143, D-265) |
-| `calls/` | Call control, microphone, LiveKit | `api`, `events`, `sync`, `config`, LiveKit | `NATIVE_CAPTURE_ENABLED`, `CALL_ACCEPT_ENABLED` and `CALL_START_ENABLED` stay `false` (`tasks/T-039.md`, "Rules for every slice") |
+| `calls/` | Call control, microphone, LiveKit | `api`, `events`, `sync`, `config`, `viewmodel/consent`, LiveKit | `NATIVE_CAPTURE_ENABLED`, `CALL_ACCEPT_ENABLED` and `CALL_START_ENABLED` stay `false` (`tasks/T-039.md`, "Rules for every slice") |
 
 **Infra: `infra/`.** Docker files for local Postgres, Redis and LiveKit. The backend and the end-to-end scripts in `scripts/`
 depend on it. Easiest to break: everything stays on 127.0.0.1 (Rules).
 
 **Ship tooling (repo root).** `shipctl`, `ship/`, `scripts/`: tasks, reviews, checks. All work depends on it. Easiest to break:
-workers never edit the ledger, and nobody pushes to `main` (`PROJECT.md`, "Handoff protocol").
+workers report through `shipctl report` and never edit `ship/status.json`; only the orchestrator writes the decision log;
+nobody pushes to `main` (`PROJECT.md`, "Handoff protocol" and "Human decisions").
 
 ## 4. Where the project is now
 
@@ -72,9 +74,10 @@ workers never edit the ledger, and nobody pushes to `main` (`PROJECT.md`, "Hando
 | Friend calls | Server and app call control; **off for users** (T-015, T-019, T-029, T-030) | | Client rework for the consent switch; it waits (T-028) |
 | Audio on real phones | Call token over `ws://` on loopback, development builds only (T-039) | Two-phone setup, audio over one TCP port, microphone in the call room (T-020, T-039) | Android audio bridges, then the two-phone proof (T-039) |
 | Practice calls | Contract only; **off** (T-041) | Database tables (T-041) | Server parts for calls, rooms, safety and requests (T-041); screens (no task yet) |
-| Staying signed in | Contract (T-033) | Server renewal and sign-out, then the app side (T-033) | Account recovery: comes with email sign-in |
+| Staying signed in | Contract (T-033) | Server renewal and sign-out, then the app side (T-033) | Recovery by email; whether it ships with email sign-in is not decided |
 | App survives new server fields | Replies and events (T-042) | Call replies (T-042) | |
-| Email sign-in, push, open-to-talk, clubs | | | All of it (no task yet) |
+| Push | Message shapes and the server's queue; nothing is sent yet (T-016) | | Sending to phones (no task yet); delivery that survives a restart (T-017) |
+| Email sign-in, open-to-talk, clubs | Open-to-talk is only a reserved word that the rule refuses (D-276) | | All of it (no task yet) |
 
 Live state: open pull requests on GitHub, and `ship/decisions.md` on the `ship-ledger` branch.
 
@@ -93,7 +96,7 @@ The rest of the order is **not decided**, proposed in `plan-v2/execution-plan.md
 |---|---|
 | Practice calls switched on | T-041 S1 to S6 merged, confirmed email for both people, the legal and age-signal work, and a separate human yes (D-276) |
 | Microphone for users | Measurements on phones, iOS too (D-272) |
-| Consent switch and Call button | T-028 app work, the server's move to consent version 3, and a separate human yes (D-265, D-269) |
+| Consent switch and Call button | T-028 app work, F-T-030-1981 to 1984, then the server's move to consent version 3, and a separate human yes (D-265, D-269) |
 | Open-to-talk | Its own task; until then the rule function refuses it (D-276). Push first (D-251). Three practice calls in good standing (D-250); what counts as good is not decided |
 | Clubs, group rooms, group chat | Their own rule change in `PROJECT.md` (Rules, "Product rules") |
 | Voice rooms hosted by members | Legal advice (D-250) |

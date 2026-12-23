@@ -32,13 +32,13 @@ Every finding has a stable ID `F-<task>-<n>` (e.g. `F-T-010-3`) that never chang
 - **pre-existing**: already present on the base commit. Never gates; goes to the backlog.
 - **out-of-diff**: in code this PR does not touch. Never gates; goes to the backlog.
 
-Every new finding also has a cause tag (human, D-283), written as the first words of its evidence:
+Every finding, whatever its class, also has a cause tag (human, D-283), written as the first words of its evidence:
 
 - **[missing context]**: the author could not have known it from the brief and the files the brief names.
 - **[ordinary mistake]**: the author had what was needed to get it right.
 
-The tag says where to improve (the brief and the project map, or the work and its tests). It never changes the severity, the
-class or the gate. The orchestrator reports the counts by module now and then.
+The tag says where to improve (the brief and the project map, or the work and its tests). It stays with the ID across rounds
+and never changes the severity, the class, the status or the gate. The orchestrator reports the counts by module now and then.
 
 The gate is computed, not voted: **PASS** if no finding is BLOCKER or MAJOR, class new or regression, and still
 open. The reviewer's own verdict is recorded next to it; a mismatch is flagged for the orchestrator.
@@ -91,5 +91,5 @@ names, then answers with exactly five lines and stops:
 5. What it does not know.
 
 The orchestrator answers within one turn: it corrects a wrong line, fills the gaps of line 5 where it can, or says go. If a
-line was wrong because of the brief, it corrects the brief too. An agent that goes on with its own earlier work (a delta
-check, a second fix pass) does not repeat the read-back.
+line was wrong because of the brief, it corrects the brief too, never the task spec (section 7). An implementer that goes on
+with its own work does not repeat the read-back. Round 2 needs a fresh reviewer (section 4), who does the read-back.

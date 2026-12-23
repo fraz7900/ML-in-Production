@@ -27,7 +27,7 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
 
 ## Handoff protocol
 - Every task has a spec in `tasks/T-NNN.md`, created by the orchestrator with `shipctl task new`.
-- Project map (human, D-283): `docs/project-map.md` is the one page that shows what each task is part of. Every brief links to it and every new agent reads it first. It decides nothing: `PROJECT.md` and the decision log win over it. The orchestrator updates it when a feature changes stage.
+- Project map (human, D-283): `docs/project-map.md` is the one page that shows what each task is part of. Every brief links to it, and every new agent reads it after this file and before it starts. It decides nothing: `PROJECT.md` and the decision log win over it. The orchestrator updates it when a feature changes stage.
 - Read-back (human, D-283): each new build, fix or review agent first answers in five lines and stops: the goal; the larger feature; what it must not touch; what depends on its work; what it does not know. The orchestrator corrects the brief or says go, within one turn (`docs/review-protocol.md` section 8).
 - Workers run in their own worktree on branch `agent/T-NNN-<slug>` and may launch subagents for specialised sub-tasks.
 - Workers end every task with `shipctl report T-NNN --status done|blocked ...` as their last step. That writes `ship/reports/T-NNN.json`.
