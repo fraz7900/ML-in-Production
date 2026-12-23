@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-046",
+  "verdict": "FAIL",
+  "reviewed_head": "5282eab71f084b8417074445945386572029386a",
+  "base": "d4d5b1c1e56f54a01f84c840a45171b6c21ec13b",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "ed8145b9-c0cf-4c6b-bbb2-04a3678d86e8"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T07:42:49.904707+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 5282eab71f084b8417074445945386572029386a (docs/offload.md, a design note; no code exists). 1 BLOCKER, 3 MAJOR, 11 MINOR. BLOCKER: after the rename the old path is free while git's entry still names it. A new worktree made there takes over that entry, and the tool's last step, 'git worktree remove', then removes the new one with its ignored files and any unpushed commit. MAJOR: the protected-name rule refuses 90 of the 92 first-list worktrees that hold node_modules, so by the note's own rules the first list is 239 worktrees and 3.3 GiB, not 341 and 83.5; 12 worktrees on an older commit of an open pull request are not seen as open; Drive empties its trash after 30 days but the only copies are checked monthly. What holds: archive everything, full comparison just before deleting, no marker trusted, no branch ever deleted, root-owned copy, honest limits of the barrier. Stashes are not at risk: they live in the main repository (one, of Dec 19), and the tool never touches them. There are no submodules. Numbers measured again 02:20 to 02:41 EST: 554 worktrees, node_modules 151.7 GiB (note 151.5), the same 341 worktrees in the first list, D: 329.4 GiB free. My total of 189.3 GiB counts hard-linked files once per name (21.4 GiB of it); counted once it is consistent with the note's 168.8. 'About 9 days' is fair as a middle value: by creation day Dec 19 to 22 gave 25, 69, 18 and 62 GiB, so 5 to 19 days. S1a and S1b can start once F-T-046-2, 3 and 9 are settled, because they build the class rules; F-T-046-1 must be settled before S4b and F-T-046-4 before the first deletion.",
+    "findings": [
+      {
+        "id": "F-T-046-1",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 96,
+        "title": "The last step can remove a NEW worktree that was made at the old path",
+        "evidence": "[missing context] Breaks G2 and G5. Steps: (1) the delete command renames <name> to .offload-<id>; git's entry .git/worktrees/<name> still names the old path. (2) It streams the archive and compares, for minutes per item, or it crashes after the files are gone (line 92). (3) An agent or person finds the folder missing and makes it again. Plain 'git worktree add' refuses and itself suggests 'add -f'; that works and REUSES the same entry. (4) New work goes into data/ (ignored) or into a commit on a detached HEAD. 'git status --porcelain' is empty. (5) The tool runs 'git worktree remove' for its item, or the next run 'finishes the git entry'. Without --force git accepts a clean worktree and silently deletes ignored files (the note says so itself, row 15). The new files were never listed, archived or approved. Steps 1 to 4 were reproduced in a made-up repository; step 5 was not run, because I may delete nothing. Line 98 ('an agent that returns finds no folder, instead of losing work') is what invites step 3. Needs: the tool, plus an agent or person, plus an odd moment (minutes per item; after a crash, without limit). Fix: move the item with 'git worktree move' to the set-aside name, so that the entry follows the folder and the old path is no longer tied to it, and later remove only the set-aside path. Not tested by me. In any case refuse to touch an entry unless the original path does not exist and the entry points at the set-aside folder.",
+        "test": "data/toy.sh, case 1. For S4b: make a new worktree at the old path (a) during the comparison and (b) after a kill between 'files gone' and 'entry removed'; its ignored file and its commit must survive",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 76,
+        "title": "Protected names refuse almost every worktree that holds packages: 3.3 GiB is left of 83.5",
+        "evidence": "[missing context] The note says that a match inside node_modules refuses the item and that the number was not measured. Measured by name over all 554 worktrees: ordinary public packages match, namely jose 'generate_secret.js' (181 worktrees), caniuse-lite 'passwordrules.js' (178) and a '.claude' folder inside thread-stream (178). In .venv it is not only certifi: 'secrets_collection.py' of detect-secrets and '_credentials.py' of polars match in 67, so the one exception does not help. In the first list 92 worktrees hold node_modules (73.9 GiB) and 90 of them are refused. After all of the note's own refusals (protected names, nested repositories, t-022) 239 worktrees and 3.3 GiB remain; with a merged or closed pull request only, 114 and 2.5 GiB. The tool would then work without any useful effect, and the pressure to loosen the rule would come late, in S4. Needs: only the program. Fix: decide now. Suggested: inside node_modules and .venv accept a file whose path and hash equal the same file of a fresh install from the committed lockfile, or a short list of exact path endings approved under H2. Keep refusing any other match, and do not drop the rule for whole folders.",
+        "test": "data/scan.py and data/names.py. For S1a: a normal 'npm ci' tree passes, and the same tree with an added .env or key file is refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-3",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 64,
+        "title": "A worktree on an older commit of an open pull request is not seen as open",
+        "evidence": "[missing context] The note does not say how a worktree is matched to a pull request. Matching by branch or by the exact head gives its counts (I get 23 open, it has 24). Review worktrees are detached at the commit they reviewed, so after the next push they match nothing. 12 real ones today, among them t-020-167-r2-opus, t-020-167-review-opus and t-020-167-review-astra (#167, open and parked by D-287 with 'Nothing is deleted'), t-028-169-review-opus (#169) and t-041-205-review-opus. They are held today only by the 48 hours or by changed files. Steps: #167 stays open; 48 hours pass; the worktree has 'no pull request', its HEAD is on GitHub, and T-020 was accepted on Dec 19, so from Dec 26 the second trigger of section 8 makes it eligible, against G5. Needs: only the program and time. Fix: 'open' means that HEAD is any commit of an open pull request that is not on main, or that the branch matches. An unknown head means refused.",
+        "test": "data/classify.py, field older_open. For S1a: a detached worktree one commit behind an open pull request's head is refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-4",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 125,
+        "title": "Only copies are checked monthly, but Drive empties its trash after 30 days",
+        "evidence": "[missing context] Google: 'Files you move to the Trash are deleted forever after 30 days' (support.google.com/drive/answer/2375102, read today). The note does not mention this. Steps: (1) an item is deleted here, so Drive holds the only copy. (2) The check of Jan 1 passes. (3) On Jan 1, after the check, a person, an agent with the same login or a cleaner trashes the archive. (4) Trash is emptied on Jan 31. (5) The check of Feb 1 reports a loss that can no longer be undone. A computer that is off on the check day makes the window longer. Needs: a person or program that trashes the file, plus timing. The tool itself never does it, which is why this is not a BLOCKER. Fix: check weekly that every 'deleted' archive is there and not trashed (a listing, no download), make a missed check visible, and keep the monthly restore. State the 30 days in the note.",
+        "test": "Stand-in for Drive that trashes a file and removes it after 30 days: the check must report it while it can still be restored",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 120,
+        "title": "The bundle for amended commits fails in its obvious forms, and private refs are not covered",
+        "evidence": "[missing context] This matters: 8 first-list worktrees have commits in their git log that are on no GitHub branch (t-015-yaarian-calls-p2 124, t-028-consent-mobile 31, t-022-pnpm 19, t-019-1d 11). In a made-up repository 'git bundle create' with a bare hash, with HEAD@{1} and with --reflog alone each ended with 'Refusing to create empty bundle'. '--reflog HEAD' worked and held the old commit, but --reflog may also take in the logs of other worktrees, which would make each bundle large (not measured). A commit held only by refs/worktree/* is not in the HEAD log, so a list made from that log misses it. A file hidden with skip-worktree leaves 'git status' empty although it changed; the archive still holds it, so it is not lost, but G5 says such a worktree is refused. Test 14 would catch the first part. Needs: only the program. Fix: name the exact command, include private refs, prove every hash from the log by reading it back from the bundle, and check 'git ls-files -v' for hidden files.",
+        "test": "data/toy.sh, cases 2 and 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 41,
+        "title": "The wait before a deletion is 9 days, not 7, and one group is almost empty today",
+        "evidence": "[ordinary mistake] Two equal fingerprints 48 hours apart come before the pack, then 7 days of holding: 9 days. At 38 GiB a day that is about 342 GiB waiting, more than the 329 GiB free, and it equals the 'about 9 days' until D: is full. S2a to S4b must also be built first. So by the note's own pace no deletion can come before D: is full; the note says the tool cannot keep up, but not that it comes too late for this round. Of the 165 worktrees without a pull request only one (t-002-group-split) belongs to a task accepted 7 days ago, so 'at most 341' is far above what the triggers allow now. The pace itself is fair but uneven: 18 to 69 GiB a day by creation day. Fix: give the earliest possible date of the first deletion next to the date on which D: is full, and say that question 6 and a compaction are what helps first.",
+        "test": "data/classify.py, growth by creation day and the accepted-task line",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 151,
+        "title": "The approval can be read in more than one way",
+        "evidence": "[ordinary mistake] G1 in the spec says that until the human approved the exact list no installed version contains a way to delete, and H1 says 'approve the first exact list'. In the note the code is typed INTO the installed delete command, so that command must exist before the approval. The orchestrator settled the meaning in this review (the list after S1 is only shown; the yes that counts is given at the deletion), but neither text says so. Also unclear: a list 'at most 7 days old' (row 16) against 'valid at most 24 hours' (line 151), and whether 'held again' (line 89) starts the 7 days anew. Needs: a person who reads it differently. Fix: one sentence each, and a correction of G1 and H1 by the spec's owner.",
+        "test": "S4a: list of 8 days, run of 25 hours, second use of a code: each refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 141,
+        "title": "The human sees too little to say no to a single item, and cannot take one off",
+        "evidence": "[missing context] The human may take items off, but the only keep list is inside the hashed path list, so removing one means a new installation. The place of 'the full list as a file' is not given; if it lies in the user's own folder, the file that is read can differ from the list that is hashed. The summary hides what a careful person would ask: 128 of the 176 worktrees with a finished pull request belong to a task that is not accepted (T-019 43, T-030 30, T-028 29, T-014 11 and others), 20 have only pull requests closed without a merge (among them the paused T-028 app work, t-028-consent-mobile), and 8 hold commits that are on no GitHub branch. The spec allows these, and the branches of the closed ones are kept, so nothing is lost; the human should still see them. Needs: a person who approves without knowing. Fix: root writes the list and prints its path and hash; the command accepts names to leave out, which gives a new code; the summary has a line for each of these groups.",
+        "test": "S4a: leaving out one item changes the code and the item stays",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-9",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 213,
+        "title": "S1a and S1b are harmless by promise, not by construction",
+        "evidence": "[missing context] 'No code that deletes or uploads' is a statement about the source. The Python standard library can do both, and S1 starts git, gh, docker and paseo, which can all change things (gh and docker hold full rights). git status may also start git-lfs, which this machine configures. Nothing in the slice table asks for proof. Needs: a mistake in the program. Fix: run the list inside 'bwrap --ro-bind / /' with only the report folder writable; bwrap is installed and started here without sudo. gh and docker still reach their services, so their exact arguments must be fixed. Tests must show: (1) an audit hook that fails on remove, rename, unlink, link, chmod, truncate or any open for writing outside the report folder; (2) stand-ins for git, gh, docker and paseo that accept only the listed argument lists; (3) a full fingerprint of the made-up tree and its .git, equal before and after; (4) no name of a deleting or uploading call in the source, found with the ast module and not with a text search; (5) each guard removed once, and a test turns red.",
+        "test": "The five tests above, in S1a",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-10",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 68,
+        "title": "All of data/ counts as known, so G5's 'unknown ignored file' means nothing there",
+        "evidence": "[missing context] Nobody decided this. 234 of the 341 first-list worktrees have a data/ folder. By name I found caches, npm logs, copies of the repository, patches, notes and result tables; a nested worktree with an untracked test (t-029-s5b, refused by the nested rule); and .jsonl logs (refused by name). I found no login file by name in data/ and opened none. Nothing there is lost, because all of it is archived. What remains is G4: a secret under an ordinary name (a .log or .txt) would be uploaded unseen. Needs: a person or agent that saved such a file. Fix: keep data/ allowed, but list per item the top names, count and size under data/ and mark everything that is not a known cache, so that the human decides on it. Say in the note that this is a choice.",
+        "test": "S1b: an odd file in data/ appears by name in the report",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-11",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 126,
+        "title": "A partial answer would be read as 'nobody is in it'",
+        "evidence": "[missing context] My one call to Paseo's agent list returned 20 of 624 agents with hasMore true. The rule says only that the list must 'answer'. 'gh pr list' also gives 30 entries unless a limit is set; the repository has 207 pull requests. An agent or a pull request on a later page would count as absent. The comparison and the rename still stand behind it, so this alone loses nothing. In the other direction, agents of finished work stay in the list as idle (t-029-s5c, merged), so their worktrees are refused until someone archives them; how many is not known. The process check has a similar gap: the work runs as uid 1000, which cannot see the open files of root's processes (containers, the Windows file server). Needs: only the program. Fix: read every page and compare with the total; hasMore or a full page means unknown, and unknown means refused; run the process check as root before giving up root's rights.",
+        "test": "S1a: an agent on page 2 and an open pull request as entry 31 both refuse their worktree",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-12",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 113,
+        "title": "The tool does not check WHICH Drive it talks to",
+        "evidence": "[missing context] Steps: the remote GDrive_5TB_write is connected again to another account, or its settings are changed; pack, verify and delete all use the same remote and agree with each other; the only copy then lies in an account the user does not expect and may lose. If the change comes between pack and delete, the archive is missing and the item is refused, which is right. Needs: a person or agent that changes the login. Fix: put the Drive id of the folder mlship/yaarian-offload into the hashed path list and compare it at every step.",
+        "test": "Stand-in with the same names but another folder id: refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-13",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 96,
+        "title": "Log writes are not said to be on disk, and dates and extra attributes are not compared",
+        "evidence": "[missing context] 'Noted in root's log before the first file goes' helps after a power cut or a hard WSL stop only if the log and its folder are flushed to disk first. Otherwise the log says 'set aside', and the next run renames a half-empty folder back as if nothing had happened. The archive still exists, so nothing is lost, but the state is false; an abrupt stop damaged git here this week. The comparison covers content, type, mode and link text, but not modification times, access lists or extended attributes, while G2 speaks of an unchanged file. Whether real files here carry such attributes was not measured. Needs: an odd moment. Fix: flush log and folder before each step; on repair compare the folder with the archive before renaming it back; compare modification times; refuse or record extra attributes.",
+        "test": "S4b: kill with the last log line removed: the repair must notice the missing files",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-14",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 190,
+        "title": "Two outside facts are stated too firmly or left out",
+        "evidence": "[ordinary mistake] Checked at the source today. Right: 'compact vdisk' needs a dynamically expanding disk that is detached or attached read-only (Microsoft); WSL 2.5.6 put sparse disks behind --allow-unsafe, and issue 13075 gives data corruption as the reason; the default maximum is 1 TB, and Microsoft's page does not describe shrinking. Not found: that 3.0.2 'drops the flag'. Its notes say only 'Enable experimental sparse VHD creation'. The advice to leave out --set-sparse stays right either way. Left out: Drive takes 750 GB a day per user over all uploads, so the tool, the nightly job and the user's own backup share it. A pack that fails for this reason must count as 'not packed'.",
+        "test": "S2a: a quota error during the pack: no marker, and the next run goes on",
+        "decision": null
+      },
+      {
+        "id": "F-T-046-15",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "docs/offload.md",
+        "line": 85,
+        "title": "Parts that cost more than they bring",
+        "evidence": "[missing context] (1) A fingerprint line per entry: the first-list worktrees have about 8.1 million entries, so one listing writes more than 1 GB if a line takes 150 bytes (estimate), every day, on the disk that is filling up. A hash and a count per top folder do the same job, because the comparison before deleting is what protects. (2) The 200 GiB and 100 GiB floors start the same run that the daily timer starts anyway; one warning is enough. (3) The clock check needs one outside source; Google's Date header together with the archive's creation time on Drive is enough. (4) 'approved' is not a state of an item, since it lives only as long as the command. (5) The restic job (section 10) shares nothing with this tool and fits better in its own note. Do not leave out: the full comparison, the rename, the hold, the restore rehearsal, S5 before S4.",
+        "test": "S1b: size of the working records for a made-up tree of 100,000 files",
+        "decision": null
+      }
+    ]
+  }
+}
