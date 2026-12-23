@@ -18,3 +18,15 @@ Not in this slice: the warning before "Sign out" and all other answers to D-341 
 
 ## Checks and finish
 Red first, then green. Typecheck, lint, mobile tests, `bash scripts/check.sh`; at most 2 workers. Push once; no pull request; text into `data/pr-t033-s3d-body.md`. Commands as in D-331 (no heredoc, also not for edits; no variable in a redirect; no `rm` or `mv`). A blocked git command: report the code and wait. No `git fetch`, no install. Finish with a short message: head, results, open points.
+
+## Taken over by a new agent (the first one's account reached its limit before it changed anything)
+The approved plan for part 2, from the agent who built S3b and S3c:
+1. The decision sits in `ApiClient` only: on a 401 to a signed-in request, read the body first. Exactly `{"error":"unauthorized"}` calls `onUnauthorized` as today, before the caller gets the reply, so the scope still closes first.
+2. Any other 401 signs nobody out. The request fails as `network` ("Can't reach Yaarian"). A second hook tells the controller, which renews now for the current token, even if not yet due, one at a time, under the same 15 s and 1 h limits.
+3. In between the request stays open while the body is read, **at most 10 seconds**, then it fails as `network`. No request may hang on it, above all not the end of a call and the sign-out.
+4. How soon a really ended sign-in ends: at the first 401 with our body, so at once as today; if something in between rewrites it, at the first request or renewal that gets through intact.
+5. Places that read the status today: `api/client.ts` (both reply paths), then its hooks: the root client in `src/session/appOwner.ts` and the scope's client in `src/sync/sessionScope.ts`, which carries the screens, consent and calls.
+6. Already strict: renewal and sign-out in `authController.ts`. Calls, consent and `errorText` only see the client's error.
+7. The event socket reads no status or close code and cannot erase a sign-in; it stays as it is. Write into the docs how the app learns that our server has ended the sign-in when only the socket runs (next renewal or request), with the longest time.
+8. To turn, with the reason in the name: `callApi.test.ts` "reports a 401 to the owner before the response body is read", and the matching sentence in `docs/call-lifecycle.md`.
+Also: "exactly" means that an extra field makes it a foreign body; one test compares with the server's real 401 body from the contract (`@yaarian/shared`), not with a copy of the text.
