@@ -277,14 +277,17 @@ describe("mute", () => {
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
-  test("an unmute from the server is undone at once while the user wants to be muted", async () => {
+  test("an unmute from the server is blocked before it can enable the track while the user wants to be muted", async () => {
     const t = await published();
     await t.publication.setMuted(true);
+    const before = t.h.native.calls.length;
     const enabledAfterUnmute: boolean[] = [];
     // registered after the wrapper's own listener, so it sees what that listener left in the same turn
     t.sdkPublication.track.on("unmuted", () => enabledAfterUnmute.push(t.track.raw.enabled));
     await t.sdkPublication.unmute(); // what the SDK runs for a server `RemoteMute(false)`
-    expect(enabledAfterUnmute).toEqual([false]);
+    expect(enabledAfterUnmute).toEqual([]);
+    expect(t.h.native.calls.slice(before)).not.toContain(`enabled:${t.track.id}:true`);
+    expect(t.track.raw.enabled).toBe(false);
     await settle();
     expect(t.publication.muted).toBe(true);
   });
@@ -378,5 +381,51 @@ describe("transport statistics of the publishing connection", () => {
     t.h.setStats(entries);
     await t.wrapper.disconnect();
     await expect(t.wrapper.readPublishTransport()).resolves.toBeNull();
+  });
+});
+
+describe("publish bounds and engine listener cleanup", () => {
+  test("F-T-039-105 engine localTrackUnpublished listener is removed once publish settles", async () => {
+    const h = sdk.harness();
+    const engine = (h.room as unknown as { engine: { listenerCount(event: string): number } }).engine;
+    const before = engine.listenerCount("localTrackUnpublished");
+    const wrapper = createSdkMediaRoom(h.room);
+    await wrapper.publishAudio(h.captureTrack("cleanup105"));
+    expect(engine.listenerCount("localTrackUnpublished")).toBe(before);
+    await wrapper.disconnect();
+  });
+
+  test("F-T-039-106 without a video codec advertised, the 8 s timer stops and disconnects before the SDK timeout", async () => {
+    const h = sdk.harness();
+    let fireTimer: (() => void) | undefined;
+    let scheduledMs = 0;
+    const wrapper = createSdkMediaRoom(h.room, {
+      schedule: (run, delayMs) => {
+        scheduledMs = delayMs;
+        fireTimer = run;
+        return () => {
+          fireTimer = undefined;
+        };
+      },
+    });
+    const track = h.captureTrack("timeout-no-video");
+    const gate = h.hold("addTrack");
+    const pending = wrapper.publishAudio(track);
+    await settle();
+    expect(scheduledMs).toBe(8_000);
+    expect(h.reached("addTrack")).toBe(1);
+    expect(h.reached("negotiate")).toBe(0);
+    fireTimer?.();
+    await expect(pending).rejects.toThrow("publish_failed");
+    await settle();
+    expect(track.live).toBe(false);
+    expect(h.closed()).toBe(true);
+    expect(h.log.indexOf(`track:stop:${track.id}`)).toBeGreaterThanOrEqual(0);
+    expect(h.log.indexOf(`track:stop:${track.id}`)).toBeLessThan(h.log.indexOf("room:disconnect"));
+    // Late answer after timeout goes through the closed path.
+    gate.resolve();
+    await settle();
+    expect(track.live).toBe(false);
+    expect(h.closed()).toBe(true);
   });
 });

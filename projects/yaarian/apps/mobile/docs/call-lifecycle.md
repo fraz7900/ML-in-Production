@@ -490,3 +490,13 @@ Round 2 (D-123):
 - **705 stop settlement.** The `stopping` guard is cleared only after ownership and uncertainty were updated.
 - **723 late Block.** A late Block result writes or clears the failure state only for the runtime and ended generation
   that issued it.
+
+## T-039 S2 open items deferred to S4 (on-phone measurement)
+
+- **F-T-039-107 (native debug log on immediate revoke).** After an immediate revoke during `publishAudio`, the
+  installed Android WebRTC module (`WebRTCModule.java`) can emit a debug log naming the short-lived local track ID
+  when `mediaStreamAddTrack` runs after `mediaStreamTrackRelease`. Left open for T-039 S4 to measure on a physical
+  Android phone.
+- **F-T-039-108 (extra SDK-created native stream).** `LocalTrack` creates a separate `MediaStream` that is not
+  released by track release on disconnect (`mediaStreamCreate` without a matching `mediaStreamRelease`). Left open
+  for T-039 S4 to measure on a physical Android phone.
