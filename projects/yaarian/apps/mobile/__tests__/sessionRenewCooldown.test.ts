@@ -10,9 +10,12 @@ const YEAR = 365 * DAY;
 const seed = { ...sessionOf("A"), expiresAt: iso(BASE + DAY) };
 const offline = async () => new Response(null, { status: 503 });
 
+/** An answer after which the hour applies (D-335): a 5xx or no network would block for a minute only. */
+const limited = async () => new Response(null, { status: 429 });
+
 /** A signed-in app whose forced attempt at start has already failed. */
 async function started() {
-  const h = app({ seed, reply: offline });
+  const h = app({ seed, reply: limited });
   await h.auth.load();
   await flush();
   const foreground = async (dateMs: number, elapsedMs: number): Promise<number> => {
@@ -61,6 +64,7 @@ test("a subscriber that throws on the loading view makes load() reject, and the 
     }
   });
   await expect(h.auth.load()).rejects.toThrow("subscriber");
+  expect(h.auth.getView().state.kind).toBe("storageError"); // the screen with "Try again" (F-T-033-365)
   await h.auth.load();
   expect(h.storage.log.filter((x) => x === `get ${KEY}`)).toHaveLength(1);
   expect(h.auth.getView().state.kind).toBe("signedIn");

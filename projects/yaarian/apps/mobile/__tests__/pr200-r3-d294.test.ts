@@ -59,7 +59,7 @@ test("281 timely 401 on renewal still ends the session exactly once; other reque
 
 // D-330 changes D-294: an hour on the phone's date now counts, so the step one hour forward allows one more attempt.
 test("245 hour-sized wall-clock corrections with no elapsed monotonic time: only the step forward adds an attempt", async () => {
-  const h = app({ seed, reply: offline });
+  const h = app({ seed, reply: async () => new Response(null, { status: 429 }) }); // the hour applies (D-335)
   await h.auth.load();
   await flush();
   const attempts: number[] = [];
