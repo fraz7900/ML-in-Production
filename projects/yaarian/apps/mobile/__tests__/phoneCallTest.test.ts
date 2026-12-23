@@ -4,7 +4,7 @@ import { join } from "node:path";
 const yaarianDir = join(__dirname, "..", "..", "..");
 
 describe("scripts/phone-call-test.ts (T-039 S4.3)", () => {
-  it.each(["phone-call-test.test.ts", "phone-test-gaps.test.ts", "phone-test-before-phones.test.ts", "phone-test-more.test.ts"])("%s passes via tsx --test", (file) => {
+  it.each(["phone-call-test.test.ts", "phone-test-gaps.test.ts", "phone-test-before-phones.test.ts", "phone-test-more.test.ts", "phone-reading.test.ts"])("%s passes via tsx --test", (file) => {
     const tsxBin = join(yaarianDir, "node_modules", ".bin", "tsx");
     const res = spawnSync(tsxBin, ["--test", join(yaarianDir, "scripts", file)], {
       encoding: "utf8",
