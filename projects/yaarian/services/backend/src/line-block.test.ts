@@ -198,11 +198,14 @@ describe.skipIf(skipDbTests)("T-048 S4: a block that comes after the account was
     expect(late.map((one) => JSON.parse(one)[2])).toEqual([200, 200, 201, 200, 409, 200, 200, 201, 204, 204, 200, 409]);
   });
 
-  it("hides X from S in discovery, profile and a new request, and hides nothing from X", async () => {
+  // The design names both directions. No request can write a block of a closed account, so SQL writes that one.
+  it.each(["X's block of the closed account", "a block of X by the closed account"])(
+    "hides X from S in discovery, profile and a new request, and hides nothing from X: %s", async (which) => {
     const { x, s, old } = await world(false);
     const other = await person();
     expect(await sees(s, x)).toEqual(SHOWN);
-    await block(x, old);
+    if (which.startsWith("X's")) await block(x, old);
+    else await db.pool.query("INSERT INTO blocks VALUES ($1, $2)", [old.accountId, x.accountId]);
     expect(await sees(s, x)).toEqual(HIDDEN);
     const refused = await asking(s, x);
     expect([refused.statusCode, refused.json()]).toEqual([404, { error: "not_found" }]);
