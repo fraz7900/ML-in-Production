@@ -5274,3 +5274,8 @@ six are the recommended options"). The operator's message, quoted:
 - Now: an attempt is allowed when EITHER the elapsed clock OR the phone's date says that an hour has passed. A date set back cannot block it (the reason for D-294); a date set forward costs at most one extra attempt each time.
 - Built as T-033 S3b, on top of #200, so that #200 itself does not change and keeps its two reviews. Calls and practice calls are not affected.
 - Exception to D-237 (Helium first): Gemini has 20% of its week left until Dec 28, 22:00. The slice goes to a Sonnet on claude-default, which has room.
+
+## D-331 (2026-12-23, 04:38 EST): orchestrator: D-322 goes into every new brief
+
+- Within ten minutes three reviewers were stopped by dcg for the same harmless reason: a script or a log written to a path that was hidden in a variable (codes 926790, 665078, 451238; also 186636 and 921493, a program named through a variable). None was approved and none of those commands ran.
+- From now on each brief says so from the start: new scratch files with the Write tool, full paths, short plain commands, no variable in a redirect, no heredoc. If a plain command is blocked, the step ends and is reported as not verified. Not for git commands, deletions, installs or anything outside the agent's folder. The guard itself is not changed and nobody uses `dcg allow-once`.
