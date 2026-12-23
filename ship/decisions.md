@@ -5683,3 +5683,10 @@ six are the recommended options"). The operator's message, quoted:
 - 1101 (the note in finish-on-ineligibility.md must name D-379 and its table must say how a suspension and a block end a call) and 1103, 1104 (missing tests) go into S5c1. 1102 (my comment in safety.ts says slightly too much; friends.ts:127 is out of date) is corrected by me together with S5c1, after S5b has made the token answer equal.
 - 1105 (no test notices when the block's row lock is taken away beside the ring sweep) is a condition for S5c2: the forced order is written as a test BEFORE that line changes.
 - T-039 S4.3c: fresh Opus 7efb9c67 PASS at e334d459; 841 and 842 (tests only) go into #204.
+
+## D-395 (2026-12-23, 10:50 EST): orchestrator (spec owner): T-048 S7 after its second Opus review
+
+- Fresh Opus ce925a5b (claude2): PASS at 0ad6e3e7: 301 to 304, 281 and 282 are fixed; 5 MINOR (F-T-048-321 to 325). S7 does not change now; Astra reviews this version (341 to 360) after 14:11.
+- 322: PostgreSQL's 25P03 and 57P05 also end a connection. Both join the list of D-392 when the stack goes onto main, together with 323 (one sentence in the README) and 324 (two tests). 25P03 needs a process that stands still for about 30 s; the old code does the same.
+- 321 (a connection lost while LISTEN runs gives no log line, and the listener comes back only with the next listen()) joins the listener gap F-T-048-283, before beta. 325 is accepted: harmless.
+- T-041 S5b is pushed at b224d07d (full suite green, 1,794 tests); fresh Opus (1141 to 1160), then a fresh Astra (1161 to 1180).

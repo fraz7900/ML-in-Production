@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "0ad6e3e7f88224efea6f259293b5f8b04de11309",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "ce925a5b-1646-451a-8d41-b9ab9b15e7e5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:49:59.909722+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0ad6e3e7f88224efea6f259293b5f8b04de11309 (object 8b8ba26e..0ad6e3e7, above all dbceb1b3..0ad6e3e7). No BLOCKER or MAJOR; 5 MINOR. 301 to 304, 281 and 282 are fixed. transact, transactWithin and snapshot were compared old against new over 13,440 scripted rows (16 kinds of error at BEGIN, SET LOCAL, set_config, a statement, SAVEPOINT, RELEASE, ROLLBACK TO, COMMIT and ROLLBACK, with 7 operations and 4 sets of hooks): the caller's error, the hooks that run and the statements sent are the same in every row, and release is called exactly once in every row. Only its argument differs: transact now gives the error for 57P01 to 57P03 and class 08; transactWithin and snapshot also pass the error where they passed true. With the real pool, one connection and a waiting request, 57P01 at BEGIN, a statement, SAVEPOINT, COMMIT (also after an HttpError marked to commit) and ROLLBACK never reached the waiter in the new version; in the old one it did at BEGIN, COMMIT and ROLLBACK of transact and at BEGIN and COMMIT of transactWithin. pool.query, the sign-in lookup and sendFenced do not hand it on either. A lost COMMIT reply stays an error for the caller in transact, transactWithin and change, the row is stored, nothing is announced and nothing is tried again. The claim about the driver is true for the installed pg 8.23.1 and pg-pool 3.14.0, with both line numbers. The real index.ts survived a whole restart (first good answer 28 ms after the database was back) and 40 losses in a row (259 connections cut), and ended with exit 0. F-T-048-283 is settled and in the backlog; not judged again.",
+    "findings": [
+      {
+        "id": "F-T-048-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/revocations.ts",
+        "line": 35,
+        "title": "A connection lost while LISTEN runs gives no log line",
+        "evidence": "[missing context] LISTEN answered with 57P01: 0 lines, although the README promises one per lost connection. connect() releases with true instead of the error, so the new release listener in app.ts cannot recognise the loss, and the pool then ends the client itself, so no error event follows. The connection is thrown away correctly, the caller gets the error, and the next listen() call opens a new listener: a revocation sent afterwards was delivered once. MINOR: LISTEN takes milliseconds, and the refused socket has its own request line. Repair: client.release(error instanceof Error ? error : true).",
+        "test": "data/t048-s7-opus-r2/services/head/src/r2-real.ts listen",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-322",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 20,
+        "title": "A connection ended for idling in a transaction (25P03) can still be handed to the next request",
+        "evidence": "[missing context] PostgreSQL also ends a connection with 25P03 and 57P05, and neither is in the list. Such an answer can meet a COMMIT: the FATAL is sent while nothing runs, but if the process has not read it yet when it sends COMMIT, the driver gives it to the COMMIT. Shown with PostgreSQL's own time limit, set to 100 ms, and a process kept busy for 300 ms: in 4 of 4 runs (3 transact, 1 transactWithin) the waiting request got the dying connection and failed. The old version does the same, so this is older. MINOR: our pools set the limit to 30 s, the longest wait inside a transaction that I know of is about 10 s (cleanRoom), so it needs a process that stands still for about 30 s. 57P05 was handed on at BEGIN and COMMIT with an invented packet only; idle_session_timeout is 0 here, and the one real try at BEGIN did not hand it on. A pool.query or sign-in lookup ended by either code also gives no log line. Repair: add 25P03 and 57P05 to CONNECTION_LOST_SQLSTATES, with one test row each; D-392 then needs the same two codes.",
+        "test": "data/t048-s7-opus-r2/services/head/src/r2-real.ts real; the same file with waiter",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 25,
+        "title": "The README says a failed attempt to connect gives no line, but the server's own timer logs the same line",
+        "evidence": "[ordinary mistake] The maintenance timer (app.ts:244) logs the same {\"error\":\"internal\"} line whenever its pass fails. Measured with nobody using the server: 1 connection lost, 5 s without a database, 6 such lines. So while the database is away about one line a second appears, and an operator cannot read the number of lines as the number of lost connections. The last sentence is true for a request, not for the timer; pr-t048-s7-body.md has the same sentence. Also not exact: 'An in-flight request ... returns 500 or 503'. If the connection is lost only in the closing ROLLBACK, transactWithin still gives its ordinary answer (409 in the probe) and snapshot its result, which is right and as before. Suggestion: 'While PostgreSQL is unreachable, the maintenance timer logs the same line about once a second', and 'usually returns 500 or 503'.",
+        "test": "data/t048-s7-opus-r2/services/head/src/r2-timer.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lost-connection.test.ts",
+        "line": 195,
+        "title": "No test notices listeners that pile up, or a line for an ordinary error",
+        "evidence": "[ordinary mistake] Two rules of the pass can be taken out and all 6 tests stay green: (1) without the guardedDbClients check, every checkout adds one more error listener; the test counts listeners after a single checkout only. (2) With a line for every release that carries an Error, each ordinary failed pool.query would log a line. The code itself is right: 1 listener after 100 and after 500 uses, 0 lines for 22012, 42601 and 57014 through pool.query, transact, transactWithin and snapshot, and for 23505 in COMMIT. Suggestion: take the connection twice before listenerCount, and add one failing pool.query with 0 lines. Taking the check out of snapshot, or out of the statement part of transactWithin, also stays green, but there the ROLLBACK that fails afterwards throws the connection away anyway. All other parts turn at least one test red.",
+        "test": "data/t048-s7-opus-r2/make-mutants.mjs (copies pileUp, lineForEveryRelease, snapshotKeeps, withinStatement); data/t048-s7-opus-r2/services/control/src/r2-ordinary.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-325",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 29,
+        "title": "08P01 as an ordinary error throws a healthy connection away and logs a line",
+        "evidence": "[missing context] PostgreSQL also uses 08P01 for a statement with the wrong number of values, and the connection stays healthy. transact and transactWithin now throw it away, and there is one line for it, also through pool.query. Harmless: it needs a programming error, the caller gets the same error as before, and the waiting request succeeded on a new connection. It only means that the comment 'True for PostgreSQL fatal connection states' is not exact for class 08. No change needed; half a sentence in the comment is enough.",
+        "test": "data/t048-s7-opus-r2/services/head/src/r2-real.ts real",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 90,
+        "title": "A lost COMMIT can fail the next unrelated request too",
+        "evidence": "[ordinary mistake] Fixed for the codes of D-392. queued.mjs gives [500, 201] with queuedGotDyingClient false, production-pools.mjs gives [500, 201] and five times 201. The author's two tests turn red (500 instead of 201) without the repair in transact. What remains for other codes is F-T-048-322.",
+        "test": "ship/reports/review-artifacts/T-048/s7-astra-r1/queued.mjs and production-pools.mjs; data/t048-s7-opus-r2/services/head/src/r2-real.ts waiter",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 110,
+        "title": "One connection loss can produce two fixed error lines or none",
+        "evidence": "[ordinary mistake] Fixed: exactly one line in all 24 combinations of idle, in a statement and between two statements with terminate, plain end, reset and FATAL, and for a lost COMMIT reply; none while a connection is being opened. One rare case without a line remains: F-T-048-321.",
+        "test": "ship/reports/review-artifacts/T-048/s7-opus-r1/opus-modes.ts, run at this head",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lost-connection.test.ts",
+        "line": 183,
+        "title": "The second test passes without the repair",
+        "evidence": "[ordinary mistake] Fixed: without the listeners on connect and acquire, tests 1 and 2 are red (test 2 by its 15 s time limit).",
+        "test": "data/t048-s7-opus-r2/make-mutants.mjs, copy noGuard",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 123,
+        "title": "Previously opened clients in injected pools miss the handler",
+        "evidence": "[ordinary mistake] Fixed: a connection opened before buildApp gets the listener at its next checkout; without the acquire listener test 2 is red.",
+        "test": "data/t048-s7-opus-r2/make-mutants.mjs, copy noAcquire",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 110,
+        "title": "One lost connection gives two log lines, or none, although the README says one",
+        "evidence": "[missing context] Fixed together with F-T-048-302: the connection is remembered, not the error object.",
+        "test": "ship/reports/review-artifacts/T-048/s7-opus-r1/opus-modes.ts, run at this head",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-282",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lost-connection.test.ts",
+        "line": 183,
+        "title": "The second test stays green when the repair is taken out",
+        "evidence": "[ordinary mistake] Fixed together with F-T-048-303.",
+        "test": "data/t048-s7-opus-r2/make-mutants.mjs, copy noGuard",
+        "decision": null
+      }
+    ]
+  }
+}
