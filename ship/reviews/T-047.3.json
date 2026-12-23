@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "a46b520caa4032d1801c32150001b3b143ac48ca",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "75209a28-76c7-4747-8fdf-cfe3e82bdcae"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:05:08.304198+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at a46b520c (round 2, fresh Opus second reviewer). No open BLOCKER or MAJOR. F-T-047-1 is fixed for the two orders it named, and the test still catches what it caught at the base (two server mutants, red at base and at head). Answer to the first question: a push of the FIRST run cannot spoil the second, because each run now waits for its own push. A push of an EARLIER TEST can: the list is now emptied before the call is made, so the time in which such a push is kept begins earlier than at the base (F-T-047-21, MINOR: reproduced only with an added delay, natural margin 80 to 92 ms; one-line fix tried and green). The rest of the slice holds in my samples. Leaving vitest.config.ts out of the type check is acceptable. The text of the pull request is true in its numbers and needs small corrections (F-T-047-24). Not verified: GitHub runners with Postgres inside the 2 cores; the full suite (not run by me); my own `vitest list --staticParse=false` comparison (command blocked by dcg, code 837421, not retried); the 42 expect.poll calls (not counted again).",
+    "findings": [
+      {
+        "id": "F-T-047-1",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 462,
+        "title": "The poll waited for a ring push that may never come",
+        "evidence": "[ordinary mistake] Fixed at a46b520c. The wait now stands before the accept, so an accept can no longer suppress the push, and the list is emptied before the call exists, so an early push is kept. With the push of every A4 call held 300 ms and 900 ms: head green (3 of 3 each). Still proves what it proved: a server mutant that sends one extra VoIP push to the caller, or to the callee, only when the second session accepts turns the comparison red at the base and at head. Both changed test files unmodified, together on one core: 35 of 35. The reviewer's four round-1 files were not run again by me; the author's result for them is in the PR text.",
+        "test": "data/t047-s1-opus-r2/make-variants.mjs and make-mutants.mjs (r2-slow-300-head, r2-slow-900-head, r2-plain-base, r2-plain-head with R2_MUTANT=caller|callee)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 460,
+        "title": "A late push of an earlier test's call can spoil the comparison, in a wider time window than at the base",
+        "evidence": "[missing context] The fix brief gave these lines, so the author had no reason to doubt them. The push job reads 'still ringing', then hands the push to the provider. If that reply is late, the push of a call that has been accepted meanwhile reaches the list during a later test. At the base the list was emptied after ringing() and watch(), right before the accept, so a push landing during ringing() was thrown away. At head it is emptied before ringing(), so that push stays: run 1 has two pushes, run 2 has one, and line 500 fails. (a) Deterministic: an added test holds one push of an accepted call and releases it inside the next ringing(): base green, head red. Released after the accept: base red, head red (old). (b) Without an added test, every push held after its read, real test order: 50 ms base green, head green; 100 ms both red; 200, 300 and 500 ms base green, head red. The second A4 test is not affected. NOT possible: a push of the first run in the second run, because run 1 does not go on before its own push is there and a call sends one push. Why MINOR and not MAJOR: it needs the reply of a single one-row query to be overtaken by all later requests of the preceding test. In 8 undelayed runs on one core with 2 workers the last earlier push came 80.6 to 91.8 ms before the list was emptied, and pushes arrived at most 31.7 ms after the call's reply. That is the rubric's 'unlikely edge case'. The fix is still a clear gain: the orders of F-T-047-1 had a far smaller margin. Smallest fix, tried: in `caught`, replace `voip: [...voip]` by `voip: voip.filter((push) => [scenario.caller.accountId, scenario.s1.accountId].includes(push.account))`. Accounts are new in every run, so this drops only other calls' pushes. With it: both held cases green, 100, 200 and 300 ms green, and both server mutants still red.",
+        "test": "data/t047-s1-opus-r2/make-variants.mjs, make-timing.mjs, make-mutants.mjs write the tests into data/t047-s1-opus-r2/yaarian/services/backend/src; there: npx vitest run --maxWorkers=2 -t 'A4 privacy' src/r2-earlier-ringing-base.test.ts src/r2-earlier-ringing-head.test.ts src/r2-earlier-ringing-filter.test.ts ; npx vitest run --maxWorkers=2 -t 'rooms guard|A4 privacy' src/r2-all-200-",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 462,
+        "title": "The wait for the push ends after 1 s, but the server may take up to 1.5 s for it",
+        "evidence": "[ordinary mistake] expect.poll has no limit of its own here, so Vitest's 1 s applies. The server allows a push 1.5 s (PUSH_TIMEOUT_MS, delivery.ts) and drops it after that. With every push held 1,200 ms, both A4 tests that use scripted() fail at head and pass at the base. Far from normal: the wait ended after 50 to 55 ms in all 24 measured passes. The ring lives only 2 s in the test databases (CALL_RING_TIMEOUT_SECONDS, test-db.ts), so a limit of about 1,600 ms is the most that makes sense. Optional; a failure here says plainly that the push did not come.",
+        "test": "data/t047-s1-opus-r2: r2-slow-1200-head.test.ts (red), r2-slow-1200-base.test.ts (green), written by make-variants.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/vitest.config.ts",
+        "line": 5,
+        "title": "The new config file is outside the type check",
+        "evidence": "[missing context] Leaving it out is acceptable. The author's reason is right: with the file added to `include`, tsc fails with TS6059 because rootDir is src. The file itself type-checks without an error when rootDir is '.', and eslint passes. See F-T-047-23: the type check would not have caught a misspelt worker option anyway.",
+        "test": "data/t047-s1-opus-r2/make-typecheck.mjs (tsconfig.oneline.json, tsconfig.good.json)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/vitest.config.ts",
+        "line": 7,
+        "title": "Even under the type check, a misspelt maxWorkers would not be noticed in this form",
+        "evidence": "[missing context] The option is written as `...(process.env.CI ? { maxWorkers: 4 } : {})`. TypeScript does not check spread objects for unknown properties: `maxWorkerz: 4` in this form gives no error, while the same mistake written directly, or `testTimeoutt`, gives TS2769. So the idea in round 1's F-T-047-4 does not protect the one line that S3 will change. No change is needed in S1; it works today. For S3, prove the number of workers from a run (sum of file times divided by elapsed time, or resolveConfig) instead of trusting a type check.",
+        "test": "data/t047-s1-opus-r2/make-typecheck.mjs (tsconfig.workers.json: no error; tsconfig.direct.json and tsconfig.timeout.json: error)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Four statements in the pull request text were not right",
+        "evidence": "[ordinary mistake] All four are corrected: the race, the polls with the 1 s default, the static reading of `vitest list`, and the 503. What is left is in F-T-047-24.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Small corrections to the pull request text",
+        "evidence": "[ordinary mistake] (1) 'remove the poll after accept()' describes a commit inside the branch; main never had that poll, so a reader of the diff will not find it. (2) 'one expect.poll wait in accept-marker.test.ts' leaves out the second change there: `voip.length = 0` moved before ringing(). (3) The LATE proof holds the push before its read; it does not cover a push held after the read (F-T-047-21), so 'fix the race' should say which orders are closed. (4) docs/review-protocol.md section 6 asks for the number of review rounds and fix passes: two rounds, one fix pass. Checked and correct: run3b, run4 and run5 (files, tests, failures, times) against their JSON reports; the sets of names and statuses of run3b and run5 are equal (1,522, no difference); the diff adds, removes and renames no test and changes no assertion; the TS6059 statement; no other Vitest config in the monorepo; type check of the backend and eslint on the three files pass.",
+        "test": "data/t047-s1-opus-r2/compare-runs.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 94,
+        "title": "The 503 of run4: 1 s lock limit on the pair key, cause not shown",
+        "evidence": "[missing context] Unchanged and now described truthfully in the PR text. It did not appear in run5. It stays with the backlog item of D-329. I did not investigate it again.",
+        "test": null,
+        "decision": "D-329"
+      },
+      {
+        "id": "F-T-047-5",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 264,
+        "title": "A ring push can leave for a call that has just been accepted",
+        "evidence": "[missing context] Unchanged; belongs to the task that connects a push sender. F-T-047-21 is the same server behaviour seen by a test.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

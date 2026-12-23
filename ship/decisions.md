@@ -5306,3 +5306,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - The builder of T-033 S3b named what D-335 left open: a phone that gets online within the first minute has no later trigger, and that is the ordinary case.
 - Now: after an attempt without a useful answer there is one pending check when the minute is over, and so once a minute while the app is open, somebody is signed in and fewer than 20 days are left. It ends with a success, a 4xx, a sign-out or a new session.
+
+## D-337 (2026-12-23, 05:05 EST): orchestrator, applying D-269: one last narrow pass on T-047 S1
+
+- At a46b520c: fresh Opus PASS, fresh Astra FAIL (F-T-047-41). Both found the same weak spot in one test and rate it differently: a late ring notification of an earlier test can spoil the comparison. The cause is the order of lines that I gave in the last brief.
+- As in D-294, D-296 and D-325: ONE narrow pass on exactly this (three lines in one test, one waiting limit, the text), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
