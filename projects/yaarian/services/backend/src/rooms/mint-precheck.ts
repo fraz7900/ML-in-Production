@@ -28,6 +28,9 @@ export async function mintPrecheck(db: PoolClient, services: Services, callId: s
   const due = call.state === "ringing" ? now.getTime() >= call.ring_expires_at.getTime()
     : call.state === "accepted" && now.getTime() >= callDeadline(call, services.config);
   if (due) return { snapshot, due };
+  // An ended practice call is refused from the plain read, whatever ended it. A block, a hang-up and a planned end then run
+  // the same statements and wait for nobody, so the time of a refusal does not tell them apart (F-T-041-701).
+  if (call.kind === "practice" && call.state !== "accepted") throw roomRefusal(call.kind, "not_accepted");
   const sessionAllowed = me !== call.callee || isAcceptingSession(call.accept_session_digest, callId, tokenHash);
   if (call.state === "accepted" && !sessionAllowed) {
     throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");

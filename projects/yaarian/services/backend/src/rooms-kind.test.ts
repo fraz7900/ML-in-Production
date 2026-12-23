@@ -1,59 +1,85 @@
 // T-041 S4b (design t041-s4-rooms.md, sections 2, 5 and 8): the token route and the join check decide by the kind of the
 // call. A practice call needs every fact of the contract; every refusal of its token looks the same and only the log names
 // the reason. A kind this version does not know is refused, never treated as a friend call.
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { newOpaqueId, RegisterResponse, type CallRefusalReason } from "@yaarian/shared";
-import type { PoolClient } from "pg";
+import { newOpaqueId, type CallRefusalReason } from "@yaarian/shared";
+import pg, { type PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "./app.js";
 import { acceptDigest } from "./calls/accept-session.js";
 import type { CallRow } from "./calls/routes.js";
 import { Delivery } from "./delivery.js";
-import { insertJoin, type World } from "./join-fixtures.js";
+import { createWorld, insertJoin, postSigned, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
-import { roomDecision, type RoomContext } from "./rooms/eligibility.js";
-import { drainDetached, processInboxEvent } from "./rooms/join-check.js";
+import { joinRefusalReason, roomDecision, type RoomContext } from "./rooms/eligibility.js";
+import { drainDetached, processInboxEvent, retryInbox, SWEEP_EVENT_PREFIX } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { seedPracticeCall, type SeedPracticeOptions } from "./test-practice-call.js";
 import { roomStub } from "./test-room-media.js";
 
-type Person = RegisterResponse;
+interface Person { accountId: string; sessionToken: string }
 interface Practice { callId: string; requestId: string; sid: string; caller: Person; callee: Person }
 type Change = (call: Practice) => Promise<unknown>;
+
+// Only the app's own connections carry this name, so only its statements are recorded.
+const APP_NAME = `s4b_app_${randomUUID().slice(0, 8)}`;
+const clientPrototype = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
+const originalQuery = clientPrototype.query;
+const tokenHash = (person: Person) => createHash("sha256").update(person.sessionToken).digest("hex");
 
 describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the call", { timeout: 40_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let appPool: pg.Pool;
   let services: Services;
+  let statements: string[] | undefined;
   const stub = roomStub();
   const lines: string[] = [];
-  let handles = 0;
 
   const sql = (text: string, args: unknown[] = []) => suite.pool.query(text, args);
   const enable = (on: boolean) => sql("UPDATE call_kind_switches SET enabled = $1 WHERE kind = 'practice'", [on]);
 
   beforeAll(async () => {
     suite = await isolatedDatabase();
+    appPool = new pg.Pool({ connectionString: suite.config.DATABASE_URL, application_name: APP_NAME });
     const push = { standard: async () => undefined, voip: async () => undefined };
-    app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: stub.media, push,
-      log: (line) => lines.push(line) });
+    app = buildApp({ config: { ...suite.config, LIVEKIT_WEBHOOK_ENABLED: true, LIVEKIT_WEBHOOK_PORT: 0 }, pool: appPool,
+      redisPrefix: suite.redisPrefix, media: stub.media, push, log: (line) => lines.push(line) });
     await app.ready();
+    clientPrototype.query = function (this: { connectionParameters?: { application_name?: string } }, ...args: unknown[]) {
+      if (statements && this.connectionParameters?.application_name === APP_NAME) {
+        const first = args[0] as string | { text: string };
+        statements.push((typeof first === "string" ? first : first.text).replace(/\s+/g, " ").trim());
+      }
+      return originalQuery.apply(this, args);
+    };
     services = { pool: suite.pool, config: { ...suite.config, DEPLOY_ENV: "test" }, delivery: new Delivery(undefined),
       rate: {} as RateLimiter, media: stub.media, warnRoomCleanup: () => undefined };
     await enable(true);
   }, 30_000);
   afterEach(async () => { await drainDetached(services); await enable(true); });
-  afterAll(async () => { await app?.close(); await suite?.close(); }, 30_000);
+  afterAll(async () => {
+    clientPrototype.query = originalQuery;
+    await app?.close();
+    await appPool?.end();
+    await suite?.close();
+  }, 30_000);
 
+  async function session(accountId: string): Promise<Person> {
+    const person = { accountId, sessionToken: `yr1_${randomBytes(32).toString("base64url")}` };
+    await sql("INSERT INTO sessions VALUES ($1, $2, clock_timestamp() + interval '1 day')", [tokenHash(person), accountId]);
+    return person;
+  }
+  // Written directly: the registration route allows only so many per minute. Letters only: a handle may hold few digits.
   async function register(): Promise<Person> {
-    handles += 1;
-    const handle = `rk${String.fromCharCode(...[...String(handles)].map((digit) => 97 + Number(digit)))}`;
-    const response = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(), handle,
-      clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
-    return RegisterResponse.parse(response.json());
+    const accountId = newOpaqueId("acct");
+    const handle = `rk${randomUUID().replaceAll("-", "").slice(0, 14).replace(/[0-9]/g, (digit) => "ghijklmnop"[Number(digit)]!)}`;
+    await sql("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $2, '2026-12-16', true)",
+      [accountId, handle]);
+    return session(accountId);
   }
 
   // An accepted practice call that may run: switch on, both emails confirmed, the callee's session accepted, room ready.
@@ -64,10 +90,9 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     const sid = `RM_${randomUUID()}`;
     const { callId, requestId } = await seedPracticeCall(suite.pool, caller.accountId, callee.accountId,
       { roomNonce: nonce, roomSid: sid, roomReadyAt: new Date(), ...options });
-    const session = await sql("SELECT token_hash FROM sessions WHERE account_id = $1", [callee.accountId]);
     await sql(`UPDATE calls SET room_provisioned_once = true,
       accept_session_digest = CASE WHEN state = 'accepted' THEN $2 END WHERE id = $1`,
-    [callId, acceptDigest(callId, (session.rows[0] as { token_hash: string }).token_hash)]);
+    [callId, acceptDigest(callId, tokenHash(callee))]);
     stub.rooms.set(callId, { nonce, sid });
     return { callId, requestId, sid, caller, callee };
   }
@@ -82,9 +107,11 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     for (let turn = 0; !logged() && turn < 200; turn += 1) await new Promise((resolve) => setTimeout(resolve, 5));
     const entry = logged()!;
     expect(Object.keys(entry).filter((key) => !["method", "route", "status", "duration", "error"].includes(key))).toEqual([]);
-    return { status: reply.statusCode, body: reply.json<{ token?: string; error?: string }>(), code: entry.error };
+    const headers = Object.fromEntries(Object.entries(reply.headers).filter(([key]) => key !== "date"));
+    return { status: reply.statusCode, body: reply.json<{ token?: string; error?: string }>(), code: entry.error, headers };
   }
-  const refused = (code: CallRefusalReason | "not_accepted") => ({ status: 403, body: { error: "not_accepted" }, code });
+  const refused = (code: CallRefusalReason | "not_accepted") =>
+    expect.objectContaining({ status: 403, body: { error: "not_accepted" }, code });
 
   // A stored `participant_joined` of this person, still to be decided.
   async function arrived(call: Practice, who: Person, over: { identity?: string; rs?: string } = {}) {
@@ -262,5 +289,248 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
     const call = await practice();
     const event = await arrived(call, call.callee);
     expect(await whileParked(call, () => processInboxEvent(services, event), change(call))).toBe("denied");
+  });
+
+  const send = (who: Person, url: string, payload: object) =>
+    app.inject({ method: "POST", url, payload, headers: { authorization: `Bearer ${who.sessionToken}` } });
+  const hangUp = (call: Practice, by: Person) => send(by, `/v1/calls/${call.callId}/actions`, { callId: call.callId, action: "end" });
+  const settled = (call: Practice) => expect.poll(async () => (await sql(`SELECT state,
+    EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleaning FROM calls c WHERE id = $1`, [call.callId])).rows[0])
+    .toEqual({ state: "ended", cleaning: false });
+  const passPlannedEnd = (call: Practice) => sql(`UPDATE calls SET created_at = clock_timestamp() - interval '40 minutes',
+    accepted_at = clock_timestamp() - interval '40 minutes', planned_end_at = clock_timestamp() - interval '1 minute' WHERE id = $1`,
+  [call.callId]);
+
+  // All that a refused person can see or time: the reply, the statements it ran, whether it waited for the call row that
+  // another transaction holds, and whether it asked for the room.
+  async function observed(call: Practice, who: Person) {
+    const probes = stub.probes();
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.callId]);
+      const { pid } = (await holder.query("SELECT pg_backend_pid() AS pid")).rows[0] as { pid: number };
+      let done = false;
+      let waited = false;
+      const ran: string[] = [];
+      statements = ran;
+      const pending = ask(call, who).finally(() => { done = true; });
+      while (!done && !waited) {
+        waited = Boolean((await sql("SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rowCount);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+      await holder.query("ROLLBACK");
+      return { ...await pending, waited, statements: ran, probes: stub.probes() - probes };
+    } finally {
+      statements = undefined;
+      await holder.query("ROLLBACK").catch(() => undefined);
+      holder.release();
+    }
+  }
+  type Seen = Array<[string, Awaited<ReturnType<typeof observed>>]>;
+  // One path: the answers are the same in all that the person can see. The log code is not theirs to see.
+  const expectOnePath = (seen: Seen) => {
+    const visible = (seen: Seen[number][1]) => ({ ...seen, code: undefined });
+    const first = visible(seen[0]![1]);
+    expect(first).toMatchObject({ status: 403, body: { error: "not_accepted" }, waited: false, probes: 0 });
+    for (const [name, other] of seen) expect(visible(other), name).toEqual(first);
+  };
+
+  // What the other person did, or what became of them, before the refused request. `me` is the person who asks.
+  type Ending = (call: Practice, other: Person, me: Person) => Promise<unknown>;
+  const afterHangUp = (change: (other: Person) => Promise<unknown>): Ending => async (call, other) => {
+    await hangUp(call, other);
+    await settled(call);
+    await change(other);
+  };
+  const endings: Array<[string, Ending]> = [
+    ["a hang-up", (call, other) => hangUp(call, other)],
+    ["a block", (_call, other, me) => send(other, "/v1/blocks", { accountId: me.accountId })],
+    ["a suspension", afterHangUp((other) => sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [other.accountId]))],
+    ["a restriction", afterHangUp((other) => sql("INSERT INTO call_kind_restrictions VALUES ($1, 'practice', NULL)", [other.accountId]))],
+    ["a missing email", afterHangUp((other) => sql("UPDATE accounts SET email_confirmed_at = NULL WHERE id = $1", [other.accountId]))],
+    ["a planned end that passed", async (call, other) => { await passPlannedEnd(call); await ask(call, other); }],
+  ];
+
+  it("S4b-6: every refusal of an ended call runs the same statements and waits for nothing, whoever asks", async () => {
+    const seen: Seen = [];
+    for (const [ending, end] of endings) {
+      for (const asker of ["caller", "accepting session", "other session"]) {
+        const call = await practice();
+        const me = asker === "caller" ? call.caller
+          : asker === "accepting session" ? call.callee : await session(call.callee.accountId);
+        await end(call, asker === "caller" ? call.callee : call.caller, me);
+        await settled(call);
+        seen.push([`${ending}, ${asker}`, await observed(call, me)]);
+      }
+    }
+    expectOnePath(seen);
+    expect(new Set(seen.map(([, answer]) => answer.code))).toEqual(new Set(["not_accepted"]));
+  }, 60_000);
+
+  it("S4b-6: a running call refuses for the other person's state along one path, without a wait", async () => {
+    const reasons: Array<[CallRefusalReason, Ending]> = [
+      ["blocked", (_call, other, me) => sql("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [other.accountId, me.accountId])],
+      ["suspended", (_call, other) => sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [other.accountId])],
+      ["restricted", (_call, other) => sql("INSERT INTO call_kind_restrictions VALUES ($1, 'practice', NULL)", [other.accountId])],
+      ["email_not_confirmed", (_call, other) => sql("UPDATE accounts SET email_confirmed_at = NULL WHERE id = $1", [other.accountId])],
+      ["kind_disabled", () => enable(false)],
+    ];
+    const seen: Seen = [];
+    for (const [reason, change] of reasons) {
+      for (const asker of ["caller", "callee"] as const) {
+        const call = await practice();
+        await change(call, call[asker === "caller" ? "callee" : "caller"], call[asker]);
+        const result = await observed(call, call[asker]);
+        expect(result.code).toBe(reason);
+        seen.push([`${reason}, ${asker}`, result]);
+        await enable(true);
+      }
+    }
+    expectOnePath(seen);
+  }, 60_000);
+
+  it("S4b-7: after a call has ended the log calls no session of the callee another session", async () => {
+    for (const second of [false, true]) {
+      const call = await practice();
+      await hangUp(call, call.caller);
+      await settled(call);
+      expect(await ask(call, second ? await session(call.callee.accountId) : call.callee)).toEqual(refused("not_accepted"));
+    }
+    const late = await practice();
+    await passPlannedEnd(late);
+    expect(await ask(late, late.callee)).toEqual(refused("not_accepted"));
+  });
+
+  it("S4b-2: a token request past the planned end ends the call, and the refusal keeps that end", async () => {
+    const call = await practice();
+    await passPlannedEnd(call);
+    expect(await ask(call, call.caller)).toEqual(refused("not_accepted"));
+    expect((await sql("SELECT state, end_kind FROM calls WHERE id = $1", [call.callId])).rows)
+      .toEqual([{ state: "ended", end_kind: "time_up" }]);
+  });
+
+  it("S4b-5: another session that wins while the token probes the room gets no token", async () => {
+    const call = await practice();
+    const gate = stub.armProbe();
+    const pending = ask(call, call.callee);
+    await gate.entered;
+    await sql("UPDATE calls SET accept_session_digest = repeat('b', 64) WHERE id = $1", [call.callId]);
+    gate.release();
+    expect(await pending).toEqual(refused("other_session"));
+  });
+
+  it("S4b-4: a practice call for which the statement returns no row is refused", async () => {
+    const none = { query: async () => ({ rows: [] }) } as unknown as PoolClient;
+    const call = { id: "call_none", kind: "practice" } as unknown as CallRow;
+    for (const stage of ["token", "join"] as const) {
+      expect(await roomDecision(none, services, stage, { call, friendship: null, accounts: new Map(), now: new Date(),
+        callState: "accepted", requesterIsParticipant: true, sessionAllowed: true, roomCurrent: true })).toMatchObject({ eligible: false });
+    }
+  });
+
+  it("S4b-2: a missing switch row counts as off", async () => {
+    const call = await practice();
+    await sql("DELETE FROM call_kind_switches WHERE kind = 'practice'");
+    try {
+      expect(await ask(call, call.caller)).toEqual(refused("kind_disabled"));
+      expect(await join(call, call.callee)).toBe("denied");
+    } finally {
+      await sql("INSERT INTO call_kind_switches (kind, enabled) VALUES ('practice', true)");
+    }
+  });
+
+  // A stored join of the callee whose participant the room still lists, so that the removal has somebody to remove.
+  async function listedJoin(call: Practice) {
+    const event = await arrived(call, call.callee);
+    const listed = (await sql("SELECT identity, participant_sid AS sid FROM livekit_inbox WHERE event_id = $1", [event]))
+      .rows[0] as { identity: string; sid: string };
+    return { event, listed };
+  }
+
+  it("S4b-2: a refused join removes exactly that identity from the room", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const removed: string[][] = [];
+    const media = { ...stub.media, participants: async () => (removed.length ? [] : [listed]),
+      remove: async (room: string, identity: string) => { removed.push([room, identity]); } };
+    await enable(false);
+    expect(await processInboxEvent({ ...services, media }, event)).toBe("denied");
+    expect(removed).toEqual([[call.callId, listed.identity]]);
+    expect((await sql("SELECT state FROM livekit_inbox WHERE event_id = $1", [event])).rows).toEqual([{ state: "done" }]);
+  });
+
+  const joinLines = (from: number) => lines.slice(from).map((line) => JSON.parse(line) as Record<string, unknown>)
+    .filter((entry) => entry.error === "join_refused");
+  // A join as LiveKit reports it, to the app's own webhook listener.
+  async function reported(room: string, sid: string, identity: string) {
+    const event = { id: `EV_${randomUUID()}`, event: "participant_joined", createdAt: Math.floor(Date.now() / 1000),
+      room: { name: room, sid }, participant: { identity, sid: `PA_${randomUUID()}` } };
+    expect((await postSigned(app.webhookAddress()!.port, event)).status).toBe(204);
+    await expect.poll(async () => (await sql("SELECT work, state FROM livekit_inbox WHERE event_id = $1", [event.id])).rows[0]?.state)
+      .toBe("done");
+  }
+
+  const joinRefusals: Array<[string, (call: Practice) => Promise<string | void>]> = [
+    ["blocked", async (call) => { await sql("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [call.callee.accountId, call.caller.accountId]); }],
+    ["room_outdated", async () => "RM_old"],
+    ["past_deadline", async (call) => { await passPlannedEnd(call); }],
+  ];
+  it.each(joinRefusals)("S4b-8: a refused practice join is logged once with the fixed reason %s", async (reason, change) => {
+    const call = await practice();
+    const identity = newOpaqueId("cp");
+    await sql("INSERT INTO call_participants VALUES ($1, $2, $3)", [call.callId, call.caller.accountId, identity]);
+    const oldSid = await change(call);
+    const from = lines.length;
+    await reported(call.callId, oldSid ?? call.sid, identity);
+    expect(joinLines(from)).toEqual([{ error: "join_refused", reason }]);
+  });
+
+  it("S4b-8: a refused friend join logs nothing new", async () => {
+    const world = await createWorld(suite.pool);
+    stub.rooms.set(world.id, { nonce: world.nonce, sid: world.sid });
+    await sql("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [world.caller, world.callee]);
+    const from = lines.length;
+    await reported(world.id, world.sid, world.identity.callee);
+    expect(joinLines(from)).toEqual([]);
+  });
+
+  it("S4b-8: a removal that is tried again is not logged again", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const logged: string[] = [];
+    // The removal has no visible effect, so it stays pending.
+    const media = { ...stub.media, participants: async () => [listed] };
+    const watched = { ...services, media, warnJoinRefused: (reason: string) => { logged.push(reason); } };
+    await enable(false);
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    await sql("UPDATE livekit_inbox SET retry_at = clock_timestamp() WHERE event_id = $1", [event]);
+    await retryInbox(watched);
+    expect((await sql("SELECT work, attempts > 1 AS again FROM livekit_inbox WHERE event_id = $1", [event])).rows)
+      .toEqual([{ work: "remove", again: true }]);
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4b-8: the sweep's check of a removal still pending is not logged again", async () => {
+    const call = await practice();
+    const { event, listed } = await listedJoin(call);
+    const logged: string[] = [];
+    const media = { ...stub.media, participants: async () => [listed] };
+    const watched = { ...services, media, warnJoinRefused: (reason: string) => { logged.push(reason); } };
+    await enable(false);
+    expect(await processInboxEvent(watched, event)).toBe("denied");
+    const swept = `${SWEEP_EVENT_PREFIX}${randomUUID()}`;
+    await sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+      SELECT $2, kind, event_created_at, room_name, room_sid, identity, participant_sid
+      FROM livekit_inbox WHERE event_id = $1`, [event, swept]);
+    expect(await processInboxEvent(watched, swept)).toBe("denied");
+    expect(logged).toEqual(["kind_disabled"]);
+  });
+
+  it("S4b-8: names the clock as the reason when only the time was up", () => {
+    expect(joinRefusalReason({ eligible: true }, false)).toBe("past_deadline");
+    expect(joinRefusalReason({ eligible: false, reason: "not_accepted" }, true)).toBe("past_deadline");
+    expect(joinRefusalReason({ eligible: false, reason: "not_accepted" }, false)).toBe("not_accepted");
+    expect(joinRefusalReason({ eligible: false, reason: "blocked" }, true)).toBe("blocked");
   });
 });

@@ -113,7 +113,7 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
   const accounts = await readAccounts(db, initial.caller, initial.callee);
   const friendship = call.kind === "friend"
     ? (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!
-    : (null as unknown as FriendRow);
+    : null;
   return { call, accounts, friendship, now: await dbNow(db) };
 }
 

@@ -109,6 +109,16 @@ export async function roomDecision(db: PoolClient, services: Services, stage: Ro
 }
 
 /**
+ * Why a practice join was refused, as the log names it (F-T-041-703). `endedHere` says that this very check ended the
+ * call because its time was up.
+ */
+export function joinRefusalReason(decision: CallDecision, endedHere: boolean): CallRefusalReason {
+  // The rule passed, so what refused is the second look at the clock.
+  if (decision.eligible) return "past_deadline";
+  return endedHere && decision.reason === "not_accepted" ? "past_deadline" : decision.reason;
+}
+
+/**
  * The token route's reply to a refusal. A friend call says why, as before. Every other kind answers as an ended call does,
  * the same for each reason, and only the log names it, as a fixed code.
  */
