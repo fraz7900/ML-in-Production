@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-045",
+  "verdict": "PASS",
+  "reviewed_head": "189e335e4d7eefe6259da4678a49b6ef1b003d5a",
+  "base": "5487c5f2f6b47b9f9af682605b40e23baef2dd8e",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0d7f4cb6-917d-4c8b-986e-7e79b0a7589c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:33:29.286735+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #182 (T-045) round 1, head 189e335e4d7eefe6259da4678a49b6ef1b003d5a: PASS. No BLOCKER or MAJOR. No path found where a name from an earlier session is shown, kept or used after a sign-out, a 401, an account switch or a quick sign-in as the same person. The real RequestsScreen and useHandles were run under real React 19.3.1 (react-dom, jsdom; plain and StrictMode): 10 of 10 pass, including redraw on arrival, redraw on close, and a change between the first render and the subscription. 22 source mutations: the author's tests catch 18; the 4 survivors are findings 1 and 2. Three MINOR findings: two missing tests and one narrow retry case.",
+    "findings": [
+      {
+        "id": "F-T-045-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+        "line": 107,
+        "title": "No test pins that the 60 seconds count from the failure, or that bad_request may be asked again",
+        "evidence": "The code is right: a passing failure stores { since: this.now() } at the time it arrives. But replacing it with the original read (so the wait counts from when the lookup was sent) leaves all 31 author tests green, because every tested failure arrives at the same clock time as its request. Point 2 of T-045 says 'not sooner than 60 seconds after the failure'. Adding bad_request to DEFINITE also leaves all 31 green, although the PR body names it as retryable. Fix: send a lookup, move the clock 30 s, reject it with rate_limited, and expect no new read at 60 s after sending and one at 60 s after the failure; add a bad_request row to the it.each table.",
+        "test": "data/pr182/mutate.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-045-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/hooks/useHandles.ts",
+        "line": 18,
+        "title": "No committed test fails if the screen stops redrawing when a name arrives or the session closes",
+        "evidence": "The hook works under real React (data/pr182/realReact.test.tsx, 10 of 10). But the author's React shim ignores the subscribe argument and re-reads on every manual render, so passing NO_SUBSCRIPTION or a constant NO_VERSION leaves all 31 author tests green. Under real React the same mutants fail 8 and 10 of 10 tests. The PR body discloses that no real renderer was used. Fix without a new package: a test that replaces useSyncExternalStore with a spy and asserts that it receives the book's own subscribe and getVersion. The saved real-React test shows the full behaviour, but react-dom and jsdom are not declared by the mobile app, so committing it would need a dependency decision.",
+        "test": "data/pr182/realReact.test.tsx",
+        "decision": null
+      },
+      {
+        "id": "F-T-045-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+        "line": 105,
+        "title": "A late not_found from a superseded read is ignored, so that id can be asked again",
+        "evidence": "If a lookup hangs for 60 s, a second one is sent, and the first then answers not_found, line 105 drops that definite answer. If the second read then fails for a passing reason or never answers, the id is read again after 60 s. This departs from 'definite answers are final', but the PR body states it ('an older read's failure is ignored') and the author's test 'does nothing with a superseded read's not_found while the newer read is pending' asserts it. Impact: one extra read per minute at most, only when a screen asks; the shown name stays 'Someone'. No change is needed if the orchestrator accepts the documented reading.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
