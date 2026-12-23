@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "15874a5d5aea4072aaed9f3aec997a8afb4c9d8a",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ac2ac646-eee3-4aa6-9eb1-f8f5a613c562"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-23T01:21:51.017366+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 15874a5d5aea4072aaed9f3aec997a8afb4c9d8a. No new correctness or privacy defect found. Both delivery paths check the same two owner stamps with both toggles. Migrations 018 and 021 backfill and create the required rows. The check covers changes committed by authorization. A later v3 OFF can still precede socket send, as the existing probes expect. Push eligibility is account-based and cannot guarantee state at provider delivery. All 44 selected head tests passed. All seven selected regression tests failed with both production files reverted, including both mutual=false reproductions and both push checks.",
+    "findings": []
+  }
+}
