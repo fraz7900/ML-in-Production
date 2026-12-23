@@ -1070,7 +1070,7 @@ describe("occupancy timer", () => {
         setTimeout(() => reject(new Error("timeout")), 2_000);
       });
       const loop = startOccupancy(standIn(Array.from({ length: 48 }, (_, i) => `h${i}`), hanging), createOccupancy());
-      await vi.advanceTimersByTimeAsync(10);
+      await vi.advanceTimersByTimeAsync(3_010);
       let closed = false;
       const closing = loop.close().then(() => { closed = true; });
       await vi.advanceTimersByTimeAsync(1_000);

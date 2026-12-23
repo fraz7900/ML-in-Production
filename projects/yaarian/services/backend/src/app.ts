@@ -152,6 +152,16 @@ export function buildApp(options: Options = {}) {
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
+  let closing = false;
+  let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+  let occupancyClosed: Promise<void> | undefined;
+  // Stopping the loop is the first thing a close does: onClose waits for the open requests first, and this hook stays
+  // above registerEvents, whose own preClose can wait on a database connection (F-T-041-862). From here no question and
+  // no end, and an onReady hook that Fastify gave up on does not start it. Awaited in onClose.
+  app.addHook("preClose", async () => {
+    closing = true;
+    occupancyClosed = occupancyLoop?.close();
+  });
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
@@ -173,7 +183,6 @@ export function buildApp(options: Options = {}) {
   // rejects ready(), so the API never listens. onReady no longer migrates or runs the barrier.
   // F-T-019-2301: the startup keeps running after ready() timed out or close() began, so it checks `closing` after every
   // await and onClose waits for it to settle before it closes the listener.
-  let closing = false;
   let startup: Promise<void> | undefined;
   const startWebhook = async (): Promise<void> => {
     const listener = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
@@ -211,14 +220,6 @@ export function buildApp(options: Options = {}) {
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
   let noticeTimer: NodeJS.Timeout | undefined;
-  let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
-  let occupancyClosed: Promise<void> | undefined;
-  // onClose waits for the open requests first, so the loop is stopped here (F-T-041-862): no question and no end from
-  // now on, and an onReady hook that is still under way does not start it. Awaited in onClose.
-  app.addHook("preClose", async () => {
-    closing = true;
-    occupancyClosed = occupancyLoop?.close();
-  });
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping();
