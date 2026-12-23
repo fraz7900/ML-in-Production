@@ -365,8 +365,9 @@ response resolves (only the request's own post-commit can have run `close()`). N
   ends within one interval + one lock timeout + 0.5 s (2.5 s), the held one within one interval + 0.5 s of the release
   (F-T-025-101: the earlier 1.5 s depended on an unstated order).
 - A4c Shared-account holder (F-T-025-101): B in accepted calls A-B and B-C; a hook holds `lockCall(B-C)` for 2 s,
-  releases and retakes it at once, three times; delete A's consent on A-B by SQL: A-B ends within one interval + 0.5 s
-  of the last release (the bound depends on the holder pattern, §1.2), and mint on A-B is refused throughout.
+  releases and retakes it at once, three times; insert a block of A against B by SQL (a consent delete alone ends
+  nothing, A4): A-B ends within one interval + 0.5 s of the last release (the bound depends on the holder pattern, §1.2),
+  and mint on A-B is refused throughout.
 - A4d Rotation: 30 ineligible calls; a hook makes the first 25 in scan order throw on every pass: calls 26–30 end
   within two ticks.
 - A4e Bounded cleanup (F-T-025-202, T-025.1): the helper with an account scope over N = 6 live calls, test `Media`
