@@ -23,6 +23,7 @@ function fakeRoom() {
     },
     on: (event, handler) => void handlers.set(event, [...(handlers.get(event) ?? []), handler]),
     off: (event, handler) => void handlers.set(event, (handlers.get(event) ?? []).filter((item) => item !== handler)),
+    localParticipant: { publishTrack: async () => ({}), unpublishTrack: async () => undefined, trackPublications: new Map() },
   };
   return { room, calls, fire: (event: string) => (handlers.get(event) ?? []).forEach((handler) => handler()), count: (event: string) => (handlers.get(event) ?? []).length };
 }
@@ -61,6 +62,27 @@ describe("SDK room wrapper (audio-only Room)", () => {
     const wrapper = createSdkMediaRoom(fakeRoom().room);
     await expect(wrapper.publishAudio({} as never)).rejects.toThrow("capture_unavailable");
     await expect(wrapper.unpublish({} as never)).resolves.toBeUndefined();
+  });
+
+  test("F-T-039-105 a room without an engine event source refuses to publish and stops the track", async () => {
+    const f = fakeRoom();
+    const wrapper = createSdkMediaRoom(f.room);
+    await wrapper.connect("wss://rtc.example.test", "tok", { maxRetries: 0, websocketTimeout: 1000 });
+    let stopped = false;
+    const track = {
+      id: "no-engine",
+      mediaStreamTrack: { kind: "audio", readyState: "live" },
+      live: true,
+      enabled: true,
+      nativeMuted: false,
+      stop: () => {
+        stopped = true;
+      },
+      setEnabled: () => undefined,
+      onChange: () => () => undefined,
+    };
+    await expect(wrapper.publishAudio(track as never)).rejects.toThrow("capture_unavailable");
+    expect(stopped).toBe(true);
   });
 
   test("works over the real pinned SDK Room: not connected before connect, subscribe and unsubscribe, disconnect is safe", async () => {

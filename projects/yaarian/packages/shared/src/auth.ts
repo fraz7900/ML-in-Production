@@ -73,7 +73,7 @@ export type RegisterResponse = z.infer<typeof RegisterResponse>;
  * no account recovery, and an accepted call is bound to the session that accepted it. `DELETE /v1/session` ends
  * that session and answers 204.
  *
- * Accepted for now: a copied token can be renewed for as long as it is used, and its holder can also end the
+ * Accepted for now: a copied token can be renewed again and again, each time before it expires, and its holder can also end the
  * session. Token rotation or a maximum age is decided together with account recovery.
  */
 export const RenewSessionResponse = z.strictObject({
