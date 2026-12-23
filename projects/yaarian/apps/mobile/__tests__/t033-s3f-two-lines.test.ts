@@ -143,6 +143,26 @@ describe("601 a late refusal of an older, equal report is not a success", () => 
   });
 });
 
+describe("602 Try again sends what the box holds and drops no other failure", () => {
+  const target = { accountId: SAM, context: "chat", messageId: "msg_AAAAAAAAAAAAAAAAAAAAAA" as MessageId } as const;
+
+  test("a newer failure of the same message with another reason, said on screen, survives an older Try again", async () => {
+    const w = world();
+    const first = panel(w, { target });
+    first.sendReport();
+    first.leave();
+    await w.fail(0);
+    const second = panel(w, { target });
+    second.sendReport("Hate");
+    await w.fail(1);
+    void w.outbox.retry(SAM);
+    await w.succeed(2);
+    expect(w.sent[2]!.input).toEqual(w.sent[0]!.input);
+    second.leave();
+    expect(held(w)).toEqual([{ kind: "report", report: w.sent[1]!.input }]);
+  });
+});
+
 describe("561 the block and the report each have a line of their own", () => {
   test.each(["chat", "profile", "call"] as const)("on the %s screen a received report leaves the failed block said, block first", async (context) => {
     const w = world();
