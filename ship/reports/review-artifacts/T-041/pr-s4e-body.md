@@ -12,19 +12,20 @@ App only. The server will end a call after 30 s with one person in it (S4d); thi
 - The media layer reads `room.remoteParticipants` and listens for `participantConnected` / `participantDisconnected`.
 - The 20 s run from the moment X was first absent and cover both waiting texts. A return starts them again.
 - Only an end learned from the server (event or read) can name X. Our own hang-up, block or sign-out never does.
-- A token refused with 403 `not_accepted` now reads "The call ended."
+- A token refused with any 403 now reads "The call ended.", so a block (`not_friends`) and a hang-up (`not_accepted`) look the same while the token is being fetched (F-T-041-781).
 - The status line is now a polite live region (`CallOverlay.tsx`). No call state was announced before.
 - Calls and `NATIVE_CAPTURE_ENABLED` stay off. No server, `packages/shared` or package change.
 
 ## Open points
-- If LiveKit removes our phone before `call.ended` arrives, the app shows "The call lost its connection." Which comes first is not measured.
+- The app's 20 s and the server's 30 s start at different moments, so the third text can be missed; then the plain one is shown (F-T-041-783).
+- For the logged test with a real LiveKit (F-T-041-782): does `call.ended` arrive before LiveKit removes our phone? If the removal comes first, the app shows "The call lost its connection." Not measured.
 - The app still ends a call on any reconnect of our own room, so nothing is carried over a reconnect.
-- The live region is Android only; iOS announces nothing. Not tried with a screen reader on a phone.
+- The live region works on Android only; iOS announces nothing (it belongs to the screens of practice calls). Not tried with a screen reader on a phone.
 - A person who is not in the friend list reads as "Your friend" (matters once practice calls have screens).
 
 ## Test plan
 - [x] `npm run typecheck`, `npm run lint`
-- [x] mobile jest (2 workers): 119 suites, 1578 passed, 10 todo
+- [x] mobile jest (2 workers): 120 suites, 1598 passed, 10 todo
 - [x] `bash scripts/check.sh`
 - [x] 12 single faults put into the new code one at a time, each turns a new test red
 - [ ] Real phones and a real LiveKit

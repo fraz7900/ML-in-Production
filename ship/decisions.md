@@ -5360,3 +5360,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - D-302 planned it after #200 and #201, because of shared files. Checked: #200 and its follow-ups touch none of them, #201 one small place in sdkMediaRoom.ts. So it starts from main; whoever is merged second takes the other in.
 - Exception to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28. A Sonnet on claude4, which has a fresh window.
+
+## D-345 (2026-12-23, 06:15 EST): orchestrator: a block must look like an ordinary end everywhere, as one item for T-041 S5
+
+- Two older places on main, found by the reviewer and the builder of S4e: (1) the event call.ended names "hangup" for a hang-up and "ended" for a block; the app does not show it, but it is in the phone's own traffic (F-T-041-786). (2) While a call is still ringing, a cancel reads "The call was cancelled.", a decline "The call was declined.", and a block "The call ended."; so a careful person can notice the block.
+- docs and contract say that a person never learns of a block. Calls are switched off, so nobody can meet either place today.
+- Both go into S5 (blocks and restrictions of a call), together with anything the builder of S4b reports for calls between friends (time of the refusal, F-T-041-701). They are conditions that must be closed before calls are switched on.
