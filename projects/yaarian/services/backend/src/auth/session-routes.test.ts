@@ -412,4 +412,22 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     expect((await send("POST", `/v1/calls/${callId}/token`, callee.sessionToken)).statusCode).toBe(401);
     expect((await send("POST", `/v1/calls/${callId}/token`, secondToken)).statusCode).toBe(403);
   });
+
+  it("9. leaves other sessions of the same account unchanged, shares the limit per account, and refuses 429 before updating", async () => {
+    const user = await registerUser("per_acct");
+    const otherToken = await insertSession(user.accountId, "10 days");
+    const otherHash = sha256(otherToken);
+    const otherBefore = (await sessionExpiry(otherHash))!.toISOString();
+
+    expect((await send("POST", "/v1/session/renew", user.sessionToken)).statusCode).toBe(200);
+    expect((await sessionExpiry(otherHash))?.toISOString()).toBe(otherBefore);
+
+    for (let i = 1; i < 10; i += 1) {
+      expect((await send("POST", "/v1/session/renew", user.sessionToken)).statusCode).toBe(200);
+    }
+    const sharedLimited = await send("POST", "/v1/session/renew", otherToken);
+    expect(sharedLimited.statusCode).toBe(429);
+    expect(sharedLimited.json()).toEqual({ error: "rate_limited" });
+    expect((await sessionExpiry(otherHash))?.toISOString()).toBe(otherBefore);
+  });
 });

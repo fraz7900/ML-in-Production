@@ -16,12 +16,14 @@ When you upgrade a database that is below migration 022, stop the old server bef
 
 ## HTTP and signaling
 
-REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
+REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 30 days from the database clock and keeps the same token. `DELETE /v1/session` ends only the current session and does not end an active call. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
 
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/health`, `/healthz` | Health status |
 | POST | `/v1/accounts` | Registration and session |
+| POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
+| DELETE | `/v1/session` | Empty 204 response; ends only the current session |
 | GET | `/v1/catalog` | Public interest and language lists |
 | GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
 | GET | `/v1/profiles/:accountId` | Visible profile |

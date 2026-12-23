@@ -65,13 +65,21 @@ export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter
   app.post("/v1/session/renew", async (request, reply) => {
     const session = await requestSession(pool, request);
     await rate.check("sessionRenew", session.accountId);
-    const updated = await one<{ expiresAt: Date }>(pool, `
-      UPDATE sessions
-      SET expires_at = clock_timestamp() + make_interval(secs => $2)
-      WHERE token_hash = $1 AND expires_at > clock_timestamp()
-      RETURNING expires_at AS "expiresAt"
-    `, [session.tokenHash, SESSION_TTL_SECONDS]);
-    if (!updated) throw new HttpError(401, "unauthorized");
+    const updated = await transact(pool, async (db) => {
+      // Lock the session row before reading clock_timestamp() in the UPDATE: PostgreSQL evaluates the WHERE clause
+      // before waiting on a FOR SHARE lock held by delivery.ts and does not re-evaluate it when the lock holder
+      // leaves the row unchanged (F-T-033-21).
+      const locked = await one(db, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR NO KEY UPDATE", [session.tokenHash]);
+      if (!locked) throw new HttpError(401, "unauthorized");
+      const row = await one<{ expiresAt: Date }>(db, `
+        UPDATE sessions
+        SET expires_at = clock_timestamp() + make_interval(secs => $2)
+        WHERE token_hash = $1 AND expires_at > clock_timestamp()
+        RETURNING expires_at AS "expiresAt"
+      `, [session.tokenHash, SESSION_TTL_SECONDS]);
+      if (!row) throw new HttpError(401, "unauthorized");
+      return row;
+    });
     return reply.header("cache-control", "no-store").code(200)
       .send(RenewSessionResponse.parse({ expiresAt: updated.expiresAt.toISOString() }));
   });
