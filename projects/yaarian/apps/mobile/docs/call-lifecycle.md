@@ -348,8 +348,9 @@ The REST session credential stays in the authorization header or the app event s
 Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the call API, the room adapter and one
 `CallController` for one signed-in session and subscribes it to the session event bus. It implements `ScopeOwned`: a
 scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
-and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
-await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
+and the sign-out drain hangs up the live call (local teardown first, one REST `end`), closes, and resolves once the
+runtime's tracked `act` requests settle, bounded by the scope's 5-second drain timeout (T-033 S3, so `DELETE /v1/session`
+does not overtake the hang-up). `sdkMediaRoom` wraps one
 audio-only SDK `Room` (`connected` mirrors the SDK state, connect options pass through with `autoSubscribe`, the
 disconnect event is surfaced) and its `publishAudio` rejects with `capture_unavailable` while `NATIVE_CAPTURE_ENABLED` is
 false. `nativeBridges.createUnavailableNative` is the shipped native stack for that state: audio start fails (the join

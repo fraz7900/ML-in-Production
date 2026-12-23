@@ -128,8 +128,11 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
      not sent. A 401 during the drain ends it at once and drops what is left. The scope's pinned client reports a 401 to
      the scope before the reply reaches the resource, so the scope closes before any further pending entry is sent.
   4. The scope closes when the drain finishes or after `SIGN_OUT_DRAIN_MS` (5 s); later completions are dropped by the
-     guard and start nothing. Registration is shown only after cleanup AND drain settle; a cleanup failure keeps the
-     warning with retry.
+     guard and start nothing. Once the drain settles or times out, `AuthController` sends `DELETE /v1/session` pinned
+     to that session's token with a 5-second timeout (no-op `onUnauthorized`), so the whole sign-out wait is bounded at
+     10 s in total. Registration is shown only after cleanup AND drain + DELETE settle; a cleanup failure keeps its
+     warning with retry, and any DELETE outcome other than 204 or 401 keeps an unconfirmed notice until `signedOut` is
+     shown.
 - **A 401** outside sign-out closes the scope with no drain: the token is dead, pending entries are dropped.
 - **Restart guarantee (narrowed, F-T-018-6):** a restart never restores the account ONCE the cleanup intent is durable.
   The intent is best effort and queues behind earlier saves; a restart before it lands may restore the account (a

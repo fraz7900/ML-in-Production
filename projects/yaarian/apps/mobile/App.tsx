@@ -35,7 +35,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     // The session scope lives here, next to the controller, not in the SignedInApp tree (design section 1).
     const owner = new ScopeOwner(client, rejected);
     const sessionApi: SessionApi = {
-      renewSession: (token) => client.forSession(token, { onUnauthorized: rejected }).renewSession(),
+      renewSession: (token, signal) => client.forSession(token, { onUnauthorized: rejected }).renewSession(signal),
       deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
     };
     controller = new AuthController(store, (request) => client.register(request), undefined, owner, { api: sessionApi });

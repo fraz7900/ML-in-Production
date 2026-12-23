@@ -175,11 +175,12 @@ export class ApiClient {
   }
 
   /** Bodyless `POST /v1/session/renew`: moves expiry forward for the current token without rotating it. */
-  async renewSession(): Promise<RenewSessionResponse> {
+  async renewSession(signal?: AbortSignal): Promise<RenewSessionResponse> {
     return await this.request({
       method: "POST",
       path: PATHS.sessionRenew,
       response: RenewSessionResponse,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
