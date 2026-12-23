@@ -1,16 +1,23 @@
-import { spawn } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
-import { createReadStream, existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { withBackend, type WithBackendOptions } from "./e2e-backend.js";
-import { formatBackendStepFailure, formatMetroStepFailure } from "./phone-call-test-messages.js";
+import type { WithBackendOptions } from "./e2e-backend.js";
+import {
+  createDefaultDeps as buildDefaultDeps,
+  defaultExecAdb,
+  parseCliArgs as parseArgs,
+} from "./phone-call-test-deps.js";
+import {
+  backendLeftoversFromError,
+  formatBackendStepFailure,
+  formatMetroStepFailure,
+  runSteps,
+  type StepDef,
+} from "./phone-call-test-messages.js";
 import {
   CleanupStack,
-  dropIsolatedDatabase,
   isSameProcess,
-  readProcessStartTime,
   readRunNote,
   sanitizeText,
   writeRunNote,
@@ -29,7 +36,6 @@ import {
   prepareAppOnPhone,
   readReverseMappings,
   removeReverseMapping,
-  resolveAdb,
   verifyReversePortsFree,
   type ExecAdb,
   type ExecResult,
@@ -37,13 +43,12 @@ import {
 } from "./phone-test-phones.js";
 import {
   METRO_LOG_PATH,
-  execLiveKitScript,
-  isPortInUse,
-  startMetroProcess,
   type MetroHandle,
   type StartMetroOptions,
 } from "./phone-test-servers.js";
 import { STOP_CMD, UNREADABLE_NOTE_HINT, stopFromNote } from "./phone-test-stop.js";
+
+export { defaultExecAdb };
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
@@ -97,174 +102,16 @@ export interface PhoneCallTestDeps {
   sleep?: (ms: number) => Promise<void>;
 }
 
-export function defaultExecAdb(
-  adb: string,
-  args: string[],
-  timeoutMs: number = ADB_CALL_TIMEOUT_MS,
-): Promise<ExecResult> {
-  return new Promise((resolve) => {
-    const child = spawn(adb, args, {
-      detached: true,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
-    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
-
-    let killTimer: NodeJS.Timeout | undefined;
-    const timer = setTimeout(() => {
-      if (child.pid !== undefined) {
-        try { process.kill(-child.pid, "SIGTERM"); } catch { /* already exited */ }
-        killTimer = setTimeout(() => {
-          try { process.kill(-child.pid!, "SIGKILL"); } catch { /* already exited */ }
-        }, 2_000);
-        killTimer.unref();
-      }
-    }, timeoutMs);
-    timer.unref();
-
-    const finish = (code: number | null) => {
-      clearTimeout(timer);
-      if (killTimer !== undefined) clearTimeout(killTimer);
-      resolve({ ok: code === 0, stdout, stderr, code: code ?? 1 });
-    };
-    child.once("error", () => finish(1));
-    child.once("close", (code) => finish(code));
+export function createDefaultDeps(): PhoneCallTestDeps {
+  return buildDefaultDeps({
+    notePath: DEFAULT_NOTE_PATH,
+    expectedApkSha256: EXPECTED_APK_SHA256,
+    adbCallTimeoutMs: ADB_CALL_TIMEOUT_MS,
   });
 }
 
-function findAdbOnPath(): string | null {
-  for (const dir of (process.env.PATH ?? "").split(":")) {
-    const candidate = dir ? join(dir, "adb") : "";
-    if (candidate && existsSync(candidate)) return candidate;
-  }
-  return null;
-}
-
-async function computeFileSha256(path: string): Promise<string> {
-  const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
-  return hash.digest("hex");
-}
-
-function waitForAbort(signal: AbortSignal): Promise<"not_measured"> {
-  if (signal.aborted) return Promise.resolve("not_measured");
-  return new Promise((resolve) => signal.addEventListener("abort", () => resolve("not_measured"), { once: true }));
-}
-
-export function createDefaultDeps(): PhoneCallTestDeps {
-  return {
-    env: process.env,
-    nowMs: () => Date.now(),
-    notePath: DEFAULT_NOTE_PATH,
-    metroLogPath: METRO_LOG_PATH,
-    expectedApkSha256: EXPECTED_APK_SHA256,
-    print: (line) => process.stdout.write(`${line}\n`),
-    resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
-    execAdb: defaultExecAdb,
-    execLiveKit: execLiveKitScript,
-    checkPort: isPortInUse,
-    runWithBackend: withBackend,
-    startMetro: (opts) => startMetroProcess(8081, opts),
-    readFileSha256: computeFileSha256,
-    fileExists: existsSync,
-    readProcessStartTime,
-    processExists: (pid) => {
-      try {
-        process.kill(pid, 0);
-        return true;
-      } catch (error: unknown) {
-        return (error as NodeJS.ErrnoException)?.code === "EPERM";
-      }
-    },
-    killProcess: (pid, sig = "SIGTERM") => {
-      try { process.kill(pid, sig); return true; } catch { return false; }
-    },
-    dropDatabase: dropIsolatedDatabase,
-    onSigint: (handler) => {
-      process.on("SIGINT", handler);
-      return () => { process.off("SIGINT", handler); };
-    },
-    measureStep: (ctx) => waitForAbort(ctx.signal),
-  };
-}
-
 export function parseCliArgs(argv: string[]): PhoneCallTestOptions | { error: string } {
-  const usage = "Usage: phone-call-test.ts --proof a|b [--apk <path>] | --stop";
-  if (argv.includes("--stop")) return argv.length === 1 ? { mode: "stop" } : { error: usage };
-  let proof: "a" | "b" | undefined;
-  let apkPath = DEFAULT_APK_PATH;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--proof") {
-      const val = argv[++i];
-      if (val !== "a" && val !== "b") return { error: "Use --proof a or --proof b." };
-      proof = val;
-    } else if (argv[i] === "--apk") {
-      const val = argv[++i];
-      if (!val) return { error: "Missing path after --apk." };
-      apkPath = val;
-    } else {
-      return { error: usage };
-    }
-  }
-  return proof ? { mode: "run", proof, apkPath } : { error: usage };
-}
-
-interface StepDef {
-  num: number;
-  name: string;
-  run: () => Promise<string | null>;
-}
-
-async function runSteps(
-  steps: StepDef[],
-  say: (line: string) => void,
-  signal: AbortSignal,
-  onError: (step: StepDef, error: unknown) => string,
-): Promise<boolean> {
-  for (const step of steps) {
-    if (signal.aborted) return false;
-    let err: string | null;
-    try {
-      err = await step.run();
-    } catch (thrown) {
-      if (signal.aborted) return false;
-      err = onError(step, thrown);
-    }
-    if (signal.aborted) return false;
-    if (err !== null) {
-      say(`Step ${step.num}: ${step.name} ... failed: ${err}`);
-      return false;
-    }
-    say(`Step ${step.num}: ${step.name} ... done`);
-  }
-  return !signal.aborted;
-}
-
-function collectErrorMessages(error: unknown): string[] {
-  const messages: string[] = [];
-  if (error instanceof Error) {
-    messages.push(error.message);
-    if (error instanceof AggregateError) {
-      for (const inner of error.errors) {
-        if (inner instanceof Error) messages.push(inner.message);
-      }
-    }
-  }
-  return messages;
-}
-
-function backendLeftoversFromError(error: unknown, plannedDb?: string, backendPid?: number): Leftover[] {
-  const messages = collectErrorMessages(error);
-  const found: Leftover[] = [];
-  if (backendPid !== undefined && messages.some((m) => m.includes(`child process ${backendPid} could not be stopped`))) {
-    found.push({ label: `Backend (pid ${backendPid})`, command: `kill ${backendPid}` });
-  }
-  if (plannedDb !== undefined && messages.some((m) => m.includes(`could not drop run-owned test database ${plannedDb}`))) {
-    found.push({ label: `Database ${plannedDb}`, command: STOP_CMD });
-  }
-  return found;
+  return parseArgs(argv, DEFAULT_APK_PATH);
 }
 
 export async function runPhoneCallTest(
@@ -540,6 +387,10 @@ export async function runPhoneCallTest(
     allLeftovers.push(...(await outerCleanup.runAll()));
     if (allLeftovers.length > 0) {
       for (const item of allLeftovers) say(`Leftover: ${item.label}. Run: ${item.command}`);
+      if (noteWritten && !noteWriteFailed) {
+        delete note.runner;
+        saveNote();
+      }
       exitCode = 1;
     } else if (noteWritten && !noteWriteFailed) {
       try {

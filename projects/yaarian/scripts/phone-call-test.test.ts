@@ -676,6 +676,10 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     assert.equal(revLines.length, 1);
     assert.ok(revLines[0]!.includes("--stop"));
     assert.ok(lo.output.some((l) => /Start Docker if it is stopped/i.test(l)));
+    // Runner pid must be cleared once the run has exited with leftovers so the next run says --stop, not "still running".
+    const loNote = readRunNote(lo.notePath);
+    assert.equal(loNote.status, "ok");
+    if (loNote.status === "ok") assert.equal(loNote.note.runner, undefined);
 
     // 892: Ctrl-C during step does not print "failed:".
     const cc = createHarness("ctrlc-no-failed", { proof: "a", ctrlCAtStep: 2 });

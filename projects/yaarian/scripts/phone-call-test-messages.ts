@@ -1,3 +1,62 @@
+import type { Leftover } from "./phone-test-cleanup.js";
+import { STOP_CMD } from "./phone-test-stop.js";
+
+export interface StepDef {
+  num: number;
+  name: string;
+  run: () => Promise<string | null>;
+}
+
+export async function runSteps(
+  steps: StepDef[],
+  say: (line: string) => void,
+  signal: AbortSignal,
+  onError: (step: StepDef, error: unknown) => string,
+): Promise<boolean> {
+  for (const step of steps) {
+    if (signal.aborted) return false;
+    let err: string | null;
+    try {
+      err = await step.run();
+    } catch (thrown) {
+      if (signal.aborted) return false;
+      err = onError(step, thrown);
+    }
+    if (signal.aborted) return false;
+    if (err !== null) {
+      say(`Step ${step.num}: ${step.name} ... failed: ${err}`);
+      return false;
+    }
+    say(`Step ${step.num}: ${step.name} ... done`);
+  }
+  return !signal.aborted;
+}
+
+function collectErrorMessages(error: unknown): string[] {
+  const messages: string[] = [];
+  if (error instanceof Error) {
+    messages.push(error.message);
+    if (error instanceof AggregateError) {
+      for (const inner of error.errors) {
+        if (inner instanceof Error) messages.push(inner.message);
+      }
+    }
+  }
+  return messages;
+}
+
+export function backendLeftoversFromError(error: unknown, plannedDb?: string, backendPid?: number): Leftover[] {
+  const messages = collectErrorMessages(error);
+  const found: Leftover[] = [];
+  if (backendPid !== undefined && messages.some((m) => m.includes(`child process ${backendPid} could not be stopped`))) {
+    found.push({ label: `Backend (pid ${backendPid})`, command: `kill ${backendPid}` });
+  }
+  if (plannedDb !== undefined && messages.some((m) => m.includes(`could not drop run-owned test database ${plannedDb}`))) {
+    found.push({ label: `Database ${plannedDb}`, command: STOP_CMD });
+  }
+  return found;
+}
+
 export function formatBackendStepFailure(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("could not allocate a local HTTP port")) {
