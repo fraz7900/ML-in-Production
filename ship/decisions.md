@@ -5331,3 +5331,14 @@ six are the recommended options"). The operator's message, quoted:
 
 - S4b (who may get a room token and stay in the room, by kind of call) needs S3b (#206) and S4a. Both have passed two reviews; #206 then took in small points (aa65f224) that are not reviewed yet. S4b starts on top of both, so that finished seats are used while GitHub's checks are stopped (D-315). If the review of #206 changes something, S4b takes it in.
 - Exception to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28. A Sonnet on claude5.
+
+## D-341 (PENDING) (2026-12-23, 05:27 EST): four questions to the human about people who lose their account; needed before the first outside tester, not today
+
+- Asked by: orchestrator. Basis: ship/reports/review-artifacts/T-033/account-loss.md (Opus, claude2). Fixed already and not asked again: D-252, D-267 (a) in D-269, D-276.
+- New fact, checked by me in auth/routes.ts:47-56 and backend.test.ts:271: the server allows one account for each installed app, ever, and the app keeps that number after signing out. So a person who signs out, or stays away for more than 30 days, is told to register again and is then always refused ("Something went wrong"). Read in the code, not tried on a phone.
+- D-341-1. How long should a sign-in last on a phone that is not used? (a) (recommended) one year after the last use; (b) 90 days; (c) no end; (d) 30 days as today, until email recovery exists.
+- D-341-2. A phone lost its sign-in. What then? (a) (recommended) it may make a new account; blocks that others placed on the old account also count for the new one, and the phone of a suspended or banned account stays refused; (b) it gets the old account back; (c) it stays refused, and the app says so truthfully.
+- D-341-3. Should the first version of email sign-in include getting an account back? (a) (recommended) yes, together; (b) no, first only confirming the address, recovery later.
+- D-341-4. People who give no email? (a) (recommended) email stays optional, and the app says plainly that the account cannot be recovered without it; (b) optional, with a recovery code to write down; (c) email is required.
+- Answer: (open). Asked after the four questions that hold up work today (D-309, D-315, D-327/328, D-334).
+- Not a question, goes into a task when this is answered: a warning before "Sign out on this phone" and before "Sign in again".
