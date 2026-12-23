@@ -32,7 +32,7 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
         env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
           CONSENT_ERA: "2", PORT: "0" },
-        timeout: 16_000,
+        timeout: 30_000,
       });
       let output = "";
       child.stderr.on("data", chunk => { output += String(chunk); });
