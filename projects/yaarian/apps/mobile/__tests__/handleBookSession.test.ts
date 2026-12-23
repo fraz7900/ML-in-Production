@@ -375,13 +375,42 @@ describe("HandleBook", () => {
     expect(t.sent).toHaveLength(2);
   });
 
-  it("does not let a superseded not_found end the newer lookup", async () => {
+  it("shows the first read's handle if it arrives while the newer read is still pending", async () => {
     const t = askedTwice();
-    t.first.reject(new ApiError("not_found", 404));
+    t.first.resolve({ handle: "old_name" });
     await flush();
+    expect(t.book.get(FRIEND)).toBe("old_name");
+    clock.now += 10 * WINDOW_MS;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(2);
+  });
+
+  it.each(["not_found", "network"] as const)("does nothing with a superseded read's %s while the newer read is pending", async (code) => {
+    const t = askedTwice();
+    clock.now += WINDOW_MS / 2;
+    t.first.reject(new ApiError(code, 0));
+    await flush();
+    clock.now += WINDOW_MS / 2 - 1;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(2);
+    clock.now += 1;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(3);
     t.second.resolve({ handle: "new_name" });
     await flush();
     expect(t.book.get(FRIEND)).toBe("new_name");
+  });
+
+  it("drops the answers of both reads after close, and tells nobody", async () => {
+    const t = askedTwice();
+    const listener = jest.fn();
+    t.book.subscribe(listener);
+    t.book.close();
+    t.second.resolve({ handle: "new_name" });
+    t.first.resolve({ handle: "old_name" });
+    await flush();
+    expect(t.book.get(FRIEND)).toBe(UNKNOWN_HANDLE);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it("asks again when the phone's clock was moved back after the failure", async () => {
