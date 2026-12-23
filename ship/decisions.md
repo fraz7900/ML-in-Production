@@ -5092,3 +5092,9 @@ six are the recommended options"). The operator's message, quoted:
 - From the design's questions I follow the recommendation for 1 (rebuildable files are archived too: that is the rule as given) and 2 (a list at 50 GiB, at most weekly, otherwise monthly). Questions 3 (worktrees without a pull request), 4 (the barrier), 5 (the restic password) and 6 (a task for fewer package copies) go to the human.
 - From now on I reuse worktrees for reviews where possible instead of making new ones, because each new one costs about 0.3 GiB of packages.
 - dcg 858269 (a script that only edited the designer's own note) was not allowed; the note was rewritten with the file tool. D-162 speaks of tracked files and this one was not tracked yet, so it is disclosed here. 221959 and 703643 not allowed.
+
+## D-307 (2026-12-23, 02:20 EST): orchestrator (spec owner): two clarifications of D-272, asked for by the reviewer of #201
+
+- 1. The 2 seconds per command may be followed by one last read of at most 250 ms. Without it, a phone that paused the app during the wait reports a running session as failed and refuses all later calls.
+- 2. "Stopped" may also be confirmed without a filled list when `startAudioSession` was never called since the last confirmed stop, because then nothing of ours can be running. If it was called and is not confirmed, D-272 stands as written: "stopped" only after a filled list was seen.
+- Both hold for development builds only, like D-272 itself. Nothing changes for shipped builds.
