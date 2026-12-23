@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from rules import ACCEPTED_FOR, QUIET, VOLUME_LIMIT, moment
+from rules import ACCEPTED_FOR, QUIET, moment
 
 NAME_LIMIT = 50
 WORDS = {
@@ -190,15 +190,12 @@ def others_and_limits(result: dict) -> list[str]:
     lines += [
         "",
         "LIMITS OF THIS LIST",
-        "- A named Docker volume that points at a folder cannot be recognised.",
-        "- A password or key in a file with an ordinary name, or inside an archive, cannot be recognised.",
         "- Disk space freed here does not appear on the Windows drive until the Linux disk file is",
         "  compacted, which is a separate step.",
     ]
     if result["unreadable"]:
         lines.append(f"- {result['unreadable']} programs of other users could not be looked at.")
-    others = (warning for warning in result["warnings"] if warning != VOLUME_LIMIT)  # said above
-    return lines + [f"- Warning: {plain(warning)}" for warning in others]
+    return lines + [f"- {plain(warning)}" for warning in result["warnings"]]
 
 
 def render(result: dict, facts: dict) -> str:

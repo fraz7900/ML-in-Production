@@ -172,8 +172,16 @@ def held_by(process: Path):
                 yield os.fsdecode(parts[5].replace(b"\\012", b"\n"))
 
 
+def program_name(process: Path) -> str:
+    """Every user may read this, also where the rest of a process is closed."""
+    try:
+        return (process / "comm").read_bytes().decode("utf-8", "replace").strip()
+    except OSError:
+        return "unknown"
+
+
 def in_use(proc: Path, own_uid: int, root: str) -> dict:
-    unreadable, own_unreadable, paths = 0, [], set()
+    unreadable, own_unreadable, names, paths = 0, [], [], set()
     for pid in sorted(int(name) for name in os.listdir(proc) if name.isdigit()):
         owner = None
         try:
@@ -187,11 +195,13 @@ def in_use(proc: Path, own_uid: int, root: str) -> dict:
         except PermissionError:
             if owner in (None, own_uid):
                 own_unreadable.append(pid)
+                names.append(program_name(proc / str(pid)))
             else:
                 unreadable += 1
         except (FileNotFoundError, ProcessLookupError):
             continue  # the process ended
-    return {"unreadable": unreadable, "own_unreadable": own_unreadable, "paths": sorted(paths)}
+    found = {"unreadable": unreadable, "own_unreadable": own_unreadable, "own_unreadable_names": names}
+    return {**found, "paths": sorted(paths)}
 
 
 def tasks(repo: str) -> tuple[dict, bool]:

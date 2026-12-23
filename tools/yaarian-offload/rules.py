@@ -133,6 +133,7 @@ def _in_use(raw: bytes) -> dict:
         "paths": [str(path) for path in found["paths"]],
         "unreadable": int(found["unreadable"]),
         "own_unreadable": [int(pid) for pid in found["own_unreadable"]],
+        "own_unreadable_names": [str(name) for name in found.get("own_unreadable_names", [])],
     }
 
 
@@ -642,6 +643,13 @@ def judge(name: str, known: Known) -> dict:
     }
 
 
+def unreadable_warning(pids: list, names: list) -> str:
+    """With the program, so that a reader sees whether an agent is among them."""
+    known = [*names, *["unknown"] * len(pids)]
+    listed = ", ".join(f"{name} ({pid})" for name, pid in zip(known, pids, strict=False))
+    return f"what these programs of this user are using could not be seen: {listed}"
+
+
 def classify(paths: dict, header: dict, state: Path, uid: int, mountinfo: str) -> tuple[dict, bool]:
     facts = read_facts(state / "facts" / header["run"])
     expected = {key: header[key] for key in ("run", "tool_sha256", "paths_sha256")}
@@ -654,7 +662,7 @@ def classify(paths: dict, header: dict, state: Path, uid: int, mountinfo: str) -
     if hold_warning:
         warnings.append(hold_warning)
     if in_use["own_unreadable"]:
-        warnings.append(f"processes of this user that could not be read: {in_use['own_unreadable']}")
+        warnings.append(unreadable_warning(in_use["own_unreadable"], in_use["own_unreadable_names"]))
     warnings += [f"left over from a deletion: {name}" for name in names if name.startswith(LEFT_OVER)]
     items = [judge(name, known) for name in names]
     return {**header, "warnings": warnings, "unreadable": in_use["unreadable"], "items": items}, known.sound

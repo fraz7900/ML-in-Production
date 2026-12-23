@@ -1,4 +1,4 @@
-"""Fix pass 1: the holes a fresh reviewer showed in S1a (F-T-046-101 to 108). All on made-up folders."""
+"""Fix pass 1: the holes a fresh reviewer showed in S1a (F-T-046-101 to 111). All on made-up folders."""
 
 import json
 import os
@@ -9,9 +9,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from offload_farm import GIT_ENV, Farm, git, rules
-from offload_stubs import load
+from offload_stubs import World, load
 
 classify = load("classify")
+collect = load("collect")
 TRACES = (
     "rebase-merge rebase-apply sequencer MERGE_HEAD MERGE_AUTOSTASH CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG"
 ).split()
@@ -22,6 +23,11 @@ def farm(tmp_path):
     farm = Farm(tmp_path)
     (farm.state / "hold.txt").write_text("")
     return farm
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    return World(tmp_path, monkeypatch)
 
 
 def verdict(farm, name="t-001-x", **facts):
@@ -250,3 +256,36 @@ def test_a_branch_without_a_commit_refuses_its_folder_only(farm):
     assert items["t-001-x"]["class"] == "cold"
     assert "unpublished" in items["t-002-x"]["reasons"]
     assert items["t-002-x"]["head"] is None
+
+
+# 111: the output names every known limit, and our unreadable processes by their program
+
+
+def test_every_known_limit_is_said_in_plain_words(farm):
+    farm.worktree()
+    warnings = " | ".join(farm.judge()[2]["warnings"])
+    for words in ("volume", "folder above", "ordinary name", "date of a file"):
+        assert words in warnings
+
+
+def test_our_unreadable_processes_are_warned_about_by_name(farm):
+    farm.worktree()
+    run = farm.facts()
+    target = farm.state / "facts" / run / "in_use.json"
+    facts = json.loads(target.read_text())
+    facts |= {"own_unreadable": [251, 275], "own_unreadable_names": ["systemd", "(sd-pam)"]}
+    target.write_text(json.dumps(facts))
+    warnings = farm.judge(run)[2]["warnings"]
+    assert any(warning.endswith("systemd (251), (sd-pam) (275)") for warning in warnings)
+
+
+def test_collect_writes_the_program_name_of_our_unreadable_process(world):
+    folder = world.process(12, cwd=str(world.root))
+    (folder / "comm").write_text("ssh-agent\n")
+    (folder / "fd").chmod(0)
+    try:
+        assert collect.main(world.args(), proc=world.proc) == 0
+    finally:
+        (folder / "fd").chmod(0o755)
+    found = world.facts("in_use.json")
+    assert (found["own_unreadable"], found["own_unreadable_names"]) == ([12], ["ssh-agent"])
