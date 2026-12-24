@@ -1,7 +1,7 @@
 test(yaarian): a lock limit is judged against what is left of the budget (T-047 S5c)
 
 Branch `agent/T-047-s5c-rest-of-budget`, from `cbd719b5` (S5b; it holds S3, S4 and S5). Decision D-457, question 7a.
-Test code only. No package, no migration, nothing in `packages/shared`. 46 lines added, 20 removed.
+Test code only. No package, no migration, nothing in `packages/shared`. 62 lines added, 24 removed.
 
 | Point | Change | Test |
 |---|---|---|
@@ -9,6 +9,9 @@ Test code only. No package, no migration, nothing in `packages/shared`. 46 lines
 | F-T-047-302 | The offer expiry is compared with the time taken just before `COMMIT` is sent, not after its reply | offer expiry, `consent-v3-routes` |
 | F-T-047-303 | A standstill of the test process over 0.5 s repeats the round (`watchStandstill`) | the same |
 | F-T-047-301, 341 | A wait that was not seen is put down to the computer only if two looks were over 0.9 s apart, or if the reply was 503 (the request's 2 s ran out before it reached the row); otherwise the test says `no lock wait seen on the owner row` | the same |
+| F-T-047-321 | The owner row is held 700 ms into the wait (was 100 ms), so a consent lock cap under that shows. A round is late if the row was let go 1 s or more into the wait, or 1.4 s or more after the request | the same |
+| F-T-047-322 | Any status but 200 or 503 is red in every round, late or not | the same |
+| F-T-047-323 | The look for a wait ends after 5 s at the latest, the holder is let go, and the test says a token request did not answer; its own limit is 15 s | token 404, `backend.test` |
 
 ## Faults
 Each was put into the code for one run, with `--fsModuleCache=false`, and taken out again.
@@ -26,6 +29,12 @@ Each was put into the code for one run, with `--fsModuleCache=false`, and taken 
 | none | the request's connection 2.1 s late, first round | before 341: red. Now repeated (`gave up (503)`), green |
 | the first read gets 1 s too much | reply to `BEGIN` 1.1 s late | before 342: green. Now red: 1890 ms set, 890 ms left |
 | none | reply to `BEGIN` 1.1 s late | green |
+| consent lock cap 500 ms instead of 1 s | none | before 321: green. Now red: 503 |
+| one 500 before the lock, first round | first look 1.2 s late, first round | before 322: green. Now red in round 1 |
+| the token route never answers | none | before 323: test timeout, holder not released. Now red with that message, holder released |
+
+On the code of 321 and 322, the expiry sealed with the time of sealing (reply to `COMMIT` 100 ms late) was run again
+and is red; right code with the same delay is green.
 
 After the 341 and 342 changes, the 500 before the lock was run again (red in round 1), and the 1 s too much with the
 checkout 1.1 s late (red: 1888 ms set, 889 ms left). The other rows above them were run on `3b388d4a`.
@@ -35,8 +44,11 @@ The same "too slow" message for a server that never waits can still come from `c
 `join-removal` (uncertain listing). This slice repairs the offer test only.
 
 ## Checks
-On `608f522d`: typecheck, lint and `bash scripts/check.sh` pass, and the five backend test files that use the changed
-helpers pass one at a time (78 tests). The full suite and the load rounds were not run again.
+On `873baf8d`: typecheck, lint and `bash scripts/check.sh` pass; `consent-v3-routes.test` and `backend.test` pass
+(103 tests); ten rounds of the offer test alone, without added load, are green. The full suite and the load rounds were
+not run again.
+
+On `608f522d`: the five backend test files that use the changed helpers pass one at a time (78 tests).
 
 Full backend suite, once, on `3b388d4a` (`--maxWorkers=3 --testTimeout=15000 --hookTimeout=15000`): 139 test files
 passed, 1 skipped (140); 1519 tests passed, 10 skipped (1529); none failed; 384 s. Not run: e2e (only tests changed), CI.
