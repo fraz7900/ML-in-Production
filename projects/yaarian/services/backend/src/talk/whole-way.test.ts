@@ -211,6 +211,14 @@ describe.skipIf(skipDbTests)("T-041 S6d1 the whole way of a practice call (requi
     await bothCallAgain(made, ending.name.startsWith("a closing") ? ending.by : null);
   });
 
+  // The personal switch decides what may be asked, not the yes to what was asked before (T-041 S6e1).
+  it("still accepts a shown request after the person asked has switched practice requests off", async () => {
+    const [caller, callee] = [await person(), await person()];
+    const requestId = await ask(caller, callee);
+    expect((await people.send("PUT", "/v1/me/practice", callee, { requestsOn: false })).statusCode).toBe(200);
+    expect((await yes(callee, requestId)).statusCode).toBe(200);
+  });
+
   // The same causes against a request that is still open: the yes makes no call.
   it.each(ENDINGS.filter((ending) => ending.name !== "the time"))("makes no call of an open request after $name",
     async ({ cause }) => {
