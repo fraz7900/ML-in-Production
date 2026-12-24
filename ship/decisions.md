@@ -6150,3 +6150,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Astra a1e21706 (codex-personal): FAIL at 873baf8d (T-047.19): 321, 322, 323 fixed; new MAJOR F-T-047-401: because the row is now held for 700 ms, an offer that expires half a second too late passes. The fresh Opus had said PASS (T-047.18; 381, 382 MINOR).
 - ONE narrow pass by b796e78e: two cases instead of one: the short hold (100 ms) judges the expiry, the long hold (700 ms) judges only that the server really waits that long; 381 and 382 with it. Then a fresh Opus (F-T-047-421 to 440) and a fresh Astra (441 to 460), the Astra on Dec 26, because this week's reviews are used up. An open MAJOR after that goes to the user.
+
+## D-466 (2026-12-24, 11:38 EST): user, relayed by the operator session: answers to questions 10 and 11: a and a
+
+- Channel: relayed by the operator's Claude session on claude2, which had shown both questions with options a and b as written and had said that it would also pick a for both. The user's words, typed there on 2026-12-24: "go with recommendations". The session understands it as 10a and 11a, and only these two; so do I.
+- **10a (D-462):** no more repair now. The first MEASURED call is made with the tools as they are (`agent/T-039-measured-session` 0e59cda3), after the first try by ear. The open serious points 1341, 1344, 1761 to 1763, 1681 to 1684, 1542, 1802 are settled for this use only: both judges get a list of the known gaps with what to check by hand; the user gets four simple rules. The tools do not go to `main` with an open serious point; afterwards only what the real call shows is repaired, or the user decides again.
+- **11a (D-463):** one report at a time; "Send report" is grey and says "Sending…" while one is on its way, at most 30 seconds. Then a fresh Opus and a fresh Astra review.
