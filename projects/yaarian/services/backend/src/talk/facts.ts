@@ -77,13 +77,21 @@ type Limits = Pick<Config, "TALK_REQUESTS_PER_DAY" | "TALK_REQUESTS_PER_PERSON_P
 
 const restricted = (who: string) => `EXISTS (SELECT 1 FROM call_kind_restrictions, t WHERE account_id = ${who}
   AND kind = 'practice' AND (restricted_until IS NULL OR restricted_until > t.now))`;
-const inLiveCall = (who: string) => `EXISTS (SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND ${who} IN (caller, callee))`;
+const kindEnabledSql = "COALESCE((SELECT enabled FROM call_kind_switches WHERE kind = 'practice'), false)";
+// The one read of this column here, in the one form that its guard test allows.
+const confirmedColumn = "email_confirmed_at IS NOT NULL AS confirmed";
+/** The facts of `ownBar` alone, for the account `who`, under the same names as `OwnState` has them. */
+export const ownBarSql = (who: string) => `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now)
+  SELECT ${kindEnabledSql} AS "kindEnabled", ${restricted(who)} AS restricted,
+    COALESCE((SELECT confirmed FROM (SELECT ${confirmedColumn} FROM accounts WHERE id = ${who}) AS a), false)
+      AS "emailConfirmed" FROM t`;
+const inLiveCall =(who: string) => `EXISTS (SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND ${who} IN (caller, callee))`;
 const open = "status = 'pending' AND expires_at > t.now";
 
 // $1 the asker, $2 the person asked, $3 the asker's token hash, $4 the language, $5 the prompt, $6 the key.
 // An unknown `$2` reads as a person with nothing wrong that the asker cannot reach.
 export const FACTS_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now),
-  people AS (SELECT *, email_confirmed_at IS NOT NULL AS confirmed FROM accounts WHERE id IN ($1, $2)),
+  people AS (SELECT *, ${confirmedColumn} FROM accounts WHERE id IN ($1, $2)),
   me AS (SELECT * FROM people WHERE id = $1),
   them AS (SELECT * FROM people WHERE id = $2),
   sent AS (SELECT r.recipient, r.status FROM talk_requests r, t WHERE r.created_at > t.now - interval '24 hours'
@@ -95,7 +103,7 @@ export const FACTS_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS no
       AND recipient = $2 AND kind = 'practice' AND language = $4 AND prompt_id = $5) AS "keyedSame",
     EXISTS (SELECT 1 FROM sessions s, me WHERE s.token_hash = $3 AND s.account_id = me.id AND s.expires_at > t.now
       AND me.status = 'active') AS "signedIn",
-    COALESCE((SELECT enabled FROM call_kind_switches WHERE kind = 'practice'), false) AS "kindEnabled",
+    ${kindEnabledSql} AS "kindEnabled",
     ${restricted("$1")} AS "askerRestricted",
     ${restricted("$2")} AS "askedRestricted",
     COALESCE((SELECT confirmed FROM me), false) AS "askerConfirmed",
@@ -172,12 +180,19 @@ export type Decision =
   | { kind: "held" }
   | { kind: "shown" };
 
-const refuse = (code: Extract<Decision, { kind: "refuse" }>["code"], logCode?: CallRefusalReason): Decision =>
-  ({ kind: "refuse", code, ...(logCode && { logCode }) });
+const refuse = <C extends Extract<Decision, { kind: "refuse" }>["code"]>(code: C, logCode?: CallRefusalReason) =>
+  ({ kind: "refuse" as const, code, ...(logCode && { logCode }) });
 
-function ownRefusal(own: OwnState, kindEnabled: boolean, limits: Limits): Decision | undefined {
+/** Whether practice calls are open to a person at all: for `GET /v1/me/practice`, the create and, later, the accept. */
+export function ownBar(kindEnabled: boolean, own: Pick<OwnState, "restricted" | "emailConfirmed">) {
   if (!kindEnabled || own.restricted) return refuse("practice_off", kindEnabled ? "restricted" : "kind_disabled");
   if (!own.emailConfirmed) return refuse("email_not_confirmed", "email_not_confirmed");
+  return undefined;
+}
+
+function ownRefusal(own: OwnState, kindEnabled: boolean, limits: Limits): Decision | undefined {
+  const bar = ownBar(kindEnabled, own);
+  if (bar) return bar;
   if (!own.hasLanguage) return refuse("invalid_request");
   if (own.inLiveCall) return refuse("conflict", "busy");
   if (own.openRequest || own.askedByThem) return refuse("conflict", "over_limit");
