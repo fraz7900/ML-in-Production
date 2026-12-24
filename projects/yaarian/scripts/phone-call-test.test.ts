@@ -29,6 +29,16 @@ const FAKE_HANDLE = "@alice_practice_handle";
 const BAD_IP = "192.168.1.42";
 const GOOD_DB = "yaarian_e2e_0123456789abcdef01234567";
 
+/** A pid a script writes with `echo`: the file is there before its line is, so the whole line is waited for. */
+async function readWrittenPid(pidFile: string): Promise<number> {
+  const deadline = Date.now() + 5_000;
+  const read = () => (existsSync(pidFile) ? readFileSync(pidFile, "utf8") : "");
+  while (!read().endsWith("\n") && Date.now() < deadline) await new Promise((r) => setTimeout(r, 25));
+  const pid = Number.parseInt(read(), 10);
+  assert.ok(Number.isSafeInteger(pid) && pid > 0);
+  return pid;
+}
+
 interface Harness {
   notePath: string;
   apkPath: string;
@@ -702,12 +712,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     writeFileSync(script, `#!/bin/bash\nsleep 30 &\necho $! > "${pidFile}"\nwait\n`, { mode: 0o755 });
     const ac = new AbortController();
     const pending = execLiveKitScript("start", ac.signal, script, 10_000);
-    const deadline = Date.now() + 5_000;
-    while (!existsSync(pidFile) && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 25));
-    }
-    const childPid = Number.parseInt(readFileSync(pidFile, "utf8").trim(), 10);
-    assert.ok(Number.isSafeInteger(childPid) && childPid > 0);
+    const childPid = await readWrittenPid(pidFile);
     ac.abort();
     await pending;
     assert.equal(readProcessStartTime(childPid), null, "child spawned by LiveKit script must be gone");
@@ -715,6 +720,21 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     const adbRes = await defaultExecAdb(process.execPath, ["-e", "console.log('ok')"], 5_000);
     assert.equal(adbRes.ok, true);
     assert.equal(adbRes.stdout.trim(), "ok");
+  });
+
+  it("does not return from an abort while a child that ignores SIGINT and holds no pipe still runs", async () => {
+    const dir = join(scratchRoot, "lk-quiet");
+    mkdirSync(dir, { recursive: true });
+    const pidFile = join(dir, "child.pid");
+    const script = join(dir, "fake-lk.sh");
+    const child = `trap "" INT; echo $$ > "${pidFile}"; exec sleep 10`;
+    writeFileSync(script, `#!/bin/bash\nbash -c '${child}' >/dev/null 2>&1 &\nwait\n`, { mode: 0o755 });
+    const ac = new AbortController();
+    const pending = execLiveKitScript("start", ac.signal, script, 10_000);
+    const childPid = await readWrittenPid(pidFile);
+    ac.abort();
+    await pending;
+    assert.equal(readProcessStartTime(childPid), null, "child spawned by LiveKit script must be gone");
   });
 
   it("writes filtered Metro log with mode 0600 capped at 200 lines and replaced each run", () => {

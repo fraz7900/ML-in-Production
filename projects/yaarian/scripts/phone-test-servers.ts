@@ -66,6 +66,28 @@ function killGroup(pid: number | undefined, signal: NodeJS.Signals): void {
   }
 }
 
+/** How long a signalled group is watched until it has no member left; SIGKILL falls within it. */
+const GROUP_GONE_LIMIT_MS = 10_000;
+
+/** A member that has ended counts until it is collected. */
+function groupExists(pid: number): boolean {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForGroupGone(pid: number): Promise<boolean> {
+  const deadline = performance.now() + GROUP_GONE_LIMIT_MS;
+  while (groupExists(pid)) {
+    if (performance.now() >= deadline) return false;
+    await delay(20);
+  }
+  return true;
+}
+
 export async function execLiveKitScript(
   cmd: "start" | "stop",
   signal?: AbortSignal,
@@ -108,14 +130,20 @@ export async function execLiveKitScript(
     const timer = setTimeout(() => stopGroup("SIGTERM"), limitMs);
     timer.unref();
 
-    const finish = (code: number | null) => {
+    const finish = async (code: number | null) => {
       clearTimeout(timer);
-      if (killTimer !== undefined) clearTimeout(killTimer);
       signal?.removeEventListener("abort", onAbort);
-      resolve({ ok: code === 0, stdout, stderr, code });
+      let gone = true;
+      // After a signal the whole group must be gone, not only the pipes closed: a member may hold no pipe.
+      if (killTimer !== undefined) {
+        gone = await waitForGroupGone(child.pid!);
+        clearTimeout(killTimer);
+      }
+      if (!gone) stderr += "ERROR: processes of the script are still there.\n";
+      resolve({ ok: gone && code === 0, stdout, stderr, code });
     };
-    child.once("error", () => finish(1));
-    child.once("close", (code) => finish(code));
+    child.once("error", () => void finish(1));
+    child.once("close", (code) => void finish(code));
   });
 }
 
