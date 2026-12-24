@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "ea0f8c39e6eed642517f09aa1ae5198f1df4446a",
+  "base": "33d37c8c383dee0ab0fdabce7d43cf6660239c73",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bd6e191e-59a0-4e74-9219-f996fca366a4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T09:28:50.020435+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL ea0f8c39 against 33d37c8c. Two MAJOR regressions in report ordering, 841 and 842. The original 781, 782, 783, 801 and 802 cases are fixed. The documentation correction for 784 is complete. 721, 722 and the two-request 723 case pass. No fabricated success observed. In both new cases a real success obscures a different failure. CallLayer matches 988083c7. Calls are outside CoveredContext, so the iOS visibility and changed-text conditions match that revision, with the requested 722 queue option retained. Android uses the ordinary polite region again. No shownOnCall exception remains. The replacement tests drop the 725 guarantee by D-457 and retain silence after dismissal. The fixed-props shim runs first-mount cleanups once in order, enough for these unmounts. It does not reconcile keys, rerun changed effects, model batching or prevent rendering again. Mounted probes corroborate the call cases. 724 remains known and 725 deferred. Single-file Jest --runInBand with data/t033-s3f-astra-r3/jest.cjs from projects/yaarian/apps/mobile: front 16 and two-lines 20 passed, original F-T-033-721 and F-T-033-781 passed, selected edges and flows passed. more and selected probe reproduced the documented exposed tabs, and probe E now stops at the missing Send report button because the form correctly closed. New tests in the same scratch directory. Comparison command ../../node_modules/.bin/jest --runInBand --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t033-s3f-astra-r3/compare.cjs neighbors.test.ts -t '783 Android|783 both|723 latest' blocked at spawnSync git EPERM without a dcg code. No workaround. Earlier behavior assessed by source diff. No device speech, native focus, full suite, CI, lint or typecheck verified.",
+    "findings": [
+      {
+        "id": "F-T-033-841",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 145,
+        "title": "An older failed report can be marked read without ever appearing",
+        "evidence": "[ordinary mistake] Breaks s3f-fix3-brief point 3. On Android, decline a call, send Harassment then Someone under 18, reject the first and resolve the second in one React batch, then Close. The profiler records only Thanks and then no notice. No failure reaches a committed frame or the box. The new guard permits Thanks to overwrite the pending warning, and CallLayer:80 reads all call failures. No third submission needed. In chat the same batch followed by a different category on the same target and Back also loses the first failure. Even with separate renders, both replies under a call leave only Thanks when chat returns and the next same-target report drops the unseen failure. The documented replacement rule is real but unsafe when the failure never became visible. At 33d37c8c a different failed key prevented this overwrite. Preserve displaced unseen failures in the retry box independently of the success line.",
+        "test": "data/t033-s3f-astra-r3/neighbors.test.ts -t '783 Android|783 both'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-842",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 104,
+        "title": "An older success clears a newer message’s error when a third report duplicates the first",
+        "evidence": "[ordinary mistake] Breaks s3f-fix3-brief point 2 (723). Send Harassment on message 1, Someone under 18 on message 2, then the same Harassment on message 1. Fail the third offline and the second with rate_limited. The panel shows the second error but keeps the third request's key and attempt via {...held, text}. Resolve the first. The synchronous onSent listener clears that mismatched line before the guard runs. Thanks is shown and announced and the form closes, though Back and Try again prove message 2 still needs sending. At 33d37c8c the second error carried its own key, so the first success could not clear it in this order. Keep each outstanding failure's key, order and text together and check remaining failures after matching successes.",
+        "test": "data/t033-s3f-astra-r3/mixed.test.ts and neighbors.test.ts -t '723 latest' for differing error texts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-781",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "Same peer ringing again no longer suppresses a mounted panel’s warning",
+        "evidence": "[ordinary mistake] An ended-call Block and a retry each announce once on iOS if Sam rings again. Android has a live warning and no manual speech. A first Block while ringing removes the panel as expected under D-457.",
+        "test": "F-T-033-781.test.ts -t 781, probe.test.ts -t 'A2|A3', neighbors.test.ts -t ringing",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-782",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 76,
+        "title": "A late failure does not repeat the current call’s warning",
+        "evidence": "[ordinary mistake] After Kim's failure, Sam's late failure adds no manual announcement. The named box carries Sam's warning. Also checked with dismissal and both simulated systems.",
+        "test": "F-T-033-781.test.ts -t 782, edges.test.ts -t 'old failure', neighbors.test.ts -t ringing",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-783",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 144,
+        "title": "The original two-report sequence thanks the newer success",
+        "evidence": "[ordinary mistake] With separate visible replies the error is followed by Thanks, Send report disappears and Back exposes the retry for Harassment alone. Probe E cannot directly press Send report again. The unseen failure case is 841.",
+        "test": "F-T-033-781.test.ts -t 783, neighbors.test.ts -t 'after Back', t033-s3f-front.test.ts -t 783",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-784",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 188,
+        "title": "Android tab buttons remain reachable as documented",
+        "evidence": "[missing context] The requested documentation fix is complete. docs/client-sync.md accurately excludes the tab row, storage warning and update notice. Both tree tests still find the tabs outside the hidden subtree, as expected. No app change requested.",
+        "test": "probe.test.ts -t 'D under', more.test.ts -t 'call hides Android'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 76,
+        "title": "Dismissed call no longer speaks over another peer",
+        "evidence": "[ordinary mistake] With explicit Close and without it, Sam's answer does not repeat Kim's warning. The original dismissed case shows Sam in the box. Same underlying issue as 782.",
+        "test": "edges.test.ts -t 'old failure', F-T-033-781.test.ts -t 782, t033-s3f-front.test.ts -t 801",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-802",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "The removed call controls no longer request speech",
+        "evidence": "[ordinary mistake] Unmount and remount around a failed ringing Block leave the line written without speech or replay. The background ringing case passes too. This does not establish a general foreground check for panels that remain mounted.",
+        "test": "more.test.ts -t 'unmounted call', edges.test.ts -t 'background call', t033-s3f-front.test.ts -t 802",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "Covered chat stays silent",
+        "evidence": "[ordinary mistake] The hidden success closes chat without saying Blocked over Kim. Covered chat and profile failures stay silent after uncovering. Foreground chat speaks again.",
+        "test": "F-T-033-721.test.ts, edges.test.ts, more.test.ts, probe.test.ts -t 'F chat|G the|H a'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 108,
+        "title": "Thanks queues behind the warning",
+        "evidence": "[ordinary mistake] The mounted ended call requested queue false then true for warning and thanks. Chat and the reverse-order shim tests pass.",
+        "test": "probe.test.ts -t 'I report', flows.test.ts -t 'two announcements', t033-s3f-front.test.ts -t 722",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-723",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 144,
+        "title": "Original two-message failure survives the older success",
+        "evidence": "[ordinary mistake] Batched and separate replies keep the error and retry the correct message. The added third-attempt regression is tracked separately as 842.",
+        "test": "flows.test.ts -t 'old success', more.test.ts -t 'newer message', t033-s3f-front.test.ts -t 723",
+        "decision": null
+      }
+    ]
+  }
+}
