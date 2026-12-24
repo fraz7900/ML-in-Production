@@ -4,7 +4,7 @@ import type * as React from "react";
 import { ApiClient } from "../src/api/client";
 import { createAudioQueue } from "../src/calls/audioQueue";
 import { callRuntimeFor } from "../src/calls/callScope";
-import type { PracticeJoin } from "../src/calls/CallController";
+import { PRACTICE_JOIN_LIMIT_MS, type PracticeJoin } from "../src/calls/CallController";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
@@ -44,8 +44,9 @@ function world() {
   const scope = new SessionScope({ api, bus: new EventBus() });
   const log: string[] = [];
   const room = new FakeRoom(log);
+  const bridge = new FakeAudioBridge(log);
   const native = {
-    audio: createAudioQueue(new FakeAudioBridge(log)), capture: new FakeCapture(log), createRoom: () => room,
+    audio: createAudioQueue(bridge),capture: new FakeCapture(log), createRoom: () => room,
     guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined },
   };
   const options = { selfId: ME, environment: "test" as const, native, now: clock.now, setTimer: clock.setTimer };
@@ -60,7 +61,7 @@ function world() {
   const join = (changes: Partial<PracticeJoin> = {}) =>
     controller.joinPractice({ call: CALL, request: { id: REQUEST_ID, requester: FRIEND, recipient: ME }, peerName: "sam", onConnected: connected, onOver: jest.fn(), ...changes });
   const hangUp = () => controller.hangUp(controller.snapshot().gen, controller.snapshot().callId);
-  return { scope, room, controller, paths, title, join, connected, hangUp, refuse: () => (refuseToken = true) };
+  return { clock, bridge, scope, room, controller, paths, title, join, connected, hangUp, refuse: () => (refuseToken = true) };
 }
 
 describe("the name and the times of a practice call", () => {
@@ -82,6 +83,26 @@ describe("the name and the times of a practice call", () => {
     expect(t.controller.snapshot().practice).toEqual(practice);
     t.hangUp();
     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", practice });
+  });
+});
+
+describe("the whole join has a limit", () => {
+  it("an audio start that never returns: after 20 s one End, no screen, over", async () => {
+    const t = world();
+    t.bridge.start = () => new Promise(() => undefined);
+    const over = jest.fn();
+    t.join({ onOver: over });
+    t.clock.advance(PRACTICE_JOIN_LIMIT_MS - 1);
+    await flush();
+    expect(t.title()).toBe("sam");
+    expect(over).not.toHaveBeenCalled();
+    t.clock.advance(1);
+    await flush();
+    expect(PRACTICE_JOIN_LIMIT_MS).toBe(20_000);
+    expect(over.mock.calls).toEqual([[false]]);
+    expect(t.title()).toBeNull();
+    expect(t.paths).toEqual([`/v1/calls/${CALL_ID}/actions`]);
+    expect(t.connected).not.toHaveBeenCalled();
   });
 });
 

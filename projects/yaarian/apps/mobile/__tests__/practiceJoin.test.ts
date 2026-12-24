@@ -1,6 +1,6 @@
 // T-041 S7 P2b: the call controller joins a practice call. Nothing calls `joinPractice` yet.
 import { RoomTokenError, type CallApi, type PracticeCallApi, type PracticeCallView } from "../src/calls/callApi";
-import { CallController, type PracticeJoin } from "../src/calls/CallController";
+import { CallController, PRACTICE_JOIN_LIMIT_MS, type PracticeJoin } from "../src/calls/CallController";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
@@ -57,7 +57,7 @@ describe("which call is joined", () => {
   it("joins the call of the request, asked or asker, with no ring deadline", () => {
     const asked = world();
     expect(asked.join()).toBe(true);
-    expect(asked.controller.snapshot()).toMatchObject({ phase: "joining", role: "callee", peerId: FRIEND, callId: CALL_ID, friendshipId: null, overlay: true });
+    expect(asked.controller.snapshot()).toMatchObject({ phase: "joining", role: "callee", peerId: FRIEND, callId: CALL_ID, friendshipId: null, overlay: true, ringExpiresAtMs: null });
     const asker = world();
     expect(asker.join({ call: { ...CALL, caller: ME, callee: FRIEND }, request: { id: REQUEST_ID, requester: ME, recipient: FRIEND } })).toBe(true);
     expect(asker.controller.snapshot()).toMatchObject({ role: "caller", peerId: FRIEND });
@@ -258,6 +258,25 @@ describe("one word for each join that was taken: connected, or over", () => {
     t.join({ onOver: () => (sent = t.ends.length) });
     await resolveRoom(t, t.media.handle(down));
     expect(sent).toBe(1);
+  });
+
+  it("a join that lands after the limit, before its timer ran: not told, the room is left, one End", async () => {
+    const t = world();
+    t.join();
+    t.clock.skip(PRACTICE_JOIN_LIMIT_MS);
+    const handle = t.media.handle(CONNECTED_STATE);
+    await resolveRoom(t, handle);
+    expect(t.over.mock.calls).toEqual([[false]]);
+    expect(t.connected).not.toHaveBeenCalled();
+    expect([handle.released, t.ends.length, t.phase()]).toEqual([1, 1, "idle"]);
+  });
+
+  it("the limit is for the join only: a connected call goes on", async () => {
+    const t = world();
+    await t.active();
+    await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS * 2);
+    expect(t.phase()).toBe("active");
+    expect(t.over).not.toHaveBeenCalled();
   });
 
   it("a slot that was not taken says nothing", () => {

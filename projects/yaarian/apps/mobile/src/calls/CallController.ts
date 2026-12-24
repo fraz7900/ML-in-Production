@@ -15,6 +15,11 @@ export const OUTGOING_START_DEADLINE_MS = 10_000;
 export const PEER_GONE_SHOWN_MS = 2_000;
 /** A wait this long names the absence in the end text. Shorter, a block or a hang-up reads like any end (D-302). */
 export const PEER_ABSENT_END_MS = 20_000;
+/**
+ * The longest a practice join may take, from `joinPractice`. The server ends a call with one person 30 s after the yes
+ * (D-302). Check it against the joins measured in the phone test (T-039) before practice calls are switched on.
+ */
+export const PRACTICE_JOIN_LIMIT_MS = 20_000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
@@ -83,7 +88,7 @@ interface Slot extends CallIdentity {
   phase: Exclude<CallPhase, "idle">;
   role: CallRole;
   peerId: string;
-  /** Start deadline in outgoingStarting, then the server ring deadline. Null once joining. */
+  /** Start deadline in outgoingStarting, then the server ring deadline. Once joining, only a practice join has one. */
   deadlineMs: number | null;
   /** The call's own server ring deadline once its id is bound (kept after joining): a retired id is remembered until then. */
   ringEndMs: number | null;
@@ -156,7 +161,7 @@ export class CallController {
       endedReason: slot.endedReason,
       ...(slot.practice === null ? {} : { practice: slot.practice.facts }),
       overlay: !(slot.phase === "ended" && slot.endedReason === "expired"),
-      ringExpiresAtMs: slot.phase === "outgoingStarting" ? null : slot.deadlineMs,
+      ringExpiresAtMs: slot.phase === "outgoingStarting" || slot.practice !== null ? null : slot.deadlineMs,
       connected: slot.phase === "active" && this.mediaConnected(slot.media),
       peerAbsence: this.peerAbsence(slot),
     };
@@ -228,7 +233,8 @@ export class CallController {
     if (this.slot !== null) return false; // a subscriber took it meanwhile
     const role: CallRole = request.requester === selfId ? "caller" : "callee";
     const peerId = role === "caller" ? request.recipient : request.requester;
-    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs: null, ringEndMs: null, practice: practiceSlot(join) });
+    const deadlineMs = this.deps.now() + PRACTICE_JOIN_LIMIT_MS;
+    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs, ringEndMs: null, practice: practiceSlot(join) });
     const joining = this.move({}, base);
     if (joining !== null) this.connect(joining);
     return true;
@@ -254,7 +260,9 @@ export class CallController {
   /** Foreground and every entry point: a delayed timer cannot keep a ring alive past its deadline. */
   checkDeadlines(): void {
     const slot = this.slot;
-    if (isLive(slot) && slot.deadlineMs !== null && this.deps.now() >= slot.deadlineMs) this.retire("expired");
+    if (!isLive(slot) || slot.deadlineMs === null || this.deps.now() < slot.deadlineMs) return;
+    if (slot.practice !== null) this.failLocally(slot, "connection_error"); // the join took too long
+    else this.retire("expired");
   }
 
   /** Socket open and foreground: re-check deadlines and refresh every known live id, coalesced. */
@@ -468,6 +476,7 @@ export class CallController {
    * or destroy runs first releases the handle once and leaves an ended slot with `media: null`, so the others see it gone.
    */
   private onJoined(joining: Slot, join: MediaJoin): void {
+    this.checkDeadlines(); // a delayed timer must not let a late practice join through
     const slot = this.slot;
     if (slot === null || !this.isCurrent(joining)) return this.releaseMedia(join);
     if (!this.safeState(join)?.roomConnected) {
@@ -477,7 +486,7 @@ export class CallController {
     }
     this.slot = { ...slot, media: join };
     this.readPeer(); // before the move: the first `active` snapshot already says who is there
-    const active = this.move({ phase: "active" });
+    const active = this.move({ phase: "active", deadlineMs: null });
     if (active === null) return;
     this.detachMedia = join.subscribe(() => this.onMediaChange(active));
     if (!this.safeState(join)?.roomConnected) this.failLocally(joining, "connection_error"); // a disconnect during the handoff
