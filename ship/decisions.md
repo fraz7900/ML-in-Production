@@ -6140,3 +6140,8 @@ six are the recommended options"). The operator's message, quoted:
 - All faults of this kind (642, 723, 783, 821, 841, 842) come from reports that are on their way at the same time.
 - Options: (a, recommended) one report at a time: while a report is on its way, "Send report" is greyed out and says "Sending…" (at most 30 seconds); the code that sorts overlapping reports goes away. A small visible change. Then a fresh Opus and a fresh Astra. (b) Leave it, name the gap as a known limit, and repair it before the first outside tester.
 - Why (a): reports are a safety function; a person must be able to trust that a failed report is told; and it is less code.
+
+## D-464 (2026-12-24, 11:19 EST): orchestrator (spec owner): the design for asking somebody for a practice call gets revision 5 (T-041 S6)
+
+- Fresh Astra 1067e185 (codex-academic): FAIL for revision 4: 1281 (three creates can block each other), 1282 (switch and sign-in are checked before the last wait), 1283 (daily limits can be passed by requests at the same moment), 1284 (a key can be used again after the request was deleted); MINOR 1285 to 1289. Nothing is built yet.
+- Rulings: a create takes one exclusive lock for each of the two people, in a fixed order, before it reads any fact; the key of a create is good as long as the request is kept, at least 24 hours; the first read after sending comes early. Brief: T-041/s6-design-rev5-brief.md, designer on claude5. Then a fresh Opus check; Astra looks at the contract S6-0 when it is written.
