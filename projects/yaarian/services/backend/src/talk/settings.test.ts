@@ -75,12 +75,14 @@ describe.skipIf(skipDbTests)("my switch for practice requests (requires compose)
 
   it("writes and reads nothing for an account that was closed after the sign-in was checked", async () => {
     const [a] = await people(1);
-    const holder = await s.hold(s.role("holder"),
-      [["SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [a!.accountId]]]);
+    // Somebody is just taking the account away; the write waits for the row and then reads the status again.
+    const other = await suite.pool.connect();
+    await other.query("BEGIN");
+    await other.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [a!.accountId]);
     const role = s.role("put");
     const putting = await s.park(role, () => put(a, { requestsOn: false }, role));
-    await run("UPDATE accounts SET status = 'suspended' WHERE id = $1", a!.accountId);
-    await holder.release();
+    await other.query("COMMIT");
+    other.release();
     expect((await putting.promise).statusCode).toBe(401);
     expect(await stored(a!)).toBe(true);
     await expect(ownState(suite.pool, a!.accountId)).rejects.toMatchObject({ status: 401 });

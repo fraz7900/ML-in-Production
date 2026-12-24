@@ -1,7 +1,7 @@
 // T-041 S6a1b, S6a1c and S6b1 (design sections 5 and 8): asking somebody for a practice call, and answering or taking back.
 import { newOpaqueId, PracticeSettings, TalkRequestAction, TalkRequestCreate, TalkRequestId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 import { Admission, requestSignal } from "../admission.js";
 import { deadlineAfter, remainingMs } from "../auth/deadline.js";
@@ -77,12 +77,12 @@ function storeInTime(creates: Admission, ask: Ask, services: Services) {
     (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));
 }
 
-// My own row only, as the call settings are written: a friend's foreign-key check does not delay it, a closing does.
-async function storeSettings(db: PoolClient, me: string, { requestsOn }: PracticeSettings) {
-  await lockPairKeys(db, [me], "shared");
-  const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);
-  if (own?.status !== "active") throw new HttpError(401, "unauthorized");
-  await db.query("UPDATE accounts SET practice_requests = $2 WHERE id = $1", [me, requestsOn]);
+// One statement on my own row, so no key is needed: it takes the row itself, holds nothing else, and reads the status
+// again after a wait for whoever closes the account.
+async function storeSettings(db: Pool, me: string, { requestsOn }: PracticeSettings) {
+  const stored = await one(db, `UPDATE accounts SET practice_requests = $2 WHERE id = $1 AND status = 'active'
+    RETURNING id`, [me, requestsOn]);
+  if (!stored) throw new HttpError(401, "unauthorized");
   return ownState(db, me);
 }
 
@@ -108,7 +108,7 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
     const me = await viewer(pool, http);
     const settings = parse(PracticeSettings, http.body);
     await rate.check("talkSettings", me);
-    return change(pool, (db) => storeSettings(db, me, settings));
+    return storeSettings(pool, me, settings);
   });
 
   app.post("/v1/talk-requests/:id/actions", noStore, async (http, reply) => {
