@@ -320,15 +320,15 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
   });
 
-  // Judged against the moment COMMIT is sent, not against a short time: ingress comes before the wait, so before that
-  // moment; an expiry sealed after the wait comes no earlier than it, however late the reply to COMMIT is.
+  // Judged against when the wait began (COMMIT is sent at least the hold later): ingress comes before the wait, so
+  // before that moment, however long the wait and however late the reply to COMMIT is.
   it.concurrent.each([
-    // The expiry limit is COMMIT plus 60 s, so only an early COMMIT sees an expiry a few hundred ms too late.
-    { hold: "short hold", holdMs: 100, judgesExpiry: true },
-    // A consent lock wait may take 1 s: a server that gives it much less answers 503.
-    { hold: "long hold", holdMs: 700, judgesExpiry: false },
+    // A wait that is over quickly.
+    { hold: "short hold", holdMs: 100 },
+    // A consent lock wait may take 1 s: a server that gives it much less answers 503, and some faults need a long wait.
+    { hold: "long hold", holdMs: 700 },
   ])("$hold: seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)",
-    ({ holdMs, judgesExpiry }) => judgedRounds(async () => {
+    ({ holdMs }) => judgedRounds(async () => {
       const f = await friends();
       const holder = await suite.pool.connect();
       try {
@@ -358,9 +358,10 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
           never: () => {
             // Lateness can turn a right reply into 503, never into anything else.
             expect([200, 503]).toContain(response.statusCode);
-            if (response.statusCode !== 200 || !judgesExpiry) return;
+            if (response.statusCode !== 200) return;
             expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
-            if (held.seen) expect(expiresAt()).toBeLessThan(held.commitAsked + 60_000);
+            // 50 ms of margin: the database, the timers and Date.now each round.
+            if (held.seen) expect(expiresAt()).toBeLessThan(held.commitAsked - holdMs + 60_000 + 50);
           },
           inTime: () => {
             expect(held.seen, "no lock wait seen on the owner row").toBe(true);
