@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ce1edd912fe2920ab5c4ae3b7a557d0424a3686f",
+  "base": "341e9b72217fed79cc2e9014abb84aaa885dbf84",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "124ea860-38ab-4e02-8c59-9b1867f23708"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts"
+  ],
+  "written_at": "2026-12-24T04:33:24.059847+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ce1edd91 (delta 341e9b72..ce1edd91). No BLOCKER, no MAJOR; two new MINOR (F-T-041-1581, 1582), both in finish-on-ineligibility.md. All seven named findings are fixed. RETRY: with every second closing answering 503 at once, each of the three files that use the helper is red (calls-closing 8 of 16, calls-end-twin 3 of 16, calls-end-races 10 of 24), and so is auth/replace.test.ts, which does not use the helper (19 of 33). Without the fault the three files are green (16, 16, 24). THE LIMIT OF 4 S, measured with a key of this review's own so that no other suite was held up: a 503 from the wait for the key took 5,002 to 5,003 ms, also with three closings at once behind the two slots; an ordinary closing took 23 to 38 ms. A slow machine only makes the wait longer, so a real key wait is not taken for a quick one. The other way round, a quick 503 would need more than 4 s of work of its own, about 100 times the measured time. One small gap that is not worth a change: the time covers both requests of a closing, so a foreign wait of about 4 s in the first can hide a quick 503 in the second. As agreed in 1541, a fault that itself waits out the 5 s is still asked again. SENTENCES: README, app.ts, replace.ts, must-end.ts and the helper's comment are true in this branch, and also with the loop of 9750a987 (read there, not joined). must-end.ts: measured with a relay that goes silent in the middle of a page, the call that meets the silence takes 12.5 s (its statement limit) and each call left takes 2.5 s, as the comment says. The source changes in app.ts, replace.ts and must-end.ts are comments only. A3, A3b and A4c can be stored under migration 027; the ended call B-C in A4c does not count as live, and lockCall without `live` locks it. RUN: single files, one worker, disk cache off, changes in memory only; typecheck of the backend and lint of the six changed code files are clean. NOT VERIFIED: full suite, test:e2e, scripts/check.sh, the lock scan, a merge with 9750a987, the ring sweep against a closing (read only), a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-1581",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 324,
+        "title": "The new head sentence names A4e, A7 and B2, but A7b also puts one person into several live calls",
+        "evidence": "[ordinary mistake] 'A set-up elsewhere in this document that puts one person into several live calls (A4e, A7, B2) cannot be stored as written.' reads as the full list. A7b is a test of its own (line 395; slice T-025.3a, while A7 belongs to T-025.3b). A7b(1) needs live calls B-C and A-B at once, and A7b(2) needs live A-B, B-C, C-A and A-D. Both break calls_one_live_per_person. Repair: add A7b to the list.",
+        "test": "Read: finish-on-ineligibility.md lines 324 and 395 to 404; migrations/027_one_live_call.sql.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1582",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 532,
+        "title": "Two places still treat A3b as a test with a second wave of clean-ups",
+        "evidence": "[ordinary mistake] A3b now has one call. The table of findings (line 532, F-T-025-202) still gives 'A3b (N = 6)' as proof that the last room is tested. Section 5 (lines 310 and 311) now says 'Tests state N (A3b: 1; A4e: 6; B2: 5, so the last room is in the second wave)', which is not true for one call: with four at a time, a second wave needs at least five. Repair: take A3b out of the table row, and in section 5 say that only A4e and B2 reach the second wave.",
+        "test": "Read: finish-on-ineligibility.md lines 310, 311, 353 to 356 and 532.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1541",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-call-ends.ts",
+        "line": 21,
+        "title": "The retry accepts every 503, also a quick one",
+        "evidence": "[ordinary mistake] Fixed. With every second closing answering 503 at once, all three files that use the helper are red: calls-closing 8 of 16, calls-end-twin 3 of 16, calls-end-races 10 of 24. Without the fault all are green. A 503 from a held key took 5,002 to 5,003 ms and is asked again (two asks, then 201).",
+        "test": "From services/backend: FAULT=second503 npx vitest run --config ../../../../data/t041-s5c3e-opus-r1/vitest.config.mjs --root . --maxWorkers=1 --no-cache --fsModuleCache=false src/calls-closing.test.ts (also calls-end-twin, calls-end-races, auth/replace); KEY=own with key-wait.test.ts in the same folder.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-call-ends.ts",
+        "line": 17,
+        "title": "The comment said the app asks again by itself",
+        "evidence": "[ordinary mistake] Fixed. The comment now says that a person would tap again and that the app does not ask by itself.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 56,
+        "title": "The pool comment left out the webhook's own writes",
+        "evidence": "[ordinary mistake] Fixed. The comment names them, above all the leaves. True against the code: buildWebhookApp gets maintenancePool (app.ts), and rooms/webhook.ts:130 and 188 write with it.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "The ring sweep ends the call itself",
+        "evidence": "[ordinary mistake] Fixed in the README and at endCallOf (auth/replace.ts:137). True against expireRingingCalls: it locks the row and stores `expired` in one statement. The room repair holds the row FOR NO KEY UPDATE, which the closing's FOR UPDATE SKIP LOCKED passes over, and the must-end loop then ends the call.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1503",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 367,
+        "title": "A3, A3b and A4c needed one person in several live calls",
+        "evidence": "[missing context] Fixed for the three named tests: each person now has at most one ringing or accepted call. What the restatement left behind is 1581 and 1582.",
+        "test": "Read: migrations/027_one_live_call.sql; A3, A3b, A4c.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 118,
+        "title": "The time that a held call row costs was missing",
+        "evidence": "[ordinary mistake] Fixed. About 0.25 s for each held row is right (LOCK_TIMEOUT_MS = 250, calls tried one after another), with one page for each pass as here and with page after page as in 9750a987.",
+        "test": "Read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 72,
+        "title": "A silent database keeps the pass going for the rest of the page",
+        "evidence": "[ordinary mistake] Fixed by a note, and the note is true. Measured with a page of six calls and the silence from the second on: 12.5 s for the call that meets it, then 2,502 to 2,505 ms for each call left, with one or three open connections in the pool.",
+        "test": "npx vitest run --config ../../../../data/t041-s5c3e-opus-r1/vitest.config.mjs --root . --maxWorkers=1 --no-cache --fsModuleCache=false --reporter=verbose ../../../../data/t041-s5c3e-opus-r1/silent.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
