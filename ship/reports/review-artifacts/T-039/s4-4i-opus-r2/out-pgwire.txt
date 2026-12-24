@@ -1,0 +1,42 @@
+
+## create-silent: ended by itself, code 0, 658 ms
+{"ms":307,"message":"backend not available: could not create isolated test database; it may exist: <name>","screen":"Postgres did not confirm that the test database was made. Check that the local stack runs, then run --stop."}
+CREATE DATABASE "<name>"
+
+
+## create-refused: DID NOT END (SIGTERM), 12015 ms
+{"ms":314,"message":"backend not available: could not create isolated test database; Postgres refused (code 55006)","screen":"Postgres refused to make the test database (code 55006); nothing was made. Look at the Postgres log (docker co"}
+CREATE DATABASE "<name>"
+
+
+## drop-silent: ended by itself, code 0, 620 ms
+{"ms":310,"message":"backend not available: /health never became ready; cleanup failed: could not drop run-owned test database <name>","screen":"backend did not become ready in time. Check Postgres, Redis, and LiveKit, then try again."}
+CREATE DATABASE "<name>" | DROP DATABASE "<name>"
+
+
+## stop-drop-silent: ended by itself, code 0, 602 ms
+{"ms":312,"message":"no answer in time","screen":"backend failed to start. Check Postgres, Redis, and LiveKit, then try again."}
+DROP DATABASE IF EXISTS
+
+
+## connect-silent: ended by itself, code 0, 799 ms
+{"ms":504,"message":"backend not available: could not create isolated test database","screen":"could not reach shared Postgres on 127.0.0.1:5432. Start the local stack and try again."}
+
+
+
+## create-late: ended by itself, code 1, 934 ms
+{"ms":315,"message":"backend not available: could not create isolated test database; it may exist: <name>","screen":"Postgres did not confirm that the test database was made. Check that the local stack runs, then run --stop."}
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-backend.ts:63
+    timer = setTimeout(() => reject(new Error("no answer in time")), ms);
+                                    ^
+
+Error: no answer in time
+    at Timeout.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-backend.ts:63:37)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v24.21.0
+
+
+## others-default: DID NOT END (SIGTERM), 12017 ms
+

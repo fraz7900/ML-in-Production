@@ -1,0 +1,144 @@
+FAIL __tests__/my-mine.test.ts
+  ● 1543 neighbour: a Block of another account made on THIS phone that succeeds
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Array [
+    -     "Ready. Tap Call only when both phones show Ready. One of you taps Call, the other taps Accept.",
+    +     "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database.",
+        ],
+    -   "Call",
+    +   undefined,
+      ]
+
+      248 |   a.api.block = apply;
+      249 |   await wait(5);
+    > 250 |   expect([a.words(), a.button()]).toEqual([[READY_TEXT], "Call"]);
+          |                                   ^
+      251 | });
+      252 |
+      253 | test("1543 neighbour: a Block of another account that fails", async () => {
+
+      at Object.toEqual (__tests__/my-mine.test.ts:250:35)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 1543 neighbour: a Block of another account that fails
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Array [
+    -     "Ready. Tap Call only when both phones show Ready. One of you taps Call, the other taps Accept.",
+    +     "We don't know whether the block arrived. If a red box offers Try again, tap it. If there is none, restart the command on the computer.",
+        ],
+    -   "Call",
+    +   undefined,
+      ]
+
+      256 |   await a.runtime.controller.blockPeer(OTHER);
+      257 |   await wait(5);
+    > 258 |   expect([a.words(), a.button()]).toEqual([[READY_TEXT], "Call"]);
+          |                                   ^
+      259 | });
+      260 |
+      261 | test("wrap: api.block is the same function after every kind of end, and only the pair's request is caught", async () => {
+
+      at Object.toEqual (__tests__/my-mine.test.ts:258:35)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● before this phone's pairing is done (peer not known): a refused Block, then the pairing arrives
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        Array [
+          "Ready. Tap Call only when both phones show Ready. One of you taps Call, the other taps Accept.",
+          "The block did not arrive.",
+        ],
+        "Call again",
+    -   "",
+    +   "We don't know if this person is blocked. Try again.",
+      ]
+
+      394 |   a.mount();
+      395 |   await wait(5);
+    > 396 |   expect([a.words(), a.button(), a.box()]).toEqual([[READY_TEXT, BLOCK_MISSED_TEXT], "Call again", ""]);
+          |                                            ^
+      397 | });
+      398 |
+      399 | test("sign-out (drain) in a call with a Block under way, then a second session: no old line in the new one, no timer left", async () => {
+
+      at Object.toEqual (__tests__/my-mine.test.ts:396:44)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the box's report entry survives a refused Block when an equal report was delivered earlier
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "report",
+    - ]
+    + Array []
+
+      496 |   await done;
+      497 |   await settle();
+    > 498 |   expect(boxOf(a)).toEqual(["report"]);
+          |                    ^
+      499 | });
+      500 |
+
+      at Object.toEqual (__tests__/my-mine.test.ts:498:20)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/my-long.test.ts
+  ● guide sentence 6: a person who answers the question at 4:00 at once can not tap again before End at 5:10
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Array [
+          "5:03",
+    -     "Still hearing the other side? Tap once more.",
+    +     "Noted.",
+        ],
+    -   true,
+    +   false,
+      ]
+
+      248 |   await wait(60);
+      249 |   // The reader wants a tap within the last 60 s before End, and End at 5:10 or later.
+    > 250 |   expect([textsOf(a.notices()), findAll(a.notices(), Button).some((item) => item.props.label === HEAR_LABEL)]).toEqual([["5:03", HEAR_AGAIN_TEXT], true]);
+          |                                                                                                                ^
+      251 | });
+      252 |
+
+      at Object.toEqual (__tests__/my-long.test.ts:250:112)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       5 failed, 11 passed, 16 total
+Snapshots:   0 total
+Time:        1.028 s, estimated 2 s
+Ran all test suites matching my-mine|my-long.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

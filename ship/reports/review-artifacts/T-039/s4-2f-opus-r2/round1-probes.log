@@ -1,0 +1,602 @@
+FAIL __tests__/astra-review.test.ts
+  ● 1542 late success only, real answer limit and fresh mutual read
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "blocked 1"
+    Received array:     ["ringing 1", "tap accept 1", "connecting 1", "connected 1", "tap block 1", "ended 1 local", "reading 1 0", "blocked 1"]
+
+      249 |  await wait(2);const after=[b.words(),b.button(),textsOf(box(b))];
+      250 |  gate.resolve();await settle();expect(b.words()).toContain(REFUSED_TEXT);
+    > 251 |  expect(b.lines).not.toContain('blocked 1');
+          |                      ^
+      252 |  expect(after[0]).not.toContain(BLOCK_MISSED_TEXT)
+      253 | });
+      254 | test("1543 late confirmation for another account",async()=>{
+
+      at Object.toContain (__tests__/astra-review.test.ts:251:22)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-more.test.ts
+  ● 1548 confirmed refusal with safety notice still offering retry
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database."
+    Received array: ["We don't know whether the block arrived. If a red box offers Try again, tap it. If there is none, restart the command on the computer."]
+
+      250 |  const gate=deferred<void>();b.api.block=async()=>{await gate.promise;await apply();throw new ApiError("network",0)};
+      251 |  realBlock(b);b.close();await settle();gate.resolve();await wait(4);
+    > 252 |  expect(b.words()).toContain(REFUSED_TEXT);
+          |                    ^
+      253 |  expect([textsOf(box(b)),findAll(box(b),Button).map(x=>x.props.label)]).toEqual([[""],[]])
+      254 | });
+      255 | test("1549 stale hear from previous screen cannot mark next call",async()=>{
+
+      at Object.toContain (__tests__/astra-more.test.ts:252:20)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-audio.test.ts
+  ● no REST path on A at disconnect: table's wait on B
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+        Array [
+    -     "The call ended.",
+    -     false,
+    -     "Close",
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+    +     "End call",
+        ],
+        Array [
+    -     "The call ended.",
+    -     false,
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+        ],
+      ]
+
+      219 |  const at96=[show(b)?.status,b.mic.tracks[0].live];
+      220 |  b.end();stopped(b);
+    > 221 |  expect([atSix,at96]).toEqual([["The call ended.",false,"Close"],["The call ended.",false]]);
+          |                       ^
+      222 | });
+      223 | test("app state alone does not dispose a call, scope close does",async()=>{
+      224 |  const w=await setup(),{a}=w;await connect(w);
+
+      at toEqual (__tests__/astra-audio.test.ts:221:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● no REST path on A at end: table's wait on B
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+        Array [
+    -     "The call ended.",
+    -     false,
+    -     "Close",
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+    +     "End call",
+        ],
+        Array [
+    -     "The call ended.",
+    -     false,
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+        ],
+      ]
+
+      219 |  const at96=[show(b)?.status,b.mic.tracks[0].live];
+      220 |  b.end();stopped(b);
+    > 221 |  expect([atSix,at96]).toEqual([["The call ended.",false,"Close"],["The call ended.",false]]);
+          |                       ^
+      222 | });
+      223 | test("app state alone does not dispose a call, scope close does",async()=>{
+      224 |  const w=await setup(),{a}=w;await connect(w);
+
+      at toEqual (__tests__/astra-audio.test.ts:221:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● no REST path on A at block: table's wait on B
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+        Array [
+    -     "The call ended.",
+    -     false,
+    -     "Close",
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+    +     "End call",
+        ],
+        Array [
+    -     "The call ended.",
+    -     false,
+    +     "Your friend is not connected. Waiting…",
+    +     true,
+        ],
+      ]
+
+      219 |  const at96=[show(b)?.status,b.mic.tracks[0].live];
+      220 |  b.end();stopped(b);
+    > 221 |  expect([atSix,at96]).toEqual([["The call ended.",false,"Close"],["The call ended.",false]]);
+          |                       ^
+      222 | });
+      223 | test("app state alone does not dispose a call, scope close does",async()=>{
+      224 |  const w=await setup(),{a}=w;await connect(w);
+
+      at toEqual (__tests__/astra-audio.test.ts:221:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● disconnect from room deletion before remote End event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The call ended."
+    Received: "The call lost its connection."
+
+      236 |  const w=await setup(),{a,b}=w;await connect(w);
+      237 |  a.end();b.rooms[0].emitDisconnected();await settle();
+    > 238 |  stopped(a);stopped(b);expect(show(b)?.status).toBe("The call ended.");
+          |                                                ^
+      239 | });
+      240 | test("close before failed block answer plus no consent read",async()=>{
+      241 |  const w=await setup(),{b}=w;await connect(w);
+
+      at Object.toBe (__tests__/astra-audio.test.ts:238:48)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-both.test.ts
+  ● 1547 session change with built-in app report
+
+    TypeError: Cannot read properties of undefined (reading '0')
+
+      230 |  const w2=await world();w2.a.unmount();delete w2.a.props.report;w2.a.mount();await settle();await connect(w2);
+      231 |  const phases=()=>log.mock.calls.map(([s])=>JSON.parse(s.slice(10))).filter(l=>l.p).map(l=>[l.p,l.c]);
+    > 232 |  const last=phases().at(-1);expect(last[0]).toBe("connected");gate.resolve();await pending;await settle();
+          |                                        ^
+      233 |  expect(w2.a.mic.tracks[0].live).toBe(true);expect(phases()).not.toContainEqual(["blocked",last[1]])
+      234 | });
+      235 | test("1544 callback retained across panel removal",async()=>{
+
+      at Object.<anonymous> (__tests__/astra-both.test.ts:232:40)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 1546 cadence with default writer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   5,
+    -   10,
+    - ]
+    + Array []
+
+      248 |  const w=await world(),{a}=w;a.unmount();delete a.props.report;a.mount();await settle();await connect(w);w.b.unmount();w.b.mount();
+      249 |  await wait(4.8);a.unmount();await wait(.1);a.mount();await wait(5.2);
+    > 250 |  expect(log.mock.calls.map(([s])=>JSON.parse(s.slice(10))).filter(l=>l.k==="reading" && l.mic===true).map(l=>l.s)).toEqual([5,10])
+          |                                                                                                                    ^
+      251 | });
+      252 | test("1551 remount after completed block loses end words",async()=>{
+      253 |  const w=await world(),{b}=w;await connect(w);await b.block()(A);await next(w);
+
+      at Object.toEqual (__tests__/astra-both.test.ts:250:116)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 1551 remount after completed block loses end words
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database."
+    Received array: ["This took too long. Check the cable, the computer and that Start was tapped on the other phone. Then tap Try again."]
+
+      258 |  const t=mounted.render();await settle();
+      259 |  const controls=mountShimmed(CallControls,findAll(t,CallControls)[0]!.props as never).render();
+    > 260 |  expect([...textsOf(inner.children),...textsOf(controls)]).toContain(REFUSED_TEXT)
+          |                                                            ^
+      261 | });
+      262 |
+      263 |
+
+      at Object.toContain (__tests__/astra-both.test.ts:260:60)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/old-taps.test.ts
+  ● a second listener is still told when an earlier one throws
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      298 |   a.call();
+      299 |   await settle();
+    > 300 |   expect(told).toHaveBeenCalled();
+          |                ^
+      301 | });
+      302 |
+      303 | test("sign-out in a live call: microphone off, no tap line, nothing asked afterwards", async () => {
+
+      at Object.toHaveBeenCalled (__tests__/old-taps.test.ts:300:16)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-wrap.test.ts
+  ● cleanup, normal second call and finish
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   [Function blockPeer],
+    -   [Function accept],
+    -   [Function hangUp],
+    -   [Function finish],
+    +   [Function anonymous],
+    +   [Function anonymous],
+    +   [Function anonymous],
+    +   [Function anonymous],
+      ]
+
+      168 |  const originals=[a.controller.blockPeer,a.controller.accept,a.controller.hangUp,a.runtime.finish];
+      169 |  const first=mount(a); first.stop();
+    > 170 |  expect([a.controller.blockPeer,a.controller.accept,a.controller.hangUp,a.runtime.finish]).toEqual(originals);
+          |                                                                                            ^
+      171 |  Object.assign(a,mount(a)); Object.assign(b,mount(b)); await settle();
+      172 |  const logs=jest.spyOn(console,"log").mockImplementation(()=>{});
+      173 |  await connect(w); a.end(); await settle(); a.close(); b.close(); await settle();
+
+      at Object.toEqual (__tests__/astra-wrap.test.ts:170:92)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 1141 failed Block calls again only after an independent new yes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      210 |  gate.release();expect(await request).toBe("failed");await settle();
+      211 |  expect(b.view().canCall).toBe(false);
+    > 212 |  answer.release();await settle();expect(b.view().canCall).toBe(true);
+          |                                                           ^
+      213 | });
+      214 | test("1141 real client timeout, late success during an older poll",async()=>{
+      215 |  const w=await setup(),{b}=w;await connect(w);
+
+      at Object.toBe (__tests__/astra-wrap.test.ts:212:59)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-sample.test.ts
+  ● an inner error on Block cannot strand Call after a manual End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "rejected",
+    -   true,
+    -   true,
+    +   "ok",
+    +   false,
+    +   false,
+      ]
+
+      178 |  const response=await a.controller.blockPeer(B).catch(()=>"rejected");logs.mockRestore();
+      179 |  a.end();await settle();a.close();await wait(60);
+    > 180 |  expect([response,a.view().canCall,texts(a.tree()).includes(READY_TEXT)]).toEqual(["rejected",true,true]);
+          |                                                                           ^
+      181 | });
+      182 | test("disconnect beats Block event",async()=>{
+      183 |  const w=await setup(),{a,b}=w;await connect(w);
+
+      at Object.toEqual (__tests__/astra-sample.test.ts:180:75)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● disconnect beats Block event
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "The call ended.",
+    -   false,
+    +   "The call lost its connection.",
+    +   true,
+        true,
+      ]
+
+      185 |  expect(a.mic.tracks[0].live).toBe(false);
+      186 |  const status=show(a)?.status;a.close();await wait(3);
+    > 187 |  expect([status,a.view().lost,a.view().refused]).toEqual(["The call ended.",false,true]);
+          |                                                  ^
+      188 | });
+      189 | test("a seven second absence spans a reading, bad stats cannot escape, taps carry the prior c",async()=>{
+      190 |  const w=await setup(),{a}=w;
+
+      at Object.toEqual (__tests__/astra-sample.test.ts:187:50)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/astra-guide.test.ts
+  ● 1383 Block pending is under Close, then unknown plus retry box
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+    -     "We don't know whether the block arrived. If a red box offers Try again, tap it. If there is none, restart the command on the computer.",
+    +     "Check the cable and that the command is still running on the computer, and wait. We don't know yet whether the block arrived.",
+        ],
+        undefined,
+      ]
+
+      237 |  b.api.consent=async()=>{throw Error("offline")};realBlock(b);expect(model(b).status).toBe("This call can't continue.");
+      238 |  b.close();await wait(5);expect(b.words()).toEqual([BLOCKING_TEXT]);gate.reject(Error("lost"));await wait(10);
+    > 239 |  expect([b.words(),b.button()]).toEqual([[BLOCK_UNKNOWN_TEXT],undefined]);expect(findAll(box(b),Button).map(x=>x.props.label)).toContain("Try again")
+          |                                 ^
+      240 | });
+      241 | test("1366 pause while mounted survives, unmount while paused ends even on immediate rebuild",async()=>{
+      242 |  const w=await world(),{a}=w;await connect(w);
+
+      at Object.toEqual (__tests__/astra-guide.test.ts:239:33)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/old-state.test.ts
+  ● Test suite failed to run
+
+    Jest encountered an unexpected token
+
+    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.
+
+    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.
+
+    By default "node_modules" folder is ignored by transformers.
+
+    Here's what you can do:
+     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript
+     • To have some of your "node_modules" files transformed, you can specify a custom "transformIgnorePatterns" in your config.
+     • If you need a custom transformation, specify a "transform" option in your config.
+     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the "moduleNameMapper" config option.
+
+    You'll find more details and examples of these config options in the docs:
+    https://jestjs.io/docs/configuration
+    For information about custom transformations, see:
+    https://jestjs.io/docs/code-transformation
+
+    Details:
+
+    SyntaxError: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/data/s4-2f-opus-r2/probe/__tests__/old-state.test.ts: Identifier 'safetyOutboxFor' has already been declared. (238:9)
+
+      236 |
+      237 |
+    > 238 | import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
+          |          ^
+      239 |
+      240 | /** Question 2: a screen built anew in every phase gives the same end as one that stayed. */
+      241 | const PHASES = ["calling", "accepted", "connected", "ended", "closed", "blocking", "blocked", "failed", "missed"] as const;
+
+      at constructor (../../../projects/yaarian/node_modules/@babel/parser/src/parse-error.ts:96:45)
+      at TypeScriptParserMixin.toParseError [as raise] (../../../projects/yaarian/node_modules/@babel/parser/src/tokenizer/index.ts:1564:19)
+      at TypeScriptScopeHandler.raise [as declareName] (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/scope.ts:41:21)
+      at TypeScriptParserMixin.declareName [as declareNameFromIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:918:16)
+      at TypeScriptParserMixin.declareNameFromIdentifier [as checkIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:892:12)
+      at TypeScriptParserMixin.checkIdentifier [as checkLVal] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:794:12)
+      at TypeScriptParserMixin.checkLVal [as finishImportSpecifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3330:10)
+      at TypeScriptParserMixin.finishImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3591:17)
+      at TypeScriptParserMixin.parseImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4856:20)
+      at TypeScriptParserMixin.parseImportSpecifier [as parseNamedImportSpecifiers] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3552:36)
+      at TypeScriptParserMixin.parseNamedImportSpecifiers [as parseImportSpecifiersAndAfter] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3280:37)
+      at TypeScriptParserMixin.parseImportSpecifiersAndAfter (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3249:17)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3100:28)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:688:25)
+      at TypeScriptParserMixin.parseStatementContent (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3350:20)
+      at TypeScriptParserMixin.parseStatementContent [as parseStatementLike] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:522:17)
+      at TypeScriptParserMixin.parseStatementLike [as parseModuleItem] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:459:17)
+      at TypeScriptParserMixin.parseModuleItem [as parseBlockOrModuleBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1506:16)
+      at TypeScriptParserMixin.parseBlockOrModuleBlockBody [as parseBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1480:10)
+      at TypeScriptParserMixin.parseBlockBody [as parseProgram] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:241:10)
+      at TypeScriptParserMixin.parseProgram [as parseTopLevel] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:215:25)
+      at TypeScriptParserMixin.parseTopLevel (../../../projects/yaarian/node_modules/@babel/parser/src/parser/index.ts:83:25)
+      at TypeScriptParserMixin.parse (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4806:20)
+      at parse (../../../projects/yaarian/node_modules/@babel/parser/src/index.ts:86:38)
+      at parser (../../../projects/yaarian/node_modules/@babel/core/src/parser/index.ts:29:19)
+          at parser.next (<anonymous>)
+      at normalizeFile (../../../projects/yaarian/node_modules/@babel/core/src/transformation/normalize-file.ts:49:24)
+          at normalizeFile.next (<anonymous>)
+      at run (../../../projects/yaarian/node_modules/@babel/core/src/transformation/index.ts:41:36)
+          at run.next (<anonymous>)
+      at transform (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:29:20)
+          at transform.next (<anonymous>)
+      at evaluateSync (../../../projects/yaarian/node_modules/gensync/index.js:251:28)
+      at sync (../../../projects/yaarian/node_modules/gensync/index.js:89:14)
+      at fn (../../../projects/yaarian/node_modules/@babel/core/src/errors/rewrite-stack-trace.ts:99:14)
+      at transformSync (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:66:52)
+
+FAIL __tests__/old-words.test.ts
+  ● Test suite failed to run
+
+    Jest encountered an unexpected token
+
+    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.
+
+    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.
+
+    By default "node_modules" folder is ignored by transformers.
+
+    Here's what you can do:
+     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript
+     • To have some of your "node_modules" files transformed, you can specify a custom "transformIgnorePatterns" in your config.
+     • If you need a custom transformation, specify a "transform" option in your config.
+     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the "moduleNameMapper" config option.
+
+    You'll find more details and examples of these config options in the docs:
+    https://jestjs.io/docs/configuration
+    For information about custom transformations, see:
+    https://jestjs.io/docs/code-transformation
+
+    Details:
+
+    SyntaxError: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/data/s4-2f-opus-r2/probe/__tests__/old-words.test.ts: Identifier 'safetyOutboxFor' has already been declared. (238:9)
+
+      236 |
+      237 |
+    > 238 | import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
+          |          ^
+      239 |
+      240 | const boxSays = (phone: World["a"]) => safetyOutboxFor(phone.scope)!.getSnapshot().map((person) => person.requests.map((request) => request.kind));
+      241 |
+
+      at constructor (../../../projects/yaarian/node_modules/@babel/parser/src/parse-error.ts:96:45)
+      at TypeScriptParserMixin.toParseError [as raise] (../../../projects/yaarian/node_modules/@babel/parser/src/tokenizer/index.ts:1564:19)
+      at TypeScriptScopeHandler.raise [as declareName] (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/scope.ts:41:21)
+      at TypeScriptParserMixin.declareName [as declareNameFromIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:918:16)
+      at TypeScriptParserMixin.declareNameFromIdentifier [as checkIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:892:12)
+      at TypeScriptParserMixin.checkIdentifier [as checkLVal] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:794:12)
+      at TypeScriptParserMixin.checkLVal [as finishImportSpecifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3330:10)
+      at TypeScriptParserMixin.finishImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3591:17)
+      at TypeScriptParserMixin.parseImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4856:20)
+      at TypeScriptParserMixin.parseImportSpecifier [as parseNamedImportSpecifiers] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3552:36)
+      at TypeScriptParserMixin.parseNamedImportSpecifiers [as parseImportSpecifiersAndAfter] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3280:37)
+      at TypeScriptParserMixin.parseImportSpecifiersAndAfter (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3249:17)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3100:28)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:688:25)
+      at TypeScriptParserMixin.parseStatementContent (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3350:20)
+      at TypeScriptParserMixin.parseStatementContent [as parseStatementLike] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:522:17)
+      at TypeScriptParserMixin.parseStatementLike [as parseModuleItem] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:459:17)
+      at TypeScriptParserMixin.parseModuleItem [as parseBlockOrModuleBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1506:16)
+      at TypeScriptParserMixin.parseBlockOrModuleBlockBody [as parseBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1480:10)
+      at TypeScriptParserMixin.parseBlockBody [as parseProgram] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:241:10)
+      at TypeScriptParserMixin.parseProgram [as parseTopLevel] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:215:25)
+      at TypeScriptParserMixin.parseTopLevel (../../../projects/yaarian/node_modules/@babel/parser/src/parser/index.ts:83:25)
+      at TypeScriptParserMixin.parse (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4806:20)
+      at parse (../../../projects/yaarian/node_modules/@babel/parser/src/index.ts:86:38)
+      at parser (../../../projects/yaarian/node_modules/@babel/core/src/parser/index.ts:29:19)
+          at parser.next (<anonymous>)
+      at normalizeFile (../../../projects/yaarian/node_modules/@babel/core/src/transformation/normalize-file.ts:49:24)
+          at normalizeFile.next (<anonymous>)
+      at run (../../../projects/yaarian/node_modules/@babel/core/src/transformation/index.ts:41:36)
+          at run.next (<anonymous>)
+      at transform (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:29:20)
+          at transform.next (<anonymous>)
+      at evaluateSync (../../../projects/yaarian/node_modules/gensync/index.js:251:28)
+      at sync (../../../projects/yaarian/node_modules/gensync/index.js:89:14)
+      at fn (../../../projects/yaarian/node_modules/@babel/core/src/errors/rewrite-stack-trace.ts:99:14)
+      at transformSync (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:66:52)
+
+FAIL __tests__/old-walk.test.ts
+  ● Test suite failed to run
+
+    Jest encountered an unexpected token
+
+    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.
+
+    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.
+
+    By default "node_modules" folder is ignored by transformers.
+
+    Here's what you can do:
+     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript
+     • To have some of your "node_modules" files transformed, you can specify a custom "transformIgnorePatterns" in your config.
+     • If you need a custom transformation, specify a "transform" option in your config.
+     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the "moduleNameMapper" config option.
+
+    You'll find more details and examples of these config options in the docs:
+    https://jestjs.io/docs/configuration
+    For information about custom transformations, see:
+    https://jestjs.io/docs/code-transformation
+
+    Details:
+
+    SyntaxError: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/data/s4-2f-opus-r2/probe/__tests__/old-walk.test.ts: Identifier 'safetyOutboxFor' has already been declared. (238:9)
+
+      236 |
+      237 |
+    > 238 | import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
+          |          ^
+      239 |
+      240 | /** Question 3: random walks over both phones; words, button, microphone and lines are checked after every step. */
+      241 | const random = (seed: number) => () => {
+
+      at constructor (../../../projects/yaarian/node_modules/@babel/parser/src/parse-error.ts:96:45)
+      at TypeScriptParserMixin.toParseError [as raise] (../../../projects/yaarian/node_modules/@babel/parser/src/tokenizer/index.ts:1564:19)
+      at TypeScriptScopeHandler.raise [as declareName] (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/scope.ts:41:21)
+      at TypeScriptParserMixin.declareName [as declareNameFromIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:918:16)
+      at TypeScriptParserMixin.declareNameFromIdentifier [as checkIdentifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:892:12)
+      at TypeScriptParserMixin.checkIdentifier [as checkLVal] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/lval.ts:794:12)
+      at TypeScriptParserMixin.checkLVal [as finishImportSpecifier] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3330:10)
+      at TypeScriptParserMixin.finishImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3591:17)
+      at TypeScriptParserMixin.parseImportSpecifier (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4856:20)
+      at TypeScriptParserMixin.parseImportSpecifier [as parseNamedImportSpecifiers] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3552:36)
+      at TypeScriptParserMixin.parseNamedImportSpecifiers [as parseImportSpecifiersAndAfter] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3280:37)
+      at TypeScriptParserMixin.parseImportSpecifiersAndAfter (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:3249:17)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3100:28)
+      at TypeScriptParserMixin.parseImport (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:688:25)
+      at TypeScriptParserMixin.parseStatementContent (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:3350:20)
+      at TypeScriptParserMixin.parseStatementContent [as parseStatementLike] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:522:17)
+      at TypeScriptParserMixin.parseStatementLike [as parseModuleItem] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:459:17)
+      at TypeScriptParserMixin.parseModuleItem [as parseBlockOrModuleBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1506:16)
+      at TypeScriptParserMixin.parseBlockOrModuleBlockBody [as parseBlockBody] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:1480:10)
+      at TypeScriptParserMixin.parseBlockBody [as parseProgram] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:241:10)
+      at TypeScriptParserMixin.parseProgram [as parseTopLevel] (../../../projects/yaarian/node_modules/@babel/parser/src/parser/statement.ts:215:25)
+      at TypeScriptParserMixin.parseTopLevel (../../../projects/yaarian/node_modules/@babel/parser/src/parser/index.ts:83:25)
+      at TypeScriptParserMixin.parse (../../../projects/yaarian/node_modules/@babel/parser/src/plugins/typescript/index.ts:4806:20)
+      at parse (../../../projects/yaarian/node_modules/@babel/parser/src/index.ts:86:38)
+      at parser (../../../projects/yaarian/node_modules/@babel/core/src/parser/index.ts:29:19)
+          at parser.next (<anonymous>)
+      at normalizeFile (../../../projects/yaarian/node_modules/@babel/core/src/transformation/normalize-file.ts:49:24)
+          at normalizeFile.next (<anonymous>)
+      at run (../../../projects/yaarian/node_modules/@babel/core/src/transformation/index.ts:41:36)
+          at run.next (<anonymous>)
+      at transform (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:29:20)
+          at transform.next (<anonymous>)
+      at evaluateSync (../../../projects/yaarian/node_modules/gensync/index.js:251:28)
+      at sync (../../../projects/yaarian/node_modules/gensync/index.js:89:14)
+      at fn (../../../projects/yaarian/node_modules/@babel/core/src/errors/rewrite-stack-trace.ts:99:14)
+      at transformSync (../../../projects/yaarian/node_modules/@babel/core/src/transform.ts:66:52)
+
+
+Test Suites: 11 failed, 1 passed, 12 total
+Tests:       15 failed, 55 passed, 70 total
+Snapshots:   0 total
+Time:        2.011 s, estimated 6 s
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

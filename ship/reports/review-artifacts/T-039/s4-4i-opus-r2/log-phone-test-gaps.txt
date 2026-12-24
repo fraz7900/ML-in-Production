@@ -1,0 +1,47 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✔ waits for a start whose parent was killed, says so, and only then looks (1014.877271ms)
+  ✔ is never done while the start outlasts the wait, and Ctrl-C ends the wait (3228.271824ms)
+  ✔ never stops a LiveKit that this run did not begin (23.171314ms)
+  ✔ notes the owner just before compose, and a start by hand clears it (84.451097ms)
+✔ LiveKit start and stop (F-T-039-921, 922) (4352.170412ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (6.196163ms)
+✔ two runs at once (F-T-039-923) (6.357206ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (34.926837ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (48.138718ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (26.324629ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (29.910716ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (139.828208ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (26.88813ms)
+  ✔ lets Ctrl-C end the stop (1.463307ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (28.55805ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (10.025048ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (24.453043ms)
+✔ a failed write of the note (F-T-039-922, 926) (34.670952ms)
+▶ only this run's container is stopped, and a stop that began ends (F-T-039-961, 962)
+  ✔ leaves another container alone and stops its own despite Ctrl-C (1167.066148ms)
+✔ only this run's container is stopped, and a stop that began ends (F-T-039-961, 962) (1167.31741ms)
+▶ the script itself keeps the guarantees (F-T-039-965)
+  ✔ compose inherits the lock of a start that was killed (1050.173897ms)
+  ✔ a refused start claims nothing (18.149918ms)
+  ✔ the guard holds against another process (204.55529ms)
+✔ the script itself keeps the guarantees (F-T-039-965) (1273.35434ms)
+▶ only known text reaches the screen or the file (F-T-039-726, 746, 963)
+  ✔ shows the script's known refusals with their own way out (14.492408ms)
+  ✔ filters the Metro file and counts what it leaves out (7.914995ms)
+✔ only known text reaches the screen or the file (F-T-039-726, 746, 963) (22.583723ms)
+▶ what a start and a clean-up say (F-T-039-1001, 1003)
+  ✔ the script names two existing containers, and the one that did not become healthy (68.366948ms)
+  ✔ the clean-up of a run says that a LiveKit was left alone (24.952464ms)
+✔ what a start and a clean-up say (F-T-039-1001, 1003) (93.489149ms)
+ℹ tests 21
+ℹ suites 9
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7377.866114

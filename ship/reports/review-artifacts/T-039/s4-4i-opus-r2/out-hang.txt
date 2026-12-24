@@ -1,0 +1,77 @@
+
+## adb hangs from Ctrl-C at 'Ready' on
+{
+ "code": 1,
+ "about seconds until the lock is free": 131,
+ "longest silence, s": 64,
+ "screen": [
+  "1 s  Stopping on Ctrl-C ...",
+  "1 s  Step 7: not measured yet (exiting non-zero so it is not read as PASS).",
+  "3 s  Step 8: stop backend and drop database ... done",
+  "3 s  Cleaning up the phones: closing the app, removing its port mappings. Unplugging a phone ends its part.",
+  "3 s  Cleaning up phone 2 ...",
+  "3 s  Step 8: stop LiveKit ... done",
+  "65 s  Cleaning up phone 1 ...",
+  "129 s  Phone 2 does not answer, so the rest on it is by hand: close the app and unplug it for a moment.",
+  "129 s  Phone 1 does not answer, so the rest on it is by hand: close the app and unplug it for a moment.",
+  "130 s  Step 8: stop Metro ... done (its last lines, for you only: data/phone-test-metro.log)",
+  "130 s  Leftover: Force-stop app on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a mom",
+  "130 s  Leftover: Force-stop app on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a mom",
+  "130 s  Leftover: Remove port 17881 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "130 s  Leftover: Remove port 17880 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "130 s  Leftover: Remove port 8081 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "130 s  Leftover: Remove port 3000 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "130 s  Leftover: Remove port 17881 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "130 s  Leftover: Remove port 17880 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "130 s  Leftover: Remove port 8081 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "130 s  Leftover: Remove port 3000 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "131 s  Not everything is stopped. Not done: Force-stop app on phone 2; Force-stop app on phone 1; Remove port 17881 on phone 2; Remove port 17880 on phone 2;"
+ ]
+}
+
+## adb hangs during step 6 of phone 1, Ctrl-C there
+{
+ "code": 1,
+ "about seconds until the lock is free": 190,
+ "longest silence, s": 63,
+ "screen": [
+  "2 s  Stopping on Ctrl-C ...",
+  "63 s  Step 8: stop backend and drop database ... done",
+  "63 s  Cleaning up the phones: closing the app, removing its port mappings. Unplugging a phone ends its part.",
+  "63 s  Cleaning up phone 1 ...",
+  "64 s  Step 8: stop LiveKit ... done",
+  "126 s  Cleaning up phone 2 ...",
+  "189 s  Phone 2 does not answer, so the rest on it is by hand: close the app and unplug it for a moment.",
+  "189 s  Phone 1 does not answer, so the rest on it is by hand: close the app and unplug it for a moment.",
+  "189 s  Step 8: stop Metro ... done (its last lines, for you only: data/phone-test-metro.log)",
+  "189 s  Leftover: Force-stop app on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a mom",
+  "189 s  Leftover: Remove port 17881 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "189 s  Leftover: Remove port 17880 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "189 s  Leftover: Remove port 8081 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "189 s  Leftover: Remove port 3000 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "189 s  Leftover: Remove port 17881 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "189 s  Leftover: Remove port 17880 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a ",
+  "189 s  Leftover: Remove port 8081 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "189 s  Leftover: Remove port 3000 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a m",
+  "190 s  Not everything is stopped. Not done: Force-stop app on phone 1; Remove port 17881 on phone 2; Remove port 17880 on phone 2; Remove port 8081 on phone "
+ ]
+}
+
+## --stop while each phone command hangs
+{
+ "code": 1,
+ "screen": [
+  "1 s  Stop Metro ... skipped (process already gone or id reused)",
+  "1 s  Stop backend ... skipped (process already gone or id reused)",
+  "1 s  Drop database ... done",
+  "1 s  Stop LiveKit ... done",
+  "16 s  Cleaning up the phones of the run that began 1969-12-31 19:01 (this computer's time): closing the app, removing its port mappings.",
+  "16 s  Cleaning up phone 1 ...",
+  "79 s  Cleaning up phone 2 ...",
+  "143 s  Leftover: close the app on phone 1 by hand: it could not be closed from here. Then run: npx tsx scripts/phone-call-test.ts --stop",
+  "143 s  Leftover: close the app on phone 1 by hand and unplug it for a moment: it does not answer. Then run: npx tsx scripts/phone-call-test.ts --stop",
+  "143 s  Leftover: close the app on phone 2 by hand: it could not be closed from here. Then run: npx tsx scripts/phone-call-test.ts --stop",
+  "143 s  Leftover: close the app on phone 2 by hand and unplug it for a moment: it does not answer. Then run: npx tsx scripts/phone-call-test.ts --stop",
+  "143 s  Not everything is stopped. Left: close the app on phone 1 by hand; close the app on phone 1 by hand and unplug it for a moment; close the app on phone 2 by hand; close th"
+ ]
+}

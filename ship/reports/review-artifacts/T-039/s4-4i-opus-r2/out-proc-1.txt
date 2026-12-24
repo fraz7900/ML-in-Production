@@ -1,0 +1,50 @@
+
+## beside a run: same folder, other folder
+{
+ "--stop same": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "A phone-test run (pid 722420) is still running in another window. End it there with Ctrl-C. If its window is gone or it is suspended: kill -INT 722420; kill -CONT 722420"
+  ]
+ },
+ "--stop other": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "A phone-test run or --stop is still running in another window, perhaps from another folder. Wait until it ends, then run: npx tsx scripts/phone-call-test.ts --stop. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number."
+  ]
+ },
+ "run same": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Refused: a phone-test run (pid 722420) is still running in another window. End it there with Ctrl-C. If its window is gone or it is suspended: kill -INT 722420; kill -CONT 722420"
+  ]
+ },
+ "run other": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Refused: another phone-test run or --stop is starting or running on this computer, perhaps from another folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number."
+  ]
+ },
+ "phones untouched": true,
+ "end": {
+  "code": 2,
+  "signal": null,
+  "last": [
+   "Cleaning up phone 1 ...",
+   "Step 8: stop Metro ... done (its last lines, for you only: data/metro.log)",
+   "Everything this run started is stopped."
+  ]
+ },
+ "maps": "",
+ "other folder afterwards": {
+  "code": 0,
+  "signal": null,
+  "last": [
+   "No previous phone-test run to stop."
+  ]
+ }
+}

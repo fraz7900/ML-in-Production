@@ -1,0 +1,17 @@
+▶ adb shell as it is
+  ✔ the double splits an unquoted & as the phone's shell does (11.473694ms)
+  ✔ 901: am gets the link as one word (6.964677ms)
+  ✔ 906: installs only after an answer that says the app is not there (20.259547ms)
+  ✔ reads \r\n and adb's warnings on stderr beside a good answer (9.360819ms)
+  ✔ 908: only the phone's side of a mapping counts, and the advice names no serial (0.350776ms)
+  ✔ 909: each clock is compared at its own moment, and a slow answer is said as slow (0.372148ms)
+  ✔ 913: without curl it asks with toybox nc, and says so when neither answers (14.794149ms)
+✔ adb shell as it is (65.964031ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 345.232351

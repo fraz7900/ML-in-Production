@@ -1,0 +1,34 @@
+
+## an adb that never answers during the clean-up
+{
+ "another folder meanwhile": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Refused: another phone-test run or --stop is starting or running on this computer, perhaps from another folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number."
+  ]
+ },
+ "end": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Leftover: Remove port 17880 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 8081 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 3000 on phone 2. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 17881 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 17880 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 8081 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Leftover: Remove port 3000 on phone 1. Run: npx tsx scripts/phone-call-test.ts --stop (first close the app on that phone by hand and unplug it for a moment, which removes its ports)",
+   "Not everything is stopped. Not done: Remove port 17881 on phone 2; Remove port 17880 on phone 2; Remove port 8081 on phone 2; Remove port 3000 on phone 2; Remove port 17881 on phone 1; Remove port 17880 on phone 1; Remove port 8081 on phone 1; Remove port 3000 on phone 1."
+  ]
+ },
+ "took": 7135,
+ "--stop": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Not everything is stopped. Left: Unplug phone 1 for a moment; Unplug phone 2 for a moment."
+  ]
+ },
+ "maps": "FAKE_ONE tcp:17881 tcp:17881\nFAKE_TWO tcp:17881 tcp:17881\n"
+}

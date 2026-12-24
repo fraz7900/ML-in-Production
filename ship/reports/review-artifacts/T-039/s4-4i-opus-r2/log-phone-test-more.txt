@@ -1,0 +1,29 @@
+▶ nothing foreign is touched (F-T-039-1006, 894)
+  ✔ leaves the container of another run, which has the same id (21.307802ms)
+  ✔ a refused start keeps the note, so the run that began it can still stop it (1129.950449ms)
+  ✔ does not remove a mapping that appeared after its own add was refused (11.815359ms)
+✔ nothing foreign is touched (F-T-039-1006, 894) (1163.842685ms)
+▶ nothing is left behind silently (F-T-039-927, 1006)
+  ✔ a failed LiveKit stop fails the run and keeps the note open (18.649867ms)
+  ✔ --stop keeps the note open after a failed force-stop, list or removal (48.871683ms)
+  ✔ notes each port and the app before it touches the phone (16.332406ms)
+  ✔ reports Metro's number before it is ready, and writes its log when it dies (156.361148ms)
+  ✔ the time limit of adb ends it and its children at once (202.527128ms)
+  ✔ Ctrl-C after the wait for a start does not break off the stop (2119.128213ms)
+✔ nothing is left behind silently (F-T-039-927, 1006) (2562.533163ms)
+▶ nothing private is kept or shown (F-T-039-927, 1006)
+  ✔ the note's mark of a phone differs from run to run and holds no serial (46.040083ms)
+  ✔ a serial is taken out of any line, also out of a path (10.109909ms)
+  ✔ the token warning of the script comes without its path (44.896786ms)
+✔ nothing private is kept or shown (F-T-039-927, 1006) (101.32988ms)
+▶ the screen names the cause of a refused stop (F-T-039-1006)
+  ✔ in the clean-up of a run and in --stop (46.08223ms)
+✔ the screen names the cause of a refused stop (F-T-039-1006) (46.205176ms)
+ℹ tests 13
+ℹ suites 4
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4152.067858

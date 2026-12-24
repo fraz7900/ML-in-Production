@@ -1,0 +1,25 @@
+
+## Ctrl-C during the phone part of --stop
+{
+ "end": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "--stop is cleaning up the phones and ends by itself; each command has a time limit.",
+   "Cleaning up phone 2 ...",
+   "Leftover: close the app on phone 1 by hand: it could not be closed from here. Then run: npx tsx scripts/phone-call-test.ts --stop",
+   "Leftover: close the app on phone 1 by hand and unplug it for a moment: it does not answer. Then run: npx tsx scripts/phone-call-test.ts --stop",
+   "Leftover: close the app on phone 2 by hand: it could not be closed from here. Then run: npx tsx scripts/phone-call-test.ts --stop",
+   "Leftover: close the app on phone 2 by hand and unplug it for a moment: it does not answer. Then run: npx tsx scripts/phone-call-test.ts --stop",
+   "Not everything is stopped. Left: close the app on phone 1 by hand; close the app on phone 1 by hand and unplug it for a moment; close the app on phone 2 by hand; close the app on phone 2 by hand and unplug it for a moment."
+  ]
+ },
+ "again": {
+  "code": 1,
+  "signal": null,
+  "last": [
+   "Not everything is stopped. Left: close the app on phone 1 by hand (Settings, Apps, Yaarian, Force stop); close the app on phone 2 by hand (Settings, Apps, Yaarian, Force stop)."
+  ]
+ },
+ "maps": ""
+}
