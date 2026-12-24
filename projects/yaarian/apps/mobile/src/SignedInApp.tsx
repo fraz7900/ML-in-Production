@@ -1,17 +1,18 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
 import { callRuntimeFor, startCallHandler } from "./calls/callScope";
-import { refreshOnSocketStatus } from "./calls/refreshTriggers";
+import { refreshOnSocketStatus, watchForeground } from "./calls/refreshTriggers";
 import { CALL_START_ENABLED } from "./calls/rollout";
 import type { AppEnvironment } from "./config";
 import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
 import { useLoader, type Loaded } from "./hooks/useLoader";
+import { practiceRuntimeFor } from "./practice/practiceScope";
 import { ChatScreen } from "./screens/ChatScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
@@ -80,6 +81,11 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
   const runtimeRef = useRef(runtime);
   runtimeRef.current = runtime;
+  // The asker's side of practice calls, after the call runtime so that it hears events second. Null while switched off.
+  const practice = scope === undefined ? null : practiceRuntimeFor(scope, { selfId: session.accountId, calls: runtime });
+  const practiceRef = useRef(practice);
+  practiceRef.current = practice;
+  useEffect(() => (practice === null ? undefined : watchForeground(AppState, () => practice.foreground())), [practice]);
   const onOnlineRef = useRef(onOnline);
   onOnlineRef.current = onOnline;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
@@ -108,7 +114,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
-          if (status === "open") onOnlineRef.current?.();
+          if (status === "open") {
+            practiceRef.current?.online();
+            onOnlineRef.current?.();
+          }
         },
       }),
     [bus, session.sessionToken, wsOrigin, reloadFriends],
