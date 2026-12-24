@@ -180,11 +180,15 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     AS (VALUES ($1::int) UNION SELECT a.pid FROM pg_stat_activity a, queue q WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
     SELECT count(*)::int - 1 AS n FROM queue`, [pid])).rows[0]!.n, { interval: 5, timeout: 5_000 }).toBe(count);
 
-  // Both orders, forced: the test holds the call row, and the two queue for it one after the other.
+  // Both orders, forced: the test holds the call row, and the two queue for it one after the other. A block that comes
+  // first does not queue.
   it.each([
-    ["a hang-up", "before", "hangup"], ["a hang-up", "after", "staff"],
-    ["a block", "before", "blocked"], ["a block", "after", "staff"],
-  ] as const)("%s that queues %s the loop: the call ends as %s", async (name, place, endKind) => {
+    ["a hang-up that queues before the loop: the call ends as hangup", "a hang-up", "before", "hangup"],
+    ["a hang-up that queues after the loop: the call ends as staff", "a hang-up", "after", "staff"],
+    ["a block that comes before the loop skips the held row and is stored at once; the loop ends the call",
+      "a block", "before", "blocked"],
+    ["a block that queues after the loop: the call ends as staff", "a block", "after", "staff"],
+  ] as const)("%s", async (_title, name, place, endKind) => {
     const { replies, other } = besideLoop.find((writer) => writer.name === name)!;
     const call = await people.practiceCall();
     await pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [call.caller.accountId]);
@@ -198,9 +202,13 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
       await holder.query("BEGIN");
       await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.id]);
       const { pid } = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+      let waiting = 0;
       for (const start of place === "before" ? [act, loop] : [loop, act]) {
-        started.push(start());
-        await queued(pid, started.length);
+        const run = start();
+        started.push(run);
+        // A block that comes first skips the held row (S5c2): it is stored at once and leaves the call to the loop.
+        if (name === "a block" && place === "before" && start === act) await run;
+        else await queued(pid, ++waiting);
       }
       await holder.query("COMMIT");
       await Promise.all(started);
