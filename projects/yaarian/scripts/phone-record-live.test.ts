@@ -16,7 +16,7 @@ function phone(index: 1 | 2) {
   return {
     track,
     phase: (at: number, p: string, c: number | null = null) => push(at, { k: "phase", p, c, why: null }),
-    reading: (at: number, energy: number, c = 1) => push(at, { k: "reading", c, energy }),
+    reading: (at: number, energy: number | null, c = 1) => push(at, { k: "reading", c, energy }),
   };
 }
 
@@ -51,6 +51,31 @@ describe("what the person sees during the recording", () => {
     assert.deepEqual(at(110_000), []);
     assert.deepEqual(at(116_000), ["The recording is complete. Press Ctrl-C."]);
     assert.deepEqual(at(200_000), []);
+  });
+
+  it("is not complete while one phone's second call is missing, and claims no sound from an unknown energy", () => {
+    const [one, two] = [phone(1), phone(2)];
+    const tell = liveLines(0);
+    const at = (now: number) => tell([one.track, two.track], now);
+    for (const of of [one, two]) {
+      of.phase(10_000, "connected", 1);
+      of.reading(15_000, 3);
+    }
+    one.reading(20_000, null);
+    one.reading(25_000, 3);
+    assert.match(at(31_000)[0]!, /phone 1 connected 0:21, sound 16 s ago/);
+    one.phase(40_000, "ended", 1);
+    two.phase(40_000, "ended", 1);
+    // Phone 2's lines of the second call have not come.
+    one.phase(80_000, "connected", 2);
+    assert.match(at(90_000)[0]!, /Call 2: phone 1 connected 0:10, .*; phone 2 no call seen/);
+    one.phase(100_000, "ended", 2);
+    one.phase(100_200, "blocked", 2);
+    assert.deepEqual(at(114_000), []);
+    assert.match(at(116_000).join(), /^Not complete: the second call of phone 2 is not all in the record/);
+    two.phase(80_000, "connected", 2);
+    two.phase(100_000, "ended", 2);
+    assert.deepEqual(at(150_000), ["The recording is complete. Press Ctrl-C."]);
   });
 
   it("says when a phone does not answer and when it answers again, and leaves a missing line to the recorder", () => {
