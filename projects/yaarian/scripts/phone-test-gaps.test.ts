@@ -206,7 +206,7 @@ describe("each failure names its step and the way out (F-T-039-924, 925)", () =>
   it("--stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit", async () => {
     const notePath = join(dir, "data", "phone-call-test.json");
     const salt = "0".repeat(32);
-    const phones = [{ fingerprint: phoneFingerprint(salt, "S1"), reversePorts: [], appOpened: true }];
+    const phones = [{ fingerprint: phoneFingerprint(salt, "S1"), reversePorts: [], appOpened: true, appState: "made" as const }];
     writeRunNote(notePath, { version: 1, startedAt: "s", phoneSalt: salt, phones, livekitStarted: true, livekitOwner: OWNER });
     const output: string[] = [];
     let state = "unauthorized";

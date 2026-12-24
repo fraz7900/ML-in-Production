@@ -611,8 +611,8 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         startedAt: "2026-12-23T00:00:00.000Z",
         phoneSalt: salt,
         phones: [
-          { fingerprint: fp1, reversePorts: [{ phonePort: 3000, hostPort: 43210 }, { phonePort: 8081, hostPort: 8081 }], appOpened: true },
-          { fingerprint: fp2, reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: true },
+          { fingerprint: fp1, reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }, { phonePort: 8081, hostPort: 8081, state: "made" }], appOpened: true, appState: "made" },
+          { fingerprint: fp2, reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }], appOpened: true, appState: "made" },
         ],
       },
     });
@@ -840,7 +840,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         ...(step >= 2 ? { livekitStarted: true } : {}),
         ...(step >= 3 ? { database: GOOD_DB, backend: { pid: 4001, startTime: "100", port: 43210 } } : {}),
         ...(step >= 4 ? { metro: { pid: 4002, startTime: "200", port: 8081 } } : {}),
-        ...(step >= 5 ? { phoneSalt: "0123456789abcdef0123456789abcdef", phones: [{ fingerprint: phoneFingerprint("0123456789abcdef0123456789abcdef", SERIAL_1), reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: step >= 6 }] } : {}), // pragma: allowlist secret
+        ...(step >= 5 ? { phoneSalt: "0123456789abcdef0123456789abcdef", phones: [{ fingerprint: phoneFingerprint("0123456789abcdef0123456789abcdef", SERIAL_1), reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }], appOpened: step >= 6, appState: "made" }] } : {}), // pragma: allowlist secret
       };
       writeRunNote(h.notePath, note);
       assert.equal(await stopFromNote(h.deps), 0, `stop after step ${step}`);

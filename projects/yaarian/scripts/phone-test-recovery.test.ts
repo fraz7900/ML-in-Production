@@ -127,8 +127,8 @@ describe("cleanup and --stop only touch what is still this run's", () => {
         if (fail === "throw") throw new Error("broken off");
         return bad();
       });
-      const reversePorts = [3000, 8081].map((phonePort) => ({ phonePort, hostPort: phonePort }));
-      r.seed({ phoneSalt: SALT, phones: [{ fingerprint: phoneFingerprint(SALT, "FAKE_ONE"), appOpened: true, reversePorts }] });
+      const reversePorts = [3000, 8081].map((phonePort) => ({ phonePort, hostPort: phonePort, state: "made" as const }));
+      r.seed({ phoneSalt: SALT, phones: [{ fingerprint: phoneFingerprint(SALT, "FAKE_ONE"), appOpened: true, appState: "made", reversePorts }] });
       r.ports.set("FAKE_ONE tcp:3000", "tcp:3000").set("FAKE_ONE tcp:8081", "tcp:8081");
       const stopped = runPhoneCallTest(STOP, r.deps);
       if (fail === "throw") await assert.rejects(stopped, /broken off/);
