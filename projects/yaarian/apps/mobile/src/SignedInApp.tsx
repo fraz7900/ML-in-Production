@@ -90,7 +90,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
     () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
     [outbox, reloadFriends],
   );
-  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
+  // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
   const callLayer =
     scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
 

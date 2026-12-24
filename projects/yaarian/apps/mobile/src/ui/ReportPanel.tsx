@@ -111,8 +111,8 @@ export function SafetyPanel({
     () =>
       outbox?.onSent((request, unseen) => {
         if (latest.current[request.kind].failed === keyOf(request)) {
-          // It has worked since: the old failure is not true any more. A Block says so (D-449).
-          if (request.kind === "block") say(request, BLOCKED_TEXT);
+          // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
+          if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
           else put(request.kind, NO_LINE);
         }
         // A success nobody else acts on does here what a successful Block does here.

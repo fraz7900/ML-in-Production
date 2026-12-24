@@ -32,10 +32,11 @@ is held by the scope: the ended call says it, also after the screen is built aga
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
 
-What a failed Block says (D-363, D-449): only a 4xx answer is a refusal and keeps its own words. After a 503, another
-server error or no answer, the block may be stored, so the app says that it does not know. When `block.applied`, a late
-answer or a repeat (204) shows that it is stored, the panel that said the doubt says "Blocked.". The box drops its
-entry, and an ended call drops the doubt and the Block, so it looks as after a success. The call runtime, not the
+What a failed Block says (D-363, D-449, D-473): every Block of the signed-in app goes through the call controller, which
+only answers worked or failed, so after any failure, a refusal (400, 404, 429) included, the app says that it does not
+know. A refusal keeps its own words only where a panel sends the request itself. When `block.applied`, a late answer or
+a repeat (204) shows that the block is stored, a chat or profile panel that said the doubt says "Blocked.". The box drops
+its entry. An ended call drops the doubt and the Block without a word, written or spoken. The call runtime, not the
 component, keeps the other person's handle for the length of the call screen (`CallRuntime.peerName`, F-T-041-1041).
 
 Only the place in front speaks to a screen reader (F-T-033-721): while the call's screen is up, the open chat or the

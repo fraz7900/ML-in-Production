@@ -192,7 +192,7 @@ describe("722 a warning is spoken first and not cut off", () => {
     chat.block();
     await w.fail(1);
     await w.fail(0);
-    expect(spoken).toEqual([{ text: BLOCK_FAILED_TEXT, queue: false },{ text: OFFLINE, queue: true }]);
+    expect(spoken).toEqual([{ text: BLOCK_FAILED_TEXT, queue: false }, { text: OFFLINE, queue: true }]);
   });
 });
 

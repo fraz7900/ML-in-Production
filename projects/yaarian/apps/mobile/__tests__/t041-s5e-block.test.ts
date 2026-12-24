@@ -4,6 +4,7 @@
  */
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
+import { AccessibilityInfo } from "react-native";
 
 import { ApiError, type ApiErrorCode } from "../src/api/errors";
 import { callRuntimeFor } from "../src/calls/callScope";
@@ -46,7 +47,7 @@ function world() {
     replies.push(deferred<void>());
     return replies.at(-1)!.promise;
   });
-  const scope = new SessionScope({ api: { block } as never, bus: new EventBus() });
+  const scope = new SessionScope({ api: { block, report: block } as never, bus: new EventBus() });
   const answer = async (failure?: ApiError) => {
     if (failure === undefined) replies.at(-1)!.resolve();
     else replies.at(-1)!.reject(failure);
@@ -55,12 +56,15 @@ function world() {
   return { scope, block, answer, outbox: safetyOutboxFor(scope)! };
 }
 
-function panel(w: ReturnType<typeof world>) {
-  const mounted = mountShimmed(SafetyPanel, { api: w.scope.api, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked: jest.fn() } as never);
+function panel(w: ReturnType<typeof world>, extra: object = {}) {
+  const mounted = mountShimmed(SafetyPanel, { api: w.scope.api, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked: jest.fn(), ...extra } as never);
   mounted.render();
+  const lines = () => find(mounted.render(), (element) => element.type === Notice).map((element) => element.props.text);
   return {
     block: () => press(mounted.render(), "Block"),
-    line: () => find(mounted.render(), (element) => element.type === Notice)[0]!.props.text,
+    report: () => ["Report", "Spam or scam", "Send report"].forEach((label) => press(mounted.render(), label)),
+    lines,
+    line: () => lines()[0],
   };
 }
 
@@ -110,6 +114,31 @@ describe("T-041 S5e: a block on a profile or a chat", () => {
     screen.block();
     await w.answer();
     expect(screen.line()).toBe("Blocked.");
+  });
+});
+
+describe("T-041 S5e: what a late proof says (F-T-041-1942, 1943)", () => {
+  test("the panel of an ended call takes the doubt away without a word, written or spoken (D-473)", async () => {
+    const spoken = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+    const w = world();
+    const screen = panel(w, { blockPeer: async () => "failed", blockFailureSeen: () => true });
+    screen.block();
+    await flush();
+    spoken.mockClear();
+    w.scope.bus.publish(APPLIED);
+    expect(screen.line()).toBeNull();
+    expect(spoken).not.toHaveBeenCalled();
+    spoken.mockRestore();
+  });
+
+  test("a report that arrives late never says Blocked.", async () => {
+    const w = world();
+    const report = { targetAccountId: SAM, context: "profile", category: "spam_or_scam" } as const;
+    const screen = panel(w);
+    screen.report();
+    await w.answer(new ApiError("network", 0));
+    w.outbox.sent({ kind: "report", report });
+    expect(screen.lines()).toEqual([null, null]);
   });
 });
 

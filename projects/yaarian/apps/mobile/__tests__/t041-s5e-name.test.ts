@@ -81,6 +81,15 @@ describe("T-041 S5e: the name survives a rebuilt call screen", () => {
     expect(t.runtime.peerName({ ...shown, peerId: OTHER }, undefined)).toBeNull();
   });
 
+  test("a closed runtime forgets the name (F-T-041-1943)", () => {
+    const t = world();
+    t.ring();
+    const shown = t.runtime.controller.snapshot();
+    t.runtime.peerName(shown, "sam");
+    t.scope.close();
+    expect(t.runtime.peerName(shown, undefined)).toBeNull();
+  });
+
   test("another sign-in never gets the name", () => {
     const one = world();
     const first = one.screen(SAM);
