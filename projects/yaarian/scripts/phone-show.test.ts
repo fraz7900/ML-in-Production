@@ -207,7 +207,10 @@ const CASES: Array<[string, () => string, RegExp | null]> = [
   ["f: the lines before \"connected\" lost", () => edited((r) => {
     r.phones[1]!.lines = r.phones[1]!.lines.filter(({ line }) => !(line.c === 1 && (line.p === "ringing" || line.p === "connecting")));
   }, good()), /rule 7 .*phone 2: it is not clear that the microphone was on only during the calls/],
-  ["g: Block after 8 s", () => recordOf(shortBlock()), null],
+  ["f: \"connecting\" and \"connected\" both lost", () => edited((r) => {
+    r.phones[1]!.lines = r.phones[1]!.lines.filter(({ line }) => !(line.c === 1 && (line.p === "connecting" || line.p === "connected")));
+  }, good()), /rule 7 .*phone 2: it is not clear that the microphone was on only during the calls/],
+  ["g: Block after 8 s",() => recordOf(shortBlock()), null],
   ["h: the last reading before End without values", () => recordOf(changed(({ phones }) => {
     Object.assign(readings(phones[0]!).at(-1)!, { bytesUp: null, bytesDown: null, energy: null, up: null, down: null });
   })), null],

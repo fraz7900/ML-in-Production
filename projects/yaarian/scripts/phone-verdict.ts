@@ -145,10 +145,17 @@ function inModeTerms(phone: PhoneEvidence, facts: (phone: PhoneEvidence) => Fact
 function micTimes({ stream: { lines, gaps }, stream, calls }: PhoneEvidence): Array<{ c: number; from: Span; to: Span }> {
   const numbers = [...new Set(lines.flatMap(({ line }) => (line.c === null ? [] : [line.c])))];
   const open = numbers.flatMap((c) => {
-    const { phases, ended } = callOf(stream, c);
-    // A ring that nobody answers has no such line: the microphone stays off all through it.
+    const { all, phases, ended } = callOf(stream, c);
     const first = phases.find(({ line }) => line.p === "connecting" || line.p === "connected");
-    if (!first) return [];
+    if (!first) {
+      // A ring that nobody answers has no such line: the microphone stays off all through it. But where lines of
+      // the call are missing, "connecting" may be among them, and nothing in the call is known.
+      const [start, end] = [all[0]!, all.at(-1)!];
+      const holed = gaps.some(({ before }) => before >= start.place && before <= end.place + 1) || (start.place === 0 && start.line.n > 1);
+      const since = lines[start.place - 1]?.at.from ?? -Infinity;
+      const until = ended ? ended.at.to + RELEASE_MS : Infinity;
+      return holed ? [{ c, from: { from: since, to: Infinity }, to: { from: since, to: until } }] : [];
+    }
     // Lines lost just before "connected" may have held "connecting": since the line before them it is not known.
     const lost = first.line.p === "connected"
       && (gaps.some(({ before }) => before === first.place) || (first.place === 0 && first.line.n > 1));
