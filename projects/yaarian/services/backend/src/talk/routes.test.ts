@@ -332,6 +332,8 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   it.each([
     ["the account key", "advisory", "held", (a: User) => accountKey(a),
       (_: User, b: User) => run("UPDATE accounts SET receive_calls = false WHERE id = $1", b.accountId)],
+    ["a talk key, then a switch off", "advisory", "held", (_: User, __: string, b: User) => talkKey(b),
+      (_: User, b: User) => run("UPDATE accounts SET practice_requests = false WHERE id = $1", b.accountId)],
     ["a talk key", "advisory", "not_available", (_: User, __: string, b: User) => talkKey(b),
       (a: User, b: User) => run("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", b.accountId, a.accountId)],
     ["the old row, held by a sweep", "transactionid", "unauthorized", (_: User, old: string): [string, unknown[]] =>

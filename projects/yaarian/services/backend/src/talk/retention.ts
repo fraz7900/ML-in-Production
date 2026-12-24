@@ -9,7 +9,7 @@ export const DELETE_PORTIONS_PER_PASS = 10;
 // Ended, long enough ago by the database's clock, and never one with a call: an accepted request is left out by its
 // state, and one that a call refers to for that reason too, so that the foreign key never refuses a whole portion.
 // A row that somebody holds is left for the next pass.
-const DELETE_SQL = `DELETE FROM talk_requests WHERE id IN (SELECT r.id FROM talk_requests r
+export const DELETE_SQL = `DELETE FROM talk_requests WHERE id IN (SELECT r.id FROM talk_requests r
   WHERE r.status NOT IN ('pending', 'accepted')
     AND r.closed_at <= statement_timestamp() - $1 * interval '1 hour'
     AND NOT EXISTS (SELECT 1 FROM calls c WHERE c.talk_request_id = r.id)

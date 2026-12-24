@@ -1,11 +1,11 @@
 // T-041 S6a1b, S6a1c and S6b1 (design sections 5 and 8): asking somebody for a practice call, and answering or taking back.
-import { newOpaqueId, TalkRequestAction, TalkRequestCreate, TalkRequestId } from "@yaarian/shared";
+import { newOpaqueId, PracticeSettings, TalkRequestAction, TalkRequestCreate, TalkRequestId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { Admission, requestSignal } from "../admission.js";
 import { deadlineAfter, remainingMs } from "../auth/deadline.js";
-import { requestSession } from "../auth/routes.js";
+import { requestSession, viewer } from "../auth/routes.js";
 import { callReply } from "../calls/routes.js";
 import { lockPairKeys, lockTalkKeys, one, snapshot, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
@@ -14,6 +14,7 @@ import type { Services } from "../services.js";
 import { acceptRequest } from "./accept.js";
 import { endTalkRequest } from "./end.js";
 import { decide, readFacts, type Ask, type Decision } from "./facts.js";
+import { ownState } from "./reads.js";
 import { talkUpdated, talkView, type TalkRow } from "./view.js";
 
 // A create that waits keeps a connection of the shared pool: so only this many of one server do it at a time, the others
@@ -76,6 +77,15 @@ function storeInTime(creates: Admission, ask: Ask, services: Services) {
     (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));
 }
 
+// My own row only, as the call settings are written: a friend's foreign-key check does not delay it, a closing does.
+async function storeSettings(db: PoolClient, me: string, { requestsOn }: PracticeSettings) {
+  await lockPairKeys(db, [me], "shared");
+  const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);
+  if (own?.status !== "active") throw new HttpError(401, "unauthorized");
+  await db.query("UPDATE accounts SET practice_requests = $2 WHERE id = $1", [me, requestsOn]);
+  return ownState(db, me);
+}
+
 export function registerTalk(app: FastifyInstance, services: Services): void {
   const { pool, rate } = services;
   const creates = new Admission(CREATE_PLACES);
@@ -92,6 +102,13 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
       promptId: body.promptId, idempotencyKey: body.idempotencyKey.toLowerCase() };
     const result = await snapshot(pool, (db) => early(db, ask, services)) ?? await storeInTime(creates, ask, services);
     return reply.code(result.status).send(result.request);
+  });
+
+  app.put("/v1/me/practice", noStore, async (http) => {
+    const me = await viewer(pool, http);
+    const settings = parse(PracticeSettings, http.body);
+    await rate.check("talkSettings", me);
+    return change(pool, (db) => storeSettings(db, me, settings));
   });
 
   app.post("/v1/talk-requests/:id/actions", noStore, async (http, reply) => {
