@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "5cc53cd383a7329404ffab2e6f78096c8b2d936e",
+  "base": "16573c15e1f2f99d4d02c7c68fb68d8466bbf341",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "484e227b-c830-4f80-8efa-b420e1e302fa"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:54:19.106893+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 5cc53cd383a7329404ffab2e6f78096c8b2d936e against 16573c15, A and B including both fixes. 9 MAJOR, 2 MINOR. The record cannot reliably establish the five-second release bound. The 636be6dd..f9a589c3 hint change is right for its stated scope. Missing closing energy leaves the nearby growth fallback available, unclear dumps count once and the verdict is identified as a hint. Existing record, recorder, hint rows and selected IO tests passed, excluding the commit-making test. The report path is ignored by Git. Stand-in reproductions run from projects/yaarian with NODE_ENV=test, TMPDIR set to the absolute scratch folder, TSX_DISABLE_CACHE=1 and node --import tsx ../../data/s4-4d2-astra-r1/<probe>.mts. Assertions encode expected behavior and go red on this head. The sandbox returned EPERM for db.mts (local isolated Postgres) and gate.mts (test lock), with no dcg code. No retry outside sandbox. SQL checked against migrations 001/004 and Block transaction, no live queries verified. Partial Android source checks include [11 logcat](https://android.googlesource.com/platform/system/core/+/refs/heads/android11-mainline-conscrypt-release/logcat/logcat.cpp), [14](https://android.googlesource.com/platform/system/logging/+/refs/heads/android14-release/logcat/logcat.cpp), [15 UID formatting](https://android.googlesource.com/platform/system/logging/+/refs/heads/android15-release/liblog/logprint.cpp), [16](https://android.googlesource.com/platform/system/logging/+/refs/heads/android16-release/logcat/logcat.cpp), [adb quoting](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/commandline.cpp) and [Toybox date](https://android.googlesource.com/platform/external/toybox/+/refs/heads/main/toys/posix/date.c). Several release trees were unavailable, so compatibility across 10–16 remains unverified. No devices, real adb, Docker, Metro, LiveKit or full suite. Other reviewers' data including the prior 1411 file stayed unread per the direct instruction. Reproductions left for copying.",
+    "findings": [
+      {
+        "id": "F-T-039-1601",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-time.ts",
+        "line": 83,
+        "title": "A single observed clock setback can still put a tap three seconds on the wrong side of End",
+        "evidence": "[ordinary mistake] Fix1 §2 and D-451 require uncertainty for ambiguous stamps. A tap at 18.000 s, delivered at 21.040 after a 3 s setback at 19, gets 20.980–21.040. findLastIndex chooses the later clock interval and passedTwice only extends the upper end. In the opposite direction a sample with 800 ms outbound delay defeats the fixed 100 ms margin, placing a 10.100 s event at 7.080–7.120. Both setbacks are observed, neither is an accepted invisible clock change. Bound both ends over all possible sample intervals using measured errors, or give null.",
+        "test": "data/s4-4d2-astra-r1/time.mts (case 1601)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1602",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-io.ts",
+        "line": 80,
+        "title": "Host suspend can make a late microphone release look timely",
+        "evidence": "[ordinary mistake] Build §2 and harness rule 5 require real elapsed time. In the virtual recorder the computer sleeps 30 s during a dump. The End tap spans 9.880–9.900 and the first off observation made after 42 s spans 12.000–12.300. The final totals differ by 30 s and the phone clock is marked jumped, but nothing locates the missing 30 s in the dump or marks the interval unusable. On Linux [Node performance.now](https://raw.githubusercontent.com/nodejs/node/v24.x/src/node_perf.cc) uses [libuv](https://raw.githubusercontent.com/libuv/libuv/v1.x/src/unix/linux.c) and [CLOCK_MONOTONIC excludes suspend](https://man7.org/linux/man-pages/man3/clock_gettime.3.html). Use a suspend-aware clock or record discontinuities and invalidate affected comparisons. Simulated, no host suspended.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1602)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1603",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-time.ts",
+        "line": 86,
+        "title": "The drift allowance tests sample compatibility but does not widen the event span",
+        "evidence": "[ordinary mistake] Build §2 requires the real error. Two answers 100 s apart across missed reads have ±5 ms uncertainty. Continuous +480 then −480 ppm drift gives a 24 ms offset in the middle, within the declared 500 ppm rate. The elapsed timer follows the same oscillator. Even with lines at both ends the 50.000 s event gets 50.019–50.029. Neither a clock step nor an all-lines-wrong start is needed. Include drift uncertainty between samples when bounding the event.",
+        "test": "data/s4-4d2-astra-r1/time.mts (case 1603)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1604",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 179,
+        "title": "Foreign log traffic is counted and can announce recovery with no new evidence",
+        "evidence": "[ordinary mistake] Build §1 and the locked line format forbid counting unrelated log messages. The callback increments reader.lines and clears broken regardless of UID, prefix or deduplication. After a cable break the stand-in supplies one replay and one ordinary message from UID 10999. The second reader says 2 and announces recovery while the record still contains only the original line. A foreign message changes the saved count. Count new accepted harness lines separately from invalid ones and signal recovery on fresh evidence.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1604)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1605",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 226,
+        "title": "Ctrl-C during the calls read still starts the blocks read",
+        "evidence": "[ordinary mistake] Build §7 allows the final clock sample under fix1 §2. The server loop checks cancellation after opening but misses the wait for calls. Abort at 50 ms of a 100 ms calls query and a new SELECT count(*) FROM blocks starts after cancellation, potentially adding another query timeout. Combine the reads or recheck before the second query.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1605)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1606",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 225,
+        "title": "The record can show a standing block alongside a still accepted call that never coexisted",
+        "evidence": "[ordinary mistake] D-450 requires honest server facts for rule 6. services/backend/src/safety/routes.ts:43–67 adds the block and ends the accepted call in one transaction. Simulate its commit at 2.050 s between the two independent reads. The file shows accepted with blockStands true at 0–2.080, then ended at 2.040–4.120. Stopping after the first pair leaves the impossible state as the last evidence. Use one statement snapshot including the no-calls case, or present separately timed observations. Reproduced using a stand-in.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1606)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1607",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 155,
+        "title": "An unsuccessful device state can pass the presence check",
+        "evidence": "[ordinary mistake] present consumes only the exit status. With a successful get-state response containing offline the stand-in records a reader for 1–25 s and says to tap Start. The [adb client](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/commandline.cpp) lists multiple possible states. Require trimmed stdout equal to device, as step 1 does. This is conditional on a successful non-device reply, not verified on hardware.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1607)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1608",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 348,
+        "title": "Step 7 ignores failure to persist the crash recovery marker",
+        "evidence": "[ordinary mistake] Fix1 §5 requires --stop to warn about possible surviving readers. saveNote returns false on write failure but measureStep is still called. With the note directory read-only exactly at the Step 7 message the previous valid note has no recording flag. A crash during recording then leaves --stop without the warning at phone-test-stop.ts:324. Gate measureStep on a successful write. Exact reproduction in gate.mts uses the command test doubles and checks the note at measureStep entry. Static finding, execution stopped at EPERM acquiring the test lock before Step 7.",
+        "test": "data/s4-4d2-astra-r1/gate.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1609",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 93,
+        "title": "Rejected harness text is retained in memory for the whole recording",
+        "evidence": "[ordinary mistake] Build §1 and the locked format require invalid content to be dropped with only a count kept. For an own-UID YHARNESS1 message with an invalid name field, parseHarnessLine returns null but track.seen stores the full stamp and message before counting it. The probe finds the synthetic name in that set. No raw text appeared in the JSON or console. Drop invalid content immediately and deduplicate only valid records or retain a non-content identifier.",
+        "test": "data/s4-4d2-astra-r1/storage.mts (case 1609)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1610",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 189,
+        "title": "An existing partial file can leave a record with broader permissions",
+        "evidence": "[ordinary mistake] A fresh run normally creates a private directory and a 0600 file. With a pre-existing 0644 run.json.part, writeFileSync reuses its mode, then rename publishes a 0644 JSON file. This requires a pre-existing file the normal writer would not create. Prefer an exclusive fresh temporary file and enforce owner permissions before publishing.",
+        "test": "data/s4-4d2-astra-r1/storage.mts (case 1610)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1611",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-recorder.ts",
+        "line": 176,
+        "title": "Rounding the reconnect timestamp forward loses buffered lines",
+        "evidence": "[ordinary mistake] Build §§1 and 7 require resuming from the last line. Deliver a line stamped 1766500001.999650, end the reader and leave another stamped 1766500001.999850 in the log. The actual -T value is 1766500002.000. The stand-in applying that bound returns neither, so the record ends at n=1 without a subsequent sequence gap to reveal n=2. Round down with overlap and use deduplication. [Android logcat](https://android.googlesource.com/platform/system/logging/+/refs/heads/android16-release/logcat/logcat.cpp) parses fractional epoch times.",
+        "test": "data/s4-4d2-astra-r1/loops.mts (case 1611)",
+        "decision": null
+      }
+    ]
+  }
+}
