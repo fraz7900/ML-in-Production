@@ -6178,3 +6178,8 @@ six are the recommended options"). The operator's message, quoted:
 - **6a (D-449):** practice requests that led to no call are kept for 30 days, then deleted (S6f). The privacy notice has to say so (operator's note; goes to the list of legal texts before the first outside tester).
 - **12a (D-467):** while somebody waits, the app says: "Waiting for {name}. They may not see this right now. You can cancel at any time."
 - Also decided by the orchestrator: revision 5 of the S6 design has its fresh check (Opus acab686e: PASS, 11 MINOR, F-T-041-1781 to 1791); 1784 to 1786 go into the contract S6-0, the others into the design as [R5b].
+
+## D-470 (2026-12-24, 11:56 EST): user, relayed by the operator session: question 6 changed to b (corrects D-469)
+
+- The user's words, typed to the operator's session on 2026-12-24: "change decision of 6 to b". **6b: practice requests that led to no call are kept for 24 hours, not 30 days.** This replaces the 6a in D-469 and the note about 30 days in the privacy notice. 13a and 12a stand.
+- Nothing had been built for 6a. S6f: `TALK_REQUEST_RETENTION_HOURS` = 24, never less, because the limits "per day" and the key of a create count on 24 hours. The contract's sentence "at least 24 hours" fits both answers. Consequence, said to the user before: a complaint about pestering can no longer be checked after a day; a report that a person sends is kept as before (30 days, or longer when preserved).
