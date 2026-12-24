@@ -1,7 +1,7 @@
 /** Feeds the asker's machine a list of inputs. Shared by the tests of its slices (T-041 S7 P3). */
 import type { TalkRequest } from "@yaarian/shared";
 
-import { ASK_IDLE, next, type AskEffect, type AskInput, type AskState, type AskTimer } from "../src/practice/askMachine";
+import { ASK_IDLE, next, type AskEffect, type AskInput, type AskState, type AskTimer, type CallSlotState } from "../src/practice/askMachine";
 import type { PracticeFailure } from "../src/practice/practiceApi";
 import { FRIEND, INSTALL_ID, ME } from "./fixtures";
 
@@ -35,7 +35,9 @@ const when = (at: number | undefined) => (at === undefined ? {} : { at });
 
 export const ask: Given = { type: "ask", to: FRIEND, name: "chai_lover", language: "ur", promptId: "practice_short", key: INSTALL_ID, at: 0 };
 export const replied = (request: TalkRequest): Given => ({ type: "reply", of: "create", request });
-export const event = (request: TalkRequest): Given => ({ type: "event", request });
+export const read = (request: TalkRequest): Given => ({ type: "reply", of: "read", request });
+export const slot = (value: CallSlotState): Given => ({ type: "callSlot", slot: value });
+export const event =(request: TalkRequest): Given => ({ type: "event", request });
 export const failedCreate = (kind: Exclude<PracticeFailure["kind"], "refused">, at?: number): Given => ({
   type: "failed", of: "create", failure: { kind }, ...when(at),
 });
