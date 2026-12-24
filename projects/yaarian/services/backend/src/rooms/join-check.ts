@@ -7,6 +7,7 @@ import { callDeadline, expireCall, lockCall } from "../calls/routes.js";
 import { dbNow, lockPairKeys, one, setStatementTimeout, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
+import { openAttendance, RECORD_NEEDS_JOIN_TIME_MS } from "./attendance.js";
 import { joinRefusalReason, roomDecision } from "./eligibility.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
 import { isStaleRoom, queueRoomCleanup, type RoomInfo } from "./media.js";
@@ -111,7 +112,7 @@ interface LoggedRefusal { refusal: CallRefusalReason }
 
 // Step 3 to 5 under the call lock; no RPC runs here. Returns "outdated" when the probe no longer matches.
 async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Services, row: InboxRow,
-  snapshot: Generation, room: RoomInfo | null): Promise<JoinOutcome | "outdated" | LoggedRefusal> {
+  snapshot: Generation, room: RoomInfo | null, deadline: number): Promise<JoinOutcome | "outdated" | LoggedRefusal> {
   const { call, accounts, friendship, now } = await lockCall(db, row.room_name);
   const retained = (await readGeneration(db, call.id))!;
   if (!sameGeneration(snapshot, retained)) return "outdated";
@@ -135,6 +136,11 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   }
   if (allowed) {
     await completeRow(db, row.event_id);
+    if (call.kind === "practice") {
+      const written = deadline - joinClock.now() >= RECORD_NEEDS_JOIN_TIME_MS && await openAttendance(db,
+        { callId: call.id, accountId: party!.account_id, roomSid: row.room_sid, participantSid: row.participant_sid });
+      if (!written) services.warnAttendanceUnwritten?.();
+    }
     return "allowed";
   }
   // An ended, expired, declined, cancelled or ringing call must have no room; a bad participant of a live call
@@ -147,8 +153,26 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await otherPendingRemoval(db, row.event_id, row.room_sid, row.participant_sid);
   if (duplicate) await completeRow(db, row.event_id);
   else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
-  // A duplicate is a removal tried again, which is not logged again.
-  return call.kind === "practice" && !duplicate ? { refusal: joinRefusalReason(decision, endedHere) } : "denied";
+  return call.kind === "practice" ? { refusal: joinRefusalReason(decision, endedHere) } : "denied";
+}
+
+// One refused connection gives one `join_refused` line, however often it is decided and whether the webhook's event or
+// the sweep comes first (F-T-041-741, 742). The finished inbox row has lost its SIDs, so what was logged is remembered
+// here: in memory only, never written or logged, the oldest forgotten first. After a restart a second line is possible.
+export const MAX_LOGGED_REFUSALS = 1_000;
+const loggedRefusals = new WeakMap<Services["delivery"], Set<string>>();
+
+export function firstTime(seen: Set<string>, key: string, limit: number): boolean {
+  if (seen.has(key)) return false;
+  seen.add(key);
+  if (seen.size > limit) seen.delete(seen.values().next().value!);
+  return true;
+}
+
+export function firstRefusal(services: Pick<Services, "delivery">, { roomSid, participantSid }: RemovalTarget): boolean {
+  const seen = loggedRefusals.get(services.delivery) ?? new Set<string>();
+  loggedRefusals.set(services.delivery, seen);
+  return firstTime(seen, JSON.stringify([roomSid, participantSid]), MAX_LOGGED_REFUSALS);
 }
 
 // One step of a check. "denied" and "removal" carry the verified target in memory, so the removal that follows never
@@ -213,7 +237,7 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     await limit();
     const decide = locked.kind === "room_started" ? decideRoomStarted : decideUnderLock;
-    const decided = await decide(db, deliver, services, locked, snapshot, room);
+    const decided = await decide(db, deliver, services, locked, snapshot, room, deadline);
     if (typeof decided !== "string") return { outcome: "denied", target: targetOf(locked), refusal: decided.refusal };
     return decided === "denied" ? { outcome: decided, target: targetOf(locked) } : { outcome: decided };
   }, {
@@ -227,7 +251,9 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     // Logged only when the denial is committed.
     afterCommit: (step) => {
       phase.observeCommit();
-      if (step?.outcome === "denied" && step.refusal) services.warnJoinRefused?.(step.refusal);
+      if (step?.outcome === "denied" && step.refusal && firstRefusal(services, step.target)) {
+        services.warnJoinRefused?.(step.refusal);
+      }
     },
     detach: (dispatch) => detachCleanup(services, dispatch),
   });

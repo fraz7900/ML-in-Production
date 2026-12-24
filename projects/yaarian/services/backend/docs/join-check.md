@@ -718,3 +718,19 @@ above is the design; these notes are the decisions it refers to.
   `Content-Type: application/webhook+json`.
 - Delivery: LiveKit retries each webhook about 5 times over about 15 s, so a listener that binds this port can receive
   stale events from earlier rooms. The tests assert on the event of the room they created, never on exact inbox contents.
+
+## Implementation notes (T-041 S4c)
+- LiveKit keeps one queue for each room and retries inside it (v1.14.1, read in `livekit/protocol`
+  `webhook/resource_queue.go` and `resource_url_notifier.go`, not measured): an event that we answer 503 holds up those
+  behind it, and one that has waited more than 30 s is dropped (D-354). So `participant_left`, which now closes a practice
+  call's attendance row, is answered 204 also when that write fails.
+- `attendance_unwritten` (fixed code): an attendance row could not be opened or closed; it removes nobody, and the operator
+  checks the database if it keeps appearing (also seen for a friend call's leave, which has no row). `join_refused` with a
+  `reason`: the rule refused a practice join and the person is being removed; the operator acts only when one reason keeps
+  repeating.
+- The person comes before the record: a join with less than 1,000 ms of `JOIN_CHECK_LOCK_WAIT_MS` left writes no row and
+  logs `attendance_unwritten`, so a budget set below that writes no rows at all. The row, the leave and the closing pass
+  each give up a locked table after 250 ms. The closing pass takes at most 200 rows at a time, so that a backlog cannot
+  outgrow its time limit.
+- Accepted for M1: about 70 leaves at the same moment while `call_attendance` is locked can still cost a friend's join its
+  check, and that friend is then removed.
