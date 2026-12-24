@@ -288,3 +288,4 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 2. While this phone has never joined: an end by event, read or 403 shows no call screen; the caller gets the word "over". A block closes it without a word. After joining everything is as today.
 3. The snapshot carries the server's `createdAt` and `endsAt` of a practice call; P11 decides what "nearly used up" means.
 4. "The call ended." on the screen still counts as `talking`; an ended slot without a screen is free.
+5. **After `joinPractice` returned true the caller gets exactly one of `connected` and `over`** (finished, never connected, for whatever reason). The controller sends the "End" itself where one is needed; the caller never sends one after `over`. The asker's machine has a safety net of 25 s for the case that neither word comes, and only then sends one "End".
