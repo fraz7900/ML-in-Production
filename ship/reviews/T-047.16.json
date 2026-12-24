@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "608f522dec4e2557977cf7a0800a63dc8938da61",
+  "base": "3b388d4aba4aaf7a7aee46cf210090a86c4637a5",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "56e40a68-9096-49cc-b2a7-0590215af112"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T08:34:15.130414+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: no BLOCKER or MAJOR. Head 608f522d, object 3b388d4a..608f522d. F-T-047-341 and 342 are fixed; 182, 301, 302 and 303 still hold. One new MINOR (361): a server that wrongly answers 503 without waiting in only one or two of the three rounds is now green, and was red at 3b388d4a; one that does so in every round stays red. The time noted at every reply cannot turn a right server red as era.ts stands: the reply is noted before the server's own code goes on, the server computes each limit after that reply and sends it at once, both read the same Date.now(), and the server's budget starts before the test's count. Measured: 800 quick rounds with two checkouts and eight limits each, red 0 times; also green with BEGIN, the first or the second checkout late, and with a retry inside one deadline. The exception is the computer's clock being set back during the call (not tried, also so before). Run at the real head: the five test files that use the helpers (78 tests), backend typecheck, lint of the two changed files, all green. Faults and delays were run in a scratch copy. Not run: load rounds, full suite, scripts/check.sh, CI.",
+    "findings": [
+      {
+        "id": "F-T-047-361",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 347,
+        "title": "The offer-expiry test is green when the server wrongly answers 503 without waiting in one or two of the three rounds",
+        "evidence": "[missing context] The price of 341. A 503 before any lock in round 1 only: GREEN here (round 1 late, round 2 good), RED at 3b388d4a. The same fault in every round is red after three rounds, as is a lock cap of 15 ms instead of 1 s, but the message then begins 'this computer was too slow', followed by the true reason 'the request gave up (503) before a wait on the owner row was seen'. MINOR: only a fault that comes and goes can hide, and a right server that ran out of time gives the same answer from outside. I tried to tell them apart by time (excuse a 503 only after 900 ms): it does not help, because in these runs an error reply also came only about 2 s after the request (a 503 thrown at once was answered after about 2,010 to 2,050 ms). I know of no small repair; I recommend accepting it.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m offer F=first503 -- m oldoffer F=first503 -- m offer F=quick503 -- m oldoffer F=quick503 -- m offer F=tinyCap -- m fixoffer F=first503",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-341",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 347,
+        "title": "The offer-expiry test is red on correct code when the request's database connection comes about 2 s late",
+        "evidence": "[ordinary mistake] Connection of the first round 1,970 and 2,100 ms late: repeated ('the request gave up (503)') and green; at 3b388d4a 2,100 ms is red. Neighbour 1,900 ms: the short wait is seen, the round is late for the old reason, green. After a late first round the late-sealed expiry is still red. What the repair costs is 361.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m offer D=conn:2100 -- m oldoffer D=conn:2100 -- m offer D=conn:1970 -- m offer D=conn:1900 -- m offer F=sealLate D=conn:2100",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 23,
+        "title": "Time lost after the checkout is not counted: a reply to BEGIN 1.1 s late still hides the extra second",
+        "evidence": "[missing context] BEGIN answered 1.1 s late with the extra second: red (1,889 against 889), green with the parent's helper; the right server with the same delay is green (888 against 889). Known limit, unchanged in kind: without any delay, a barrier that starts a fresh budget at its second checkout is noticed only by a few milliseconds, red in 668 of 800 quick rounds here against 494 with the parent's helper.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m 1421 F=extraFirst D=begin:1100 -- m old1421 F=extraFirst D=begin:1100 -- m 1421 D=begin:1100 -- m reset D=begin:300 -- m compare -- m compare F=barrierFresh",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 67,
+        "title": "1421 accepts the extra second when pool checkout takes 1.1 s",
+        "evidence": "[ordinary mistake] Still holds. Checkout 1.1 s late with the extra second: red (1,887 against 887); right server: green. Retry with one deadline green, with a fresh deadline red (1,999 against 890). Slow first checkout and a fresh budget at the second: red (1,498 against 892). Slow second checkout: green. 1161 with the extra second: red (5,995 against 4,995).",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m 1421 F=extraFirst D=co1:1100 -- m 1421 D=co1:1100 -- m 1421 F=retry D=co1:1100 -- m 1421 F=retryFresh D=co1:1100 -- m reset F=barrierFresh D=co1:600 -- m reset D=co2:600 -- m 1161 F=extraFirst",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 356,
+        "title": "A server that never waits for the lock is reported as 'this computer was too slow'",
+        "evidence": "[ordinary mistake] Still holds for the reported case: a 500 before the lock is red in round 1 with 'no lock wait seen on the owner row'; a look 1.2 s late on correct code is repeated and green. A server that never waits and answers 503 is again called 'too slow' after three rounds, now with the true reason behind it: see 361.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m offer F=put500 -- m offer D=look:1200",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 353,
+        "title": "The offer-expiry test notices its old fault by a few milliseconds, and a late reply to COMMIT turns the fault green",
+        "evidence": "[ordinary mistake] Still holds, code not touched: with the reply to COMMIT 100 ms late both forms of the fault are red (by 33 and 11 ms) and correct code is green.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m offer F=sealLate D=ack:100 -- m offer F=sealAfterWait D=ack:100 -- m offer D=ack:100",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 349,
+        "title": "Offer expiry is red on correct code when the test process stands still about 1.9 s after the lock is let go",
+        "evidence": "[ordinary mistake] Still holds, code not touched: a standstill of 1.95 s is repeated and green; with the late-sealed expiry round 2 is red; a server that itself blocks the process in every round is red after three rounds.",
+        "test": "In data/t047-s5c-opus-r2: bash run.sh m offer D=after:1950 -- m offer F=sealLate D=after:1950 -- m offer F=spin",
+        "decision": null
+      }
+    ]
+  }
+}
