@@ -33,7 +33,7 @@ describe("the words of asking for a practice call", () => {
       .toEqual({ status: 503, body: { error: "internal" }, line: logged(503, "talk_insert_met_row") });
   });
 
-  it.each(["ring_sweep_failed", "talk_sweep_failed"] as const)("%s is the whole line of its warning", (code) => {
+  it.each(["ring_sweep_failed", "talk_sweep_failed", "talk_delete_failed"] as const)("%s is the whole line of its warning", (code) => {
     const lines: string[] = [];
     createLogging((line) => lines.push(line)).warnNotice(code);
     expect(lines).toEqual([`{"error":"${code}"}\n`]);

@@ -48,6 +48,7 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
   const HIDDEN: [string, (a: User, b: User) => Promise<unknown>][] = [
     ["B is in a call", async (_, b) => seedPracticeCall(suite.pool, (await people(1))[0]!.accountId, b.accountId)],
     ["B does not receive calls", (_, b) => set(b, "receive_calls = false")],
+    ["B takes no practice requests", (_, b) => set(b, "practice_requests = false")],
     ["B has quiet hours", (_, b) => set(b, `quiet_hours = jsonb_build_object('startUtcMinute',
       (extract(hour from now() at time zone 'UTC') * 60)::int, 'endUtcMinute',
       ((extract(hour from now() at time zone 'UTC') * 60)::int + 120) % 1440)`)],
@@ -190,19 +191,19 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
   it("says ready, practice_off or email_not_confirmed, the switch and the bar first", async () => {
     const [a, b, c] = await people(3);
     const reply = await get("/v1/me/practice", a);
-    expect([reply.json(), reply.headers["cache-control"]]).toEqual([{ state: "ready" }, "private, no-store"]);
+    expect([reply.json(), reply.headers["cache-control"]]).toEqual([{ state: "ready", requestsOn: true }, "private, no-store"]);
     await set(a!, "profile_set = false, receive_calls = false");
-    expect(await state(a!)).toEqual({ state: "ready" });
+    expect(await state(a!)).toMatchObject({ state: "ready" });
     await set(b!, "email_confirmed_at = NULL");
-    expect(await state(b!)).toEqual({ state: "email_not_confirmed" });
+    expect(await state(b!)).toMatchObject({ state: "email_not_confirmed" });
     await bar(b!);
-    expect(await state(b!)).toEqual({ state: "practice_off" });
+    expect(await state(b!)).toMatchObject({ state: "practice_off" });
     await bar(c!, "2000-01-01T00:00:00Z");
-    expect(await state(c!)).toEqual({ state: "ready" });
+    expect(await state(c!)).toMatchObject({ state: "ready" });
     await enable(false);
     // The switch of the other kind is not this one.
     await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'open'");
-    expect(await state(a!)).toEqual({ state: "practice_off" });
+    expect(await state(a!)).toMatchObject({ state: "practice_off" });
     await run("UPDATE call_kind_switches SET enabled = false WHERE kind = 'open'");
   });
 });

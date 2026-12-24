@@ -405,6 +405,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, 0::bigint), hashtextextended(caller, 0::bigint), '[]'::text), int8range(hashtextextended(callee, 0::bigint), hashtextextended(callee, 0::bigint), '[]'::text)])"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_pkey", cols: ["id"], predicate: null },
       { table_name: "calls", index_name: "calls_talk_request_id_key", cols: ["talk_request_id"], predicate: null },
+      { table_name: "talk_requests", index_name: "ended_talk_requests", cols: ["closed_at"], predicate: "(status <> ALL (ARRAY['pending'::text, 'accepted'::text]))" },
       { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "((status = 'pending'::text) AND (NOT held))" },
       { table_name: "talk_requests", index_name: "pending_talk_request_recipient", cols: ["recipient"], predicate: "(status = 'pending'::text)" },
       { table_name: "talk_requests", index_name: "pending_talk_request_requester", cols: ["requester"], predicate: "(status = 'pending'::text)" },

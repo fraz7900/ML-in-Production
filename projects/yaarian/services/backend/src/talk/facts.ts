@@ -12,6 +12,8 @@ import { lineBlockedSql, one, visibleProfileSql, type Db } from "../db.js";
 /** What the server holds against showing a request, beside the contract's facts. None of it is visible to the asker. */
 export interface ServerFacts {
   calleeReceivesCalls: boolean;
+  /** Their own switch "practice requests". */
+  calleeTakesRequests: boolean;
   calleeInQuietHours: boolean;
   /** The asker blocked a closed account of the other person's line (T-048 4.2). */
   askerBlockedClosedAccount: boolean;
@@ -34,6 +36,7 @@ export const FACTS: { [K in FactName]: Entry<K> } = {
   withinLimits: { hidden: true, good: true },
   eitherInLiveCall: { hidden: true, good: false },
   calleeReceivesCalls: { hidden: true, good: true },
+  calleeTakesRequests: { hidden: true, good: true },
   calleeInQuietHours: { hidden: true, good: false },
   askerBlockedClosedAccount: { hidden: true, good: false },
 };
@@ -130,6 +133,7 @@ export const FACTS_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS no
     (SELECT count(*)::int FROM sent WHERE recipient = $2 AND status <> 'accepted') AS "toThem",
     (SELECT count(*)::int FROM talk_requests WHERE recipient = $2 AND NOT held AND ${open}) AS "openForThem",
     COALESCE((SELECT receive_calls FROM them), true) AS "calleeReceivesCalls",
+    COALESCE((SELECT practice_requests FROM them), true) AS "calleeTakesRequests",
     (SELECT quiet_hours FROM them) AS "quietHours",
     ${lineBlockedSql("$2", "$1")} AS "askerBlockedClosedAccount"
   FROM t`;
@@ -142,7 +146,7 @@ const Row = z.strictObject({
   askerRestricted: flag, askedRestricted: flag, askerConfirmed: flag, askedConfirmed: flag, askerHasLanguage: flag,
   askedHasLanguage: flag, callerDeclaredAdult: flag, calleeDeclaredAdult: flag, eitherSuspended: flag, blockedEitherWay: flag,
   otherReachable: flag, askerInLiveCall: flag, askedInLiveCall: flag, openRequest: flag, askedByThem: flag, today: count,
-  toThem: count, openForThem: count, calleeReceivesCalls: flag, quietHours: QuietHours.nullable(), askerBlockedClosedAccount: flag,
+  toThem: count, openForThem: count, calleeReceivesCalls: flag, calleeTakesRequests: flag, quietHours: QuietHours.nullable(), askerBlockedClosedAccount: flag,
 });
 
 export function toFacts(input: unknown, limits: Limits): Facts {
@@ -169,6 +173,7 @@ export function toFacts(input: unknown, limits: Limits): Facts {
         && row.openForThem < limits.TALK_OPEN_FOR_RECIPIENT,
       eitherInLiveCall: row.askerInLiveCall || row.askedInLiveCall,
       calleeReceivesCalls: row.calleeReceivesCalls,
+      calleeTakesRequests: row.calleeTakesRequests,
       calleeInQuietHours: isWithinQuietHours(row.quietHours, row.utcMinute),
       askerBlockedClosedAccount: row.askerBlockedClosedAccount,
     },

@@ -101,6 +101,7 @@ describe.skipIf(skipDbTests)("the facts in the database (requires compose)", { t
         VALUES ($1, $2, $3, $4, now(), now() + interval '1 minute')`, newOpaqueId("call"), friendship, caller.id, b.id);
     }],
     ["B does not receive calls", (_, b) => set(b, "receive_calls = false")],
+    ["B takes no practice requests", (_, b) => set(b, "practice_requests = false")],
     ["B has quiet hours", (_, b) => set(b, `quiet_hours = jsonb_build_object('startUtcMinute', (extract(hour from now() at time zone 'UTC') * 60)::int,
         'endUtcMinute', ((extract(hour from now() at time zone 'UTC') * 60)::int + 120) % 1440)`)],
     ["B is barred", (_, b) => bar(b)],

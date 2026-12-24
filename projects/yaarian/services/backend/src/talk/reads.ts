@@ -33,9 +33,14 @@ async function single(db: Db, me: string, id: string) {
   return talkView(row);
 }
 
-async function ownState(db: Db, me: string) {
-  const row = await one<{ kindEnabled: boolean; restricted: boolean; emailConfirmed: boolean }>(db, ownBarSql("$1"), [me]);
-  return PracticeOwnState.parse({ state: ownBar(row!.kindEnabled, row!)?.code ?? "ready" });
+/** What `GET` and `PUT /v1/me/practice` answer: the bar that holds for me, and my own switch. */
+export async function ownState(db: Db, me: string): Promise<PracticeOwnState> {
+  const row = await one<{ kindEnabled: boolean; restricted: boolean; emailConfirmed: boolean; requestsOn: boolean }>(db,
+    `SELECT own.*, a.practice_requests AS "requestsOn" FROM accounts a, (${ownBarSql("$1")}) AS own
+      WHERE a.id = $1 AND a.status = 'active'`, [me]);
+  // No longer active since the sign-in was checked (F-T-048-142).
+  if (!row) throw new HttpError(401, "unauthorized");
+  return PracticeOwnState.parse({ state: ownBar(row.kindEnabled, row)?.code ?? "ready", requestsOn: row.requestsOn });
 }
 
 export function registerTalkReads(app: FastifyInstance, { pool }: Services): void {
