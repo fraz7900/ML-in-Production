@@ -44,14 +44,14 @@ describe.skipIf(skipDbTests)("how many requests a person is shown in a day (requ
       made.map((user) => user.accountId));
     return made;
   }
-  // `count` requests of `from` to `to`, made `age` ago and, unless pending, ended then.
-  const rows = (from: User, to: User, count: number, over: { status?: string; held?: boolean; age?: string } = {}) => {
-    const { status = "declined", held = false, age = "1 second" } = over;
+  // `count` requests of `from` to `to`, made `age` ago and, unless pending, ended then or `ended` ago.
+  const rows = (from: User, to: User, count: number, over: { status?: string; held?: boolean; age?: string; ended?: string } = {}) => {
+    const { status = "declined", held = false, age = "1 second", ended = age } = over;
     return run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status, held, idempotency_key,
       created_at, expires_at, closed_at) SELECT 'treq_' || replace(gen_random_uuid()::text, '-', ''), 'practice', $1, $2,
       'en', 'practice_short', $4::text, $5, gen_random_uuid()::text, now() - $6::interval,
-      now() - $6::interval + interval '1 minute', CASE WHEN $4::text <> 'pending' THEN now() - $6::interval END
-      FROM generate_series(1, $3::int)`, from.accountId, to.accountId, count, status, held, age);
+      now() - $6::interval + interval '1 minute', CASE WHEN $4::text <> 'pending' THEN now() - $7::interval END
+      FROM generate_series(1, $3::int)`, from.accountId, to.accountId, count, status, held, age, ended);
   };
   const ask = (from: User, to: User, role: Role = s.role("ask")) => s.send(role, "POST", "/v1/talk-requests", from,
     { kind: "practice", language: "en", promptId: "practice_short", to: to.accountId, idempotencyKey: randomUUID() });
@@ -70,7 +70,7 @@ describe.skipIf(skipDbTests)("how many requests a person is shown in a day (requ
     expect(await isHeld(await ask(a!, b!))).toBe(true);
   });
 
-  it.each([["held ones", { held: true }, false], ["ones of 24 hours ago", { age: "24 hours" }, false],
+  it.each([["held ones", { held: true }, false], ["ones made 24 hours ago, ended since", { age: "24 hours 1 minute", ended: "23 hours 59 minutes" }, false],
     ["ones of almost 24 hours ago", { age: "23 hours 59 minutes" }, true]] as const)("counts %s: %o %s", async (_, over, counts) => {
     const [a, b, c] = await people(3);
     await rows(c!, b!, 29);
