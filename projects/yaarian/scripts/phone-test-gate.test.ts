@@ -12,6 +12,7 @@ import { likeAdb } from "./phone-adb-double.js";
 import { createDefaultDeps } from "./phone-call-test-deps.js";
 import { ADB_CLEANUP_TIMEOUT_MS, defaultExecAdb, runPhoneCallTest, type PhoneCallTestDeps } from "./phone-call-test.js";
 import { readRunNote, writeRunNote, type RunNote } from "./phone-test-cleanup.js";
+import { trackAdb } from "./phone-test-guard.js";
 import { APP_PACKAGE, phoneFingerprint, prepareAppOnPhone, type ExecResult } from "./phone-test-phones.js";
 import { startMetroProcess } from "./phone-test-servers.js";
 
@@ -602,5 +603,13 @@ describe("the launch and the install as Android answers them", () => {
     assert.equal((await deps.execAdb(fake, ["-s", "FAKE_ONE", "install", "a.apk"])).ok, true);
     assert.equal((await deps.execAdb(fake, ["-s", "FAKE_ONE", "reverse", "--list"])).timedOut, true);
     assert.equal((await defaultExecAdb(fake, ["devices"], 5_000)).timedOut, undefined);
+    // A shorter limit is the caller's own wish: the same words without one have the general limit.
+    const slow = createDefaultDeps({ notePath: "unused", expectedApkSha256: "hash", adbCallTimeoutMs: 20_000 });
+    assert.equal((await slow.execAdb(fake, ["-s", "FAKE_ONE", "reverse", "--list"], 100)).timedOut, true);
+    assert.equal((await slow.execAdb(fake, ["-s", "FAKE_ONE", "reverse", "--list"])).ok, true);
+    // The command's list of adb calls that are still out hands the limit on.
+    const asked: Array<number | undefined> = [];
+    await trackAdb(async (_adb, _args, limitMs) => (asked.push(limitMs), ok())).exec("adb", [], 7);
+    assert.deepEqual(asked, [7]);
   });
 });

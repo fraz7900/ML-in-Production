@@ -69,6 +69,8 @@ describe("the clocks", () => {
     const moved = [sample(0, 3_000), sample(10_000, 3_000), sample(20_000, 6_500)];
     assert.deepEqual(clockJumps(moved), [{ from: 10_000, to: 20_000 }]);
     assert.equal(lineSpans(off, moved)[1], null);
+    // Two answers a little apart, within what a clock may drift in 10 s, are no jump.
+    assert.deepEqual(clockJumps([sample(0, 0), sample(10_000, 43)]), []);
     // A clock that only runs fast has drifted, not jumped.
     const slow = Array.from({ length: 40 }, (_, i) => sample(i * 10_000, 3_000 + i * 2));
     assert.deepEqual([clockJumps(slow), clockDrifted(slow)], [[], true]);
@@ -95,6 +97,18 @@ describe("the clocks", () => {
         if (name === "steady" && c > 20_100 && c < 110_000) assert.ok(at && at.to - at.from <= 100, `${c}`);
       }
     }
+  });
+
+  it("lets a line reach its arrival when a set-back makes the phone's clock pass its stamp twice", () => {
+    // No line of this app start is from before the set-back, so nothing else can widen it (F-T-039-1701).
+    for (const [by, at] of [[3_000, 21_000], [60_000, 71_000]] as const) {
+      const samples = Array.from({ length: 13 }, (_, i) => sample(i * 10_000, i * 10_000 + 20 < at ? 0 : -by));
+      const lines = [1, 2, 3].map((n) => line(at + n * 500, n, { ahead: -by, start: at }));
+      holds(lines, lineSpans(lines, samples), by + 100);
+    }
+    // A line that had arrived before the set-back can have been is not widened, whatever its stamp.
+    const early = [line(18_000, 1)];
+    holds(early, lineSpans(early, [sample(0, 0), sample(10_000, 0), sample(20_000, 0), sample(30_000, -3_000)]), 100);
   });
 
   it("widens a line that the log stamped late, measured anew after each start of the app", () => {
