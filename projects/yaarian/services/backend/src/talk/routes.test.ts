@@ -2,6 +2,7 @@
 // locks and seen in pg_locks. A role whose name starts with `slow` waits, between its facts and its INSERT, for the key
 // that the test holds (a trigger of this suite); one named `empty` gets no row back from its INSERT.
 import { randomUUID } from "node:crypto";
+import { request as httpRequest } from "node:http";
 
 import { newOpaqueId, TalkRequest } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,8 +29,11 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     await run("CREATE TRIGGER test_park_talk BEFORE INSERT ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_talk()");
   }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
+  // A prefix for each test, so that the limit of registrations for each minute counts one test only.
+  let scenarios = 0;
+  const scenario = () => new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, {}, undefined, logged.log);
   beforeEach(() => {
-    s = new PairLockScenario(suite, {}, undefined, logged.log);
+    s = scenario();
     events = [];
     const send = Delivery.prototype.event;
     vi.spyOn(Delivery.prototype, "event").mockImplementation(function (this: Delivery, accounts, body, ...rest) {
@@ -52,13 +56,13 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   const ask = (from: User, to: User | string, key?: string, role: Role = s.role("ask")) =>
     s.send(role, "POST", "/v1/talk-requests", from, choice(to, key));
   // A stored request of one minute, `age` old.
-  async function stored(from: User, to: User, over: { status?: string; held?: boolean; age?: string } = {}) {
-    const { status = "pending", held = false, age = "1 second" } = over;
+  async function stored(from: User, to: User, over: { status?: string; held?: boolean; age?: string; key?: string } = {}) {
+    const { status = "pending", held = false, age = "1 second", key = randomUUID() } = over;
     const id = newOpaqueId("treq");
     await run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status, held, idempotency_key,
       created_at, expires_at, closed_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $4::text, $5, $6,
       now() - $7::interval, now() - $7::interval + interval '1 minute', CASE WHEN $4::text <> 'pending' THEN now() END)`,
-    id, from.accountId, to.accountId, status, held, randomUUID(), age);
+    id, from.accountId, to.accountId, status, held, key, age);
     return id;
   }
   const statusOf = async (id: string) => (await run("SELECT status FROM talk_requests WHERE id = $1", id)).rows[0]!.status;
@@ -264,6 +268,117 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
       const replies = await Promise.all([ask(a, b, undefined, s.role("quick")), ask(b, a, undefined, s.role("ask"))]);
       expect(replies.map((reply) => reply.statusCode).sort(), `round ${i / 2}`).toEqual([201, 409]);
     }
+  });
+
+  // How long the longest wait of a role has lasted, from pg_locks; 0 if it waits for nothing.
+  const waitedMs = async (role: Role) => Number((await run(`SELECT COALESCE(max(extract(epoch FROM
+    clock_timestamp() - l.waitstart) * 1000), 0) AS ms FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+    WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows[0]!.ms);
+  const rowLock = (id: string): [string, unknown[]] => ["SELECT id FROM talk_requests WHERE id = $1 FOR UPDATE", [id]];
+  const accountKey = (who: User): [string, unknown[]] =>
+    ["SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [who.accountId]];
+
+  // Test 7: whatever a create waits for, it reads the facts afterwards.
+  it.each([
+    ["the account key", "advisory", "held", (a: User) => accountKey(a),
+      (_: User, b: User) => run("UPDATE accounts SET receive_calls = false WHERE id = $1", b.accountId)],
+    ["a talk key", "advisory", "not_available", (_: User, __: string, b: User) => talkKey(b),
+      (a: User, b: User) => run("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", b.accountId, a.accountId)],
+    ["the old row, held by a sweep", "transactionid", "unauthorized", (_: User, old: string): [string, unknown[]] =>
+      ["UPDATE talk_requests SET status = 'expired', closed_at = now() WHERE id = $1", [old]],
+    (a: User) => run("DELETE FROM sessions WHERE account_id = $1", a.accountId)],
+    ["the old row, held by a cancel", "transactionid", "practice_off", (_: User, old: string): [string, unknown[]] =>
+      ["UPDATE talk_requests SET status = 'cancelled', closed_at = now() WHERE id = $1", [old]],
+    (a: User) => run("INSERT INTO call_kind_restrictions (account_id, kind) VALUES ($1, 'practice')", a.accountId)],
+  ] as const)("counts what changes while it waits for %s", async (_, locktype, expected, lock, change) => {
+    const [a, b, c] = await people(3);
+    const old = await stored(a!, c!, { age: "2 minutes" });
+    const gate = await holder([lock(a!, old, b!)]);
+    const role = s.role("ask");
+    const asking = await s.park(role, () => ask(a!, b!, undefined, role));
+    expect((await waitingFor(role)).map((row) => row.locktype)).toEqual([locktype]);
+    await change(a!, b!);
+    await gate.release();
+    const reply = await asking.promise;
+    if (expected === "held") expect(await count("requester = $1 AND status = 'pending' AND held", a!.accountId)).toBe(1);
+    else expect(reply.json()).toEqual({ error: expected });
+  });
+
+  // Test 7b. The 2 s are read off the reply; the waits that are passed meanwhile are read from pg_locks.
+  it("gives up after 2 s, writes nothing, and lets a later ask of the same person through", async () => {
+    const [a, b, c, d] = await people(4);
+    const old = await stored(a!, c!, { age: "2 minutes" });
+    await holder([rowLock(old)]);
+    const [stuck, later, key] = [s.role("stuck"), s.role("later"), randomUUID()];
+    const from = performance.now();
+    const first = await s.park(stuck, () => ask(a!, b!, key, stuck));
+    await s.until("the first ask has waited", async () => await waitedMs(stuck) > 500);
+    const second = s.start(() => ask(d!, b!, undefined, later));
+    const reply = await first.promise;
+    const took = performance.now() - from;
+    expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
+    expect(took).toBeGreaterThan(1_900);
+    expect(took).toBeLessThan(2_900);
+    expect((await second.promise).statusCode).toBe(201);
+    expect(await count("requester = $1 AND id <> $2", a!.accountId, old)).toBe(0);
+    await s.finish();
+    s = scenario();
+    expect((await ask(a!, b!, key)).statusCode).toBe(201);
+  });
+
+  it("has 2 s for all its waits together", async () => {
+    const [a, b, c] = await people(3);
+    const old = await stored(a!, c!, { age: "2 minutes" });
+    const [key, row] = [await s.hold(s.role("holder"), [talkKey(b!)]), await s.hold(s.role("sweeper"), [rowLock(old)])];
+    const role = s.role("ask");
+    const from = performance.now();
+    const asking = await s.park(role, () => ask(a!, b!, undefined, role));
+    await s.until("it has waited for the key", async () => await waitedMs(role) > 1_200);
+    await key.release();
+    expect((await asking.promise).statusCode).toBe(503);
+    expect(performance.now() - from).toBeLessThan(2_900);
+    await row.release();
+  });
+
+  // Test 7c.
+  it("keeps only three creates of a server on a connection, and leaves the rest of the server free", async () => {
+    const [a, b, c, friend, ...others] = await people(14);
+    const old = await stored(a!, c!, { age: "2 minutes" });
+    const key = randomUUID();
+    await stored(friend!, c!, { key });
+    await holder([rowLock(old)]);
+    const role = s.role("ask");
+    const asks = [await s.park(role, () => ask(a!, b!, undefined, role))];
+    for (const other of others) asks.push(s.start(() => ask(other, b!, undefined, role)));
+    await s.until("two more wait for the person asked", async () => (await s.blockedBackends(role)).length === 3);
+    const from = performance.now();
+    expect((await s.send(role, "GET", "/v1/me/profile", c!)).statusCode).toBe(200);
+    // A repeat and a refused person take no place.
+    expect((await ask(friend!, c!, key, role)).statusCode).toBe(200);
+    expect((await ask(c!, newOpaqueId("acct"), undefined, role)).statusCode).toBe(409);
+    expect(performance.now() - from).toBeLessThan(500);
+    expect((await s.blockedBackends(role)).length).toBe(3);
+    const replies = await Promise.all(asks.map(async (asking) => (await asking.promise).statusCode));
+    expect(replies.filter((status) => status !== 503 && status !== 201)).toEqual([]);
+    expect(replies[0]).toBe(503);
+  });
+
+  it("lets a server shut down while creates wait, for a place or a lock", async () => {
+    const [b, ...askers] = await people(6);
+    await holder([talkKey(b!)]);
+    const role = s.role("ask");
+    const url = `${await role.app.listen({ port: 0, host: "127.0.0.1" })}/v1/talk-requests`;
+    // `agent: false`: a connection of its own for each, closed after the reply, so that none is kept open afterwards.
+    const post = (asker: User) => new Promise<number>((resolve, reject) => {
+      const body = JSON.stringify(choice(b!));
+      httpRequest(url, { method: "POST", agent: false, headers: { authorization: `Bearer ${asker.sessionToken}`,
+        "content-type": "application/json", "content-length": Buffer.byteLength(body) } },
+      (reply) => { reply.resume(); reply.on("end", () => resolve(reply.statusCode!)); }).on("error", reject).end(body);
+    });
+    const asks = askers.map((asker) => s.start(() => post(asker)));
+    await s.until("three wait for the lock", async () => (await s.blockedBackends(role)).length === 3);
+    await role.app.close();
+    expect(await Promise.all(asks.map((asking) => asking.promise))).toEqual(askers.map(() => 503));
   });
 
   it("answers 503 and logs its own word when the insert gives no row", async () => {

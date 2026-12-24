@@ -1,9 +1,10 @@
-// T-041 S6a1b (design sections 5 and 8): asking somebody for a practice call. The 3 places and the 2 s limit of section 8
-// come with S6a1c.
+// T-041 S6a1b and S6a1c (design sections 5 and 8): asking somebody for a practice call.
 import { newOpaqueId, TalkRequestCreate } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
+import { Admission, requestSignal } from "../admission.js";
+import { deadlineAfter, remainingMs } from "../auth/deadline.js";
 import { requestSession } from "../auth/routes.js";
 import { lockPairKeys, lockTalkKeys, one, snapshot, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
@@ -12,7 +13,12 @@ import type { Services } from "../services.js";
 import { decide, readFacts, type Ask, type Decision } from "./facts.js";
 import { talkUpdated, talkView, type TalkRow } from "./view.js";
 
-type Refusal = Extract<Decision, { kind: "refuse" }>;
+// A create that waits keeps a connection of the shared pool: so only this many of one server do it at a time, the others
+// wait without one, and for each the whole, from the wait for a place to the COMMIT, has this much time.
+const CREATE_PLACES = 3;
+const CREATE_BUDGET_MS = 2_000;
+
+type Refusal =Extract<Decision, { kind: "refuse" }>;
 const STATUS: Partial<Record<Refusal["code"], number>> = {
   unauthorized: 401, invalid_request: 400, day_limit: 429, person_limit: 429,
 };
@@ -61,6 +67,13 @@ async function askWithinKeys(db: PoolClient, deliver: Deliver, ask: Ask, { confi
 
 export function registerTalk(app: FastifyInstance, services: Services): void {
   const { pool, rate } = services;
+  const creates = new Admission(CREATE_PLACES);
+  // Beyond the time: 503, and the same key may be sent again. Nothing is stored then, unless it ran out in the COMMIT.
+  const store = (ask: Ask) => {
+    const deadline = deadlineAfter(CREATE_BUDGET_MS);
+    return creates.run("create", requestSignal(), deadline, () =>
+      change(pool, (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));
+  };
   const noStore = { onRequest: async (_: unknown, reply: { header(name: string, value: string): unknown }) => {
     reply.header("cache-control", "private, no-store");
   } };
@@ -72,8 +85,7 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
     await rate.check("talkRequests", session.accountId);
     const ask: Ask = { me: session.accountId, to: body.to, tokenHash: session.tokenHash, language: body.language,
       promptId: body.promptId, idempotencyKey: body.idempotencyKey.toLowerCase() };
-    const result = await snapshot(pool, (db) => early(db, ask, services))
-      ?? await change(pool, (db, deliver) => askWithinKeys(db, deliver, ask, services));
+    const result = await snapshot(pool, (db) => early(db, ask, services)) ?? await store(ask);
     return reply.code(result.status).send(result.request);
   });
 }

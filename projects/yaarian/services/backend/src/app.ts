@@ -56,7 +56,8 @@ const WEBHOOK_HOST = "127.0.0.1";
 // on it: the pass 1, this sweep 1, the notice jobs 2, the loop that ends what may not go on 1, the loop for abandoned calls 1
 // when its switch is on, join checks, the room sweep, and the webhook's own writes, above all the leaves. So more can be
 // wanted than there are: the first five of these alone can want 6 (F-T-041-1744). Whoever gets no connection within 2.5 s
-// (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it. The ring sweep comes again a second later. The loop that ends what may not
+// (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it; a join check that gets none in JOIN_CHECK_LOCK_WAIT_MS (5 s) removes the
+// person who joined, which the measurement of D-422 should count. The ring sweep comes again a second later. The loop that ends what may not
 // go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
