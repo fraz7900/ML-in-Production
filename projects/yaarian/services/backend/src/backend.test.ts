@@ -722,7 +722,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const otherWatch = reverse ? wa : wb;
       await expect.poll(() => blockerWatch.events.filter((event) => event.type === "block.applied")).toHaveLength(1);
       await expect.poll(() => otherWatch.events.some((event) =>
-        event.type === "call.ended" && event.callId === next.id && event.reason === "ended")).toBe(true);
+        event.type === "call.ended" && event.callId === next.id && event.reason === "hangup")).toBe(true);
       expect(otherWatch.events.filter((event) => event.type === "block.applied")).toEqual([]);
       expect(wc.events).toEqual([]);
       expect(roomsDeleted).toContain(next.id);
