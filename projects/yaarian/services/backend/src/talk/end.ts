@@ -96,12 +96,14 @@ const SWEEP_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now),
       OR ${inCall("r.requester")}
       OR (NOT r.held AND ${inCall("r.recipient")})
       OR ${inCall("r.recipient", " AND c.accepted_at > r.created_at")})
+      AND ($1::text[] IS NULL OR r.requester = ANY($1) OR r.recipient = ANY($1))
     ORDER BY r.id LIMIT 100 FOR UPDATE OF r SKIP LOCKED)
   UPDATE talk_requests r SET status = CASE WHEN due.over THEN 'expired' ELSE 'withdrawn_call' END,
     closed_at = GREATEST((SELECT now FROM t), r.created_at) FROM due WHERE r.id = due.id RETURNING r.*`;
 
-export async function sweepTalkRequests({ pool, delivery }: Services): Promise<void> {
+/** Each second for everybody, and right after a yes for its two people (`of`). */
+export async function sweepTalkRequests({ pool, delivery }: Services, of?: string[]): Promise<void> {
   await change(pool, async (db, deliver) => {
-    for (const row of (await db.query<TalkRow>(SWEEP_SQL)).rows) tellEnd(deliver, delivery, row);
+    for (const row of (await db.query<TalkRow>(SWEEP_SQL, [of ?? null])).rows) tellEnd(deliver, delivery, row);
   });
 }

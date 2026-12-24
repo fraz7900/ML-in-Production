@@ -185,6 +185,7 @@ export function buildApp(options: Options = {}) {
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnBlockRoomClose: () => logging.warnNotice("block_room_close_failed"),
+    warnTalkSweep: () => logging.warnNotice("talk_sweep_failed"),
     warnJoinRefused: logging.warnJoinRefused,
     warnAttendanceUnwritten: logging.warnAttendanceUnwritten,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,

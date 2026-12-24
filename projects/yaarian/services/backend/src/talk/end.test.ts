@@ -138,9 +138,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     expect(await statuses([act(undefined, id, "cancel"), act(undefined, "x", "cancel")])).toEqual([401, 401]);
     const mismatch = s.send(s.role("act"), "POST", `/v1/talk-requests/${id}/actions`, a,
       { requestId: newOpaqueId("treq"), action: "cancel" });
-    // `accept` is not there yet: the same answer as for any word that is no action.
-    expect(await statuses([act(a, "x", "cancel"), mismatch, act(b, id, "accept"), act(b, id, "ignore")]))
-      .toEqual([400, 400, 400, 400]);
+    expect(await statuses([act(a, "x", "cancel"), mismatch, act(b, id, "ignore")])).toEqual([400, 400, 400]);
     const none = [await act(stranger, id, "cancel"), await act(stranger, id, "decline"), await act(a, id, "decline"),
       await act(b, id, "cancel"), await act(a, newOpaqueId("treq"), "cancel")];
     expect([none[0]!.statusCode, none[0]!.json()]).toEqual([404, { error: "not_found" }]);
@@ -264,9 +262,9 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     expect(list.map((item) => item.id).filter((id) => id !== own)).toEqual([]);
     const unknown = newOpaqueId("treq");
     const replies = async (id: string) =>
-      [await get(`/v1/talk-requests/${id}`, b!), await act(b!, id, "decline"), await act(b!, id, "cancel")].map(bare);
+      [await get(`/v1/talk-requests/${id}`, b!), await act(b!, id, "decline"), await act(b!, id, "cancel"),
+        await act(b!, id, "accept")].map(bare);
     expect(await replies(held)).toEqual(await replies(unknown));
-    expect((await act(b!, held, "accept")).statusCode).toBe(400);
     expect(told(held).filter((account) => account === b!.accountId)).toEqual([]);
   });
 
