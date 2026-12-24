@@ -3,16 +3,17 @@
 import { randomUUID } from "node:crypto";
 
 import { newOpaqueId } from "@yaarian/shared";
+import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "./app.js";
 import { endLiveCall, type EndOptions } from "./calls/end.js";
-import { lockCall } from "./calls/routes.js";
+import { finishCall, lockCall, type CallRow } from "./calls/routes.js";
 import { transact } from "./db.js";
 import type { Deliver } from "./delivery.js";
 import { idleMedia } from "./pair-lock-harness.js";
 import type { Services } from "./services.js";
-import { callPeople } from "./test-call-ends.js";
+import { callPeople, type Person } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)", { timeout: 30_000 }, () => {
@@ -30,8 +31,8 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
     "SELECT state, end_kind, ended_at FROM calls WHERE id = $1", [id])).rows[0]!;
   const cleanups = async (id: string) => (await suite.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [id])).rowCount;
 
-  // One transaction with endLiveCall; what it queued for after the commit is collected here instead of being run.
-  async function end(id: string, options: EndOptions, earlier = 0) {
+  // One transaction on the locked call; what it queued for after the commit is collected here instead of being run.
+  async function locked(id: string, act: (db: PoolClient, deliver: Deliver, services: Services, call: CallRow, now: Date) => Promise<unknown>) {
     const jobs: Array<() => unknown> = [];
     const required: Array<() => unknown> = [];
     const sent: unknown[] = [];
@@ -44,11 +45,13 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
     } } as unknown as Services;
     await transact(suite.pool, async (db) => {
       const { call, now } = await lockCall(db, id);
-      await endLiveCall(db, deliver, services, call, new Date(now.getTime() - earlier), options);
+      await act(db, deliver, services, call, now);
     });
     for (const job of jobs) await job();
     return { sent, closes: required.length };
   }
+  const end = (id: string, options: EndOptions, earlier = 0) => locked(id, (db, deliver, services, call, now) =>
+    endLiveCall(db, deliver, services, call, new Date(now.getTime() - earlier), options));
   const calls = {
     ringing: () => people.friendCall("ringing"),
     accepted: () => people.friendCall("accepted"),
@@ -80,12 +83,20 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
       }
     });
 
-  it("a ring that runs out between the look at it and the write is expired, with one missed call", async () => {
-    const call = await calls["ring run out"]();
-    const { sent } = await end(call.id, { cause: "hangup", by: call.caller.accountId, closeRoom: "now" }, 600_000);
-    expect((await row(call.id)).state).toBe("expired");
-    expect(sent.map((body) => (body as { type?: string; kind?: string }).type ?? (body as { kind: string }).kind))
-      .toEqual(["call.expired", "call.expired", "call.missed"]);
+  it.each(["now", "later"] as const)("a ring that runs out between the look and the write is expired, one missed call (%s)",
+    async (closeRoom) => {
+      const call = await calls["ring run out"]();
+      const { sent, closes } = await end(call.id, { cause: "hangup", by: call.caller.accountId, closeRoom }, 600_000);
+      expect((await row(call.id)).state).toBe("expired");
+      expect([closes, await cleanups(call.id)]).toEqual([closeRoom === "now" ? 1 : 0, 1]);
+      expect(sent.map((body) => (body as { type?: string; kind?: string }).type ?? (body as { kind: string }).kind))
+        .toEqual(["call.expired", "call.expired", "call.missed"]);
+    });
+
+  it("finishCall without a cause records a practice call as lost", async () => {
+    const call = await calls.practice();
+    await locked(call.id, (db, deliver, services, fresh) => finishCall(db, deliver, services, fresh, "ended"));
+    expect(await row(call.id)).toMatchObject({ state: "ended", end_kind: "lost" });
   });
 
   it.each(["cancel", "decline"] as const)("%s of a ring that runs out under the request still answers 409 ring_expired", async (name) => {
@@ -110,16 +121,33 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
     expect(stored.ended_at === null).toBe(expected.end_kind === null);
   });
 
-  it("a block ends the open talk request of the pair: withdrawn, or expired when its time was over", async () => {
-    for (const [age, status] of [[1, "withdrawn_block"], [10, "expired"]] as const) {
-      const [a, b] = [await people.person(), await people.person()];
-      const id = newOpaqueId("treq");
-      await suite.pool.query(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, idempotency_key,
-        created_at, expires_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $5,
-        now() - $4 * interval '1 minute', now() - $4 * interval '1 minute' + interval '5 minutes')`, [id, b.accountId, a.accountId, age, randomUUID()]);
-      await people.block(a, b);
-      expect((await suite.pool.query("SELECT status, closed_at IS NOT NULL AS closed FROM talk_requests WHERE id = $1", [id])).rows)
-        .toEqual([{ status, closed: true }]);
-    }
+  const talkRequest = async (from: Person, to: Person, minutesOld = 1, status = "pending") => {
+    const id = newOpaqueId("treq");
+    await suite.pool.query(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, idempotency_key,
+      created_at, expires_at, status, closed_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $5,
+      now() - $4 * interval '1 minute', now() - $4 * interval '1 minute' + interval '5 minutes', $6::text,
+      CASE WHEN $6::text <> 'pending' THEN now() END)`, [id, from.accountId, to.accountId, minutesOld, randomUUID(), status]);
+    return id;
+  };
+  const stored = async (ids: string[]) => (await suite.pool.query<{ status: string; closed_at: Date | null }>(
+    "SELECT status, closed_at FROM talk_requests WHERE id = ANY($1) ORDER BY id", [ids])).rows;
+
+  // An age below zero: the request is stamped after the block, as after a clock step.
+  it.each([["the other's", 1, "withdrawn_block"], ["an overdue", 10, "expired"], ["the blocker's own", 1, "withdrawn_block"],
+    ["a future-stamped", -1, "withdrawn_block"]] as const)("a block ends %s talk request of the pair", async (which, age, status) => {
+    const [a, b] = [await people.person(), await people.person()];
+    const [from, to] = which === "the blocker's own" ? [a, b] : [b, a];
+    const id = await talkRequest(from, to, age);
+    expect((await people.block(a, b)).statusCode).toBe(204);
+    expect(await stored([id])).toEqual([{ status, closed_at: expect.any(Date) }]);
+  });
+
+  it("a block leaves the pair's closed talk request and both people's requests with third people as they were", async () => {
+    const [a, b, c, d] = [await people.person(), await people.person(), await people.person(), await people.person()];
+    const others = [await talkRequest(a, c), await talkRequest(d, a), await talkRequest(b, c), await talkRequest(d, b),
+      await talkRequest(b, a, 1, "declined")];
+    const before = await stored(others);
+    expect((await people.block(a, b)).statusCode).toBe(204);
+    expect(await stored(others)).toEqual(before);
   });
 });

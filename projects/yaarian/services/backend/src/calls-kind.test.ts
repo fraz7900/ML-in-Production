@@ -277,7 +277,7 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     expect((await act(a, seeded.callId, "end")).statusCode).toBe(200);
   });
 
-  it("ends practice calls by planned end (time_up) and by block (lost), freeing both people", async () => {
+  it("ends practice calls by planned end (time_up) and by block (blocked), freeing both people", async () => {
     const [a, b, c, d] = await s.users(4) as [User, User, User, User];
     const [ab, bc, ad] = [await s.callEnabled(a, b), await s.callEnabled(b, c), await s.callEnabled(a, d)];
     const setup = s.role("setup");

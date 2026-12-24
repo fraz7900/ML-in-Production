@@ -7,6 +7,7 @@ import { Pool } from "pg";
 import { registerAdmission } from "./admission.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
+import { startMustEnd } from "./calls/must-end.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
@@ -169,6 +170,15 @@ export function buildApp(options: Options = {}) {
     closing = true;
     occupancyClosed = occupancyLoop?.close();
   });
+  // The loop that ends what may not go on (T-041 S5c1). Stopping it is the first thing a close does, so this hook stays
+  // above registerEvents: its preClose can wait on a hanging connection (F-T-041-862).
+  let closeRequested = false;
+  let mustEnd: ReturnType<typeof startMustEnd> | undefined;
+  let mustEndClosed: Promise<void> | undefined;
+  app.addHook("preClose", async () => {
+    closeRequested = true;
+    mustEndClosed = mustEnd?.close();
+  });
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
@@ -261,6 +271,8 @@ export function buildApp(options: Options = {}) {
       if (maintenanceServices.occupancy && !closing) {
         occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
       }
+      // A late onReady hook can run after the close began (F-T-041-1082).
+      if (!closeRequested) mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
     });
   }
   app.addHook("onClose", async () => {
@@ -274,6 +286,7 @@ export function buildApp(options: Options = {}) {
     await ringSweep;
     await sweep?.close();
     await occupancyClosed;
+    await mustEndClosed;
     await webhook?.close();
     await removals.close();
     redis.disconnect();
