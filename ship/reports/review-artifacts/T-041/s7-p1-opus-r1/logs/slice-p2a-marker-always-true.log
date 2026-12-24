@@ -1,0 +1,148 @@
+
+FAULT APPLIED p2a-marker-always-true
+FAULT APPLIED p2a-marker-always-true
+FAULT APPLIED p2a-marker-always-true
+FAIL __tests__/practiceCallApi.test.ts
+  ● practice call requests › accept reads a call with a field of a newer server and drops it
+
+    expect(received).resolves.toStrictEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "acceptedByThisSession": undefined,
+    +   "acceptedByThisSession": true,
+        "call": Object {
+          "callee": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+          "caller": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "endsAt": "2026-12-16T12:30:00.000Z",
+
+      46 |     const { api } = harness({ ...practiceCall, note: "from a newer server" });
+      47 |     const { kind, ...rest } = practiceCall;
+    > 48 |     await expect(run(api)).resolves.toStrictEqual({ call: { kind, ...rest }, acceptedByThisSession: undefined });
+         |                                     ^
+      49 |   });
+      50 |
+      51 |   it.each([true, false, undefined])("keeps the marker %s as it came", async (marker) => {
+
+      at Object.toStrictEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toStrictEqual (__tests__/practiceCallApi.test.ts:48:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceCallApi.test.ts:49:4)
+
+  ● practice call requests › get reads a call with a field of a newer server and drops it
+
+    expect(received).resolves.toStrictEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "acceptedByThisSession": undefined,
+    +   "acceptedByThisSession": true,
+        "call": Object {
+          "callee": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+          "caller": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "endsAt": "2026-12-16T12:30:00.000Z",
+
+      46 |     const { api } = harness({ ...practiceCall, note: "from a newer server" });
+      47 |     const { kind, ...rest } = practiceCall;
+    > 48 |     await expect(run(api)).resolves.toStrictEqual({ call: { kind, ...rest }, acceptedByThisSession: undefined });
+         |                                     ^
+      49 |   });
+      50 |
+      51 |   it.each([true, false, undefined])("keeps the marker %s as it came", async (marker) => {
+
+      at Object.toStrictEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toStrictEqual (__tests__/practiceCallApi.test.ts:48:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceCallApi.test.ts:49:4)
+
+  ● practice call requests › end reads a call with a field of a newer server and drops it
+
+    expect(received).resolves.toStrictEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "acceptedByThisSession": undefined,
+    +   "acceptedByThisSession": true,
+        "call": Object {
+          "callee": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+          "caller": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "endsAt": "2026-12-16T12:30:00.000Z",
+
+      46 |     const { api } = harness({ ...practiceCall, note: "from a newer server" });
+      47 |     const { kind, ...rest } = practiceCall;
+    > 48 |     await expect(run(api)).resolves.toStrictEqual({ call: { kind, ...rest }, acceptedByThisSession: undefined });
+         |                                     ^
+      49 |   });
+      50 |
+      51 |   it.each([true, false, undefined])("keeps the marker %s as it came", async (marker) => {
+
+      at Object.toStrictEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toStrictEqual (__tests__/practiceCallApi.test.ts:48:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceCallApi.test.ts:49:4)
+
+  ● practice call requests › keeps the marker false as it came
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      52 |     const reply = marker === undefined ? practiceCall : { ...practiceCall, acceptedByThisSession: marker };
+      53 |     const view = await harness(reply).api.accept(REQUEST_ID);
+    > 54 |     expect(view.acceptedByThisSession).toBe(marker);
+         |                                        ^
+      55 |     expect(view.call).not.toHaveProperty("acceptedByThisSession");
+      56 |   });
+      57 |
+
+      at toBe (__tests__/practiceCallApi.test.ts:54:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● practice call requests › keeps the marker undefined as it came
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: undefined
+    Received: true
+
+      52 |     const reply = marker === undefined ? practiceCall : { ...practiceCall, acceptedByThisSession: marker };
+      53 |     const view = await harness(reply).api.accept(REQUEST_ID);
+    > 54 |     expect(view.acceptedByThisSession).toBe(marker);
+         |                                        ^
+      55 |     expect(view.call).not.toHaveProperty("acceptedByThisSession");
+      56 |   });
+      57 |
+
+      at toBe (__tests__/practiceCallApi.test.ts:54:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       5 failed, 338 passed, 343 total
+Snapshots:   0 total
+Time:        6.105 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

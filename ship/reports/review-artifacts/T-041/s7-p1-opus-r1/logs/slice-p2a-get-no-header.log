@@ -1,0 +1,30 @@
+
+FAULT APPLIED p2a-get-no-header
+FAULT APPLIED p2a-get-no-header
+FAULT APPLIED p2a-get-no-header
+FAIL __tests__/practiceCallApi.test.ts
+  ● practice call requests › sends the marked view's header: 1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2"
+    Received: undefined
+
+      40 |     expect(seen).toHaveLength(1);
+      41 |     expect(seen[0]).toMatchObject({ method, path, body });
+    > 42 |     expect(seen[0]!.headers["Call-View"]).toBe("2");
+         |                                           ^
+      43 |   });
+      44 |
+      45 |   it.each(requests)("%s reads a call with a field of a newer server and drops it", async (_name, run) => {
+
+      at toBe (__tests__/practiceCallApi.test.ts:42:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 342 passed, 343 total
+Snapshots:   0 total
+Time:        7.541 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

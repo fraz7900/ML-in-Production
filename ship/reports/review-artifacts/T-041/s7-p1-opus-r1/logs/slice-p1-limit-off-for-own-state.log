@@ -1,0 +1,32 @@
+
+FAULT APPLIED p1-limit-off-for-own-state
+FAULT APPLIED p1-limit-off-for-own-state
+FAULT APPLIED p1-limit-off-for-own-state
+FAIL __tests__/practiceApi.test.ts
+  ● a request without an answer › own state is broken off after 10 s, not before
+
+    expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has type:  string
+    Received has value: "open"
+
+      154 |     await jest.advanceTimersByTimeAsync(1);
+      155 |     expect(PRACTICE_ANSWER_LIMIT_MS).toBe(10_000);
+    > 156 |     expect(settled).toMatchObject({ code: "network", status: 0 });
+          |                     ^
+      157 |     expect(seen[0]!.init.signal!.aborted).toBe(true);
+      158 |   });
+      159 |
+
+      at toMatchObject (__tests__/practiceApi.test.ts:156:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 342 passed, 343 total
+Snapshots:   0 total
+Time:        8.806 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

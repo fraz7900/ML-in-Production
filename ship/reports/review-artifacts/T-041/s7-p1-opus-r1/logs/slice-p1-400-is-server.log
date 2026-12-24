@@ -1,0 +1,39 @@
+
+FAULT APPLIED p1-400-is-server
+FAULT APPLIED p1-400-is-server
+FAULT APPLIED p1-400-is-server
+FAIL __tests__/practiceApi.test.ts
+  ● how a failed request is judged › 400 {"error":"invalid_request"} is {"kind":"failed"}
+
+    expect(received).resolves.toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "server",
+      }
+
+      128 |     [204, undefined, { kind: "unreadable" }],
+      129 |   ])("%i %j is %j", async (status, body, expected) => {
+    > 130 |     await expect(failed(status, body)).resolves.toEqual(expected);
+          |                                                 ^
+      131 |   });
+      132 |
+      133 |   it("keeps the status of a 503", async () => {
+
+      at Object.toEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toEqual (__tests__/practiceApi.test.ts:130:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceApi.test.ts:131:4)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 342 passed, 343 total
+Snapshots:   0 total
+Time:        4.654 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

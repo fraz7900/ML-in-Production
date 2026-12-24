@@ -1,0 +1,13 @@
+
+FAULT APPLIED p1-one-text-for-two-words
+FAULT APPLIED p1-one-text-for-two-words
+FAULT APPLIED p1-one-text-for-two-words
+FAULT APPLIED p1-one-text-for-two-words
+FAULT APPLIED p1-one-text-for-two-words
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 77 passed, 77 total
+Tests:       10 todo, 1247 passed, 1257 total
+Snapshots:   0 total
+Time:        12.117 s
+Ran all test suites related to files matching src/viewmodel/errorText.ts.

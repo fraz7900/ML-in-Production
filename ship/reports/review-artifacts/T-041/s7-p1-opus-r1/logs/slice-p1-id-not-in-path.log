@@ -1,0 +1,101 @@
+
+FAULT APPLIED p1-id-not-in-path
+FAULT APPLIED p1-id-not-in-path
+FAULT APPLIED p1-id-not-in-path
+FAULT APPLIED p1-id-not-in-path
+FAULT APPLIED p1-id-not-in-path
+FAIL __tests__/practiceCallApi.test.ts
+  ● practice call requests › sends the marked view's header: 0
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        "body": Object {
+          "action": "accept",
+          "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        },
+        "method": "POST",
+    -   "path": "/v1/talk-requests/treq_TTTTTTTTTTTTTTTTTTTTTT/actions",
+    +   "path": "/v1/talk-requests/actions",
+      }
+
+      39 |     await run(api);
+      40 |     expect(seen).toHaveLength(1);
+    > 41 |     expect(seen[0]).toMatchObject({ method, path, body });
+         |                     ^
+      42 |     expect(seen[0]!.headers["Call-View"]).toBe("2");
+      43 |   });
+      44 |
+
+      at toMatchObject (__tests__/practiceCallApi.test.ts:41:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceApi.test.ts
+  ● requests › sends decline with the id in the path and in the body
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        "body": Object {
+          "action": "decline",
+          "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        },
+        "method": "POST",
+    -   "path": "/v1/talk-requests/treq_TTTTTTTTTTTTTTTTTTTTTT/actions",
+    +   "path": "/v1/talk-requests/actions",
+      }
+
+      77 |     const { api, seen } = harness(() => jsonResponse(talkRequest));
+      78 |     await api.act(ID, action);
+    > 79 |     expect(seen[0]).toMatchObject({ method: "POST", path: `/v1/talk-requests/${ID}/actions`, body: { requestId: ID, action } });
+         |                     ^
+      80 |   });
+      81 |
+      82 |   it("drops a field of a newer server from a request, and logs nothing", async () => {
+
+      at toMatchObject (__tests__/practiceApi.test.ts:79:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● requests › sends cancel with the id in the path and in the body
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        "body": Object {
+          "action": "cancel",
+          "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        },
+        "method": "POST",
+    -   "path": "/v1/talk-requests/treq_TTTTTTTTTTTTTTTTTTTTTT/actions",
+    +   "path": "/v1/talk-requests/actions",
+      }
+
+      77 |     const { api, seen } = harness(() => jsonResponse(talkRequest));
+      78 |     await api.act(ID, action);
+    > 79 |     expect(seen[0]).toMatchObject({ method: "POST", path: `/v1/talk-requests/${ID}/actions`, body: { requestId: ID, action } });
+         |                     ^
+      80 |   });
+      81 |
+      82 |   it("drops a field of a newer server from a request, and logs nothing", async () => {
+
+      at toMatchObject (__tests__/practiceApi.test.ts:79:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       3 failed, 340 passed, 343 total
+Snapshots:   0 total
+Time:        6.465 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

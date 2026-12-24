@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "24c032f8e604a5a620b04d15902838fc5a0fdbc4",
+  "base": "467b360bc37e9e3f26bd411be55d92a83effa5e1",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "fe794acb-c2fd-414e-8919-b47c2f6e0e01"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T21:55:24.257129+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P1, 467b360b..24c032f8, checked at 788df73f: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-041-2101 to 2103). 467b360b is the plain merge of 9338b127 and 39b974ee: git merge-tree gives the same tree (89b1e5e7), and packages/shared is the same as at the server's 01622cff. Paths, methods, bodies and replies of the five requests agree with the server, read route by route; the client was tried with 24 replies (status and body) and with every state of a request. A 401 of our own server closes the session's scope before the caller hears it and becomes `failed`; a foreign 401 signs nobody out and becomes `no_answer`, also when its body hangs. No error text and no log holds an id, a name, a key or a piece of a reply. Key: v4 only, null when the source fails, and then nothing is sent. The switch is off and nothing in src uses the new adapter. Of 12 faults of my own in P1 code its tests notice 5; the other 7 are in 2102. All app tests once, alone, at 788df73f: 166 suites, 2338 passed, 10 todo; app and backend typecheck, full lint and the shared package's 376 tests pass. Not tried: a real server, a phone, check.sh.",
+    "findings": [
+      {
+        "id": "F-T-041-2101",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 205,
+        "title": "The practice row `act` replaces the friend call's row `act`, so three tests of accept, decline, cancel and end of friend calls no longer run",
+        "evidence": "[ordinary mistake] ALL_REPLIES spreads CALL_REPLIES and then PRACTICE_REPLIES into one object. Both have the key `act`, so the friend's case is lost without a word. With the friend's `act` read through a plain union (unknown fields are then not dropped, D-260), the file as it was at 467b360b has three red tests for `act`; the file at 788df73f is all green. P2a saw the danger for its own names and prefixed them, but not for this one, so its sentence `No friend-call test changed` is not quite true of the stack. MINOR, because the app's code is right and callApi.test.ts still notices this fault (4 red tests). What is lost altogether for the friend's `act` in this file: a missing or wrong-typed field is refused, and nothing is written to the console.",
+        "test": "data/t041-s7-p1-opus-r1: fault friend-act-union in faults.cjs; from apps/mobile `node <folder>/run-faults.cjs slice friend-act-union` is green, the same fault with BASE_TEST=1 and jest.config.cjs is red; logs/slice-friend-act-union.log, logs/related-friend-act-union.log. Fix: prefix the practice rows as P2a does (`practice act`), and let a test compare the number of rows with the sum of the tables.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceApi.test.ts",
+        "line": 109,
+        "title": "Seven faults leave all tests green: 401, other 4xx, logging on failure, mixed-up texts, a list of one",
+        "evidence": "[ordinary mistake] The code is right in all seven; each fault was also run against every test of the app that imports the file. (1) 401 judged as `no_answer`: P3 would then repeat a create with a dead sign-in; there is no row for 401. (2) 403, 408, 413 and 426 judged as `server`: only 400 is in the table. (3) and (4) console.warn with status and word of a failure, or with a whole refused reply (ids of both people): the log test covers two successful reads, and the lint has no rule against console. (5) the texts of `day_limit` and `person_limit` swapped, (6) `practice_off` with the text of `not_available`: the test is named `has a text of its own` but only compares with the text of `internal`. (7) a list of at most one item: no test reads two.",
+        "test": "Faults p1-401-is-no-answer, p1-other-4xx-is-server, p1-logs-the-failure, p1-logs-a-refused-reply, p1-limit-texts-swapped, p1-one-text-for-two-words, p1-list-of-one in data/t041-s7-p1-opus-r1/faults.cjs; logs/slice-*.log and logs/related-*.log. Fix: rows for our own 401, a foreign 401 and 426; the console spies around a refused reply and a failure; the five texts written out in a table; a list with two items.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 59,
+        "title": "One request with a later sentence or kind makes the whole list unreadable for an installed app",
+        "evidence": "[missing context] TalkRequestList is all or nothing. With one item whose promptId or kind this app does not know, list() ends as `unreadable`, although the other items are good. D-260 covers new fields only, so no rule is broken, and today's server sends neither. It matters later: when a fourth sentence is added, one request from a newer app hides every card from a person with an older app for as long as it is open, and an asker who is `unsure` cannot find their own request, because that phase waits until the list has answered. The friend request list has the same form.",
+        "test": "data/t041-s7-p1-opus-r1/probes/s7.probe.test.ts, `one item of a later kind or sentence makes the whole list unreadable`. No change needed in this slice. To decide before the first new sentence or the kind `open`: either the list drops an item it cannot read, or the server sends new values only to apps that know them.",
+        "decision": null
+      }
+    ]
+  }
+}

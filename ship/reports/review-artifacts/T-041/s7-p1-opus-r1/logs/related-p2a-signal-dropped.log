@@ -1,0 +1,13 @@
+
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 100 passed, 100 total
+Tests:       10 todo, 1767 passed, 1777 total
+Snapshots:   0 total
+Time:        13.716 s
+Ran all test suites related to files matching src/calls/callApi.ts.

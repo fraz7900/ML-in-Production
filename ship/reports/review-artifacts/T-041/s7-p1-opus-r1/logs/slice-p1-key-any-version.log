@@ -1,0 +1,53 @@
+
+FAULT APPLIED p1-key-any-version
+FAULT APPLIED p1-key-any-version
+FAIL __tests__/practiceApi.test.ts
+  ● the request key › is none when the source gives no UUID, and then nothing is sent
+
+    expect(received).toBeNull()
+
+    Received: "not-a-uuid"
+
+      177 |   ])("is none when the source %s, and then nothing is sent", async (_name, source) => {
+      178 |     const key = newRequestKey(source);
+    > 179 |     expect(key).toBeNull();
+          |                 ^
+      180 |     const { api, seen } = harness(() => jsonResponse(talkRequest, 201));
+      181 |     await expect(api.create({ ...choice, idempotencyKey: key })).rejects.toThrow();
+      182 |     expect(seen).toHaveLength(0);
+
+      at toBeNull (__tests__/practiceApi.test.ts:179:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceApi.test.ts:183:4)
+
+  ● the request key › is none when the source gives another version, and then nothing is sent
+
+    expect(received).toBeNull()
+
+    Received: "11111111-1111-1111-8111-111111111111"
+
+      177 |   ])("is none when the source %s, and then nothing is sent", async (_name, source) => {
+      178 |     const key = newRequestKey(source);
+    > 179 |     expect(key).toBeNull();
+          |                 ^
+      180 |     const { api, seen } = harness(() => jsonResponse(talkRequest, 201));
+      181 |     await expect(api.create({ ...choice, idempotencyKey: key })).rejects.toThrow();
+      182 |     expect(seen).toHaveLength(0);
+
+      at toBeNull (__tests__/practiceApi.test.ts:179:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceApi.test.ts:183:4)
+
+FAULT APPLIED p1-key-any-version
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 341 passed, 343 total
+Snapshots:   0 total
+Time:        6.252 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

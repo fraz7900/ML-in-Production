@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "788df73f883295641e6bd3615ad65ac2cd04ddf3",
+  "base": "24c032f8e604a5a620b04d15902838fc5a0fdbc4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "fe794acb-c2fd-414e-8919-b47c2f6e0e01"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T21:55:24.347787+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P2a, 24c032f8..788df73f: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-041-2111 to 2113). accept, get and end agree with the server at 01622cff: path, method, body, the exact header `Call-View: 2`, and the reply TalkCallView with the marker on an accepted call only. The refusals of the accept end in the same words as those of the create (24 replies tried). The room token of a practice call comes from the same route with the same reply form, so no new method is needed. A friend call is refused by the practice adapter and the other way round; unknown fields are dropped; the marker is kept as it came. Friend calls: createCallApi, matchesIdentity and the running code of CallReads are unchanged; a slot without a friendship matches no friend call. Nothing in src uses the new adapter or matchesPracticeIdentity yet. Of 5 faults of my own the tests notice 4; the fifth is 2111. All app tests once, alone: 166 suites, 2338 passed, 10 todo; typecheck and lint pass. Not tried: a real server, a phone, CallReads with a practice view at run time (P2b is its first user).",
+    "findings": [
+      {
+        "id": "F-T-041-2111",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceCallApi.test.ts",
+        "line": 33,
+        "title": "No test notices when the practice adapter does not hand the caller's signal to fetch",
+        "evidence": "[ordinary mistake] With withSignal made empty in createPracticeCallApi, every test of the app that imports callApi.ts stays green. The code is right: my probe sees the same signal in fetch for accept, get and end. It matters because CallReads says of its `fetch` that it `must carry the signal`, and because the accept has no other way to be broken off (2112).",
+        "test": "Fault p2a-signal-dropped in data/t041-s7-p1-opus-r1/faults.cjs; logs/slice-p2a-signal-dropped.log, logs/related-p2a-signal-dropped.log; probe `the practice adapters hand the caller's signal to fetch`. Fix: take that probe over as a test.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+        "line": 69,
+        "title": "The accept has no limit of 10 s of its own, and nothing says that the caller must set one",
+        "evidence": "[missing context] Section 6 of the plan gives the break-off after 10 s to the requests of practiceApi.ts, `action` among them. The accept moved to P2a, whose brief does not mention the limit. An accept without a signal is still open after 120 s, while a cancel ends after 10 s. The plan's rule for `Yes` (section 2.2, rule 3) needs `10 s in all`, so P6 can set it with the signal, as CallReads does for reads. Nobody calls the accept yet, therefore MINOR. The danger is that P6 reads in P1's text that a request with no answer is broken off after 10 s and relies on it.",
+        "test": "data/t041-s7-p1-opus-r1/probes/s7.probe.test.ts, `an accept without a signal has no limit of its own; a cancel has 10 s`. Fix: one sentence at PracticeCallApi and in the text of the pull request, and a line in the brief of P6.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2113",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+        "line": 104,
+        "title": "A stray edit in a line of the friend calls: `RoomTokenErrorKind =\"http\"`",
+        "evidence": "[ordinary mistake] The space after `=` was lost in a line that has nothing to do with this slice. No effect; the lint does not see it. The same diff group leaves a double blank line in unknownFields.test.ts where ALL_REPLIES stood.",
+        "test": "git diff 24c032f8 788df73f -- projects/yaarian/apps/mobile/src/calls/callApi.ts. Fix: put the space back.",
+        "decision": null
+      }
+    ]
+  }
+}

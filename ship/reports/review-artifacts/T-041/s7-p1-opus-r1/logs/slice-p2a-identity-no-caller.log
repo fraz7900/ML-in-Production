@@ -1,0 +1,27 @@
+
+FAULT APPLIED p2a-identity-no-caller
+FAULT APPLIED p2a-identity-no-caller
+FAIL __tests__/practiceCallApi.test.ts
+  ● which call a practice call is › is not this call: {"callerId":"acct_AAAAAAAAAAAAAAAAAAAAAA"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      92 |     { calleeId: FRIEND },
+      93 |   ])("is not this call: %j", (other) => {
+    > 94 |     expect(matchesPracticeIdentity(practiceCall, { ...expected, ...other })).toBe(false);
+         |                                                                              ^
+      95 |   });
+      96 |
+      97 |   it("is never taken for a friend call", () => {
+
+      at toBe (__tests__/practiceCallApi.test.ts:94:78)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 342 passed, 343 total
+Snapshots:   0 total
+Time:        4.113 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.

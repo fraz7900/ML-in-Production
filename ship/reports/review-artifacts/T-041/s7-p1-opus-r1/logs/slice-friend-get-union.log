@@ -1,0 +1,66 @@
+
+FAULT APPLIED friend-get-union
+FAULT APPLIED friend-get-union
+FAULT APPLIED friend-get-union
+FAIL __tests__/unknownFields.test.ts
+  ● getCall reply › parses as before with extra keys at every depth, and keeps no trace of them
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a dropped key named like private data › getCall reply writes nothing to the console, accepted or refused
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every schema the app reads can be handled › getCall uses only handled constructs, and its fixture reaches every object
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "$: unsupported plain union",
+    + ]
+
+      551 |     await run(clientFor(reply));
+      552 |     expect(spy).toHaveBeenCalledTimes(1);
+    > 553 |     expect(gaps(spy.mock.calls[0]![0], reply)).toEqual([]);
+          |                                                ^
+      554 |   });
+      555 |
+      556 |   it.each(eventRows)("$name uses only handled constructs, and its fixture reaches every object", ({ frame }) => {
+
+      at toEqual (__tests__/unknownFields.test.ts:553:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       3 failed, 340 passed, 343 total
+Snapshots:   0 total
+Time:        5.027 s
+Ran all test suites matching practiceApi.test|practiceCallApi.test|unknownFields.test.
