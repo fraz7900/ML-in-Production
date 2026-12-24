@@ -4,7 +4,7 @@ Each reader works alone, from the run's record file. `npx tsx scripts/phone-call
 
 **For each rule and each phone write PASS, FAIL or NOT KNOWN.** NOT KNOWN: the thing was not seen, a line or a dump is missing or not understood, or a time span could fall on either side of a limit. NOT KNOWN is not passed. **The run passes only if both readers pass every rule; where they disagree, it is not passed.**
 
-First look at the "clock" row: if a phone's clock jumped, its widest line time is over 1.5 s, or lines have no known time, a rule that hangs on such a time near a limit is NOT KNOWN. Then at the "reading" row: no lines of the app while the log was read means the app wrote nothing; while the log was not read, or where the row says "not recorded", nobody looked, and what is missing is NOT KNOWN. The long call is the first one that was connected, the call with Block the last.
+First look at the "clock" row: if a phone's clock jumped, its widest line time is over 1.5 s, or lines have no known time, a rule that hangs on such a time near a limit is NOT KNOWN. Then at the "reading" row: it shows the stretches in which the log was read, and why each ended ("ended by us": Ctrl-C; "cable": the phone did not answer; "ended by itself": the reader stopped). Between stretches nobody looked, and what is missing is NOT KNOWN. No lines of the app while the log was read means the app wrote nothing, with one limit: a reader can stay on and go deaf, which looks the same. So where a phone's lines stop while its dumps show that the call goes on, what is missing is NOT KNOWN. The long call is the first one that was connected, the call with Block the last.
 
 | Rule | PASS means | Table row |
 |---|---|---|
@@ -30,3 +30,5 @@ First look at the "clock" row: if a phone's clock jumped, its widest line time i
 - What the database showed "already at the first look" may have been so long before it.
 - Which phone's dumps are whose cannot be checked from the file.
 - "port mappings lost" or "dumps failed" mean a cable was out: say what of the call it covers.
+- A phone's clock that was set back while its log was not being read can lose the lines of that break. They show only as "lines lost".
+- "with local changes" after the program's name (first line): what ran differs from that commit. Say so with your result.

@@ -12,7 +12,7 @@ function phone(index: 1 | 2) {
   const track: Track = newTrack({ index, serial: "SERIAL", androidVersion: "14", apiLevel: "34", abi: "a" });
   track.uid = 10_234;
   track.samples.push({ at: 0, phone: EPOCH, offset: { from: EPOCH, to: EPOCH } });
-  const push = (at: number, rest: object) => void track.lines.push({ stamp: EPOCH + at, line: { v: 1, n: track.lines.length + 1, t: at, ...rest } as never });
+  const push = (at: number, rest: object) => void track.lines.push({ stamp: EPOCH + at, arrived: at, line: { v: 1, n: track.lines.length + 1, t: at, ...rest } as never });
   return {
     track,
     phase: (at: number, p: string, c: number | null = null) => push(at, { k: "phase", p, c, why: null }),
@@ -53,10 +53,8 @@ describe("what the person sees during the recording", () => {
     assert.deepEqual(at(200_000), []);
   });
 
-  it("says when a phone does not answer and when it answers again, and when nothing of a phone can be read", () => {
+  it("says when a phone does not answer and when it answers again, and leaves a missing line to the recorder", () => {
     const [one, two] = [phone(1), phone(2)];
-    two.track.uid = undefined;
-    one.phase(1_000, "start");
     const tell = liveLines(0);
     const at = (now: number) => tell([one.track, two.track], now);
     for (const from of [5_000, 5_200]) takeDump(one.track, { from, to: from + 20 }, { failed: "no answer" });
@@ -68,8 +66,7 @@ describe("what the person sees during the recording", () => {
     assert.deepEqual(at(9_400), ["Phone 1 answers again."]);
     takeDump(one.track, { from: 10_000, to: 15_000 }, { failed: "no answer in time" });
     assert.equal(at(15_100).length, 1);
-    const late = at(31_000);
-    assert.deepEqual(late, ["Phone 2: no line of the app can be read yet. Tap Start on it; if you did, this phone cannot be judged: press Ctrl-C and start again."]);
-    assert.deepEqual(at(60_000), []);
+    // No line of either phone has come: the recorder says so itself, once.
+    assert.deepEqual([at(31_000), at(60_000)], [[], []]);
   });
 });

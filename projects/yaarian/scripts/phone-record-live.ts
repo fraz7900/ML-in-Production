@@ -2,7 +2,6 @@
 import type { Track } from "./phone-record.js";
 
 const STATUS_EVERY_MS = 30_000;
-const NO_LINE_AFTER_MS = 30_000;
 /** After the call with Block the record holds enough (15 s after each end). */
 const AFTER_END_MS = 15_000;
 const FAILED_DUMPS_MEAN_GONE = 3;
@@ -56,12 +55,6 @@ export function liveLines(start: number): (tracks: readonly Track[], now: number
 
   return (tracks, now) => {
     const lines = tracks.flatMap(cable);
-    if (now - start >= NO_LINE_AFTER_MS) {
-      for (const track of tracks.filter((of) => of.lines.length === 0)) {
-        const { index } = track.phone;
-        lines.push(...once(`unread ${index}`, `Phone ${index}: no line of the app can be read yet. Tap Start on it; if you did, this phone cannot be judged: press Ctrl-C and start again.`));
-      }
-    }
     if (tracks.every((track) => phase(track, "ready") && lastCall(track) === null)) {
       lines.push(...once("ready", tracks.length === 1 ? "The phone is ready." : "Both phones are ready. Tap Call on one and Accept on the other."));
     }
