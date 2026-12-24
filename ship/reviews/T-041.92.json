@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "4326f222a1371451898865cffc9e35c403e5b5e4",
+  "base": "f96cd1d45c8a13959d165cb5263d3834be6823f8",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "06d512cc-fa3f-4cec-b067-d840a9322ad6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-24T18:01:25.267412+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus second review, round 1, of T-041 S5g at 4326f222 (merge ada85256 = f96cd1d4 + 5406ee07, and ada85256..4326f222). No BLOCKER, no MAJOR; three new MINOR (1841 to 1843; 1843 is pre-existing). All 14 small points are fixed. (1) Conflicts: both sides' tests, behaviour and sentences are there once. The README numbers were measured again: with answers of 1.6 s a block is stored at 4.85 s and answered at 9.65 s, with 1.9 s at 3.83 s and 9.54 s. (2) Orders with real server code and a stand-in for LiveKit: repair, then the other person's token request or hang-up, then the closing, with and without a block behind it; a held row with block and closing in both orders, accepted and ringing; 40 rounds of repair, closing, two blocks, token, hang-up or accept or cancel, two loop passes and the ring sweep together; 60 calls of closed accounts over three pages with three rows held. No deadlock, one end for each call, nobody told twice, nothing half stored, no live call left over. (3) 1661: after HeldTooLong the time never comes back, so the pause is right; a removal that fails for another reason is still counted (backend.test.ts notices the opposite), and the alert by age works during pauses. (4) Pool: six is the right count and the must-end loop does what the comment says, but the comment leaves out that a join without a connection removes the person (1842). Harmless while calls are off, because there is then no call to join or to end. To decide before calls go on (D-422): the size of the maintenance pool, or connections of their own for join checks and the must-end loop, measured with slow LiveKit answers, all loops, the room sweep, joins and leaves together. (5) Of 14 deliberate faults 12 turn a test red. The two others stay green as they should: the twin tests without the must-end loop (this proves 1742 and 1761), and one incomplete fault of mine for 1741, whose complete form is red. Cosmetic, no finding: a space is missing in '=>Promise<void>' at calls-held-row.test.ts:340. Not checked: the full suite, the app, a real LiveKit, the second half of 1745 (it is about the text of the P2 pull request).",
+    "findings": [
+      {
+        "id": "F-T-041-1841",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "The README does not say that a closing, too, waits behind a request that waits for the repaired row, and can then answer 503",
+        "evidence": "[missing context] Line 56 says of a closing beside a room repair only that the loop ends the call a few seconds later. Line 116 explains for a block that it does wait when another request for the call already waits for the row. The same holds for a closing: that request holds the old account's key shared, and the closing needs it exclusive. Measured with a hang-up of the other person waiting behind the repair: LiveKit answers of 1.6 s, closing 201 after 4.85 s; 1.7 s, closing 503 after 5.07 s (twice); 1.9 s, 201 after 3.85 s. After the 503 the old account is active and unchanged, and asking again gives 201, so nothing is lost. Meanwhile the closing holds the key (0, 0), so the replacement of a stranger's account waited just as long (5.1 s). Line 54 says in general that a registration gives up after 5 seconds and waits for whatever the old account is doing, so this is a missing link, not a false sentence. One half-sentence in line 56 is enough.",
+        "test": "data/t041-s5g-opus-r1/orders.test.ts, 'a %s waits behind a repair ...' (green; it prints the times)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 57,
+        "title": "The comment says who gets no connection 'fails and logs it'; a join that gets none removes the allowed person from the call",
+        "evidence": "[missing context] 'Whoever gets no connection within 2.5 s fails and logs it' is true for the loops: with all three connections taken for 9 s, call_must_end_failed was logged once and the call ended 52 ms after a connection was free. It is not the whole truth for the webhook, which the comment names as a user of the pool. A join keeps trying until JOIN_CHECK_LOCK_WAIT_MS (5 s) and then fails closed. Measured with the wiring of app.ts and a pool of 3: with free connections 204 and nobody removed; with all three taken 503 after 5.0 s, livekit_inbox_unavailable, and the allowed participant is removed from the room. The removal itself is the intended rule. But it is the heaviest result of a pool that is too small, and the comment is what the reader will have for D-422. Harmless while calls are off: nobody joins. Suggested: 'a join check that gets none in 5 s removes the person who joined'. The measurement for D-422 should count such removals.",
+        "test": "data/t041-s5g-opus-r1/pool-join.test.ts and orders.test.ts, 'a maintenance pool that is used up ...' (both green; they show the behaviour)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1843",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+        "line": 28,
+        "title": "The room sweep's limit of 4 is explained with a 'pool of 10', but it runs on the maintenance pool of 3",
+        "evidence": "[missing context] PARTICIPANT_CONCURRENCY = 4: 'Each decision holds one pool connection for a moment (pool of 10), so this stays well below it.' app.ts starts the sweep with maintenanceServices, whose pool has DB_MAINTENANCE_POOL_SIZE = 3 connections by default, so the sweep alone can want more than there are. Found by reading, not measured. The sweep is off by default and refused in production (config.ts:95), so nothing happens now. It belongs to the same measurement as D-422.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 142,
+        "title": "A signing failure after a timed-out removal turns the pause into a counted attempt",
+        "evidence": "[missing context] close() throws HeldTooLong before it signs the next request. The pause cannot be kept wrongly: mayAsk only goes from true to false, so the next request would have been refused anyway, and an ended call has no limit. Other failures of a removal still go on and are counted. An attempt can stay uncounted again and again when LiveKit is slow on every pass, as before; the alert by age covers that. Faults: without the rethrow two tests are red; with a rethrow for every failed removal 23 tests of backend.test.ts are red (green without a fault, 86 of 86).",
+        "test": "calls-held-row.test.ts, 'removals out of time pause, also when the next signing fails'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1741",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 163,
+        "title": "The test switched on by cb00e185 waits about 12 s for a statement limit each time",
+        "evidence": "[ordinary mistake] The case now takes 0.37 to 0.40 s (three runs). With the old set-up it is red at its 10 s limit (three runs of three).",
+        "test": "the case itself",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1742",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "line": 165,
+        "title": "Two tests of S5a still expect the block to wait for a held row and pass only through the 3-second loop",
+        "evidence": "[missing context] With the must-end loop never started all 16 tests pass. With a block that waits for the row (no SKIP LOCKED) exactly the two cases 'a ring that runs out as ... blocks' are red.",
+        "test": "calls-end-twin.test.ts, the two cases",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1761",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "line": 165,
+        "title": "The expiry twins can pass by observing the loop instead of the block",
+        "evidence": "[missing context] Same change and same two faults as 1742: the block is answered while the row is still held, and no waiting process is looked for any more.",
+        "test": "calls-end-twin.test.ts, the two cases",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 353,
+        "title": "The 'signing is 600 ms late' case passes without any delay and with the question asked too early",
+        "evidence": "[ordinary mistake] With the question asked before the signing the case is red: DeleteRoom goes out. Five other cases are red as well.",
+        "test": "calls-held-row.test.ts, 'does not ask for DeleteRoom when the signing is 600 ms late'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1743",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+        "line": 135,
+        "title": "S5b's comment 'a block within the ring's time leaves the call in another state' is no longer always true",
+        "evidence": "[missing context] The comment now names the exception (row skipped, ring ran out before the loop). The two twin cases show that the other person gets the same as with a ring that runs out by itself.",
+        "test": "calls-end-twin.test.ts, the two cases",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1744",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 54,
+        "title": "The comment on the maintenance pool counts 4 users; in the joined server it is 6",
+        "evidence": "[missing context] Counted again: pass 1, ring sweep 1, notice jobs 2, must-end loop 1, loop for abandoned calls 1 (it ends one call at a time) = 6. What it says of the ring sweep and the must-end loop is right; what is missing about joins is 1842.",
+        "test": "data/t041-s5g-opus-r1/orders.test.ts, 'a maintenance pool that is used up ...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1745",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 116,
+        "title": "Two sentences for the person who decides or operates are not quite right",
+        "evidence": "[ordinary mistake] The README sentence is now 'If the block skipped the row, this loop ends the call.' The second half of the finding is about the text of the P2 pull request ('How to go back'), which is not part of this change and was not checked.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1763",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 116,
+        "title": "Only a skipped live call needs the loop after a block",
+        "evidence": "[missing context] Same sentence as 1745. Measured: a block that waited behind a token request ended the call itself (end_kind blocked, 204).",
+        "test": "data/t041-s5g-opus-r1/orders.test.ts, 'README: when a block is stored and answered ...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1723",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 382,
+        "title": "The comment 'A pass is under way' is not true when the server is right",
+        "evidence": "[missing context] The new comment says what holds in both cases. attendance.test.ts is green.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1521",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 203,
+        "title": "Quoted dollar signs can hide the end of a CTE from the lock scan",
+        "evidence": "[missing context] Without the step over quoted values the new example is red.",
+        "test": "lock-sites.one-live-call.test.ts, the example with two '$$'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1721",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 642,
+        "title": "A backslash-escaped apostrophe inside an SQL E-string still moves the closing bracket, and is not in the list of known limits",
+        "evidence": "[missing context] Named as a known limit in the comment, as the brief allowed. The behaviour itself is unchanged.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1722",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 197,
+        "title": "The odd-number rule for backslashes covers a real line break, but not one written as \\n",
+        "evidence": "[missing context] With the old replacement the new example is red.",
+        "test": "lock-sites.one-live-call.test.ts, the example with '-- a \\\\n'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-call-ends.ts",
+        "line": 33,
+        "title": "A slow first registration can hide an immediate 503 on confirmation",
+        "evidence": "[missing context] The time is taken for the request that gave the reply. With the time of both requests the new test is red (4 asks instead of 1).",
+        "test": "test-call-ends.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
