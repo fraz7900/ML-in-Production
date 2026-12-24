@@ -135,8 +135,13 @@ export function liveKitMedia(config: Config): Media {
       }
     },
     async close(callId, identities, onlySid, mayAsk) {
-      await Promise.allSettled(identities.map((identity) =>
+      const removals = await Promise.allSettled(identities.map((identity) =>
         rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity }, mayAsk)));
+      // A removal that ran out of the time ends the pass here. Signing the next request could fail, and the pass would
+      // then count as a failure of LiveKit (F-T-041-1661).
+      if (removals.some((removal) => removal.status === "rejected" && removal.reason instanceof HeldTooLong)) {
+        throw new HeldTooLong();
+      }
       if (onlySid !== undefined) {
         const current = await probe(callId, mayAsk);
         if (!current) return;

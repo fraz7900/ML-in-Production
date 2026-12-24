@@ -161,7 +161,13 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
   // S5b (the token and the accept refuse a blocked pair without the loop) is merged in.
   const S5B_MERGED = true;
   it.skipIf(!S5B_MERGED)("[needs S5b] after the block the token is refused while the row is held, and so is the accept", async () => {
-    const [live, ring] = [await people.friendCall("accepted"), await people.friendCall("ringing")];
+    const [live, ring] = [await people.friendCall("ringing"), await people.friendCall("ringing")];
+    // The rings' pushes hold the rows for a moment, and a block behind such a push waits up to 12 s (F-T-041-1741). The
+    // accept comes after the push, as below.
+    for (const call of [live, ring]) await rung(call);
+    expect((await people.action(live.callee, live.id, "accept")).statusCode).toBe(200);
+    await expect.poll(() => events.mock.calls.some(([, body]) => body.type === "call.accepted" && body.callId === live.id))
+      .toBe(true);
     const holder = await suite.pool.connect();
     try {
       await holder.query("BEGIN");
@@ -175,7 +181,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     }
     const accept = await people.action(ring.callee, ring.id, "accept");
     expect([accept.statusCode, accept.json()]).toEqual([409, { error: "not_accepted" }]);
-  });
+  }, 10_000); // under the 12 s that a block waits behind a ring's push that was not waited for
 
   // A LiveKit with one room, which answers after `ms` and notes what it was asked. `gone`: DeleteRoom answers not_found.
   const liveKit = async (name: string, sid: string, ms: number, gone = false) => {
@@ -331,7 +337,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     } };
   } }) as unknown as Services["pool"];
   // Runs `work` with `wait` before each request is signed, which learns what LiveKit is allowed by it.
-  const signing = async (wait: (grant: { roomCreate?: boolean }) => Promise<void> | void, work: () => Promise<unknown>) => {
+  const signing = async (wait: (grant: { roomCreate?: boolean; roomAdmin?: boolean }) =>Promise<void> | void, work: () => Promise<unknown>) => {
     const sign = RoomServiceClient.prototype.authHeader;
     const spy = vi.spyOn(RoomServiceClient.prototype, "authHeader").mockImplementation(
       async function (this: RoomServiceClient, ...args) {
@@ -341,13 +347,14 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     try { await work(); } finally { spy.mockRestore(); }
   };
 
-  // F-T-041-1361, 1362: LiveKit answers after 1.2 s, so DeleteRoom comes up 3.6 s after the reply. With 600 ms more it
-  // would go out later than 4 s after the row was taken.
+  // F-T-041-1361, 1362: DeleteRoom comes up three answers after the reply, and with 600 ms more it would go out later than
+  // 4 s after the row was taken. With the reply late, answers of 1.2 s. With the signing late, 1.1 s: without the delay
+  // DeleteRoom would then still go out, so the delay is what stops it (F-T-041-1641).
   it.each(["the database's reply", "the signing"])("does not ask for DeleteRoom when %s is 600 ms late", async (what) => {
     const call = await seeded();
     await due(call, call.sid);
-    const livekit = await liveKit(call.id, call.sid, 1_200);
     const reply = what !== "the signing";
+    const livekit = await liveKit(call.id, call.sid, reply ? 1_200 : 1_100);
     await signing(async (grant) => { if (!reply && grant.roomCreate) await slow(); },
       () => clean(livekit.media, reply ? { pool: lateReply() } : {}));
     expect(livekit.asked).not.toContain("DeleteRoom");
@@ -375,6 +382,25 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     await suite.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp()");
     await signedAt(3_499);
     expect(livekit.asked.length).toBeGreaterThan(0);
+  });
+
+  // F-T-041-1661: the removals are signed too late, and the request after them could not even be signed.
+  it.each(["a stale room", "a whole close"])("%s: removals out of time pause, also when the next signing fails", async (kind) => {
+    const call = await seeded();
+    await due(call, kind === "a stale room" ? call.sid : null);
+    const livekit = await liveKit(call.id, call.sid, 0);
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      await signing((grant) => {
+        if (grant.roomAdmin) now = 3_500;
+        else if (now > 0) throw new Error("signing failed");
+      }, () => clean(livekit.media));
+    } finally {
+      clock.mockRestore();
+    }
+    expect(livekit.asked).not.toContain("RemoveParticipant");
+    expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
   });
 
   it("a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails", async () => {

@@ -138,6 +138,10 @@ describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => 
     ["rooms/media.ts", "-- old room \\\\\nINSERT INTO calls SELECT * FROM pending_calls", ["S0-12a INSERT INTO calls outside POST /V1/CALLS"]],
     ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL -- path \\\\\n , state = 'ended' WHERE id = $1", [OUTSIDE]],
     ["calls/routes.ts", "UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\\\\\n AND state = 'ringing'", [NO_STATE]],
+    // 1521: two quoted `$$` are two values, not the two ends of dollar-quoted text.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted'", [NO_STATE]],
+    // 1722: a backslash and an `n` written into the SQL end no comment.
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\\\n AND state = 'ringing'", [NO_STATE]],
   ])("reports %s: %s", (file, sql, rules) => {
     expect(found(file, sql)).toEqual(rules);
   });
