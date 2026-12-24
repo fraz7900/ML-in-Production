@@ -313,3 +313,10 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 4. All sentences live in `practiceTexts.ts`; `errorText.ts` takes its five from there.
 5. Every button of the app is at least 48 high (visible in the whole app).
 6. At "You already have an open request." the back button means "Close", never "Cancel it". Under a friend's call a practice screen is silent and takes no back button.
+
+### The asked person's runtime (from the questions of P6's builder)
+1. A block without an answer, or with 5xx: the person counts as blocked in this run of the app; only a clear 4xx without `block.applied` takes it back.
+2. Sign-out ends only a call whose reply said "accepted by this session"; an unclear one is left to the server's 30 seconds.
+3. The asker's lists also go to the asked person's machine, not the other way round.
+4. `requestsOn` is read as soon as the contract of S6e1 is merged into the app.
+5. While a yes is on its way or connecting, the asked side reports `talking` to the asker's side; if the yes fails and my own request still lives, its waiting goes on.
