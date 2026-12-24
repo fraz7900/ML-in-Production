@@ -1,6 +1,6 @@
 // T-041 S7 P2b: the call controller joins a practice call. Nothing calls `joinPractice` yet.
 import { RoomTokenError, type CallApi, type PracticeCallApi, type PracticeCallView } from "../src/calls/callApi";
-import { CallController, PRACTICE_JOIN_LIMIT_MS, type PracticeJoin } from "../src/calls/CallController";
+import { CallController, PRACTICE_JOIN_LIMIT_MS, TAKE_BACK_WAIT_MS, type PracticeJoin } from "../src/calls/CallController";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
@@ -21,6 +21,8 @@ const notAccepted = () => new RoomTokenError("http", 403, "not_accepted", null);
 function world() {
   const log: string[] = [];
   const clock = new FakeClock();
+  /** The phone's clock against the one the timers run on. */
+  const skew = { ms: 0 };
   const api = new FakeApi(log, { mode: "manual", now: clock.now });
   const media = new FakeMedia(log);
   const reads: ReturnType<typeof deferred<PracticeCallView>>[] = [];
@@ -32,7 +34,7 @@ function world() {
   };
   const practiceApi: PracticeCallApi = { accept: () => Promise.reject(new Error("not the controller's")), get: () => later(reads), end: () => later(ends) };
   const controller = new CallController({
-    api: api as CallApi, practiceApi, selfId: ME, now: clock.now, setTimer: clock.setTimer, media, acceptEnabled: true,
+    api: api as CallApi, practiceApi, selfId: ME, now: () => clock.now() + skew.ms, setTimer: clock.setTimer, media, acceptEnabled: true,
     blockPeer: () => Promise.reject(new Error("no answer")),
   });
   const over = jest.fn();
@@ -50,7 +52,7 @@ function world() {
     await settle();
   };
   const phase = () => controller.snapshot().phase;
-  return { clock, api, media, controller, reads, ends, over, connected, join, askToken, active, phase };
+  return { clock, skew, api, media, controller, reads, ends, over, connected, join, askToken, active, phase };
 }
 
 describe("which call is joined", () => {
@@ -79,7 +81,7 @@ describe("which call is joined", () => {
   it("a call read as ended: false, the word, no slot", () => {
     const t = world();
     expect(t.join({ call: { ...CALL, state: "ended" } })).toBe(false);
-    expect(t.over).toHaveBeenCalledTimes(1);
+    expect(t.over.mock.calls).toEqual([[false]]);
     expect(t.phase()).toBe("idle");
   });
 });
@@ -169,7 +171,8 @@ describe("the call ends before this phone joined", () => {
     t.controller.refresh();
     t.reads[0]!.resolve(view({ ...CALL, requestId: `treq_${"U".repeat(22)}` as never }));
     await settle();
-    expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
+    expect(t.phase()).toBe("idle");
+    expect(t.over.mock.calls).toEqual([[false]]);
   });
 
   it("a block from elsewhere closes it with no screen", () => {
@@ -180,11 +183,13 @@ describe("the call ends before this phone joined", () => {
     expect(t.over).toHaveBeenCalledWith(true);
   });
 
-  it("Block pressed on the Connecting screen leaves the screen, so that a failure is said", async () => {
+  it("a Block on the Connecting screen that the server refuses still sends the one End", async () => {
     const t = world();
     t.join();
-    await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
-    expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+    const result = t.controller.blockPeer(FRIEND);
+    expect(t.ends).toHaveLength(0); // a block that is accepted ends the call by itself
+    await expect(result).resolves.toBe("failed");
+    expect([t.ends.length, t.phase()]).toEqual([1, "idle"]);
   });
 });
 
@@ -204,35 +209,41 @@ const resolveRoom = async (t: World, handle = t.media.handle(CONNECTED_STATE)) =
 };
 
 describe("one word for each join that was taken: connected, or over", () => {
-  /** How it comes about, the Ends the controller sends, whether it was a block, and whether a call screen stays. */
-  const ways: [string, (t: World) => unknown, number, boolean, string][] = [
-    ["the token is refused", (t) => (t.askToken(), t.api.tokenRequests[0]!.reject(notAccepted())), 0, false, "idle"],
-    ["503 four times", (t) => failToken(t, 503), 1, false, "idle"],
-    ["no network", (t) => failToken(t, 0), 1, false, "idle"],
-    ["the room cannot be joined", (t) => t.media.joins[0]!.reject(new Error("native")), 1, false, "idle"],
-    ["the room is not connected", (t) => resolveRoom(t, t.media.handle(down)), 1, false, "idle"],
+  /** How it comes about, the Ends the controller sends, and whether the caller is to stay silent. */
+  const ways: [string, (t: World) => unknown, number, boolean][] = [
+    ["the token is refused", (t) => (t.askToken(), t.api.tokenRequests[0]!.reject(notAccepted())), 0, false],
+    ["503 four times", (t) => failToken(t, 503), 1, false],
+    ["no network", (t) => failToken(t, 0), 1, false],
+    ["the room cannot be joined", (t) => t.media.joins[0]!.reject(new Error("native")), 1, false],
+    ["the room is not connected", (t) => resolveRoom(t, t.media.handle(down)), 1, false],
+    ["the microphone cannot be opened", (t) => {
+      const handle = t.media.handle(CONNECTED_STATE);
+      handle.beginCapture = () => handle.change(down); // the adapter reports a failed capture as a disconnect
+      return resolveRoom(t, handle);
+    }, 1, false],
     ["the room is lost at the handoff", (t) => {
       const handle = t.media.handle(CONNECTED_STATE);
       t.controller.subscribe((shown) => (shown.phase === "active" ? handle.setSilently(down) : undefined));
       return resolveRoom(t, handle);
-    }, 1, false, "idle"],
-    ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
-    ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
-    ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
-    ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
-    ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
-    ["a block from elsewhere", (t) => t.controller.handleEvent(blockEvent(FRIEND)), 0, true, "idle"],
-    ["sign-out", (t) => t.controller.destroy(), 0, false, "idle"],
+    }, 1, false],
+    ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false],
+    ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false],
+    ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false],
+    ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, true],
+    ["the join is taken back", (t) => void t.controller.takeBackPractice(CALL_ID), 1, true],
+    ["Block is pressed, and refused", (t) => t.controller.blockPeer(FRIEND), 1, true],
+    ["a block from elsewhere", (t) => t.controller.handleEvent(blockEvent(FRIEND)), 0, true],
+    ["a 401", (t) => t.controller.destroy(), 0, false],
   ];
 
-  it.each(ways)("%s: over, once", async (_name, way, ends, blocked, phase) => {
+  it.each(ways)("%s: over, once, and no call screen", async (_name, way, ends, silent) => {
     const t = world();
     t.join();
     await way(t);
     await settle();
-    expect(t.over.mock.calls).toEqual([[blocked]]);
+    expect(t.over.mock.calls).toEqual([[silent]]);
     expect(t.ends).toHaveLength(ends);
-    expect(t.phase()).toBe(phase);
+    expect(t.phase()).toBe("idle");
     t.controller.handleEvent(endedEvent());
     t.controller.handleEvent(blockEvent(FRIEND));
     t.controller.destroy();
@@ -324,10 +335,12 @@ describe("after joining, as for a friend call", () => {
     const clock = new FakeClock();
     const native = createUnavailableNative({ guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, createRoom: () => ({}) as never });
     const runtime = callRuntimeFor(scope, { selfId: ME, environment: "test", native, now: clock.now, setTimer: clock.setTimer })!;
-    expect(runtime.controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: jest.fn() })).toBe(true);
+    const over = jest.fn();
+    expect(runtime.controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: over })).toBe(true);
     let done = false;
     void runtime.finish().then(() => (done = true));
     await settle();
+    expect(over.mock.calls).toEqual([[true]]); // the person signed out: no text
     expect(paths).toContain(`/v1/calls/${CALL_ID}/actions`);
     expect(done).toBe(false);
     reply.resolve({ call: CALL });
@@ -344,5 +357,128 @@ describe("after joining, as for a friend call", () => {
     await settle();
     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "hangup" });
     expect(t.ends).toHaveLength(1);
+  });
+});
+
+describe("the limit does not hang on the phone's clock", () => {
+  it.each([
+    ["1 ms short when the timer fires", -1],
+    ["set back an hour during the join", -3_600_000],
+    ["set forward an hour before the join", 3_600_000],
+  ])("%s: given up after 20 s all the same", async (name, ms) => {
+    const t = world();
+    if (ms > 0) t.skew.ms = ms;
+    t.join();
+    if (ms < 0) t.skew.ms = ms;
+    await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    expect(t.phase()).toBe("joining");
+    await elapse(t.clock, 1);
+    expect([t.phase(), t.ends.length]).toEqual(["idle", 1]);
+    expect(t.over.mock.calls).toEqual([[false]]);
+  });
+
+  it("is counted from the join, not from the time the call was made", async () => {
+    const t = world();
+    t.join({ call: { ...CALL, createdAt: "2020-01-01T00:00:00.000Z", endsAt: "2020-01-01T00:30:00.000Z" } });
+    await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    expect(t.phase()).toBe("joining");
+  });
+});
+
+describe("taking a join back", () => {
+  const settled = (promise: Promise<void>) => {
+    const seen = { done: false };
+    void promise.then(() => (seen.done = true));
+    return seen;
+  };
+
+  it.each([
+    ["200", (t: World) => t.ends[0]!.resolve(view({ ...CALL, state: "ended" }))],
+    ["503", (t: World) => t.ends[0]!.reject(new Error("503"))],
+    ["no answer for 10 s", (t: World) => elapse(t.clock, TAKE_BACK_WAIT_MS)],
+  ])("settles on %s, not before", async (_name, answer) => {
+    const t = world();
+    t.join();
+    const taken = settled(t.controller.takeBackPractice(CALL_ID));
+    expect([t.ends.length, t.phase()]).toEqual([1, "idle"]);
+    await elapse(t.clock, TAKE_BACK_WAIT_MS - 1);
+    expect(taken.done).toBe(false);
+    await answer(t);
+    await settle();
+    expect(TAKE_BACK_WAIT_MS).toBe(10_000);
+    expect(taken.done).toBe(true);
+  });
+
+  it("does nothing, and settles at once, with no join, another call, or a connected call", async () => {
+    const t = world();
+    const none = settled(t.controller.takeBackPractice(CALL_ID));
+    t.join();
+    const other = settled(t.controller.takeBackPractice("call_BBBBBBBBBBBBBBBBBBBBBB"));
+    expect(t.phase()).toBe("joining");
+    t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+    await settle();
+    const connected = settled(t.controller.takeBackPractice(CALL_ID));
+    await settle();
+    expect([none.done, other.done, connected.done]).toEqual([true, true, true]);
+    expect([t.phase(), t.ends.length]).toEqual(["active", 0]);
+  });
+
+  it("leaves the room and stops the join as any end does", () => {
+    const t = world();
+    t.join();
+    void t.controller.takeBackPractice(CALL_ID);
+    expect(t.media.joins[0]!.signal.aborted).toBe(true);
+  });
+});
+
+describe("what a join leaves alone", () => {
+  it("a read that says accepted changes nothing, while joining and after", async () => {
+    const t = world();
+    t.join();
+    for (const read of [0, 1]) {
+      if (read === 1) {
+        t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+        await settle();
+      }
+      const before = t.phase();
+      t.controller.refresh();
+      t.reads[read]!.resolve(view());
+      await settle();
+      expect(t.phase()).toBe(before);
+    }
+    expect([t.phase(), t.ends.length]).toEqual(["active", 0]);
+  });
+
+  it("after sign-out: false, no word", () => {
+    const t = world();
+    t.controller.destroy();
+    expect(t.join()).toBe(false);
+    expect(t.over).not.toHaveBeenCalled();
+  });
+
+  it("without the practice adapter: false", () => {
+    const clock = new FakeClock();
+    const controller = new CallController({
+      api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, selfId: ME, now: clock.now, setTimer: clock.setTimer,
+      media: new FakeMedia([]), acceptEnabled: true, blockPeer: () => Promise.resolve(),
+    });
+    expect(controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: jest.fn() })).toBe(false);
+    expect(controller.snapshot().phase).toBe("idle");
+  });
+
+  it("a ring whose time is over, its timer late, does not hold the slot", () => {
+    const t = world();
+    t.controller.handleEvent(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
+    t.clock.skip(60_000);
+    expect(t.join()).toBe(true);
+  });
+
+  it("logs nothing, from the join to its end", async () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((level) => jest.spyOn(console, level).mockImplementation(() => undefined));
+    const t = world();
+    t.join({ peerName: "sam" });
+    await resolveRoom(t, t.media.handle(down));
+    expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
+    spies.forEach((spy) => spy.mockRestore());
   });
 });

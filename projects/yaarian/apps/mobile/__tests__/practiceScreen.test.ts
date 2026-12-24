@@ -8,6 +8,7 @@ import { PRACTICE_JOIN_LIMIT_MS, type PracticeJoin } from "../src/calls/CallCont
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
+import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { FakeClock, blockEvent, endedEvent, settle } from "../test-support/callFakes";
 import { CALL_ID, FRIEND, ME, TOKEN, jsonResponse } from "../test-support/fixtures";
 import { FakeAudioBridge, FakeCapture, FakeRoom } from "../test-support/mediaFakes";
@@ -32,10 +33,11 @@ function world() {
   const clock = new FakeClock();
   const paths: string[] = [];
   let refuseToken = false;
+  let blockStatus = 204;
   const fetchImpl = (async (url: string) => {
     const path = new URL(url).pathname;
     paths.push(path);
-    if (path === "/v1/blocks") return new Response(null, { status: 204 });
+    if (path === "/v1/blocks") return new Response(null, { status: blockStatus });
     if (!path.endsWith("/token")) return jsonResponse(CALL);
     if (refuseToken) return jsonResponse({ error: "not_accepted" }, 403);
     return jsonResponse({ token: "aaa.bbb.ccc", serverUrl: "wss://lk.example.invalid", expiresAt: new Date(Date.now() + 30_000).toISOString() }); // the adapter reads the real clock
@@ -61,14 +63,15 @@ function world() {
   const join = (changes: Partial<PracticeJoin> = {}) =>
     controller.joinPractice({ call: CALL, request: { id: REQUEST_ID, requester: FRIEND, recipient: ME }, peerName: "sam", onConnected: connected, onOver: jest.fn(), ...changes });
   const hangUp = () => controller.hangUp(controller.snapshot().gen, controller.snapshot().callId);
-  return { clock, bridge, scope, room, controller, paths, title, join, connected, hangUp, refuse: () => (refuseToken = true) };
+  return { clock, bridge, scope, options, room, controller, paths, title, join, connected, hangUp, refuse: () => (refuseToken = true), refuseBlock: () => (blockStatus = 503) };
 }
 
 describe("the name and the times of a practice call", () => {
-  it("shows the name it was joined with, also on a screen built after the end, and forgets it on Close", () => {
+  it("shows the name it was joined with, also on a screen built after the end, and forgets it on Close", async () => {
     const t = world();
     t.join();
     expect(t.title()).toBe("sam");
+    await flush(); // connected: only then does an end leave a screen
     t.hangUp();
     expect(t.title()).toBe("sam");
     t.controller.dismiss(t.controller.snapshot().gen);
@@ -76,13 +79,27 @@ describe("the name and the times of a practice call", () => {
     expect(t.title()).toBe("Someone");
   });
 
-  it("has the server's two times as they came, also when the call has ended", () => {
+  it("has the server's two times as they came, also when the call has ended", async () => {
     const t = world();
     t.join();
     const practice = { createdAt: CALL.createdAt, endsAt: CALL.endsAt, peerName: "sam" };
     expect(t.controller.snapshot().practice).toEqual(practice);
+    await flush();
     t.hangUp();
     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", practice });
+  });
+});
+
+describe("a Block pressed while connecting that the server refuses", () => {
+  it("is kept in the box, as no call screen is left to say it", async () => {
+    const t = world();
+    t.refuseBlock();
+    t.join();
+    const mounted = mountShimmed(CallLayer, { scope: t.scope, api: t.scope.api, friends: [], ...t.options } as never);
+    const shown = mounted.render() as React.ReactElement<{ safety: React.ReactElement<{ blockPeer(id: string): Promise<string> }> }>;
+    await expect(shown.props.safety.props.blockPeer(FRIEND)).resolves.toBe("failed");
+    expect(t.controller.snapshot().phase).toBe("idle");
+    expect(safetyOutboxFor(t.scope)!.getSnapshot()).toHaveLength(1);
   });
 });
 
