@@ -45,7 +45,8 @@ function world() {
   };
   let wall = 0;
   const now = () => clock.now() + wall;
-  const runtime = createAnswerRuntime({ api, calls, bus, selfId: ME, now, setTimer: clock.setTimer, joiner, subscribeBlocks: () => () => undefined });
+  const runtime = createAnswerRuntime({ api, calls, bus, selfId: ME, now, setTimer: clock.setTimer, joiner,
+    subscribeBlocks: () => () => undefined, readProfile: () => Promise.resolve({ handle: "chai_lover" }) });
   // The stand-in joiner never says `held`: these tests are about the requests.
   const of = (op: Op) => sent.filter((call) => call.op === op);
   const answer = async (op: Op, value: unknown) => {
@@ -85,7 +86,7 @@ describe("the card", () => {
     t.runtime.foreground();
     expect(t.of("list")).toHaveLength(3);
     await t.answer("list", [CARD]);
-    expect(t.shown()).toEqual({ card: CARD, more: 0, inCall: false, answering: null, connecting: false, text: null });
+    expect(t.shown()).toEqual({ card: CARD, name: "chai_lover", more: 0, inCall: false, answering: null, connecting: false, text: null });
     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "cancelled" } });
     expect(t.shown().card).toBeNull();
   });

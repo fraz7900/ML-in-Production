@@ -51,7 +51,7 @@ function world() {
   });
   const runtime: AnswerRuntime = createAnswerRuntime({
     api, calls, bus, selfId: ME, now: clock.now, setTimer: clock.setTimer, joiner,
-    subscribeBlocks: (listener) => controller.subscribeBlocks(listener),
+    subscribeBlocks: (listener) => controller.subscribeBlocks(listener), readProfile: () => Promise.resolve({ handle: "chai_lover" }),
   });
   controller.subscribe(joiner.observe);
   const of = (op: string) => sent.filter((call) => call.op === op);

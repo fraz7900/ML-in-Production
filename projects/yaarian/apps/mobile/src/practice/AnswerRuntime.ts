@@ -9,6 +9,7 @@ import type { PracticeCallApi, PracticeCallView } from "../calls/callApi";
 import type { BlockListener } from "../calls/CallController";
 import type { BusEvent } from "../events/bus";
 import { createBlockWatch } from "./blockWatch";
+import { createAskerNames, type AskerNames, type ReadProfile } from "./askerNames";
 import {
   ANSWER_IDLE, card, next, type AnswerEffect, type AnswerInput, type AnswerState, type CallSlotState,
 } from "./answerMachine";
@@ -49,6 +50,8 @@ export interface AnswerRuntimeDeps {
   now: () => number;
   setTimer: Schedule;
   joiner: AnswerJoiner;
+  /** The profile read for the name on a card. */
+  readProfile: ReadProfile;
   /** The call controller's word of every Block tapped on this phone. */
   subscribeBlocks: (listener: BlockListener) => () => void;
 }
@@ -56,6 +59,8 @@ export interface AnswerRuntimeDeps {
 /** What a screen needs; the words are the screen's. */
 export interface AnswerSnapshot {
   card: TalkRequest | null;
+  /** The asker on the card or on the text, null when there is neither. */
+  name: string | null;
   /** How many wait behind the card. */
   more: number;
   /** No yes is possible during another call: say so on the card. */
@@ -83,11 +88,15 @@ export interface AnswerRuntime {
   close(): void;
 }
 
-function view(state: AnswerState): AnswerSnapshot {
-  const drawn = card(state);
+/** A card is drawn only once its asker's name is settled. */
+function view(state: AnswerState, names: AskerNames): AnswerSnapshot {
+  const next = card(state);
+  const drawn = next !== null && names.handle(next.request.id) === undefined ? null : next;
   const { answering } = state.yes;
+  const of = drawn?.request.id ?? answering?.requestId;
   return {
     card: drawn?.request ?? null,
+    name: of === undefined ? null : names.shown(of),
     more: drawn?.more ?? 0,
     inCall: drawn?.inCall ?? false,
     answering: answering?.requestId ?? null,
@@ -106,8 +115,17 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   const owed = new Set<string>();
   const accepting = new Map<string, { abort: AbortController; reply: Promise<PracticeCallView> }>();
   const ending = new Set<Promise<unknown>>();
-  const shown = createShown(view(state));
   const timers = createTimers(deps.setTimer);
+  /** Signed out: nothing is shown any more, whatever still answers. */
+  let done = false;
+  const names = createAskerNames(deps.readProfile, timers.within, () => publish());
+  const shown = createShown(view(state, names));
+  function publish(): void {
+    if (done) return;
+    const drawn = card(state);
+    if (drawn !== null) names.want(drawn.request);
+    shown.publish(view(state, names));
+  }
   const inbox = createInbox<Unstamped<AnswerInput>>(
     deps.now,
     (input, now) => {
@@ -115,7 +133,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       state = step.state;
       for (const effect of step.effects) run(effect, now);
     },
-    () => shown.publish(view(state)),
+    publish,
   );
   const { feed } = inbox;
   const failed = (of: "accept" | "decline" | "read" | "readAfter" | "readCall" | "end", requestId: string) =>
@@ -234,7 +252,8 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     finish: () => {
       if (closed) return Promise.resolve();
       inbox.close(); // the machine hears nothing more: nothing is declined, read or joined
-      shown.publish(view(ANSWER_IDLE(deps.selfId)));
+      done = true;
+      shown.publish(view(ANSWER_IDLE(deps.selfId), names));
       const late = [...accepting.values()].map(({ reply }) => reply.then(({ call, acceptedByThisSession }) =>
         (acceptedByThisSession === true && call.state === "accepted" ? end(call.id) : undefined)));
       return Promise.allSettled([...[...owed].map(end), ...ending, ...late]).then(() => undefined);
@@ -248,8 +267,10 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       timers.stopAll();
       joiner.close();
       taken.clear();
-      state = ANSWER_IDLE(deps.selfId); // ids are forgotten with the session
-      shown.publish(view(state));
+      done = true;
+      names.forget();
+      state = ANSWER_IDLE(deps.selfId); // ids and names are forgotten with the session
+      shown.publish(view(state, names));
       shown.clear();
     },
   };
