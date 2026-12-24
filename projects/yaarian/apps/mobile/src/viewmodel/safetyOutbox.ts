@@ -6,9 +6,9 @@
  * A failure here does not mean that the server did nothing: the answer may be lost after the request was stored, so the
  * words claim neither (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
  *
- * The one rule for a failure that a screen says (F-T-033-621, 641): it counts as read only once the person does
- * something with it (tries again, sends a new report about the same message or call there, or closes the ended call). Going back
- * is not reading (D-360): a screen that goes away, whoever took it away, hands it to the box.
+ * The one rule for a failure that a screen says (F-T-033-621, 641): it is held until the same request has arrived or the
+ * person closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, whoever
+ * took it away, hands it to the box. Only one report of the session is on its way at a time (D-466).
  */
 import type { AccountId, ReportContext } from "@yaarian/shared";
 
@@ -51,6 +51,8 @@ export const personOf = (request: SafetyRequest): AccountId =>
 export const keyOf = (request: SafetyRequest): string =>
   request.kind === "block" ? `block ${request.accountId}` : `report ${JSON.stringify(request.report, Object.keys(request.report).sort())}`;
 
+export const reportsOf = ({ requests }: UnsentPerson) => requests.filter((request) => request.kind === "report");
+
 /** One line for each kind of request that is still unsent. */
 export function unsentText({ name, requests }: UnsentPerson): string {
   const lines = [
@@ -74,6 +76,7 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly stopEvents: () => void;
   private readonly stopLate: () => void;
   private closed = false;
+  private reportOnWay = false;
 
   constructor(
     private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
@@ -103,18 +106,23 @@ export class SafetyOutbox implements ScopeOwned {
     return () => void this.sentListeners.delete(listener);
   };
 
-  /**
-   * Call when a request starts; give the number back if it fails. Trying again reads the older failure, and so does a
-   * new report from the same screen about the same message or call (642, 661). "Try again" sends what the box holds, so
-   * it passes `replacesOlder: false` and reads only the very same request (F-T-033-602).
-   */
-  started(request: SafetyRequest, { replacesOlder = true }: { replacesOlder?: boolean } = {}): number {
+  getReportOnWay = (): boolean => this.reportOnWay;
+
+  /** Takes (true) or gives back the session's one place for a report (D-466). False: it is taken, send nothing. */
+  reportUnderWay(onWay: boolean): boolean {
+    if (onWay && this.reportOnWay) return false;
+    this.reportOnWay = onWay;
+    this.publish(this.people);
+    return true;
+  }
+
+  /** Call when a screen starts a request; give the number back if it fails. */
+  started(request: SafetyRequest): number {
     const key = keyOf(request);
-    const replaces = (item: Said) =>
-      keyOf(item.request) === key ||
-      (replacesOlder && request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
+    // A new report takes the panel's line: another report's failure that a screen was saying goes to the box (821, 841).
+    if (request.kind === "report") this.toBox((item) => item.request.kind === "report" && keyOf(item.request) !== key);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
-    this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
+    else this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
     return ++this.clock;
   }
 
@@ -185,18 +193,26 @@ export class SafetyOutbox implements ScopeOwned {
     for (const listener of [...this.sentListeners]) listener(request, unseen);
   }
 
-  /** "Try again": each held request about this person once. What fails again stays, or comes back. */
+  /**
+   * "Try again" sends what is shown: the Block, and the newest report unless one is on its way (D-466). What fails
+   * again stays, or comes back. A report never holds up the Block.
+   */
   async retry(accountId: AccountId, blockPeer?: BlockPeer): Promise<void> {
     const person = this.find(accountId);
-    if (person === undefined || person.sending) return;
-    this.setSending(accountId, true);
-    await Promise.all(person.requests.map((request) => this.sendAgain(request, person.name, blockPeer)));
-    this.setSending(accountId, false);
+    if (person === undefined) return;
+    const block = person.sending ? undefined : person.requests.find((request) => request.kind === "block");
+    const report = reportsOf(person).at(-1);
+    if (block !== undefined) this.setSending(accountId, true);
+    await Promise.all([
+      block && this.sendAgain(block, person.name, blockPeer).then(() => this.setSending(accountId, false)),
+      report && this.reportUnderWay(true) ? this.sendAgain(report, person.name, blockPeer).finally(() => this.reportUnderWay(false)) : undefined,
+    ]);
   }
 
-  /** "Close": the person has seen it. */
+  /** "Close": the person has seen what is shown. An older report about them is shown next. */
   dismiss(accountId: AccountId): void {
-    this.publish(this.people.filter((person) => person.accountId !== accountId));
+    const people = this.people.map((person) => (person.accountId === accountId ? { ...person, requests: reportsOf(person).slice(0, -1) } : person));
+    this.publish(people.filter((person) => person.requests.length > 0));
   }
 
   finish(): Promise<void> {
@@ -217,7 +233,7 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
-    const since = this.started(request, { replacesOlder: false });
+    const since = ++this.clock;
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
@@ -226,10 +242,8 @@ export class SafetyOutbox implements ScopeOwned {
     } catch {
       accepted = false;
     }
-    if (accepted) return this.sent(request, true);
-    // `block.applied` can arrive although the answer says otherwise. For a report this means that an equal one got
-    // through meanwhile: announcing that success again would forget a failure newer than it (F-T-033-601).
-    if (this.deliveredAfter(keyOf(request), since)) return request.kind === "block" ? this.sent(request, true) : undefined;
+    // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
+    if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
   }

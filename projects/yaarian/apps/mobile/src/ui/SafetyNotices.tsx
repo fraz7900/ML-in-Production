@@ -1,17 +1,22 @@
 import { useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
-import { unsentText, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
+import { reportsOf, unsentText, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { Button, Row } from "./kit";
 
 /**
  * The box for a block or a report that failed out of sight. It takes its own room below what it follows and covers
- * nothing, at most a third of the height and scrolling inside (F-T-033-590). Only the newest person is shown, with the
- * number of the others.
+ * nothing, at most a third of the height and scrolling inside (F-T-033-590). Only the newest person is shown, with
+ * their newest report, and the number of what else is held.
  */
 export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blockPeer?: BlockPeer }) {
   const people = useSyncExternalStore(outbox.subscribe, outbox.getSnapshot);
+  const reportOnWay = useSyncExternalStore(outbox.subscribe, outbox.getReportOnWay);
   const newest = people[people.length - 1];
+  const reports = newest === undefined ? 0 : reportsOf(newest).length;
+  const more = people.length - 1 + Math.max(0, reports - 1);
+  // A held Block can be tried again while a report is on its way; a report alone cannot.
+  const waits = reportOnWay && reports === newest?.requests.length;
   return (
     <ScrollView
       style={[styles.room, newest === undefined ? null : styles.box]}
@@ -24,11 +29,11 @@ export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blo
       </Text>
       {newest === undefined ? null : (
         <Row>
-          <Button label="Try again" disabled={newest.sending} onPress={() => void outbox.retry(newest.accountId, blockPeer)} />
+          <Button label="Try again" disabled={newest.sending || waits} onPress={() => void outbox.retry(newest.accountId, blockPeer)} />
           <Button label="Close" kind="secondary" onPress={() => outbox.dismiss(newest.accountId)} />
         </Row>
       )}
-      {people.length > 1 ? <Text>{`and ${people.length - 1} more`}</Text> : null}
+      {more > 0 ? <Text>{`and ${more} more`}</Text> : null}
     </ScrollView>
   );
 }
