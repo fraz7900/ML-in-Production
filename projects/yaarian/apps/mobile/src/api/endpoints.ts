@@ -4,6 +4,7 @@ import {
   ChatMessage,
   FriendRequest,
   Friendship,
+  TalkRequest,
   type FriendshipId,
 } from "@yaarian/shared";
 import { z } from "zod";
@@ -34,6 +35,10 @@ export const PATHS = {
   blocks: "/v1/blocks",
   reports: "/v1/reports",
   events: "/v1/events",
+  talkRequests: "/v1/talk-requests",
+  talkRequest: (id: string) => `/v1/talk-requests/${id}`,
+  talkRequestAction: (id: string) => `/v1/talk-requests/${id}/actions`,
+  myPractice: "/v1/me/practice",
 } as const;
 
 const MAX_LIST_ITEMS = 200;
@@ -49,5 +54,8 @@ export type FriendshipList = z.infer<typeof FriendshipList>;
 /** `GET /v1/friendships/:id/messages`, oldest first, latest 200. */
 export const MessageList = z.strictObject({ items: z.array(ChatMessage).max(MAX_LIST_ITEMS) });
 export type MessageList = z.infer<typeof MessageList>;
+
+/** `GET /v1/talk-requests`: the open requests the viewer may see, and an accepted one whose call still runs. */
+export const TalkRequestList = z.strictObject({ items: z.array(TalkRequest).max(MAX_LIST_ITEMS) });
 
 export { CallConsentState, CallSettings };

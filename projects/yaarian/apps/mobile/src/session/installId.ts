@@ -1,4 +1,4 @@
-import { InstallId } from "@yaarian/shared";
+import { InstallId, TalkRequestCreate } from "@yaarian/shared";
 import { randomUUID } from "expo-crypto";
 
 /** The device cannot create a secure install id (the native random source failed), so there is no fallback. */
@@ -20,5 +20,17 @@ export function generateInstallId(nativeRandomUUID: () => string = randomUUID): 
     return InstallId.parse(nativeRandomUUID());
   } catch {
     throw new InstallIdUnavailableError();
+  }
+}
+
+/**
+ * A new idempotency key for one practice request, from the same native source. Null when that source fails: there is
+ * no fallback, and without a key nothing is sent.
+ */
+export function newRequestKey(nativeRandomUUID: () => string = randomUUID): string | null {
+  try {
+    return TalkRequestCreate.shape.idempotencyKey.parse(nativeRandomUUID());
+  } catch {
+    return null;
   }
 }

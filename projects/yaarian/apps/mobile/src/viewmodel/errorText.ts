@@ -29,6 +29,17 @@ export function errorText(code: ApiErrorCode): string {
       return "The call hasn't been accepted yet";
     case "unauthorized":
       return "Please sign in again";
+    // Practice calls (T-041 S7). No name here: the texts that name a person are with the practice screens.
+    case "not_available":
+      return "A practice call isn't possible right now.";
+    case "email_not_confirmed":
+      return "Confirm your email to ask for practice calls and to be asked.";
+    case "practice_off":
+      return "Practice calls are not available to you right now.";
+    case "day_limit":
+      return "You have asked often in the last 24 hours. Please try again later.";
+    case "person_limit":
+      return "You have already asked this person in the last 24 hours. Please try again later.";
     case "rate_limited":
       return "Too many tries. Please wait a moment.";
     case "network":

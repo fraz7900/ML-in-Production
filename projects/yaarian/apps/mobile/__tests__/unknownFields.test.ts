@@ -12,6 +12,7 @@ import { createCallApi, type CallApi } from "../src/calls/callApi";
 import { EventBus, type BusEvent } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { parseServerFrame, parseServerFrameV2 } from "../src/events/serverEvents";
+import { createPracticeApi, type PracticeApi } from "../src/practice/practiceApi";
 import * as serverData from "../src/serverData";
 import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
@@ -168,7 +169,6 @@ const CALL_REPLIES: Record<keyof CallApi, ReplyCase> = {
   },
 };
 
-const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_REPLIES });
 
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
@@ -177,6 +177,19 @@ const talkRequest = {
   id: `treq_${"T".repeat(22)}`, kind: "practice", requester: FRIEND, recipient: ME, language: "ur", promptId: "practice_short",
   status: "pending", createdAt: "2026-12-16T12:00:00.000Z", expiresAt: "2026-12-16T12:01:00.000Z",
 };
+
+const practiceApi = (client: ApiClient) => createPracticeApi(client);
+const talkCreate = { kind: "practice", to: FRIEND, language: "ur", promptId: "practice_short", idempotencyKey: INSTALL_ID };
+
+const PRACTICE_REPLIES: Record<keyof PracticeApi, ReplyCase> = {
+  create: { run: (c) => practiceApi(c).create(talkCreate), reply: talkRequest },
+  list: { run: (c) => practiceApi(c).list(), reply: { items: [talkRequest] } },
+  one: { run: (c) => practiceApi(c).one(talkRequest.id), reply: talkRequest },
+  act: { run: (c) => practiceApi(c).act(talkRequest.id, "cancel"), reply: talkRequest },
+  ownState: { run: (c) => practiceApi(c).ownState(), reply: { state: "ready" } },
+};
+
+const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_REPLIES, ...PRACTICE_REPLIES });
 
 interface EventCase {
   event: Node;
@@ -234,9 +247,14 @@ describe("the tables cover everything the app reads from the server", () => {
     expect(methods.sort()).toEqual(Object.keys(CALL_REPLIES).sort());
   });
 
+  it("has a case for every practice adapter method", () => {
+    const methods = Object.keys(practiceApi(clientFor({})));
+    expect(methods.sort()).toEqual(Object.keys(PRACTICE_REPLIES).sort());
+  });
+
   it("requests every REST path (the events path is the socket)", async () => {
     const urls: string[] = [];
-    for (const { run, reply } of Object.values(REPLIES)) await run(clientFor(reply, urls));
+    for (const { run, reply } of Object.values({ ...REPLIES, ...PRACTICE_REPLIES })) await run(clientFor(reply, urls));
     for (const run of Object.values(NO_BODY)) await run(clientFor(undefined, urls, 204));
     const paths = urls.map((url) => new URL(url).pathname);
     const unrequested = Object.entries(PATHS)
@@ -569,11 +587,11 @@ describe("server data is read in one place", () => {
     expect(filesCalling((name) => name === "json" || name === "text")).toEqual(["api/client.ts"]);
   });
 
-  it("only the call adapter passes its own reply schema to the client", () => {
+  it("only the call and practice adapters pass their own reply schemas to the client", () => {
     const sendsSchema = (name: string, args: ts.NodeArray<ts.Expression>) =>
       name === "send" &&
       args.some((arg) => ts.isObjectLiteralExpression(arg) && arg.properties.some((property) => property.name?.getText() === "response"));
-    expect(filesCalling(sendsSchema)).toEqual(["calls/callApi.ts"]);
+    expect(filesCalling(sendsSchema).sort()).toEqual(["calls/callApi.ts", "practice/practiceApi.ts"]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { CallIneligibleReason } from "@yaarian/shared";
+import { CallIneligibleReason, TalkRefusalCode } from "@yaarian/shared";
 import { z } from "zod";
 
 /** Fixed error codes the backend may return in `{ "error": <code> }` (T-009), plus two client-side ones. */
@@ -14,10 +14,11 @@ const SERVER_ERROR_CODES = z.enum([
 ]);
 
 /** Strict: `{ error: <fixed code> }` and nothing else; any other body is treated as malformed. */
-export const ErrorBody = z.strictObject({ error: z.union([CallIneligibleReason, SERVER_ERROR_CODES]) });
+export const ErrorBody = z.strictObject({ error: z.union([CallIneligibleReason, TalkRefusalCode, SERVER_ERROR_CODES]) });
 
 export type ApiErrorCode =
   | CallIneligibleReason
+  | TalkRefusalCode
   | z.infer<typeof SERVER_ERROR_CODES>
   /** The network call itself failed (offline, DNS, TLS). */
   | "network"
