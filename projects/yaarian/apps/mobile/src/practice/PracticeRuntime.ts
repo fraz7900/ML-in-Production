@@ -1,7 +1,7 @@
 /**
  * The asker's runtime (T-041 S7 P4a): it turns the effects of `askMachine.ts` into requests and timers, and every answer,
  * event and return of the network into an input, as the list in the head of that file says. It belongs to the session,
- * like the calls, and lives on when a screen is closed. "End", joining and sign-out come with P4a2. No line is logged here:
+ * like the calls, and lives on when a screen is closed. Joining is behind `AskJoiner` (P4b). No line is logged here:
  * ids, names, keys and replies are nobody's to read.
  */
 import type { AccountId } from "@yaarian/shared";
@@ -11,14 +11,37 @@ import type { ScopeOwned } from "../sync/sessionScope";
 import { ASK_IDLE, next, type AskEffect, type AskInput, type AskState, type AskTimer, type CallSlotState, type Choice } from "./askMachine";
 import { practiceFailure, type PracticeApi } from "./practiceApi";
 
+/** An "End" without an answer counts as ended after this long. */
+const END_ANSWER_LIMIT_MS = 10_000;
+
+export type JoinEffect = Extract<AskEffect, { type: "join" }>;
+
+/** What the joiner says back about one join. */
+export interface JoinPort {
+  /** `joinPractice` returned true: the controller holds the join, and the machine's net of 25 s starts now. */
+  held(): void;
+  joined(): void;
+  over(silent: boolean): void;
+}
+
+export interface AskJoiner {
+  /** Tries to join, within limits of its own, and says `joined` or `over` once. */
+  join(effect: JoinEffect, port: JoinPort): void;
+  /** Stops a join still being tried. The promise of the controller's "End" if it holds the join, else null. */
+  stop(callId: string): Promise<unknown> | null;
+  close(): void;
+}
+
 export interface PracticeRuntimeDeps {
   api: PracticeApi;
+  endCall: (callId: string, signal: AbortSignal) => Promise<unknown>;
   bus: { subscribe(listener: (event: BusEvent) => void): () => void };
   selfId: AccountId;
   now: () => number;
   setTimer: (run: () => void, delayMs: number) => () => void;
   /** `newRequestKey`: null when the source fails, and then nothing is sent. */
   newKey: () => string | null;
+  joiner: AskJoiner;
 }
 
 /** What a screen needs; the words are the screen's. */
@@ -32,7 +55,7 @@ export interface AskSnapshot {
 }
 
 export interface PracticeRuntime extends ScopeOwned {
-  /** False when nothing can be sent: no key, or the runtime is closed. */
+  /** False when nothing can be sent: no key, or the session is ending. */
   ask(choice: Choice): boolean;
   /** "Cancel" while sending, waiting or connecting. */
   cancel(): void;
@@ -57,13 +80,20 @@ function view({ phase, attempt, refusal, offline }: AskState): AskSnapshot {
 const same = (a: AskSnapshot, b: AskSnapshot): boolean => (Object.keys(a) as (keyof AskSnapshot)[]).every((key) => a[key] === b[key]);
 
 export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntime {
-  const { api } = deps;
+  const { api, joiner } = deps;
   let state = ASK_IDLE(deps.selfId);
   let shown = view(state);
   let listeners: readonly ((snapshot: AskSnapshot) => void)[] = [];
   let clock = 0;
   let closed = false;
+  let signingOut = false;
+  let signedOut: (() => void) | null = null;
+  /** The call whose join the controller holds. */
+  let held: string | null = null;
+  /** The delay of the machine's net, kept until the controller holds the join. */
+  let netDelayMs = 0;
   const timers = new Map<AskTimer, () => void>();
+  const endLimits = new Set<() => void>();
   const queue: Input[] = [];
   let working = false;
 
@@ -81,6 +111,7 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     }
     working = false;
     publish();
+    if (state.leaving === null) signedOut?.();
   }
 
   function publish(): void {
@@ -97,6 +128,36 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
       feed({ type: "timer", timer });
     }, delayMs));
   }
+
+  /** Any answer or failure of "End" counts as ended, and so does none for 10 s. */
+  function awaitEnd(callId: string): void {
+    const abort = new AbortController();
+    let told = false;
+    const ended = (): void => {
+      if (told) return;
+      told = true;
+      stopLimit();
+      endLimits.delete(stopLimit);
+      feed({ type: "ended", callId });
+    };
+    const stopLimit = deps.setTimer(() => {
+      abort.abort();
+      ended();
+    }, END_ANSWER_LIMIT_MS);
+    endLimits.add(stopLimit);
+    // One side sends "End": the controller if it holds the join, else this one.
+    (joiner.stop(callId) ?? deps.endCall(callId, abort.signal)).then(ended, ended);
+  }
+
+  const port = (callId: string): JoinPort => ({
+    held: () => {
+      if (closed) return;
+      held = callId;
+      arm("join", netDelayMs);
+    },
+    joined: () => feed({ type: "joined", callId }),
+    over: (silent) => feed({ type: "joinOver", callId, silent }),
+  });
 
   function run(effect: AskEffect): void {
     switch (effect.type) {
@@ -130,11 +191,14 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
         );
         return;
       }
-      case "setTimer":
-        return arm(effect.timer, effect.delayMs);
       case "endCall":
+        return awaitEnd(effect.callId);
       case "join":
-        return; // P4a2
+        held = null;
+        return joiner.join(effect, port(effect.callId));
+      case "setTimer":
+        if (effect.timer === "join") netDelayMs = effect.delayMs;
+        else arm(effect.timer, effect.delayMs);
     }
   }
 
@@ -147,26 +211,32 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     if (closed) return;
     closed = true;
     unsubscribe();
-    for (const stop of timers.values()) stop();
+    for (const stop of [...timers.values(), ...endLimits]) stop();
     timers.clear();
+    endLimits.clear();
     queue.length = 0;
+    joiner.close();
     state = ASK_IDLE(deps.selfId); // names and keys are forgotten with the session
     publish();
     listeners = [];
+    signedOut?.();
+  };
+  const tap = (input: Input): void => {
+    if (!signingOut) feed(input);
   };
 
   return {
     ask: (choice) => {
-      const key = closed ? null : deps.newKey();
+      const key = signingOut || closed ? null : deps.newKey();
       if (key === null) return false;
       feed({ type: "ask", key, ...choice });
       return true;
     },
-    cancel: () => feed({ type: "cancel" }),
-    dismiss: () => feed({ type: "cancel" }),
-    cancelOpen: () => feed({ type: "cancelOpen" }),
+    cancel: () => tap({ type: "cancel" }),
+    dismiss: () => tap({ type: "cancel" }),
+    cancelOpen: () => tap({ type: "cancelOpen" }),
     retry: () => {
-      const key = closed ? null : deps.newKey();
+      const key = signingOut || closed ? null : deps.newKey();
       if (key !== null) feed({ type: "retry", key });
     },
     snapshot: () => shown,
@@ -179,9 +249,16 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     online: () => feed({ type: "online" }),
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
+    // Sign-out, bounded by the scope's 5 s: "Cancel", then wait until nothing is left behind. A join the controller
+    // holds is ended by the calls' own sign-out.
     finish: () => {
-      close();
-      return Promise.resolve();
+      if (closed) return Promise.resolve();
+      signingOut = true;
+      if (!(state.phase === "joining" && state.request?.callId === held)) feed({ type: "cancel" });
+      return new Promise<void>((resolve) => {
+        signedOut = resolve;
+        if (state.leaving === null) resolve();
+      });
     },
     close,
   };
