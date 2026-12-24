@@ -65,15 +65,17 @@ async function askWithinKeys(db: PoolClient, deliver: Deliver, ask: Ask, { confi
   return { status: 201, request };
 }
 
+// Beyond the time: 503, and the same key may be sent again. Nothing is stored then, unless it ran out in the COMMIT.
+// A function of its own, not one inside registerTalk: the lock scan reads each top-level function by itself.
+function storeInTime(creates: Admission, ask: Ask, services: Services) {
+  const deadline = deadlineAfter(CREATE_BUDGET_MS);
+  return creates.run("create", requestSignal(), deadline, () => change(services.pool,
+    (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));
+}
+
 export function registerTalk(app: FastifyInstance, services: Services): void {
   const { pool, rate } = services;
   const creates = new Admission(CREATE_PLACES);
-  // Beyond the time: 503, and the same key may be sent again. Nothing is stored then, unless it ran out in the COMMIT.
-  const store = (ask: Ask) => {
-    const deadline = deadlineAfter(CREATE_BUDGET_MS);
-    return creates.run("create", requestSignal(), deadline, () =>
-      change(pool, (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));
-  };
   const noStore = { onRequest: async (_: unknown, reply: { header(name: string, value: string): unknown }) => {
     reply.header("cache-control", "private, no-store");
   } };
@@ -85,7 +87,7 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
     await rate.check("talkRequests", session.accountId);
     const ask: Ask = { me: session.accountId, to: body.to, tokenHash: session.tokenHash, language: body.language,
       promptId: body.promptId, idempotencyKey: body.idempotencyKey.toLowerCase() };
-    const result = await snapshot(pool, (db) => early(db, ask, services)) ?? await store(ask);
+    const result = await snapshot(pool, (db) => early(db, ask, services)) ?? await storeInTime(creates, ask, services);
     return reply.code(result.status).send(result.request);
   });
 }
