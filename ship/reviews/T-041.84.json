@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ffc40030a1d8d42327132db60b220c39c8b55908",
+  "base": "128515d07928cfcb4f25cfb04314178fecf4341a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6da85811-b43c-4fd1-b65d-1f001dabcabb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-24T16:15:16.605741+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS 128515d0..ffc40030. F-T-041-1361 to 1363 fixed under the revised approximate bound. 1364 remains a documented pre-existing limit. One new MINOR finding 1661 concerns counting a pause under a second failure. I found no live cleanup fetch without the post-signing check. With up to 500 ms for the database reply, less than 3500 ms before fetch and up to 2000 ms for the last RPC, media work takes about 6 s at most, plus scheduling and database work. Parallel removals overlap. This is not a strict lock-duration guarantee. Longer reply stalls exceed the reserve as the PR states. The README's categorical block wording is the earlier 1341 addressed in the separate S5c3c change. Copied held-row tests passed 18 with one planned S5b skip. Both deliberate faults failed all three boundary cases. My timing file passed 38 of 40 including the base control, with two failures for 1661. No real LiveKit, full suite, CI, integration merge or new measurement of 1364.",
+    "findings": [
+      {
+        "id": "F-T-041-1661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 138,
+        "title": "A signing failure after a timed-out removal turns the pause into a counted attempt",
+        "evidence": "[ordinary mistake] Promise.allSettled discards HeldTooLong from RemoveParticipant. Ordinarily the next check throws it again. If signing DeleteRoom rejects first, cleanRoom instead passes paused=false to postponeCleanup, adding an attempt and scheduling a first retry in 1 s instead of 5 s. With a fake clock at 4100 ms on the identity read, the same signing fault leaves paused=true on 128515d0 and false on ffc40030. Reproduced also at 3500 ms during removal signing. MINOR because it requires a second local signing failure, sends no late request and retains cleanup. After waiting for both removals, rethrow any HeldTooLong before signing again.",
+        "test": "data/t041-s5c23-astra/src/timing.test.ts lines 42–51, run with data/t041-s5c23-astra/review.mjs and --fsModuleCache=false",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1361",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 239,
+        "title": "The deadline reserves 500 ms for the lock reply",
+        "evidence": "[ordinary mistake] The monotonic clock starts after the lock wait. The live check uses elapsed < 3500 ms. The delayed reply case passed, and raising the limit to 4000 failed all three boundary tests. The design, README and code say about four seconds. A reply delayed by more than the reserve can exceed that estimate.",
+        "test": "data/t041-s5c23-astra/src/calls-held-row.test.ts plus data/t041-s5c23-astra/fault.mjs --mode higher",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1362",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 75,
+        "title": "Every cleanup request checks the clock after signing",
+        "evidence": "[ordinary mistake] No await separates mayAsk from fetch. The pending and stale probes, both removals, SID check, deletion, 404 confirmation and final list use this path. Probe cutoffs retain cleanup. Successful signing at the cutoff sent no late request in 36 boundary schedules. Ended calls ignore the clock and callers omitting mayAsk retain their previous behavior. Moving the check before signing failed all three submitted boundary cases.",
+        "test": "data/t041-s5c23-astra/src/timing.test.ts and data/t041-s5c23-astra/src/calls-held-row.test.ts with data/t041-s5c23-astra/fault.mjs --mode early",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 134,
+        "title": "The accepted fixture waits for the ring push",
+        "evidence": "[ordinary mistake] The fixture starts ringing, observes the callee push, accepts and observes call.accepted for both participants before collecting block events. The accepted path passed.",
+        "test": "data/t041-s5c23-astra/src/calls-held-row.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1364",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 33,
+        "title": "An earlier ended call can still delay a block of a later call",
+        "evidence": "[missing context] The PR and design section 5 identify the same pair key and the uncapped ended-call cleanup. About 10 s is consistent with five serial stages of up to 2 s including a pending probe and 404 confirmation. This is an estimate. The previous 7 s observation used fewer stages. No change was requested here.",
+        "test": "Read pr-t041-s5c2-body.md, design section 5 and the prior orders.test.ts schedule. Not rerun.",
+        "decision": null
+      }
+    ]
+  }
+}
