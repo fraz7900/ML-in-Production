@@ -85,10 +85,12 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
   mounted.render();
   const own = mockCleanups.splice(before);
   const render = () => mounted.render();
+  /** The form's button, under either of its names. */
+  const send = () => find(render(), (element) => ["Send report", "Sending…"].includes(element.props.label as string))[0];
   const sendReport = (category = "Harassment") => {
-    if (find(render(), (element) => element.props.label === "Send report").length === 0) press(render(), "Report");
+    if (send() === undefined) press(render(), "Report");
     press(render(), category);
-    press(render(), "Send report");
+    (send()!.props.onPress as () => void)();
   };
   /** The two lines, block first. */
   const lines = () => find(render(), (element) => element.type === Notice).map((element) => element.props.text);
@@ -97,35 +99,8 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
 
 const held = (w: ReturnType<typeof world>) => w.outbox.getSnapshot().flatMap((person) => person.requests);
 
-describe("601 a late refusal of an older, equal report is not a success", () => {
-  test.each(["old first", "new first"])("two sends, %s: the newer failure is kept", async (order) => {
-    const w = world();
-    const first = panel(w);
-    first.sendReport();
-    first.sendReport();
-    await w.succeed(1);
-    first.leave();
-    const second = panel(w);
-    second.sendReport();
-    second.leave();
-    for (const index of order === "old first" ? [0, 2] : [2, 0]) await w.fail(index);
-    expect(held(w)).toHaveLength(1);
-  });
-
-  test("the panel says nothing for the ignored one: a newer failure it shows stays", async () => {
-    const w = world();
-    const screen = panel(w);
-    screen.sendReport();
-    screen.sendReport();
-    await w.succeed(1);
-    screen.sendReport();
-    await w.fail(2);
-    announce.mockClear();
-    await w.fail(0);
-    expect(screen.lines()).toEqual([null, OFFLINE]);
-    expect(announce).not.toHaveBeenCalled();
-  });
-
+// D-466: one report at a time. The 601 cases with two equal reports on their way can no longer be made.
+describe("601 and 701 an equal report that arrived meanwhile", () => {
   const formOpen = (screen: ReturnType<typeof panel>) => find(screen.render(), (element) => element.props.label === "Send report").length > 0;
 
   test("701 the report arrived and the latest, equal send is refused: thanked, and the form closes", async () => {
@@ -140,45 +115,12 @@ describe("601 a late refusal of an older, equal report is not a success", () => 
     expect(formOpen(screen)).toBe(false);
   });
 
-  test("701 no thanks while a newer report is unanswered, or over the failure of another", async () => {
-    const w = world();
-    const screen = panel(w);
-    screen.sendReport();
-    screen.sendReport("Hate");
-    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never });
-    await w.fail(0);
-    expect(screen.lines()).toEqual([null, null]);
-    screen.sendReport();
-    await w.fail(1); // "Hate", unsent
-    w.outbox.sent({ kind: "report", report: w.sent[2]!.input as never });
-    await w.fail(2);
-    expect(screen.lines()).toEqual([null, OFFLINE]);
-    expect(formOpen(screen)).toBe(true);
-  });
-
-  test.each(["old first", "new first"])("an older Try again,%s: the newer failure is kept", async (order) => {
-    const w = world();
-    const first = panel(w);
-    first.sendReport();
-    first.leave();
-    await w.fail(0);
-    void w.outbox.retry(SAM);
-    const second = panel(w);
-    second.sendReport();
-    await w.succeed(2);
-    second.leave();
-    const third = panel(w);
-    third.sendReport();
-    third.leave();
-    for (const index of order === "old first" ? [1, 3] : [3, 1]) await w.fail(index);
-    expect(held(w)).toHaveLength(1);
-  });
 });
 
 describe("602 Try again sends what the box holds and drops no other failure", () => {
   const target = { accountId: SAM, context: "chat", messageId: "msg_AAAAAAAAAAAAAAAAAAAAAA" as MessageId } as const;
 
-  test("a newer failure of the same message with another reason, said on screen, survives an older Try again", async () => {
+  test("Try again sends the newest report about them; the older one stays in the box", async () => {
     const w = world();
     const first = panel(w, { target });
     first.sendReport();
@@ -187,11 +129,11 @@ describe("602 Try again sends what the box holds and drops no other failure", ()
     const second = panel(w, { target });
     second.sendReport("Hate");
     await w.fail(1);
+    second.leave();
     void w.outbox.retry(SAM);
     await w.succeed(2);
-    expect(w.sent[2]!.input).toEqual(w.sent[0]!.input);
-    second.leave();
-    expect(held(w)).toEqual([{ kind: "report", report: w.sent[1]!.input }]);
+    expect(w.sent[2]!.input).toEqual(w.sent[1]!.input);
+    expect(held(w)).toEqual([{ kind: "report", report: w.sent[0]!.input }]);
   });
 });
 
@@ -277,9 +219,9 @@ describe("561 the block and the report each have a line of their own", () => {
     expect(announce.mock.calls).toEqual([[OFFLINE], [OFFLINE], [OFFLINE]]);
     announce.mockClear();
     screen.sendReport();
-    screen.sendReport();
+    screen.sendReport(); // one is on its way: nothing is sent
     await w.fail(3);
-    await w.fail(4);
+    expect(w.sent).toHaveLength(4);
     expect(announce.mock.calls).toEqual([[OFFLINE]]);
   });
 

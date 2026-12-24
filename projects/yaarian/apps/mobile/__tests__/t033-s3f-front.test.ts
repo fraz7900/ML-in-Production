@@ -1,7 +1,6 @@
 /**
- * T-033 S3f, second pass: only the place in front speaks (F-T-033-721), a warning is not cut off (722), an older thanks
- * takes no newer failure away (723). Third pass (D-457): a failed Block on a call speaks by the ordinary rule again
- * (781, 801, 802), and an older failed report does not keep a newer one from being thanked (783).
+ * T-033 S3f, second pass: only the place in front speaks (F-T-033-721) and a warning is not cut off (722). Third pass
+ * (D-457): a failed Block on a call speaks by the ordinary rule again (781, 801, 802).
  */
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
@@ -197,46 +196,7 @@ describe("722 a warning is spoken first and not cut off", () => {
   });
 });
 
-test("723 an older report's success leaves the newer report's failure and the form", async () => {
-  const w = world();
-  const chat = w.chat();
-  chat.report("Harassment");
-  chat.report("Someone under 18");
-  await w.fail(1);
-  await w.succeed(0);
-  expect(chat.lines()).toEqual([null, OFFLINE]);
-  expect(chat.formOpen()).toBe(true);
-  expect(said()).toEqual([OFFLINE]);
-});
-
-describe("783 an older failed report does not keep a newer one from being thanked", () => {
-  test("the newer report is thanked and the form closes; going back, the box still has the older one", async () => {
-    const w = world();
-    const chat = w.chat();
-    chat.report("Harassment");
-    chat.report("Someone under 18");
-    await w.fail(0);
-    await w.succeed(1);
-    expect(chat.lines()).toEqual([null, THANKS]);
-    expect(chat.formOpen()).toBe(false);
-    expect(said()).toEqual([OFFLINE, THANKS]);
-    chat.unmount();
-    expect(w.box()).toMatchObject([{ accountId: SAM, requests: [{ kind: "report", report: { category: "harassment" } }] }]);
-  });
-
-  test("an older failure that arrives last does not hide that a later report failed", async () => {
-    const w = world();
-    const chat = w.chat();
-    chat.report("Harassment");
-    chat.report("Spam or scam");
-    chat.report("Someone under 18");
-    await w.fail(2);
-    await w.fail(0);
-    await w.succeed(1);
-    expect(chat.lines()).toEqual([null, OFFLINE]);
-    expect(chat.formOpen()).toBe(true);
-  });
-});
+// 723 and 783 sorted reports that were on their way together. D-466 allows one: see `t033-s3f-one-report.test.ts`.
 
 /*
  * 725 (a first failed Block on a call has no announcement of its own on iOS) is open until calls are switched on: D-457.

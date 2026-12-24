@@ -194,7 +194,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
   });
 
-  test("a block and two different reports about one person are one notice, and each is sent once", async () => {
+  test("a block and two different reports about one person are one notice; Try again sends the Block and one report", async () => {
     const w = world();
     w.outbox.keep(report(SAM), "Sam");
     w.outbox.keep(block(SAM), "Sam");
@@ -203,13 +203,11 @@ describe("541 the result belongs to the session, not to the screen", () => {
     expect(w.outbox.getSnapshot()).toHaveLength(1);
     expect(unsentText(w.outbox.getSnapshot()[0]!)).toBe("We don't know if Sam is blocked. Try again.\nYour report about Sam may not have been sent. Try again.");
     const retry = w.outbox.retry(SAM);
-    expect(w.sent.map((item) => item.kind).sort()).toEqual(["block", "report", "report"]);
-    const [first, second] = w.sent.flatMap((item, index) => (item.kind === "report" ? [index] : []));
-    await w.succeed(w.sent.findIndex((item) => item.kind === "block"));
-    await w.fail(first!);
-    await w.succeed(second!);
+    expect(w.sent.map((item) => item.kind)).toEqual(["block", "report"]); // one report at a time (D-466)
+    await w.succeed(0);
+    await w.fail(1);
     await retry;
-    expect(w.outbox.getSnapshot()[0]!.requests).toEqual([{ kind: "report", report: w.sent[first!]!.input }]);
+    expect(w.outbox.getSnapshot()[0]!.requests).toEqual([report(SAM, "hate"), report(SAM)]);
     expect(w.outbox.getSnapshot()[0]!.sending).toBe(false);
   });
 
@@ -771,7 +769,8 @@ describe("642 a new report from the same screen about the same person", () => {
   const on = (accountId: AccountId, context: "chat" | "profile", category: "harassment" | "hate" = "harassment") =>
     ({ kind: "report", report: { targetAccountId: accountId, context, category } }) as const;
 
-  test("takes the place of the older failed one there", async () => {
+  // D-466: another report takes nothing away any more; only the same one arriving, or Close, does (821, 841).
+  test("leaves the older failed one there, in the box", async () => {
     const w = world();
     const screen = panel(w, { target: { accountId: SAM, context: "chat" } });
     screen.sendReport();
@@ -780,10 +779,10 @@ describe("642 a new report from the same screen about the same person", () => {
     press(screen.render(), "Send report");
     await w.succeed(1);
     screen.leave();
-    expect(held(w.outbox)).toEqual([]);
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
   });
 
-  test("and only that: a Block there, another screen's report and another person's stay", () => {
+  test("a new report keeps a Block there, another screen's report and another person's", () => {
     const w = world();
     w.outbox.show(block(SAM), "Sam", 0, "chat");
     w.outbox.show(on(SAM, "profile"), "Sam", 0, "profile");
@@ -791,7 +790,7 @@ describe("642 a new report from the same screen about the same person", () => {
     w.outbox.started(on(SAM, "chat", "hate"));
     w.outbox.gone("chat");
     w.outbox.gone("profile");
-    expect(held(w.outbox)).toEqual([[KIM, "Kim", ["report"]], [SAM, "Sam", ["block", "report"]]]);
+    expect(held(w.outbox)).toEqual([[KIM, "Kim", ["report"]], [SAM, "Sam", ["report", "block"]]]);
   });
 });
 
@@ -820,7 +819,7 @@ describe("661 a report about another message or another call is another report",
     expect(held(w.outbox)).toEqual([]);
   });
 
-  test("two messages of the same person: both fail; Try again sends both", async () => {
+  test("two messages of the same person: both fail; Try again sends them one by one, newest first", async () => {
     const w = world();
     const first = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_A } });
     first.sendReport();
@@ -832,10 +831,11 @@ describe("661 a report about another message or another call is another report",
     second.leave();
     press(box(w.outbox)(), "Try again");
     await w.succeed(2);
+    press(box(w.outbox)(), "Try again");
     await w.succeed(3);
     expect(w.sent.slice(2).map((item) => item.input)).toEqual([
-      { targetAccountId: SAM, context: "chat", messageId: MSG_A, category: "harassment" },
       { targetAccountId: SAM, context: "chat", messageId: MSG_B, category: "harassment" },
+      { targetAccountId: SAM, context: "chat", messageId: MSG_A, category: "harassment" },
     ]);
     expect(held(w.outbox)).toEqual([]);
   });
@@ -855,7 +855,7 @@ describe("661 a report about another message or another call is another report",
     expect(held(w.outbox)).toEqual([]);
   });
 
-  test("two calls of the same person (on the store): both fail; Try again sends both", async () => {
+  test("two calls of the same person (on the store): both fail; Try again sends them one by one, newest first", async () => {
     const w = world();
     const first = callReport(CALL_A);
     const second = callReport(CALL_B as CallId, "hate");
@@ -864,12 +864,13 @@ describe("661 a report about another message or another call is another report",
     w.outbox.gone("call");
     press(box(w.outbox)(), "Try again");
     await w.succeed(0);
+    press(box(w.outbox)(), "Try again");
     await w.succeed(1);
-    expect(w.sent.map((item) => item.input)).toEqual([first.report, second.report]);
+    expect(w.sent.map((item) => item.input)).toEqual([second.report, first.report]);
     expect(held(w.outbox)).toEqual([]);
   });
 
-  test("control: the same message with another reason still takes the place of the older one (642)", async () => {
+  test("control: the same message with another reason leaves the older failed one in the box (D-466)", async () => {
     const w = world();
     const screen = panel(w, { target: { accountId: SAM, context: "chat", messageId: MSG_A } });
     screen.sendReport();
@@ -878,7 +879,7 @@ describe("661 a report about another message or another call is another report",
     press(screen.render(), "Send report");
     await w.succeed(1);
     screen.leave();
-    expect(held(w.outbox)).toEqual([]);
+    expect(held(w.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
   });
 });
 
@@ -930,7 +931,7 @@ describe("589 and 590 the box itself", () => {
     box(w.outbox)();
     w.outbox.keep(block(SAM), "Sam");
     w.outbox.sent(block(SAM));
-    expect(mockRedraws).toHaveLength(2);
+    expect(mockRedraws).toHaveLength(4); // the box listens twice: for what it holds and for a report under way
   });
 
   test("it takes at most a third of the height, scrolls inside, and takes no room it does not need", () => {
