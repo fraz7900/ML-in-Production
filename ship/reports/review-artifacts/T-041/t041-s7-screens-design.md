@@ -297,3 +297,11 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 2. **A join refused while the slot is free** (2297) is tried again only after a pause of 1 s, within the one 10 s.
 3. **Taking the slot back silently** (2300): the controller needs a way for "Cancel" and a block during a join that shows no ended screen; "End" is sent by one side only. It belongs to P4 (first user); P6 uses it.
 4. The two words may come before `joinPractice` has returned; the runtime reports `talking` before `joined`.
+
+### The asker's runtime (from the questions of P4's builder)
+1. The machine's 25 s net starts when `joinPractice` has returned true; before that the runtime's own limits hold.
+2. The call is read at once, then after 1, 2 and 4 s, 8 s in all; then one "End" and `joinOver`. 403 or 404: `joinOver` without "End".
+3. Taking a join back returns a promise that settles with the answer to "End" (or after 10 s); a new request waits for it.
+4. Sign-out feeds `cancel` into the machine and carries on until nothing is left behind, 5 s at most. A join that the controller holds is ended by the calls' own sign-out.
+5. The door for the screens also has "Cancel it" for an open request of the other phone.
+6. A block on this phone reaches the runtime by the server's `block.applied`; with the socket down the asker sees the usual ending.
