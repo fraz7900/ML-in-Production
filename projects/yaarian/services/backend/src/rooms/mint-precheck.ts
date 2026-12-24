@@ -1,13 +1,12 @@
-import { roomTokenEligibility } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { isAcceptingSession } from "../calls/accept-session.js";
-import { callDeadline, relationship, type CallRow } from "../calls/routes.js";
-import { warmedProjection } from "../consent/warmup.js";
+import { callDeadline, type CallRow } from "../calls/routes.js";
 import { dbNow, one, readAccounts } from "../db.js";
 import type { FriendRow } from "../friends.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
+import { roomDecision, roomRefusal } from "./eligibility.js";
 import { readMintSnapshot, type MintSnapshot } from "./mint-snapshot.js";
 
 // The plain-read refusal of the token mint (T-029 S4 round 1, F-T-029-1821, 1822, 1843; the pattern of the POST call precheck, #159
@@ -29,18 +28,19 @@ export async function mintPrecheck(db: PoolClient, services: Services, callId: s
   const due = call.state === "ringing" ? now.getTime() >= call.ring_expires_at.getTime()
     : call.state === "accepted" && now.getTime() >= callDeadline(call, services.config);
   if (due) return { snapshot, due };
-  if (call.state === "accepted" && me === call.callee && !isAcceptingSession(call.accept_session_digest, callId, tokenHash)) {
-    throw new HttpError(403, "not_accepted", true);
+  // An ended practice call is refused from the plain read, whatever ended it. A block, a hang-up and a planned end then run
+  // the same statements and wait for nobody, so the time of a refusal does not tell them apart (F-T-041-701).
+  if (call.kind === "practice" && call.state !== "accepted") throw roomRefusal(call.kind, "not_accepted");
+  const sessionAllowed = me !== call.callee || isAcceptingSession(call.accept_session_digest, callId, tokenHash);
+  if (call.state === "accepted" && !sessionAllowed) {
+    throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
   }
-  const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
+  const friendship = call.kind === "friend"
+    ? await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]) : null;
   const accounts = await readAccounts(db, call.caller, call.callee);
-  const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now);
   // The call state is fixed to "accepted" so that only a relationship reason can refuse here.
-  const eligibility = roomTokenEligibility({
-    ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
-    requesterIsParticipant: true,
-    callState: "accepted",
-  });
-  if (!eligibility.eligible) throw new HttpError(403, eligibility.reason, true);
+  const eligibility = await roomDecision(db, services, "token",
+    { call, friendship, accounts, now, callState: "accepted", requesterIsParticipant: true, sessionAllowed, precheck: true });
+  if (!eligibility.eligible) throw roomRefusal(call.kind, eligibility.reason);
   return { snapshot, due };
 }
