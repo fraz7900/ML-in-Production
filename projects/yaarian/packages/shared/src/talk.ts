@@ -86,8 +86,21 @@ export type TalkRefusalCode = z.infer<typeof TalkRefusalCode>;
  * of these reasons. `ready` does not say that somebody can reach me now: a missing profile (asking is then a 400), receiving
  * switched off, quiet hours, a live call and the daily limits are not in it. It says nothing about other people.
  */
-export const PracticeOwnState = z.strictObject({ state: z.enum(["ready", "practice_off", "email_not_confirmed"]) });
+export const PracticeOwnState = z.strictObject({
+  state: z.enum(["ready", "practice_off", "email_not_confirmed"]),
+  /** My own switch (`PracticeSettings`). It is independent of `state`: with it off I can still ask others. */
+  requestsOn: z.boolean(),
+});
 export type PracticeOwnState = z.infer<typeof PracticeOwnState>;
+
+/**
+ * `PUT /v1/me/practice`, answered with `PracticeOwnState`: whether I want to be asked for practice calls, by anybody, friends
+ * too. On for a new account. Off holds new requests to me, as receiving switched off does: I never see them, and the asker
+ * cannot tell it from no answer. It ends no request that I was already shown, and no call; friends' calls still ring. Nobody
+ * else can read it. The last write wins.
+ */
+export const PracticeSettings = z.strictObject({ requestsOn: z.boolean() });
+export type PracticeSettings = z.infer<typeof PracticeSettings>;
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;
