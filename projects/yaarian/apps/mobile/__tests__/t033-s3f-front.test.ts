@@ -199,7 +199,8 @@ describe("722 a warning is spoken first and not cut off", () => {
 // 723 and 783 sorted reports that were on their way together. D-466 allows one: see `t033-s3f-one-report.test.ts`.
 
 /*
- * 725 (a first failed Block on a call has no announcement of its own on iOS) is open until calls are switched on: D-457.
+ * 725 (a first failed Block on a call has no announcement of its own, on iOS or Android) is open until calls are switched
+ * on: D-457.
  * The two tests that demanded it are replaced. "the first try and the retry, each once" now says what holds: only a
  * retry is announced, on iOS, and Android reads the live region. "a failure after the call was closed" stays, below.
  */

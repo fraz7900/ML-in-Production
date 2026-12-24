@@ -15,8 +15,9 @@ export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blo
   const newest = people[people.length - 1];
   const reports = newest === undefined ? 0 : reportsOf(newest).length;
   const more = people.length - 1 + Math.max(0, reports - 1);
-  // A held Block can be tried again while a report is on its way; a report alone cannot.
-  const waits = reportOnWay && reports === newest?.requests.length;
+  // Grey only with nothing to send: neither holds up the other (F-T-033-861).
+  const noBlock = newest?.sending === true || reports === newest?.requests.length;
+  const noReport = reportOnWay || reports === 0;
   return (
     <ScrollView
       style={[styles.room, newest === undefined ? null : styles.box]}
@@ -29,7 +30,7 @@ export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blo
       </Text>
       {newest === undefined ? null : (
         <Row>
-          <Button label="Try again" disabled={newest.sending || waits} onPress={() => void outbox.retry(newest.accountId, blockPeer)} />
+          <Button label="Try again" disabled={noBlock && noReport} onPress={() => void outbox.retry(newest.accountId, blockPeer)} />
           <Button label="Close" kind="secondary" onPress={() => outbox.dismiss(newest.accountId)} />
         </Row>
       )}

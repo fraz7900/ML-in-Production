@@ -207,7 +207,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     await w.succeed(0);
     await w.fail(1);
     await retry;
-    expect(w.outbox.getSnapshot()[0]!.requests).toEqual([report(SAM, "hate"), report(SAM)]);
+    expect(w.outbox.getSnapshot()[0]!.requests).toEqual([report(SAM), report(SAM, "hate")]); // refused: behind (865)
     expect(w.outbox.getSnapshot()[0]!.sending).toBe(false);
   });
 

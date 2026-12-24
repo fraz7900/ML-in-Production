@@ -175,7 +175,13 @@ export function SafetyPanel({
     succeeded(request, "Blocked.", onBlocked);
   };
 
+  /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
+  const chosen = useRef("");
+  chosen.current = `${category} ${target.messageId}`;
+
   const submitReport = () => {
+    const tapped = chosen.current;
+    const close = () => void (chosen.current === tapped && setOpen(false));
     if (category === null || outbox?.reportUnderWay(true) === false) return Promise.resolve();
     const report = {
       targetAccountId: target.accountId,
@@ -184,7 +190,7 @@ export function SafetyPanel({
       ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
-    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", () => setOpen(false)).finally(() => outbox?.reportUnderWay(false));
+    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", close).finally(() => outbox?.reportUnderWay(false));
   };
 
   return (

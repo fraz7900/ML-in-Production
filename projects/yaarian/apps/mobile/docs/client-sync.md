@@ -26,7 +26,8 @@ closes it (the box, or the ended call). Going back is not reading (D-360): a scr
 or being built again, hands it to the box; so does a screen that is already gone when the request fails, and a panel
 whose line a different report takes (F-T-033-821, 841). One report of the session is on its way at a time (D-466): until
 it is answered, or for 30 s, every "Send report" reads "Sending…" and a report in the box cannot be tried again; a Block
-is never held up. "Try again" and "Close" act on what the box shows, the newest report first. A failed block on a call
+is never held up. "Try again" and "Close" act on what the box shows, the newest report first; a report that fails again
+goes behind the person's others, and one closed in the box is not handed back by a panel (F-T-033-864, 865). A failed block on a call
 is held by the scope: the ended call says it, also after the screen is built again, and the box takes over if another
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).

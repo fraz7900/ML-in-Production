@@ -211,6 +211,10 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** "Close": the person has seen what is shown. An older report about them is shown next. */
   dismiss(accountId: AccountId): void {
+    const shown = this.find(accountId);
+    const report = shown === undefined ? undefined : reportsOf(shown).at(-1);
+    // A screen that says the same report must not hand it back when it goes away (F-T-033-864).
+    if (report !== undefined) this.said = this.said.filter((item) => keyOf(item.request) !== keyOf(report));
     const people = this.people.map((person) => (person.accountId === accountId ? { ...person, requests: reportsOf(person).slice(0, -1) } : person));
     this.publish(people.filter((person) => person.requests.length > 0));
   }
@@ -246,6 +250,13 @@ export class SafetyOutbox implements ScopeOwned {
     if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
+    if (request.kind === "report") this.putBehind(request);
+  }
+
+  /** A report that failed again goes behind the person's others, so that those can be reached (F-T-033-865). */
+  private putBehind(request: SafetyRequest): void {
+    const others = (person: UnsentPerson) => person.requests.filter((item) => keyOf(item) !== keyOf(request));
+    this.publish(this.people.map((person) => (person.accountId === personOf(request) ? { ...person, requests: [request, ...others(person)] } : person)));
   }
 
   deliveredAfter(key: string, since: number): boolean {
