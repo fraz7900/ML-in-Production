@@ -6119,3 +6119,10 @@ six are the recommended options"). The operator's message, quoted:
 - Ruling on 1881: a microphone that is on OUTSIDE the two calls fails rule 7. It is what a person wants to know most of a voice app. Rule 7 now reads: the microphone is off in every look before the first call, from 5 s after the end of the long call to the next call, and after the call with Block.
 - 1882, 1883, 1884, 1886: hint and page are corrected; 1885 the tests; 1887 one sentence on the page. About 90 lines by 9767cce4, then a short fresh Opus (F-T-039-1901 to 1920) and the Astra reader (1681 to 1700) at the new head. This is a touch after a PASS, not a further repair pass.
 - For the rehearsal: measure how long one sound dump (dumpsys) takes on the real phones; over about 1.5 s a good run could not pass.
+
+## D-461 (2026-12-24, 03:50 EST): orchestrator (spec owner): rule 7 in its final form (T-039 S4.4d2)
+
+- Fresh Opus a9982a55 (claude4): 1881 to 1887 fixed, but FAIL at d2abdbac (T-039.82): F-T-039-1901 (MAJOR: after a ring that nobody answers rule 7 stops looking), 5 MINOR (1902 to 1906). It was the first look at the change of D-460; ONE ordinary fix pass by 9767cce4.
+- **Rule 7, final:** the microphone may be on only from the "connecting" line of a call to 5 s after its "ended". Every other clear look with the microphone on fails rule 7, also while a call rings and after a ring that nobody answered. Where the lines that say this are missing, it is not known, never a fail.
+- Source: the reviewer read in the app's code that the microphone cannot go on before "connecting" and that neither pairing nor a tone opens it. The rehearsal and the first real run show whether that is true on the phones.
+- Then a short fresh Opus (F-T-039-1921 to 1940) and the Astra reader (1681 to 1700). An open MAJOR after that goes to the user.

@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "d2abdbac7f73bb979abe27d6fe8d3e298d9dba0b",
+  "base": "aace10a40e3f015178ad42e6929379c966dde956",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a9982a55-18c5-47f1-842c-2cbe490d58ec"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T08:50:57.893053+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at d2abdbac (object aace10a4..d2abdbac), because of one MAJOR. F-T-039-1881 to 1887 are repaired for the records that showed them. The new rule 7 has a hole: after a ring that nobody answered, nothing is looked at until the next connected call, so a microphone that is on there gives no '!!' line, rule 7 PASS and the row 'microphone on in 0' (F-T-039-1901). Five MINOR findings (1902 to 1906). By the app's code (read on origin/agent/T-039-s4-2f-open-points, de7bc4fb; apps/mobile/dev is not on this branch) the microphone cannot go on before the first line of a call, pairing and tone do not open it, and no code path was found that keeps it on for more than 5 s after 'ended'. Smallest correct rule: per phone the microphone may be on only from a call's 'connecting' line to 5 s after its 'ended'. No record of mine made the matching by time pick a wrong server call. The four changed rows and the changed test world are right. Run: phone-show.test.ts and phone-rows.test.ts 178 pass, 0 fail; tsc on scripts without errors. Not run: the other tests, eslint, scripts/check.sh, any phone.",
+    "findings": [
+      {
+        "id": "F-T-039-1901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 157,
+        "title": "After a ring that nobody answered, a microphone that is on outside the two calls is not seen: rule 7 PASS and 'microphone on in 0'",
+        "evidence": "[ordinary mistake] outsideCalls stops looking at the FIRST phase line of any call (phases[0], line 157) and, after the long call, at the first phase line of ANY later call (nextCall, line 158). A ring that nobody answers is such a call, and looking starts again only 5 s after the next connected call. The time from the end of that ring to the next connected call is therefore never looked at. The page says for rule 7 'before the first, from 5 s after the long call to the next', and D-460 says every look before the first call. Record b: phone 2 records from the end of an unanswered first ring to the long call (20.5 to 30 s): in 60 of 60 seeds no '!!', all rules PASS, row 'outside calls ... microphone on in 0'. A careful reader passes it. Record o: the same between the calls, with the ring 17 s after End: rule 7 PASS in 20 of 20. Record c: the same with the ring 11 s after End: only 'no clear dump 10 s after call 1', which sends the reader to another cause, and the row says 0. Repair: per phone, the microphone may be on only from a call's 'connecting' line (or 'connected' if that is the first line seen) to 5 s after that call's 'ended'; any other look with it on is FAIL. Tried in a copy, 20 seeds each: b, c, d and o become FAIL, f becomes UNKNOWN, the good records a, e, g, h, k, l, n stay as they were. Four rows of phone-rows.test.ts then fail, so this is a proposal and not a finished patch: 'call again 9 s after End (1289)' and 'the next call 12 s after End' switch the microphone on at 'calling', which the app does not do, and need a 'connecting' line; 'no second call (1306)' and 'the second call never connected' have a microphone on with no line that explains it, and the present choice (UNKNOWN or no fact, not FAIL) should be kept there.",
+        "test": "Reproduction: from projects/yaarian, node --import tsx ../../data/s4-4d2-table-opus-r4/mine.ts (records b, c) and compare.ts (b, c, d, o; now against proposed). Wanted tests: an unanswered ring before the long call, and one between the calls, each with the microphone on from its 'ended' to the next 'connecting': rule 7 FAIL; the same rings with the microphone off: no FAIL.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 157,
+        "title": "A microphone that is on while a call still rings, before Accept, is not told",
+        "evidence": "[missing context] The stretch before the first call ends at its first line, 'calling' or 'ringing'. In the app the microphone goes on only after 'connecting' (join.beginCapture in onJoined, then the publish). Record d: phone 2 records while the long call rings, before Accept: no '!!' in 60 of 60, all rules PASS. By the letter of D-460 ('before the first call') the call may be said to have begun with the ring, so this is not counted as a broken rule; but a microphone that is on before the person accepts is exactly what one wants to hear of. The repair of 1901 covers it.",
+        "test": "mine.ts record d. Wanted test: microphone on between 'ringing' and 'connecting': rule 7 FAIL.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 157,
+        "title": "Up to three lost lines, which rule 0 allows, can turn a good run into rule 7 FAIL",
+        "evidence": "[ordinary mistake] The microphone goes on during 'connecting', before 'connected' (that also needs the other phone in the room). If the lines before 'connected' did not reach the record, the first line seen is 'connected' and the looks just before it count as outside. Record f (good, three lines before 'connected' lost, rule 0 still PASS): rule 7 FAIL 'microphone on outside the calls, in 2 of 132 looks'. The start of the call is not known there, so it should be UNKNOWN, as elsewhere in this tool when less is known. Repair: where line numbers are missing just before a 'connected' that has no 'connecting', the stretch since the line before is not known.",
+        "test": "mine.ts record f. Wanted test: the same record: rule 7 UNKNOWN, never FAIL.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1904",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 288,
+        "title": "'The bytes did not rise' is said although there are fewer than two readings or a value is not known",
+        "evidence": "[ordinary mistake] stood is true whenever rose() is not true, and rose() is false for a missing reading and for a null value. Record g (good, the call with Block lasts 8 s): on both phones '!! call 2: the bytes did not rise in the last readings before the Block tap', while the row below says 'fewer than two'. Record h (good, the last reading before End without values, which the app writes when a read fails): the same mark for call 1, while the row says 'not known'. The hint is PASS in both. I ran both records with the scripts of aace10a4 too: no such mark there, so this change brought it. It is against the page's first sentence, 'a good run has none'. MINOR because the row beside it lets a reader say why, and I know of no text that has Block tapped so early in a measured run (the session guide, which calls itself not a measurement, says tap Block when the clock runs on both and names no waiting time). Repair: say 'did not rise' only when both values are known and the later one is not higher; otherwise leave it to the row, or say 'fewer than two readings, or not known'.",
+        "test": "mine.ts records g and h; old code in data/s4-4d2-table-opus-r4/old: phone-call-test.ts --show out/g-good-Block-after-8s.json and out/h-good-last-reading-not-known.json. Wanted test: both without the words 'did not rise'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1905",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 327,
+        "title": "The row 'outside calls' does not tell looks that were not understood, or that nobody looked",
+        "evidence": "[missing context] Record i (phone 1: no dump understood from 16 s after End to the next call): the row says '114 looks, microphone on in 0', no '!!', PASS. Record j (no dump at all in that time): only the number of looks is smaller (99), PASS. The page says NOT KNOWN is 'not seen, missing, not understood', so a reader needs to see it. The page asks for at least 10 s seen after each call, and that is kept, so this is not a wrong verdict. Repair: add 'not understood N, longest without a look N s' to the row.",
+        "test": "mine.ts records i and j. Wanted test: the row names both numbers.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1906",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-world.ts",
+        "line": 36,
+        "title": "The test world has no 'calling', 'ringing' or 'connecting' lines, and no test holds the 30 s limit",
+        "evidence": "[ordinary mistake] In the test world a call begins with 'connected' and the microphone goes on in that moment. In the app it goes on after 'connecting' and before 'connected'. Deliberate faults in a copy that all 178 tests let pass: looking before the first call up to 'connected' instead of the first line (that would make every real good run FAIL rule 7); SAME_CALL_MS 300 s; SAME_CALL_MS 1.5 s. Faults that the tests did notice: not looking before the first call, between the calls or after Block; between the calls up to 'connected'; an unclear look not asked about; a never-connected second call judged; the furthest call within 30 s taken. Repair: put 'calling'/'ringing' and 'connecting' into the test world, with the microphone on from shortly after 'connecting', and add one server call just inside and one just outside 30 s.",
+        "test": "node ../../data/s4-4d2-table-opus-r4/faults.mjs, run from projects/yaarian.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1881",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 148,
+        "title": "A microphone that is on outside the two calls is in the record but nowhere in the table or the hint",
+        "evidence": "[ordinary mistake] Fixed for the records of round 3: E and L now give rule 7 FAIL 'microphone on outside the calls', P gives rules 6 and 7 FAIL, and the row 'outside calls' tells the looks. What is left after an unanswered ring is F-T-039-1901.",
+        "test": "data/s4-4d2-table-opus-r4/check-1881-1887.ts, records E, L, P.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1882",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 114,
+        "title": "The hint passes 'the server ended the call' although the server had ended it well before the tap",
+        "evidence": "[ordinary mistake] Fixed. Records U and V now give rule 5 or rule 6 FAIL, 'the server had ended the call before the tap'. A server clock 20 s ahead does not bring it wrongly (record l: PASS, the right calls).",
+        "test": "check-1881-1887.ts, records U, V; mine.ts record l.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1883",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/phone-run-rules.md",
+        "line": 27,
+        "title": "Two sentences of the page promise more than the table does",
+        "evidence": "[missing context] Fixed. The page now says up to 15 s where the call ended as 'local' or 'remote', and that only a stand of the energy at the end of the talking gets a mark. Record X (no reading of phone 2 for 9.7 s, ended 'remote') still has no mark, as the page now says. Record W is now marked on both phones.",
+        "test": "check-1881-1887.ts, records W, X.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1884",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 114,
+        "title": "A call that was accepted and lost BEFORE the long one is not told, and the server's answer is then taken from it",
+        "evidence": "[ordinary mistake] Fixed. In record I row 1 tells the earlier call (never \"connected\", \"ended\" as \"lost\"). The server's call is now the one accepted nearest to 'connected', within 30 s: in record m (an earlier call accepted and lost shortly before the long one, never ended by the server) the right call is taken. No good record of mine got a wrong call. None is matched only over 30 s (record k, 33 s): UNKNOWN, never a wrong PASS. By the limits read in the app about 20 s is the most to expect, plus the token request, for which I saw no limit.",
+        "test": "check-1881-1887.ts, record I; mine.ts records k, l, m.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1885",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-show.test.ts",
+        "line": 149,
+        "title": "The property test compares rule numbers only: a second reason of the same rule can disappear unnoticed",
+        "evidence": "[ordinary mistake] Fixed by reading: the full list of reasons is compared, and the assertions that were asked for are there. I did not run round 3's own list of faults again.",
+        "test": "scripts/phone-show.test.ts, green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1886",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 122,
+        "title": "On Android 10 and 11 the '!!' lines give a wrong reason and hide the real one",
+        "evidence": "[ordinary mistake] Fixed. Records O and N now say 'this Android does not name the sound mode', and N also gives the real reason, 'the next call began before 10 s were over'.",
+        "test": "check-1881-1887.ts, records N, O.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1887",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/phone-run-rules.md",
+        "line": 3,
+        "title": "One line of a call without a time takes away the marks of all rules, also of those that need no such time",
+        "evidence": "[missing context] Fixed by the page: record M still says 'no rule is judged', and the page now tells the reader that no other rule has a '!!' line then and that the rows must be read.",
+        "test": "check-1881-1887.ts, record M.",
+        "decision": null
+      }
+    ]
+  }
+}
