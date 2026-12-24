@@ -1,7 +1,7 @@
 test(yaarian): a lock limit is judged against what is left of the budget (T-047 S5c)
 
 Branch `agent/T-047-s5c-rest-of-budget`, from `cbd719b5` (S5b; it holds S3, S4 and S5). Decision D-457, question 7a.
-Test code only. No package, no migration, nothing in `packages/shared`. 62 lines added, 24 removed.
+Test code only. No package, no migration, nothing in `packages/shared`. 69 lines added, 27 removed.
 
 | Point | Change | Test |
 |---|---|---|
@@ -9,7 +9,8 @@ Test code only. No package, no migration, nothing in `packages/shared`. 62 lines
 | F-T-047-302 | The offer expiry is compared with the time taken just before `COMMIT` is sent, not after its reply | offer expiry, `consent-v3-routes` |
 | F-T-047-303 | A standstill of the test process over 0.5 s repeats the round (`watchStandstill`) | the same |
 | F-T-047-301, 341 | A wait that was not seen is put down to the computer only if two looks were over 0.9 s apart, or if the reply was 503 (the request's 2 s ran out before it reached the row); otherwise the test says `no lock wait seen on the owner row` | the same |
-| F-T-047-321 | The owner row is held 700 ms into the wait (was 100 ms), so a consent lock cap under that shows. A round is late if the row was let go 1 s or more into the wait, or 1.4 s or more after the request | the same |
+| F-T-047-321, 401 | The offer test is two cases that share the round. `short hold` (100 ms into the wait) judges the expiry, so one a few hundred ms too late shows. `long hold` (700 ms) judges no expiry, only the reply 200 after a seen wait, so a consent lock cap under that shows | offer expiry, both cases |
+| F-T-047-381, 382 | A round is late if the row was let go 1 s or more into the wait, if the time to the release and the longest standstill together reach 1.4 s, or if the process stood still over 0.5 s. The wait in the message is a whole number | the same |
 | F-T-047-322 | Any status but 200 or 503 is red in every round, late or not | the same |
 | F-T-047-323 | The look for a wait ends after 5 s at the latest, the holder is let go, and the test says a token request did not answer; its own limit is 15 s | token 404, `backend.test` |
 
@@ -36,6 +37,17 @@ Each was put into the code for one run, with `--fsModuleCache=false`, and taken 
 On the code of 321 and 322, the expiry sealed with the time of sealing (reply to `COMMIT` 100 ms late) was run again
 and is red; right code with the same delay is green.
 
+On the two cases:
+
+| Fault or delay | `short hold` | `long hold` |
+|---|---|---|
+| offer expiry 500 ms too late | red | green |
+| arrival time taken after the wait | red | green |
+| the same, reply to `COMMIT` 100 ms late | red | green |
+| consent lock cap 500 ms | green | red: 503 |
+| one 500, first look 1.2 s late | red | red |
+| connection 900 ms late, 450 ms standstill after the release | repeated (`let go 1025 ms after the request, and stood still 423 ms`), green | not run |
+
 After the 341 and 342 changes, the 500 before the lock was run again (red in round 1), and the 1 s too much with the
 checkout 1.1 s late (red: 1888 ms set, 889 ms left). The other rows above them were run on `3b388d4a`.
 
@@ -44,6 +56,9 @@ The same "too slow" message for a server that never waits can still come from `c
 `join-removal` (uncertain listing). This slice repairs the offer test only.
 
 ## Checks
+On `a22911d0`: typecheck, lint and `bash scripts/check.sh` pass; `consent-v3-routes.test` passes (18 tests); ten rounds
+of both offer cases, without added load, are green. The full suite and the load rounds were not run again.
+
 On `873baf8d`: typecheck, lint and `bash scripts/check.sh` pass; `consent-v3-routes.test` and `backend.test` pass
 (103 tests); ten rounds of the offer test alone, without added load, are green. The full suite and the load rounds were
 not run again.
