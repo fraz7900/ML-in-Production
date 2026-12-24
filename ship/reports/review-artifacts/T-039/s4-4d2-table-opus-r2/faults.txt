@@ -1,0 +1,22 @@
+GREEN  fail 0  none
+GREEN  fail 0  age of the last reading always 0
+GREEN  fail 0  age of the last dump always 0
+red    fail 1  no mark: no dump before the tap
+red    fail 1  no mark: no reading before the tap
+GREEN  fail 0  no mark: transport other than tcp 17881
+GREEN  fail 0  no mark: fewer than 48 known
+GREEN  fail 0  no mark: speaker on
+GREEN  fail 0  no mark: no recording during the call
+GREEN  fail 0  no mark: other sound mode in the call
+GREEN  fail 0  no mark: dumps in the call not understood
+GREEN  fail 0  no mark: first off too late or never
+GREEN  fail 0  no mark: nobody looked after the tap
+GREEN  fail 0  no mark: microphone not on before the tap
+GREEN  fail 0  no mark: no block stands
+GREEN  fail 0  no mark: a call still open at the server
+GREEN  fail 0  no mark: neither local nor remote
+GREEN  fail 0  no mark: port mappings lost
+red    fail 1  'lost' ordinary although the bytes stood
+GREEN  fail 0  'lost' ordinary at any time after the tap
+red    fail 2  complete after 5 s
+red    fail 1  complete with one ended call

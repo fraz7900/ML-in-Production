@@ -6104,3 +6104,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - When the new list for D-457 (2a) was made, all 166 folders of the two approved lists were missing. Their parent folders changed between 17:09 and 17:11 EST on Dec 23, shortly before the restart, while the approved lists were still valid. This session did not remove them, and no agent of this project was asked to. Who ran the command is not known here; it fits the user's own clean-up before the restart. The three worktrees looked at are otherwise unchanged (nothing changed in git).
 - D-309 is closed. Nothing is left to delete from those lists. The new, empty list `T-046/quick-relief-new.json` has no use.
+
+## D-459 (2026-12-24, 03:25 EST): orchestrator (spec owner), applying D-269: the table of the measured phone call after its second Opus round
+
+- Fresh Opus a18b82d1 (claude4) played the reader: FAIL at cc63796a (T-039.78): 13 of 14 earlier points fixed; 4 MAJOR (F-T-039-1821 to 1824), 5 MINOR (1825 to 1829), 1674 only in part. 16 of 19 bad or unknown records had no "!!" line; the program's hint had said "unknown" or "fail" for most of them.
+- ONE narrow pass by the author 9767cce4 (brief T-039/s4-4d2-table-fix2-brief.md): the marks of the table come from the hint's rules instead of a second search; the hint gets stricter in the cases where it was too kind (1823, 1824, 1825, 1826, 1829). That changes how the hint and the table read a run, not the rules of D-450 themselves. The hint stays only a hint: the two readers judge.
+- New for a good run: End is tapped on ONE phone only, and there are exactly two connected calls. The guide for the measured test says so.
+- Then a fresh Opus (F-T-039-1881 to 1900) and a fresh Astra (1681 to 1700) as readers. An open MAJOR after that goes to the user.
