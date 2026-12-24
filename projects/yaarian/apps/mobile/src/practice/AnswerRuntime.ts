@@ -83,6 +83,10 @@ export interface AnswerRuntime {
   online(): void;
   foreground(): void;
   callSlot(slot: CallSlotState): void;
+  /** The asker's name kept for this request, null if there is none to give. */
+  nameOf(requestId: string): string | null;
+  /** A list the asker's side is about to ask for: what it brings is given back here. */
+  listStarted(): (requests: readonly TalkRequest[]) => void;
   /** Sign-out, bounded by the scope's 5 s: declines nothing and ends what this session accepted and never joined. */
   finish(): Promise<void>;
   close(): void;
@@ -249,6 +253,11 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     online: () => feed({ type: "online" }),
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
+    nameOf: (requestId) => names.handle(requestId) ?? null,
+    listStarted: () => {
+      const startedAt = inbox.stamp();
+      return (requests) => feed({ type: "list", requests, startedAt });
+    },
     finish: () => {
       if (closed) return Promise.resolve();
       inbox.close(); // the machine hears nothing more: nothing is declined, read or joined

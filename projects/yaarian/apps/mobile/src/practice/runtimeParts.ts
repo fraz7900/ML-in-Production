@@ -20,6 +20,8 @@ export function createInbox<I>(now: () => number, apply: (input: I, now: number)
   let working = false;
   let closed = false;
   return {
+    /** The time of the inputs, for what starts outside of them. */
+    stamp: (): number => (clock = Math.max(clock, now())),
     feed(input: I): void {
       if (closed) return;
       queue.push(input);
