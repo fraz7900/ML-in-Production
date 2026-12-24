@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (28 tests | 1 failed) 4012ms
+   ❯ saying yes to a practice request (requires compose) (28)
+     × waits for a block's pair key before the row, and sees a cancel made meanwhile 100ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  16:05:47
+   Duration  4.98s (tests 83%, transform 10%, import 7%)
+
+APPLIED row-not-read-again talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > waits for a block's pair key before the row, and sees a cancel made meanwhile
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'conflict' }
+
+- Expected
++ Received
+
+  {
+-   "error": "conflict",
++   "error": "internal",
+  }
+
+ ❯ src/talk/accept.test.ts:234:43
+    232|     await run("UPDATE talk_requests SET status = 'cancelled', closed_a…
+    233|     await holder.release();
+    234|     expect((await saying.promise).json()).toEqual({ error: "conflict" …
+       |                                           ^
+    235|   });
+    236|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 5502ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × refuses when B dropped the language with not_available, leaves the request open, and the asker reads nothing 181ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:04:42
+   Duration  6.76s (tests 83%, transform 10%, import 7%)
+
+APPLIED asked-language-forgotten talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B dropped the language with not_available, leaves the request open, and the asker reads nothing
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_WzcnbeRbscnonHDQSSa5higA",
++     "caller": "acct_7Zuk9paHzsTQYZ-gdiYIThrF",
++     "createdAt": "2026-12-24T21:04:46.954Z",
++     "endsAt": "2026-12-24T21:34:46.954Z",
++     "id": "call_Z-j0ZKRNtE4eRRQhZ3dpfGDI",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_YLKb57p9c9N44jL6hiUTIRwK",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:157:46
+    155|     const before = await reads();
+    156|     const reply = await yes(b!, id);
+    157|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    158|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    159|     expect(await reads()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

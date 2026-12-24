@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 3796ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × makes exactly one call of the two, with one time, and tells both 1168ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:22
+   Duration  4.41s (tests 87%, transform 8%, import 5%)
+
+APPLIED accepted-not-told talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes exactly one call of the two, with one time, and tells both
+AssertionError: expected [ [], [ …(2) ] ] to deeply equal [ [ …(2) ], [ …(2) ] ]
+
+- Expected
++ Received
+
+  [
+-   [
+-     "acct_AdIoNqxsFn5lAPTcsU2IXhsP",
+-     "acct_SJIwCWICqjuCDS-Vp0OU_0Ut",
+-   ],
++   [],
+    [
+      "acct_AdIoNqxsFn5lAPTcsU2IXhsP",
+      "acct_SJIwCWICqjuCDS-Vp0OU_0Ut",
+    ],
+  ]
+
+ ❯ src/talk/accept.test.ts:105:96
+    103|     const told = (type: string, status?: string) => events.filter((eve…
+    104|       && event.status === status && event.callId === view.id).map((eve…
+    105|     await expect.poll(() => [told("talk.request.updated", "accepted"),…
+       |                                                                                                ^
+    106|     expect(pushes).not.toHaveBeenCalled();
+    107|     expect(TalkRequest.parse((await get(`/v1/talk-requests/${id}`, a!)…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/accept.test.ts:105:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

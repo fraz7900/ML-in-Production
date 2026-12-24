@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 4567ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × stores `expired` after its time, whatever else is true, and tells both once 112ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:53
+   Duration  5.16s (tests 90%, transform 6%, import 4%)
+
+APPLIED expired-not-committed talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores `expired` after its time, whatever else is true, and tells both once
+AssertionError: expected [ 'pending', [] ] to deeply equal [ 'expired', [] ]
+
+- Expected
++ Received
+
+  [
+-   "expired",
++   "pending",
+    [],
+  ]
+
+ ❯ src/talk/accept.test.ts:179:51
+    177|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+    178|     }
+    179|     expect([await statusOf(id), await calls(id)]).toEqual(["expired", …
+       |                                                   ^
+    180|     await expect.poll(() => events.map((event) => event.to).sort()).to…
+    181|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

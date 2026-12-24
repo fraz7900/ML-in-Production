@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 2 failed) 9749ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × answers 503 while the room is not ready, and the same session's next yes gets the call 123ms
+     × repeats a yes while somebody holds the row of the request 119ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 34 passed (36)
+   Start at  16:13:22
+   Duration  10.32s (tests 95%, transform 3%, import 2%)
+
+APPLIED no-repeat talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 while the room is not ready, and the same session's next yes gets the call
+AssertionError: expected [ 409, undefined ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   "call_lpq1-ZEXlalSVIQFr_ois2OI",
++   409,
++   undefined,
+  ]
+
+ ❯ src/talk/accept.test.ts:129:49
+    127|       .toEqual(["withdrawn_call", "withdrawn_call", "pending"]);
+    128|     const [again, more] = [await yes(b!, id), await yes(b!, id)];
+    129|     expect([again.statusCode, again.json().id]).toEqual([200, (await c…
+       |                                                 ^
+    130|     expect(more.json()).toEqual(again.json());
+    131|     expect((await run("SELECT room_sid FROM calls WHERE talk_request_i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > repeats a yes while somebody holds the row of the request
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/talk/accept.test.ts:140:44
+    138|     expect((await yes(b!, id)).statusCode).toBe(200);
+    139|     await s.hold(s.role("holder"), [["SELECT 1 FROM talk_requests WHER…
+    140|     expect((await yes(b!, id)).statusCode).toBe(200);
+       |                                            ^
+    141|   });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,120 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 3 failed) 3140ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × makes no call when practice calls were switched off while the insert waited 99ms
+     × makes no call when B signed out while the insert waited 93ms
+     × makes no call when A was suspended while the insert waited 83ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 24 passed (27)
+   Start at  16:05:15
+   Duration  3.70s (tests 86%, transform 8%, import 5%)
+
+APPLIED no-step-6 calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when practice calls were switched off while the insert waited
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'practice_off' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "practice_off",
++     "acceptedByThisSession": true,
++     "callee": "acct_PKna9-0-kDIPQKYtpL4sotvg",
++     "caller": "acct_9S9BVzju4uCSRuIbmgHsIFt0",
++     "createdAt": "2026-12-24T21:05:18.800Z",
++     "endsAt": "2026-12-24T21:35:18.800Z",
++     "id": "call_-SwFibx4VKoSOOWHPRffoFm7",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_SftX90q2ONaHw1J6qWXFr9cW",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:222:46
+    220|     await end("ROLLBACK");
+    221|     const reply = await saying.promise;
+    222|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+       |                                              ^
+    223|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B signed out while the insert waited
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 401, { error: 'unauthorized' } ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   200,
+    {
+-     "error": "unauthorized",
++     "acceptedByThisSession": true,
++     "callee": "acct_kdrd8U9tv23tItn0tXDPZA9l",
++     "caller": "acct_GVhsoJlxwrmdVu8J2s_TAqtG",
++     "createdAt": "2026-12-24T21:05:18.892Z",
++     "endsAt": "2026-12-24T21:35:18.892Z",
++     "id": "call_9Js3v1dciudfm1KFan4yu7_V",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_gGFLN_1XVXV450TXbgwMlMYY",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:222:46
+    220|     await end("ROLLBACK");
+    221|     const reply = await saying.promise;
+    222|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+       |                                              ^
+    223|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A was suspended while the insert waited
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_mZR9umwfREN7rsmmYlMvqG53",
++     "caller": "acct_gml2eaVWfyuiqjgIEFpQ5j0o",
++     "createdAt": "2026-12-24T21:05:18.978Z",
++     "endsAt": "2026-12-24T21:35:18.978Z",
++     "id": "call_EBURMUv0R3bgwEx2zzhudA5N",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_JVXTON20v_fTMK8j9Swn0qGv",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:222:46
+    220|     await end("ROLLBACK");
+    221|     const reply = await saying.promise;
+    222|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+       |                                              ^
+    223|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

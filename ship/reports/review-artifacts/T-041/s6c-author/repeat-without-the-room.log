@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 1 failed) 9460ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × answers 503 while the room is not ready, and the same session's next yes gets the call 99ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  16:14:25
+   Duration  10.02s (tests 95%, transform 3%, import 2%)
+
+APPLIED repeat-without-the-room talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 while the room is not ready, and the same session's next yes gets the call
+AssertionError: expected [ 503, undefined ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   "call_EYqgYKdLm6iAYdrZw2ep16pP",
++   503,
++   undefined,
+  ]
+
+ ❯ src/talk/accept.test.ts:129:49
+    127|       .toEqual(["withdrawn_call", "withdrawn_call", "pending"]);
+    128|     const [again, more] = [await yes(b!, id), await yes(b!, id)];
+    129|     expect([again.statusCode, again.json().id]).toEqual([200, (await c…
+       |                                                 ^
+    130|     expect(more.json()).toEqual(again.json());
+    131|     expect((await run("SELECT room_sid FROM calls WHERE talk_request_i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

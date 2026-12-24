@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 3447ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × stores `expired` after its time, whatever else is true, and tells both once 59ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:59
+   Duration  4.08s (tests 87%, transform 8%, import 5%)
+
+APPLIED own-state-before-the-end talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores `expired` after its time, whatever else is true, and tells both once
+AssertionError: expected [ 409, { error: 'practice_off' } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+    409,
+    {
+-     "error": "conflict",
++     "error": "practice_off",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:177:48
+    175|     await set(b!, "email_confirmed_at = NULL");
+    176|     for (const reply of [await yes(b!, id), await yes(b!, id)]) {
+    177|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+       |                                                ^
+    178|     }
+    179|     expect([await statusOf(id), await calls(id)]).toEqual(["expired", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

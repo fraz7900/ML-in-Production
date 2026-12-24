@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 1 failed) 8819ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × refuses a repeat from another session 117ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  16:14:06
+   Duration  9.67s (tests 92%, transform 4%, import 3%)
+
+APPLIED repeat-for-any-session talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat from another session
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "acceptedByThisSession": false,
++     "callee": "acct_T0CuevFdFa6TdgL9wMdxSsxv",
++     "caller": "acct_5cyIYExcS1Tkgqgty77ESDQd",
++     "createdAt": "2026-12-24T21:14:08.479Z",
++     "endsAt": "2026-12-24T21:44:08.479Z",
++     "id": "call_S99hBkqH0vaelWsTw2VRkW4x",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_M1NqvtvblPGs1HBoZ8NA1pWG",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:160:46
+    158|     expect((await yes(b!, id)).statusCode).toBe(200);
+    159|     const reply = await yes(await change(b!, id), id);
+    160|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+       |                                              ^
+    161|   });
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (35 tests | 1 failed) 19667ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × ends requests while the ring sweep fails, which is in the log with its own word 10143ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  15:45:46
+   Duration  20.37s (tests 97%, transform 2%, import 1%)
+
+APPLIED sweep-on-other-pool app.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends requests while the ring sweep fails, which is in the log with its own word
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/end.test.ts:478:66
+    476|     const id = await stored(a!, b!, { age: "2 minutes" });
+    477|     await timed("calls", async (lines) => {
+    478|       await expect.poll(() => statusOf(id), { timeout: 10_000 }).toBe(…
+       |                                                                  ^
+    479|       expect(lines).toContain('{"error":"ring_sweep_failed"}\n');
+    480|       expect(lines.join("")).not.toContain("talk_sweep_failed");
+ ❯ timed src/talk/end.test.ts:466:13
+ ❯ src/talk/end.test.ts:477:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:478:7
+ ❯ timed src/talk/end.test.ts:466:7
+ ❯ src/talk/end.test.ts:477:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

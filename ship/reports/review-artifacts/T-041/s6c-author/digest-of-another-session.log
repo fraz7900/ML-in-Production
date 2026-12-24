@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 2751ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × makes exactly one call of the two, with one time, and tells both 171ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:19
+   Duration  3.45s (tests 82%, transform 11%, import 7%)
+
+APPLIED digest-of-another-session calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes exactly one call of the two, with one time, and tells both
+AssertionError: expected { …(10) } to match object { …(6) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "acceptedByThisSession": true,
++   "acceptedByThisSession": false,
+    "callee": "acct_q6XFLuCh35UbJE-Y88P7FAZn",
+    "caller": "acct_pvgUic2yUcfdoFI1f_jMfiJS",
+    "language": "en",
+    "requestId": "treq_yXBGuXU4bZEKrAq2kvuIHuKF",
+    "state": "accepted",
+
+ ❯ src/talk/accept.test.ts:92:18
+     90|     const view = TalkCallView.parse(reply.json());
+     91|     expect([reply.statusCode, reply.headers["cache-control"]]).toEqual…
+     92|     expect(view).toMatchObject({ requestId: id, caller: a!.accountId, …
+       |                  ^
+     93|       state: "accepted", acceptedByThisSession: true });
+     94|     const rows = await calls(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

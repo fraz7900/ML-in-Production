@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 2615ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × refuses when A is not declared adult with not_available, leaves the request open, and the asker reads nothing 84ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:04:14
+   Duration  3.25s (tests 82%, transform 11%, import 6%)
+
+APPLIED asker-adult-forgotten talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is not declared adult with not_available, leaves the request open, and the asker reads nothing
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_xqXuioeoQXPgGbZxmZ6IcqH_",
++     "caller": "acct_0opn0tyMeeWS17g_Qmgyc595",
++     "createdAt": "2026-12-24T21:04:16.989Z",
++     "endsAt": "2026-12-24T21:34:16.989Z",
++     "id": "call_x9Rp2h9OOiH0qLibmiIT2q-V",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_WLyIacMmVhDWmpcnM5ogU_Bh",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:157:46
+    155|     const before = await reads();
+    156|     const reply = await yes(b!, id);
+    157|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    158|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    159|     expect(await reads()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

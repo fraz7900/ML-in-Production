@@ -1,0 +1,119 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 3 failed) 9432ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × refuses a repeat from another session 94ms
+     × refuses a repeat after the call has ended 92ms
+     × refuses a repeat after practice calls were switched off 68ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 33 passed (36)
+   Start at  16:16:31
+   Duration  10.20s (tests 94%, transform 4%, import 3%)
+
+APPLIED repeat-of-an-ended-call talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat from another session
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "acceptedByThisSession": false,
++     "callee": "acct_2j2KUlqSxzkxG1wXDIpoEyaI",
++     "caller": "acct_-7UNye7FaOVJWXEspBsnCgyP",
++     "createdAt": "2026-12-24T21:16:33.687Z",
++     "endsAt": "2026-12-24T21:46:33.687Z",
++     "id": "call_mUnuhjZ0EPXLGWDGmNYH7Vci",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_E-409UPFCee8akwzsoTVYuEk",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:160:46
+    158|     expect((await yes(b!, id)).statusCode).toBe(200);
+    159|     const reply = await yes(await change(b!, id), id);
+    160|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+       |                                              ^
+    161|   });
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the call has ended
+AssertionError: expected [ 200, { …(9) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "callee": "acct_dBP3NS1ZhFBf6SSplmhJ5cIi",
++     "caller": "acct_EXqDTLcQj9WYYGbcLRACqSY1",
++     "createdAt": "2026-12-24T21:16:33.783Z",
++     "endsAt": "2026-12-24T21:46:33.783Z",
++     "id": "call_yhtCgqZ3J1AlywNZs0F3Ctat",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_k8vCw2_gjCK2sQNAKbqZwNWp",
++     "state": "ended",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:160:46
+    158|     expect((await yes(b!, id)).statusCode).toBe(200);
+    159|     const reply = await yes(await change(b!, id), id);
+    160|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+       |                                              ^
+    161|   });
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after practice calls were switched off
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "acceptedByThisSession": true,
++     "callee": "acct_h0Vid6k5Le4j-spUoStJHSUp",
++     "caller": "acct_XlLFBMgbtpYjWC-_ep6qLA2V",
++     "createdAt": "2026-12-24T21:16:33.871Z",
++     "endsAt": "2026-12-24T21:46:33.871Z",
++     "id": "call_vEB-oTLWPKd8Xq7Da8a7Maik",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_S5EC2NOjuTPK2ZCq2R7g5UAc",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:160:46
+    158|     expect((await yes(b!, id)).statusCode).toBe(200);
+    159|     const reply = await yes(await change(b!, id), id);
+    160|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+       |                                              ^
+    161|   });
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

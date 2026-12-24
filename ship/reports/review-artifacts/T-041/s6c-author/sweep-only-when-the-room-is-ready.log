@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 1 failed) 9160ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × answers 503 while the room is not ready, and the same session's next yes gets the call 137ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  16:15:18
+   Duration  9.94s (tests 93%, transform 4%, import 3%)
+
+APPLIED sweep-only-when-the-room-is-ready talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 while the room is not ready, and the same session's next yes gets the call
+AssertionError: expected [ 'pending', 'pending', 'pending' ] to deeply equal [ 'withdrawn_call', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "withdrawn_call",
+-   "withdrawn_call",
++   "pending",
++   "pending",
+    "pending",
+  ]
+
+ ❯ src/talk/accept.test.ts:127:8
+    125|     expect([await statusOf(id), (await calls(id)).length]).toEqual(["a…
+    126|     expect([await statusOf(theirs[0]!), await statusOf(theirs[1]!), aw…
+    127|       .toEqual(["withdrawn_call", "withdrawn_call", "pending"]);
+       |        ^
+    128|     const [again, more] = [await yes(b!, id), await yes(b!, id)];
+    129|     expect([again.statusCode, again.json().id]).toEqual([200, (await c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

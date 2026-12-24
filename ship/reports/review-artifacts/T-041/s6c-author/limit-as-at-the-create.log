@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 4994ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × takes a yes when the asker has made as many as allowed requests 80ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:04:56
+   Duration  6.21s (tests 82%, transform 11%, import 7%)
+
+APPLIED limit-as-at-the-create talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes a yes when the asker has made as many as allowed requests
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/talk/accept.test.ts:192:46
+    190|       for (let i = 0; i < others; i += 1) await stored(a!, c!, { statu…
+    191|       await stored(d!, b!);
+    192|       expect((await yes(b!, id)).statusCode).toBe(status);
+       |                                              ^
+    193|     });
+    194|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

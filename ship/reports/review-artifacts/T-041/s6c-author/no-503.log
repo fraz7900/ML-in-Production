@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 2548ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × answers 503 while the room is not ready: the call stands, and a second yes is a conflict 76ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:31
+   Duration  3.35s (tests 78%, transform 16%, import 6%)
+
+APPLIED no-503 talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 while the room is not ready: the call stands, and a second yes is a conflict
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ src/talk/accept.test.ts:114:44
+    112|     const id = await stored(a!, b!);
+    113|     roomFails = 1;
+    114|     expect((await yes(b!, id)).statusCode).toBe(503);
+       |                                            ^
+    115|     expect([await statusOf(id), (await calls(id)).length]).toEqual(["a…
+    116|     expect((await yes(b!, id)).json()).toEqual({ error: "conflict" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

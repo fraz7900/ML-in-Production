@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (35 tests | 1 failed) 10613ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × lets the asker read `not now` and no answer alike, except for the time 287ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  15:44:08
+   Duration  11.53s (tests 93%, transform 4%, import 3%)
+
+APPLIED declined-looks-shorter talk/view.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets the asker read `not now` and no answer alike, except for the time
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+
+- Expected
++ Received
+
+  [
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[55000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\"}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+-   "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+-   "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+  ]
+
+ ❯ src/talk/end.test.ts:291:70
+    289|       return [...replies.map(bare), ...events.filter((event) => event.…
+    290|     };
+    291|     expect(await read((b, id) => act(b, id, "decline"), "1 second")).t…
+       |                                                                      ^
+    292|   });
+    293|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

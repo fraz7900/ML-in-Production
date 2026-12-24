@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (28 tests | 1 failed) 2702ms
+   ❯ saying yes to a practice request (requires compose) (28)
+     × lets one of two yeses that waited for the row make the call 115ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  16:05:57
+   Duration  3.28s (tests 84%, transform 9%, import 6%)
+
+APPLIED no-row-lock talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > lets one of two yeses that waited for the row make the call
+AssertionError: expected [ 200, 500, { error: 'internal' } ] to deeply equal [ 200, 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   500,
+    {
+-     "error": "conflict",
++     "error": "internal",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:246:52
+    244|     await holder.release();
+    245|     const [x, y] = [await first.promise, await second.promise];
+    246|     expect([x.statusCode, y.statusCode, y.json()]).toEqual([200, 409, …
+       |                                                    ^
+    247|     expect(await calls(id)).toHaveLength(1);
+    248|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,180 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 4 failed) 2626ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × makes exactly one call of the two, with one time, and tells both 137ms
+     × accepts from somebody without a sign-in who is a friend 59ms
+     × takes a yes when the asker has made as many as allowed requests 58ms
+     × lets one of two yeses that waited for the row make the call 85ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 23 passed (27)
+   Start at  16:03:27
+   Duration  3.33s (tests 81%, transform 12%, import 7%)
+
+APPLIED no-room talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes exactly one call of the two, with one time, and tells both
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requestId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "caller"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "callee"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "accepted",
+      "ended"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Invalid option: expected one of \"accepted\"|\"ended\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "endsAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ src/talk/accept.test.ts:90:31
+     88|     const id = await stored(a!, b!);
+     89|     const reply = await yes(b!, id);
+     90|     const view = TalkCallView.parse(reply.json());
+       |                               ^
+     91|     expect([reply.statusCode, reply.headers["cache-control"]]).toEqual…
+     92|     expect(view).toMatchObject({ requestId: id, caller: a!.accountId, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > accepts from somebody without a sign-in who is a friend
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/talk/accept.test.ts:168:44
+    166|       VALUES ($1, LEAST($2, $3), GREATEST($2, $3), now())`, newOpaqueI…
+    167|     await signOut(a!);
+    168|     expect((await yes(b!, id)).statusCode).toBe(200);
+       |                                            ^
+    169|   });
+    170|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes a yes when the asker has made as many as allowed requests
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/talk/accept.test.ts:192:46
+    190|       for (let i = 0; i < others; i += 1) await stored(a!, c!, { statu…
+    191|       await stored(d!, b!);
+    192|       expect((await yes(b!, id)).statusCode).toBe(status);
+       |                                              ^
+    193|     });
+    194|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > lets one of two yeses that waited for the row make the call
+AssertionError: expected [ 503, 409, { error: 'conflict' } ] to deeply equal [ 200, 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   200,
++   503,
+    409,
+    {
+      "error": "conflict",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:236:52
+    234|     await holder.release();
+    235|     const [x, y] = [await first.promise, await second.promise];
+    236|     expect([x.statusCode, y.statusCode, y.json()]).toEqual([200, 409, …
+       |                                                    ^
+    237|     expect(await calls(id)).toHaveLength(1);
+    238|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

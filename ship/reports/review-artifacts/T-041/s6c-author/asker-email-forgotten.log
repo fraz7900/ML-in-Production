@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 2700ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × refuses when A has no confirmed email with not_available, leaves the request open, and the asker reads nothing 97ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:04:11
+   Duration  3.37s (tests 82%, transform 12%, import 6%)
+
+APPLIED asker-email-forgotten talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A has no confirmed email with not_available, leaves the request open, and the asker reads nothing
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_x8DMe87kihs3oELoOdHi7wCz",
++     "caller": "acct_L9fzBzyXHaTbYwNsZgQg07hx",
++     "createdAt": "2026-12-24T21:04:13.401Z",
++     "endsAt": "2026-12-24T21:34:13.401Z",
++     "id": "call_zh8hmZ9qED8Yysy4OKtnSaB8",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_QJtHDUnTIPUV0STkqh3k6SVY",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:157:46
+    155|     const before = await reads();
+    156|     const reply = await yes(b!, id);
+    157|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    158|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    159|     expect(await reads()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

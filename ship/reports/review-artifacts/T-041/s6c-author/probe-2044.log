@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+PROBE rowFreeAfterMs=12052 reply=500 {"error":"internal"} repliedAfterMs=12047 status=pending
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Start at  16:18:36
+   Duration  14.10s (tests 94%, transform 4%, import 2%)
+
+APPLIED probe-2044 talk/accept.test.ts

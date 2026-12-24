@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (36 tests | 1 failed) 8543ms
+   ❯ saying yes to a practice request (requires compose) (36)
+     × answers a second yes that waited for the row with the same call 104ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  16:13:33
+   Duration  9.15s (tests 94%, transform 3%, import 2%)
+
+APPLIED waiting-yes-is-a-conflict talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers a second yes that waited for the row with the same call
+AssertionError: expected [ 200, 409, undefined ] to deeply equal [ 200, 200, …(1) ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   200,
+-   "call_ENLUyyKfy3t6ZIgKFLk37_8E",
++   409,
++   undefined,
+  ]
+
+ ❯ src/talk/accept.test.ts:347:55
+    345|     await holder.release();
+    346|     const [x, y] = [await first.promise, await second.promise];
+    347|     expect([x.statusCode, y.statusCode, y.json().id]).toEqual([200, 20…
+       |                                                       ^
+    348|     expect(await calls(id)).toHaveLength(1);
+    349|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

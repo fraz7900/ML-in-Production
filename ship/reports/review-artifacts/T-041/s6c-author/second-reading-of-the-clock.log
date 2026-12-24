@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 1 failed) 3060ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × makes exactly one call of the two, with one time, and tells both 162ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  16:03:15
+   Duration  3.81s (tests 82%, transform 11%, import 7%)
+
+APPLIED second-reading-of-the-clock calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes exactly one call of the two, with one time, and tells both
+AssertionError: expected [ { one: false, half: false } ] to deeply equal [ { one: true, half: true } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "half": true,
+-     "one": true,
++     "half": false,
++     "one": false,
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:101:85
+     99|     expect((await run(`SELECT c.created_at = r.closed_at AND c.accepte…
+    100|       c.planned_end_at - c.created_at = interval '30 minutes' AS half …
+    101|       JOIN talk_requests r ON r.id = c.talk_request_id WHERE r.id = $1…
+       |                                                                                     ^
+    102|     const two = [a!.accountId, b!.accountId].sort();
+    103|     const told = (type: string, status?: string) => events.filter((eve…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 2 failed) 3127ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × refuses when B is in a call with conflict, leaves the request open, and the asker reads nothing 83ms
+     × leaves everything when B got into another call first 96ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  16:04:03
+   Duration  3.77s (tests 85%, transform 9%, import 6%)
+
+APPLIED own-busy-in-one-word talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B is in a call with conflict, leaves the request open, and the asker reads nothing
+AssertionError: expected [ 409, { error: 'not_available' } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+    409,
+    {
+-     "error": "conflict",
++     "error": "not_available",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:157:46
+    155|     const before = await reads();
+    156|     const reply = await yes(b!, id);
+    157|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    158|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    159|     expect(await reads()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when B got into another call first
+AssertionError: expected [ 409, { error: 'not_available' } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+    409,
+    {
+-     "error": "conflict",
++     "error": "not_available",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:204:46
+    202|     await end("COMMIT");
+    203|     const reply = await saying.promise;
+    204|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    205|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    206|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

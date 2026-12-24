@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 2 failed) 3393ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × refuses when A is suspended with not_available, leaves the request open, and the asker reads nothing 126ms
+     × makes no call when A was suspended while the insert waited 77ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  16:04:21
+   Duration  4.20s (tests 82%, transform 10%, import 7%)
+
+APPLIED asker-suspension-forgotten talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is suspended with not_available, leaves the request open, and the asker reads nothing
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_dcKHOTpW4E4arJmcqey2VVWL",
++     "caller": "acct_Istaq8KQgou7p3prHp6kTTld",
++     "createdAt": "2026-12-24T21:04:24.424Z",
++     "endsAt": "2026-12-24T21:34:24.424Z",
++     "id": "call_tiSUBlSjRTUQZ8U2FIHr3DkZ",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_3ROsn5YDgSi9kMRFXlF3QSj-",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:157:46
+    155|     const before = await reads();
+    156|     const reply = await yes(b!, id);
+    157|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    158|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    159|     expect(await reads()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A was suspended while the insert waited
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_iVwDxDZXuTctO5JIHxdg76QY",
++     "caller": "acct_bRZYGZRNhiiejzwcQ6oqxIx_",
++     "createdAt": "2026-12-24T21:04:25.781Z",
++     "endsAt": "2026-12-24T21:34:25.781Z",
++     "id": "call_0vdiYJ1kiUGxQQ9A8AIt0Rd_",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_cLT-2oMQDwiKqhwN1iF1IgCX",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:222:46
+    220|     await end("ROLLBACK");
+    221|     const reply = await saying.promise;
+    222|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+       |                                              ^
+    223|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

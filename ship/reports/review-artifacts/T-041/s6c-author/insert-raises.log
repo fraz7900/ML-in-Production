@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (27 tests | 2 failed) 3923ms
+   ❯ saying yes to a practice request (requires compose) (27)
+     × leaves everything when B got into another call first 121ms
+     × leaves everything when A got into another call first 109ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  16:05:06
+   Duration  4.50s (tests 88%, transform 7%, import 5%)
+
+APPLIED insert-raises calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when B got into another call first
+AssertionError: expected [ 500, { error: 'internal' } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   500,
+    {
+-     "error": "conflict",
++     "error": "internal",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:204:46
+    202|     await end("COMMIT");
+    203|     const reply = await saying.promise;
+    204|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    205|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    206|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when A got into another call first
+AssertionError: expected [ 500, { error: 'internal' } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   500,
+    {
+-     "error": "not_available",
++     "error": "internal",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:204:46
+    202|     await end("COMMIT");
+    203|     const reply = await saying.promise;
+    204|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+       |                                              ^
+    205|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+    206|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
