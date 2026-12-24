@@ -1,0 +1,55 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 2 failed) 46570ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × does not wait for a row that somebody holds, and takes it a pass later 12712ms
+     × skips a row that a cancel is writing 12766ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > does not wait for a row that somebody holds, and takes it a pass later
+Error: Query read timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:83:14
+     81|     try {
+     82|       // The verbatim schedule reproductions inject SQL-string-only cl…
+     83|       return await (isPgClient ? client.query(bounded)
+       |              ^
+     84|         : expireAfter(client.query(config.text, config.values), bounde…
+     85|     } catch (error) {
+ ❯ src/talk/end.ts:75:24
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:322:9
+ ❯ sweepTalkRequests src/talk/end.ts:74:3
+ ❯ src/talk/end.test.ts:308:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > skips a row that a cancel is writing
+Error: Query read timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:83:14
+     81|     try {
+     82|       // The verbatim schedule reproductions inject SQL-string-only cl…
+     83|       return await (isPgClient ? client.query(bounded)
+       |              ^
+     84|         : expireAfter(client.query(config.text, config.values), bounde…
+     85|     } catch (error) {
+ ❯ src/talk/end.ts:75:24
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:322:9
+ ❯ sweepTalkRequests src/talk/end.ts:74:3
+ ❯ src/talk/end.test.ts:322:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 27 passed (29)
+   Start at  15:07:30
+   Duration  47.25s (tests 99%, transform 1%)
+

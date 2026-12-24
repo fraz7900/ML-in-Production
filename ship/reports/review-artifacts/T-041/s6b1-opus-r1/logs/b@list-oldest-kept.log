@@ -1,0 +1,43 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 1 failed) 9407ms
+   ❯ reading practice requests (requires compose) (33)
+     × lists at most 200, oldest first: the accepted one stays, then the newest 126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lists at most 200, oldest first: the accepted one stays, then the newest
+AssertionError: expected [ 200, …(3) ] to deeply equal [ 200, …(3) ]
+
+- Expected
++ Received
+
+  [
+    200,
+    "treq_qFRcL4e-q_SWMxoG3mdPPFQ_",
+-   "treq_many000000000000000003",
+-   "treq_many000000000000000201",
++   "treq_many000000000000000001",
++   "treq_many000000000000000199",
+  ]
+
+ ❯ src/talk/reads.test.ts:161:54
+    159|     const many = (n: number) => `treq_many${String(n).padStart(18, "0"…
+    160|     const got = await ids(b!);
+    161|     expect([got.length, got[0], got[1], got.at(-1)]).toEqual([200, run…
+       |                                                      ^
+    162|   });
+    163|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  15:09:30
+   Duration  10.71s (tests 89%, transform 8%, import 3%)
+

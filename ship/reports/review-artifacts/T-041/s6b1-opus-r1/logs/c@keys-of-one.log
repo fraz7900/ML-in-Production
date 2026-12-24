@@ -1,0 +1,41 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > an action waits for a block that is under way, at its keys, and is then a conflict 317ms
+   → act2 request resolved before it blocked
+stdout | ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 0: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block
+mixed rounds 38 {"expired":13,"declined":7,"cancelled":17,"pending":1} bad: 0 | 5xx lines: 0
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 0: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block 5005ms
+stdout | ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 38: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block
+mixed rounds 38 {"declined":11,"expired":13,"cancelled":13,"pending":1} bad: 0 | 5xx lines: 0
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 38: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block 7221ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > an action waits for a block that is under way, at its keys, and is then a conflict
+Error: act2 request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts:56:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  15:11:46
+   Duration  15.69s (tests 93%, transform 4%, import 3%)
+

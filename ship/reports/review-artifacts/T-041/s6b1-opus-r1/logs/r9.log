@@ -1,0 +1,18 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > expires a ring while the room clean-up hangs, and the next one while the first ring's room is not yet closed 7832ms
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > waits for no row that a clean-up holds, while a cancel waits for that row 4610ms
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > runs every second and never twice at once, also when a sweep takes longer 521ms
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > is waited for on close, and no later sweep starts 586ms
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > logs a failed sweep, tries again, and does not stop the maintenance pass 2163ms
+ ✓ src/ring-sweep.test.ts > T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) > fails while all three maintenance connections are taken, and expires the ring once one is free 4392ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  15:12:46
+   Duration  26.84s (tests 97%, transform 2%, import 1%)
+

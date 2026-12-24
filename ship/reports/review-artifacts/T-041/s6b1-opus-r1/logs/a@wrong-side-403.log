@@ -1,0 +1,71 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 5 failed) 26051ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × never shows or tells the person asked a held request that is not ended 205ms
+     × never shows or tells the person asked a held request that is cancelled 277ms
+     × never shows or tells the person asked a held request that is run out at an action 282ms
+     × never shows or tells the person asked a held request that is run out in the sweep 235ms
+     × never shows or tells the person asked a held request that is closed by the sweep for a call 381ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is not ended
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
+-   "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
+  ]
+
+ ❯ src/talk/end.test.ts:218:33
+    216|     const replies = async (id: string) =>
+    217|       [await get(`/v1/talk-requests/${id}`, b!), await act(b!, id, "de…
+    218|     expect(await replies(held)).toEqual(await replies(unknown));
+       |                                 ^
+    219|     expect((await act(b!, held, "accept")).statusCode).toBe(400);
+    220|     expect(told(held).filter((account) => account === b!.accountId)).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is cancelled
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out at an action
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out in the sweep
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is closed by the sweep for a call
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
+-   "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
++   "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"conflict\\\"}\"]",
+    "[404,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
+  ]
+
+ ❯ src/talk/end.test.ts:218:33
+    216|     const replies = async (id: string) =>
+    217|       [await get(`/v1/talk-requests/${id}`, b!), await act(b!, id, "de…
+    218|     expect(await replies(held)).toEqual(await replies(unknown));
+       |                                 ^
+    219|     expect((await act(b!, held, "accept")).statusCode).toBe(400);
+    220|     expect(told(held).filter((account) => account === b!.accountId)).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 24 passed (29)
+   Start at  15:07:54
+   Duration  26.84s (tests 97%, transform 2%, import 1%)
+

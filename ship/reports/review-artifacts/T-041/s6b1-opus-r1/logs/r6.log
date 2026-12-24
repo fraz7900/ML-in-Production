@@ -1,0 +1,41 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > decline stores the end, tells both once, and answers its own repeat again 227ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > cancel stores the end, tells both once, and answers its own repeat again 478ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a expired end 777ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_call end 408ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_block end 324ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > refuses in its order, and says 404 in one way to everybody who has no such action 382ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > allows thirty actions in a minute 689ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a decline after its time, tells both once and answers conflict 213ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a cancel after its time, tells both once and answers conflict 496ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > judges the time after the row is locked 1403ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends nothing for somebody who signed out while the action waited 207ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets one of `not now` and cancel end a request that both want to end 489ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is not ended 421ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is cancelled 667ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out at an action 904ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out in the sweep 902ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is closed by the sweep for a call 727ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > tells the asker alone when a held request ends 536ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets the asker read `not now` and no answer alike, except for the time 845ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes in one pass what is over or can no longer lead to a call 1995ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes at most 100 in one pass 214ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > does not wait for a row that somebody holds, and takes it a pass later 203ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > skips a row that a cancel is writing 470ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > makes an action wait for the sweep that is writing its row, and refuses it then 230ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for a cancel 629ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for a `not now` 644ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for the sweep 1119ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends requests while the ring sweep fails, which is in the log with its own word 1689ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends rings while the sweep of requests fails, which is in the log with its own word 2707ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  15:12:32
+   Duration  28.04s (tests 96%, transform 2%, import 1%)
+

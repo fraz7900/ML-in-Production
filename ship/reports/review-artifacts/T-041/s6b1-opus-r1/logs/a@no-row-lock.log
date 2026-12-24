@@ -1,0 +1,100 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 4 failed) 23049ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × judges the time after the row is locked 1205ms
+     × ends nothing for somebody who signed out while the action waited 178ms
+     × lets one of `not now` and cancel end a request that both want to end 700ms
+     × makes an action wait for the sweep that is writing its row, and refuses it then 372ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > judges the time after the row is locked
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/talk/end.test.ts:171:47
+    169|       (await run("SELECT expires_at < clock_timestamp() AS over FROM t…
+    170|     await holder.release();
+    171|     expect((await acting.promise).statusCode).toBe(409);
+       |                                               ^
+    172|     expect(await statusOf(id)).toBe("expired");
+    173|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends nothing for somebody who signed out while the action waited
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ src/talk/end.test.ts:183:47
+    181|     await run("DELETE FROM sessions WHERE account_id = $1", a!.account…
+    182|     await holder.release();
+    183|     expect((await acting.promise).statusCode).toBe(401);
+       |                                               ^
+    184|     expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
+    185|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets one of `not now` and cancel end a request that both want to end
+AssertionError: expected [ 200, 500 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   500,
+  ]
+
+ ❯ src/talk/end.test.ts:195:91
+    193|     const cancelling = await s.park(back, () => act(a!, id, "cancel", …
+    194|     await holder.release();
+    195|     expect([(await declining.promise).statusCode, (await cancelling.pr…
+       |                                                                                           ^
+    196|     await expect.poll(() => told(id)).toEqual(both(a!, b!));
+    197|     expect(await statusOf(id)).toBe("declined");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > makes an action wait for the sweep that is writing its row, and refuses it then
+AssertionError: expected 500 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 500
+
+ ❯ src/talk/end.test.ts:342:47
+    340|     await key.release();
+    341|     await sweeping.promise;
+    342|     expect((await acting.promise).statusCode).toBe(409);
+       |                                               ^
+    343|     expect(await statusOf(id)).toBe("withdrawn_call");
+    344|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 25 passed (29)
+   Start at  15:07:30
+   Duration  23.71s (tests 98%, transform 2%, import 1%)
+

@@ -1,0 +1,39 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 1 failed) 11905ms
+   ❯ reading practice requests (requires compose) (33)
+     × says ready, practice_off or email_not_confirmed, the switch and the bar first 112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > says ready, practice_off or email_not_confirmed, the switch and the bar first
+AssertionError: expected { state: 'ready' } to deeply equal { state: 'practice_off' }
+
+- Expected
++ Received
+
+  {
+-   "state": "practice_off",
++   "state": "ready",
+  }
+
+ ❯ src/talk/reads.test.ts:215:29
+    213|     // The switch of the other kind is not this one.
+    214|     await run("UPDATE call_kind_switches SET enabled = true WHERE kind…
+    215|     expect(await state(a!)).toEqual({ state: "practice_off" });
+       |                             ^
+    216|     await run("UPDATE call_kind_switches SET enabled = false WHERE kin…
+    217|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  15:09:17
+   Duration  13.33s (tests 91%, transform 6%, import 3%)
+

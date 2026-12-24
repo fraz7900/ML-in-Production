@@ -1,0 +1,73 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 10 failed) 12672ms
+   ❯ reading practice requests (requires compose) (33)
+     × shows a stored pending request to both as pending 119ms
+     × shows a stored cancelled request to both as cancelled 181ms
+     × shows a stored declined request to both as closed 120ms
+     × shows a stored expired request to both as closed 109ms
+     × shows a stored withdrawn_call request to both as closed 162ms
+     × shows a stored withdrawn_block request to both as closed 98ms
+     × shows a stored withdrawn_closed request to both as closed 40ms
+     × shows a stored withdrawn_staff request to both as closed 94ms
+     × shows a stored withdrawn_switch request to both as closed 176ms
+     × lists an accepted request for both only while its call runs, and reads it by id afterwards too 275ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored pending request to both as pending
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored cancelled request to both as cancelled
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored declined request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored expired request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored withdrawn_call request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored withdrawn_block request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored withdrawn_closed request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored withdrawn_staff request to both as closed
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > shows a stored withdrawn_switch request to both as closed
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/talk/reads.test.ts:118:53
+    116|       const [a, b, stranger] = await people(3);
+    117|       const id = await stored(a!, b!, { status });
+    118|       expect((await one(id, stranger!)).statusCode).toBe(404);
+       |                                                     ^
+    119|       const [mine, theirs] = [await one(id, a!), await one(id, b!)];
+    120|       expect(TalkRequest.parse(mine.json())).toMatchObject({ id, statu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lists an accepted request for both only while its call runs, and reads it by id afterwards too
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/talk/reads.test.ts:142:106
+    140|       { state: "ended", endedAt: new Date(), endKind: "hangup" });
+    141|     const running = await seedPracticeCall(suite.pool, a!.accountId, b…
+    142|     for (const id of [ended.requestId, running.requestId]) expect((awa…
+       |                                                                                                          ^
+    143|     for (const user of [a!, b!]) {
+    144|       expect(await list(user)).toMatchObject([{ id: running.requestId,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 23 passed (33)
+   Start at  15:09:15
+   Duration  13.89s (tests 92%, transform 5%, import 3%)
+

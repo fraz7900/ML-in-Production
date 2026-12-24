@@ -1,0 +1,45 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/t041-s5h-block-answer.test.ts (9 tests | 3 failed) 15030ms
+   ❯ T-041 S5h a stored block answers 204 (requires compose) (9)
+     × does not answer 204 when the COMMIT itself raises: nothing is stored and the call goes on 116ms
+     × does not answer 204 when the COMMIT itself loses its connection: nothing is stored and the call goes on 290ms
+     × does not answer 204 when the answer to the COMMIT is lost: the block stands, and the repeat is 204 295ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself raises: nothing is stored and the call goes on
+ FAIL  src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself loses its connection: nothing is stored and the call goes on
+AssertionError: expected 204 to be greater than or equal to 500
+ ❯ src/t041-s5h-block-answer.test.ts:128:75
+    126|           FOR EACH ROW EXECUTE FUNCTION s5h_commit()`);
+    127|       try {
+    128|         expect((await people.block(call.caller, call.callee)).statusCo…
+       |                                                                           ^
+    129|       } finally {
+    130|         await suite.pool.query("DROP TRIGGER s5h_commit ON blocks; DRO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the answer to the COMMIT is lost: the block stands, and the repeat is 204
+AssertionError: expected 204 to be greater than or equal to 500
+ ❯ src/t041-s5h-block-answer.test.ts:157:73
+    155|     }) as typeof suite.pool.connect);
+    156|     try {
+    157|       expect((await people.block(call.caller, call.callee)).statusCode…
+       |                                                                         ^
+    158|     } finally {
+    159|       spy.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  15:08:59
+   Duration  16.06s (tests 94%, transform 4%, import 2%)
+

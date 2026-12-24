@@ -1,0 +1,42 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers a held request exactly like a shown one, and tells the person asked of the shown one only 608ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > says not_available in one way for every visible reason, and names the reason in the log only 672ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > sends each of the other words with its status 806ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > asks the asker's own state first, and keeps a refused person from waiting 604ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > refuses asking oneself before anything is read about people or requests 406ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > allows ten asks in a minute 495ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > ends a run-out request of either of the two and makes the new one 592ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > waits for a sweep that holds the old row, and ends it itself when the sweep rolls back 725ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats a key with 200, also after the end and after a block, and refuses another choice 325ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 967ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 1285ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 1605ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old shown rows 1901ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old held rows 1110ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 5284ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > tells nobody of anything before the commit 425ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats an accepted and a cancelled request, and waits for nobody to do so 280ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > stamps the lifetime that is set 290ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > leaves a held old request of the other person alone 236ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 208ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 569ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a sweep 337ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a cancel 262ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > gives up after 2 s, writes nothing, and lets a later ask of the same person through 2562ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has 2 s for all its waits together 2245ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 2809ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 2680ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 3304ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 2992ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers 503 and logs its own word when the insert gives no row, and commits nothing 492ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  15:12:02
+   Duration  43.73s (tests 98%, transform 2%, import 1%)
+

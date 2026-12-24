@@ -1,0 +1,81 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over
+combinations: 68
+
+ × ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over 1347ms
+   → expected [ …(14) ] to deeply equal []
+ × ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > through the routes: B in a call when asked: the held one outlives the call and closes with the next call, as a shown one 561ms
+   → expected 'pending' to be 'withdrawn_call' // Object.is equality
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end?
+poison row: threw ZodError | open row: pending | other row: pending
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end? 396ms
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > suspended or run-out sign-in while the action waits: 401 and nothing stored; a stranger waits for nobody 621ms
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown
+404 median ms: held 0.938, unknown 0.928
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown 2113ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over
+AssertionError: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "held asker callee practice before open: pending, not withdrawn_call",
++   "held asker callee practice after open: pending, not withdrawn_call",
++   "held asker callee friend before open: pending, not withdrawn_call",
++   "held asker callee friend after open: pending, not withdrawn_call",
++   "held asked callee practice after open: pending, not withdrawn_call",
++   "held asked callee friend after open: pending, not withdrawn_call",
++   "shown asker callee practice before open: pending, not withdrawn_call",
++   "shown asker callee practice after open: pending, not withdrawn_call",
++   "shown asker callee friend before open: pending, not withdrawn_call",
++   "shown asker callee friend after open: pending, not withdrawn_call",
++   "shown asked callee practice before open: pending, not withdrawn_call",
++   "shown asked callee practice after open: pending, not withdrawn_call",
++   "shown asked callee friend before open: pending, not withdrawn_call",
++   "shown asked callee friend after open: pending, not withdrawn_call",
++ ]
+
+ ❯ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts:91:17
+     89|   for (const row of rows) { const got = await status(row.id); if (got …
+     90|   console.log(`combinations: ${rows.length}`);
+     91|   expect(wrong).toEqual([]);
+       |                 ^
+     92|   await expect.poll(() => rows.filter((r) => r.want !== "pending").eve…
+     93|   expect(rows.filter((r) => r.want === "pending" && events.some((e) =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > through the routes: B in a call when asked: the held one outlives the call and closes with the next call, as a shown one
+AssertionError: expected 'pending' to be 'withdrawn_call' // Object.is equality
+
+Expected: "withdrawn_call"
+Received: "pending"
+
+ ❯ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts:110:28
+    108|   await seedPracticeCall(suite.pool, d!.accountId, b!.accountId, { cre…
+    109|   await sweep();
+    110|   expect(await status(id)).toBe("withdrawn_call");
+       |                            ^
+    111|   await expect.poll(() => events.filter((e) => e.id === id)).toEqual([…
+    112| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  15:11:36
+   Duration  9.96s (tests 90%, transform 6%, import 4%)
+

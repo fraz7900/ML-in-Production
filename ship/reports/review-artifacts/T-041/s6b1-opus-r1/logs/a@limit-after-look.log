@@ -1,0 +1,83 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 1 failed) 13495ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × allows thirty actions in a minute 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > allows thirty actions in a minute
+AssertionError: expected [ 404, 404, 404, 404, 404, 404, …(25) ] to deeply equal [ 404, 404, 404, 404, 404, 404, …(25) ]
+
+- Expected
++ Received
+
+@@ -7,27 +7,27 @@
+    404,
+    404,
+    404,
+    404,
+    404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
+-   404,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
++   429,
+    429,
+  ]
+
+ ❯ src/talk/end.test.ts:147:21
+    145|     const replies = [];
+    146|     for (let i = 0; i < 31; i += 1) replies.push((await act(a, newOpaq…
+    147|     expect(replies).toEqual([...Array<number>(30).fill(404), 429]);
+       |                     ^
+    148|   });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  15:08:17
+   Duration  14.19s (tests 96%, transform 3%, import 2%)
+

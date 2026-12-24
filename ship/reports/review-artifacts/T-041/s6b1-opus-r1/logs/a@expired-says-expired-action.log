@@ -1,0 +1,53 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 3 failed) 25880ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × stores `expired` for a decline after its time, tells both once and answers conflict 182ms
+     × stores `expired` for a cancel after its time, tells both once and answers conflict 108ms
+     × judges the time after the row is locked 1115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a decline after its time, tells both once and answers conflict
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a cancel after its time, tells both once and answers conflict
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/end.test.ts:157:34
+    155|         expect([reply.statusCode, reply.json()]).toEqual([409, { error…
+    156|       }
+    157|       expect(await statusOf(id)).toBe("expired");
+       |                                  ^
+    158|       await expect.poll(() => told(id)).toEqual(both(pair[0]!, pair[1]…
+    159|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > judges the time after the row is locked
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/end.test.ts:172:32
+    170|     await holder.release();
+    171|     expect((await acting.promise).statusCode).toBe(409);
+    172|     expect(await statusOf(id)).toBe("expired");
+       |                                ^
+    173|   });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 26 passed (29)
+   Start at  15:07:54
+   Duration  26.65s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,26 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over
+combinations: 68
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over 3017ms
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > through the routes: B in a call when asked: the held one outlives the call and closes with the next call, as a shown one 771ms
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end?
+poison row: threw ZodError | open row: pending | other row: pending
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end? 311ms
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > suspended or run-out sign-in while the action waits: 401 and nothing stored; a stranger waits for nobody 692ms
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown
+404 median ms: held 1.198, unknown 1.245
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown 7611ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  15:10:26
+   Duration  16.20s (tests 96%, transform 3%, import 2%)
+

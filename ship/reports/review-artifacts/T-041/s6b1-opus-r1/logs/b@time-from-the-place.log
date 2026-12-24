@@ -1,0 +1,30 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/routes.test.ts (30 tests | 1 failed) 31666ms
+   ❯ asking for a practice call (requires compose) (30)
+     × counts the 2 s from before the wait for a place 3430ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place
+AssertionError: expected 3277.3209180000013 to be less than 2900
+ ❯ src/talk/routes.test.ts:445:55
+    443|     expect(seen.map(([status]) => status)).toEqual([503, 503, 503]);
+    444|     // A new 2 s once the place is got would end after 3.2 s at the so…
+    445|     expect(Math.max(...seen.map(([, took]) => took))).toBeLessThan(2_9…
+       |                                                       ^
+    446|   });
+    447|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  15:09:40
+   Duration  32.45s (tests 98%, transform 1%, import 1%)
+

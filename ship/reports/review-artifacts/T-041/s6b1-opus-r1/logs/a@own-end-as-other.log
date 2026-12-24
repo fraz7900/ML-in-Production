@@ -1,0 +1,298 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 9 failed) 24586ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × decline stores the end, tells both once, and answers its own repeat again 164ms
+     × cancel stores the end, tells both once, and answers its own repeat again 171ms
+     × answers conflict to both after a expired end 178ms
+     × answers conflict to both after a withdrawn_call end 133ms
+     × answers conflict to both after a withdrawn_block end 169ms
+     × stores `expired` for a decline after its time, tells both once and answers conflict 114ms
+     × stores `expired` for a cancel after its time, tells both once and answers conflict 123ms
+     × lets one of `not now` and cancel end a request that both want to end 111ms
+     × makes an action wait for the sweep that is writing its row, and refuses it then 915ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > decline stores the end, tells both once, and answers its own repeat again
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:07:55.975Z",
++     "expiresAt": "2026-12-24T20:08:55.975Z",
++     "id": "treq__ofc7S3hc7LmSvWu-Rc4h_Up",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_fHsbtGIvXXuVztM42rhm4j1-",
++     "requester": "acct_cl58BLVbjisCt1DGll4PlwDA",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:112:48
+    110|       expect([again.statusCode, again.json()]).toEqual([200, reply.jso…
+    111|       const other = action === "decline" ? await act(a, id, "cancel") …
+    112|       expect([other.statusCode, other.json()]).toEqual([409, { error: …
+       |                                                ^
+    113|       expect([await statusOf(id), told(id).length, pushes.mock.calls.l…
+    114|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > cancel stores the end, tells both once, and answers its own repeat again
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:07:56.101Z",
++     "expiresAt": "2026-12-24T20:08:56.101Z",
++     "id": "treq_PY2KIuKuRQFVZPsmX4TUAFtd",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_R6OSUstGw6QRN9_LcK6PQPis",
++     "requester": "acct_FOxk5KAXIL_TaY9RSAP-4ZmM",
++     "status": "cancelled",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:112:48
+    110|       expect([again.statusCode, again.json()]).toEqual([200, reply.jso…
+    111|       const other = action === "decline" ? await act(a, id, "cancel") …
+    112|       expect([other.statusCode, other.json()]).toEqual([409, { error: …
+       |                                                ^
+    113|       expect([await statusOf(id), told(id).length, pushes.mock.calls.l…
+    114|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a expired end
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:07:56.296Z",
++     "expiresAt": "2026-12-24T20:08:56.296Z",
++     "id": "treq_n3ibnpPfXmv9dznJ2cozzKyi",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_nsOq8iHQGs8oyha66DB3Unk7",
++     "requester": "acct_WbFs8DxGZMDT3aS30Ty_irO_",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:121:48
+    119|     await run("UPDATE talk_requests SET status = $2, closed_at = now()…
+    120|     for (const reply of [await act(b!, id, "decline"), await act(a!, i…
+    121|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+       |                                                ^
+    122|     }
+    123|     expect([await statusOf(id), told(id)]).toEqual([status, []]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_call end
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:07:56.487Z",
++     "expiresAt": "2026-12-24T20:08:56.487Z",
++     "id": "treq_TYFoLDLr8jVkK_XdwvLBQus6",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_j4TMFmAsKYPGGV7OpYcWNsuu",
++     "requester": "acct_B8RbN4aJ0oLTG4V4WxqaQEI8",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:121:48
+    119|     await run("UPDATE talk_requests SET status = $2, closed_at = now()…
+    120|     for (const reply of [await act(b!, id, "decline"), await act(a!, i…
+    121|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+       |                                                ^
+    122|     }
+    123|     expect([await statusOf(id), told(id)]).toEqual([status, []]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_block end
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:07:56.598Z",
++     "expiresAt": "2026-12-24T20:08:56.598Z",
++     "id": "treq_5pq5gtv2Zt34NyfkCo2n4B2g",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_OJIsfISwwy1XJXoZ-C-I13JO",
++     "requester": "acct_BDdiy8g6y2RlnZqpV6NrX9Lg",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:121:48
+    119|     await run("UPDATE talk_requests SET status = $2, closed_at = now()…
+    120|     for (const reply of [await act(b!, id, "decline"), await act(a!, i…
+    121|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+       |                                                ^
+    122|     }
+    123|     expect([await statusOf(id), told(id)]).toEqual([status, []]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a decline after its time, tells both once and answers conflict
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:05:58.203Z",
++     "expiresAt": "2026-12-24T20:06:58.203Z",
++     "id": "treq_N8_2OqOIHQpuci2Vf5wWKCir",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_vElRxkQsa51_HmaTmXn71hAU",
++     "requester": "acct_8fiKIvIVaD58Ipsqfn3Gl3TW",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:155:50
+    153|       const id = await stored(pair[0]!, pair[1]!, { age: "2 minutes" }…
+    154|       for (const reply of [await act(pair[by]!, id, action), await act…
+    155|         expect([reply.statusCode, reply.json()]).toEqual([409, { error…
+       |                                                  ^
+    156|       }
+    157|       expect(await statusOf(id)).toBe("expired");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a cancel after its time, tells both once and answers conflict
+AssertionError: expected [ 200, { kind: 'practice', …(8) } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "conflict",
++     "createdAt": "2026-12-24T20:05:58.387Z",
++     "expiresAt": "2026-12-24T20:06:58.387Z",
++     "id": "treq_E_10YxWtba4Kp6l2amBNFsrM",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_pFRbyJpTUSpijERflo5lJByY",
++     "requester": "acct_jboasLeZB8EAU1mTAUXl4jc6",
++     "status": "closed",
+    },
+  ]
+
+ ❯ src/talk/end.test.ts:155:50
+    153|       const id = await stored(pair[0]!, pair[1]!, { age: "2 minutes" }…
+    154|       for (const reply of [await act(pair[by]!, id, action), await act…
+    155|         expect([reply.statusCode, reply.json()]).toEqual([409, { error…
+       |                                                  ^
+    156|       }
+    157|       expect(await statusOf(id)).toBe("expired");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets one of `not now` and cancel end a request that both want to end
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   200,
+  ]
+
+ ❯ src/talk/end.test.ts:195:91
+    193|     const cancelling = await s.park(back, () => act(a!, id, "cancel", …
+    194|     await holder.release();
+    195|     expect([(await declining.promise).statusCode, (await cancelling.pr…
+       |                                                                                           ^
+    196|     await expect.poll(() => told(id)).toEqual(both(a!, b!));
+    197|     expect(await statusOf(id)).toBe("declined");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > makes an action wait for the sweep that is writing its row, and refuses it then
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/talk/end.test.ts:342:47
+    340|     await key.release();
+    341|     await sweeping.promise;
+    342|     expect((await acting.promise).statusCode).toBe(409);
+       |                                               ^
+    343|     expect(await statusOf(id)).toBe("withdrawn_call");
+    344|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 20 passed (29)
+   Start at  15:07:54
+   Duration  25.38s (tests 97%, transform 2%, import 1%)
+

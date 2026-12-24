@@ -1,0 +1,37 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 1 failed) 27371ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × ends rings while the sweep of requests fails, which is in the log with its own word 11524ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends rings while the sweep of requests fails, which is in the log with its own word
+AssertionError: expected [ '{"error":"internal"}\n', …(9) ] to include '{"error":"talk_sweep_failed"}\n'
+ ❯ src/talk/end.test.ts:408:59
+    406|       await expect.poll(async () => (await run("SELECT state FROM call…
+    407|         { timeout: 10_000 }).toBe("expired");
+    408|       await expect.poll(() => lines, { timeout: 10_000 }).toContain('{…
+       |                                                           ^
+    409|       expect(lines.join("")).not.toContain("ring_sweep_failed");
+    410|     });
+ ❯ timed src/talk/end.test.ts:385:7
+ ❯ src/talk/end.test.ts:405:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:408:7
+ ❯ timed src/talk/end.test.ts:385:7
+ ❯ src/talk/end.test.ts:405:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  15:08:21
+   Duration  28.05s (tests 98%, transform 1%, import 1%)
+

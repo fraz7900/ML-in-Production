@@ -1,0 +1,24 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > an action waits for a block that is under way, at its keys, and is then a conflict
+action beside a block: waited for [ 'advisory' ] reply 409 stored withdrawn_block
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > an action waits for a block that is under way, at its keys, and is then a conflict 412ms
+stdout | ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 0: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block
+mixed rounds 38 {"expired":13,"declined":12,"cancelled":12,"pending":1} bad: 0 | 5xx lines: 0
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 0: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block 8721ms
+stdout | ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 38: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block
+mixed rounds 38 {"declined":11,"expired":13,"cancelled":13,"pending":1} bad: 0 | 5xx lines: 0
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/races.probe.test.ts > mixed rounds from 38: decline, cancel, two sweeps, a create of the asker and one of the person asked, a sign-out or a block 7322ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:10:26
+   Duration  19.92s (tests 97%, transform 2%, import 1%)
+

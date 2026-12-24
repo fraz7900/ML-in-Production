@@ -1,0 +1,40 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 1 failed) 10723ms
+   ❯ reading practice requests (requires compose) (33)
+     × answers a badly formed id with 401 without a sign-in and 400 with one 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > answers a badly formed id with 401 without a sign-in and 400 with one
+AssertionError: expected [ 400, 400 ] to deeply equal [ 401, 400 ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   400,
+    400,
+  ]
+
+ ❯ src/talk/reads.test.ts:180:22
+    178|     const [a] = await people(1);
+    179|     const statuses = [await get("/v1/talk-requests/x"), await get("/v1…
+    180|     expect(statuses).toEqual([401, 400]);
+       |                      ^
+    181|   });
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  15:09:31
+   Duration  12.04s (tests 90%, transform 7%, import 3%)
+

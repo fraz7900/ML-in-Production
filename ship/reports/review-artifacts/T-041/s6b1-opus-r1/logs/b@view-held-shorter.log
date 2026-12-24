@@ -1,0 +1,63 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 7 failed) 11068ms
+   ❯ reading practice requests (requires compose) (33)
+     × lets the asker read the same as after no answer when B is in a call 526ms
+     × lets the asker read the same as after no answer when B does not receive calls 456ms
+     × lets the asker read the same as after no answer when B has quiet hours 327ms
+     × lets the asker read the same as after no answer when B is barred 666ms
+     × lets the asker read the same as after no answer when B has no confirmed email 719ms
+     × lets the asker read the same as after no answer when B has five open requests 679ms
+     × lets the asker read the same as after no answer when A blocked B's old, closed account 369ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B is in a call
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B does not receive calls
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has quiet hours
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B is barred
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has no confirmed email
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has five open requests
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when A blocked B's old, closed account
+AssertionError: expected [ …(9) ] to deeply equal [ …(9) ]
+
+- Expected
++ Received
+
+  [
+-   "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[60000],\"{\\\"items\\\":[{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}]}\"]",
++   "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[55000],\"{\\\"items\\\":[{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}]}\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[],\"{\\\"state\\\":\\\"ready\\\"}\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[],\"{\\\"error\\\":\\\"conflict\\\"}\"]",
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[],\"{\\\"items\\\":[]}\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[],\"{\\\"state\\\":\\\"ready\\\"}\"]",
+-   "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+  ]
+
+ ❯ src/talk/reads.test.ts:95:23
+     93|     const [shown, held] = [await seenByAsker(), await seenByAsker(hide…
+     94|     expect([shown.held, held.held]).toEqual([false, true]);
+     95|     expect(held.read).toEqual(shown.read);
+       |                       ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  7 failed | 55 passed (62)
+   Start at  15:09:15
+   Duration  33.07s (tests 96%, transform 2%, import 2%)
+

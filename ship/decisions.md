@@ -6213,3 +6213,12 @@ six are the recommended options"). The operator's message, quoted:
 - The user looked at the billing page; in their words: "there is no failed payment there". The operator added up the job times of this repository in December: about 5,559 minutes, all between Dec 16 and 23. Free holds about 2,000 a month, Pro about 3,000 (the operator's numbers). So the minutes of December are used up with either plan, and the student benefit alone does not bring the checks back.
 - What brings them back: a small budget for Actions, or the monthly reset. **PENDING, the user's decision, question 15:** a (recommended): a budget for Actions of about $5 with "stop usage when the limit is reached"; b: wait for the reset at the turn of the month. Until then P1 and P2 stay ready and building goes on.
 - From now on: one push to an open pull request costs about 6.5 minutes (yaarian 4.3, check 2.2). So: no pull request before its group is final; one push for each group; draft texts, comments and small fixes are collected; one group at a time. No workflow is changed.
+
+## D-476 (2026-12-24, 15:15 EST): orchestrator: report on the token trial of D-456 (builders at medium effort)
+
+- **Counted as announced: FAIL records for each slice, both reviewers, every round.**
+  - Ten slices before (builders at high): S4.4i 2, S4.2f 2, recorder 4, table 4, S5c3a to f 0 each: 12 in all, 1.2 a slice. First Opus round failed in 2 of 10 (recorder, table).
+  - Ten trial slices (Sonnet at medium): T-047 S5c 3; S6a0, S6a1a, S6a1b, S6a1c, S6a2, S6b1, S5g, S5h, S5e 0 each: 3 in all, 0.3 a slice. First Opus round failed in 0 of 10.
+- **What this does not show:** nine of the ten trial slices have no Astra review yet (no Astra before Dec 26), and Astra is the reviewer that failed most of the older ones. The older ten were harder in part: the phone tools against a checked design for S6. Repairs of older slices built at medium did fail reviews (the table twice, S3f twice). Sol built nothing.
+- The Opus reviews of the trial slices found no fault that a person would meet; their small points were almost all missing tests: between 9 of 12 and 5 of 19 deliberate faults were seen by no test. That is where medium effort shows. Since S6a1c the briefs ask for one deliberate fault for each promise.
+- **My advice:** builders stay at medium; the final word after Astra has looked at the nine slices (from Dec 26). If then more than 12 FAIL records stand for the ten, builders go back to high.

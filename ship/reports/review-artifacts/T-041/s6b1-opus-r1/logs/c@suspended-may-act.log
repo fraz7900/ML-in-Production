@@ -1,0 +1,65 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over
+combinations: 68
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > all combinations: held, whose call, in which role, which kind of call, before or after, time over 1351ms
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > through the routes: B in a call when asked: the held one outlives the call and closes with the next call, as a shown one 695ms
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end?
+poison row: threw ZodError | open row: pending | other row: pending
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > one row that the contract cannot show: do the others still end? 499ms
+ × ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > suspended or run-out sign-in while the action waits: 401 and nothing stored; a stranger waits for nobody 510ms
+   → expected [ 200, …(2) ] to deeply equal [ Array(3) ]
+stdout | ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown
+404 median ms: held 0.948, unknown 0.931
+
+ ✓ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > the time of a 404: held and unknown 2031ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts > suspended or run-out sign-in while the action waits: 401 and nothing stored; a stranger waits for nobody
+AssertionError: expected [ 200, …(2) ] to deeply equal [ Array(3) ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   200,
+    {
+-     "error": "unauthorized",
++     "createdAt": "2026-12-24T20:11:42.086Z",
++     "expiresAt": "2026-12-24T20:12:42.086Z",
++     "id": "treq_FGPzY2iF0rVtYwOXbLwFYihb",
++     "kind": "practice",
++     "language": "en",
++     "promptId": "practice_short",
++     "recipient": "acct_eEw99ZAdc5FdvJHykXQ7oTK3",
++     "requester": "acct_5m387eFBSxMKYTErqWIecqk5",
++     "status": "cancelled",
+    },
+-   "pending",
++   "cancelled",
+  ]
+
+ ❯ ../../../../data/t041-s6b1-opus-r1/combos.probe.test.ts:136:64
+    134|     await holder.release();
+    135|     const reply = await acting.promise;
+    136|     expect([reply.statusCode, reply.json(), await status(id)]).toEqual…
+       |                                                                ^
+    137|   }
+    138| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:11:36
+   Duration  10.06s (tests 90%, transform 6%, import 3%)
+

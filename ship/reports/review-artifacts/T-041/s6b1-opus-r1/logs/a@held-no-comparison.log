@@ -1,0 +1,44 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t041-s6b1-opus-r1/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (29 tests | 1 failed) 21648ms
+   ❯ how a practice request ends without a call (requires compose) (29)
+     × closes in one pass what is over or can no longer lead to a call 364ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes in one pass what is over or can no longer lead to a call
+AssertionError: expected [ 'withdrawn_call', …(11) ] to deeply equal [ 'pending', 'withdrawn_call', …(10) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  [
+-   "pending",
++   "withdrawn_call",
+    "withdrawn_call",
+    "withdrawn_call",
+    "withdrawn_call",
+    "withdrawn_call",
+    "withdrawn_call",
+
+ ❯ src/talk/end.test.ts:279:71
+    277|     pushes.mockClear();
+    278|     await sweep();
+    279|     expect(await Promise.all(rows.map(async ([id]) => statusOf(id)))).…
+       |                                                                       ^
+    280|     await expect.poll(() => rows.every(([id, status]) => (told(id).len…
+    281|     expect(pushes).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  15:06:44
+   Duration  22.36s (tests 97%, transform 2%, import 1%)
+
