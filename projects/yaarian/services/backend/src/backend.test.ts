@@ -1985,8 +1985,14 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       let settled = false;
       const requests = Promise.all([token(outsider, call.id), token(outsider, newOpaqueId("call"))])
         .finally(() => { settled = true; });
-      // Judged on whether anything waits for the held row, not on how fast the replies come.
-      expect(await lockWait(locked, () => !settled), "a token request waited for the account row").toBeUndefined();
+      // A request that fails after an assertion below already has would otherwise be an unhandled rejection.
+      requests.catch(() => undefined);
+      // Judged on whether anything waits for the held row, not on how fast the replies come. The deadline only ends the
+      // look at a request that never answers, so that the holder is let go.
+      const deadline = Date.now() + 5_000;
+      expect(await lockWait(locked, () => !settled && Date.now() < deadline), "a token request waited for the account row")
+        .toBeUndefined();
+      expect(settled, "a token request did not answer within 5 s").toBe(true);
       const denied = await requests;
       expect(denied.map((response) => [response.statusCode, response.json()])).toEqual([
         [404, { error: "not_found" }], [404, { error: "not_found" }],
@@ -1995,7 +2001,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await locked.query("ROLLBACK");
       locked.release();
     }
-  });
+  }, 15_000);
 
   it("rechecks warm-up, consent, suspension and declared adulthood from storage at mint time", async () => {
     const [a, b] = await Promise.all([user(), user()]);

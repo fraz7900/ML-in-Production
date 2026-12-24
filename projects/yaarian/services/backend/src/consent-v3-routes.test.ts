@@ -333,21 +333,27 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         let settled = false;
         const stood = watchStandstill();
         const running = put(f, f.a, randomUUID()).finally(() => { settled = true; });
-        const held = await holdWait(holder, 100, () => !settled, before);
+        // 700 ms of the 1 s a consent lock wait may take: a server that gives it less answers 503.
+        const held = await holdWait(holder, 700, () => !settled, before);
         const response = await running;
         const stoodMs = stood();
         const heldMs = held.letGo - before;
+        const waitedMs = held.letGo - held.began;
         const expiresAt = () => openReceipt(reply(response).offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
         return {
-          // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503, and so may a
-          // process that stood still over 0.5 s of the request's 2 s. A wait that was not seen is excused only by looks
+          // The consent budget gives a lock wait 1 s; a lock let go later than that into the wait rightly answers 503,
+          // and so may one let go 1.4 s after the request, or a process that stood still over 0.5 s: the request has
+          // 2 s in all. A wait that was not seen is excused only by looks
           // far enough apart to have missed that 1 s, or by a 503: the request's 2 s ran out before it reached the row.
           late: !held.seen
             ? (held.gapMs > 900 ? `${held.gapMs} ms without a look for the wait on the owner row`
               : response.statusCode === 503 ? "the request gave up (503) before a wait on the owner row was seen" : undefined)
-            : heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms`
+            : waitedMs >= 1_000 ? `the owner row was let go ${waitedMs} ms into the wait`
+            : heldMs >= 1_400 ? `the owner row was let go ${heldMs} ms after the request`
             : stoodMs > 500 ? `the test process stood still ${stoodMs} ms` : undefined,
           never: () => {
+            // Lateness can turn a right reply into 503, never into anything else.
+            expect([200, 503]).toContain(response.statusCode);
             if (response.statusCode !== 200) return;
             expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
             if (held.seen) expect(expiresAt()).toBeLessThan(held.commitAsked + 60_000);
