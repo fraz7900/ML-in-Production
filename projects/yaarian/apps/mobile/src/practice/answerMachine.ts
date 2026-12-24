@@ -6,6 +6,20 @@ import { YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from 
  * The side of the person who is asked (T-041 S7, plan 2.2 and section 10): `next(state, input) -> { state, effects }`.
  * No timer, network or screen inside, and no state is changed in place. The runtime turns effects into requests.
  * Here are the cards: which requests are known and which one is in front (rules 1, 5, 6). The yes is in `answerYes`.
+ *
+ * What the runtime (P6) must keep; the machine's promises depend on it:
+ * 1. `accept`, `readCall` and `end` have no time limit of their own: each gets one of 10 s and then answers `failed`.
+ *    The accept is aborted on the `limit` timer of a yes that is still wanted.
+ * 2. After "Cancel" or a block the accept on its way is not aborted, and its `limit` timer keeps running.
+ * 3. A timer set again replaces the one of the same name AND request, for every name.
+ * 4. `join` is answered at once and in order: false gives `joinRefused`, then `callSlot`. After true exactly one of
+ *    `joined` (only when connected) and `joinOver`. `joinPractice` on a call read as ended calls `onOver` before it
+ *    returns false: report `joinOver` first.
+ * 5. An `end` for a call whose join is out also takes back the slot that `joinPractice` made.
+ * 6. `now` and `startedAt` come from one clock that never goes back.
+ * 7. `callSlot` describes other calls only; the call's screen counts as `talking` until it is closed.
+ * 8. Each reply goes back under the name of its effect: `readOne` as `read`, `readAfter` as `readAfter`, a failure with
+ *    that `of`. One read of one kind for a request at a time.
  */
 
 /** The phone's call apart from the requests here. `talking` lasts until the call's screen is closed. */
