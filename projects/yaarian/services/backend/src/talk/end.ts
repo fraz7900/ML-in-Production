@@ -50,7 +50,7 @@ export async function endTalkRequest(db: PoolClient, deliver: Deliver, { deliver
   const ended = await one<TalkRow>(db, `UPDATE talk_requests SET status = $2,
     closed_at = GREATEST($3::timestamptz, created_at) WHERE id = $1 RETURNING *`,
   [id, at!.over ? "expired" : status, at!.now]);
-  talkUpdated(deliver, delivery, ended!);
+  tellEnd(deliver, delivery, ended!);
   // Its time is over: that end is stored and committed, and the action is refused.
   if (at!.over) throw new HttpError(409, "conflict", true);
   return talkView(ended!);
@@ -65,9 +65,9 @@ const endOpen = (where: string, status: "withdrawn_block" | "withdrawn_closed") 
 const BETWEEN_SQL = endOpen("(requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1)", "withdrawn_block");
 const OF_SQL = endOpen("requester = $1 OR recipient = $1", "withdrawn_closed");
 
-// A row that the contract refuses costs its own event only: every end is stored, and a block, a closing or the sweep goes
-// on (F-T-041-2027, 2041).
-function tellEnd(deliver: Deliver, delivery: Delivery, row: TalkRow, closed?: string): void {
+// A row that the contract refuses costs its own event only: every end is stored, and a block, a closing, the sweep, the
+// yes or an action goes on (F-T-041-2027, 2041, 2074).
+export function tellEnd(deliver: Deliver, delivery: Delivery, row: TalkRow, closed?: string): void {
   try {
     talkUpdated(deliver, delivery, row, closed);
   } catch {

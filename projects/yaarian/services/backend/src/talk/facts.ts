@@ -256,6 +256,12 @@ export type AcceptRead = z.infer<typeof AcceptRow>;
 
 export type Accept = Record<"requester" | "me" | "tokenHash" | "language" | "requestId", string>;
 
+/** Whether this session of `who` still counts, by the clock of this statement. */
+export async function stillSignedIn(db: Db, who: string, tokenHash: string): Promise<boolean> {
+  return (await one<{ signedIn: boolean }>(db, `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now)
+    SELECT ${signedInSql("$1", "$2")} AS "signedIn" FROM t`, [who, tokenHash]))!.signedIn;
+}
+
 export async function readAccept(db: Db, accept: Accept, exceptCall = ""): Promise<AcceptRead> {
   return AcceptRow.parse(await one(db, ACCEPT_SQL,
     [accept.requester, accept.me, accept.tokenHash, accept.language, accept.requestId, exceptCall]));
