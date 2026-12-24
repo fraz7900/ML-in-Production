@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8f278eb645e73d82f56fdef559b2f622413802f2",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "72d2536c-e938-4d46-80c5-d8bc73a019a5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts",
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-24T04:55:47.578690+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8f278eb6 (joining of group P1 only). No BLOCKER, no MAJOR, 4 MINOR: one test and comment that another slice made untrue, one comment about the maintenance pool, two points in the pull request text. All 13 heads are the second parents of the 13 first-parent merges, in the named order, from 50b8f35e; every remerge diff is empty except C1 in logging.ts, which is the exact union (all codes of both sides once, CallRefusalReason kept, both sides' warn functions present). Every head has an Opus and an Astra PASS at exactly that commit; S4d 19377682 has an Opus PASS and an Astra FAIL that the user settled (D-431). The tree differs from the rehearsal's P1 2e68b772 only in six test files of T-047 S3. No change in packages/, lockfiles, infra/, scripts/ or .github/. Way back tried, not only read: a 025 database with calls made by the old server (one accepted, one declined, one ringing that shares a person with the accepted one) took 026 to 028; the accepted call stayed, the surplus ring became expired, both switches are off. The shipped entry point of 50b8f35e then started on it (health 200, clean stop), and the old server read, minted a token for, ended, rang, accepted and expired friend calls; a ring to a busy person and a ring by a busy person both gave 409 conflict, as the text says; the new server started again on that database afterwards.",
+    "findings": [
+      {
+        "id": "F-T-041-1681",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 374,
+        "title": "S4c's friend-ring test cannot fail any more once S3c is joined, and its comment is untrue",
+        "evidence": "[missing context] S4c (ec2fb1fe) was built without S3c (2dbed28d is not its ancestor). There the maintenance pass ended friends' rings, so 'S4c-8: a locked attendance table does not delay the end of a friend's ring' held the short limits of the closing pass. In the group the ring sweep has its own timer (app.ts:250). Tried in two copies with the closing pass's limits raised to 12 s (attendance.ts:69 and 76): the test is red on ec2fb1fe alone (still 'ringing' after 4 s) and green on 8f278eb6. The product is right, and better than before. The limit itself is still held by 'the record, the leave and the closing pass give up a locked table by the lock limit', which goes red with the same change. The comments at attendance.test.ts:374 and rooms/attendance.ts:11 ('while the closing pass waits, no maintenance pass runs, so friends' rings end late') are no longer true: what waits now is room clean-up, removal retries, the reconciling of accepted calls, expired requests, warm-up and report deletion. Repair in the next server slice: correct both comments and let the test watch one of those steps, or drop it.",
+        "test": "npx vitest run src/attendance.test.ts --maxWorkers=1 --fsModuleCache=false -t \"does not delay the end of a friend's ring\" in copies of 8f278eb6 (green) and ec2fb1fe (red), both with the limits at attendance.ts:69 and 76 raised to 12 s",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1682",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 53,
+        "title": "The comment that counts the users of the maintenance pool leaves out S4d's loop and S4c's leave events",
+        "evidence": "[missing context] The comment is from S3c: pass 1, ring sweep 1, notice jobs 2, 'so they can want 4', and join checks and the room sweep. In the group the occupancy loop (one connection at a time, occupancy.ts:144 and 162) and every participant_left event (webhook.ts closeAttendance, friend calls included) draw on the same 3 connections. With the loop off, as delivered, the number 4 is right and only the leave events are missing from the list. Already known in part (rehearsal, silent contradiction 1; D-422 puts the correction into S5c3 and a new measurement before calls are switched on); recorded so that it has an ID. Read, not measured.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1683",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p1-body.md",
+        "line": 3,
+        "title": "'What this brings for users' describes changes to friend calls that no user can see, because calls are off in the app",
+        "evidence": "[ordinary mistake] The text says 'Friend calls change in small ways: the call screen now says ...' and never says that calls are switched off. At this head CALL_START_ENABLED and CALL_ACCEPT_ENABLED are false (apps/mobile/src/calls/rollout.ts:5 and 11), NATIVE_CAPTURE_ENABLED is false (captureConfig.ts:9) and no screen mounts the consent toggle, so nobody can start or accept a call and the new texts of an active call cannot appear. The group brief itself said 'nothing visible'. A person who decides by this text would expect a visible change. Proposed first sentence: 'Nothing visible yet: calls are still switched off in the app. When they are switched on, ...'.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1684",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p1-body.md",
+        "line": 23,
+        "title": "The text does not name the known limit of the S4d loop, as D-431 requires",
+        "evidence": "[ordinary mistake] D-431 ANSWERED: 'the text of the group names the limit.' The text only says that the loop is off. Missing: an empty call can end after about 60 instead of about 33 seconds when somebody visited for a moment just while the room was being made and came back later (F-T-041-1081, 1301), and that the repair must be in before CALL_OCCUPANCY_ENABLED may go on outside tests. Two smaller points in the same text: 'How to go back' may now say that the older server was run against the new schema (this review) instead of 'checked by reading the code'; and 'Database changes' names only the lock on calls, while 026 (new foreign keys) and 028 (new column) also lock accounts for a moment.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}
