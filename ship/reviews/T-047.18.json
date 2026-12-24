@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "873baf8dee196e4bf74ab1c44a845235c86a117f",
+  "base": "608f522dec4e2557977cf7a0800a63dc8938da61",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "37659325-9b2a-4dc8-9dda-05008b034d1b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T16:28:00.819406+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 873baf8d, object 608f522d..873baf8d. No open BLOCKER or MAJOR. F-T-047-321, 322 and 323 are fixed, each seen red with its fault and green without it. Of the earlier ones, 301, 302, 303 and 341 were run again and hold; 182 and 342 hold because recording-pool.ts and its callers are unchanged since 608f522d (not run again). Two new MINOR findings: 381, a right server can fail the offer test somewhat more easily than before when several pauses add up; 382, a message with a long decimal number. The 5 s end of the look sits in the token test itself, not in lockWait, so no other user of the helper is affected. Run here: the offer test on right and wrong code with delays, the token test in four forms, the whole consent-v3 file plus judged-rounds (22 of 22 green, offer row held 724 ms, load average about 6). One worker, scratch copy only. Not run: full suite, load rounds, typecheck, lint, repo gate, CI, the whole backend.test file.",
+    "findings": [
+      {
+        "id": "F-T-047-381",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 351,
+        "title": "The limits are judged one by one, but their sum can use up the request's 2 s on a right server",
+        "evidence": "[ordinary mistake] A round may be let go just under 1.4 s after the request and also stand still up to 0.5 s: 1.9 s of 2 s, so 0.1 s is left for the rest of the request. Before, it was 1.0 + 0.5 = 1.5 s, so 0.5 s was left. Only the longest standstill counts, so two shorter ones are not seen together. Reproduced on right code: 600 ms before the row, then two pauses of 450 ms and 100 ms of work between them gave held 1317 ms, longest standstill 411 ms, judged in time, reply 503, red in round 1. The same delays with the old 100 ms hold were green (held 720 ms). A slow database after the release is not measured at all: 1350 ms of extra work there is red with the 700 ms hold (held 711 ms) and green with the 100 ms hold; 1100 ms is green with 700 ms. Each limit alone holds: 500 ms before the row (held 1214), 620 ms before it plus one 500 ms pause (held 1332, stood 477) and 620 ms before it plus 550 ms after it were all green in round 1. It needs several large delays in one round; an ordinary round here held 709 to 756 ms, so this does not block. Smallest repair: call the round late when heldMs + stoodMs is 1400 ms or more, instead of heldMs alone. The reproduced round (1317 + 411) would then be repeated. That repair was not run, and it does not cover the slow database.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, modes pausesNew, pausesOld, slowAfter1350, after1350Old, slowAfter1100, corner500 (built by make.py and make2.py)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-382",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 350,
+        "title": "The new late message prints a fraction of a millisecond, and names the wait where the look was slow",
+        "evidence": "[ordinary mistake] held.began holds the database's fractional age, so the message read 'the owner row was let go 1306.49609375 ms into the wait'. Commit 154f1967 rounded the same number in another message. In that run the wait was really about 700 ms: the look's query was 600 ms late, and holdWait counts that as waiting (the earliest possible start). This is on the safe side: it only repeats a round, never fails one that was right, and three such rounds in a row are needed for red. But a look that answers about 0.3 s late now spoils a round that the old limits accepted. Repair: Math.round, as in holdTwoWaits.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, mode look600",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-321",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 337,
+        "title": "A consent lock cap of 500 ms is red again",
+        "evidence": "[ordinary mistake] Cap 500 ms: 503, red in round 1 (waited 703 ms, held 713 ms). Neighbour, cap 650 ms: red in round 1 too. Right code: green. A cap between about 700 ms and 1 s still passes, as it did with the old 700 ms hold.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, modes cap500, cap650, clean",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-322",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 356,
+        "title": "A 500 in a late round is red",
+        "evidence": "[ordinary mistake] First look 1.2 s late with a 500 before the lock in round 1 only: red in round 1 ('expected [ 200, 503 ] to include 500'). The same with a 500 in every round. A late first look on right code is repeated and green.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, modes late500once, late500always, look1200once",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-323",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1992,
+        "title": "A token request that never answers lets the holder go",
+        "evidence": "[ordinary mistake] Request that never answers: red with 'did not answer within 5 s', holder released after 5172 ms. Request that waits for the account row: red with 'waited for the account row' after 176 ms, and no unhandled rejection was reported. Request that rejects: red with its own error, holder released. Right code: green in 251 ms. The deadline is part of this caller's condition; lockWait and its other users (holdWait, holdTwoWaits, pr139-r3-repro, consent-era) are unchanged. The faults were put into the test's request, not into the route.",
+        "test": "data/t047-s5c-opus-r3/src/review-token.test.ts, modes clean, hang, wait, reject",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 67,
+        "title": "The limit check is unchanged",
+        "evidence": "[ordinary mistake] recording-pool.ts, consent-era.test.ts, join-removal.test.ts and both pr139 test files have no difference between 608f522d and 873baf8d, so the earlier result stands. Not run again.",
+        "test": "git diff --quiet 608f522d 873baf8d on those files",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 362,
+        "title": "A missing wait is named as such",
+        "evidence": "[ordinary mistake] With nothing held on the owner row (reply 200, no wait): red in round 1 with 'no lock wait seen on the owner row'.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, mode noLock",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 359,
+        "title": "A late reply to COMMIT does not hide a late expiry",
+        "evidence": "[ordinary mistake] Expiry sealed after the wait, reply to COMMIT 100 ms late: red by 9 ms, in time (waited 804 ms). Right code with the same delay: green. A 350 ms late reply in round 1 goes past the 1 s limit, is repeated and then green.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, modes sealAck, ack, ack350once",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 352,
+        "title": "One long standstill repeats the round",
+        "evidence": "[ordinary mistake] A 1950 ms standstill in round 1 gave 503 (stood 1936 ms), was repeated, and round 2 was green. Several shorter ones are F-T-047-381.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, mode stand1950once",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-341",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 349,
+        "title": "A slow connection repeats the round",
+        "evidence": "[ordinary mistake] A connection 2.1 s late in round 1 gave 503 with no wait seen, was repeated and green. With 800 ms before the row in round 1 (held 1512 ms) the new 1.4 s limit repeats it, then green. With 800 ms in all three rounds the test says 'this computer was too slow'; by the sums the old limits (100 ms hold, 1 s) would still have accepted that (about 915 ms). So the time allowed before the row fell from about 0.9 s to just under 0.7 s, and it must be exceeded in three rounds in a row to be red; an ordinary round here needs 10 to 50 ms.",
+        "test": "data/t047-s5c-opus-r3/src/review-offer.test.ts, modes conn2100once, approach800once, approach800",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 23,
+        "title": "A late BEGIN still counts as time passed",
+        "evidence": "[missing context] The file is unchanged since 608f522d (see 182). Not run again.",
+        "test": "git diff --quiet 608f522d 873baf8d on recording-pool.ts",
+        "decision": null
+      }
+    ]
+  }
+}
