@@ -1,0 +1,64 @@
+
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAULT APPLIED p-over-before-media-release
+FAIL __tests__/practiceJoin.test.ts
+  ● one word for each join that was taken: connected, or over › the End is already sent when over is heard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      258 |     t.join({ onOver: () => (sent = t.ends.length) });
+      259 |     await resolveRoom(t, t.media.handle(down));
+    > 260 |     expect(sent).toBe(1);
+          |                  ^
+      261 |   });
+      262 |
+      263 |   it("a join that lands after the limit, before its timer ran: not told, the room is left, one End", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:260:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● one word for each join that was taken: connected, or over › the End is already sent when over is heard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      258 |     t.join({ onOver: () => (sent = t.ends.length) });
+      259 |     await resolveRoom(t, t.media.handle(down));
+    > 260 |     expect(sent).toBe(1);
+          |                  ^
+      261 |   });
+      262 |
+      263 |   it("a join that lands after the limit, before its timer ran: not told, the room is left, one End", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:260:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.098 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

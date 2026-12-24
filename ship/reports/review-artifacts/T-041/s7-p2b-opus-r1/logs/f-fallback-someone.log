@@ -1,0 +1,155 @@
+
+FAULT APPLIED f-fallback-someone
+FAULT APPLIED f-fallback-someone
+FAULT APPLIED f-fallback-someone
+FAULT APPLIED f-fallback-someone
+FAULT APPLIED f-fallback-someone
+FAIL __tests__/callLayer.test.ts
+  ● call layer › an unknown peer handle falls back to a neutral label
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend is calling you"
+    Received: "Someone is calling you"
+
+      109 |     t.bus.publish(ringing(incoming(t.clock)));
+      110 |     const props = (empty.render() as React.ReactElement).props as { model: { status: string } };
+    > 111 |     expect(props.model.status).toBe("Your friend is calling you");
+          |                                ^
+      112 |   });
+      113 | });
+      114 |
+
+      at Object.toBe (__tests__/callLayer.test.ts:111:32)
+
+FAIL __tests__/peerLabel.test.ts
+  ● peer label on the call screen (T-041 S5d, test 11) › a name that arrives late replaces 'Your friend'
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+      69 |     const t = setup([]);
+      70 |     t.bus.publish(ringing(incoming(t.clock)));
+    > 71 |     expect(t.render()!.props.model.title).toBe("Your friend");
+         |                                           ^
+      72 |
+      73 |     t.setFriends([sam]);
+      74 |     expect(t.render()!.props.model.title).toBe("sam");
+
+      at Object.toBe (__tests__/peerLabel.test.ts:71:43)
+
+  ● peer label on the call screen (T-041 S5d, test 11) › the next call with somebody else shows their name, or 'Your friend', never the old one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+       98 |     t.bus.publish(ringing(incoming(t.clock, { id: CALL_B, caller: OTHER, friendshipId: OTHER_FRIENDSHIP })));
+       99 |     expect(t.render()!.props.model.peerId).toBe(OTHER);
+    > 100 |     expect(t.render()!.props.model.title).toBe("Your friend");
+          |                                           ^
+      101 |
+      102 |     // If OTHER is in the list, OTHER's own name shows.
+      103 |     t.setFriends([ali]);
+
+      at Object.toBe (__tests__/peerLabel.test.ts:100:43)
+
+  ● peer label on the call screen (T-041 S5d, test 11) › once the call screen is gone, the name is forgotten for a later call with the same person
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+      119 |     t.bus.publish(ringing(incoming(t.clock, { id: CALL_B, caller: FRIEND, friendshipId: FRIENDSHIP })));
+      120 |     expect(t.render()!.props.model.peerId).toBe(FRIEND);
+    > 121 |     expect(t.render()!.props.model.title).toBe("Your friend");
+          |                                           ^
+      122 |   });
+      123 | });
+      124 |
+
+      at Object.toBe (__tests__/peerLabel.test.ts:121:43)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callLayer.test.ts
+  ● call layer › an unknown peer handle falls back to a neutral label
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend is calling you"
+    Received: "Someone is calling you"
+
+      109 |     t.bus.publish(ringing(incoming(t.clock)));
+      110 |     const props = (empty.render() as React.ReactElement).props as { model: { status: string } };
+    > 111 |     expect(props.model.status).toBe("Your friend is calling you");
+          |                                ^
+      112 |   });
+      113 | });
+      114 |
+
+      at Object.toBe (__tests__/callLayer.test.ts:111:32)
+
+FAIL __tests__/peerLabel.test.ts
+  ● peer label on the call screen (T-041 S5d, test 11) › a name that arrives late replaces 'Your friend'
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+      69 |     const t = setup([]);
+      70 |     t.bus.publish(ringing(incoming(t.clock)));
+    > 71 |     expect(t.render()!.props.model.title).toBe("Your friend");
+         |                                           ^
+      72 |
+      73 |     t.setFriends([sam]);
+      74 |     expect(t.render()!.props.model.title).toBe("sam");
+
+      at Object.toBe (__tests__/peerLabel.test.ts:71:43)
+
+  ● peer label on the call screen (T-041 S5d, test 11) › the next call with somebody else shows their name, or 'Your friend', never the old one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+       98 |     t.bus.publish(ringing(incoming(t.clock, { id: CALL_B, caller: OTHER, friendshipId: OTHER_FRIENDSHIP })));
+       99 |     expect(t.render()!.props.model.peerId).toBe(OTHER);
+    > 100 |     expect(t.render()!.props.model.title).toBe("Your friend");
+          |                                           ^
+      101 |
+      102 |     // If OTHER is in the list, OTHER's own name shows.
+      103 |     t.setFriends([ali]);
+
+      at Object.toBe (__tests__/peerLabel.test.ts:100:43)
+
+  ● peer label on the call screen (T-041 S5d, test 11) › once the call screen is gone, the name is forgotten for a later call with the same person
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your friend"
+    Received: "Someone"
+
+      119 |     t.bus.publish(ringing(incoming(t.clock, { id: CALL_B, caller: FRIEND, friendshipId: FRIENDSHIP })));
+      120 |     expect(t.render()!.props.model.peerId).toBe(FRIEND);
+    > 121 |     expect(t.render()!.props.model.title).toBe("Your friend");
+          |                                           ^
+      122 |   });
+      123 | });
+      124 |
+
+      at Object.toBe (__tests__/peerLabel.test.ts:121:43)
+
+
+Test Suites: 2 failed, 53 passed, 55 total
+Tests:       4 failed, 1148 passed, 1152 total
+Snapshots:   0 total
+Time:        7.07 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

@@ -1,0 +1,63 @@
+
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAULT APPLIED p-limit-25
+FAIL __tests__/practiceScreen.test.ts
+  ● the whole join has a limit › an audio start that never returns: after 20 s one End, no screen, over
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 20000
+    Received: 25000
+
+       99 |     t.clock.advance(1);
+      100 |     await flush();
+    > 101 |     expect(PRACTICE_JOIN_LIMIT_MS).toBe(20_000);
+          |                                    ^
+      102 |     expect(over.mock.calls).toEqual([[false]]);
+      103 |     expect(t.title()).toBeNull();
+      104 |     expect(t.paths).toEqual([`/v1/calls/${CALL_ID}/actions`]);
+
+      at Object.toBe (__tests__/practiceScreen.test.ts:101:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceScreen.test.ts
+  ● the whole join has a limit › an audio start that never returns: after 20 s one End, no screen, over
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 20000
+    Received: 25000
+
+       99 |     t.clock.advance(1);
+      100 |     await flush();
+    > 101 |     expect(PRACTICE_JOIN_LIMIT_MS).toBe(20_000);
+          |                                    ^
+      102 |     expect(over.mock.calls).toEqual([[false]]);
+      103 |     expect(t.title()).toBeNull();
+      104 |     expect(t.paths).toEqual([`/v1/calls/${CALL_ID}/actions`]);
+
+      at Object.toBe (__tests__/practiceScreen.test.ts:101:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.51 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

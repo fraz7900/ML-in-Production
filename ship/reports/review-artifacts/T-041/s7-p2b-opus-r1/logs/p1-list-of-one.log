@@ -1,0 +1,66 @@
+
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAULT APPLIED p1-list-of-one
+FAIL __tests__/practiceApi.test.ts
+  ● requests › reads a list of more than one request
+
+    expect(received).resolves.toHaveLength()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      106 |   it("reads a list of more than one request", async () => {
+      107 |     const items = [talkRequest, { ...talkRequest, id: `treq_${"U".repeat(22)}` }];
+    > 108 |     await expect(harness(() => jsonResponse({ items })).api.list()).resolves.toHaveLength(2);
+          |           ^
+      109 |   });
+      110 |
+      111 |   it.each([
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at Object.expect (__tests__/practiceApi.test.ts:108:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAULT APPLIED p1-list-of-one
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceApi.test.ts
+  ● requests › reads a list of more than one request
+
+    expect(received).resolves.toHaveLength()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      106 |   it("reads a list of more than one request", async () => {
+      107 |     const items = [talkRequest, { ...talkRequest, id: `treq_${"U".repeat(22)}` }];
+    > 108 |     await expect(harness(() => jsonResponse({ items })).api.list()).resolves.toHaveLength(2);
+          |           ^
+      109 |   });
+      110 |
+      111 |   it.each([
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at Object.expect (__tests__/practiceApi.test.ts:108:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        11.727 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

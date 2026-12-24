@@ -1,0 +1,89 @@
+
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAIL __tests__/practiceApi.test.ts
+  ● the five words of a refusal › day_limit passes the decoder and has its own text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "You have asked often in the last 24 hours. Please try again later."
+    Received: "You have already asked this person in the last 24 hours. Please try again later."
+
+      52 |   it.each(TalkRefusalCode.options)("%s passes the decoder and has its own text", (word) => {
+      53 |     expect(errorCodeFromBody({ error: word })).toBe(word);
+    > 54 |     expect(errorText(word)).toBe(texts[word]);
+         |                             ^
+      55 |   });
+      56 |
+      57 |   it("refuses an unknown word, and a known word with an extra field", () => {
+
+      at toBe (__tests__/practiceApi.test.ts:54:29)
+
+  ● the five words of a refusal › person_limit passes the decoder and has its own text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "You have already asked this person in the last 24 hours. Please try again later."
+    Received: "You have asked often in the last 24 hours. Please try again later."
+
+      52 |   it.each(TalkRefusalCode.options)("%s passes the decoder and has its own text", (word) => {
+      53 |     expect(errorCodeFromBody({ error: word })).toBe(word);
+    > 54 |     expect(errorText(word)).toBe(texts[word]);
+         |                             ^
+      55 |   });
+      56 |
+      57 |   it("refuses an unknown word, and a known word with an extra field", () => {
+
+      at toBe (__tests__/practiceApi.test.ts:54:29)
+
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+FAULT APPLIED p1-limit-texts-swapped
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceApi.test.ts
+  ● the five words of a refusal › day_limit passes the decoder and has its own text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "You have asked often in the last 24 hours. Please try again later."
+    Received: "You have already asked this person in the last 24 hours. Please try again later."
+
+      52 |   it.each(TalkRefusalCode.options)("%s passes the decoder and has its own text", (word) => {
+      53 |     expect(errorCodeFromBody({ error: word })).toBe(word);
+    > 54 |     expect(errorText(word)).toBe(texts[word]);
+         |                             ^
+      55 |   });
+      56 |
+      57 |   it("refuses an unknown word, and a known word with an extra field", () => {
+
+      at toBe (__tests__/practiceApi.test.ts:54:29)
+
+  ● the five words of a refusal › person_limit passes the decoder and has its own text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "You have already asked this person in the last 24 hours. Please try again later."
+    Received: "You have asked often in the last 24 hours. Please try again later."
+
+      52 |   it.each(TalkRefusalCode.options)("%s passes the decoder and has its own text", (word) => {
+      53 |     expect(errorCodeFromBody({ error: word })).toBe(word);
+    > 54 |     expect(errorText(word)).toBe(texts[word]);
+         |                             ^
+      55 |   });
+      56 |
+      57 |   it("refuses an unknown word, and a known word with an extra field", () => {
+
+      at toBe (__tests__/practiceApi.test.ts:54:29)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       2 failed, 1150 passed, 1152 total
+Snapshots:   0 total
+Time:        6.999 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

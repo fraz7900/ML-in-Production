@@ -1,0 +1,60 @@
+
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAULT APPLIED p-abort-not-sent-when-dropped
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › by the event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      151 |     expect(t.phase()).toBe("idle");
+      152 |     expect(t.over).toHaveBeenCalledTimes(1);
+    > 153 |     expect(t.media.joins[0]!.signal.aborted).toBe(true);
+          |                                              ^
+      154 |   });
+      155 |
+      156 |   it("by a read", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:153:46)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › by the event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      151 |     expect(t.phase()).toBe("idle");
+      152 |     expect(t.over).toHaveBeenCalledTimes(1);
+    > 153 |     expect(t.media.joins[0]!.signal.aborted).toBe(true);
+          |                                              ^
+      154 |   });
+      155 |
+      156 |   it("by a read", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:153:46)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.672 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

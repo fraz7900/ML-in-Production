@@ -1,0 +1,715 @@
+
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAULT APPLIED f-end-not-sent-on-loss
+FAIL __tests__/callControllerJoin.test.ts
+  ● joining: token acquisition through the controller › tears down once with connection_error and one end when the four attempts are exhausted
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      121 |     expect(h.api.tokenRequests).toHaveLength(4);
+      122 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 123 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      124 |     expect(h.log.filter((line) => line === "media:release")).toHaveLength(0);
+      125 |     expect(join.signal.aborted).toBe(true);
+      126 |   });
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:123:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › ends with the fixed rate-limit notice and one end for a 429 without a usable hint
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      134 |     await settle();
+      135 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "rate_limited" });
+    > 136 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      137 |     expect(h.api.tokenRequests).toHaveLength(1);
+      138 |   });
+      139 |
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:136:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › tears down with connection_error and one end when the room disconnects
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      310 |     expect(handle.released).toBe(1);
+      311 |     await settle();
+    > 312 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      313 |     handle.change(DISCONNECTED);
+      314 |     expect(h.api.of("end")).toHaveLength(1);
+      315 |   });
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:312:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › a callee that proved ownership also ends the call when the room disconnects
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      328 |     await settle();
+      329 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 330 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      331 |   });
+      332 |
+      333 |   it("catches a disconnect that happened during the handoff, before any listener existed", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:330:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+      341 |     expect(handle.released).toBe(1);
+    > 342 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      343 |   });
+      344 |
+      345 |   it("detaches its listener on teardown", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:342:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one deduplicated end for the proven caller after the join fails
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      132 |     await settle();
+      133 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 134 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      135 |     h.controller.handleEvent(endedEvent());
+      136 |     h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+      137 |     await settle();
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:134:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one end for a callee that proved ownership, after its join fails
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      148 |     h.media.joins[0]!.reject(new Error("connect"));
+      149 |     await settle();
+    > 150 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      151 |   });
+      152 |
+      153 |   it("sends no remote action when a ringing call expires locally", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:150:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntime.test.ts
+  ● call runtime: composition owned by the session scope › native stack unavailable: the join fails closed (connection_error, one end) and nothing is connected
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      151 |     await ringAndAccept(t);
+      152 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 153 |     expect(t.api.of("end")).toHaveLength(1);
+          |                             ^
+      154 |     expect(t.room.connectCalls).toHaveLength(0);
+      155 |   });
+      156 | });
+
+      at Object.toHaveLength (__tests__/callRuntime.test.ts:153:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      80 |     expect(handle.released).toBe(1);
+      81 |     expect(handle.listenerCount()).toBe(0);
+    > 82 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      83 |   });
+      84 |
+      85 |   test("a connected handoff still publishes active exactly once", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92.test.ts:82:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › a replacement ring delivered during the release is shown, and the failed call still sent exactly one end
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      38 |     });
+      39 |     expect(h.controller.snapshot()).toMatchObject({ callId: CALL_B, phase: "incomingRinging" });
+    > 40 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      41 |   });
+      42 |
+      43 |   test("a handle whose release throws still ends the call once and leaves it ended", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92b.test.ts:40:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a handle whose release throws still ends the call once and leaves it ended
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      52 |     await settle();
+      53 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 54 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      55 |   });
+      56 | });
+      57 |
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92b.test.ts:54:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/pr200-r5-signout-call.test.ts
+  ● publish timed out after 8 s, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish timed out after 8 s, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callControllerJoin.test.ts
+  ● joining: token acquisition through the controller › tears down once with connection_error and one end when the four attempts are exhausted
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      121 |     expect(h.api.tokenRequests).toHaveLength(4);
+      122 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 123 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      124 |     expect(h.log.filter((line) => line === "media:release")).toHaveLength(0);
+      125 |     expect(join.signal.aborted).toBe(true);
+      126 |   });
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:123:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › ends with the fixed rate-limit notice and one end for a 429 without a usable hint
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      134 |     await settle();
+      135 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "rate_limited" });
+    > 136 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      137 |     expect(h.api.tokenRequests).toHaveLength(1);
+      138 |   });
+      139 |
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:136:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › tears down with connection_error and one end when the room disconnects
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      310 |     expect(handle.released).toBe(1);
+      311 |     await settle();
+    > 312 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      313 |     handle.change(DISCONNECTED);
+      314 |     expect(h.api.of("end")).toHaveLength(1);
+      315 |   });
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:312:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › a callee that proved ownership also ends the call when the room disconnects
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      328 |     await settle();
+      329 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 330 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      331 |   });
+      332 |
+      333 |   it("catches a disconnect that happened during the handoff, before any listener existed", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:330:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+      341 |     expect(handle.released).toBe(1);
+    > 342 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      343 |   });
+      344 |
+      345 |   it("detaches its listener on teardown", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerJoin.test.ts:342:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one deduplicated end for the proven caller after the join fails
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      132 |     await settle();
+      133 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 134 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      135 |     h.controller.handleEvent(endedEvent());
+      136 |     h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+      137 |     await settle();
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:134:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one end for a callee that proved ownership, after its join fails
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      148 |     h.media.joins[0]!.reject(new Error("connect"));
+      149 |     await settle();
+    > 150 |     expect(h.api.of("end")).toHaveLength(1);
+          |                             ^
+      151 |   });
+      152 |
+      153 |   it("sends no remote action when a ringing call expires locally", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:150:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntime.test.ts
+  ● call runtime: composition owned by the session scope › native stack unavailable: the join fails closed (connection_error, one end) and nothing is connected
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      151 |     await ringAndAccept(t);
+      152 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 153 |     expect(t.api.of("end")).toHaveLength(1);
+          |                             ^
+      154 |     expect(t.room.connectCalls).toHaveLength(0);
+      155 |   });
+      156 | });
+
+      at Object.toHaveLength (__tests__/callRuntime.test.ts:153:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      80 |     expect(handle.released).toBe(1);
+      81 |     expect(handle.listenerCount()).toBe(0);
+    > 82 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      83 |   });
+      84 |
+      85 |   test("a connected handoff still publishes active exactly once", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92.test.ts:82:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › a replacement ring delivered during the release is shown, and the failed call still sent exactly one end
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      38 |     });
+      39 |     expect(h.controller.snapshot()).toMatchObject({ callId: CALL_B, phase: "incomingRinging" });
+    > 40 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      41 |   });
+      42 |
+      43 |   test("a handle whose release throws still ends the call once and leaves it ended", async () => {
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92b.test.ts:40:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a handle whose release throws still ends the call once and leaves it ended
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      52 |     await settle();
+      53 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 54 |     expect(h.api.of("end")).toHaveLength(1);
+         |                             ^
+      55 |   });
+      56 | });
+      57 |
+
+      at Object.toHaveLength (__tests__/callControllerP2Fix92b.test.ts:54:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/pr200-r5-signout-call.test.ts
+  ● publish timed out after 8 s, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish timed out after 8 s, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › a 401 (session ended by itself): mic stopped and room left in the same turn, nothing more is sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      126 |     const end = w.hold("end");
+      127 |     const late = await item.arrange(w, c);
+    > 128 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(item.already === true ? 1 : 0);
+          |                                                      ^
+      129 |     if (acquiredBefore(item) && item.already !== true) expect(micOpen(c.track)).toBe(true); // the test is not vacuous
+      130 |     return { w, c, end, late: late ?? (() => undefined) };
+      131 |   }
+
+      at toHaveLength (__tests__/pr200-r5-signout-call.test.ts:128:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 6 failed, 49 passed, 55 total
+Tests:       17 failed, 1135 passed, 1152 total
+Snapshots:   0 total
+Time:        6.079 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

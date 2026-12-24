@@ -1,0 +1,60 @@
+
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAULT APPLIED p-not-mine
+FAIL __tests__/practiceJoin.test.ts
+  ● which call is joined › two other people: false, nothing happens
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      71 |   ])("%s: false, nothing happens", (_name, changes) => {
+      72 |     const t = world();
+    > 73 |     expect(t.join(changes)).toBe(false);
+         |                             ^
+      74 |     expect(t.phase()).toBe("idle");
+      75 |     expect(t.media.joins).toHaveLength(0);
+      76 |     expect(t.over).not.toHaveBeenCalled();
+
+      at toBe (__tests__/practiceJoin.test.ts:73:29)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● which call is joined › two other people: false, nothing happens
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      71 |   ])("%s: false, nothing happens", (_name, changes) => {
+      72 |     const t = world();
+    > 73 |     expect(t.join(changes)).toBe(false);
+         |                             ^
+      74 |     expect(t.phase()).toBe("idle");
+      75 |     expect(t.media.joins).toHaveLength(0);
+      76 |     expect(t.over).not.toHaveBeenCalled();
+
+      at toBe (__tests__/practiceJoin.test.ts:73:29)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.789 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

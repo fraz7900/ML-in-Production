@@ -1,0 +1,592 @@
+
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAULT APPLIED f-act-not-tracked
+FAIL __tests__/pr200-proofs.test.ts
+  ● a hanging act against the real scope and a fake clock › H1 a hung accept: local stop is synchronous, DELETE at 5 s, signed out at 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      209 |     h.clock.advance(4_999);
+      210 |     await flush();
+    > 211 |     expect(h.deletes()).toBe(0);
+          |                         ^
+      212 |     h.clock.advance(1);
+      213 |     await flush();
+      214 |     expect(h.deletes()).toBe(1);
+
+      at toBe (__tests__/pr200-proofs.test.ts:211:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a hanging act against the real scope and a fake clock › H1 a hung end: local stop is synchronous, DELETE at 5 s, signed out at 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      209 |     h.clock.advance(4_999);
+      210 |     await flush();
+    > 211 |     expect(h.deletes()).toBe(0);
+          |                         ^
+      212 |     h.clock.advance(1);
+      213 |     await flush();
+      214 |     expect(h.deletes()).toBe(1);
+
+      at toBe (__tests__/pr200-proofs.test.ts:211:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAULT APPLIED f-act-not-tracked
+FAIL __tests__/pr200-r5-signout-call.test.ts
+  ● joining, token pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining, connect pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, permission pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, microphone acquisition pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in createSender › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in addTrack › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in negotiate › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, published › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish timed out after 8 s, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● hung up by the person, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the sign-out cannot hang or be skipped › `end` and DELETE never answer: DELETE at 5 s, signed out at 10 s with the notice
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      197 |     w.clock.advance(4_999);
+      198 |     await settle();
+    > 199 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      200 |     w.clock.advance(1);
+      201 |     await settle();
+      202 |     expect(w.log).toContain("A:DELETE");
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:199:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/pr200-proofs.test.ts
+  ● a hanging act against the real scope and a fake clock › H1 a hung accept: local stop is synchronous, DELETE at 5 s, signed out at 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      209 |     h.clock.advance(4_999);
+      210 |     await flush();
+    > 211 |     expect(h.deletes()).toBe(0);
+          |                         ^
+      212 |     h.clock.advance(1);
+      213 |     await flush();
+      214 |     expect(h.deletes()).toBe(1);
+
+      at toBe (__tests__/pr200-proofs.test.ts:211:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a hanging act against the real scope and a fake clock › H1 a hung end: local stop is synchronous, DELETE at 5 s, signed out at 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      209 |     h.clock.advance(4_999);
+      210 |     await flush();
+    > 211 |     expect(h.deletes()).toBe(0);
+          |                         ^
+      212 |     h.clock.advance(1);
+      213 |     await flush();
+      214 |     expect(h.deletes()).toBe(1);
+
+      at toBe (__tests__/pr200-proofs.test.ts:211:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/pr200-r5-signout-call.test.ts
+  ● joining, token pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining, connect pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, permission pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, microphone acquisition pending › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in createSender › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in addTrack › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, publish pending in negotiate › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active, published › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish timed out after 8 s, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● publish revoked by the server while pending, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● room reconnecting, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● hung up by the person, `end` in flight › sign-out: mic stopped and room left at once, one `end`, DELETE only after its answer, nothing revives
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      139 |     await settle();
+      140 |     expect(w.log.filter((line) => line === "A:end")).toHaveLength(1);
+    > 141 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      142 |     expect(w.auth.getView().state.kind).toBe("signingOut");
+      143 |     const from = c.h.native.calls.length;
+      144 |     late(); // the pending native or network work answers while the drain still waits
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:141:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the sign-out cannot hang or be skipped › `end` and DELETE never answer: DELETE at 5 s, signed out at 10 s with the notice
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "A:DELETE"
+    Received array:     ["A:renew", "A:create", "audio:start:true", "A:token", "A:end", "audio:stop", "A:DELETE"]
+
+      197 |     w.clock.advance(4_999);
+      198 |     await settle();
+    > 199 |     expect(w.log).not.toContain("A:DELETE");
+          |                       ^
+      200 |     w.clock.advance(1);
+      201 |     await settle();
+      202 |     expect(w.log).toContain("A:DELETE");
+
+      at Object.toContain (__tests__/pr200-r5-signout-call.test.ts:199:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 53 passed, 55 total
+Tests:       15 failed, 1137 passed, 1152 total
+Snapshots:   0 total
+Time:        5.712 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

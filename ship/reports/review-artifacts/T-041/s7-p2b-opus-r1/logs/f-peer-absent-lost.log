@@ -1,0 +1,215 @@
+
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAULT APPLIED f-peer-absent-lost
+FAIL __tests__/callPeerAbsence.test.ts
+  ● T-041 S4e: what the app says when the other person is not in the call › an end by itself, never there, after { roomConnected: true, peerPresent: false, publication: [Object] } ms of 20000 reads Sana is not connected. The call ended.
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      102 |     h.clock.advance(waited);
+      103 |     remoteEnd(h);
+    > 104 |     expect(status(h)).toBe(expected);
+          |                       ^
+      105 |     expect(h.clock.pendingTimers()).toBe(0);
+      106 |   });
+      107 |
+
+      at toBe (__tests__/callPeerAbsence.test.ts:104:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › an end by itself, left, after { roomConnected: true, peerPresent: true, publication: [Object] } ms of 20000 reads Sana is not connected. The call ended.
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      102 |     h.clock.advance(waited);
+      103 |     remoteEnd(h);
+    > 104 |     expect(status(h)).toBe(expected);
+          |                       ^
+      105 |     expect(h.clock.pendingTimers()).toBe(0);
+      106 |   });
+      107 |
+
+      at toBe (__tests__/callPeerAbsence.test.ts:104:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › an end learned from a read says the same
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      112 |     h.api.last("get").resolve(view({ ...call, state: "ended" }));
+      113 |     await settle();
+    > 114 |     expect(status(h)).toBe(ENDED_ABSENT);
+          |                       ^
+      115 |   });
+      116 |
+      117 |   test("a later mute or publication notice does not restart the 20 s", async () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:114:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › a later mute or publication notice does not restart the 20 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      121 |     h.clock.advance(5_000);
+      122 |     remoteEnd(h);
+    > 123 |     expect(status(h)).toBe(ENDED_ABSENT);
+          |                       ^
+      124 |   });
+      125 |
+      126 |   test("a return starts the 20 s again", async () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:123:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › no text about the absence names a number
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["Waiting for Sana…", "Sana is not connected. Waiting…", "Sana is not connected. The call ended."]
+    Received: ["Calling…", "Ringing Sana…", "Connecting…", "Waiting for Sana…", "On a call with Sana", "On a call with Sana", "Sana is not connected. Waiting…", "The call ended."]
+
+      176 |     h.clock.advance(30_000);
+      177 |     remoteEnd(h);
+    > 178 |     expect(seen).toEqual(expect.arrayContaining([NOT_YET, GONE, ENDED_ABSENT]));
+          |                  ^
+      179 |     expect(seen.join(" ")).not.toMatch(/\d/);
+      180 |   });
+      181 |
+
+      at Object.toEqual (__tests__/callPeerAbsence.test.ts:178:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callPeerAbsence.test.ts
+  ● T-041 S4e: what the app says when the other person is not in the call › an end by itself, never there, after { roomConnected: true, peerPresent: false, publication: [Object] } ms of 20000 reads Sana is not connected. The call ended.
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      102 |     h.clock.advance(waited);
+      103 |     remoteEnd(h);
+    > 104 |     expect(status(h)).toBe(expected);
+          |                       ^
+      105 |     expect(h.clock.pendingTimers()).toBe(0);
+      106 |   });
+      107 |
+
+      at toBe (__tests__/callPeerAbsence.test.ts:104:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › an end by itself, left, after { roomConnected: true, peerPresent: true, publication: [Object] } ms of 20000 reads Sana is not connected. The call ended.
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      102 |     h.clock.advance(waited);
+      103 |     remoteEnd(h);
+    > 104 |     expect(status(h)).toBe(expected);
+          |                       ^
+      105 |     expect(h.clock.pendingTimers()).toBe(0);
+      106 |   });
+      107 |
+
+      at toBe (__tests__/callPeerAbsence.test.ts:104:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › an end learned from a read says the same
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      112 |     h.api.last("get").resolve(view({ ...call, state: "ended" }));
+      113 |     await settle();
+    > 114 |     expect(status(h)).toBe(ENDED_ABSENT);
+          |                       ^
+      115 |   });
+      116 |
+      117 |   test("a later mute or publication notice does not restart the 20 s", async () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:114:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › a later mute or publication notice does not restart the 20 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sana is not connected. The call ended."
+    Received: "The call ended."
+
+      121 |     h.clock.advance(5_000);
+      122 |     remoteEnd(h);
+    > 123 |     expect(status(h)).toBe(ENDED_ABSENT);
+          |                       ^
+      124 |   });
+      125 |
+      126 |   test("a return starts the 20 s again", async () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:123:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T-041 S4e: what the app says when the other person is not in the call › no text about the absence names a number
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["Waiting for Sana…", "Sana is not connected. Waiting…", "Sana is not connected. The call ended."]
+    Received: ["Calling…", "Ringing Sana…", "Connecting…", "Waiting for Sana…", "On a call with Sana", "On a call with Sana", "Sana is not connected. Waiting…", "The call ended."]
+
+      176 |     h.clock.advance(30_000);
+      177 |     remoteEnd(h);
+    > 178 |     expect(seen).toEqual(expect.arrayContaining([NOT_YET, GONE, ENDED_ABSENT]));
+          |                  ^
+      179 |     expect(seen.join(" ")).not.toMatch(/\d/);
+      180 |   });
+      181 |
+
+      at Object.toEqual (__tests__/callPeerAbsence.test.ts:178:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       5 failed, 1147 passed, 1152 total
+Snapshots:   0 total
+Time:        4.956 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

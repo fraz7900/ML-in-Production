@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "a6dbe3f0f8f22b323c2ae11e9a6fe2b8cf3e4e1e",
+  "base": "8ebbd6149ddf6d116915df5aec6015c75f984b1a",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "d756d272-867c-4f63-8892-144558386d35"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:49:50.447912+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P2c, 8ebbd614..a6dbe3f0: no BLOCKER, no MAJOR, 4 MINOR findings (F-T-041-2283 to 2286). One word: 3,000 random orders of token, room, limit, server's end, block, End call, sign-out and 401, 14 steps each, many in the same turn, through the app's own runtime, media adapter and audio queue with a stand-in room and microphone: always exactly one word after true, none after false, never more than one End, and the End always before `over`. Afterwards no room is connected, no microphone track is live and the native sound is stopped, also when the room or the sound start answers only after the end. A token that comes late is not used. No profile or friends read at any end; the name is gone at Close, at sign-out and after a join without a screen; nothing is logged. A room lost right after connecting counts as never connected: right, but one path of it leaves a call screen (2284). Friends' calls: see F-T-041-2271's file, 4,000 random runs equal to 788df73f. Not tried: a real server, a phone (so neither the 20 s nor the clock of 2283 on one), the full app run, check.sh.",
+    "findings": [
+      {
+        "id": "F-T-041-2283",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 611,
+        "title": "If the clock says less than 20 s when the 20 s timer fires, the limit is gone: no End, no `over`, `Connecting…` stays",
+        "evidence": "[missing context] The timer only calls checkDeadlines, which asks the clock (line 263) and does nothing if it is even 1 ms short; the timer is not set again. After that only an event of any kind, a return to the foreground or the late connection itself ends the join. With Node's timers and Date.now it is not rare: 170 and 225 of 1,500 joins that never answer were still `joining` after 24 s. On phones I only read React Native 0.88.2: neither Android's nor iOS's timers fire early by themselves, but on Android the timer follows elapsed time and Date.now follows the clock, so a clock set back during the 20 s has this effect. MINOR, because it also needs a join that hangs, the machines have their 25 s, and the server's end at 30 s closes the screen if its event arrives. Rings have had the same pattern before, with the server's expiry behind it. It will also make tests with real timers in Node (P12) fail now and then.",
+        "test": "data/t041-s7-p2b-opus-r1/probes/practice.probe.test.ts, `the 20 s and the clock` (prints phase joining, a minute later too), and probes/realTimer.probe.test.ts. Fix: when the timer of a practice slot fires, give the join up whatever the clock says (design 2.1 rule 1 has the same: the timer fired OR the clock says so), or set the timer again for the rest.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2284",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 506,
+        "title": "A failure inside beginCapture says `over` but leaves the screen `The call lost its connection.`",
+        "evidence": "[ordinary mistake] The text says: room lost at once -> no call screen. onJoined does that with failLocally(joining). But if the adapter reports the failure from inside beginCapture (the sound cannot be handed to the active call), it comes through onMediaChange with the slot in `active`: one End and over(false), as promised, but the ended screen stays. The caller then shows its own ending as well, and the slot stays taken until Close. Hardly reachable: the audio queue refuses the hand-over only if the sound was not confirmed or is being stopped, and neither happens on this path today.",
+        "test": "data/t041-s7-p2b-opus-r1/probes/practice.probe.test.ts, `the sound cannot be handed on: does a call screen stay?` prints `[END, over:false] ended connection_error overlay true`. Fix: decide by `connected was not told yet` instead of by the phase `joining`, or name this row in the table of the text.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2285",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 274,
+        "title": "Three faults leave all tests green; the weightiest: the 20 s counted from the server's time against the phone's clock",
+        "evidence": "[ordinary mistake] The code is right in all three. (1) Deadline = call.createdAt + 20 s instead of now + 20 s: the test clock starts exactly at createdAt, so nobody notices. On a phone whose clock is more than 20 s fast, every practice call would end at once. (2) A call read as ended says over(true), as if by a block: the test only counts the word, and the caller would then show no text. (3) The controller writes reason and call id to the console at the end of a practice call.",
+        "test": "data/t041-s7-p2b-opus-r1/probes/missing.probe.test.ts has a test for each, red with the faults p-limit-from-the-call, p-ended-word-blocked, n-logs-the-word. Fix: take them over.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2286",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 225,
+        "title": "The text says that sign-out sends no End; a real sign-out sends one",
+        "evidence": "[ordinary mistake] The table `Ways to over` has `Sign-out | no | none`, and the test row `sign-out` calls destroy(). That is the way of a 401. A real sign-out goes through runtime.finish(), which hangs up first: END, then over(false), and it waits for the End, as part 1's own test shows. The behaviour is right; the table would mislead P4, which plans what sign-out does. P4 must also expect over(false) during sign-out and show nothing.",
+        "test": "data/t041-s7-p2b-opus-r1/probes/practice.probe.test.ts, rows `sign-out` (END, over:false) and `a 401` (over:false). Fix: two rows in the text, and `401` as the name of the test row.",
+        "decision": null
+      }
+    ]
+  }
+}

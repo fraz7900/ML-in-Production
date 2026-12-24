@@ -1,0 +1,155 @@
+
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAULT APPLIED p2a-signal-dropped
+FAIL __tests__/practiceCallApi.test.ts
+  ● practice call requests › hands the caller's signal to fetch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 42
+    + Received  +  3
+
+      Array [
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    +   undefined,
+    +   undefined,
+    +   undefined,
+      ]
+
+      81 |     await api.get(CALL_ID, signal);
+      82 |     await api.end(CALL_ID, signal);
+    > 83 |     expect(seen).toEqual([signal, signal, signal]);
+         |                  ^
+      84 |   });
+      85 |
+      86 |   it("sends nothing for an id outside the contract", async () => {
+
+      at Object.toEqual (__tests__/practiceCallApi.test.ts:83:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceCallApi.test.ts
+  ● practice call requests › hands the caller's signal to fetch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 42
+    + Received  +  3
+
+      Array [
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    -   AbortSignal {
+    -     "aborted": false,
+    -     "addEventListener": [Function addEventListener],
+    -     "dispatchEvent": [Function dispatchEvent],
+    -     "onabort": null,
+    -     "removeEventListener": [Function removeEventListener],
+    -     Symbol(kEvents): undefined,
+    -     Symbol(events.maxEventTargetListeners): 0,
+    -     Symbol(events.maxEventTargetListenersWarned): false,
+    -     Symbol(kHandlers): undefined,
+    -     Symbol(kAborted): false,
+    -     Symbol(kReason): undefined,
+    -     Symbol(kComposite): false,
+    -   },
+    +   undefined,
+    +   undefined,
+    +   undefined,
+      ]
+
+      81 |     await api.get(CALL_ID, signal);
+      82 |     await api.end(CALL_ID, signal);
+    > 83 |     expect(seen).toEqual([signal, signal, signal]);
+         |                  ^
+      84 |   });
+      85 |
+      86 |   it("sends nothing for an id outside the contract", async () => {
+
+      at Object.toEqual (__tests__/practiceCallApi.test.ts:83:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        14.869 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

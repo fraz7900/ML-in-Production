@@ -1,0 +1,78 @@
+
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAULT APPLIED f-ring-deadline-hidden
+FAIL __tests__/callControllerOutgoing.test.ts
+  ● outgoing start › binds the id and the SERVER deadline from a timely matching ringing reply
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+        "phase": "outgoingRinging",
+    -   "ringExpiresAtMs": 1797422490000,
+    +   "ringExpiresAtMs": null,
+      }
+
+      30 |     const h = makeHarness();
+      31 |     const { call, snapshot } = await ringingOutgoing(h, { ringExpiresAt: iso(h.clock.now() + 90_000) });
+    > 32 |     expect(snapshot).toMatchObject({ phase: "outgoingRinging", callId: CALL_ID, ringExpiresAtMs: Date.parse(call.ringExpiresAt) });
+         |                      ^
+      33 |     h.clock.advance(89_999);
+      34 |     expect(h.controller.snapshot().phase).toBe("outgoingRinging");
+      35 |     h.clock.advance(1);
+
+      at Object.toMatchObject (__tests__/callControllerOutgoing.test.ts:32:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callControllerOutgoing.test.ts
+  ● outgoing start › binds the id and the SERVER deadline from a timely matching ringing reply
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+        "phase": "outgoingRinging",
+    -   "ringExpiresAtMs": 1797422490000,
+    +   "ringExpiresAtMs": null,
+      }
+
+      30 |     const h = makeHarness();
+      31 |     const { call, snapshot } = await ringingOutgoing(h, { ringExpiresAt: iso(h.clock.now() + 90_000) });
+    > 32 |     expect(snapshot).toMatchObject({ phase: "outgoingRinging", callId: CALL_ID, ringExpiresAtMs: Date.parse(call.ringExpiresAt) });
+         |                      ^
+      33 |     h.clock.advance(89_999);
+      34 |     expect(h.controller.snapshot().phase).toBe("outgoingRinging");
+      35 |     h.clock.advance(1);
+
+      at Object.toMatchObject (__tests__/callControllerOutgoing.test.ts:32:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.67 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

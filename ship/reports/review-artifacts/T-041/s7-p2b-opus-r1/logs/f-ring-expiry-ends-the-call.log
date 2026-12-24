@@ -1,0 +1,107 @@
+
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAULT APPLIED f-ring-expiry-ends-the-call
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends no remote action when a ringing call expires locally
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"args": ["call_DDDDDDDDDDDDDDDDDDDDDD"], "op": "end", "reject": [Function anonymous], "resolve": [Function anonymous], "signal": undefined}]
+
+      156 |     h.clock.advance(60_000);
+      157 |     await settle();
+    > 158 |     expect(h.api.of("end")).toHaveLength(0);
+          |                             ^
+      159 |     expect(h.api.of("cancel")).toHaveLength(0);
+      160 |   });
+      161 | });
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:158:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerAcceptMarker.test.ts
+  ● A5: a marked recovery read cannot extend or change the original accept intent (F-T-014-2103) › expires at the original ring deadline instead of joining on a late positive read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"args": ["call_DDDDDDDDDDDDDDDDDDDDDD"], "op": "end", "reject": [Function anonymous], "resolve": [Function anonymous], "signal": undefined}]
+
+      174 |     expect(h.media.joins).toHaveLength(0);
+      175 |     expect(h.api.tokenCalls).toHaveLength(0);
+    > 176 |     expect(h.api.of("end")).toHaveLength(0);
+          |                             ^
+      177 |   });
+      178 | });
+      179 |
+
+      at Object.toHaveLength (__tests__/callControllerAcceptMarker.test.ts:176:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends no remote action when a ringing call expires locally
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"args": ["call_DDDDDDDDDDDDDDDDDDDDDD"], "op": "end", "reject": [Function anonymous], "resolve": [Function anonymous], "signal": undefined}]
+
+      156 |     h.clock.advance(60_000);
+      157 |     await settle();
+    > 158 |     expect(h.api.of("end")).toHaveLength(0);
+          |                             ^
+      159 |     expect(h.api.of("cancel")).toHaveLength(0);
+      160 |   });
+      161 | });
+
+      at Object.toHaveLength (__tests__/callControllerTeardown.test.ts:158:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerAcceptMarker.test.ts
+  ● A5: a marked recovery read cannot extend or change the original accept intent (F-T-014-2103) › expires at the original ring deadline instead of joining on a late positive read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"args": ["call_DDDDDDDDDDDDDDDDDDDDDD"], "op": "end", "reject": [Function anonymous], "resolve": [Function anonymous], "signal": undefined}]
+
+      174 |     expect(h.media.joins).toHaveLength(0);
+      175 |     expect(h.api.tokenCalls).toHaveLength(0);
+    > 176 |     expect(h.api.of("end")).toHaveLength(0);
+          |                             ^
+      177 |   });
+      178 | });
+      179 |
+
+      at Object.toHaveLength (__tests__/callControllerAcceptMarker.test.ts:176:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 53 passed, 55 total
+Tests:       2 failed, 1150 passed, 1152 total
+Snapshots:   0 total
+Time:        5.824 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

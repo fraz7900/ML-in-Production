@@ -1,0 +1,371 @@
+
+FAULT APPLIED n-reads-a-profile-at-over
+FAULT APPLIED n-reads-a-profile-at-over
+FAULT APPLIED n-reads-a-profile-at-over
+FAULT APPLIED n-reads-a-profile-at-over
+FAULT APPLIED n-reads-a-profile-at-over
+FAULT APPLIED n-reads-a-profile-at-over
+FAIL __tests__/callLayerP2Fix102.test.ts
+  ● 710 a failed Block keeps its notice on a surviving overlay › a retry that succeeds clears the notice and removes the safety controls
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      61 |     const retry = t.render().safety!.props.blockPeer(FRIEND);
+      62 |     t.blocks[1]!.resolve();
+    > 63 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      64 |     const after = t.render();
+      65 |     expect(after.model.note).toBeNull();
+      66 |     expect(after.safety).toBeNull();
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:63:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 710 a failed Block keeps its notice on a surviving overlay › a Block that succeeds shows no failure notice
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+       96 |     const result = t.render().safety!.props.blockPeer(FRIEND);
+       97 |     t.blocks[0]!.resolve();
+    >  98 |     await expect(result).resolves.toBe("ok");
+          |                                   ^
+       99 |     expect(t.render().model.note).toBeNull();
+      100 |   });
+      101 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:98:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 711 a stale Block control touches nothing › the current view's Block still works after other transitions
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      120 |     const result = current(FRIEND);
+      121 |     t.blocks[0]!.resolve();
+    > 122 |     await expect(result).resolves.toBe("ok");
+          |                                   ^
+      123 |     expect(t.block).toHaveBeenCalledTimes(1);
+      124 |   });
+      125 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:122:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/callLayer.test.ts
+  ● call layer › the safety panel on the call blocks THROUGH the controller (call stops first), not around it
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      84 |     const props = safety.props as { target: { accountId: string; context: string; callId: string }; blockPeer: (id: string) => Promise<"ok" | "failed"> };
+      85 |     expect(props.target).toEqual({ accountId: FRIEND, context: "call", callId: CALL_ID });
+    > 86 |     await expect(props.blockPeer(FRIEND)).resolves.toBe("ok");
+         |                                                    ^
+      87 |     expect(t.runtime.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
+      88 |     expect(t.block).toHaveBeenCalledTimes(1);
+      89 |   });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayer.test.ts:86:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAULT APPLIED n-reads-a-profile-at-over
+FAIL __tests__/practiceScreen.test.ts
+  ● no end of a practice call reads a profile or the friends › Block is pressed, after it was connected
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "/v1/friendships",
+    + ]
+
+      127 |     await settle();
+      128 |     expect(t.paths).toContain(`/v1/calls/${CALL_ID}/token`);
+    > 129 |     expect(t.paths.filter((path) => !path.startsWith(`/v1/calls/${CALL_ID}`) && path !== "/v1/blocks")).toEqual([]);
+          |                                                                                                         ^
+      130 |   });
+      131 |
+      132 |   it("the token is refused", async () => {
+
+      at toEqual (__tests__/practiceScreen.test.ts:129:105)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callScope.test.ts
+  ● call runtime owned by the session scope › Block through the runtime sends the one block request on the scope's pinned client
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      54 |     const { scope, options, block } = scoped();
+      55 |     const runtime = callRuntimeFor(scope, options)!;
+    > 56 |     await expect(runtime.controller.blockPeer(FRIEND)).resolves.toBe("ok");
+         |                                                                 ^
+      57 |     expect(block).toHaveBeenCalledTimes(1);
+      58 |     expect(block).toHaveBeenCalledWith({ accountId: FRIEND });
+      59 |   });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callScope.test.ts:56:65)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/callLayerP2Fix102b.test.ts
+  ● 723 a late Block result only touches the state of the view that issued it › B's successful retry clears B's failure and a still-later A failure does not bring it back
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      65 |     const retry = t.render().safety!.props.blockPeer(OTHER);
+      66 |     t.blocks[2]!.resolve();
+    > 67 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      68 |     t.blocks[0]!.reject(new Error("offline"));
+      69 |     await a;
+      70 |     const after = t.render();
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102b.test.ts:67:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 723 a late Block result only touches the state of the view that issued it › a late success of A while A's own failure is still shown does clear it only when A is the owner
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      80 |     const retry = t.render().safety!.props.blockPeer(FRIEND);
+      81 |     t.blocks[1]!.resolve();
+    > 82 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      83 |     expect(t.render().model.note).not.toBe(BLOCK_FAILED_TEXT);
+      84 |   });
+      85 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102b.test.ts:82:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callLayerP2Fix102.test.ts
+  ● 710 a failed Block keeps its notice on a surviving overlay › a retry that succeeds clears the notice and removes the safety controls
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      61 |     const retry = t.render().safety!.props.blockPeer(FRIEND);
+      62 |     t.blocks[1]!.resolve();
+    > 63 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      64 |     const after = t.render();
+      65 |     expect(after.model.note).toBeNull();
+      66 |     expect(after.safety).toBeNull();
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:63:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 710 a failed Block keeps its notice on a surviving overlay › a Block that succeeds shows no failure notice
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+       96 |     const result = t.render().safety!.props.blockPeer(FRIEND);
+       97 |     t.blocks[0]!.resolve();
+    >  98 |     await expect(result).resolves.toBe("ok");
+          |                                   ^
+       99 |     expect(t.render().model.note).toBeNull();
+      100 |   });
+      101 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:98:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 711 a stale Block control touches nothing › the current view's Block still works after other transitions
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      120 |     const result = current(FRIEND);
+      121 |     t.blocks[0]!.resolve();
+    > 122 |     await expect(result).resolves.toBe("ok");
+          |                                   ^
+      123 |     expect(t.block).toHaveBeenCalledTimes(1);
+      124 |   });
+      125 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102.test.ts:122:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/callLayer.test.ts
+  ● call layer › the safety panel on the call blocks THROUGH the controller (call stops first), not around it
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      84 |     const props = safety.props as { target: { accountId: string; context: string; callId: string }; blockPeer: (id: string) => Promise<"ok" | "failed"> };
+      85 |     expect(props.target).toEqual({ accountId: FRIEND, context: "call", callId: CALL_ID });
+    > 86 |     await expect(props.blockPeer(FRIEND)).resolves.toBe("ok");
+         |                                                    ^
+      87 |     expect(t.runtime.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
+      88 |     expect(t.block).toHaveBeenCalledTimes(1);
+      89 |   });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayer.test.ts:86:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/practiceScreen.test.ts
+  ● no end of a practice call reads a profile or the friends › Block is pressed, after it was connected
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "/v1/friendships",
+    + ]
+
+      127 |     await settle();
+      128 |     expect(t.paths).toContain(`/v1/calls/${CALL_ID}/token`);
+    > 129 |     expect(t.paths.filter((path) => !path.startsWith(`/v1/calls/${CALL_ID}`) && path !== "/v1/blocks")).toEqual([]);
+          |                                                                                                         ^
+      130 |   });
+      131 |
+      132 |   it("the token is refused", async () => {
+
+      at toEqual (__tests__/practiceScreen.test.ts:129:105)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callScope.test.ts
+  ● call runtime owned by the session scope › Block through the runtime sends the one block request on the scope's pinned client
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      54 |     const { scope, options, block } = scoped();
+      55 |     const runtime = callRuntimeFor(scope, options)!;
+    > 56 |     await expect(runtime.controller.blockPeer(FRIEND)).resolves.toBe("ok");
+         |                                                                 ^
+      57 |     expect(block).toHaveBeenCalledTimes(1);
+      58 |     expect(block).toHaveBeenCalledWith({ accountId: FRIEND });
+      59 |   });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callScope.test.ts:56:65)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/callLayerP2Fix102b.test.ts
+  ● 723 a late Block result only touches the state of the view that issued it › B's successful retry clears B's failure and a still-later A failure does not bring it back
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      65 |     const retry = t.render().safety!.props.blockPeer(OTHER);
+      66 |     t.blocks[2]!.resolve();
+    > 67 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      68 |     t.blocks[0]!.reject(new Error("offline"));
+      69 |     await a;
+      70 |     const after = t.render();
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102b.test.ts:67:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 723 a late Block result only touches the state of the view that issued it › a late success of A while A's own failure is still shown does clear it only when A is the owner
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "ok"
+    Received: "failed"
+
+      80 |     const retry = t.render().safety!.props.blockPeer(FRIEND);
+      81 |     t.blocks[1]!.resolve();
+    > 82 |     await expect(retry).resolves.toBe("ok");
+         |                                  ^
+      83 |     expect(t.render().model.note).not.toBe(BLOCK_FAILED_TEXT);
+      84 |   });
+      85 | });
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (__tests__/callLayerP2Fix102b.test.ts:82:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 5 failed, 50 passed, 55 total
+Tests:       8 failed, 1144 passed, 1152 total
+Snapshots:   0 total
+Time:        7.491 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

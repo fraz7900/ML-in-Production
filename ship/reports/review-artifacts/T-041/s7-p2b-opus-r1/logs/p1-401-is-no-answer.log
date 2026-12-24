@@ -1,0 +1,71 @@
+
+FAULT APPLIED p1-401-is-no-answer
+FAULT APPLIED p1-401-is-no-answer
+FAIL __tests__/practiceApi.test.ts
+  ● how a failed request is judged › 401 {"error":"unauthorized"} is {"kind":"failed"}
+
+    expect(received).resolves.toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "no_answer",
+      }
+
+      155 |     [204, undefined, { kind: "unreadable" }],
+      156 |   ])("%i %j is %j", async (status, body, expected) => {
+    > 157 |     await expect(failed(status, body)).resolves.toEqual(expected);
+          |                                                 ^
+      158 |   });
+      159 |
+      160 |   it("keeps the status of a 503", async () => {
+
+      at Object.toEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toEqual (__tests__/practiceApi.test.ts:157:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceApi.test.ts:158:4)
+
+FAULT APPLIED p1-401-is-no-answer
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceApi.test.ts
+  ● how a failed request is judged › 401 {"error":"unauthorized"} is {"kind":"failed"}
+
+    expect(received).resolves.toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "kind": "failed",
+    +   "kind": "no_answer",
+      }
+
+      155 |     [204, undefined, { kind: "unreadable" }],
+      156 |   ])("%i %j is %j", async (status, body, expected) => {
+    > 157 |     await expect(failed(status, body)).resolves.toEqual(expected);
+          |                                                 ^
+      158 |   });
+      159 |
+      160 |   it("keeps the status of a 503", async () => {
+
+      at Object.toEqual (../../node_modules/expect/build/index.js:2140:20)
+      at toEqual (__tests__/practiceApi.test.ts:157:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceApi.test.ts:158:4)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        11.364 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

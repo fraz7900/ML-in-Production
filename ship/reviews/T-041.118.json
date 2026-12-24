@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8ebbd6149ddf6d116915df5aec6015c75f984b1a",
+  "base": "788df73f883295641e6bd3615ad65ac2cd04ddf3",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "d756d272-867c-4f63-8892-144558386d35"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:49:50.381568+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P2b, 788df73f..8ebbd614, checked at a6dbe3f0 (P2c on top): no BLOCKER, no MAJOR, 1 new MINOR finding (F-T-041-2271). 2101, 2102, 2111 and 2113 are fixed. Friends' calls: read line by line, and the controller of 788df73f and the one of a6dbe3f0 were given the same 4,000 random runs of 45 steps (10,787 requests, also with a subscriber that hangs up, blocks, signs out or loses the room inside a change): every request, media step, shown state and timer count is equal. No friend-call test is changed or weakened; the only shared file touched, unknownFields.test.ts, gets the lost friend row back. A slot is made only for the call of this request with these two people, one of them this account; a call read as ended makes none; a taken slot is not touched and no ring is declined by joinPractice. 34 faults of my own over both slices: 19 noticed by the tests, 15 not; 8 of the 15 are in 2271 and F-T-041-2285, 7 have no or hardly any visible effect. 66 suites of calls and the slices (1305 tests), typecheck and lint pass. Not tried: a real server, a phone, the full app run, check.sh.",
+    "findings": [
+      {
+        "id": "F-T-041-2101",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 203,
+        "title": "The friend call's row `act` is back beside the practice row",
+        "evidence": "[ordinary mistake] Both practice tables are prefixed and a test compares the number of names with the sum of the tables. The fault of round 1 (friend-act-union) is now red in unknownFields.test.ts too.",
+        "test": "data/t041-s7-p2b-opus-r1/logs/friend-act-union.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceApi.test.ts",
+        "line": 43,
+        "title": "The seven faults of round 1 are now noticed",
+        "evidence": "[ordinary mistake] All seven faults, unchanged, are red in practiceApi.test.ts.",
+        "test": "data/t041-s7-p2b-opus-r1/logs/p1-*.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2111",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceCallApi.test.ts",
+        "line": 72,
+        "title": "A test now sees the caller's signal in fetch for accept, get and end",
+        "evidence": "[ordinary mistake] The fault p2a-signal-dropped is red.",
+        "test": "data/t041-s7-p2b-opus-r1/logs/p2a-signal-dropped.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2113",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+        "line": 104,
+        "title": "The stray edit in RoomTokenErrorKind is undone",
+        "evidence": "[ordinary mistake] The line is again as at 24c032f8, and the double blank line in unknownFields.test.ts is gone.",
+        "test": "git diff 24c032f8 a6dbe3f0 -- projects/yaarian/apps/mobile/src/calls/callApi.ts: the line does not appear",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2271",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 166,
+        "title": "Five promises of joinPractice have no test; the weightiest: a read that says `accepted` must leave the call alone",
+        "evidence": "[ordinary mistake] The code is right in all five. (1) With applyPracticeRead ending the call on every read, all tests stay green. Such a read goes out at each foreground and each new socket, so this fault would end every practice call when the person comes back to the app. (2) joinPractice after sign-out makes a slot and starts the sound. (3) joinPractice without the practice adapter makes a slot. (4) A ring whose time is over, but whose timer is late, still holds the slot. (5) The controller writes the name and the call id to the console: no test of the controller looks at it for a practice call (the brief demands no name, id or token in a log).",
+        "test": "data/t041-s7-p2b-opus-r1/probes/missing.probe.test.ts has a test for each, green now and red with the faults p-read-accepted-ends, p-after-destroy, p-without-adapter, p-no-deadline-check-first, n-logs-the-name in faults.cjs. Fix: take them over.",
+        "decision": null
+      }
+    ]
+  }
+}

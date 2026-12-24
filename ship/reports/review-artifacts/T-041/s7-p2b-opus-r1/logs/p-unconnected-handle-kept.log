@@ -1,0 +1,288 @@
+
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAULT APPLIED p-unconnected-handle-kept
+FAIL __tests__/callControllerJoin.test.ts
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      339 |     await settle();
+      340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 341 |     expect(handle.released).toBe(1);
+          |                             ^
+      342 |     expect(h.api.of("end")).toHaveLength(1);
+      343 |   });
+      344 |
+
+      at Object.toBe (__tests__/callControllerJoin.test.ts:341:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      78 |     expect(phases).not.toContain("active");
+      79 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 80 |     expect(handle.released).toBe(1);
+         |                             ^
+      81 |     expect(handle.listenerCount()).toBe(0);
+      82 |     expect(h.api.of("end")).toHaveLength(1);
+      83 |   });
+
+      at Object.toBe (__tests__/callControllerP2Fix92.test.ts:80:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 709 a disconnected handoff never shows an active call › a state read that throws during the handoff counts as disconnected and never shows active
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      105 |     await settle();
+      106 |     expect(phases).not.toContain("active");
+    > 107 |     expect(handle.released).toBe(1);
+          |                             ^
+      108 |   });
+      109 | });
+      110 |
+
+      at Object.toBe (__tests__/callControllerP2Fix92.test.ts:107:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › when the handle is released the failed call is already ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": Any<String>,
+    -     "phase": "ended",
+    -   },
+    - ]
+    + Array []
+
+      23 |   test("when the handle is released the failed call is already ended", async () => {
+      24 |     const { seen } = await disconnectedHandoff(() => undefined);
+    > 25 |     expect(seen).toEqual([{ phase: "ended", callId: expect.any(String) }]);
+         |                  ^
+      26 |   });
+      27 |
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+
+      at Object.toEqual (__tests__/callControllerP2Fix92b.test.ts:25:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a call the user starts from inside the release callback survives
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "outgoingStarting"
+    Received: "ended"
+
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+      29 |     const { h } = await disconnectedHandoff((harness) => harness.controller.start(FRIENDSHIP, FRIEND));
+    > 30 |     expect(h.controller.snapshot().phase).toBe("outgoingStarting");
+         |                                           ^
+      31 |     expect(h.api.of("create")).toHaveLength(2);
+      32 |   });
+      33 |
+
+      at Object.toBe (__tests__/callControllerP2Fix92b.test.ts:30:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a replacement ring delivered during the release is shown, and the failed call still sent exactly one end
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_EEEEEEEEEEEEEEEEEEEEEE",
+    -   "phase": "incomingRinging",
+    +   "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   "phase": "ended",
+      }
+
+      37 |       harness.controller.handleEvent(ringing(incoming(harness.clock, { id: CALL_B })));
+      38 |     });
+    > 39 |     expect(h.controller.snapshot()).toMatchObject({ callId: CALL_B, phase: "incomingRinging" });
+         |                                     ^
+      40 |     expect(h.api.of("end")).toHaveLength(1);
+      41 |   });
+      42 |
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92b.test.ts:39:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callControllerJoin.test.ts
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      339 |     await settle();
+      340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 341 |     expect(handle.released).toBe(1);
+          |                             ^
+      342 |     expect(h.api.of("end")).toHaveLength(1);
+      343 |   });
+      344 |
+
+      at Object.toBe (__tests__/callControllerJoin.test.ts:341:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      78 |     expect(phases).not.toContain("active");
+      79 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+    > 80 |     expect(handle.released).toBe(1);
+         |                             ^
+      81 |     expect(handle.listenerCount()).toBe(0);
+      82 |     expect(h.api.of("end")).toHaveLength(1);
+      83 |   });
+
+      at Object.toBe (__tests__/callControllerP2Fix92.test.ts:80:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 709 a disconnected handoff never shows an active call › a state read that throws during the handoff counts as disconnected and never shows active
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      105 |     await settle();
+      106 |     expect(phases).not.toContain("active");
+    > 107 |     expect(handle.released).toBe(1);
+          |                             ^
+      108 |   });
+      109 | });
+      110 |
+
+      at Object.toBe (__tests__/callControllerP2Fix92.test.ts:107:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › when the handle is released the failed call is already ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": Any<String>,
+    -     "phase": "ended",
+    -   },
+    - ]
+    + Array []
+
+      23 |   test("when the handle is released the failed call is already ended", async () => {
+      24 |     const { seen } = await disconnectedHandoff(() => undefined);
+    > 25 |     expect(seen).toEqual([{ phase: "ended", callId: expect.any(String) }]);
+         |                  ^
+      26 |   });
+      27 |
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+
+      at Object.toEqual (__tests__/callControllerP2Fix92b.test.ts:25:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a call the user starts from inside the release callback survives
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "outgoingStarting"
+    Received: "ended"
+
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+      29 |     const { h } = await disconnectedHandoff((harness) => harness.controller.start(FRIENDSHIP, FRIEND));
+    > 30 |     expect(h.controller.snapshot().phase).toBe("outgoingStarting");
+         |                                           ^
+      31 |     expect(h.api.of("create")).toHaveLength(2);
+      32 |   });
+      33 |
+
+      at Object.toBe (__tests__/callControllerP2Fix92b.test.ts:30:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a replacement ring delivered during the release is shown, and the failed call still sent exactly one end
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_EEEEEEEEEEEEEEEEEEEEEE",
+    -   "phase": "incomingRinging",
+    +   "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   "phase": "ended",
+      }
+
+      37 |       harness.controller.handleEvent(ringing(incoming(harness.clock, { id: CALL_B })));
+      38 |     });
+    > 39 |     expect(h.controller.snapshot()).toMatchObject({ callId: CALL_B, phase: "incomingRinging" });
+         |                                     ^
+      40 |     expect(h.api.of("end")).toHaveLength(1);
+      41 |   });
+      42 |
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92b.test.ts:39:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 52 passed, 55 total
+Tests:       6 failed, 1146 passed, 1152 total
+Snapshots:   0 total
+Time:        4.948 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

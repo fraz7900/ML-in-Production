@@ -1,0 +1,118 @@
+
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAULT APPLIED p-mismatch-ends-the-call
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › a read of another request's call is not this call
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "mismatch",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      170 |     t.reads[0]!.resolve(view({ ...CALL, requestId: `treq_${"U".repeat(22)}` as never }));
+      171 |     await settle();
+    > 172 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
+          |                                     ^
+      173 |   });
+      174 |
+      175 |   it("a block from elsewhere closes it with no screen", () => {
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:172:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › a read shows another request's call: over, once
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      232 |     await settle();
+      233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+    > 234 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+      237 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (__tests__/practiceJoin.test.ts:234:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › a read of another request's call is not this call
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "mismatch",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      170 |     t.reads[0]!.resolve(view({ ...CALL, requestId: `treq_${"U".repeat(22)}` as never }));
+      171 |     await settle();
+    > 172 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
+          |                                     ^
+      173 |   });
+      174 |
+      175 |   it("a block from elsewhere closes it with no screen", () => {
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:172:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › a read shows another request's call: over, once
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      232 |     await settle();
+      233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+    > 234 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+      237 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (__tests__/practiceJoin.test.ts:234:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       2 failed, 1150 passed, 1152 total
+Snapshots:   0 total
+Time:        5.458 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

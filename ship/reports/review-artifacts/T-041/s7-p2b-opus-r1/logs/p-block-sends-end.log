@@ -1,0 +1,122 @@
+
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAULT APPLIED p-block-sends-end
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › Block pressed on the Connecting screen leaves the screen, so that a failure is said
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "endedReason": "blocked",
+    -   "overlay": true,
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "overlay": false,
+    +   "phase": "idle",
+      }
+
+      185 |     t.join();
+      186 |     await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
+    > 187 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+          |                                     ^
+      188 |   });
+      189 | });
+      190 |
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:187:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed: over, once
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      232 |     await settle();
+      233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+    > 234 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+      237 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (__tests__/practiceJoin.test.ts:234:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › Block pressed on the Connecting screen leaves the screen, so that a failure is said
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "endedReason": "blocked",
+    -   "overlay": true,
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "overlay": false,
+    +   "phase": "idle",
+      }
+
+      185 |     t.join();
+      186 |     await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
+    > 187 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+          |                                     ^
+      188 |   });
+      189 | });
+      190 |
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:187:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed: over, once
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      232 |     await settle();
+      233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+    > 234 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+      237 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (__tests__/practiceJoin.test.ts:234:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       2 failed, 1150 passed, 1152 total
+Snapshots:   0 total
+Time:        6.196 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

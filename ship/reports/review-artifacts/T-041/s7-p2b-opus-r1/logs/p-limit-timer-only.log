@@ -1,0 +1,78 @@
+
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAULT APPLIED p-limit-timer-only
+FAIL __tests__/practiceJoin.test.ts
+  ● one word for each join that was taken: connected, or over › a join that lands after the limit, before its timer ran: not told, the room is left, one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     false,
+    -   ],
+    - ]
+    + Array []
+
+      267 |     const handle = t.media.handle(CONNECTED_STATE);
+      268 |     await resolveRoom(t, handle);
+    > 269 |     expect(t.over.mock.calls).toEqual([[false]]);
+          |                               ^
+      270 |     expect(t.connected).not.toHaveBeenCalled();
+      271 |     expect([handle.released, t.ends.length, t.phase()]).toEqual([1, 1, "idle"]);
+      272 |   });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:269:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● one word for each join that was taken: connected, or over › a join that lands after the limit, before its timer ran: not told, the room is left, one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     false,
+    -   ],
+    - ]
+    + Array []
+
+      267 |     const handle = t.media.handle(CONNECTED_STATE);
+      268 |     await resolveRoom(t, handle);
+    > 269 |     expect(t.over.mock.calls).toEqual([[false]]);
+          |                               ^
+      270 |     expect(t.connected).not.toHaveBeenCalled();
+      271 |     expect([handle.released, t.ends.length, t.phase()]).toEqual([1, 1, "idle"]);
+      272 |   });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:269:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        5.745 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

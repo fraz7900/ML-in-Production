@@ -1,0 +1,776 @@
+
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAULT APPLIED f-joined-friend-dropped
+FAIL __tests__/callControllerJoin.test.ts
+  ● joining: token acquisition through the controller › starts the ten second budget when the call enters joining
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      88 |     await settle();
+      89 |     expect(h.api.tokenRequests[1]?.signal?.aborted).toBe(true);
+    > 90 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      91 |   });
+      92 |
+      93 |   it("retries a provisioning 503 and then joins: the call reaches active", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:90:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › tears down once with connection_error and one end when the four attempts are exhausted
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      120 |     await settle();
+      121 |     expect(h.api.tokenRequests).toHaveLength(4);
+    > 122 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      123 |     expect(h.api.of("end")).toHaveLength(1);
+      124 |     expect(h.log.filter((line) => line === "media:release")).toHaveLength(0);
+      125 |     expect(join.signal.aborted).toBe(true);
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:122:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › ends with the fixed rate-limit notice and one end for a 429 without a usable hint
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "rate_limited",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      133 |     h.api.tokenRequests[0]?.reject(http(429, "rate_limited", null));
+      134 |     await settle();
+    > 135 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "rate_limited" });
+          |                                     ^
+      136 |     expect(h.api.of("end")).toHaveLength(1);
+      137 |     expect(h.api.tokenRequests).toHaveLength(1);
+      138 |   });
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:135:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › a terminal 4xx tears down with connection_error and does not retry
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      148 |     await settle();
+      149 |     expect(h.api.tokenRequests).toHaveLength(1);
+    > 150 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      151 |   });
+      152 |
+      153 |   it("a callee that proved acceptance acquires credentials for the same call", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:150:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › teardown while credentials are being acquired › a terminal event during the retry delay stops the retries; no end, no further token request
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "ended",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      177 |       await settle();
+      178 |       h.controller.handleEvent(endedEvent());
+    > 179 |       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "ended" });
+          |                                       ^
+      180 |       expect(h.clock.pendingTimers()).toBe(0);
+      181 |       await elapse(h.clock, 20_000);
+      182 |       await settle();
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:179:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › teardown while credentials are being acquired › a matching block.applied during the retry delay stops the retries
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      212 |       await settle();
+      213 |       expect(h.api.tokenRequests).toHaveLength(1);
+    > 214 |       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
+          |                                       ^
+      215 |     });
+      216 |
+      217 |     it("destroying the session during the retry delay sends no further request", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:214:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      338 |     join.resolve(handle);
+      339 |     await settle();
+    > 340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      341 |     expect(handle.released).toBe(1);
+      342 |     expect(h.api.of("end")).toHaveLength(1);
+      343 |   });
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:340:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › a stale handoff cannot activate a retired call: the late handle is released and no listener stays
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ended"
+    Received: "idle"
+
+      408 |     expect(handle.released).toBe(1);
+      409 |     expect(handle.listenerCount()).toBe(0);
+    > 410 |     expect(h.controller.snapshot().phase).toBe("ended");
+          |                                           ^
+      411 |   });
+      412 | });
+      413 |
+
+      at Object.toBe (__tests__/callControllerJoin.test.ts:410:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one deduplicated end for the proven caller after the join fails
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      131 |     h.media.joins[0]!.reject(new Error("connect"));
+      132 |     await settle();
+    > 133 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      134 |     expect(h.api.of("end")).toHaveLength(1);
+      135 |     h.controller.handleEvent(endedEvent());
+      136 |     h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+
+      at Object.toMatchObject (__tests__/callControllerTeardown.test.ts:133:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntime.test.ts
+  ● call runtime: composition owned by the session scope › native stack unavailable: the join fails closed (connection_error, one end) and nothing is connected
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      150 |     const t = setup({ acceptEnabled: true, native: "unavailable" });
+      151 |     await ringAndAccept(t);
+    > 152 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      153 |     expect(t.api.of("end")).toHaveLength(1);
+      154 |     expect(t.room.connectCalls).toHaveLength(0);
+      155 |   });
+
+      at Object.toMatchObject (__tests__/callRuntime.test.ts:152:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callPeerAbsence.test.ts
+  ● T-041 S4e: what the app says when the other person is not in the call › a token refused with 403 not_accepted reads as an ended call
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The call ended."
+    Received: undefined
+
+      190 |     h.api.tokenRequests[0]!.reject(new RoomTokenError("http", 403, "not_accepted"));
+      191 |     await settle();
+    > 192 |     expect(status(h)).toBe(ENDED);
+          |                       ^
+      193 |   });
+      194 |
+      195 |   test("the status line is a live region, so a change is read out", () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:192:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      77 |     await settle();
+      78 |     expect(phases).not.toContain("active");
+    > 79 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      80 |     expect(handle.released).toBe(1);
+      81 |     expect(handle.listenerCount()).toBe(0);
+      82 |     expect(h.api.of("end")).toHaveLength(1);
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92.test.ts:79:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntimeFence.test.ts
+  ● a delayed 401 for A closes A's scope and destroys A's call before anything else is sent, and leaves B's call alone
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "idle"
+
+      88 |   await flush();
+      89 |   expect(b.runtime.controller.snapshot().phase).not.toBe("accepting");
+    > 90 |   expect(b.runtime.controller.snapshot().phase).not.toBe("idle");
+         |                                                     ^
+      91 | });
+      92 |
+
+      at Object.toBe (__tests__/callRuntimeFence.test.ts:90:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › when the handle is released the failed call is already ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Object {
+    -     "callId": Any<String>,
+    -     "phase": "ended",
+    +     "callId": null,
+    +     "phase": "idle",
+        },
+      ]
+
+      23 |   test("when the handle is released the failed call is already ended", async () => {
+      24 |     const { seen } = await disconnectedHandoff(() => undefined);
+    > 25 |     expect(seen).toEqual([{ phase: "ended", callId: expect.any(String) }]);
+         |                  ^
+      26 |   });
+      27 |
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+
+      at Object.toEqual (__tests__/callControllerP2Fix92b.test.ts:25:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a handle whose release throws still ends the call once and leaves it ended
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      51 |     h.media.joins[0]!.resolve(failed);
+      52 |     await settle();
+    > 53 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      54 |     expect(h.api.of("end")).toHaveLength(1);
+      55 |   });
+      56 | });
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92b.test.ts:53:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/callControllerJoin.test.ts
+  ● joining: token acquisition through the controller › starts the ten second budget when the call enters joining
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      88 |     await settle();
+      89 |     expect(h.api.tokenRequests[1]?.signal?.aborted).toBe(true);
+    > 90 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      91 |   });
+      92 |
+      93 |   it("retries a provisioning 503 and then joins: the call reaches active", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:90:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › tears down once with connection_error and one end when the four attempts are exhausted
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      120 |     await settle();
+      121 |     expect(h.api.tokenRequests).toHaveLength(4);
+    > 122 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      123 |     expect(h.api.of("end")).toHaveLength(1);
+      124 |     expect(h.log.filter((line) => line === "media:release")).toHaveLength(0);
+      125 |     expect(join.signal.aborted).toBe(true);
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:122:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › ends with the fixed rate-limit notice and one end for a 429 without a usable hint
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "rate_limited",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      133 |     h.api.tokenRequests[0]?.reject(http(429, "rate_limited", null));
+      134 |     await settle();
+    > 135 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "rate_limited" });
+          |                                     ^
+      136 |     expect(h.api.of("end")).toHaveLength(1);
+      137 |     expect(h.api.tokenRequests).toHaveLength(1);
+      138 |   });
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:135:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › a terminal 4xx tears down with connection_error and does not retry
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      148 |     await settle();
+      149 |     expect(h.api.tokenRequests).toHaveLength(1);
+    > 150 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      151 |   });
+      152 |
+      153 |   it("a callee that proved acceptance acquires credentials for the same call", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:150:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › teardown while credentials are being acquired › a terminal event during the retry delay stops the retries; no end, no further token request
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "ended",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      177 |       await settle();
+      178 |       h.controller.handleEvent(endedEvent());
+    > 179 |       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "ended" });
+          |                                       ^
+      180 |       expect(h.clock.pendingTimers()).toBe(0);
+      181 |       await elapse(h.clock, 20_000);
+      182 |       await settle();
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:179:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● joining: token acquisition through the controller › teardown while credentials are being acquired › a matching block.applied during the retry delay stops the retries
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      212 |       await settle();
+      213 |       expect(h.api.tokenRequests).toHaveLength(1);
+    > 214 |       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
+          |                                       ^
+      215 |     });
+      216 |
+      217 |     it("destroying the session during the retry delay sends no further request", async () => {
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:214:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › catches a disconnect that happened during the handoff, before any listener existed
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      338 |     join.resolve(handle);
+      339 |     await settle();
+    > 340 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      341 |     expect(handle.released).toBe(1);
+      342 |     expect(h.api.of("end")).toHaveLength(1);
+      343 |   });
+
+      at Object.toMatchObject (__tests__/callControllerJoin.test.ts:340:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● active: the connected predicate drives the snapshot › a stale handoff cannot activate a retired call: the late handle is released and no listener stays
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ended"
+    Received: "idle"
+
+      408 |     expect(handle.released).toBe(1);
+      409 |     expect(handle.listenerCount()).toBe(0);
+    > 410 |     expect(h.controller.snapshot().phase).toBe("ended");
+          |                                           ^
+      411 |   });
+      412 | });
+      413 |
+
+      at Object.toBe (__tests__/callControllerJoin.test.ts:410:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerTeardown.test.ts
+  ● local failure teardown of an accepted call (F-T-015-303) › sends one deduplicated end for the proven caller after the join fails
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      131 |     h.media.joins[0]!.reject(new Error("connect"));
+      132 |     await settle();
+    > 133 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      134 |     expect(h.api.of("end")).toHaveLength(1);
+      135 |     h.controller.handleEvent(endedEvent());
+      136 |     h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+
+      at Object.toMatchObject (__tests__/callControllerTeardown.test.ts:133:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntime.test.ts
+  ● call runtime: composition owned by the session scope › native stack unavailable: the join fails closed (connection_error, one end) and nothing is connected
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      150 |     const t = setup({ acceptEnabled: true, native: "unavailable" });
+      151 |     await ringAndAccept(t);
+    > 152 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+          |                                     ^
+      153 |     expect(t.api.of("end")).toHaveLength(1);
+      154 |     expect(t.room.connectCalls).toHaveLength(0);
+      155 |   });
+
+      at Object.toMatchObject (__tests__/callRuntime.test.ts:152:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callPeerAbsence.test.ts
+  ● T-041 S4e: what the app says when the other person is not in the call › a token refused with 403 not_accepted reads as an ended call
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The call ended."
+    Received: undefined
+
+      190 |     h.api.tokenRequests[0]!.reject(new RoomTokenError("http", 403, "not_accepted"));
+      191 |     await settle();
+    > 192 |     expect(status(h)).toBe(ENDED);
+          |                       ^
+      193 |   });
+      194 |
+      195 |   test("the status line is a live region, so a change is read out", () => {
+
+      at Object.toBe (__tests__/callPeerAbsence.test.ts:192:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92.test.ts
+  ● 709 a disconnected handoff never shows an active call › the handle is released once, one end is sent, no listener stays, and the phases skip active
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      77 |     await settle();
+      78 |     expect(phases).not.toContain("active");
+    > 79 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      80 |     expect(handle.released).toBe(1);
+      81 |     expect(handle.listenerCount()).toBe(0);
+      82 |     expect(h.api.of("end")).toHaveLength(1);
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92.test.ts:79:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callRuntimeFence.test.ts
+  ● a delayed 401 for A closes A's scope and destroys A's call before anything else is sent, and leaves B's call alone
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "idle"
+
+      88 |   await flush();
+      89 |   expect(b.runtime.controller.snapshot().phase).not.toBe("accepting");
+    > 90 |   expect(b.runtime.controller.snapshot().phase).not.toBe("idle");
+         |                                                     ^
+      91 | });
+      92 |
+
+      at Object.toBe (__tests__/callRuntimeFence.test.ts:90:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/callControllerP2Fix92b.test.ts
+  ● 724 the failed call is retired before its handle is released › when the handle is released the failed call is already ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Object {
+    -     "callId": Any<String>,
+    -     "phase": "ended",
+    +     "callId": null,
+    +     "phase": "idle",
+        },
+      ]
+
+      23 |   test("when the handle is released the failed call is already ended", async () => {
+      24 |     const { seen } = await disconnectedHandoff(() => undefined);
+    > 25 |     expect(seen).toEqual([{ phase: "ended", callId: expect.any(String) }]);
+         |                  ^
+      26 |   });
+      27 |
+      28 |   test("a call the user starts from inside the release callback survives", async () => {
+
+      at Object.toEqual (__tests__/callControllerP2Fix92b.test.ts:25:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 724 the failed call is retired before its handle is released › a handle whose release throws still ends the call once and leaves it ended
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "connection_error",
+    -   "phase": "ended",
+    +   "endedReason": null,
+    +   "phase": "idle",
+      }
+
+      51 |     h.media.joins[0]!.resolve(failed);
+      52 |     await settle();
+    > 53 |     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
+         |                                     ^
+      54 |     expect(h.api.of("end")).toHaveLength(1);
+      55 |   });
+      56 | });
+
+      at Object.toMatchObject (__tests__/callControllerP2Fix92b.test.ts:53:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 7 failed, 48 passed, 55 total
+Tests:       15 failed, 1137 passed, 1152 total
+Snapshots:   0 total
+Time:        6.002 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

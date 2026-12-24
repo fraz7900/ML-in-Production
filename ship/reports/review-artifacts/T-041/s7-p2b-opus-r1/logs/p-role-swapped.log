@@ -1,0 +1,329 @@
+
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAULT APPLIED p-role-swapped
+FAIL __tests__/practiceJoin.test.ts
+  ● which call is joined › joins the call of the request, asked or asker, with no ring deadline
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+        "friendshipId": null,
+        "overlay": true,
+    -   "peerId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "peerId": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+        "phase": "joining",
+        "ringExpiresAtMs": null,
+    -   "role": "callee",
+    +   "role": "caller",
+      }
+
+      58 |     const asked = world();
+      59 |     expect(asked.join()).toBe(true);
+    > 60 |     expect(asked.controller.snapshot()).toMatchObject({ phase: "joining", role: "callee", peerId: FRIEND, callId: CALL_ID, friendshipId: null, overlay: true, ringExpiresAtMs: null });
+         |                                         ^
+      61 |     const asker = world();
+      62 |     expect(asker.join({ call: { ...CALL, caller: ME, callee: FRIEND }, request: { id: REQUEST_ID, requester: ME, recipient: FRIEND } })).toBe(true);
+      63 |     expect(asker.controller.snapshot()).toMatchObject({ role: "caller", peerId: FRIEND });
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:60:41)
+
+  ● the call ends before this phone joined › a block from elsewhere closes it with no screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "idle"
+    Received: "joining"
+
+      177 |     t.join();
+      178 |     t.controller.handleEvent(blockEvent(FRIEND));
+    > 179 |     expect(t.phase()).toBe("idle");
+          |                       ^
+      180 |     expect(t.over).toHaveBeenCalledWith(true);
+      181 |   });
+      182 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:179:23)
+
+  ● the call ends before this phone joined › Block pressed on the Connecting screen leaves the screen, so that a failure is said
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    +   "endedReason": null,
+        "overlay": true,
+    -   "phase": "ended",
+    +   "phase": "joining",
+      }
+
+      185 |     t.join();
+      186 |     await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
+    > 187 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+          |                                     ^
+      188 |   });
+      189 | });
+      190 |
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:187:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed: over, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     true,
+    -   ],
+    - ]
+    + Array []
+
+      231 |     await way(t);
+      232 |     await settle();
+    > 233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+          |                               ^
+      234 |     expect(t.ends).toHaveLength(ends);
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+
+      at toEqual (__tests__/practiceJoin.test.ts:233:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › a block from elsewhere: over, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     true,
+    -   ],
+    - ]
+    + Array []
+
+      231 |     await way(t);
+      232 |     await settle();
+    > 233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+          |                               ^
+      234 |     expect(t.ends).toHaveLength(ends);
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+
+      at toEqual (__tests__/practiceJoin.test.ts:233:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● after joining, as for a friend call › a block from elsewhere: the ended screen, no word
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    +   "endedReason": null,
+        "overlay": true,
+    -   "phase": "ended",
+    +   "phase": "active",
+      }
+
+      298 |     await t.active();
+      299 |     t.controller.handleEvent(event);
+    > 300 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason, overlay: true });
+          |                                     ^
+      301 |     expect(t.over).not.toHaveBeenCalled();
+      302 |   });
+      303 |
+
+      at toMatchObject (__tests__/practiceJoin.test.ts:300:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● which call is joined › joins the call of the request, asked or asker, with no ring deadline
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+        "friendshipId": null,
+        "overlay": true,
+    -   "peerId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "peerId": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+        "phase": "joining",
+        "ringExpiresAtMs": null,
+    -   "role": "callee",
+    +   "role": "caller",
+      }
+
+      58 |     const asked = world();
+      59 |     expect(asked.join()).toBe(true);
+    > 60 |     expect(asked.controller.snapshot()).toMatchObject({ phase: "joining", role: "callee", peerId: FRIEND, callId: CALL_ID, friendshipId: null, overlay: true, ringExpiresAtMs: null });
+         |                                         ^
+      61 |     const asker = world();
+      62 |     expect(asker.join({ call: { ...CALL, caller: ME, callee: FRIEND }, request: { id: REQUEST_ID, requester: ME, recipient: FRIEND } })).toBe(true);
+      63 |     expect(asker.controller.snapshot()).toMatchObject({ role: "caller", peerId: FRIEND });
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:60:41)
+
+  ● the call ends before this phone joined › a block from elsewhere closes it with no screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "idle"
+    Received: "joining"
+
+      177 |     t.join();
+      178 |     t.controller.handleEvent(blockEvent(FRIEND));
+    > 179 |     expect(t.phase()).toBe("idle");
+          |                       ^
+      180 |     expect(t.over).toHaveBeenCalledWith(true);
+      181 |   });
+      182 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:179:23)
+
+  ● the call ends before this phone joined › Block pressed on the Connecting screen leaves the screen, so that a failure is said
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    +   "endedReason": null,
+        "overlay": true,
+    -   "phase": "ended",
+    +   "phase": "joining",
+      }
+
+      185 |     t.join();
+      186 |     await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
+    > 187 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+          |                                     ^
+      188 |   });
+      189 | });
+      190 |
+
+      at Object.toMatchObject (__tests__/practiceJoin.test.ts:187:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed: over, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     true,
+    -   ],
+    - ]
+    + Array []
+
+      231 |     await way(t);
+      232 |     await settle();
+    > 233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+          |                               ^
+      234 |     expect(t.ends).toHaveLength(ends);
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+
+      at toEqual (__tests__/practiceJoin.test.ts:233:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › a block from elsewhere: over, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     true,
+    -   ],
+    - ]
+    + Array []
+
+      231 |     await way(t);
+      232 |     await settle();
+    > 233 |     expect(t.over.mock.calls).toEqual([[blocked]]);
+          |                               ^
+      234 |     expect(t.ends).toHaveLength(ends);
+      235 |     expect(t.phase()).toBe(phase);
+      236 |     t.controller.handleEvent(endedEvent());
+
+      at toEqual (__tests__/practiceJoin.test.ts:233:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● after joining, as for a friend call › a block from elsewhere: the ended screen, no word
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endedReason": "blocked",
+    +   "endedReason": null,
+        "overlay": true,
+    -   "phase": "ended",
+    +   "phase": "active",
+      }
+
+      298 |     await t.active();
+      299 |     t.controller.handleEvent(event);
+    > 300 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason, overlay: true });
+          |                                     ^
+      301 |     expect(t.over).not.toHaveBeenCalled();
+      302 |   });
+      303 |
+
+      at toMatchObject (__tests__/practiceJoin.test.ts:300:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       6 failed, 1146 passed, 1152 total
+Snapshots:   0 total
+Time:        5.3 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

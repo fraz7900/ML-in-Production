@@ -1,0 +1,158 @@
+
+FAULT APPLIED p1-logs-a-refused-reply
+FAULT APPLIED p1-logs-a-refused-reply
+FAULT APPLIED p1-logs-a-refused-reply
+FAIL __tests__/practiceApi.test.ts
+  ● Console
+
+    console.warn
+      {
+        kind: 'practice',
+        language: 'ur',
+        promptId: 'practice_short',
+        id: 'treq_UUUUUUUUUUUUUUUUUUUUUU',
+        requester: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+        recipient: 'acct_BBBBBBBBBBBBBBBBBBBBBB',
+        status: 'pending',
+        createdAt: '2026-12-16T12:00:00.000Z',
+        expiresAt: '2026-12-16T12:01:00.000Z'
+      }
+
+      69 |
+      70 | /** A reply about another request than the one asked for counts as unreadable. */
+    > 71 | const requestWithId = (id: string) => TalkRequest.refine((request) => request.id === id);
+         |                                                                                          ^
+      72 |
+      73 | export function createPracticeApi(client: ApiClient): PracticeApi {
+      74 |   return {
+
+      at console.<anonymous> (../../node_modules/jest-mock/build/index.js:740:25)
+      at Object.warn [as fn] (src/practice/practiceApi.ts:71:101)
+      at Internals.inst._zod.check (../../node_modules/zod/v4/core/schemas.cjs:2658:23)
+      at runChecks (../../node_modules/zod/v4/core/schemas.cjs:94:35)
+      at Internals.inst._zod.run (../../node_modules/zod/v4/core/schemas.cjs:161:20)
+      at Object.safeParse (../../node_modules/zod/v4/core/parse.cjs:71:32)
+      at _.safeParse (../../node_modules/zod/v4/classic/schemas.cjs:269:22)
+      at safeParse (src/serverData.ts:75:25)
+      at ApiClient.<anonymous> (src/api/client.ts:241:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      {
+        kind: 'practice',
+        language: 'ur',
+        promptId: 'practice_short',
+        id: 'treq_UUUUUUUUUUUUUUUUUUUUUU',
+        requester: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+        recipient: 'acct_BBBBBBBBBBBBBBBBBBBBBB',
+        status: 'pending',
+        createdAt: '2026-12-16T12:00:00.000Z',
+        expiresAt: '2026-12-16T12:01:00.000Z'
+      }
+
+      69 |
+      70 | /** A reply about another request than the one asked for counts as unreadable. */
+    > 71 | const requestWithId = (id: string) => TalkRequest.refine((request) => request.id === id);
+         |                                                                                          ^
+      72 |
+      73 | export function createPracticeApi(client: ApiClient): PracticeApi {
+      74 |   return {
+
+      at console.<anonymous> (../../node_modules/jest-mock/build/index.js:740:25)
+      at Object.warn [as fn] (src/practice/practiceApi.ts:71:101)
+      at Internals.inst._zod.check (../../node_modules/zod/v4/core/schemas.cjs:2658:23)
+      at runChecks (../../node_modules/zod/v4/core/schemas.cjs:94:35)
+      at Internals.inst._zod.run (../../node_modules/zod/v4/core/schemas.cjs:161:20)
+      at Object.safeParse (../../node_modules/zod/v4/core/parse.cjs:71:32)
+      at _.safeParse (../../node_modules/zod/v4/classic/schemas.cjs:269:22)
+      at safeParse (src/serverData.ts:75:25)
+      at ApiClient.<anonymous> (src/api/client.ts:241:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      {
+        kind: 'practice',
+        language: 'ur',
+        promptId: 'practice_short',
+        id: 'treq_UUUUUUUUUUUUUUUUUUUUUU',
+        requester: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+        recipient: 'acct_BBBBBBBBBBBBBBBBBBBBBB',
+        status: 'pending',
+        createdAt: '2026-12-16T12:00:00.000Z',
+        expiresAt: '2026-12-16T12:01:00.000Z'
+      }
+
+      69 |
+      70 | /** A reply about another request than the one asked for counts as unreadable. */
+    > 71 | const requestWithId = (id: string) => TalkRequest.refine((request) => request.id === id);
+         |                                                                                          ^
+      72 |
+      73 | export function createPracticeApi(client: ApiClient): PracticeApi {
+      74 |   return {
+
+      at console.<anonymous> (../../node_modules/jest-mock/build/index.js:740:25)
+      at Object.warn [as fn] (src/practice/practiceApi.ts:71:101)
+      at Internals.inst._zod.check (../../node_modules/zod/v4/core/schemas.cjs:2658:23)
+      at runChecks (../../node_modules/zod/v4/core/schemas.cjs:94:35)
+      at Internals.inst._zod.run (../../node_modules/zod/v4/core/schemas.cjs:161:20)
+      at Object.safeParse (../../node_modules/zod/v4/core/parse.cjs:71:32)
+      at _.safeParse (../../node_modules/zod/v4/classic/schemas.cjs:269:22)
+      at safeParse (src/serverData.ts:75:25)
+      at ApiClient.<anonymous> (src/api/client.ts:241:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● requests › logs nothing when a request fails or its reply is refused
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_UUUUUUUUUUUUUUUUUUUUUU", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_BBBBBBBBBBBBBBBBBBBBBB", "requester": "acct_AAAAAAAAAAAAAAAAAAAAAA", "status": "pending"}
+
+      101 |     practiceFailure(await failureOf(harness(() => jsonResponse({ error: "conflict" }, 409)).api.list()));
+      102 |     await failureOf(harness(() => jsonResponse({ ...talkRequest, id: `treq_${"U".repeat(22)}` })).api.one(ID));
+    > 103 |     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+          |                                              ^
+      104 |   });
+      105 |
+      106 |   it("reads a list of more than one request", async () => {
+
+      at Object.toHaveBeenCalled (__tests__/practiceApi.test.ts:103:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceApi.test.ts
+  ● requests › logs nothing when a request fails or its reply is refused
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_UUUUUUUUUUUUUUUUUUUUUU", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_BBBBBBBBBBBBBBBBBBBBBB", "requester": "acct_AAAAAAAAAAAAAAAAAAAAAA", "status": "pending"}
+
+      101 |     practiceFailure(await failureOf(harness(() => jsonResponse({ error: "conflict" }, 409)).api.list()));
+      102 |     await failureOf(harness(() => jsonResponse({ ...talkRequest, id: `treq_${"U".repeat(22)}` })).api.one(ID));
+    > 103 |     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+          |                                              ^
+      104 |   });
+      105 |
+      106 |   it("reads a list of more than one request", async () => {
+
+      at Object.toHaveBeenCalled (__tests__/practiceApi.test.ts:103:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       1 failed, 1151 passed, 1152 total
+Snapshots:   0 total
+Time:        7.549 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

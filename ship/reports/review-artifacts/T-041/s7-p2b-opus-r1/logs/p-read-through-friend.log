@@ -1,0 +1,176 @@
+
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAULT APPLIED p-read-through-friend
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › by a read
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      158 |     t.join();
+      159 |     t.controller.refresh();
+    > 160 |     t.reads[0]!.resolve(view({ ...CALL, state: "ended" }));
+          |                 ^
+      161 |     await settle();
+      162 |     expect(t.phase()).toBe("idle");
+      163 |     expect(t.over).toHaveBeenCalledTimes(1);
+
+      at Object.resolve (__tests__/practiceJoin.test.ts:160:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● the call ends before this phone joined › a read of another request's call is not this call
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      168 |     t.join();
+      169 |     t.controller.refresh();
+    > 170 |     t.reads[0]!.resolve(view({ ...CALL, requestId: `treq_${"U".repeat(22)}` as never }));
+          |                 ^
+      171 |     await settle();
+      172 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
+      173 |   });
+
+      at Object.resolve (__tests__/practiceJoin.test.ts:170:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● one word for each join that was taken: connected, or over › a read says ended: over, once
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      218 |     }, 1, false, "idle"],
+      219 |     ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
+    > 220 |     ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
+          |                                                                       ^
+      221 |     ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
+      222 |     ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
+      223 |     ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
+
+      at resolve (__tests__/practiceJoin.test.ts:220:71)
+      at way (__tests__/practiceJoin.test.ts:231:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:241:4)
+
+  ● one word for each join that was taken: connected, or over › a read shows another request's call: over, once
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      219 |     ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
+      220 |     ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
+    > 221 |     ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
+          |                                                                                         ^
+      222 |     ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
+      223 |     ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
+      224 |     ["a block from elsewhere", (t) => t.controller.handleEvent(blockEvent(FRIEND)), 0, true, "idle"],
+
+      at resolve (__tests__/practiceJoin.test.ts:221:89)
+      at way (__tests__/practiceJoin.test.ts:231:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:241:4)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › by a read
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      158 |     t.join();
+      159 |     t.controller.refresh();
+    > 160 |     t.reads[0]!.resolve(view({ ...CALL, state: "ended" }));
+          |                 ^
+      161 |     await settle();
+      162 |     expect(t.phase()).toBe("idle");
+      163 |     expect(t.over).toHaveBeenCalledTimes(1);
+
+      at Object.resolve (__tests__/practiceJoin.test.ts:160:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● the call ends before this phone joined › a read of another request's call is not this call
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      168 |     t.join();
+      169 |     t.controller.refresh();
+    > 170 |     t.reads[0]!.resolve(view({ ...CALL, requestId: `treq_${"U".repeat(22)}` as never }));
+          |                 ^
+      171 |     await settle();
+      172 |     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
+      173 |   });
+
+      at Object.resolve (__tests__/practiceJoin.test.ts:170:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● one word for each join that was taken: connected, or over › a read says ended: over, once
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      218 |     }, 1, false, "idle"],
+      219 |     ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
+    > 220 |     ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
+          |                                                                       ^
+      221 |     ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
+      222 |     ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
+      223 |     ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
+
+      at resolve (__tests__/practiceJoin.test.ts:220:71)
+      at way (__tests__/practiceJoin.test.ts:231:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:241:4)
+
+  ● one word for each join that was taken: connected, or over › a read shows another request's call: over, once
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      219 |     ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
+      220 |     ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
+    > 221 |     ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
+          |                                                                                         ^
+      222 |     ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
+      223 |     ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
+      224 |     ["a block from elsewhere", (t) => t.controller.handleEvent(blockEvent(FRIEND)), 0, true, "idle"],
+
+      at resolve (__tests__/practiceJoin.test.ts:221:89)
+      at way (__tests__/practiceJoin.test.ts:231:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:241:4)
+
+
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       4 failed, 1148 passed, 1152 total
+Snapshots:   0 total
+Time:        5.374 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

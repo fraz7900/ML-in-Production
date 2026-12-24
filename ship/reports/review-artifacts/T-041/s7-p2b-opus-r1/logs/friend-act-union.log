@@ -1,0 +1,334 @@
+
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAULT APPLIED friend-act-union
+FAIL __tests__/callApi.test.ts
+  ● call REST adapter: the marked projection › drops unknown keys on accept, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on decline, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on cancel, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on end, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+FAIL __tests__/unknownFields.test.ts (6.712 s)
+  ● act reply › parses as before with extra keys at every depth, and keeps no trace of them
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a dropped key named like private data › act reply writes nothing to the console, accepted or refused
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every schema the app reads can be handled › act uses only handled constructs, and its fixture reaches every object
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "$: unsupported plain union",
+    + ]
+
+      559 |     await run(clientFor(reply));
+      560 |     expect(spy).toHaveBeenCalledTimes(1);
+    > 561 |     expect(gaps(spy.mock.calls[0]![0], reply)).toEqual([]);
+          |                                                ^
+      562 |   });
+      563 |
+      564 |   it.each(eventRows)("$name uses only handled constructs, and its fixture reaches every object", ({ frame }) => {
+
+      at toEqual (__tests__/unknownFields.test.ts:561:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+Summary of all failing tests
+FAIL __tests__/callApi.test.ts
+  ● call REST adapter: the marked projection › drops unknown keys on accept, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on decline, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on cancel, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+  ● call REST adapter: the marked projection › drops unknown keys on end, and they neither set nor hide the marker (D-260)
+
+    expect(received).resolves.toStrictEqual()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [ApiError: invalid_response]
+
+      128 |       const sent = { ...accepted, ...NEIGHBOURS, ...(marker === undefined ? {} : { acceptedByThisSession: marker }) };
+      129 |       const { api } = harness(() => jsonResponse(sent));
+    > 130 |       await expect(run(api)).resolves.toStrictEqual({ call: accepted, acceptedByThisSession: marker });
+          |             ^
+      131 |     }
+      132 |   });
+      133 |
+
+      at expect (../../node_modules/expect/build/index.js:2116:15)
+      at expect (__tests__/callApi.test.ts:130:13)
+          at _loop.next (<anonymous>)
+      at _loop (__tests__/callApi.test.ts:127:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/callApi.test.ts:132:4)
+
+FAIL __tests__/unknownFields.test.ts (6.712 s)
+  ● act reply › parses as before with extra keys at every depth, and keeps no trace of them
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a dropped key named like private data › act reply writes nothing to the console, accepted or refused
+
+    ApiError: invalid_response
+
+      240 |     }
+      241 |     const parsed = parseServerData(spec.response, await readJson(response));
+    > 242 |     if (!parsed.ok) throw new ApiError("invalid_response", response.status);
+          |                           ^
+      243 |     return parsed.data;
+      244 |   }
+      245 |
+
+      at ApiClient.<anonymous> (src/api/client.ts:242:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every schema the app reads can be handled › act uses only handled constructs, and its fixture reaches every object
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "$: unsupported plain union",
+    + ]
+
+      559 |     await run(clientFor(reply));
+      560 |     expect(spy).toHaveBeenCalledTimes(1);
+    > 561 |     expect(gaps(spy.mock.calls[0]![0], reply)).toEqual([]);
+          |                                                ^
+      562 |   });
+      563 |
+      564 |   it.each(eventRows)("$name uses only handled constructs, and its fixture reaches every object", ({ frame }) => {
+
+      at toEqual (__tests__/unknownFields.test.ts:561:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 53 passed, 55 total
+Tests:       7 failed, 1145 passed, 1152 total
+Snapshots:   0 total
+Time:        7.619 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).

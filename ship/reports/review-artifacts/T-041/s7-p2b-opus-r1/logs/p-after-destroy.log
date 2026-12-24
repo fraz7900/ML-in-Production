@@ -1,0 +1,22 @@
+
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+FAULT APPLIED p-after-destroy
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 55 passed, 55 total
+Tests:       1152 passed, 1152 total
+Snapshots:   0 total
+Time:        5.181 s
+Ran all test suites matching __tests__/(practice|call|unknownFields|liveKit|peer|tokenProvider|signedInAppCallLayer|pr200|surface|safety).
