@@ -1,0 +1,26 @@
+FAULT APPLIED a-retry-not-offered-at-429
+FAULT APPLIED a-retry-not-offered-at-429
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › offers 'Try again' after a 429 and not after a refusal, whose word it keeps
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      33 |     expect(run([ask, refused("day_limit")]).state.refusal).toBe("day_limit");
+      34 |     expect(count([ask, refused("day_limit"), retry], "post")).toBe(1);
+    > 35 |     expect(count([ask, failed("create", "rate_limited"), retry], "post")).toBe(2);
+         |                                                                           ^
+      36 |   });
+      37 |   it("times a new key from its own first POST", () => {
+      38 |     const fresh = run([...lost, failedCreate("no_answer"), timer("keyOld", 60), listed(), { ...retry, at: 61 }, listed()]);
+
+      at Object.toBe (__tests__/askHolds.test.ts:35:75)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.842 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

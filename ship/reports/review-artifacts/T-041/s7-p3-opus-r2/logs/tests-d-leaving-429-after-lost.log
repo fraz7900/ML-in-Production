@@ -1,0 +1,27 @@
+FAULT APPLIED d-leaving-429-after-lost
+FAULT APPLIED d-leaving-429-after-lost
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › leaving, POST lost once and then 429: the list is read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+       97 |   });
+       98 |   it("leaving, POST lost once and then 429: the list is read", () => {
+    >  99 |     expect(of(run([...lost, cancel, failed("create", "rate_limited")]).all, "readList")).toHaveLength(1);
+          |                                                                                          ^
+      100 |   });
+      101 |   it("a 429 to the first POST is still the refusal", () => {
+      102 |     expect(run([ask, failed("create", "rate_limited")]).state).toMatchObject({ phase: "refused", refusal: "rate_limited" });
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:99:90)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        2.066 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

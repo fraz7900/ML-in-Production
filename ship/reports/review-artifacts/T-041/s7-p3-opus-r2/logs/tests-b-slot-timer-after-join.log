@@ -1,0 +1,26 @@
+FAULT APPLIED b-slot-timer-after-join
+FAULT APPLIED b-slot-timer-after-join
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › is not moved by a word about another request or call
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "noCall"
+
+      54 |     expect(phase([event(other)], waiting)).toBe("waiting");
+      55 |     expect(phase([{ type: "joined", callId: `call_${"U".repeat(22)}` }], joining)).toBe("joining");
+    > 56 |     expect(phase([timer("slot")], joining)).toBe("joining");
+         |                                             ^
+      57 |   });
+      58 |   it("starts the fast reads anew for each request", () => {
+      59 |     const done = run([ask, replied(req()), { ...read(req()), at: 70 } as Given], { ...ASK_IDLE(waiting.me), afterEndReads: 10 });
+
+      at Object.toBe (__tests__/askHolds.test.ts:56:45)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.704 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

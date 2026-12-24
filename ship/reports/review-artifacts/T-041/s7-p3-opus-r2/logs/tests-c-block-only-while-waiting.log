@@ -1,0 +1,34 @@
+FAULT APPLIED c-block-only-while-waiting
+FAULT APPLIED c-block-only-while-waiting
+FAIL __tests__/askLeaving.test.ts
+  ● rule 12: a block › over 'already open' sends nothing
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "effects": Array [],
+        "state": Object {
+    -     "phase": "none",
+    +     "phase": "refused",
+        },
+      }
+
+      141 |   it("over 'already open' sends nothing", () => {
+      142 |     const shown = run([ask, failed("create", "conflict"), listed(req())]).state;
+    > 143 |     expect(run([blocked(FRIEND)], shown)).toMatchObject({ effects: [], state: { phase: "none" } });
+          |                                           ^
+      144 |   });
+      145 | });
+      146 |
+
+      at Object.toMatchObject (__tests__/askLeaving.test.ts:143:43)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.866 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

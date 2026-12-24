@@ -1,0 +1,26 @@
+FAULT APPLIED d-before-at-each-post
+FAULT APPLIED d-before-at-each-post
+FAIL __tests__/askFixes.test.ts
+  ● 2161: the tap's own request, heard before a second POST, stays this tap's
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "notSent"
+
+      31 | it("2161: the tap's own request, heard before a second POST, stays this tap's", () => {
+      32 |   const done = run([ask, failedCreate("no_answer"), event(req()), timer("retry", 2), failedCreate("no_answer", 60), listed(req())]);
+    > 33 |   expect(done.state.phase).toBe("waiting");
+         |                            ^
+      34 | });
+      35 |
+      36 | describe("F-T-041-2151: a join that ends neither connected nor with a 403", () => {
+
+      at Object.toBe (__tests__/askFixes.test.ts:33:28)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.662 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

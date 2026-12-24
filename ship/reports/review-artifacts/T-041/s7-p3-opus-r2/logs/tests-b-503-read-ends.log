@@ -1,0 +1,26 @@
+FAULT APPLIED b-503-read-ends
+FAULT APPLIED b-503-read-ends
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › keeps waiting over a 503, and drops 'No connection' after a good read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      61 |   });
+      62 |   it("keeps waiting over a 503, and drops 'No connection' after a good read", () => {
+    > 63 |     expect(phase([timer("read", 5), failed("read", "server")], waiting)).toBe("waiting");
+         |                                                                          ^
+      64 |     expect(run([timer("read", 5), failed("read", "no_answer"), read(req())], waiting).state.offline).toBe(false);
+      65 |   });
+      66 |   it("forgets a ring that was declined", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:63:74)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.729 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

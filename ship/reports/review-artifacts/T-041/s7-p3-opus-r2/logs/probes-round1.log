@@ -1,0 +1,22 @@
+FAIL probes/round1.probe.test.ts
+  ● C. joining › without joined or joinRefused nothing leads out, and a new tap is swallowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "joining"
+
+      50 |     const later = run([timer("read", 600), timer("slot"), timer("list"), timer("retry"), timer("keyOld"), timer("leave"), { type: "online" },
+      51 |       { type: "foreground" }, event(yes), again(KEY2)], joining.state);
+    > 52 |     expect(later.state.phase).not.toBe("joining");
+         |                                   ^
+      53 |   });
+      54 |   it("one join for each request", () => {
+      55 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r2/probes/round1.probe.test.ts:52:35)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 18 passed, 19 total
+Snapshots:   0 total
+Time:        0.507 s, estimated 1 s
+Ran all test suites matching probes/round1.

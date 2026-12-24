@@ -1,0 +1,26 @@
+FAULT APPLIED c-close-of-not-sent-looks-for-nothing
+FAULT APPLIED c-close-of-not-sent-looks-for-nothing
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+    > 86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+         |                                                                                                                 ^
+      87 |     expect(count([ask, cancel, online], "readList")).toBe(0);
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:86:113)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.71 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

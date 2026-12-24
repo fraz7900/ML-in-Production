@@ -1,0 +1,33 @@
+FAULT APPLIED c-open-request-of-list-order
+FAULT APPLIED c-open-request-of-list-order
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › does not take a third person's request for the crossing one
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "phase": "refused",
+    -   "refusal": "conflict",
+    +   "phase": "none",
+    +   "refusal": null,
+      }
+
+      100 |   it("does not take a third person's request for the crossing one", () => {
+      101 |     const third = req({ requester: `acct_${"U".repeat(22)}`, recipient: waiting.me, id: OTHER });
+    > 102 |     expect(run([ask, failed("create", "conflict"), listed(third)]).state).toMatchObject({ phase: "refused", refusal: "conflict" });
+          |                                                                           ^
+      103 |   });
+      104 | });
+      105 |
+
+      at Object.toMatchObject (__tests__/askHolds.test.ts:102:75)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.864 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

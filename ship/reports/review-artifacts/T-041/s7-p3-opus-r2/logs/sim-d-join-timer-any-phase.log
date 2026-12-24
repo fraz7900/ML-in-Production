@@ -1,0 +1,26 @@
+FAULT APPLIED d-join-timer-any-phase
+FAIL __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    TypeError: Cannot read properties of undefined (reading 'id')
+
+      115 |       case "endCall": {
+      116 |         const row = rows.find((x) => x.callId === effect.callId)!;
+    > 117 |         only(`End ${row.id}`);
+          |                         ^
+      118 |         other(row, "an End");
+      119 |         endsOpen += 1;
+      120 |         http(() => { row.live = false; return { ok: 1 }; }, () => { endsOpen -= 1; give({ type: "ended", callId: row.callId }); });
+
+      at id (test-support/askSim.ts:117:25)
+          at Array.forEach (<anonymous>)
+      at forEach (test-support/askSim.ts:146:18)
+      at Object.give [as run] (test-support/askSim.ts:80:74)
+      at run (test-support/askSim.ts:176:10)
+      at Object.<anonymous> (__tests__/askSim.test.ts:7:54)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.716 s
+Ran all test suites matching __tests__/askSim.

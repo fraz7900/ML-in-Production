@@ -1,0 +1,26 @@
+FAULT APPLIED d-join-not-remembered
+FAULT APPLIED d-join-not-remembered
+FAIL __tests__/askWaiting.test.ts
+  ● rule 8: a yes counts, and is joined once › a refused join is the usual ending, and a second yes does not join again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "joining"
+
+      77 |   it("a refused join is the usual ending, and a second yes does not join again", () => {
+      78 |     const done = run([event(yes), { type: "joinOver", callId: CALL }, event(yes)], waiting);
+    > 79 |     expect(done.state.phase).toBe("noCall");
+         |                              ^
+      80 |     expect(of(done.all, "join")).toHaveLength(1);
+      81 |   });
+      82 |
+
+      at Object.toBe (__tests__/askWaiting.test.ts:79:30)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.816 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

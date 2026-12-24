@@ -1,0 +1,36 @@
+FAULT APPLIED c-online-while-cancelling
+FAULT APPLIED c-online-while-cancelling
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2153: online and foreground are remembered while something hangs › the same for the list, the POST and the cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    -     "type": "cancelRequest",
+    +     "delayMs": 1000,
+    +     "timer": "leave",
+    +     "type": "setTimer",
+        },
+      ]
+
+      124 |     expect(run([...unsure, online, failed("list", "no_answer")]).effects).toEqual([{ type: "readList" }]);
+      125 |     expect(of(run([ask, online, failedCreate("no_answer")]).effects, "post")).toHaveLength(1);
+    > 126 |     expect(run([ask, replied(req()), cancel, online, failed("cancel", "no_answer")]).effects).toEqual([{ type: "cancelRequest", requestId: ID }]);
+          |                                                                                               ^
+      127 |   });
+      128 | });
+      129 |
+
+      at Object.toEqual (__tests__/askFixes.test.ts:126:95)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.803 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

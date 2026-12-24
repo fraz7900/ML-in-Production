@@ -1,0 +1,26 @@
+FAULT APPLIED a-posts-while-posting
+FAULT APPLIED a-posts-while-posting
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › counts one create for one POST, and only an awaited one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      20 |     expect(of(run([ask, failedCreate("no_answer"), failedCreate("no_answer")]).all, "setTimer").filter((e) => e.timer === "retry")).toHaveLength(1);
+      21 |     expect(run([ask]).effects).toContainEqual({ type: "setTimer", timer: "quota0", delayMs: 60_000 });
+    > 22 |     expect(count([ask, timer("retry", 2)], "post")).toBe(1);
+         |                                                     ^
+      23 |     expect(count([ask, again], "post")).toBe(1);
+      24 |     expect(count([ask, failedCreate("no_answer"), again], "post")).toBe(1);
+      25 |     expect(count([ask, replied(req()), again], "post")).toBe(1);
+
+      at Object.toBe (__tests__/askHolds.test.ts:22:53)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.882 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

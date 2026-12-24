@@ -1,0 +1,26 @@
+FAULT APPLIED a-new-key-counts-old
+FAULT APPLIED a-new-key-counts-old
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › times a new key from its own first POST
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "sending"
+    Received: "unsure"
+
+      38 |     const fresh = run([...lost, failedCreate("no_answer"), timer("keyOld", 60), listed(), { ...retry, at: 61 }, listed()]);
+      39 |     expect(fresh.effects).toContainEqual({ type: "setTimer", timer: "keyOld", delayMs: 60_000 });
+    > 40 |     expect(phase([failedCreate("no_answer", 62)], fresh.state)).toBe("sending");
+         |                                                                 ^
+      41 |   });
+      42 |   it("says 'No connection' no longer once the server has answered", () => {
+      43 |     expect(run([...lost, failedCreate("server")]).state.offline).toBe(false);
+
+      at Object.toBe (__tests__/askHolds.test.ts:40:65)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.938 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

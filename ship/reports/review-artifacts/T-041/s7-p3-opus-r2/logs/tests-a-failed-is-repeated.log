@@ -1,0 +1,27 @@
+FAULT APPLIED a-failed-is-repeated
+FAULT APPLIED a-failed-is-repeated
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2144 and 2164 › a clock that jumps does not lift the limit of 6 a minute
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 6
+    Received length: 1
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}]
+
+      132 |     const tap = [ask, failed("create", "not_found")];
+      133 |     const jumped = run([...tap, ...tap, ...tap, ...tap, ...tap, ...tap, again(KEY2, 9_000)]);
+    > 134 |     expect(of(jumped.all, "post")).toHaveLength(6);
+          |                                    ^
+      135 |   });
+      136 |   it("a tap that waits for the old request says that there is no connection", () => {
+      137 |     const done = run([ask, replied(req()), cancel, failed("cancel", "no_answer"), again(KEY2, 1)]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:134:36)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        2.002 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

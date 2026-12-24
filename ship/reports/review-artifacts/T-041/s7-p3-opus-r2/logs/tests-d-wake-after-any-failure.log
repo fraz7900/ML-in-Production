@@ -1,0 +1,34 @@
+FAULT APPLIED d-wake-after-any-failure
+FAULT APPLIED d-wake-after-any-failure
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2153: online and foreground are remembered while something hangs › only a failure for no answer is repeated at once, and only while that one request hangs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "readOne",
+    +   },
+    + ]
+
+      115 |   it("only a failure for no answer is repeated at once, and only while that one request hangs", () => {
+      116 |     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given];
+    > 117 |     expect(of(run([...hung, failed("read", "server")]).effects, "readOne")).toEqual([]);
+          |                                                                             ^
+      118 |     const later = run([...hung, read(req()), timer("read", 20), failed("read", "no_answer")]);
+      119 |     expect(of(later.effects, "readOne")).toEqual([]);
+      120 |   });
+
+      at Object.toEqual (__tests__/askFixes.test.ts:117:77)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.851 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,34 @@
+FAULT APPLIED d-join-over-sends-end
+FAULT APPLIED d-join-over-sends-end
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      51 |     const over = run([{ type: "joinOver", callId: CALL }], joining.state);
+      52 |     expect(over.state.phase).toBe("noCall");
+    > 53 |     expect(of(over.all, "endCall")).toEqual([]);
+         |                                     ^
+      54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+      55 |   });
+      56 |   it("F-T-041-2152: one join for each request", () => {
+
+      at Object.toEqual (__tests__/askFixes.test.ts:53:37)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.841 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

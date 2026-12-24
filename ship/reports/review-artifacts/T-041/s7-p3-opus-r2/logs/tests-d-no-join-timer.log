@@ -1,0 +1,26 @@
+FAULT APPLIED d-no-join-timer
+FAULT APPLIED d-no-join-timer
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › has a safety timer of 25 s
+
+    expect(received).toContainEqual(expected) // deep equality
+
+    Expected value: {"delayMs": 25000, "timer": "join", "type": "setTimer"}
+    Received array: [{"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "name": "chai_lover", "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB", "type": "join"}]
+
+      38 |
+      39 |   it("has a safety timer of 25 s", () => {
+    > 40 |     expect(joining.effects).toContainEqual({ type: "setTimer", timer: "join", delayMs: 25_000 });
+         |                             ^
+      41 |   });
+      42 |   it("ends at that timer: the usual ending, one End, and a new tap works", () => {
+      43 |     const over = run([timer("join", 25)], joining.state);
+
+      at Object.toContainEqual (__tests__/askFixes.test.ts:40:29)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.749 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

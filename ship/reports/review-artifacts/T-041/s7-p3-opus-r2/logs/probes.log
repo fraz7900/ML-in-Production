@@ -1,0 +1,263 @@
+FAIL probes/round2.probe.test.ts
+  ● G. every POST of this phone was answered 'no', so nothing it finds can be its own (rule 10) › 429, the other phone's call heard by event, Try again after 60 s: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      15 |   const refused429 = [ask, failed("create", "rate_limited")];
+      16 |   it("429, the other phone's call heard by event, Try again after 60 s: the other phone's call is not joined", () => {
+    > 17 |     expect(of(run([...refused429, event(theirs), retry(61), listed(theirs)]).all, "join")).toEqual([]);
+         |                                                                                            ^
+      18 |   });
+      19 |   it("429, the other phone's request met by event, Try again at once, that POST lost, Cancel: no End", () => {
+      20 |     expect(of(run([...refused429, event(theirs), retry(5), failedCreate("no_answer"), cancel, listed(theirs)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:17:92)
+
+  ● G. every POST of this phone was answered 'no', so nothing it finds can be its own (rule 10) › 429, the other phone's request met by event, Try again at once, that POST lost, Cancel: no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      18 |   });
+      19 |   it("429, the other phone's request met by event, Try again at once, that POST lost, Cancel: no End", () => {
+    > 20 |     expect(of(run([...refused429, event(theirs), retry(5), failedCreate("no_answer"), cancel, listed(theirs)]).all, "endCall")).toEqual([]);
+         |                                                                                                                                 ^
+      21 |   });
+      22 |   const notSent = [ask, failedCreate("server"), timer("retry", 2), failedCreate("server")];
+      23 |   it("503 twice, 'not sent', the other phone's call heard by event, Close: that call is not ended", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:20:129)
+
+  ● G. every POST of this phone was answered 'no', so nothing it finds can be its own (rule 10) › 503 twice, 'not sent', the other phone's call heard by event, Close: that call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      22 |   const notSent = [ask, failedCreate("server"), timer("retry", 2), failedCreate("server")];
+      23 |   it("503 twice, 'not sent', the other phone's call heard by event, Close: that call is not ended", () => {
+    > 24 |     expect(of(run([...notSent, event(theirs), cancel, listed(theirs)]).all, "endCall")).toEqual([]);
+         |                                                                                         ^
+      25 |   });
+      26 |   it("503 twice, 'not sent', the other phone's call heard by event, Try again after 60 s: not joined", () => {
+      27 |     expect(of(run([...notSent, event(theirs), retry(61), listed(theirs)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:24:89)
+
+  ● G. every POST of this phone was answered 'no', so nothing it finds can be its own (rule 10) › 503 twice, 'not sent', the other phone's call heard by event, Try again after 60 s: not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      25 |   });
+      26 |   it("503 twice, 'not sent', the other phone's call heard by event, Try again after 60 s: not joined", () => {
+    > 27 |     expect(of(run([...notSent, event(theirs), retry(61), listed(theirs)]).all, "join")).toEqual([]);
+         |                                                                                         ^
+      28 |   });
+      29 | });
+      30 |
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:27:89)
+
+  ● H. End › a block during a join that was sent: the machine sends no End beside the controller's (plan 10, Joining 5)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      32 |   const joining = run([ask, replied(req()), event(yes)]);
+      33 |   it("a block during a join that was sent: the machine sends no End beside the controller's (plan 10, Joining 5)", () => {
+    > 34 |     expect(of(run([blocked, { type: "joinOver", callId: CALL }], joining.state).all, "endCall")).toEqual([]);
+         |                                                                                                  ^
+      35 |   });
+      36 |   it("Cancel during a join that was sent", () => {
+      37 |     expect(of(run([cancel, { type: "joinOver", callId: CALL }], joining.state).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:34:98)
+
+  ● H. End › Cancel during a join that was sent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      35 |   });
+      36 |   it("Cancel during a join that was sent", () => {
+    > 37 |     expect(of(run([cancel, { type: "joinOver", callId: CALL }], joining.state).all, "endCall")).toEqual([]);
+         |                                                                                                 ^
+      38 |   });
+      39 |   it("control: Cancel while the yes waits for a busy phone does end the call, once", () => {
+      40 |     const held = run([ask, replied(req()), slot("ringing"), event(yes), cancel, timer("slot", 10), timer("join", 25), ended]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:37:97)
+
+  ● H. End › without `ended` a new tap waits for ever: the only wait without a net of its own
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      54 |   it("without `ended` a new tap waits for ever: the only wait without a net of its own", () => {
+      55 |     const stuck = run([timer("join", 25), again(KEY2, 30), timer("retry", 60), timer("leave", 90), online, timer("list", 300), { type: "foreground", at: 600 } as Given], joining.state);
+    > 56 |     expect(of(stuck.all, "post")).toHaveLength(1);
+         |                                   ^
+      57 |   });
+      58 | });
+      59 |
+
+      at Object.toHaveLength (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:56:35)
+
+  ● I. a quick new tap after joinOver › does not go out while the controller's End has no answer (2162, the other way in)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "body": Object {
+    +       "idempotencyKey": "22222222-2222-4222-8222-222222222222",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+    +   },
+    + ]
+
+      61 |   it("does not go out while the controller's End has no answer (2162, the other way in)", () => {
+      62 |     const over = run([ask, replied(req()), event(yes), { type: "joinOver", callId: CALL }]);
+    > 63 |     expect(of(run([again(KEY2, 5)], over.state).effects, "post")).toEqual([]);
+         |                                                                   ^
+      64 |   });
+      65 | });
+      66 |
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:63:67)
+
+  ● J. small ones › online while a read of the old request and its cancel are both under way: one cancel at a time
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}, {"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}]
+
+      68 |   it("online while a read of the old request and its cancel are both under way: one cancel at a time", () => {
+      69 |     const done = run([ask, replied(req()), timer("read", 5), cancel, read(req()), timer("leave", 6)]);
+    > 70 |     expect(of(done.all, "cancelRequest")).toHaveLength(1);
+         |                                           ^
+      71 |   });
+      72 |   it("an old list's late answer does not decide about the new tap", () => {
+      73 |     // Conflict -> list 1 under way -> Cancel -> new tap, stored but unreadable -> list 2 -> list 1 answers first, empty.
+
+      at Object.toHaveLength (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:70:43)
+
+  ● J. small ones › an old list's late answer does not decide about the new tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      73 |     // Conflict -> list 1 under way -> Cancel -> new tap, stored but unreadable -> list 2 -> list 1 answers first, empty.
+      74 |     const done = run([ask, failed("create", "conflict"), cancel, again(KEY2, 1), failedCreate("unreadable", 2), listed(), listed(req({ id: `treq_${"V".repeat(22)}` }))]);
+    > 75 |     expect(done.state.phase).toBe("waiting");
+         |                              ^
+      76 |   });
+      77 |   it("control ID", () => { expect(ID).not.toBe(CALL); });
+      78 | });
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts:75:30)
+
+FAIL probes/round1.probe.test.ts
+  ● C. joining › without joined or joinRefused nothing leads out, and a new tap is swallowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "joining"
+
+      50 |     const later = run([timer("read", 600), timer("slot"), timer("list"), timer("retry"), timer("keyOld"), timer("leave"), { type: "online" },
+      51 |       { type: "foreground" }, event(yes), again(KEY2)], joining.state);
+    > 52 |     expect(later.state.phase).not.toBe("joining");
+         |                                   ^
+      53 |   });
+      54 |   it("one join for each request", () => {
+      55 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r2/probes/round1.probe.test.ts:52:35)
+
+Test Suites: 2 failed, 2 total
+Tests:       11 failed, 22 passed, 33 total
+Snapshots:   0 total
+Time:        1.158 s
+Ran all test suites matching probes.

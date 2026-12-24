@@ -1,0 +1,26 @@
+FAULT APPLIED d-quota-never-free
+FAULT APPLIED d-quota-never-free
+FAIL __tests__/askMachine.test.ts
+  ● rule 3: no network › the limit holds across taps
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      70 |     expect(delays(done.effects, "retry")).toEqual([10]);
+      71 |     // F-T-041-2144: the minute is counted by timers, so the first create's own timer frees its place.
+    > 72 |     expect(of(run([timer("quota0", 60), timer("retry", 60)], done.state).effects, "post")).toHaveLength(1);
+         |                                                                                            ^
+      73 |   });
+      74 | });
+      75 |
+
+      at Object.toHaveLength (__tests__/askMachine.test.ts:72:92)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.752 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

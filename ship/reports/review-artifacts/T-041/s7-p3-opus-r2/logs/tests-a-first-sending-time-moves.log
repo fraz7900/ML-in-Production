@@ -1,0 +1,80 @@
+FAULT APPLIED a-first-sending-time-moves
+FAULT APPLIED a-first-sending-time-moves
+FAIL __tests__/askFixes.test.ts
+  ● 2161: the tap's own request, heard before a second POST, stays this tap's
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "sending"
+
+      31 | it("2161: the tap's own request, heard before a second POST, stays this tap's", () => {
+      32 |   const done = run([ask, failedCreate("no_answer"), event(req()), timer("retry", 2), failedCreate("no_answer", 60), listed(req())]);
+    > 33 |   expect(done.state.phase).toBe("waiting");
+         |                            ^
+      34 | });
+      35 |
+      36 | describe("F-T-041-2151: a join that ends neither connected nor with a 403", () => {
+
+      at Object.toBe (__tests__/askFixes.test.ts:33:28)
+
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › lets an old key post nothing more
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "sending"
+
+      26 |   });
+      27 |   it("lets an old key post nothing more", () => {
+    > 28 |     expect(phase([...lost, failedCreate("server", 60)])).toBe("unsure");
+         |                                                          ^
+      29 |     expect(count([ask, failedCreate("no_answer"), { ...online, at: 61 }], "post")).toBe(1);
+      30 |     expect(phase([...lost, failedCreate("unreadable", 60), listed()])).toBe("noCall");
+      31 |   });
+
+      at Object.toBe (__tests__/askHolds.test.ts:28:58)
+
+FAIL __tests__/askMachine.test.ts
+  ● rule 2: 503 › try again with an old key reads the list first, then posts the new key
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+      Array [
+        Object {
+    -     "type": "readList",
+    +     "body": Object {
+    +       "idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+    +   },
+    +   Object {
+    +     "delayMs": 60000,
+    +     "timer": "quota2",
+    +     "type": "setTimer",
+        },
+      ]
+
+      47 |   it("try again with an old key reads the list first, then posts the new key", () => {
+      48 |     const tried = run([...twice, { type: "retry", key: KEY2, at: 61 }]);
+    > 49 |     expect(tried.effects).toEqual([{ type: "readList" }]);
+         |                           ^
+      50 |     expect(of(run([listed()], tried.state).effects, "post")[0]!.body.idempotencyKey).toBe(KEY2);
+      51 |     expect(run([listed(req())], tried.state).state.phase).toBe("waiting");
+      52 |   });
+
+      at Object.toEqual (__tests__/askMachine.test.ts:49:27)
+
+Test Suites: 3 failed, 2 passed, 5 total
+Tests:       3 failed, 105 passed, 108 total
+Snapshots:   0 total
+Time:        1.886 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

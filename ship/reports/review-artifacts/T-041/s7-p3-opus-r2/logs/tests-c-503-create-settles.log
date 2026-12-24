@@ -1,0 +1,26 @@
+FAULT APPLIED c-503-create-settles
+FAULT APPLIED c-503-create-settles
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list after a POST that ends in server
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      81 |   });
+      82 |   it.each(["server", "unreadable"] as const)("looks at the list after a POST that ends in %s", (kind) => {
+    > 83 |     expect(count([ask, cancel, failedCreate(kind)], "readList")).toBe(1);
+         |                                                                  ^
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+      86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+
+      at toBe (__tests__/askHolds.test.ts:83:66)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.886 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

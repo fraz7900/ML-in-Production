@@ -1,0 +1,26 @@
+FAULT APPLIED b-ring-mark-stays
+FAULT APPLIED b-ring-mark-stays
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › forgets a ring that was declined
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      65 |   });
+      66 |   it("forgets a ring that was declined", () => {
+    > 67 |     expect(phase([slot("ringing"), event(closed), slot("free"), slot("talking")], waiting)).toBe("noCall");
+         |                                                                                             ^
+      68 |   });
+      69 |   it("believes a known final word over the list", () => {
+      70 |     expect(phase([ask, failedCreate("no_answer"), event(closed), timer("keyOld", 60), listed(req())])).toBe("noCall");
+
+      at Object.toBe (__tests__/askHolds.test.ts:67:93)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.678 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

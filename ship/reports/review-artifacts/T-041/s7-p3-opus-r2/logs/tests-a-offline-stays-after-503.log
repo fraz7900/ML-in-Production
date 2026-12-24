@@ -1,0 +1,26 @@
+FAULT APPLIED a-offline-stays-after-503
+FAULT APPLIED a-offline-stays-after-503
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › says 'No connection' no longer once the server has answered
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      41 |   });
+      42 |   it("says 'No connection' no longer once the server has answered", () => {
+    > 43 |     expect(run([...lost, failedCreate("server")]).state.offline).toBe(false);
+         |                                                                  ^
+      44 |   });
+      45 | });
+      46 |
+
+      at Object.toBe (__tests__/askHolds.test.ts:43:66)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.915 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

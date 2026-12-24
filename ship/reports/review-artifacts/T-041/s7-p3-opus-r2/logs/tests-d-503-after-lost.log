@@ -1,0 +1,26 @@
+FAULT APPLIED d-503-after-lost
+FAULT APPLIED d-503-after-lost
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › two 503 do not say 'not sent' without a look at the list
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "notSent"
+
+      94 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      95 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+    > 96 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      97 |   });
+      98 |   it("leaving, POST lost once and then 429: the list is read", () => {
+      99 |     expect(of(run([...lost, cancel, failed("create", "rate_limited")]).all, "readList")).toHaveLength(1);
+
+      at Object.toBe (__tests__/askFixes.test.ts:96:30)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.927 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

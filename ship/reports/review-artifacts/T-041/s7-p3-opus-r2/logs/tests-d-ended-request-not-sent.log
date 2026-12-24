@@ -1,0 +1,26 @@
+FAULT APPLIED d-ended-request-not-sent
+FAULT APPLIED d-ended-request-not-sent
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a request known to have ended is not called 'not sent'
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "notSent"
+
+      104 |   it("a request known to have ended is not called 'not sent'", () => {
+      105 |     const done = run([ask, failedCreate("no_answer"), event(req({ status: "closed" })), timer("keyOld", 60), listed()]);
+    > 106 |     expect(done.state.phase).toBe("noCall");
+          |                              ^
+      107 |   });
+      108 | });
+      109 |
+
+      at Object.toBe (__tests__/askFixes.test.ts:106:30)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.947 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

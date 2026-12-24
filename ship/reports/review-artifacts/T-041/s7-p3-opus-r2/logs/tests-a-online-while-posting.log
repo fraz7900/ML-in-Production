@@ -1,0 +1,27 @@
+FAULT APPLIED a-online-while-posting
+FAULT APPLIED a-online-while-posting
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2153: online and foreground are remembered while something hangs › the same for the list, the POST and the cancel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      123 |     const unsure = [ask, failedCreate("no_answer"), timer("keyOld", 60)];
+      124 |     expect(run([...unsure, online, failed("list", "no_answer")]).effects).toEqual([{ type: "readList" }]);
+    > 125 |     expect(of(run([ask, online, failedCreate("no_answer")]).effects, "post")).toHaveLength(1);
+          |                                                                               ^
+      126 |     expect(run([ask, replied(req()), cancel, online, failed("cancel", "no_answer")]).effects).toEqual([{ type: "cancelRequest", requestId: ID }]);
+      127 |   });
+      128 | });
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:125:79)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.971 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

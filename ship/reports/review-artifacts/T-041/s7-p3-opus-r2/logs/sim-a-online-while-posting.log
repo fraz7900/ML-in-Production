@@ -1,0 +1,29 @@
+FAULT APPLIED a-online-while-posting
+FAIL __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Object {}
+    + Object {
+    +   "no end: still leaving": 67,
+    + }
+
+       6 |   const happened = new Map<string, number>();
+       7 |   for (let seed = 1; seed <= 400; seed += 1) simulate(seed, broken, happened);
+    >  8 |   expect(Object.fromEntries(broken)).toEqual({});
+         |                                      ^
+       9 |   // The runs must reach what the promises are about.
+      10 |   expect([...happened.keys()].sort()).toEqual(["End", "join", "notSent"]);
+      11 | });
+
+      at Object.toEqual (__tests__/askSim.test.ts:8:38)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.764 s
+Ran all test suites matching __tests__/askSim.

@@ -1,0 +1,56 @@
+FAULT APPLIED d-second-join-after-free
+FAULT APPLIED d-second-join-after-free
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › F-T-041-2152: one join for each request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      55 |   });
+      56 |   it("F-T-041-2152: one join for each request", () => {
+    > 57 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+         |                                                                                 ^
+      58 |   });
+      59 | });
+      60 |
+
+      at Object.toEqual (__tests__/askFixes.test.ts:57:81)
+
+FAIL __tests__/askWaiting.test.ts
+  ● rule 8: a yes counts, and is joined once › sends no second join when the phone turns busy before the join is done
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "name": "chai_lover", "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB", "type": "join"}]
+
+       96 |     const sent = run([event(yes), slot("ringing")], waiting);
+       97 |     expect(delays(sent.effects, "slot")).toEqual([]);
+    >  98 |     expect(of(run([slot("free")], sent.state).effects, "join")).toHaveLength(0);
+          |                                                                 ^
+       99 |   });
+      100 |
+      101 |   it("gives up when the phone stays busy: silent in a call, the usual ending under a ring", () => {
+
+      at Object.toHaveLength (__tests__/askWaiting.test.ts:98:65)
+
+
+Test Suites: 2 failed, 3 passed, 5 total
+Tests:       2 failed, 106 passed, 108 total
+Snapshots:   0 total
+Time:        1.859 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

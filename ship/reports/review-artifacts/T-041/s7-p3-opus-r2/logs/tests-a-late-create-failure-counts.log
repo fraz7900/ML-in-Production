@@ -1,0 +1,27 @@
+FAULT APPLIED a-late-create-failure-counts
+FAULT APPLIED a-late-create-failure-counts
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › counts one create for one POST, and only an awaited one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"delayMs": 2000, "timer": "retry", "type": "setTimer"}, {"delayMs": 4000, "timer": "retry", "type": "setTimer"}]
+
+      18 | describe("sending (2143)", () => {
+      19 |   it("counts one create for one POST, and only an awaited one", () => {
+    > 20 |     expect(of(run([ask, failedCreate("no_answer"), failedCreate("no_answer")]).all, "setTimer").filter((e) => e.timer === "retry")).toHaveLength(1);
+         |                                                                                                                                     ^
+      21 |     expect(run([ask]).effects).toContainEqual({ type: "setTimer", timer: "quota0", delayMs: 60_000 });
+      22 |     expect(count([ask, timer("retry", 2)], "post")).toBe(1);
+      23 |     expect(count([ask, again], "post")).toBe(1);
+
+      at Object.toHaveLength (__tests__/askHolds.test.ts:20:133)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.924 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

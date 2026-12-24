@@ -1,0 +1,26 @@
+FAULT APPLIED c-known-final-ignored
+FAULT APPLIED c-known-final-ignored
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › takes one answer for the POST it left, and believes what it knows
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      77 |   it("takes one answer for the POST it left, and believes what it knows", () => {
+      78 |     expect(count([ask, cancel, failedCreate("no_answer"), replied(yes)], "endCall")).toBe(0);
+    > 79 |     expect(count([ask, cancel, event(closed), replied(req())], "cancelRequest")).toBe(0);
+         |                                                                                  ^
+      80 |     expect(count([ask, cancel, failedCreate("no_answer"), event(closed), listed(req())], "cancelRequest")).toBe(0);
+      81 |   });
+      82 |   it.each(["server", "unreadable"] as const)("looks at the list after a POST that ends in %s", (kind) => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:79:82)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.758 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

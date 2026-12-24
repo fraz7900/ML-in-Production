@@ -1,0 +1,26 @@
+FAULT APPLIED a-limit-window-30s
+FAULT APPLIED a-limit-window-30s
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › counts one create for one POST, and only an awaited one
+
+    expect(received).toContainEqual(expected) // deep equality
+
+    Expected value: {"delayMs": 60000, "timer": "quota0", "type": "setTimer"}
+    Received array: [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"delayMs": 30000, "timer": "quota0", "type": "setTimer"}, {"delayMs": 60000, "timer": "keyOld", "type": "setTimer"}]
+
+      19 |   it("counts one create for one POST, and only an awaited one", () => {
+      20 |     expect(of(run([ask, failedCreate("no_answer"), failedCreate("no_answer")]).all, "setTimer").filter((e) => e.timer === "retry")).toHaveLength(1);
+    > 21 |     expect(run([ask]).effects).toContainEqual({ type: "setTimer", timer: "quota0", delayMs: 60_000 });
+         |                                ^
+      22 |     expect(count([ask, timer("retry", 2)], "post")).toBe(1);
+      23 |     expect(count([ask, again], "post")).toBe(1);
+      24 |     expect(count([ask, failedCreate("no_answer"), again], "post")).toBe(1);
+
+      at Object.toContainEqual (__tests__/askHolds.test.ts:21:32)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.875 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

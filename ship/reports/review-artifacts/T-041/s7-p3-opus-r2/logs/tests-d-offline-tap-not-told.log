@@ -1,0 +1,26 @@
+FAULT APPLIED d-offline-tap-not-told
+FAULT APPLIED d-offline-tap-not-told
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2144 and 2164 › a tap that waits for the old request says that there is no connection
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      136 |   it("a tap that waits for the old request says that there is no connection", () => {
+      137 |     const done = run([ask, replied(req()), cancel, failed("cancel", "no_answer"), again(KEY2, 1)]);
+    > 138 |     expect(done.state.offline).toBe(true);
+          |                                ^
+      139 |     expect(run([{ type: "reply", of: "cancel", request: req({ status: "closed" }) }], done.state).state.offline).toBe(false);
+      140 |   });
+      141 | });
+
+      at Object.toBe (__tests__/askFixes.test.ts:138:32)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.788 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

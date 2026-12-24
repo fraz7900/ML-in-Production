@@ -1,0 +1,81 @@
+a-old-key-503-says-not-sent: red 1: sending (2143) › lets an old key post nothing more
+a-posts-while-posting: red 1: sending (2143) › counts one create for one POST, and only an awaited one
+a-limit-window-30s: red 1: sending (2143) › counts one create for one POST, and only an awaited one
+a-late-create-failure-counts: red 1: sending (2143) › counts one create for one POST, and only an awaited one
+a-online-old-key-posts: red 1: sending (2143) › lets an old key post nothing more
+a-online-while-posting: red 1: F-T-041-2153: online and foreground are remembered while something hangs › the same for the list, the POST and the cancel
+a-first-sending-time-moves: red 3: 2161: the tap's own request, heard before a second POST, stays this tap's
+a-retry-offered-at-every-refusal: red 1: sending (2143) › offers 'Try again' after a 429 and not after a refusal, whose word it keeps
+a-retry-not-offered-at-429: red 1: sending (2143) › offers 'Try again' after a 429 and not after a refusal, whose word it keeps
+a-day-limit-as-failed: red 1: sending (2143) › offers 'Try again' after a 429 and not after a refusal, whose word it keeps
+a-ask-while-sending: red 1: sending (2143) › counts one create for one POST, and only an awaited one
+a-unreadable-old-is-lost: red 1: sending (2143) › lets an old key post nothing more
+a-ask-while-waiting: red 1: sending (2143) › counts one create for one POST, and only an awaited one
+a-new-key-not-timed: red 1: sending (2143) › times a new key from its own first POST
+a-failed-is-repeated: red 1: F-T-041-2144 and 2164 › a clock that jumps does not lift the limit of 6 a minute
+a-offline-stays-after-503: red 1: sending (2143) › says 'No connection' no longer once the server has answered
+a-new-key-counts-old: red 1: sending (2143) › times a new key from its own first POST
+b-foreground-does-not-read: red 1: waiting and the yes (2154) › reads at foreground alone
+b-late-read-of-another: red 1: waiting and the yes (2154) › is not moved by a word about another request or call
+b-joined-of-another-call: red 1: waiting and the yes (2154) › is not moved by a word about another request or call
+b-event-of-another: red 1: waiting and the yes (2154) › is not moved by a word about another request or call
+b-slot-timer-after-join: red 1: waiting and the yes (2154) › is not moved by a word about another request or call
+b-fast-reads-not-reset: red 1: waiting and the yes (2154) › starts the fast reads anew for each request
+b-final-by-create-forgotten: red 2: rule 7: a final word stays, whatever the order › accepted by event, a pending reply and a pending read, in every order
+b-offline-stays-after-read: red 1: waiting and the yes (2154) › keeps waiting over a 503, and drops 'No connection' after a good read
+b-ring-mark-stays: red 1: waiting and the yes (2154) › forgets a ring that was declined
+b-503-read-ends: red 1: waiting and the yes (2154) › keeps waiting over a 503, and drops 'No connection' after a good read
+b-list-found-final-ignored: red 1: waiting and the yes (2154) › believes a known final word over the list
+c-late-create-reply-of-new-tap: red 1: leaving and conflicts (2165) › takes one answer for the POST it left, and believes what it knows
+c-known-final-ignored: red 1: leaving and conflicts (2165) › takes one answer for the POST it left, and believes what it knows
+c-known-final-in-list-ignored: red 1: leaving and conflicts (2165) › takes one answer for the POST it left, and believes what it knows
+c-close-of-not-sent-looks-for-nothing: red 1: leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+c-second-list-while-reading: red 1: F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+c-cancel-429-is-done: red 1: leaving and conflicts (2165) › tries a cancel again after a 429, and after a 409 that left it pending
+c-cancel-404-goes-on: red 1: leaving and conflicts (2165) › is done at a 404, to the cancel or to the read
+c-read-404-goes-on: red 1: leaving and conflicts (2165) › is done at a 404, to the cancel or to the read
+c-online-while-cancelling: red 1: F-T-041-2153: online and foreground are remembered while something hangs › the same for the list, the POST and the cancel
+c-online-while-posting: red 1: leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+c-unreadable-create-settles: red 1: leaving and conflicts (2165) › looks at the list after a POST that ends in unreadable
+c-503-create-settles: red 1: leaving and conflicts (2165) › looks at the list after a POST that ends in server
+c-open-request-of-list-order: red 1: leaving and conflicts (2165) › does not take a third person's request for the crossing one
+c-block-only-while-waiting: red 1: rule 12: a block › over 'already open' sends nothing
+c-pending-after-409-forgets: red 1: leaving and conflicts (2165) › tries a cancel again after a 429, and after a 409 that left it pending
+c-list-failure-gives-up-at-once: red 1: rule 9: leaving › repeats that list read with the same pauses, and gives up after 120 s
+c-list-failure-never-gives-up: red 1: leaving and conflicts (2165) › gives a failing list up after 120 s
+d-list-not-remembered: red 3: F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+d-event-not-remembered: ALL GREEN
+d-before-empty: red 5: F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+d-before-at-each-post: red 1: 2161: the tap's own request, heard before a second POST, stays this tap's
+d-join-timer-10s: red 1: F-T-041-2151: a join that ends neither connected nor with a 403 › has a safety timer of 25 s
+d-no-join-timer: red 1: F-T-041-2151: a join that ends neither connected nor with a 403 › has a safety timer of 25 s
+d-join-timer-no-end: red 1: F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+d-join-timer-silent: red 1: F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+d-late-join-timer-ends-unsent: ALL GREEN
+d-join-over-silent: red 2: F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+d-join-timer-any-phase: red 2: F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+d-join-over-sends-end: red 1: F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+d-second-join-after-free: red 2: F-T-041-2151: a join that ends neither connected nor with a 403 › F-T-041-2152: one join for each request
+d-join-not-remembered: red 1: rule 8: a yes counts, and is joined once › a refused join is the usual ending, and a second yes does not join again
+d-ended-not-awaited: red 1: F-T-041-2162: a new tap waits until End is answered › does not go out in the same step as the End of the old call
+d-ended-of-any-call: red 1: F-T-041-2162: a new tap waits until End is answered › only the answer to that End lets it go
+d-429-after-lost: red 1: F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+d-503-after-lost: red 1: F-T-041-2141 and 2142: after a POST without an answer › two 503 do not say 'not sent' without a look at the list
+d-ended-request-not-sent: red 1: F-T-041-2141 and 2142: after a POST without an answer › a request known to have ended is not called 'not sent'
+d-leaving-429-after-lost: red 1: F-T-041-2141 and 2142: after a POST without an answer › leaving, POST lost once and then 429: the list is read
+d-before-not-asked-in-over: ALL GREEN
+d-over-any-request: ALL GREEN
+d-wake-forgets: red 3: F-T-041-2153: online and foreground are remembered while something hangs › online while a read hangs: the read goes out as soon as that one fails
+d-wake-though-nothing-hangs: ALL GREEN
+d-woken-stays: red 1: F-T-041-2153: online and foreground are remembered while something hangs › only a failure for no answer is repeated at once, and only while that one request hangs
+d-wake-after-any-failure: red 1: F-T-041-2153: online and foreground are remembered while something hangs › only a failure for no answer is repeated at once, and only while that one request hangs
+d-woken-twice: ALL GREEN
+d-leaving-failure-of-another: red 1: F-T-041-2163: a failure belongs to one request › a late failure of the old cancel does not read a request without an id
+d-read-failure-of-another: red 1: F-T-041-2163: a failure belongs to one request › a failure of another request's read changes nothing
+d-quota-never-free: red 1: rule 3: no network › the limit holds across taps
+d-quota-all-free: ALL GREEN
+d-quota-5: red 3: F-T-041-2144 and 2164 › a clock that jumps does not lift the limit of 6 a minute
+d-offline-tap-not-told: red 1: F-T-041-2144 and 2164 › a tap that waits for the old request says that there is no connection
+d-offline-tap-always: ALL GREEN
+d-offline-stays-while-leaving: red 1: F-T-041-2144 and 2164 › a tap that waits for the old request says that there is no connection
+d-leaving-failure-not-told: red 1: F-T-041-2144 and 2164 › a tap that waits for the old request says that there is no connection

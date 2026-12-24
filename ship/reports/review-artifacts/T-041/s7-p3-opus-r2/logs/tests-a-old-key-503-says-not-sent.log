@@ -1,0 +1,26 @@
+FAULT APPLIED a-old-key-503-says-not-sent
+FAULT APPLIED a-old-key-503-says-not-sent
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › lets an old key post nothing more
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "sending"
+
+      26 |   });
+      27 |   it("lets an old key post nothing more", () => {
+    > 28 |     expect(phase([...lost, failedCreate("server", 60)])).toBe("unsure");
+         |                                                          ^
+      29 |     expect(count([ask, failedCreate("no_answer"), { ...online, at: 61 }], "post")).toBe(1);
+      30 |     expect(phase([...lost, failedCreate("unreadable", 60), listed()])).toBe("noCall");
+      31 |   });
+
+      at Object.toBe (__tests__/askHolds.test.ts:28:58)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.827 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

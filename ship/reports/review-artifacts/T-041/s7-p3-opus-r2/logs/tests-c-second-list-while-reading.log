@@ -1,0 +1,27 @@
+FAULT APPLIED c-second-list-while-reading
+FAULT APPLIED c-second-list-while-reading
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"type": "readList"}, {"type": "readList"}]
+
+      90 |
+      91 |   it("a 429 leads to the list, and Close looks there", () => {
+    > 92 |     expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(1);
+         |                                                                                          ^
+      93 |   });
+      94 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      95 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:92:90)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.792 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,26 @@
+FAULT APPLIED b-list-found-final-ignored
+FAULT APPLIED b-list-found-final-ignored
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › believes a known final word over the list
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "waiting"
+
+      68 |   });
+      69 |   it("believes a known final word over the list", () => {
+    > 70 |     expect(phase([ask, failedCreate("no_answer"), event(closed), timer("keyOld", 60), listed(req())])).toBe("noCall");
+         |                                                                                                        ^
+      71 |   });
+      72 | });
+      73 |
+
+      at Object.toBe (__tests__/askHolds.test.ts:70:104)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.647 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

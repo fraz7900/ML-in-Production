@@ -1,0 +1,44 @@
+FAULT APPLIED d-join-over-silent
+FAULT APPLIED d-join-over-silent
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+      51 |     const over = run([{ type: "joinOver", callId: CALL }], joining.state);
+    > 52 |     expect(over.state.phase).toBe("noCall");
+         |                              ^
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+      54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+      55 |   });
+
+      at Object.toBe (__tests__/askFixes.test.ts:52:30)
+
+FAIL __tests__/askWaiting.test.ts
+  ● rule 8: a yes counts, and is joined once › a refused join is the usual ending, and a second yes does not join again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      77 |   it("a refused join is the usual ending, and a second yes does not join again", () => {
+      78 |     const done = run([event(yes), { type: "joinOver", callId: CALL }, event(yes)], waiting);
+    > 79 |     expect(done.state.phase).toBe("noCall");
+         |                              ^
+      80 |     expect(of(done.all, "join")).toHaveLength(1);
+      81 |   });
+      82 |
+
+      at Object.toBe (__tests__/askWaiting.test.ts:79:30)
+
+
+Test Suites: 2 failed, 3 passed, 5 total
+Tests:       2 failed, 106 passed, 108 total
+Snapshots:   0 total
+Time:        1.758 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

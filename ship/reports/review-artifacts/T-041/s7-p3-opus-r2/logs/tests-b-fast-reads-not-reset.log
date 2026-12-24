@@ -1,0 +1,26 @@
+FAULT APPLIED b-fast-reads-not-reset
+FAULT APPLIED b-fast-reads-not-reset
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › starts the fast reads anew for each request
+
+    expect(received).toContainEqual(expected) // deep equality
+
+    Expected value: {"delayMs": 2000, "timer": "read", "type": "setTimer"}
+    Received array: [{"delayMs": 10000, "timer": "read", "type": "setTimer"}]
+
+      58 |   it("starts the fast reads anew for each request", () => {
+      59 |     const done = run([ask, replied(req()), { ...read(req()), at: 70 } as Given], { ...ASK_IDLE(waiting.me), afterEndReads: 10 });
+    > 60 |     expect(done.effects).toContainEqual({ type: "setTimer", timer: "read", delayMs: 2_000 });
+         |                          ^
+      61 |   });
+      62 |   it("keeps waiting over a 503, and drops 'No connection' after a good read", () => {
+      63 |     expect(phase([timer("read", 5), failed("read", "server")], waiting)).toBe("waiting");
+
+      at Object.toContainEqual (__tests__/askHolds.test.ts:60:26)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.771 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,63 @@
+FAULT APPLIED d-quota-5
+FAULT APPLIED d-quota-5
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2144 and 2164 › a clock that jumps does not lift the limit of 6 a minute
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 6
+    Received length: 5
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}]
+
+      132 |     const tap = [ask, failed("create", "not_found")];
+      133 |     const jumped = run([...tap, ...tap, ...tap, ...tap, ...tap, ...tap, again(KEY2, 9_000)]);
+    > 134 |     expect(of(jumped.all, "post")).toHaveLength(6);
+          |                                    ^
+      135 |   });
+      136 |   it("a tap that waits for the old request says that there is no connection", () => {
+      137 |     const done = run([ask, replied(req()), cancel, failed("cancel", "no_answer"), again(KEY2, 1)]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:134:36)
+
+FAIL __tests__/askMachine.test.ts
+  ● rule 3: no network › pauses 2, 4, 8, 8 s, repeats at online, and sends at most 6 a minute
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 6
+    Received length: 5
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}]
+
+      59 |     expect(delays(run(five).all, "retry")).toEqual([2, 4, 8, 8, 8]);
+      60 |     const done = run([...five, { type: "online", at: 23 }, lost, { type: "online", at: 24 }]);
+    > 61 |     expect(of(done.all, "post")).toHaveLength(6);
+         |                                  ^
+      62 |     expect(done.state).toMatchObject({ phase: "sending", offline: true });
+      63 |   });
+      64 |
+
+      at Object.toHaveLength (__tests__/askMachine.test.ts:61:34)
+
+  ● rule 3: no network › the limit holds across taps
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 6
+    Received length: 5
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}]
+
+      66 |     const tap: Given[] = [ask, { type: "failed", of: "create", failure: { kind: "refused", word: "not_available" } }];
+      67 |     const done = run([...tap, ...tap, ...tap, ...tap, ...tap, ...tap, ask]);
+    > 68 |     expect(of(done.all, "post")).toHaveLength(6);
+         |                                  ^
+      69 |     // The seventh tap is only held back: its first send goes out when the minute allows it.
+      70 |     expect(delays(done.effects, "retry")).toEqual([10]);
+      71 |     // F-T-041-2144: the minute is counted by timers, so the first create's own timer frees its place.
+
+      at Object.toHaveLength (__tests__/askMachine.test.ts:68:34)
+
+Test Suites: 2 failed, 3 passed, 5 total
+Tests:       3 failed, 105 passed, 108 total
+Snapshots:   0 total
+Time:        1.822 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

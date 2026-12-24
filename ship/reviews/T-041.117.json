@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "e05d02ace407cc1021762a93b767681d2bdc51ba",
+  "base": "21df3ae1728875610d30b0aeebd9785898ff00db",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "7e1714a5-f990-4424-b007-d503ddc00d6f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:42:44.524983+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P3e, round 2 (delta 21df3ae1..e05d02ac, 319 changed lines), read and run at e05d02ac: no BLOCKER, no MAJOR, 2 MINOR (F-T-041-2254, 2255, both new). The change in askMachine.ts is a comment only, as the text says. All 45 faults of round 1 that still have a counterpart turn one of the unit tests red. The simulation gives the same result each time, takes about 0.1 s for its 400 runs, and is clean on 30000 other seeds too; by itself it notices 4 of those 45 faults and 8 of my 36 in what P3d added, so it is a second net beside the unit tests and not in their place. P4 can be built from the list except for four points around the join and the End (2254).",
+    "findings": [
+      {
+        "id": "F-T-041-2254",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 13,
+        "title": "The list for P4 leaves four points open around the join and the End",
+        "evidence": "[missing context] Read as somebody who builds P4 from it, beside plan 10 'Joining' and the call controller of P2c. (1) `ended`: 'at 200, at 503, or after 10 s without an answer'. Nothing for a 401, 404, 409 or 429, nor for a network that fails at once. Taken by the letter, `ended` never comes then, and this is the only wait of the machine without a net of its own: every later 'Ask' stays at 'Sending your request…' until the app restarts. Better: at any answer or failure, at the latest after 10 s. (2) A join that ends before `joinPractice` returned true: P4 first reads the call, and that read can fail or say `ended`. The list knows only 'after true' and 'after false, neither word'. P2c tells `onOver` also when it returns false for an ended call, against 'after false, neither word'. Without a word the asker looks at 'Connecting' for 25 s, and then an End goes out for nothing. (3) `over` with `blocked` true: the caller shows no text (plan, Joining 6). The list knows only `joinOver`, which gives 'No practice call this time'. If P4 hands in `blocked` first, the screen is right and the machine sends one End, which the controller does not send in that case; that contradicts 'only by the 25 s timer', but does no harm. (4) `endCall` while P4 is still trying to join (the 10 s decided for a busy phone) must stop the trying. Not counted here, because decided for P4: the retry after false, and sign-out, where point 8 still says the opposite.",
+        "test": "Read: askMachine.ts 11 to 27, the plan's 'Joining' 1, 5 and 6, CallController.ts of agent/T-041-s7-p2c-end-and-name (joinPractice, retire). data/t041-s7-p3-opus-r2/probes/round2.probe.test.ts, H: 'without `ended` a new tap waits for ever' (red), 'a block during a join' (red: shows the one End of point 3). Fix: four lines in the list, best with P4.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2255",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askFixes.test.ts",
+        "line": 45,
+        "title": "6 of my 36 faults in what P3d added leave all tests green, the simulation included",
+        "evidence": "[ordinary mistake] The most important: a late `join` timer of an earlier join ends the call of the next request while that one still waits for a busy phone (possible with a right runtime: a join over after one second, a new tap, a yes during a ring). The others: any known final word, also of another request or one met before the tap, turns 'not sent' into the usual ending (two faults); `online` is remembered although nothing hangs; it is repeated without end while the network stays away; an ordinary tap keeps 'No connection' from an earlier one. The code is right in all of them. The simulation cannot see 2252 either, because in its model the call is gone in the moment of `joinOver`.",
+        "test": "data/t041-s7-p3-opus-r2/faults.cjs: d-late-join-timer-ends-unsent, d-over-any-request, d-before-not-asked-in-over, d-wake-though-nothing-hangs, d-woken-twice, d-offline-tap-always; logs/faults-tests.txt, logs/faults-sim.txt. (d-event-not-remembered is green too, but changes nothing: `current` remembers the event as well.)",
+        "decision": null
+      }
+    ]
+  }
+}

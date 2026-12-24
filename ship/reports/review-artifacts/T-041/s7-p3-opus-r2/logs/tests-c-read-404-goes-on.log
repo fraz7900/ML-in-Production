@@ -1,0 +1,26 @@
+FAULT APPLIED c-read-404-goes-on
+FAULT APPLIED c-read-404-goes-on
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › is done at a 404, to the cancel or to the read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      93 |   it("is done at a 404, to the cancel or to the read", () => {
+      94 |     expect(count([failed("cancel", "not_found"), online], "cancelRequest", left)).toBe(0);
+    > 95 |     expect(count([failed("cancel", "conflict"), failed("read", "not_found", ID), timer("leave", 1)], "cancelRequest", left)).toBe(0);
+         |                                                                                                                              ^
+      96 |   });
+      97 |   it("gives a failing list up after 120 s", () => {
+      98 |     expect(count([ask, cancel, failedCreate("no_answer"), { ...failed("list", "no_answer"), at: 121 } as Given, again], "post")).toBe(2);
+
+      at Object.toBe (__tests__/askHolds.test.ts:95:126)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.858 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

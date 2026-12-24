@@ -1,0 +1,26 @@
+FAULT APPLIED a-new-key-not-timed
+FAULT APPLIED a-new-key-not-timed
+FAIL __tests__/askHolds.test.ts
+  ● sending (2143) › times a new key from its own first POST
+
+    expect(received).toContainEqual(expected) // deep equality
+
+    Expected value: {"delayMs": 60000, "timer": "keyOld", "type": "setTimer"}
+    Received array: [{"body": {"idempotencyKey": "22222222-2222-4222-8222-222222222222", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"delayMs": 60000, "timer": "quota2", "type": "setTimer"}]
+
+      37 |   it("times a new key from its own first POST", () => {
+      38 |     const fresh = run([...lost, failedCreate("no_answer"), timer("keyOld", 60), listed(), { ...retry, at: 61 }, listed()]);
+    > 39 |     expect(fresh.effects).toContainEqual({ type: "setTimer", timer: "keyOld", delayMs: 60_000 });
+         |                           ^
+      40 |     expect(phase([failedCreate("no_answer", 62)], fresh.state)).toBe("sending");
+      41 |   });
+      42 |   it("says 'No connection' no longer once the server has answered", () => {
+
+      at Object.toContainEqual (__tests__/askHolds.test.ts:39:27)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        2.013 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

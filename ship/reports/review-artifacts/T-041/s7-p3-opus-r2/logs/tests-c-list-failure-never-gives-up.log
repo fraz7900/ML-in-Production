@@ -1,0 +1,26 @@
+FAULT APPLIED c-list-failure-never-gives-up
+FAULT APPLIED c-list-failure-never-gives-up
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › gives a failing list up after 120 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+       96 |   });
+       97 |   it("gives a failing list up after 120 s", () => {
+    >  98 |     expect(count([ask, cancel, failedCreate("no_answer"), { ...failed("list", "no_answer"), at: 121 } as Given, again], "post")).toBe(2);
+          |                                                                                                                                  ^
+       99 |   });
+      100 |   it("does not take a third person's request for the crossing one", () => {
+      101 |     const third = req({ requester: `acct_${"U".repeat(22)}`, recipient: waiting.me, id: OTHER });
+
+      at Object.toBe (__tests__/askHolds.test.ts:98:130)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.87 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

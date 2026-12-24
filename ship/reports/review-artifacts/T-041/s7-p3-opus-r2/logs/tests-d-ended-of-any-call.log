@@ -1,0 +1,40 @@
+FAULT APPLIED d-ended-of-any-call
+FAULT APPLIED d-ended-of-any-call
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2162: a new tap waits until End is answered › only the answer to that End lets it go
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "body": Object {
+    +       "idempotencyKey": "22222222-2222-4222-8222-222222222222",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+    +   },
+    + ]
+
+      71 |   it("only the answer to that End lets it go", () => {
+      72 |     const said = run([event(yes)], left.state).state;
+    > 73 |     expect(of(run([{ type: "online" }, { type: "ended", callId: `call_${"U".repeat(22)}` }], said).all, "post")).toEqual([]);
+         |                                                                                                                  ^
+      74 |   });
+      75 | });
+      76 |
+
+      at Object.toEqual (__tests__/askFixes.test.ts:73:114)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        2.024 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

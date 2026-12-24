@@ -1,0 +1,81 @@
+a-limit-window-30s: red 1: more than 6 creates a minute @14
+a-online-old-key-posts: ALL GREEN
+a-online-while-posting: red 1: no end: still leaving @67
+a-late-create-failure-counts: ALL GREEN
+a-posts-while-posting: red 1: no end: sending @2 | no end: still leaving @2
+a-old-key-503-says-not-sent: ALL GREEN
+a-first-sending-time-moves: ALL GREEN
+a-retry-offered-at-every-refusal: ALL GREEN
+a-retry-not-offered-at-429: ALL GREEN
+a-day-limit-as-failed: ALL GREEN
+a-unreadable-old-is-lost: ALL GREEN
+a-ask-while-sending: ALL GREEN
+a-failed-is-repeated: ALL GREEN
+a-new-key-counts-old: ALL GREEN
+a-ask-while-waiting: ALL GREEN
+a-offline-stays-after-503: ALL GREEN
+a-new-key-not-timed: ALL GREEN
+b-foreground-does-not-read: ALL GREEN
+b-late-read-of-another: ALL GREEN
+b-event-of-another: red 1: a join of the other phone's request @108 | an End of the other phone's request @240
+b-joined-of-another-call: ALL GREEN
+b-fast-reads-not-reset: ALL GREEN
+b-slot-timer-after-join: ALL GREEN
+b-final-by-create-forgotten: ALL GREEN
+b-offline-stays-after-read: ALL GREEN
+b-ring-mark-stays: ALL GREEN
+b-503-read-ends: ALL GREEN
+b-list-found-final-ignored: ALL GREEN
+c-late-create-reply-of-new-tap: ALL GREEN
+c-known-final-ignored: ALL GREEN
+c-known-final-in-list-ignored: ALL GREEN
+c-close-of-not-sent-looks-for-nothing: ALL GREEN
+c-second-list-while-reading: ALL GREEN
+c-cancel-429-is-done: ALL GREEN
+c-read-404-goes-on: ALL GREEN
+c-cancel-404-goes-on: ALL GREEN
+c-online-while-cancelling: ALL GREEN
+c-online-while-posting: ALL GREEN
+c-503-create-settles: ALL GREEN
+c-unreadable-create-settles: ALL GREEN
+c-open-request-of-list-order: ALL GREEN
+c-block-only-while-waiting: ALL GREEN
+c-list-failure-gives-up-at-once: ALL GREEN
+c-list-failure-never-gives-up: ALL GREEN
+d-list-not-remembered: red 1: a cancel of the other phone's request @262
+c-pending-after-409-forgets: ALL GREEN
+d-event-not-remembered: ALL GREEN
+d-before-empty: red 1: a cancel of the other phone's request @262
+d-before-at-each-post: ALL GREEN
+d-join-timer-10s: ALL GREEN
+d-no-join-timer: red 1: no end: joining @42
+d-join-timer-silent: ALL GREEN
+d-join-timer-no-end: ALL GREEN
+d-late-join-timer-ends-unsent: ALL GREEN
+d-join-timer-any-phase: red 1: 
+d-join-over-sends-end: ALL GREEN
+d-join-over-silent: ALL GREEN
+d-join-not-remembered: ALL GREEN
+d-second-join-after-free: red 1: twice: join @17
+d-ended-not-awaited: red 1: a POST while an End has no answer @9
+d-ended-of-any-call: ALL GREEN
+d-429-after-lost: ALL GREEN
+d-503-after-lost: ALL GREEN
+d-leaving-429-after-lost: ALL GREEN
+d-ended-request-not-sent: ALL GREEN
+d-before-not-asked-in-over: ALL GREEN
+d-over-any-request: ALL GREEN
+d-wake-though-nothing-hangs: ALL GREEN
+d-wake-after-any-failure: ALL GREEN
+d-wake-forgets: ALL GREEN
+d-woken-stays: ALL GREEN
+d-woken-twice: ALL GREEN
+d-read-failure-of-another: ALL GREEN
+d-leaving-failure-of-another: ALL GREEN
+d-quota-never-free: red 1: no end: sending @1
+d-quota-all-free: red 1: more than 6 creates a minute @25
+d-offline-tap-not-told: ALL GREEN
+d-quota-5: ALL GREEN
+d-offline-tap-always: ALL GREEN
+d-offline-stays-while-leaving: ALL GREEN
+d-leaving-failure-not-told: ALL GREEN

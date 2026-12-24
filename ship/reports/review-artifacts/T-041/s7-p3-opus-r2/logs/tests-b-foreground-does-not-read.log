@@ -1,0 +1,26 @@
+FAULT APPLIED b-foreground-does-not-read
+FAULT APPLIED b-foreground-does-not-read
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › reads at foreground alone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      47 | describe("waiting and the yes (2154)", () => {
+      48 |   it("reads at foreground alone", () => {
+    > 49 |     expect(count([{ type: "foreground" }], "readOne", waiting)).toBe(1);
+         |                                                                 ^
+      50 |   });
+      51 |   it("is not moved by a word about another request or call", () => {
+      52 |     const other = req({ id: OTHER, status: "closed" });
+
+      at Object.toBe (__tests__/askHolds.test.ts:49:65)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        2.028 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,89 @@
+FAULT APPLIED d-wake-forgets
+FAULT APPLIED d-wake-forgets
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2153: online and foreground are remembered while something hangs › online while a read hangs: the read goes out as soon as that one fails
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    -     "type": "readOne",
+    +     "delayMs": 10000,
+    +     "timer": "read",
+    +     "type": "setTimer",
+        },
+      ]
+
+      111 |   it.each(["online", "foreground"] as const)("%s while a read hangs: the read goes out as soon as that one fails", (type) => {
+      112 |     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { ...failed("read", "no_answer"), at: 15 } as Given]);
+    > 113 |     expect(done.effects).toEqual([{ type: "readOne", requestId: ID }]);
+          |                          ^
+      114 |   });
+      115 |   it("only a failure for no answer is repeated at once, and only while that one request hangs", () => {
+      116 |     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given];
+
+      at toEqual (__tests__/askFixes.test.ts:113:26)
+
+  ● F-T-041-2153: online and foreground are remembered while something hangs › foreground while a read hangs: the read goes out as soon as that one fails
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    -     "type": "readOne",
+    +     "delayMs": 10000,
+    +     "timer": "read",
+    +     "type": "setTimer",
+        },
+      ]
+
+      111 |   it.each(["online", "foreground"] as const)("%s while a read hangs: the read goes out as soon as that one fails", (type) => {
+      112 |     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { ...failed("read", "no_answer"), at: 15 } as Given]);
+    > 113 |     expect(done.effects).toEqual([{ type: "readOne", requestId: ID }]);
+          |                          ^
+      114 |   });
+      115 |   it("only a failure for no answer is repeated at once, and only while that one request hangs", () => {
+      116 |     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given];
+
+      at toEqual (__tests__/askFixes.test.ts:113:26)
+
+  ● F-T-041-2153: online and foreground are remembered while something hangs › the same for the list, the POST and the cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "list",
+    +     "type": "setTimer",
+        },
+      ]
+
+      122 |     const online: Given = { type: "online" };
+      123 |     const unsure = [ask, failedCreate("no_answer"), timer("keyOld", 60)];
+    > 124 |     expect(run([...unsure, online, failed("list", "no_answer")]).effects).toEqual([{ type: "readList" }]);
+          |                                                                           ^
+      125 |     expect(of(run([ask, online, failedCreate("no_answer")]).effects, "post")).toHaveLength(1);
+      126 |     expect(run([ask, replied(req()), cancel, online, failed("cancel", "no_answer")]).effects).toEqual([{ type: "cancelRequest", requestId: ID }]);
+      127 |   });
+
+      at Object.toEqual (__tests__/askFixes.test.ts:124:75)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       3 failed, 105 passed, 108 total
+Snapshots:   0 total
+Time:        1.724 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

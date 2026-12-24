@@ -1,0 +1,34 @@
+FAULT APPLIED d-leaving-failure-of-another
+FAULT APPLIED d-leaving-failure-of-another
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2163: a failure belongs to one request › a late failure of the old cancel does not read a request without an id
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": null,
+    +     "type": "readOne",
+    +   },
+    + ]
+
+      78 |   it("a late failure of the old cancel does not read a request without an id", () => {
+      79 |     const done = run([ask, replied(req()), cancel, event(req({ status: "closed" })), again(KEY2, 1), cancel, failed("cancel", "conflict")]);
+    > 80 |     expect(of(done.all, "readOne")).toEqual([]);
+         |                                     ^
+      81 |   });
+      82 |   it("a failure of another request's read changes nothing", () => {
+      83 |     const waiting = run([ask, replied(req()), timer("read", 5)]).state;
+
+      at Object.toEqual (__tests__/askFixes.test.ts:80:37)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.678 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

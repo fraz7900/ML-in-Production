@@ -1,0 +1,40 @@
+FAULT APPLIED d-ended-not-awaited
+FAULT APPLIED d-ended-not-awaited
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2162: a new tap waits until End is answered › does not go out in the same step as the End of the old call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "body": Object {
+    +       "idempotencyKey": "22222222-2222-4222-8222-222222222222",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+    +   },
+    + ]
+
+      65 |     const said = run([event(yes)], left.state);
+      66 |     expect(of(said.effects, "endCall")).toHaveLength(1);
+    > 67 |     expect(of(said.effects, "post")).toEqual([]);
+         |                                      ^
+      68 |     expect(of(run([event(yes), { type: "online" }], said.state).all, "endCall")).toEqual([]);
+      69 |     expect(of(run([{ type: "ended", callId: CALL }], said.state).effects, "post")).toHaveLength(1);
+      70 |   });
+
+      at Object.toEqual (__tests__/askFixes.test.ts:67:38)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.853 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

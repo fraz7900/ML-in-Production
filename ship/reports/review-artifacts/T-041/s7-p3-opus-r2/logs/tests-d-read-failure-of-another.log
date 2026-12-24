@@ -1,0 +1,42 @@
+FAULT APPLIED d-read-failure-of-another
+FAULT APPLIED d-read-failure-of-another
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2163: a failure belongs to one request › a failure of another request's read changes nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -22,12 +22,12 @@
+        "joinTried": Array [],
+        "leaving": null,
+        "listTries": 0,
+        "me": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+        "offline": false,
+    -   "phase": "waiting",
+    -   "reading": true,
+    +   "phase": "noCall",
+    +   "reading": false,
+        "refusal": null,
+        "request": Object {
+          "createdAt": "2026-12-16T12:00:00.000Z",
+          "expiresAt": "2026-12-16T12:01:00.000Z",
+          "id": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+
+      82 |   it("a failure of another request's read changes nothing", () => {
+      83 |     const waiting = run([ask, replied(req()), timer("read", 5)]).state;
+    > 84 |     expect(run([failed("read", "not_found", `treq_${"U".repeat(22)}`)], waiting).state).toBe(waiting);
+         |                                                                                         ^
+      85 |   });
+      86 | });
+      87 |
+
+      at Object.toBe (__tests__/askFixes.test.ts:84:89)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.806 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

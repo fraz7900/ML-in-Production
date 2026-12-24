@@ -1,0 +1,87 @@
+FAULT APPLIED d-list-not-remembered
+FAULT APPLIED d-list-not-remembered
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "cancelRequest",
+    +   },
+    + ]
+
+      11 |
+      12 |   it("cancel: the other phone's request is not cancelled", () => {
+    > 13 |     expect(of(run([...met, cancel, listed(req())]).all, "cancelRequest")).toEqual([]);
+         |                                                                           ^
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+      16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:13:75)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › end: the other phone's running call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+    > 16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                   ^
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+      19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:16:67)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › join: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+    > 19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                             ^
+      20 |   });
+      21 |   it("one End: a call this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:19:77)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       3 failed, 105 passed, 108 total
+Snapshots:   0 total
+Time:        1.758 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

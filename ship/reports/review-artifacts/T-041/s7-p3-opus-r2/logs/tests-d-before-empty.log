@@ -1,0 +1,122 @@
+FAULT APPLIED d-before-empty
+FAULT APPLIED d-before-empty
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "cancelRequest",
+    +   },
+    + ]
+
+      11 |
+      12 |   it("cancel: the other phone's request is not cancelled", () => {
+    > 13 |     expect(of(run([...met, cancel, listed(req())]).all, "cancelRequest")).toEqual([]);
+         |                                                                           ^
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+      16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:13:75)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › end: the other phone's running call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+    > 16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                   ^
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+      19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:16:67)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › join: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+    > 19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                             ^
+      20 |   });
+      21 |   it("one End: a call this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:19:77)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › an id learned while a tap waits is not that tap's
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "type": "endCall"}, {"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "type": "endCall"}]
+
+      25 |   it("an id learned while a tap waits is not that tap's", () => {
+      26 |     const waited = [ask, replied(req()), cancel, again(KEY2, 1), event(yes), { type: "ended", callId: CALL } as Given];
+    > 27 |     expect(of(run([...waited, failedCreate("no_answer"), cancel, listed(yes)]).all, "endCall")).toHaveLength(1);
+         |                                                                                                 ^
+      28 |   });
+      29 | });
+      30 |
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:27:97)
+
+FAIL __tests__/askMachine.test.ts
+  ● rule 4:what the list says when the app is unsure › does not take a request this run had met before the tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "waiting"
+
+       97 |   it("does not take a request this run had met before the tap", () => {
+       98 |     const old = run([event(req()), ask, failedCreate("no_answer"), timer("keyOld", 60), listed(req())]);
+    >  99 |     expect(old.state.phase).toBe("notSent");
+          |                             ^
+      100 |   });
+      101 |
+      102 |   it("after an unreadable reply an empty list is the usual ending, never 'not sent'", () => {
+
+      at Object.toBe (__tests__/askMachine.test.ts:99:29)
+
+Test Suites: 2 failed, 3 passed, 5 total
+Tests:       5 failed, 103 passed, 108 total
+Snapshots:   0 total
+Time:        1.816 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,34 @@
+FAULT APPLIED d-woken-stays
+FAULT APPLIED d-woken-stays
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2153: online and foreground are remembered while something hangs › only a failure for no answer is repeated at once, and only while that one request hangs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "readOne",
+    +   },
+    + ]
+
+      117 |     expect(of(run([...hung, failed("read", "server")]).effects, "readOne")).toEqual([]);
+      118 |     const later = run([...hung, read(req()), timer("read", 20), failed("read", "no_answer")]);
+    > 119 |     expect(of(later.effects, "readOne")).toEqual([]);
+          |                                          ^
+      120 |   });
+      121 |   it("the same for the list, the POST and the cancel", () => {
+      122 |     const online: Given = { type: "online" };
+
+      at Object.toEqual (__tests__/askFixes.test.ts:119:42)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.692 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

@@ -1,0 +1,26 @@
+FAULT APPLIED c-cancel-429-is-done
+FAULT APPLIED c-cancel-429-is-done
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › tries a cancel again after a 429, and after a 409 that left it pending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+    > 90 |     expect(count([failed("cancel", "rate_limited"), timer("leave", 1)], "cancelRequest", left)).toBe(1);
+         |                                                                                                 ^
+      91 |     expect(count([failed("cancel", "conflict"), read(req()), timer("leave", 1)], "cancelRequest", left)).toBe(1);
+      92 |   });
+      93 |   it("is done at a 404, to the cancel or to the read", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:90:97)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.792 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

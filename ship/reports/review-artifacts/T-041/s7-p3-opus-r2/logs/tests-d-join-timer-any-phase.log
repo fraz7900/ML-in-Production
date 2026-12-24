@@ -1,0 +1,59 @@
+FAULT APPLIED d-join-timer-any-phase
+FAULT APPLIED d-join-timer-any-phase
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      45 |     expect(over.effects).toEqual([{ type: "endCall", callId: CALL }]);
+      46 |     const later = run([timer("join", 26), { type: "ended", callId: CALL }, again(KEY2, 27)], over.state);
+    > 47 |     expect(of(later.all, "endCall")).toEqual([]);
+         |                                      ^
+      48 |     expect(of(later.all, "post")).toHaveLength(1);
+      49 |   });
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+
+      at Object.toEqual (__tests__/askFixes.test.ts:47:38)
+
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      52 |     expect(over.state.phase).toBe("noCall");
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+    > 54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+         |                                                                     ^
+      55 |   });
+      56 |   it("F-T-041-2152: one join for each request", () => {
+      57 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:54:69)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       2 failed, 106 passed, 108 total
+Snapshots:   0 total
+Time:        1.852 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).

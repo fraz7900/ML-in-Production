@@ -1,0 +1,26 @@
+FAULT APPLIED b-late-read-of-another
+FAULT APPLIED b-late-read-of-another
+FAIL __tests__/askHolds.test.ts
+  ● waiting and the yes (2154) › is not moved by a word about another request or call
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      51 |   it("is not moved by a word about another request or call", () => {
+      52 |     const other = req({ id: OTHER, status: "closed" });
+    > 53 |     expect(phase([read(other)], waiting)).toBe("waiting");
+         |                                           ^
+      54 |     expect(phase([event(other)], waiting)).toBe("waiting");
+      55 |     expect(phase([{ type: "joined", callId: `call_${"U".repeat(22)}` }], joining)).toBe("joining");
+      56 |     expect(phase([timer("slot")], joining)).toBe("joining");
+
+      at Object.toBe (__tests__/askHolds.test.ts:53:43)
+
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 107 passed, 108 total
+Snapshots:   0 total
+Time:        1.817 s
+Ran all test suites matching __tests__/ask(Machine|Waiting|Leaving|Fixes|Holds).
