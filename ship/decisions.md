@@ -6099,3 +6099,8 @@ six are the recommended options"). The operator's message, quoted:
 - **8a** (D-454): the special way of speaking a failed block on a call is taken out again, 783 is corrected, then a fresh Opus and a fresh Astra. 725 goes on the list of things to do before calls are switched on.
 - **9a** (D-455): a run during which a phone's clock is set or the computer sleeps does not count and is repeated; the other points get small repairs; then a fresh Opus and a fresh Astra, then the two readers of the table.
 - D-452, D-454 and D-455 are thereby answered, D-309 and D-308 decided.
+
+## D-458 (2026-12-24, 02:51 EST): orchestrator: question 2 needs no command any more: the folders are already gone
+
+- When the new list for D-457 (2a) was made, all 166 folders of the two approved lists were missing. Their parent folders changed between 17:09 and 17:11 EST on Dec 23, shortly before the restart, while the approved lists were still valid. This session did not remove them, and no agent of this project was asked to. Who ran the command is not known here; it fits the user's own clean-up before the restart. The three worktrees looked at are otherwise unchanged (nothing changed in git).
+- D-309 is closed. Nothing is left to delete from those lists. The new, empty list `T-046/quick-relief-new.json` has no use.
