@@ -6222,3 +6222,10 @@ six are the recommended options"). The operator's message, quoted:
 - **What this does not show:** nine of the ten trial slices have no Astra review yet (no Astra before Dec 26), and Astra is the reviewer that failed most of the older ones. The older ten were harder in part: the phone tools against a checked design for S6. Repairs of older slices built at medium did fail reviews (the table twice, S3f twice). Sol built nothing.
 - The Opus reviews of the trial slices found no fault that a person would meet; their small points were almost all missing tests: between 9 of 12 and 5 of 19 deliberate faults were seen by no test. That is where medium effort shows. Since S6a1c the briefs ask for one deliberate fault for each promise.
 - **My advice:** builders stay at medium; the final word after Astra has looked at the nine slices (from Dec 26). If then more than 12 FAIL records stand for the ten, builders go back to high.
+
+## D-477 (2026-12-24, 15:22 EST): user, relayed by the operator session: questions 14 and 15: a and a
+
+- The user's words, typed to the operator's session on 2026-12-24: "pick them", after the operator had shown both questions as written and had said that it would pick 15a and 14a. It answers only these two.
+- **14a:** when a practice request could not be sent although the phone has a connection, the app says: "We couldn't send your request just now. Please try again."
+- **15a (D-475):** a small budget for GitHub Actions of about $5 with "stop usage when the limit is reached". The user sets it on the billing page; no agent touches billing. It is not set yet as far as is known; no checks are expected before the user says so. Then: the pull request of group P1 (one push, about 6.5 minutes), watched to the end; P2 after the user has merged P1.
+- The builders stay at medium until the Astra results are in (D-476): the orchestrator's advice, the operator agrees; not a decision of the user.
