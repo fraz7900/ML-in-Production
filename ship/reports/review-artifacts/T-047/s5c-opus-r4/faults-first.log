@@ -1,0 +1,110 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/t047-s5c-opus-r4
+
+MATRIX clean | r873 | green | 200 held 817 stood 1
+MATRIX clean | original | green | 
+MATRIX clean | repair700 | green | 200 held 812 stood 5
+MATRIX clean | repair100 | green | 200 held 901 stood 5
+MATRIX clean | r608 | green | 200 held 998 stood 4
+MATRIX clean | short | green | 200 held 1094 stood 1
+MATRIX clean | long | green | 200 held 1692 stood 1 ; 200 held 800 stood 1
+MATRIX late500 | original | RED expected 60500.929443359375 to be less than or equal to 60150 | 
+MATRIX late500 | short | RED expected 1798130247788.735 to be less than 1798130247399 | 200 held 113 stood 1
+MATRIX late500 | repair700 | RED expected 1798130247791.8975 to be less than 1798130247305 | 200 held 722 stood 1
+MATRIX late500 | r873 | green | 200 held 911 stood 1
+MATRIX late500 | r608 | green | 200 held 831 stood 1
+MATRIX late500 | repair100 | green | 200 held 843 stood 1
+MATRIX late500 | long | green | 200 held 1416 stood 1 ; 200 held 770 stood 8
+MATRIX late200 | r608 | RED expected 1798130251549.7112 to be less than 1798130251498 | 200 held 151 stood 1
+MATRIX late200 | original | RED expected 60234.526123046875 to be less than or equal to 60150 | 
+MATRIX late200 | r873 | green | 200 held 723 stood 1
+MATRIX late200 | repair100 | RED expected 1798130251582.367 to be less than 1798130251405 | 200 held 125 stood 1
+MATRIX late200 | short | RED expected 1798130251582.7444 to be less than 1798130251505 | 200 held 123 stood 1
+MATRIX late200 | repair700 | RED expected 1798130251723.724 to be less than 1798130251605 | 200 held 784 stood 1
+MATRIX late200 | long | green | 200 held 1209 stood 1
+MATRIX early500 | r873 | RED expected 59499.272216796875 to be greater than or equal to 59900 | 200 held 806 stood 1
+MATRIX early500 | original | RED expected 59504.699951171875 to be greater than or equal to 59900 | 
+MATRIX early500 | r608 | RED expected 59499.984130859375 to be greater than or equal to 59900 | 200 held 812 stood 1
+MATRIX early500 | short | RED expected 59500.4599609375 to be greater than or equal to 59900 | 200 held 204 stood 1
+MATRIX early500 | long | green | 200 held 803 stood 1
+MATRIX early500 | repair700 | RED expected 59499.7734375 to be greater than or equal to 59900 | 200 held 1414 stood 1
+MATRIX early500 | repair100 | RED expected 59500.38720703125 to be greater than or equal to 59900 | 200 held 841 stood 1
+MATRIX ttl30 | original | RED expected 30000.90380859375 to be greater than or equal to 59900 | 
+MATRIX ttl30 | short | RED expected 30000.7451171875 to be greater than or equal to 59900 | 200 held 114 stood 1
+MATRIX ttl30 | r608 | RED expected 29999.708984375 to be greater than or equal to 59900 | 200 held 292 stood 1
+MATRIX ttl30 | r873 | RED expected 30000.476318359375 to be greater than or equal to 59900 | 200 held 713 stood 1
+MATRIX ttl30 | repair700 | RED expected 29999.8125 to be greater than or equal to 59900 | 200 held 1008 stood 1
+MATRIX ttl30 | repair100 | RED expected 30000.4208984375 to be greater than or equal to 59900 | 200 held 800 stood 1
+MATRIX ttl30 | long | green | 200 held 1406 stood 1 ; 200 held 767 stood 1
+MATRIX afterWait | original | RED expected 60755 to be less than or equal to 60150 | 
+MATRIX afterWait | short | RED expected 1798130260098 to be less than 1798130260091 | 200 held 157 stood 1
+MATRIX afterWait | r873 | RED expected 1798130260701 to be less than 1798130260691 | 200 held 757 stood 1
+MATRIX afterWait | long | green | 200 held 1055 stood 1
+MATRIX afterWait | r608 | RED expected 1798130260102 to be less than 1798130260092 | 200 held 157 stood 1
+MATRIX afterWait | repair100 | RED expected 1798130260894 to be less than 1798130260784 | 200 held 907 stood 1
+MATRIX afterWait | repair700 | RED expected 1798130261509 to be less than 1798130260802 | 200 held 1522 stood 1
+MATRIX restampLongWait | short | green | 200 held 286 stood 1
+MATRIX restampLongWait | r873 | RED expected 1798130262899 to be less than 1798130262887 | 200 held 879 stood 1
+MATRIX restampLongWait | original | RED expected 60708 to be less than or equal to 60150 | 
+MATRIX restampLongWait | r608 | green | 200 held 215 stood 1
+MATRIX restampLongWait | long | green | 200 held 1007 stood 1
+MATRIX restampLongWait | repair700 | RED expected 1798130263508 to be less than 1798130262803 | 200 held 1411 stood 1
+MATRIX restampLongWait | repair100 | green | 200 held 602 stood 1
+MATRIX retryRestamp | original | RED expected 60671 to be less than or equal to 60150 | 
+MATRIX retryRestamp | short | green | 200 held 203 stood 1
+MATRIX retryRestamp | r873 | green | 200 held 895 stood 1
+MATRIX retryRestamp | r608 | green | 200 held 416 stood 1
+MATRIX retryRestamp | long | green | 200 held 1197 stood 1
+MATRIX retryRestamp | repair100 | green | 200 held 704 stood 1
+MATRIX retryRestamp | repair700 | RED expected 1798130265598 to be less than 1798130265096 | 200 held 1301 stood 1
+MATRIX halfWait | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | repair700 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX halfWait | original | RED expected 60347.37109375 to be less than or equal to 60150 | 
+MATRIX minusWait | original | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX minusWait | repair700 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | original | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap500 | repair700 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | original | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap650 | repair700 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | original | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX cap50 | repair700 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | original | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | r608 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | r873 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | short | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | long | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | repair100 | RED expected 429 to be 201 // Object.is equality | 
+MATRIX fail500LongWait | repair700 | RED expected 429 to be 201 // Object.is equality | 
+ ✓ src/review-matrix.test.ts (19 tests | 18 skipped) 28895ms
+   ✓ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (19)
+     ✓ matrix 25738ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  11:36:19
+   Duration  29.43s (tests 98%, transform 1%, import 1%)
+

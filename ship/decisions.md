@@ -6163,3 +6163,10 @@ six are the recommended options"). The operator's message, quoted:
 - A fresh Opus checks it (F-T-041-1781 to 1800); then I write the contract S6-0 from the list in s6-design-rev5/changes-for-orchestrator.md.
 - PENDING, question 6 (D-449), now asked: how long are practice requests kept that led to no call? a (recommended): 30 days, so that a complaint about pestering can be looked into. b: 24 hours: less is stored, but a complaint can no longer be checked. It holds up only the small slice S6f.
 - PENDING, question 12: what does the app say while somebody waits for an answer? a (recommended): "Waiting for {name}. They may not see this right now. You can cancel at any time." b: "Your request is open for one minute. {name} may not see it right now." It holds up only the screens.
+
+## D-468 (PENDING, 2026-12-24, 11:44 EST): question 13 to the user: one server test needs two more lines (T-047 S5c)
+
+- Fresh Opus 05975149 (claude4): FAIL at a22911d0 (T-047.20): 401, 381, 382 fixed; new MAJOR F-T-047-421: a wrong expiry that appears only after a LONG wait is seen by neither of the two cases; the original test saw it. D-465 was the last allowed pass, so this goes to the user.
+- The reviewer tried the repair in a copy: both cases compare the expiry with the moment the wait began (COMMIT less the time the row was held) instead of with COMMIT; two lines, and one rule less. In the copy it catches every fault that the original test caught, and right code is green.
+- Options: (a, recommended) take these two lines, with a margin of 50 ms, then once more a fresh Opus and on Dec 26 a fresh Astra. (b) Take this one test back to its old form, which sees every fault but now and then fails on a busy computer.
+- Nothing waits for it at the moment: T-047 S3 to S5 are tests only, and the groups P1 and P2 do not hold them.

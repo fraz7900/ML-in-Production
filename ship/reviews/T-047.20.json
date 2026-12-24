@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "a22911d0caa8401fb4c89af613d1a18a0fb4ca2c",
+  "base": "873baf8dee196e4bf74ab1c44a845235c86a117f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "05975149-57c4-4a29-b655-732267e04c8c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T16:44:37.100262+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for 873baf8d..a22911d0. F-T-047-401, 381 and 382 are fixed as they were reported. One new MAJOR, F-T-047-421: the long hold no longer judges the expiry at all, so an expiry that goes wrong only in a long lock wait passes both cases. The original S3 test and 873baf8d are both red on it. Repair tried in a scratch copy: judge the expiry in both cases against COMMIT minus the hold time; it was red on every fault the original noticed and green on right code. No ordinary busy-round failure of a right server found. Run here, one worker, scratch copy only: 14 faults and 5 delays against the original, 608f522d, 873baf8d, both new cases and the repair (delays without the original and 608f522d); the whole consent-v3-routes file on right code (18 passed) and with an expiry 500 ms late (only the short hold red). Not run: full suite, load rounds, typecheck, lint, repo gate, CI.",
+    "findings": [
+      {
+        "id": "F-T-047-421",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 361,
+        "title": "An offer expiry that is wrong only after a long lock wait passes both cases",
+        "evidence": "[ordinary mistake] With judgesExpiry false, the long hold returns before both expiry checks and never opens the receipt. So 'however long the lock wait' (the test's title; receipts.ts: expiry t+60 s regardless of lock wait; v3.ts lines 32-33) is now judged for a 100 ms wait only. Three faults that the original at 097613cf notices are green in both new cases. (1) Arrival time taken anew when the wait was over 500 ms: original red (60717 ms), 873baf8d red, short green, long green. This one is lost by a22911d0 itself. (2) Consent lock cap 500 ms, and the server tries again with a new arrival time: original red (60517 ms), 608f522d, 873baf8d, short and long green. (3) Half of the wait added to the expiry: original red (60349 ms), 608f522d, 873baf8d, short and long green. Smallest repair: drop judgesExpiry and compare with held.commitAsked - holdMs + 60_000 in both cases. This holds on a right server: holdWait sends COMMIT no earlier than holdMs after the wait began, and the request arrived before the wait. Tried as repair700 and repair100: repair700 is red on all three and on every other fault the original noticed (late 200 and 500 ms, early 500 ms, 30 s lifetime, sealed after the wait, expiry less the wait, caps 50, 500 and 650 ms, a 500 after a long wait); both were green on right code, and in the four delay cases other than 'pauses'. The room on a right server is only the time from arrival to the wait, about 8 ms in the quickest rounds here, while timers and Date.now can each be 1 ms off. A margin of 50 ms would be safer and by the measured numbers still leaves repair700 red on every late expiry here (smallest excess 119 ms); the margin itself was not run.",
+        "test": "data/t047-s5c-opus-r4/make.py builds src/review-matrix.test.ts; run from that folder: node_modules/.bin/vitest run src/review-matrix.test.ts -t matrix --maxWorkers=1 --fsModuleCache=false --reporter=default --disable-console-intercept. Rows restampLongWait, retryRestamp and halfWait in faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 327,
+        "title": "An expiry a constant 500 ms too late is red again",
+        "evidence": "[ordinary mistake] 500 ms late: short red, long green, 873baf8d green. 200 ms late: short red as well. Also red in the whole file, where other tests run beside it (COMMIT asked 200 ms after the request). The part that depends on the length of the wait is F-T-047-421. A constant delay is noticed only when it is longer than the time from arrival to COMMIT, 117 and 200 ms in the two whole-file runs, about the 150 ms of the original in a quiet round.",
+        "test": "data/t047-s5c-opus-r4/faults.log rows late500 and late200; whole-late500.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-381",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 356,
+        "title": "The time to the release and the longest standstill are now added",
+        "evidence": "[ordinary mistake] The reproduced delays (600 ms before the row, two standstills of 450 ms, 100 ms of work between): 873baf8d gives 503 and is red in round 1 as if in time. The long hold now calls each such round late (held 1325 to 1368, stood 413 to 431), and the short hold is green. I put the delays into all three rounds, so the long hold ended with 'this computer was too slow'; in one round only it would be repeated, by the code, not run. Single delays are green in both cases: a 450 ms standstill, 500 ms before the row, 900 and 1100 ms after the release. Left, as the earlier reviewer said: a slow database after the release is not measured (their 1350 ms case, not run again).",
+        "test": "data/t047-s5c-opus-r4/delays.log (REVIEW_SET=delays)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-382",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 355,
+        "title": "The wait in the message is a whole number",
+        "evidence": "[ordinary mistake] Math.round is applied to waitedMs in the message; heldMs and stoodMs are differences of Date.now and whole already. Read, not run. The other half of 382, a slow look counted as waiting, is unchanged and only repeats a round.",
+        "test": "git diff 873baf8d a22911d0",
+        "decision": null
+      }
+    ]
+  }
+}

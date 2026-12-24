@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/t047-s5c-opus-r4
+
+MATRIX pauses | r873 | RED expected 503 to be 200 // Object.is equality | 503 held 1386 stood 431
+MATRIX pauses | short | green | 200 held 713 stood 411
+MATRIX pauses | long | RED this computer was too slow to try it (3 late rounds): let go 1368 ms after the request, an | 503 held 1368 stood 413 ; 503 held 1333 stood 431 ; 503 held 1325 stood 420
+MATRIX pauses | repair100 | green | 200 held 725 stood 423
+MATRIX pauses | repair700 | RED this computer was too slow to try it (3 late rounds): let go 1392 ms after the request, an | 503 held 1392 stood 437 ; 503 held 1383 stood 426 ; 503 held 1324 stood 419
+MATRIX stand450 | r873 | green | 200 held 710 stood 407
+MATRIX stand450 | short | green | 200 held 116 stood 416
+MATRIX stand450 | long | green | 200 held 723 stood 420
+MATRIX stand450 | repair100 | green | 200 held 186 stood 435
+MATRIX stand450 | repair700 | green | 200 held 785 stood 433
+MATRIX approach500 | r873 | green | 200 held 1277 stood 1
+MATRIX approach500 | short | green | 200 held 610 stood 1
+MATRIX approach500 | long | green | 200 held 1214 stood 1
+MATRIX approach500 | repair100 | green | 200 held 620 stood 1
+MATRIX approach500 | repair700 | green | 200 held 1275 stood 1
+MATRIX after900 | r873 | green | 200 held 723 stood 1
+MATRIX after900 | short | green | 200 held 121 stood 3
+MATRIX after900 | long | green | 200 held 729 stood 1
+MATRIX after900 | repair100 | green | 200 held 167 stood 1
+MATRIX after900 | repair700 | green | 200 held 711 stood 1
+MATRIX after1100 | r873 | green | 200 held 712 stood 1
+MATRIX after1100 | short | green | 200 held 110 stood 1
+MATRIX after1100 | long | green | 200 held 709 stood 1
+MATRIX after1100 | repair100 | green | 200 held 111 stood 1
+MATRIX after1100 | repair700 | green | 200 held 716 stood 1
+ ✓ src/review-matrix.test.ts (19 tests | 18 skipped) 65121ms
+   ✓ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (19)
+     ✓ matrix 61747ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  11:36:49
+   Duration  65.76s (tests 99%)
+
