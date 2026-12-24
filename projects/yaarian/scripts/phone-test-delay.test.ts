@@ -353,13 +353,20 @@ describe("phone-test-delay (T-039 S4.6)", () => {
   });
 
   it("uses the delay that was raised during a hold, for the handshake too", LIMIT, async () => {
-    const { running, near, far } = await pair({ delayMsPerDirection: 10 });
-    const last = received(far, 1);
-    running.hold(0.2);
-    const end = performance.now() + 190;
+    let accept!: (socket: Socket) => void;
+    const accepted = new Promise<Socket>((resolve) => (accept = resolve));
+    const running = await delay(await target(accept), { delayMsPerDirection: 10 });
+    // The connection is made during the hold: made before it, its 20 ms handshake is over on a busy machine.
+    const start = performance.now();
+    running.hold(1);
+    const near = client(running.port);
+    const last = received(await accepted, 1);
+    await sleep(50); // slow on purpose: longer than the handshake would last without the hold
     near.write("x");
     running.set({ delayMsPerDirection: 200 });
-    between((await last) - end, 600, 950);
+    assert.ok(performance.now() < start + 1000, "the hold was over before the delay was raised");
+    // The hold, then the handshake (400) and the delay (200), both raised. Either left as it was gives 1,410 at most.
+    between((await last) - start, 1595, 1950);
   });
 
   it("opens the ports it checked, whatever the caller changes meanwhile", LIMIT, async () => {
