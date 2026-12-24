@@ -12,11 +12,15 @@ import { change, type Deliver } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { roomDecision } from "../rooms/eligibility.js";
 import type { Services } from "../services.js";
-import { sweepTalkRequests } from "./end.js";
-import { judgeAccept, keptOf, readAccept } from "./facts.js";
+import { sweepTalkRequests, tellEnd } from "./end.js";
+import { judgeAccept, keptOf, readAccept, stillSignedIn } from "./facts.js";
 import { talkUpdated, type TalkRow } from "./view.js";
 
 const notPending = () => new HttpError(409, "conflict");
+
+// The longest the first yes may take, all its waits together. Past it: 503, nothing is stored, and the app may ask again.
+// A block or a closing that stands behind a waiting yes is then stored in time (F-T-041-2071, 2044).
+const ACCEPT_BUDGET_MS = 3_000;
 
 // Steps 1 to 3, then 4 to 6 in calls/practice-start.ts. Undefined: the request is accepted already, so this is a repeat.
 async function acceptWithinKeys(db: PoolClient, deliver: Deliver, services: Services, id: string, requester: string,
@@ -36,7 +40,7 @@ async function acceptWithinKeys(db: PoolClient, deliver: Deliver, services: Serv
   if (refusal === "expired") {
     const ended = await one<TalkRow>(db, `UPDATE talk_requests SET status = 'expired',
       closed_at = GREATEST($2::timestamptz, created_at) WHERE id = $1 RETURNING *`, [id, read.now]);
-    talkUpdated(deliver, services.delivery, ended!);
+    tellEnd(deliver, services.delivery, ended!);
     // That end is stored and committed, and the yes is refused.
     throw new HttpError(409, "conflict", true);
   }
@@ -51,6 +55,8 @@ async function repeatWithinKeys(db: PoolClient, deliver: Deliver, services: Serv
   const made = await one<{ id: string }>(db, "SELECT id FROM calls WHERE talk_request_id = $1", [id]);
   const locked = made && await lockCall(db, made.id, session.accountId, true);
   if (!locked) throw notPending();
+  // The sign-in as it is after the wait, as the first yes reads it (F-T-041-2087).
+  if (!await stillSignedIn(db, session.accountId, session.tokenHash)) throw new HttpError(401, "unauthorized");
   const fresh = await expireCall(db, services, deliver, locked.call, locked.now);
   const allowed = isAcceptingSession(fresh.accept_session_digest, fresh.id, session.tokenHash);
   // The rule of a token: also over, blocked, switched off or barred.
@@ -74,11 +80,16 @@ export async function acceptRequest(services: Services, id: string, session: Ses
   if (!plain) throw new HttpError(404, "not_found");
   if (plain.status !== "pending" && plain.status !== "accepted") throw notPending();
   const started = plain.status === "pending"
-    ? await change(pool, (db, deliver) => acceptWithinKeys(db, deliver, services, id, plain.requester, session))
+    ? await change(pool, (db, deliver) => acceptWithinKeys(db, deliver, services, id, plain.requester, session),
+      ACCEPT_BUDGET_MS)
     : undefined;
   let call = started ?? await change(pool, (db, deliver) => repeatWithinKeys(db, deliver, services, id, session));
-  if (call.state === "accepted" && !call.room_ready_at) call = await prepareRoom(services, call.id);
-  if (started) await sweepTwo(services, [started.caller, started.callee]);
+  try {
+    if (call.state === "accepted" && !call.room_ready_at) call = await prepareRoom(services, call.id);
+  } finally {
+    // The other requests of the two end even when the room step throws (F-T-041-2088).
+    if (started) await sweepTwo(services, [started.caller, started.callee]);
+  }
   if ((call.state === "accepted" && !call.room_ready_at) || call.cleanupPending) throw new HttpError(503, "internal");
   return call;
 }
