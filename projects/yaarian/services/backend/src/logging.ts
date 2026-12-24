@@ -16,7 +16,7 @@ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "
 export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
   | "call_occupancy_slow" | "call_occupancy_slow_over";
 
-// The last one is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
+// `call_must_end_failed` is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
 export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed"
   // The two sweeps of each second (T-041 S6b1 writes them).
   | "ring_sweep_failed" | "talk_sweep_failed";
