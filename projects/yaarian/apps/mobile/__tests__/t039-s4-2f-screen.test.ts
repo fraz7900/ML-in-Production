@@ -18,6 +18,7 @@ import { ApiError } from "../src/api/errors";
 import { createAudioQueue } from "../src/calls/audioQueue";
 import { CallController } from "../src/calls/CallController";
 import { callRuntimeFor } from "../src/calls/callScope";
+import type { NativeCallDeps } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
@@ -43,7 +44,14 @@ jest.mock("../src/events/eventSocket", () => ({
 const A = ME as AccountId;
 const B = FRIEND as AccountId;
 const BOX = "We don't know if this person is blocked. Try again.";
-jest.mock("../dev/harnessNative", () => ({ createHarnessNative: () => ({ capture: { requestPermission: jest.fn() } }) }));
+// The screen's own factory runs; only what stands under it (the SDK and Android's parts) is a stand-in.
+jest.mock("livekit-client", () => ({ setLogLevel: jest.fn(), Room: class {} }));
+jest.mock("@livekit/react-native", () => ({}));
+jest.mock("../src/calls/fetchGuard", () => ({ ...jest.requireActual<object>("../src/calls/fetchGuard"), installFetchGuard: () => ({}) }));
+jest.mock("../src/calls/nativeBridges", () => ({
+  ...jest.requireActual<object>("../src/calls/nativeBridges"),
+  createAndroidDevNative: () => ({ capture: { requestPermission: jest.fn(), acquire: async () => ({ live: true }) } }),
+}));
 jest.mock("../dev/pairing", () => ({ pairPhones: jest.fn() }));
 const settle = () => jest.advanceTimersByTimeAsync(0);
 const wait = (seconds: number) => jest.advanceTimersByTimeAsync(seconds * 1_000);
@@ -481,8 +489,10 @@ test("F-T-039-1541, 1551: a rebuilt parent makes no second set of native parts a
     screen.unmount();
     return made;
   };
-  const [first, second] = [await parent(), await parent()];
-  expect(second.native).toBe(first.native);
+  const first = await parent();
+  const track = await (first.native as NativeCallDeps).capture.acquire({} as never); // the microphone of a call
+  const second = await parent();
+  expect([second.native === first.native, (second.native as { probed: () => { track: unknown } }).probed().track === track]).toEqual([true, true]);
   expect([second.friendship, jest.mocked(pairPhones).mock.calls.length]).toEqual([friendship, 1]);
 });
 
