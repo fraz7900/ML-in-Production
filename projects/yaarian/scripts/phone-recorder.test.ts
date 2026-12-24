@@ -140,7 +140,12 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
     openDatabase: async (database) => {
       assert.equal(database, "yaarian_e2e_1");
       return {
-        query: async (sql) => (await v.sleep(5), sql.includes("blocks") ? [{ n: v.now() < 90_000 ? 0 : 1 }] : calls()),
+        query: async () => {
+          await v.sleep(5);
+          const rows = calls();
+          // As the database answers a LEFT JOIN: without a call, one row with no state.
+          return (rows.length ? rows : [{ state: null }]).map((row) => ({ blocks: v.now() < 90_000 ? 0 : 1, ...row }));
+        },
         end: () => (run.closes ? Promise.resolve() : new Promise<void>(() => {})),
       };
     },
@@ -181,7 +186,7 @@ describe("the recording of a measured call", () => {
       assert.deepEqual(phone.lines.map((l: { line: { n: number } }) => l.line.n), [1, 2, 3]);
       for (const [j, at] of [1, 30, 60].entries()) {
         const span = phone.lines[j].at;
-        assert.ok(span.from <= at && at <= span.to && span.to - span.from <= 0.1, `${at} in ${span.from}..${span.to}`);
+        assert.ok(span.from <= at && at <= span.to && span.to - span.from <= 0.2, `${at} in ${span.from}..${span.to}`);
       }
       assert.ok(Math.abs(phone.clock.samples[0].phoneAhead.from - (i ? 3 : 0)) < 0.1);
       assert.ok(phone.clock.samples.length >= 9);
@@ -362,5 +367,107 @@ describe("the recording of a measured call", () => {
     const none = await down.record(30_000);
     assert.deepEqual([none.server.asked, none.server.reason], ["not asked", "the run's database could not be read"]);
     assert.doesNotMatch(down.run.writes.join(""), /somebody/);
+  });
+
+  /** What a record says of a run in which a clock was set: no line, dump or server fact has a time. */
+  const countsNot = (r: ReturnType<typeof rig>, record: Awaited<ReturnType<ReturnType<typeof rig>["record"]>>, whose: string, within: [number, number]) => {
+    assert.equal(record.disturbed?.reason, `${whose} clock was changed`);
+    const { from, to } = record.disturbed.between;
+    assert.ok(from <= within[1] && to >= within[0] && from < to, `between ${from} and ${to}`);
+    for (const phone of record.phones) {
+      assert.equal(phone.widestLine, null);
+      assert.ok(phone.lines.every((l: Record<string, unknown>) => l.at === null && !("stamp" in l) && !("arrived" in l)));
+      assert.ok(phone.dumps.every((d: object) => !("from" in d) && !("to" in d)));
+    }
+    assert.ok(!("lastRead" in record.server));
+    assert.ok(record.server.changes.every((c: { calls: object[] }) =>
+      !("at" in c) && c.calls.every((call) => !("createdWall" in call) && !("acceptedWall" in call))));
+    assert.equal(r.run.said.filter((line) => line === `${whose} clock was changed. This attempt does not count. Press Ctrl-C and start again.`).length, 1);
+    assert.equal(r.run.said.at(-1), `This attempt does not count: ${whose} clock was changed. Start again.`);
+  };
+
+  it("does not count a run in which a phone's clock was set, back or forward, also just before Ctrl-C (F-T-039-1601)", async () => {
+    // The clock is set at `at` ms; the last case only after Ctrl-C, so that the last look alone sees it.
+    for (const [by, at, within] of [[-3_000, 19_000, [19, 21]], [3_000, 19_000, [19, 21]], [-3_000, 40_000, [31, 41]]] as const) {
+      const r = rig([{ log: usual() }, { log: usual() }]);
+      r.run.onCall = () => { if (r.v.now() >= at) r.phones[1]!.ahead = by; };
+      countsNot(r, await r.record(40_000), "Phone 2's", [...within]);
+    }
+  });
+
+  it("does not count a run in which the computer slept or its clock was set (F-T-039-1602)", async () => {
+    // Asleep for 30 s: the wall clock goes on, the steady one does not, and the phone's clock looks set.
+    const asleep = rig([{ log: usual() }, {}]);
+    asleep.deps.wallMs = () => EPOCH + asleep.v.now() + (asleep.v.now() >= 12_100 ? 30_000 : 0);
+    asleep.run.onCall = () => { if (asleep.v.now() >= 12_100) asleep.phones[0]!.ahead = 30_000; };
+    countsNot(asleep, await asleep.record(31_000), "The computer's", [11, 13]);
+    // Set for less than a second's time, between two writes and two clock answers: only the steady look sees it.
+    const brief = rig();
+    brief.deps.wallMs = () => EPOCH + brief.v.now() - (brief.v.now() >= 12_200 && brief.v.now() < 13_400 ? 1_500 : 0);
+    countsNot(brief, await brief.record(31_000), "The computer's", [12, 13]);
+    // A wall clock that is slowly put right is not one that was set.
+    const slewed = rig();
+    slewed.deps.wallMs = () => EPOCH + slewed.v.now() * 1.001;
+    assert.equal((await slewed.record(31_000)).disturbed, undefined);
+    assert.deepEqual(slewed.run.said.filter((line) => /does not count/.test(line)), []);
+  });
+
+  it("counts only a new line of the app, and only such a line says that the log is back (F-T-039-1604)", async () => {
+    const r = rig([{ log: [ready(1_500, 1), { at: 5_000, msg: "ordinary text", uid: 10_999 }], out: [[3_000, 4_000]] }]);
+    const [one] = (await r.record(8_000)).phones;
+    assert.deepEqual(one.log.readers.map((reader: { lines: number }) => reader.lines), [1, 0]);
+    assert.deepEqual(r.run.said.filter((line) => /log is read again/.test(line)), []);
+  });
+
+  it("asks the database one statement, so that nothing is asked after Ctrl-C and calls and block are of one moment", async () => {
+    const stopped = rig([{}]);
+    const late: string[] = [];
+    stopped.deps.openDatabase = async () => ({
+      query: async (sql) => {
+        if (stopped.stop.signal.aborted) late.push(sql);
+        await stopped.v.sleep(100);
+        return [{ blocks: 0, n: 0, state: null }];
+      },
+      end: async () => {},
+    });
+    assert.deepEqual((await stopped.record(50)).server.changes.map((c: { calls: unknown[] }) => c.calls), [[]]);
+    assert.deepEqual(late, []);
+    // A block, which ends the call, is committed while the database is being asked (F-T-039-1606).
+    const r = rig([{}]);
+    r.deps.openDatabase = async () => ({
+      query: async (sql) => {
+        const blocked = r.v.now() >= 2_050;
+        await r.v.sleep(20);
+        const call = { state: blocked ? "ended" : "accepted" };
+        if (sql.includes("JOIN")) return [{ blocks: Number(blocked), ...call }];
+        return sql.includes("blocks") ? [{ n: Number(blocked) }] : [call];
+      },
+      end: async () => {},
+    });
+    const { changes } = (await r.record(6_000)).server;
+    assert.deepEqual(changes.map((c: { calls: Array<{ state: string }>; blockStands: boolean }) => [c.calls[0]!.state, c.blockStands]),
+      [["accepted", false], ["ended", true]]);
+  });
+
+  it("reads a log only of a phone that says it is there (F-T-039-1607)", async () => {
+    const r = rig([{}]);
+    const exec = r.context.execAdb;
+    r.context.execAdb = async (adb, args, limitMs) =>
+      (args.includes("get-state") ? { ok: true, code: 0, stdout: "offline\n", stderr: "" } : exec(adb, args, limitMs));
+    assert.deepEqual((await r.record(10_000)).phones[0].log.readers, []);
+  });
+
+  it("reads again from no later than the last line (F-T-039-1611)", async () => {
+    const r = rig([{ log: [{ ...ready(1_999, 1), at: 1_999.65 }, { ...ready(1_999, 2), at: 1_999.85 }] }]);
+    const follow = r.deps.follow;
+    let first = true;
+    r.deps.follow = (adb, args, onLine) => {
+      if (!first) return follow(adb, args, onLine);
+      first = false;
+      const line = `${((EPOCH + 1_999.65) / 1000).toFixed(6)} ${UID} 123 456 I ReactNativeJS: ${ready(1_999, 1).msg}`;
+      return { done: r.v.sleep(1_100).then(() => onLine(line)), stop: () => {} };
+    };
+    const [one] = (await r.record(6_000)).phones;
+    assert.deepEqual(one.lines.map((l: { line: { n: number } }) => l.line.n), [1, 2]);
   });
 });

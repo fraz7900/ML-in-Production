@@ -341,11 +341,15 @@ async function runGuarded(
           ], say, abortController.signal, stepErrorText);
           if (!ok) return;
 
-          say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
-          say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
           // From here a run that ends without its clean-up may leave log readers, which --stop then says.
           note.recording = true;
-          saveNote();
+          if (!saveNote()) {
+            delete note.recording;
+            say("Step 7: not begun: the note that a recording runs could not be written. Check permissions on data/ and run again.");
+            return;
+          }
+          say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
+          say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
           const result = await deps.measureStep({
             proof: options.proof, phones, backendBase, signal: abortController.signal,
             adb, execAdb: adbCalls.exec, database: plannedDb, launched, say,

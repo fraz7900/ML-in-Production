@@ -6,10 +6,10 @@
 import { join } from "node:path";
 
 import { readAudioDump } from "./phone-audio-dump.js";
-import { clockSample, narrowest } from "./phone-record-time.js";
+import { clockSample, fit, narrowest, type ClockSample } from "./phone-record-time.js";
 import {
   FIRST_API_THAT_SAYS, appUid, newTrack, recordText, takeDump, takeLogLine, takeServerRead, whyNotRead,
-  type Reader, type Server, type Track,
+  type Disturbed, type Reader, type Server, type Track,
 } from "./phone-record.js";
 import { APP_PACKAGE, PHONE_PORTS, hasReverseMapping, readReverseMappings, type ExecAdb, type PhoneInfo } from "./phone-test-phones.js";
 
@@ -60,8 +60,12 @@ const LAST_LOOK_SLOW_MS = 2_000;
 /** The person is told when no line of the app has come this long after it was opened, at the earliest after 5 s. */
 const SILENT_MS = 20_000;
 const SILENT_AT_LEAST_MS = 5_000;
-const CALLS_SQL = "SELECT state, created_at, accepted_at FROM calls ORDER BY created_at, id";
-const BLOCKS_SQL = "SELECT count(*)::int AS n FROM blocks";
+/** The computer's two clocks are looked at this often; moved apart by more than this, it slept or was set. */
+const OWN_CLOCKS_EVERY_MS = 500;
+const OWN_CLOCKS_APART_MS = 1_000;
+/** One statement, so that calls and block are of one moment. Without a call it gives one row with no state. */
+const SERVER_SQL = "SELECT b.n AS blocks, c.state, c.created_at, c.accepted_at "
+  + "FROM (SELECT count(*)::int AS n FROM blocks) b LEFT JOIN calls c ON true ORDER BY c.created_at, c.id";
 
 export async function recordCall(context: RecordContext, deps: RecordDeps): Promise<void> {
   const { adb, say } = context;
@@ -82,11 +86,38 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const run = (track: Track, ...args: string[]) => look(adb, adbArgs(track, ...args));
   const pause = (ms: number) => deps.sleep(ms, signal);
 
+  let disturbed: Disturbed | undefined;
+  const doesNotCount = (whose: string, between: Disturbed["between"]) => {
+    if (disturbed) return;
+    disturbed = { reason: `${whose} clock was changed`, between };
+    say(`${disturbed.reason}. This attempt does not count. Press Ctrl-C and start again.`);
+  };
+
+  /** The wall clock against the one that never jumps, as last looked at. */
+  let own = { at: start, apart: startWall - start };
+  const lookAtOwnClocks = () => {
+    const at = deps.now();
+    const apart = deps.wallMs() - at;
+    if (Math.abs(apart - own.apart) > OWN_CLOCKS_APART_MS) doesNotCount("The computer's", { from: own.at, to: at });
+    own = { at, apart };
+  };
+
+  /** Each answer of a phone's clock must fit the answer before it and the one that was kept last. */
+  const answered = new Map<Track, ClockSample>();
+  const checkPhoneClock = (track: Track, sample: ClockSample) => {
+    // First the computer: after a sleep the phone only looks as if it had been set.
+    lookAtOwnClocks();
+    const other = [track.samples.at(-1), answered.get(track)].find((before) => before && !fit(before, sample));
+    if (other) doesNotCount(`Phone ${track.phone.index}'s`, { from: other.at, to: sample.at });
+    answered.set(track, sample);
+  };
+
   let failure: string | undefined;
   const write = (end: string) => {
+    lookAtOwnClocks();
     try {
       const now = { now: deps.now(), nowWall: deps.wallMs() };
-      deps.write(join(deps.dir, name), recordText({ startWall, start, commit, proof: context.proof, tracks, server, ...now }, end));
+      deps.write(join(deps.dir, name), recordText({ startWall, start, commit, proof: context.proof, tracks, server, disturbed, ...now }, end));
       if (failure) say("The record is written again.");
       failure = undefined;
     } catch (error) {
@@ -103,8 +134,10 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
       const sent = deps.now();
       const res = await look(adb, adbArgs(track, "shell", "date", "+%s.%N"), until === undefined ? LOOK_LIMIT_MS : until - sent);
       const sample = res.ok ? clockSample(res.stdout, sent, deps.now()) : null;
-      if (sample) got.push(sample);
-      else if (until !== undefined) break;
+      if (sample) {
+        checkPhoneClock(track, sample);
+        got.push(sample);
+      } else if (until !== undefined) break;
     }
     const best = narrowest(got);
     if (best) track.samples.push(best);
@@ -152,7 +185,10 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
       : `Phone ${track.phone.index}: no line of the app has come 20 s after it was opened. Tap Start on it; if you have, press Ctrl-C and start again.`);
   };
 
-  const present = async (track: Track) => (await run(track, "get-state")).ok;
+  const present = async (track: Track) => {
+    const res = await run(track, "get-state");
+    return res.ok && res.stdout.trim() === "device";
+  };
 
   const log = async (track: Track) => {
     // Android 10 and 11 cannot choose the lines of one app themselves, so its user id is asked for.
@@ -173,9 +209,9 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
         const reader: Reader = { from: deps.now(), to: 0, lines: 0, end: null };
         track.readers.push(reader);
         const following = deps.follow(adb, adbArgs(track, "logcat", "-v", "threadtime", "-v", "epoch", "-v", "usec", "-v", "uid",
-          "-T", (since / 1000).toFixed(3), "ReactNativeJS:V", "*:S"), (text) => {
-          takeLogLine(track, text, deps.now());
-          if (text.startsWith("---------")) return;
+          // Rounded down: a line read twice is dropped, a line left out is lost.
+          "-T", (Math.floor(since) / 1000).toFixed(3), "ReactNativeJS:V", "*:S"), (text) => {
+          if (!takeLogLine(track, text, deps.now())) return;
           reader.lines += 1;
           if (broken) say(`Phone ${track.phone.index}: its log is read again.`);
           broken = false;
@@ -222,9 +258,8 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
       try {
         open ??= await deps.openDatabase(database);
         if (signal.aborted) break;
-        const calls = await open.query(CALLS_SQL);
-        const [blocks] = await open.query(BLOCKS_SQL);
-        takeServerRead(server, { from, to: deps.now() }, calls, Number(blocks?.n));
+        const rows = await open.query(SERVER_SQL);
+        takeServerRead(server, { from, to: deps.now() }, rows.filter((row) => row.state !== null), Number(rows[0]?.blocks));
       } catch {
         server.reason = "the run's database could not be read";
         await close(open);
@@ -242,13 +277,20 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
     }
   };
 
+  const watching = async () => {
+    while (!signal.aborted) {
+      lookAtOwnClocks();
+      await pause(OWN_CLOCKS_EVERY_MS);
+    }
+  };
+
   for (const { index, apiLevel } of context.phones) {
     if (Number(apiLevel) >= FIRST_API_THAT_SAYS) continue;
     say(`Phone ${index}: its Android does not say which sound mode or speaker it uses, so this phone cannot be judged for the earpiece. Everything else is recorded.`);
   }
   say(`Recording into data/phone-runs/${name}`);
   let end = "ended by hand";
-  const sources = [writing(), ...(context.database ? [askServer(context.database)] : []),
+  const sources = [writing(), watching(), ...(context.database? [askServer(context.database)] : []),
     ...tracks.flatMap((track) => [clocks(track), log(track), dumps(track), silent(track)])];
   // Not waited for at the end; the command waits for every adb process that is still out.
   for (const track of tracks) ports(track).catch(() => say(`Phone ${track.phone.index}: its port mappings are not looked at any more because of a fault in the program.`));
@@ -273,4 +315,5 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   say(failure
     ? `The record is NOT complete: its last write failed (${failure}). The file data/phone-runs/${name} is older, if it is there, and says "not finished".`
     : `The record of this run: data/phone-runs/${name}`);
+  if (disturbed) say(`This attempt does not count: ${disturbed.reason}. Start again.`);
 }

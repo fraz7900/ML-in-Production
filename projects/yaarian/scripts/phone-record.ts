@@ -3,13 +3,14 @@
  * harness lines of our app are kept, of a sound dump only the facts its reader takes out. What was not seen is
  * written down as not seen. Two people judge the run from this file.
  */
+import { randomUUID } from "node:crypto";
 import { mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import type { AudioAnswers } from "./phone-audio-dump.js";
 import type { Span } from "./phone-fact.js";
 import { parseHarnessLine } from "./phone-line.js";
-import { clockDrifted, clockJumps, lineSpans,type ClockSample, type ReadLine } from "./phone-record-time.js";
+import { clockDrifted, lineSpans, type ClockSample, type ReadLine } from "./phone-record-time.js";
 import { APP_PACKAGE, type PhoneInfo } from "./phone-test-phones.js";
 
 /** Android 12 is the first that names the actual sound mode and the active device in its dump. */
@@ -20,7 +21,7 @@ const SAME_GAP_MS = 3_000;
 
 type Dump = Span & (AudioAnswers | { failed: string; times: number });
 
-/** A stretch in which a log reader was running, and how many log lines it brought. `end`: null while it runs. */
+/** A stretch in which a log reader was running, and how many new lines of the app it brought. `end`: null while it runs. */
 export interface Reader {
   from: number;
   to: number;
@@ -50,7 +51,14 @@ export interface Server {
   readonly changes: Array<{ at: Span; asFound?: true; calls: Array<{ call: number; state: string; created: number | null; accepted: number | null }>; blockStands: boolean }>;
 }
 
+/** A clock was set, or the computer slept: the first sign of it, and between which moments it happened. */
+export interface Disturbed {
+  reason: string;
+  between: Span;
+}
+
 export interface Recording {
+  disturbed?: Disturbed | undefined;
   /** The same moment on the computer's wall clock and on the clock that never jumps. */
   startWall: number;
   start: number;
@@ -76,23 +84,26 @@ export const appUid = (listed: string) => {
   return uid === undefined ? undefined : Number(uid);
 };
 
-/** One line of `logcat -v threadtime -v epoch -v usec -v uid`. */
-export function takeLogLine(track: Track, text: string, arrived: number): void {
+/** One line of `logcat -v threadtime -v epoch -v usec -v uid`. True: a new, valid line of our app. */
+export function takeLogLine(track: Track, text: string, arrived: number): boolean {
   const found = LOG_LINE.exec(text.replace(/\r$/, ""));
   if (!found) {
     if (text.includes("YHARNESS1 ")) track.invalid += 1;
-    return;
+    return false;
   }
   const [, stamp = "", user = "", message = ""] = found;
   const { uid } = track;
   // Android names a user id itself where the name is short.
-  if (uid === undefined || (user !== String(uid) && user !== `u0_a${uid - 10_000}`)) return;
+  if (uid === undefined || (user !== String(uid) && user !== `u0_a${uid - 10_000}`)) return false;
   const line = parseHarnessLine(message);
-  // The log is read again from its last line after a break.
-  if (line === undefined || track.seen.has(`${stamp} ${message}`)) return;
-  track.seen.add(`${stamp} ${message}`);
+  if (line === undefined) return false;
+  // The log is read again from its last line after a break. Of a rejected line only its stamp is kept.
+  const key = line === null ? stamp : `${stamp} ${message}`;
+  if (track.seen.has(key)) return false;
+  track.seen.add(key);
   if (line === null) track.invalid += 1;
   else track.lines.push({ stamp: Number(stamp) * 1000, arrived, line });
+  return line !== null;
 }
 
 export function takeDump(track: Track, at: Span, result: AudioAnswers | { failed: string }): void {
@@ -122,16 +133,17 @@ export function takeServerRead(server: Server, at: Span, rows: ReadonlyArray<Rec
 }
 
 /** The file: every time in seconds since the start of the record, a span rounded outwards. */
-export function recordText({ startWall, start, commit, proof, tracks, server, now, nowWall }: Recording, end: string): string {
+export function recordText({ startWall, start, commit, proof, tracks, server, now, nowWall, disturbed }: Recording, end: string): string {
   const s = (ms: number, round: (x: number) => number = Math.round) => round(ms - start) / 1000;
   const span = <T extends Span>(of: T) => ({ ...of, from: s(of.from, Math.floor), to: s(of.to, Math.ceil) });
   const sinceStart = (wall: number | null) => (wall === null ? null : (wall - startWall) / 1000);
+  // In a disturbed run no line, dump or server fact gets a time that could be compared with a limit.
+  const timeless = (of: Span) => Object.fromEntries(Object.entries(of).filter(([key]) => key !== "from" && key !== "to"));
 
   const phone = (track: Track) => {
     const { samples, lines } = track;
-    const at = lineSpans(lines, samples);
+    const at = disturbed ? lines.map(() => null) : lineSpans(lines, samples);
     const widths = at.flatMap((of) => (of ? [of.to - of.from] : []));
-    const jumps = clockJumps(samples);
     const notRead = whyNotRead(track);
     const { androidVersion, apiLevel } = track.phone;
     return {
@@ -140,9 +152,7 @@ export function recordText({ startWall, start, commit, proof, tracks, server, no
       api: /^\d{1,3}$/.test(apiLevel) ? apiLevel : "unknown",
       soundModeAndSpeaker: Number(apiLevel) < FIRST_API_THAT_SAYS ? "this Android does not say" : "reported",
       clock: {
-        jumped: jumps.length > 0,
         drifted: clockDrifted(samples),
-        untrustedFrom: jumps[0] ? s(jumps[0].from) : null,
         // By how many seconds the phone's clock was ahead of the computer's wall clock.
         samples: samples.map((sample) => ({
           at: s(sample.at),
@@ -157,25 +167,29 @@ export function recordText({ startWall, start, commit, proof, tracks, server, no
       },
       widestLine: widths.length ? Math.ceil(Math.max(...widths)) / 1000 : null,
       // `at` is null where the time is not known. `stamp` (the phone's clock) and `arrived` let it be worked out again.
-      lines: lines.map(({ stamp, arrived, line }, i) => ({ at: at[i] ? span(at[i]) : null, stamp: (stamp - startWall) / 1000, arrived: s(arrived), line })),
-      dumps: track.dumps.map(span),
+      lines: lines.map(({ stamp, arrived, line }, i) =>
+        ({ at: at[i] ? span(at[i]) : null, ...(disturbed ? {} : { stamp: (stamp - startWall) / 1000, arrived: s(arrived) }), line })),
+      dumps: track.dumps.map(disturbed ? timeless : span),
       portsLost: track.portsLost.map((time) => s(time)),
     };
   };
 
   const { reason, lastRead, changes } = server;
   return `${JSON.stringify({
-    record: 1, start: new Date(startWall).toISOString(), commit, proof, end,
+    record: 1,
+    ...(disturbed ? { disturbed: { reason: disturbed.reason, between: span(disturbed.between) } } : {}),
+    start: new Date(startWall).toISOString(), commit, proof, end,
     times: "seconds since the start, on one clock of the computer that never jumps; createdWall and acceptedWall are by its wall clock, stamp by the phone's clock",
     // Both clocks of the computer once more: where they differ, its wall clock was set.
     lasted: { seconds: s(now), byWallClock: (nowWall - startWall) / 1000 },
     phones: tracks.map(phone),
     server: {
-      ...(lastRead ? { asked: "yes", lastRead: span(lastRead) } : { asked: "not asked", reason }),
-      changes: changes.map((change) => ({
+      ...(lastRead ? { asked: "yes", ...(disturbed ? {} : { lastRead: span(lastRead) }) } : { asked: "not asked", reason }),
+      changes: changes.map(({ at, calls, ...change }) => ({
         ...change,
-        at: span(change.at),
-        calls: change.calls.map(({ created, accepted, ...call }) => ({ ...call, createdWall: sinceStart(created), acceptedWall: sinceStart(accepted) })),
+        ...(disturbed ? {} : { at: span(at) }),
+        calls: calls.map(({ created, accepted, ...call }) =>
+          ({ ...call, ...(disturbed ? {} : { createdWall: sinceStart(created), acceptedWall: sinceStart(accepted) }) })),
       })),
     },
   })}\n`;
@@ -184,9 +198,10 @@ export function recordText({ startWall, start, commit, proof, tracks, server, no
 /** For its owner only; the file is whole at every moment, also when a write fails. */
 export function writeRecord(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const part = `${path}.part`;
+  // Always a new file of its own: one that was already there would keep its permissions.
+  const part = `${path}.${randomUUID()}.part`;
   try {
-    writeFileSync(part, text, { mode: 0o600 });
+    writeFileSync(part, text, { mode: 0o600, flag: "wx" });
     renameSync(part, path);
   } catch (error) {
     try { unlinkSync(part); } catch { /* it was never made */ }

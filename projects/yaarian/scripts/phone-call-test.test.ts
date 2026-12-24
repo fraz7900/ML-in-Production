@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -217,6 +217,13 @@ afterEach(() => rmSync(scratchRoot, { recursive: true, force: true }));
 describe("phone-call-test (T-039 S4.3b)", () => {
   it("runs steps 1-6, stub step 7 (non-zero exit), and step 8 with exact adb/docker command lists", async () => {
     const h = createHarness("happy-path", { proof: "b", appInstalled: false });
+    // The note as it is at the first command after step 7, before the clean-up replaces it.
+    let afterStep7: string | undefined;
+    const exec = h.deps.execAdb;
+    h.deps.execAdb = async (adb, args, timeoutMs) => {
+      if (h.measured.length > 0) afterStep7 ??= readFileSync(h.notePath, "utf8");
+      return exec(adb, args, timeoutMs);
+    };
     const code = await runPhoneCallTest(h.options, h.deps);
     assert.notEqual(code, 0);
     assert.ok(h.output.some((l) => /not measured/i.test(l)));
@@ -255,7 +262,26 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     }
     assert.equal(statSync(h.notePath).mode & 0o777, 0o600);
     // Step 7 came back, so the note no longer says that a recording may have left log readers.
-    assert.doesNotMatch(readFileSync(h.notePath, "utf8"), /"recording"/);
+    assert.match(afterStep7!, /"database"/);
+    assert.doesNotMatch(afterStep7!, /"recording"/);
+  });
+
+  it("does not begin the recording when the note that it runs cannot be written (F-T-039-1608)", async () => {
+    const h = createHarness("no-note", { proof: "b" });
+    const dir = dirname(h.notePath);
+    const print = h.deps.print;
+    h.deps.print = (line) => {
+      print(line);
+      if (line.startsWith("Step 6:")) chmodSync(dir, 0o500);
+    };
+    try {
+      assert.equal(await runPhoneCallTest(h.options, h.deps), 1);
+    } finally {
+      chmodSync(dir, 0o700);
+    }
+    assert.deepEqual(h.measured, []);
+    assert.ok(h.output.some((line) => line.startsWith("Step 7: not begun")));
+    assert.ok(!h.output.some((line) => line.startsWith("Ready.")));
   });
 
   it("refuses YAARIAN_E2E_BASE_URL, checks all phone states without leaving a note, and warns on APK SHA mismatch", async () => {
