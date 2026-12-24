@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { clockDrifted, clockJumps, clockSample, lineSpans, narrowest, type ReadLine } from "./phone-record-time.js";
+import { clockDrifted, clockSample, fit, lineSpans, narrowest, type ReadLine } from "./phone-record-time.js";
 import { appUid, newTrack, recordText, takeDump, takeLogLine, takeServerRead, writeRecord, type Server, type Track } from "./phone-record.js";
 
 const EPOCH = 1_766_500_000_000;
@@ -58,67 +58,63 @@ describe("the clocks", () => {
     assert.equal(narrowest([coarse, fine]), fine);
   });
 
-  it("gives a time only to a line with an answer on both sides that fits the other", () => {
+  it("gives a time only to a line with an answer on both sides, at most 60 s apart, widened for drift", () => {
     const off = [line(500, 1, { ahead: 3_000 }), line(12_000, 2, { ahead: 3_000 })];
     const steady = [sample(0, 3_000), sample(10_000, 3_000), sample(20_000, 3_000)];
-    assert.deepEqual([clockJumps(steady), clockDrifted(steady)], [[], false]);
-    holds(off, lineSpans(off, steady), 100);
+    assert.equal(clockDrifted(steady), false);
+    holds(off, lineSpans(off, steady), 200);
     assert.deepEqual(lineSpans(off, []), [null, null]);
-    // Before the first answer, after the last, and between two that do not fit: not known.
+    // Before the first answer and after the last: not known.
     assert.deepEqual(lineSpans(off, [sample(5_000, 3_000), sample(10_000, 3_000)]), [null, null]);
-    const moved = [sample(0, 3_000), sample(10_000, 3_000), sample(20_000, 6_500)];
-    assert.deepEqual(clockJumps(moved), [{ from: 10_000, to: 20_000 }]);
-    assert.equal(lineSpans(off, moved)[1], null);
-    // Two answers a little apart, within what a clock may drift in 10 s, are no jump.
-    assert.deepEqual(clockJumps([sample(0, 0), sample(10_000, 43)]), []);
-    // A clock that only runs fast has drifted, not jumped.
+    // A clock that only runs fast has drifted, not been set.
     const slow = Array.from({ length: 40 }, (_, i) => sample(i * 10_000, 3_000 + i * 2));
-    assert.deepEqual([clockJumps(slow), clockDrifted(slow)], [[], true]);
+    assert.deepEqual([slow.every((s, i) => i === 0 || fit(slow[i - 1]!, s)), clockDrifted(slow)], [true, true]);
+    // 40 ms of round trip, and 50 ms on each side for the drift.
+    const [span] = lineSpans([{ ...line(500, 1), arrived: 5_000 }], [sample(0, 0), sample(10_000, 0)]);
+    assert.ok(span!.from <= 430 && span!.to >= 570, `${span!.from}..${span!.to}`);
+    // Out and back by 24 ms within what a clock may drift: no time between answers 100 s apart (F-T-039-1603).
+    const middle = [line(50_000, 1, { ahead: 24 })];
+    assert.deepEqual(lineSpans(middle, [sample(0, 0), sample(100_000, 0)]), [null]);
+    assert.notEqual(lineSpans(middle, [sample(0, 0), sample(60_000, 0)])[0], null);
   });
 
-  it("is never narrow and wrong, whatever the phone's clock did between the answers", () => {
-    const worlds: Array<[string, (c: number) => number]> = [
-      ["steady", () => 3_000],
-      ["drifting 200 ppm", (c) => 3_000 + c * 200e-6],
-      ["set back", (c) => (c < 40_500 ? 3_000 : 0)],
-      ["set forward", (c) => (c < 40_500 ? 0 : 3_000)],
-      ["back and forth between two answers", (c) => (c > 40_500 && c < 48_000 ? -3_000 : 0)],
-      ["forth and back between two answers", (c) => (c > 40_500 && c < 48_000 ? 3_000 : 0)],
-      ["set back after the last answer", (c) => (c < 110_500 ? 0 : -3_000)],
-      ["set forward before the first answer", (c) => (c < 19_500 ? -3_000 : 0)],
-    ];
-    for (const [name, ahead] of worlds) {
-      const samples = Array.from({ length: 10 }, (_, i) => 20_000 + i * 10_000).map((c) => sample(c, ahead(c + 20)));
-      const truths = Array.from({ length: 24 }, (_, i) => 1_000 + i * 5_000);
-      const lines = truths.map((c, i) => ({ ...line(c, i + 1, { ahead: ahead(c) }), arrived: c + 30 }));
+  it("is right in random worlds without a set clock, and every set clock that two answers show does not fit", () => {
+    let seed = 7;
+    const random = () => (seed = (seed * 48_271) % 2_147_483_647) / 2_147_483_647;
+    let setWorlds = 0;
+    for (let world = 0; world < 1_000; world++) {
+      const drift = (random() - 0.5) * 0.0008;
+      const setAt = random() < 0.5 ? 10_000 + random() * 100_000 : Infinity;
+      const by = (random() < 0.5 ? -1 : 1) * (1_000 + random() * 60_000);
+      const ahead = (c: number) => 3_000 + c * drift + (c >= setAt ? by : 0);
+      const samples = Array.from({ length: 13 }, (_, i) => {
+        const [at, there, back] = [i * 10_000, 5 + random() * 300, 5 + random() * 300];
+        return clockSample(((EPOCH + at + there + ahead(at + there)) / 1000).toFixed(9), at, at + there + back)!;
+      });
+      const shows = samples.some((s, i) => i > 0 && !fit(samples[i - 1]!, s));
+      assert.equal(shows, setAt !== Infinity, `world ${world}: set at ${setAt} by ${by}`);
+      if (shows) { setWorlds += 1; continue; }
+      const truths = Array.from({ length: 30 }, () => 1_000 + random() * 115_000).toSorted((a, b) => a - b);
+      const lines = truths.map((c, i) => {
+        const late = i === 0 ? 5 : random() * (random() < 0.1 ? 2_000 : 40);
+        return { stamp: EPOCH + ahead(c) + c + late, arrived: c + late + 30, line: JSON.parse(message(i + 1, Math.round(c)).slice(10)) };
+      });
       for (const [i, at] of lineSpans(lines, samples).entries()) {
         const c = truths[i]!;
-        assert.ok(!at || (at.from <= c + 1 && c - 1 <= at.to), `${name}: ${c} is not in ${at?.from}..${at?.to}`);
-        if (name === "steady" && c > 20_100 && c < 110_000) assert.ok(at && at.to - at.from <= 100, `${c}`);
+        assert.ok(at && at.from <= c + 1 && c - 1 <= at.to, `world ${world}: ${c} is not in ${at?.from}..${at?.to}`);
       }
     }
-  });
-
-  it("lets a line reach its arrival when a set-back makes the phone's clock pass its stamp twice", () => {
-    // No line of this app start is from before the set-back, so nothing else can widen it (F-T-039-1701).
-    for (const [by, at] of [[3_000, 21_000], [60_000, 71_000]] as const) {
-      const samples = Array.from({ length: 13 }, (_, i) => sample(i * 10_000, i * 10_000 + 20 < at ? 0 : -by));
-      const lines = [1, 2, 3].map((n) => line(at + n * 500, n, { ahead: -by, start: at }));
-      holds(lines, lineSpans(lines, samples), by + 100);
-    }
-    // A line that had arrived before the set-back can have been is not widened, whatever its stamp.
-    const early = [line(18_000, 1)];
-    holds(early, lineSpans(early, [sample(0, 0), sample(10_000, 0), sample(20_000, 0), sample(30_000, -3_000)]), 100);
+    assert.ok(setWorlds > 300 && setWorlds < 700, `${setWorlds}`);
   });
 
   it("widens a line that the log stamped late, measured anew after each start of the app", () => {
     // Then the app starts anew, and in its third start line 1 is lost.
     const lines = [line(500, 1), line(900, 2, { slow: 900 }), line(5_000, 3),
       line(50_000, 1, { start: 49_900 }), line(80_000, 2, { start: 49_900 }), line(92_000, 2, { start: 91_000 }), line(93_000, 3, { start: 91_000 })];
-    const spans = lineSpans(lines, [sample(0, 0), sample(100_000, 0)]);
+    const spans = lineSpans(lines, [sample(0, 0), sample(50_000, 0), sample(100_000, 0)]);
     assert.ok(spans.every((at) => at));
-    holds(lines, spans, 1_000);
-    assert.ok(spans.every((at, i) => i === 1 || at!.to - at!.from <= 100));
+    holds(lines, spans, 1_100);
+    assert.ok(spans.every((at, i) => i === 1 || at!.to - at!.from <= 200));
     assert.ok(spans[1]!.to - spans[1]!.from >= 900);
   });
 });
@@ -149,7 +145,7 @@ describe("the record", () => {
       { from: 3.3, to: 8.3, failed: "no answer in time", times: 1 },
       { from: 19, to: 19.1, failed: "no answer in time", times: 1 },
     ]);
-    assert.deepEqual([one.portsLost, one.lines.length, one.soundModeAndSpeaker, one.widestLine], [[10], 1, "reported", 0.04]);
+    assert.deepEqual([one.portsLost, one.lines.length, one.soundModeAndSpeaker, one.widestLine], [[10], 1, "reported", 0.12]);
     assert.ok(one.lines[0].at.from <= 1.5 && 1.5 <= one.lines[0].at.to);
     // The raw stamp by the phone's clock and the arrival, so that the span can be worked out again.
     assert.deepEqual([one.lines[0].stamp, one.lines[0].arrived], [5.5, 1.55]);
@@ -158,14 +154,11 @@ describe("the record", () => {
       { from: 0.1, to: 8, lines: 4, end: "cable" },
       { from: 9, to: 29, lines: 0, end: "still reading" },
     ] });
-    assert.deepEqual([one.clock.jumped, one.clock.drifted, one.clock.untrustedFrom], [false, false, null]);
+    assert.deepEqual([one.clock.drifted, record.disturbed], [false, undefined]);
     assert.deepEqual(record.lasted, { seconds: 29, byWallClock: 29.5 });
     assert.ok(Math.abs(one.clock.samples[0].phoneAhead.from - 4) < 0.1, "against a wall clock that is 1 s behind the steady one");
     assert.deepEqual([two.android, two.soundModeAndSpeaker, two.log.notRead, two.log.readers, two.widestLine],
       ["unknown", "this Android does not say", "the app's user id on the phone is not known", [], null]);
-    const jumped: Track = { ...newTrack(phone), uid: 10_234 };
-    jumped.samples.push(sample(2_000, 3_000), sample(12_000, 3_000), sample(22_000, 6_000));
-    assert.deepEqual([written([jumped], nothing()).phones[0].clock.jumped, written([jumped], nothing()).phones[0].clock.untrustedFrom], [true, 11]);
     assert.doesNotMatch(JSON.stringify(record), /SERIAL|10234/);
   });
 
@@ -195,12 +188,28 @@ describe("the record", () => {
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   it("is a file for its owner only, and stays whole when a write fails", () => {
-    const path = join(dir, "runs", "a.json");
+    const runs = join(dir, "runs");
+    const path = join(runs, "a.json");
     writeRecord(path, "{}");
+    // A part file that someone else left, readable by all, is not written into (F-T-039-1610).
+    writeFileSync(`${path}.part`, "old", { mode: 0o644 });
     writeRecord(path, "{\"a\":1}");
-    assert.deepEqual([statSync(path).mode & 0o777, statSync(join(dir, "runs")).mode & 0o777, existsSync(`${path}.part`)], [0o600, 0o700, false]);
-    mkdirSync(`${path}.part`);
-    assert.throws(() => writeRecord(path, "{\"a\":2}"));
-    assert.equal(readFileSync(path, "utf8"), "{\"a\":1}");
+    assert.deepEqual([statSync(path).mode & 0o777, statSync(runs).mode & 0o777], [0o600, 0o700]);
+    rmSync(`${path}.part`);
+    chmodSync(runs, 0o500);
+    try {
+      assert.throws(() => writeRecord(path, "{\"a\":2}"));
+    } finally {
+      chmodSync(runs, 0o700);
+    }
+    assert.deepEqual([readFileSync(path, "utf8"), readdirSync(runs)], ["{\"a\":1}", ["a.json"]]);
+  });
+
+  it("keeps of a rejected line only that it was there, and counts it once (F-T-039-1609)", () => {
+    const track: Track = { ...newTrack(phone), uid: 10_234 };
+    const rejected = logLine(EPOCH, "YHARNESS1 {\"name\":\"Example Person\"}");
+    assert.deepEqual([takeLogLine(track, rejected, 0), takeLogLine(track, rejected, 1)], [false, false]);
+    assert.equal(track.invalid, 1);
+    assert.doesNotMatch(JSON.stringify([...track.seen]), /Example/);
   });
 });

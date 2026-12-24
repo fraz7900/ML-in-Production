@@ -10,13 +10,13 @@ import { showRecord } from "./phone-show.js";
 import { CLOCK, OFF, ON, drop, dumpsIn, find, good, readings, type World } from "./phone-world.js";
 
 /** The record file of a run of the hint's test world, as the recorder would have written it. */
-function recordOf(world: World, over: { asked?: number | null; blocks?: number; api?: string } = {}): string {
+function recordOf(world: World, over: { asked?: number | null; blocks?: number; api?: string; disturbed?: string } = {}): string {
   const tracks = world.phones.map((phone, i) => {
     const apiLevel = over.api ?? "34";
     const track = newTrack({ index: (i + 1) as 1 | 2, serial: "SERIAL", androidVersion: apiLevel === "34" ? "14" : "11", apiLevel, abi: "arm64-v8a" });
     track.uid = 10_234;
-    // Two answers of one clock, one before every line and one after.
-    track.samples.push({ at: 0, phone: 0, offset: { from: 0, to: 0 } }, { at: CLOCK * 2, phone: CLOCK * 2, offset: { from: 0, to: 0 } });
+    // Answers of one clock every 30 s, from before the first line to after the last.
+    for (let at = 0; at <= CLOCK * 2; at += 30_000) track.samples.push({ at, phone: at, offset: { from: 0, to: 0 } });
     for (const [n, line] of [...phone.lines].sort((a, b) => a.t - b.t).entries()) {
       const why = line.why ?? null;
       track.lines.push({ stamp: CLOCK + line.t, arrived: CLOCK + line.t, line: { v: 1, n: n + 1, ...line, ...(line.k === "phase" ? { why } : {}) } as never });
@@ -29,7 +29,8 @@ function recordOf(world: World, over: { asked?: number | null; blocks?: number; 
   const call = (at: number) => ({ state: "ended", created_at: new Date(CLOCK + at), accepted_at: new Date(CLOCK + at + 1_000) });
   const asked = over.asked === undefined ? 445_000 : over.asked;
   if (asked !== null) takeServerRead(server, { from: CLOCK + asked, to: CLOCK + asked + 10 }, [call(9_000), call(399_000)], over.blocks ?? 1);
-  return recordText({ startWall: 0, start: 0, commit: "abc1234", proof: "b", tracks, server, now: CLOCK * 2, nowWall: CLOCK * 2 }, "ended by hand");
+  const disturbed = over.disturbed ? { reason: over.disturbed, between: { from: CLOCK, to: CLOCK + 10_000 } } : undefined;
+  return recordText({ startWall: 0, start: 0, commit: "abc1234", proof: "b", tracks, server, disturbed, now: CLOCK * 2, nowWall: CLOCK * 2 }, "ended by hand");
 }
 
 const shown = (text: string) => showRecord(text).join("\n");
@@ -57,9 +58,8 @@ describe("the table of a record", () => {
   it("keeps a line whose time is not known, and places nothing by it", () => {
     const record = JSON.parse(recordOf(good()));
     for (const entry of record.phones[1].lines) entry.at = null;
-    record.phones[1].clock.untrustedFrom = 12.5;
     const out = shown(JSON.stringify(record));
-    assert.match(row(out, 2, "clock"), /lines without a known time [1-9]\d*; the clock could not be trusted from 12\.5/);
+    assert.match(row(out, 2, "clock"), /lines without a known time [1-9]\d*/);
     assert.match(row(out, 2, "1 "), /call 1: 306\.0 s from "connected" to "ended"/);
     assert.match(row(out, 2, "3 "), /60 readings/);
     assert.match(row(out, 2, "4 "), /nothing: the time of the start or the end of the call is not known/);
@@ -78,11 +78,11 @@ describe("the table of a record", () => {
     const record = JSON.parse(recordOf(good()));
     record.phones[0].log.readers = [{ from: 0.4, to: 100, lines: 2000, end: "cable" }, { from: 120, to: 450, lines: 0, end: "ended by us" }];
     Object.assign(record.phones[1].log, { readers: [], notRead: "the app's user id on the phone is not known" });
-    Object.assign(record.phones[0].clock, { jumped: false, drifted: true });
+    record.phones[0].clock.drifted = true;
     const out = shown(JSON.stringify(record));
     assert.match(row(out, 1, "reading"), /from 0\.4 to 100\.0 \(2000 log lines, then: cable\), from 120\.0 to 450\.0 \(0 log lines, then: ended by us\); lines of the app between \d+\.\d and \d+\.\d/);
     assert.match(row(out, 2, "reading"), /the log was not read at any time \(the app's user id on the phone is not known\)/);
-    assert.match(row(out, 1, "clock"), /jumped: no, drifted: YES/);
+    assert.match(row(out, 1, "clock"), /drifted: YES/);
     assert.doesNotMatch(row(out, 2, "0 "), /log read/);
   });
 
@@ -115,7 +115,7 @@ describe("the table of a record", () => {
     assert.match(row(out, 1, "4 "), /speaker on: [1-9]/);
     assert.match(row(out, 2, "4 "), /at most 2\d\.\d s without a look/);
     assert.match(row(out, 2, "2 "), /up: 60 of 60 known, 59 tcp 17881, other: udp 50000 x1/);
-    assert.match(row(out, 2, "3 "), /bytes without growth at most 5\.000 s [^)]*\) up, 35\.000 s \(at most 15\.5 s: NOT KEPT\) down/);
+    assert.match(row(out, 2, "3 "), /bytes without growth at most 5\.0\d0 s [^)]*\) up, 35\.000 s \(at most 15\.5 s: NOT KEPT\) down/);
     assert.match(row(out, 2, "1 "), /"connected" to "ended", "lost"/);
   });
 
@@ -217,6 +217,7 @@ const CASES: Array<[string, () => string, RegExp | null]> = [
     record.phones[0].lines[40].line.n = 1;
     return JSON.stringify(record);
   }, /THE APP WAS STARTED ANEW/],
+  ["a phone clock that was set", () => recordOf(good(7), { disturbed: "Phone 1's clock was changed" }), /DOES NOT COUNT: Phone 1.s clock was changed/],
 ];
 
 describe("a bad call cannot look good", () => {
@@ -227,6 +228,13 @@ describe("a bad call cannot look good", () => {
       assert.ok(marked.some((line) => fault.test(line)), marked.join("\n") || "no line marked");
     });
   }
+
+  it("gives of a disturbed run no number and no hint but that it does not count", () => {
+    assert.deepEqual(showRecord(recordOf(good(), { disturbed: "The computer's clock was changed" })),
+      ["!! DOES NOT COUNT: The computer's clock was changed", "The program gives no hint: not known. Repeat the run."]);
+    // A mark that is not understood is no reason to judge the run.
+    assert.throws(() => showRecord(JSON.stringify({ ...JSON.parse(recordOf(good())), disturbed: true })));
+  });
 
   it("shows small energies as they are, and a limit just missed as missed", () => {
     const made = (name: string) => shown(CASES.find(([of]) => of === name)![1]());

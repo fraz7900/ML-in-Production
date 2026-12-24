@@ -30,7 +30,7 @@ const recordFile = z.object({
   end: z.string().max(40),
   phones: z.array(z.object({
     phone: z.number(), android: z.string().max(8), api: z.string().max(8), soundModeAndSpeaker: z.string().max(40),
-    clock: z.object({ jumped: z.boolean(), drifted: z.boolean(), untrustedFrom: z.number().nullable() }),
+    clock: z.object({ drifted: z.boolean() }),
     log: z.object({
       invalidLines: z.number(), notRead: z.string().max(80).optional(),
       readers: z.array(span.extend({ lines: z.number(), end: z.string().max(20) })),
@@ -46,6 +46,8 @@ const recordFile = z.object({
   }),
 });
 type RecordFile = z.infer<typeof recordFile>;
+/** A run in which a clock was set has no times, so there is nothing to put in a table (D-457). */
+const disturbedFile = z.object({ record: z.literal(1), disturbed: z.object({ reason: z.string().max(60) }) });
 type Phone = RecordFile["phones"][number];
 
 const ms = ({ from, to }: Span): Span => ({ from: from * 1000, to: to * 1000 });
@@ -352,14 +354,12 @@ function reading({ log, lines }: Phone): Part {
     + (times.length ? `lines of the app between ${times[0]!.from.toFixed(1)} and ${times.at(-1)!.to.toFixed(1)}` : "no line of the app with a known time")]);
 }
 
-function clock({ clock: { jumped, drifted, untrustedFrom }, lines, widestLine }: Phone): Part {
-  const yes = (value: boolean) => (value ? "YES" : "no");
+function clock({ clock: { drifted }, lines, widestLine }: Phone): Part {
   const unplaced = count(lines, (line) => !line.at);
   return part(
-    [`  clock      of the phone jumped: ${yes(jumped)}, drifted: ${yes(drifted)}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; `
-    + `lines without a known time ${unplaced}${untrustedFrom === null ? "" : `; the clock could not be trusted from ${untrustedFrom.toFixed(1)}`}`],
+    [`  clock      of the phone drifted: ${drifted ? "YES" : "no"}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; `
+    + `lines without a known time ${unplaced}`],
     [
-      jumped && "the clock of the phone jumped",
       widestLine !== null && widestLine > 1.5 && `lines are placed only to ${widestLine} s`,
       unplaced > 0 && `${unplaced} lines have no known time`,
     ],
@@ -512,7 +512,12 @@ export function showFile(path: string, print: (line: string) => void): number {
 
 /** The lines of the table and, below it, of the hint. Throws for a file that is not such a record. */
 export function showRecord(text: string): string[] {
-  const record = recordFile.parse(JSON.parse(text));
+  const json: unknown = JSON.parse(text);
+  if (typeof json === "object" && json !== null && "disturbed" in json) {
+    const { reason } = disturbedFile.parse(json).disturbed;
+    return [`!! DOES NOT COUNT: ${reason}`, "The program gives no hint: not known. Repeat the run."];
+  }
+  const record = recordFile.parse(json);
   const evidence = evidenceOf(record);
   const table = [
     `Record of ${record.start}, program ${record.commit}, proof ${record.proof}, ${record.end}. Times are seconds since its start.`,
