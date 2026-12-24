@@ -1,0 +1,14 @@
+# Group P1: build the first merge group for real (D-421, D-424, D-452)
+
+You made the rehearsal of 2026-12-23. The first group is now ready except that T-047 S3 left it. Build the branch that a pull request will later be made from. **You open no pull request and merge nothing into `main`.**
+
+- **Folder:** `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus` (free; another reviewer works in your old folder `t-041-s4-design`: do not touch it). New branch `agent/group-p1` from `origin/main` as it is there now (no fetch needed; say which commit it is).
+- **Slices, in this order, each as an ordinary merge, exactly these heads:** T-047 S1 `6923a63b`, S2 `097613cf`; #197 `d5ca893a`, #205 `0e6d2018`, T-041 S3c `2dbed28d`, #206 `aa65f224`, S4a `6c88caa0`, S4b `b006ea5a`, S4b2 `b2f60d12`, S4e `5c6cf724`, S4c `ec2fb1fe`, S4d `19377682`, then `caa0299e`. No T-047 S3 (`3dd5dbea`, `8fc93ab2`).
+- **Conflict C1** (`logging.ts`) as in the rehearsal: the union with `CallRefusalReason`. Any other conflict: stop and tell me.
+- **Compare** the result with the rehearsal's P1 `2e68b772`: the only difference may be the test files of T-047 S3 and what `origin/main` has got since. Show it with `git diff --stat` and explain each file.
+- **Checks, all here, once:** full backend suite (`npm test -w @yaarian/backend -- --maxWorkers=3 --testTimeout=15000 --hookTimeout=15000`), shared tests, the full mobile suite, typecheck, lint, `npm run test:e2e`, `bash scripts/check.sh`. Independent ones side by side, but never two backend suites at once. **Look before each long run:** `pgrep -af "phone-call-test.ts"` (the user may be testing with two real phones: then nothing heavy starts) and `pgrep -af "maxWorkers=3"`.
+- If a test is red: run its file alone once; if it is green then, say so with both outputs, and do not repeat the suite until it is green.
+- **Text** for the later pull request, `data/pr-group-p1-body.md`: what the group brings for users in three sentences (nothing visible: practice calls stay off), the table of slices with their heads, conflict C1, what changed in the database (migrations by name), how to go back, what was checked here and that GitHub's checks have not run. No results of reviews, no strategy, no local paths. End with the line `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+- Push the branch once when everything is green (ordinary push).
+- Commands: files with your write tool and full paths; short plain commands; no heredoc, no variable in a redirect, no `rm` or `mv`. A blocked command is reported with its code; nobody uses `dcg allow-once`. No install beyond `npm ci --ignore-scripts --offline` if a lockfile differs. Nobody pushes to `main`, force-pushes or deletes a branch.
+- Finish with: head, the difference to the rehearsal, results with times, anything that surprised you. After that a fresh Opus and a fresh Astra look only at how the slices were joined.

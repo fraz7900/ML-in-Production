@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "8fc93ab207680537132a636b507beaa2045afcaf",
+  "base": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "62280874-a3e4-4a8f-b0cb-94e58c52d744"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:25:52.985560+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 8fc93ab2. F-T-047-182 remains MAJOR. A delayed checkout hides the same extra second in 1421. The base rejected it and head accepted it twice. F-T-047-181 and 184–186 fixed. F-T-047-183 documented and assigned to S5. No new IDs. Five completed single-file, one-worker Vitest runs, 21 cases with both caches disabled. Reviewed the remaining diff and text statically. Did not repeat load, full-suite or child-process runs or independently verify historical timings and checks. Excluded 201, 202 and 261–263 as requested.",
+    "findings": [
+      {
+        "id": "F-T-047-181",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 521,
+        "title": "The second wait rejects a fresh budget even after a late release",
+        "evidence": "[ordinary mistake] With the R1 per-wait fault the ordinary case failed with 204 instead of 503. Releasing b 160 ms and 1 s late still failed on 650 ms against 496 and 497.96 ms. All three clean controls passed.",
+        "test": "data/t047-s3-astra-r2/review.md (src/review-join.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 47,
+        "title": "1421 still accepts the extra second when pool checkout takes 1.1 s",
+        "evidence": "[ordinary mistake] Fix2 item 2 and D-441 require the remaining budget. The R1 deadline + 1000 failed promptly at 3000 vs 2000, and the unrestricted read failed at 5513 vs 3500. But delay connect by 1100 ms and the same extra second passed twice. The clean late control also passed. Base rejected the delayed mutant at 1503 vs 850 ms. About 900 ms remain, yet a lock limit near 1900 and statement limit near 2150 fit the full 2000 and 2250 caps. The 3500 ms elapsed bound also passes. Record elapsed time through checkout before lockWithin computes remaining and subtract that lower bound from both caps. Keep the paired delayed control. This also qualifies the PR's claim that the limit reveals the extra second.",
+        "test": "data/t047-s3-astra-r2/review.md (src/review-182.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-183",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 45,
+        "title": "Late second observation remains documented for S5",
+        "evidence": "[ordinary mistake] The PR body at line 77 now discloses the roughly 2.4 s window as fix2 item 3 permits. The polling loop is unchanged in the last pass. Retained as pre-existing per the S5 exclusion.",
+        "test": "Static comparison of pr139-r2-repro.test.ts with 3dd5dbea and PR body lines 77–79.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-184",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 524,
+        "title": "Poll failure no longer bypasses cleanup",
+        "evidence": "[ordinary mistake] Injected polling SQL failure and a never-settling response separately. Both reached cleanup for two clients and closed the listener. The silent case failed with the explicit no-answer message after 10.8 s.",
+        "test": "data/t047-s3-astra-r2/review.md (src/review-cleanup.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-185",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 60,
+        "title": "Final loaded rounds reported for the revised tests",
+        "evidence": "[ordinary mistake] The PR reports ten rotated rounds on the three final files with all 30 starts under load. The other two test files are unchanged since e976f289. This addresses the reporting gap. No independent load rerun.",
+        "test": "PR body lines 60–70 and git diff --stat e976f289..8fc93ab2.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-186",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s3-body.md",
+        "line": 89,
+        "title": "The inventory now covers all three omitted limits",
+        "evidence": "[ordinary mistake] Verified the 1500 ms reply race, 150 ms offer margin and 1200 ms budget plus 350 ms against the three named files.",
+        "test": "PR body lines 88–90 compared with backend.test.ts:1986, consent-v3-routes.test.ts:323–326 and consent-era.test.ts:150–159.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✔ waits for a start whose parent was killed, says so, and only then looks (1013.113233ms)
+  ✔ is never done while the start outlasts the wait, and Ctrl-C ends the wait (3222.563419ms)
+  ✔ never stops a LiveKit that this run did not begin (14.567987ms)
+  ✖ notes the owner just before compose, and a start by hand clears it (35.317762ms)
+✖ LiveKit start and stop (F-T-039-921, 922) (4288.026061ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (3.168886ms)
+✔ two runs at once (F-T-039-923) (3.260696ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (22.901089ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (32.414412ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (28.049027ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (19.488803ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (103.253771ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (17.435218ms)
+  ✔ lets Ctrl-C end the stop (0.82049ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (18.381737ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (6.113554ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (15.026331ms)
+✔ a failed write of the note (F-T-039-922, 926) (21.251091ms)
+▶ only this run's container is stopped, and a stop that began ends (F-T-039-961, 962)
+  ✖ leaves another container alone and stops its own despite Ctrl-C (106.787197ms)
+✖ only this run's container is stopped, and a stop that began ends (F-T-039-961, 962) (107.051765ms)
+▶ the script itself keeps the guarantees (F-T-039-965)
+  ✔ compose inherits the lock of a start that was killed (1033.999588ms)
+  ✔ a refused start claims nothing (17.327768ms)
+node:net:2306
+      const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                    ^
+
+Error: listen EINVAL: invalid argument /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/s4-4i-opus-r1/t/tsx-1000/4057614.pipe
+    at Server.setupListenHandle [as _listen2] (node:net:2306:21)
+    at listenInCluster (node:net:2437:12)
+    at Server.listen (node:net:2579:5)
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+    at new Promise (<anonymous>)
+    at createIpcServer (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+    at async file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+  code: 'EINVAL',
+  errno: -22,
+  syscall: 'listen',
+  address: '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/s4-4i-opus-r1/t/tsx-1000/4057614.pipe',
+  port: -1
+}
+
+Node.js v24.21.0
+
+TIME IS UP

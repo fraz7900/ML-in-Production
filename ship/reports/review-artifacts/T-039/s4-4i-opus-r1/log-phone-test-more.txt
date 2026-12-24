@@ -1,0 +1,13 @@
+▶ nothing foreign is touched (F-T-039-1006, 894)
+  ✔ leaves the container of another run, which has the same id (14.826169ms)
+  ✖ a refused start keeps the note, so the run that began it can still stop it (25.831406ms)
+  ✔ does not remove a mapping that appeared after its own add was refused (13.495717ms)
+✖ nothing foreign is touched (F-T-039-1006, 894) (54.90231ms)
+▶ nothing is left behind silently (F-T-039-927, 1006)
+  ✔ a failed LiveKit stop fails the run and keeps the note open (21.353148ms)
+  ✔ --stop keeps the note open after a failed force-stop, list or removal (50.013502ms)
+  ✔ notes each port and the app before it touches the phone (16.698009ms)
+  ✔ reports Metro's number before it is ready, and writes its log when it dies (158.056402ms)
+  ✔ the time limit of adb ends it and its children at once (204.046413ms)
+
+TIME IS UP

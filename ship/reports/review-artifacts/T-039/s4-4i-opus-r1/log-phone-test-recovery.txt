@@ -1,0 +1,19 @@
+▶ cleanup and --stop only touch what is still this run's
+  ✔ 902: a mapping that leads elsewhere now is left alone (69.542814ms)
+  ✔ 903: a second --stop, or one beside a run, says so and does nothing (4.185049ms)
+  ✔ 904: what was cleaned leaves the note, so a later --stop does only the rest (50.738529ms)
+  ✔ 904: a --stop that fails or breaks off keeps only what it did not do (9.183418ms)
+  ✔ 905: after Ctrl-C the running command ends and nothing new is begun (102.249226ms)
+  ✔ 907: a backend that cannot be ruled out keeps the database; an untracked Metro does not (2.290695ms)
+  ✔ 910: the screen names the log without the home path (17.975014ms)
+  ✔ 911: a note that cannot be written stops the run before the next mapping or app start (60.135436ms)
+  ✔ 912: a start time that cannot be read is unknown, not gone (5.705423ms)
+✔ cleanup and --stop only touch what is still this run's (324.351234ms)
+ℹ tests 9
+ℹ suites 1
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 711.672609
