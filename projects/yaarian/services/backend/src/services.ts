@@ -18,6 +18,8 @@ export interface Services {
   // The pair notice job queue (T-029 S2b). buildApp always sets it; it is optional only so that test doubles need not.
   notice?: NoticeQueue;
   warnRoomCleanup(): void;
+  // The first room close after a stored block threw (T-041 S5h); optional only so that test doubles need not.
+  warnBlockRoomClose?(): void;
   // The fixed-code `join_refused` line of a refused practice join (F-T-041-703). buildApp always sets it; it is optional
   // only so that test doubles need not.
   warnJoinRefused?(reason: CallRefusalReason): void;
