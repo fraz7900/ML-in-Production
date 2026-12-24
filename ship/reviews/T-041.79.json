@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5a9c83ef1295740d312229f358ec9846e885e597",
+  "base": "8c4819a1dfbd908b610b7e3107941ac1f147c510",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7db6e01e-e785-4cfd-9999-f9543dd34a1c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts"
+  ],
+  "written_at": "2026-12-24T04:53:22.784264+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for 8c4819a1..5a9c83ef. D-431's first-visit repair holds. No switch changed. rooms-arrivals passed 8/8 and the previous arrival and room files passed 7/7. In the seed 1 model (10,000 schedules per condition per version), late rooms over 36.5 s fell from 300 to zero, worst 62.35 to 34.94 s. For replacement the worst fell from 91.58 to 64.66 s including the old room. No end with two known people. Slow/error runs were unchanged with 9,997 ends by the horizon. My 40 cases in orders.test.ts also passed, including duplicate rooms, a changed SID during the deciding answer, listing-only arrival, returns in flight and failures. Forcing a reset on return turned the author's test red. The in-flight mutant was caught by orders.test.ts and is covered by excluded 1442. Accepted-call reads prune ended calls regardless of cause, retaining new arrivals across a concurrent read. Memory is local and created only with maintenance and the flag. One pre-existing timing edge below. Tested with local isolated schemas, simulated media and virtual time, no real LiveKit or full suite.",
+    "findings": [
+      {
+        "id": "F-T-041-1481",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+        "line": 110,
+        "title": "Two brief returns can delay the first count to the third poll in the original room",
+        "evidence": "[ordinary mistake] The first poll sees NULL. Once the room is ready both people visit separately at 0.3 and 0.8 s. A returns during the empty answer at 3 s and B during the one at 6 s. Changing NULL to the first SID discards the room's seen set. Each identity therefore suppresses one start via tooOld even though both already visited this same room. The wait begins at 9 s and the call ends at 39 s, 38.2 s after the last first arrival, on both base and head. No errors, replacement or blocked end. This exceeds the brief's usual 36.5 s target but fits the design's extra-look allowance for joins. The guard cannot keep doing it with the same two identities in a stable room. Consider carrying seen across initial provisioning or documenting this timing case. No running wait is reset.",
+        "test": "SIM=1 projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache --fsModuleCache=false --config data/t041-s5c3ab-astra-r1/vitest.config.mjs data/t041-s5c3ab-astra-r1/late.test.ts (also with BASE=1)",
+        "decision": null
+      }
+    ]
+  }
+}

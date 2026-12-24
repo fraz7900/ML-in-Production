@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8c4819a1dfbd908b610b7e3107941ac1f147c510",
+  "base": "e441e3cd50e6aef3c7203ef304b7f44259e1dc38",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7db6e01e-e785-4cfd-9999-f9543dd34a1c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-24T04:53:22.665354+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for e441e3cd..8c4819a1, exercised in the combined checkout at 5a9c83ef. Two MINOR findings. calls-closing 13/13, six closing twins, rooms-token-signin 5/5 passed. In isolated schemas I forced both lock orders with accept, decline, hang-up, block, occupancy and must-end, checked one peer end and that the replacement account could not read the call, and moved a ring past expiry during closing (locks.test.ts, 13/13). A real repair holding the row and two registrations on one phone passed (more.test.ts, first two cases). My initial sweep setup raced ring delivery. After waiting for the ringing event, both sweep orders passed, as did a 350 ms budget rollback while the final cleanup insert waited (sweep.test.ts, 3/3). Immediate cleanup instead of deferred cleanup turned the author's test red. The known End 503 and supplied exclusions are omitted. The token check covers both credential returns. The original mapping insert and repair transaction boundary are unchanged from e441e3cd. No real LiveKit, production push sender, full suite, 20-round races, separate A checkout, lint or typecheck. No measurement of wall-clock equivalence between peers.",
+    "findings": [
+      {
+        "id": "F-T-041-1461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 134,
+        "title": "The no-storage claim overlooks the committed repair step",
+        "evidence": "[ordinary mistake] The new comment and PR text say nothing is stored on sign-in loss. With a missing room the first mintOnce inserts call_participants at lines 81–84 and returns a repair reservation at line 96. This commits before the retry at 155. Ending the sign-in during either probe returned 401 with latest_token_exp_at NULL, but the new mapping remained in both cases. The two-transaction behavior predates A. The new issue is the description and the incomplete coverage of the assertion in rooms-token-signin.test.ts. F-T-041-1201's no-token requirement holds. Qualify the claim to the final mint transaction and cover repair explicitly, or defer mapping creation until the room is ready.",
+        "test": "projects/yaarian/node_modules/.bin/vitest run --maxWorkers=1 --no-cache --fsModuleCache=false --config data/t041-s5c3ab-astra-r1/vitest.config.mjs data/t041-s5c3ab-astra-r1/retry.test.ts (two failures on mapped only)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "line": 33,
+        "title": "The registration workaround disables every limit in the existing twin tests",
+        "evidence": "[ordinary mistake] The PR lists a registration-limit spy. The suite-wide mockResolvedValue replaces RateLimiter.prototype.check for all operations in the older block comparisons too. Calls, socket connections, reports and tokens therefore bypass their ordinary checks. The existing assertions remain, but the exercised behavior changed beyond the stated scope. Mock only registerGlobal, or the two registration operations, and forward the remaining checks to the original method.",
+        "test": "Static comparison of e441e3cd..8c4819a1 in calls-end-twin.test.ts against src/limits.ts. The six closing comparisons passed with the broad mock. No rate-limit failure observed.",
+        "decision": null
+      }
+    ]
+  }
+}
