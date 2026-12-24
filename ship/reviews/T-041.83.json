@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "f96cd1d45c8a13959d165cb5263d3834be6823f8",
+  "base": "ce1edd912fe2920ab5c4ae3b7a557d0424a3686f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "7ee71fa5-7591-437f-b526-3ef222f8522e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-24T05:26:31.183251+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for f = ce1edd91..f96cd1d4. All twelve named points are closed (F-T-041-1682 needed no change). No BLOCKER, no MAJOR. Three MINOR findings are open: two very unusual SQL forms that the test-side lock scan still misses, both already missed at ce1edd91 (one of them was found at 3849048e), and one untrue test comment. No server behaviour changes: under src, outside tests and the test-side scan, only two comments change. The five changed test files pass at the head (118 of 118), all 15 lock-scan files pass (404 of 404), typecheck is clean, and eslint is clean on the changed files. Deliberate faults in a scratch copy turn the right tests red.",
+    "findings": [
+      {
+        "id": "F-T-041-1721",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 200,
+        "title": "A backslash-escaped apostrophe inside an SQL E-string still moves the closing bracket, and is not in the list of known limits",
+        "evidence": "[ordinary mistake] In a template literal in rooms/media.ts, UPDATE calls SET a = E'it\\\\'s)', state = 'ended' WHERE id = $1 (two backslashes in the source, so PostgreSQL sees one) gives one S0-12b violation at 3849048e, none at ce1edd91 and none at f96cd1d4. forBrackets blanks the second backslash and stringEnd then ends the value at that apostrophe, so the bracket in the text counts as the closing one. The same value in calls/routes.ts with a correct state check gives a false alarm at ce1edd91 and at the head. It is the same family as 1621 and 1622, which f closes for dollar-quoted text and for quotes escaped in TypeScript. No production source has an E-string, so nothing is hidden today. A general repair would have to know E-strings from ordinary ones (a value that ends in a backslash is judged correctly today and must stay so). Enough: name E-strings with an escaped apostrophe in the known limits at line 636.",
+        "test": "data/t041-s5c3f-opus-r1/scan/compare.mjs (samples 'E-string, escaped apostrophe' and 'E-string, own check')",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1722",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 196,
+        "title": "The odd-number rule for backslashes covers a real line break, but not one written as \\n",
+        "evidence": "[ordinary mistake] In a template literal in calls/routes.ts, UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\\\n AND state = 'ringing' (two backslashes and the letter n in the source) is one comment to its end when it runs, so the UPDATE has no state check. The scan reads the second backslash and the n as a line break, ends the comment there and accepts the text after it as the state check: no violation at 3849048e, ce1edd91 or f96cd1d4. f repairs exactly this mistake for continued lines (1602, 1623) in the same expression. No production source has the form. Repair tried on a copy: .replace(/(?<!\\\\)((?:\\\\\\\\)*)\\\\[nr]/g, \"$1\\n\") reports it, and all 53 cases of lock-sites.one-live-call.test.ts still pass. Or name it as a known limit.",
+        "test": "data/t041-s5c3f-opus-r1/scan/compare.mjs (sample 'comment with escaped backslash + n'); repair in data/t041-s5c3f-opus-r1/repair.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1723",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 382,
+        "title": "The comment 'A pass is under way' is not true when the server is right",
+        "evidence": "[ordinary mistake] The rewritten comment says a pass is under way when the expired report is stored, 1.5 s after the start. Measured once in a copy with log lines: the pass started, ended after 282 ms (the closing pass gave up the locked table), the report was stored 219 ms after that end, and the next pass started 500 ms after the report and deleted it. A pass is still under way at that moment only with the fault that the test looks for (closing pass allowed to wait 12 s; then the test is red, as it should be). The test itself is right. The old line had the same first half. Suggested words: 'The first pass has reached the locked table by now. If it still waits there, no later pass can delete the report below.'",
+        "test": "data/t041-s5c3f-opus-r1/mutate.mjs (fault F, copy2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 134,
+        "title": "The no-storage claim overlooked the committed repair step",
+        "evidence": "[ordinary mistake] The comment now limits the claim to the last transaction and names what the step before stored. Read against the code: the first mintOnce stores the mapping and the reservation and commits; the 401 of the second one rolls back. The test has the missing-room case for both ways a sign-in ends: 401, no expiry, one mapping; the other cases have no mapping. With the second read of the sign-in taken out, all six refusal cases are red (200 instead of 401). That the reservation stays was read, not tested; the test's own sentence claims only the mapping.",
+        "test": "projects/yaarian/services/backend/src/rooms-token-signin.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "line": 35,
+        "title": "The registration workaround disabled every limit in the twin tests",
+        "evidence": "[ordinary mistake] Only registerGlobal is skipped; every other check goes to the real method with the right this. Tried with the friend-request limit at 0 in a copy: the twin case that was run turns red, so the real limits are live. The other limits are counted per account or per install and every pair is new, so no comparison can become two equal 429 answers through a shared count (read).",
+        "test": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1601",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 655,
+        "title": "S0-12b no longer stopped at the next UPDATE calls",
+        "evidence": "[ordinary mistake] Both forms of the finding: 1 violation at 3849048e, 0 at ce1edd91, 1 at the head. The new case is red with the old scan. The price, the words UPDATE calls SET inside a value, is named as a known limit; my samples of it with a missing check were still reported.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1602",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 195,
+        "title": "An SQL comment that ends with an escaped backslash swallowed the next line",
+        "evidence": "[ordinary mistake] 1, 0, 1 violations at the three commits. Also right with four backslashes, with CRLF, and with two continued lines in a row. See F-T-041-1722 for the sibling form.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1621",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 200,
+        "title": "A dollar-quoted parenthesis hid a state writer outside calls/",
+        "evidence": "[ordinary mistake] 1, 0, 1 violations at the three commits. Also right with a tag, a tag inside another, two such texts in one statement, and beside numbered parameters ($${n}). The same value beside a correct state check passes at the head; it was a false alarm at ce1edd91.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1622",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 202,
+        "title": "The first of two UPDATEs could borrow the second state check",
+        "evidence": "[ordinary mistake] The reviewer's single-quoted literal: 1, 0, 1 violations at the three commits. The form with a SELECT after the CTE, missed at both earlier commits, is found now. The same quoting with a correct state check passes.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1623",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 195,
+        "title": "A doubled backslash at the end of an SQL comment hid the following writer",
+        "evidence": "[ordinary mistake] The UPDATE and the INSERT form: 1, 0, 1 violations at the three commits. Both new cases are red with the old scan.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1624",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 357,
+        "title": "The friend parity test accepted twice the configured ring time",
+        "evidence": "[ordinary mistake] With the ring time doubled in a copy of the server the test is red (4000 instead of 2000). The comment is true: created_at and ring_expires_at both come from one dbNow reading (calls/routes.ts:546 to 551).",
+        "test": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1681",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "line": 377,
+        "title": "S4c's friend-ring test could not fail any more, and its comments were untrue",
+        "evidence": "[missing context] The test now watches the report deletion of the next pass. With only the closing pass allowed to wait 12 s it is red, and so is the test of the lock limit. No protection is lost: the ring sweep's own timer is held by ring-sweep.test.ts (read, not run). The list of waiting steps in rooms/attendance.ts matches the pass in app.ts step by step. One clause of the test's inner comment is untrue: F-T-041-1723.",
+        "test": "projects/yaarian/services/backend/src/attendance.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1682",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 56,
+        "title": "The pool comment left out S4d's loop and S4c's leave events",
+        "evidence": "[missing context] Already closed before f; f rightly changes nothing. The comment names the loop for abandoned calls when its switch is on, and the webhook's own writes, above all the leaves. Read, not measured.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1581",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 324,
+        "title": "The sentence on set-ups that cannot be stored left out A7b",
+        "evidence": "[ordinary mistake] A7b is named. I read the acceptance tests of section 6 from A3 to B7 again and found no further one that needs one person in several live calls.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1582",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 310,
+        "title": "Two places still treated A3b as a test with a second wave of clean-ups",
+        "evidence": "[ordinary mistake] Section 5 now says that only A4e and B2 reach the second wave, which is right for N = 6 and N = 5 with four at a time, and the table row (line 532) no longer names A3b.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
