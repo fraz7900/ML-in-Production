@@ -270,3 +270,15 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 4. Reading the list after leaving without an id repeats like the cancel and gives up after 120 s. One join for each request.
 5. **For P6 (F-T-041-2112):** the practice accept has no time limit of its own; the runtime gives it one of 10 s by its signal.
 6. **Before the first new sentence or the kind `open` (F-T-041-2103):** one request with a sentence or kind that an installed app does not know makes its whole list unreadable. Decide then: read the list item by item and leave out what cannot be read. Not needed for the launch, because the app and the server know the same words.
+
+### The asked person's machine (from the questions of P5's builder, all as recommended)
+1. `ringing` and `talking` both hide the card. On `free` the request is read and shown only if still `pending`; the first second counts anew. The runtime reports `talking` until "Close".
+2. Yes was taken but the slot is not free: wait up to 10 s, then "The call could not be set up." and end the call once (this session accepted and never joined). The other call is never touched, a ring never declined.
+3. 429, 400 or 401 to the yes: "The call could not be set up." and the clean-up of rule 4.
+4. `unreadable`: the same yes once more; the second time as 3.
+5. After 409 `conflict` the read is repeated within the same 10 s, then as 3; 404 = "This request is no longer open."
+6. The clean-up of rule 4 and "Not now": 3 tries each, also at `online`, then the server ends it.
+7. `leaving` is a list of its own: the next card shows at once; a request in it never comes back as a card.
+8. A block of the asker (here or on another phone) during a yes or before the join: like "Cancel", without a text.
+9. A text stays until "Close" (input `close(id)`); only then the next card.
+10. Only the card on the screen is read; the length counts from first sight, never anew. A hidden one whose length is over is read before it is shown.
