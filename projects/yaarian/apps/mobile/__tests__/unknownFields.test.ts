@@ -169,7 +169,6 @@ const CALL_REPLIES: Record<keyof CallApi, ReplyCase> = {
   },
 };
 
-
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
 const callEvent = (type: string) => ({ event: { type, callId: CALL_ID } });
@@ -200,10 +199,13 @@ const PRACTICE_CALL_REPLIES: Record<keyof PracticeCallApi, ReplyCase> = {
   end: { run: (c) => createPracticeCallApi(c).end(CALL_ID), reply: practiceCall, optional: MARKED },
 };
 
-// The practice calls' short method names (`get`, `end`) are prefixed, so that a failing row says which adapter it is.
+// The practice adapters share method names with the others (`act`, `get`, `end`): prefixed, so that no row replaces another.
+const prefixed = (prefix: string, table: Record<string, ReplyCase>) =>
+  Object.entries(table).map(([name, reply]): [string, ReplyCase] => [`${prefix} ${name}`, reply]);
 const ALL_REPLIES: [string, ReplyCase][] = [
-  ...Object.entries({ ...REPLIES, ...CALL_REPLIES, ...PRACTICE_REPLIES }),
-  ...Object.entries(PRACTICE_CALL_REPLIES).map(([name, reply]): [string, ReplyCase] => [`practice call ${name}`, reply]),
+  ...Object.entries({ ...REPLIES, ...CALL_REPLIES }),
+  ...prefixed("practice", PRACTICE_REPLIES),
+  ...prefixed("practice call", PRACTICE_CALL_REPLIES),
 ];
 
 interface EventCase {
@@ -249,6 +251,12 @@ afterEach(() => {
 });
 
 describe("the tables cover everything the app reads from the server", () => {
+  it("has a row for every case of every table", () => {
+    const tables = [REPLIES, CALL_REPLIES, PRACTICE_REPLIES, PRACTICE_CALL_REPLIES];
+    const cases = tables.reduce((sum, table) => sum + Object.keys(table).length, 0);
+    expect(new Set(ALL_REPLIES.map(([name]) => name)).size).toBe(cases);
+  });
+
   it("has a case for every ApiClient endpoint method", () => {
     const transport = ["constructor", "forSession", "request", "send"];
     const client = clientFor({}) as unknown as Node;

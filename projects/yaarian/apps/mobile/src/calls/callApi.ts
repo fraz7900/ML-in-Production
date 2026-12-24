@@ -101,7 +101,7 @@ export function createPracticeCallApi(client: ApiClient): PracticeCallApi {
   };
 }
 
-export type RoomTokenErrorKind ="http" | "network" | "invalid_response" | "invalid_input" | "lifetime" | "policy";
+export type RoomTokenErrorKind = "http" | "network" | "invalid_response" | "invalid_input" | "lifetime" | "policy";
 
 /** The only error the room-token adapter throws: fixed codes, never a body, URL or JWT. */
 export class RoomTokenError extends Error {

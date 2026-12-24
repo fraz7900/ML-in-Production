@@ -69,6 +69,20 @@ describe("practice call requests", () => {
     await expect(friendApi.getCall(CALL_ID)).rejects.toMatchObject({ code: "invalid_response" });
   });
 
+  it("hands the caller's signal to fetch", async () => {
+    const seen: (AbortSignal | null | undefined)[] = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      seen.push(init.signal);
+      return jsonResponse(practiceCall);
+    }) as unknown as typeof fetch;
+    const api = createPracticeCallApi(new ApiClient({ baseUrl: "https://api.example.test", getToken: () => TOKEN, fetchImpl }));
+    const { signal } = new AbortController();
+    await api.accept(REQUEST_ID, signal);
+    await api.get(CALL_ID, signal);
+    await api.end(CALL_ID, signal);
+    expect(seen).toEqual([signal, signal, signal]);
+  });
+
   it("sends nothing for an id outside the contract", async () => {
     const { api, seen } = harness(practiceCall);
     for (const run of [() => api.accept("../x"), () => api.get("../x"), () => api.end("../x")]) await expect(run()).rejects.toThrow();
