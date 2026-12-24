@@ -87,9 +87,9 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const pause = (ms: number) => deps.sleep(ms, signal);
 
   let disturbed: Disturbed | undefined;
-  const doesNotCount = (whose: string, between: Disturbed["between"]) => {
+  const doesNotCount = (reason: string, between: Disturbed["between"]) => {
     if (disturbed) return;
-    disturbed = { reason: `${whose} clock was changed`, between };
+    disturbed = { reason, between };
     say(`${disturbed.reason}. This attempt does not count. Press Ctrl-C and start again.`);
   };
 
@@ -98,8 +98,9 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const lookAtOwnClocks = () => {
     const at = deps.now();
     const apart = deps.wallMs() - at;
-    if (Math.abs(apart - own.apart) > OWN_CLOCKS_APART_MS) doesNotCount("The computer's", { from: own.at, to: at });
+    if (Math.abs(apart - own.apart) > OWN_CLOCKS_APART_MS) doesNotCount("This computer slept, or its clock was changed", { from: own.at, to: at });
     own = { at, apart };
+
   };
 
   /** Each answer of a phone's clock must fit the answer before it and the one that was kept last. */
@@ -108,7 +109,8 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
     // First the computer: after a sleep the phone only looks as if it had been set.
     lookAtOwnClocks();
     const other = [track.samples.at(-1), answered.get(track)].find((before) => before && !fit(before, sample));
-    if (other) doesNotCount(`Phone ${track.phone.index}'s`, { from: other.at, to: sample.at });
+    // A short sleep, or one in which the computer's clocks stood too, shows only here.
+    if (other) doesNotCount(`Phone ${track.phone.index}'s clock was changed, or this computer slept`, { from: other.at, to: sample.at });
     answered.set(track, sample);
   };
 

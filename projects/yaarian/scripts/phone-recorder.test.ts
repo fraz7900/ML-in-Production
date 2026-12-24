@@ -371,7 +371,8 @@ describe("the recording of a measured call", () => {
 
   /** What a record says of a run in which a clock was set: no line, dump or server fact has a time. */
   const countsNot = (r: ReturnType<typeof rig>, record: Awaited<ReturnType<ReturnType<typeof rig>["record"]>>, whose: string, within: [number, number]) => {
-    assert.equal(record.disturbed?.reason, `${whose} clock was changed`);
+    const reason = whose === "The computer's" ? "This computer slept, or its clock was changed" : `${whose} clock was changed, or this computer slept`;
+    assert.equal(record.disturbed?.reason, reason);
     const { from, to } = record.disturbed.between;
     assert.ok(from <= within[1] && to >= within[0] && from < to, `between ${from} and ${to}`);
     for (const phone of record.phones) {
@@ -382,13 +383,15 @@ describe("the recording of a measured call", () => {
     assert.ok(!("lastRead" in record.server));
     assert.ok(record.server.changes.every((c: { calls: object[] }) =>
       !("at" in c) && c.calls.every((call) => !("createdWall" in call) && !("acceptedWall" in call))));
-    assert.equal(r.run.said.filter((line) => line === `${whose} clock was changed. This attempt does not count. Press Ctrl-C and start again.`).length, 1);
-    assert.equal(r.run.said.at(-1), `This attempt does not count: ${whose} clock was changed. Start again.`);
+    assert.equal(r.run.said.filter((line) => line === `${reason}. This attempt does not count. Press Ctrl-C and start again.`).length, 1);
+    assert.equal(r.run.said.at(-1), `This attempt does not count: ${reason}. Start again.`);
   };
 
   it("does not count a run in which a phone's clock was set, back or forward, also just before Ctrl-C (F-T-039-1601)", async () => {
     // The clock is set at `at` ms; the last case only after Ctrl-C, so that the last look alone sees it.
-    for (const [by, at, within] of [[-3_000, 19_000, [19, 21]], [3_000, 19_000, [19, 21]], [-3_000, 40_000, [31, 41]]] as const) {
+    for (const [by, at, within] of [[-3_000, 19_000, [19, 21]], [3_000, 19_000, [19, 21]], [-3_000, 40_000, [31, 41]],
+      // A set of 0.2 s is far above what a clock drifts between two answers (F-T-039-1844).
+      [-200, 19_000, [19, 21]], [200, 19_000, [19, 21]]] as const) {
       const r = rig([{ log: usual() }, { log: usual() }]);
       r.run.onCall = () => { if (r.v.now() >= at) r.phones[1]!.ahead = by; };
       countsNot(r, await r.record(40_000), "Phone 2's", [...within]);
@@ -405,9 +408,13 @@ describe("the recording of a measured call", () => {
     const brief = rig();
     brief.deps.wallMs = () => EPOCH + brief.v.now() - (brief.v.now() >= 12_200 && brief.v.now() < 13_400 ? 1_500 : 0);
     countsNot(brief, await brief.record(31_000), "The computer's", [12, 13]);
-    // A wall clock that is slowly put right is not one that was set.
+    // Set after Ctrl-C, with no phone left to answer: the look before the write sees it (F-T-039-1844).
+    const late = rig([{ log: usual(), out: [[20_000, 1e9]] }, { log: usual(), out: [[20_000, 1e9]] }]);
+    late.deps.wallMs = () => EPOCH + late.v.now() + (late.stop.signal.aborted ? 5_000 : 0);
+    countsNot(late, await late.record(31_000), "The computer's", [30, 36]);
+    // A wall clock that is slowly put right is not one that was set, also with more than 1 s in all.
     const slewed = rig();
-    slewed.deps.wallMs = () => EPOCH + slewed.v.now() * 1.001;
+    slewed.deps.wallMs = () => EPOCH + slewed.v.now() * 1.05;
     assert.equal((await slewed.record(31_000)).disturbed, undefined);
     assert.deepEqual(slewed.run.said.filter((line) => /does not count/.test(line)), []);
   });
@@ -424,6 +431,8 @@ describe("the recording of a measured call", () => {
     const late: string[] = [];
     stopped.deps.openDatabase = async () => ({
       query: async (sql) => {
+        // LEFT: without it a block that stands before the first call would be recorded as none (F-T-039-1844).
+        assert.match(sql, /\) b LEFT JOIN calls c ON true /);
         if (stopped.stop.signal.aborted) late.push(sql);
         await stopped.v.sleep(100);
         return [{ blocks: 0, n: 0, state: null }];
