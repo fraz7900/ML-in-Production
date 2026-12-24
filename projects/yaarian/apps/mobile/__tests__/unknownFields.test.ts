@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { ApiClient } from "../src/api/client";
 import { PATHS } from "../src/api/endpoints";
-import { createCallApi, type CallApi } from "../src/calls/callApi";
+import { createCallApi, createPracticeCallApi, type CallApi, type PracticeCallApi } from "../src/calls/callApi";
 import { EventBus, type BusEvent } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { parseServerFrame, parseServerFrameV2 } from "../src/events/serverEvents";
@@ -169,7 +169,6 @@ const CALL_REPLIES: Record<keyof CallApi, ReplyCase> = {
   },
 };
 
-
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
 const callEvent = (type: string) => ({ event: { type, callId: CALL_ID } });
@@ -189,7 +188,25 @@ const PRACTICE_REPLIES: Record<keyof PracticeApi, ReplyCase> = {
   ownState: { run: (c) => practiceApi(c).ownState(), reply: { state: "ready" } },
 };
 
-const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_REPLIES, ...PRACTICE_REPLIES });
+const practiceCall = {
+  id: CALL_ID, kind: "practice", requestId: talkRequest.id, caller: FRIEND, callee: ME, language: "ur",
+  state: "accepted", createdAt: "2026-12-16T12:00:00.000Z", endsAt: "2026-12-16T12:30:00.000Z", acceptedByThisSession: true,
+};
+
+const PRACTICE_CALL_REPLIES: Record<keyof PracticeCallApi, ReplyCase> = {
+  accept: { run: (c) => createPracticeCallApi(c).accept(talkRequest.id), reply: practiceCall, optional: MARKED },
+  get: { run: (c) => createPracticeCallApi(c).get(CALL_ID), reply: practiceCall, optional: MARKED },
+  end: { run: (c) => createPracticeCallApi(c).end(CALL_ID), reply: practiceCall, optional: MARKED },
+};
+
+// The practice adapters share method names with the others (`act`, `get`, `end`): prefixed, so that no row replaces another.
+const prefixed = (prefix: string, table: Record<string, ReplyCase>) =>
+  Object.entries(table).map(([name, reply]): [string, ReplyCase] => [`${prefix} ${name}`, reply]);
+const ALL_REPLIES: [string, ReplyCase][] = [
+  ...Object.entries({ ...REPLIES, ...CALL_REPLIES }),
+  ...prefixed("practice", PRACTICE_REPLIES),
+  ...prefixed("practice call", PRACTICE_CALL_REPLIES),
+];
 
 interface EventCase {
   event: Node;
@@ -234,6 +251,12 @@ afterEach(() => {
 });
 
 describe("the tables cover everything the app reads from the server", () => {
+  it("has a row for every case of every table", () => {
+    const tables = [REPLIES, CALL_REPLIES, PRACTICE_REPLIES, PRACTICE_CALL_REPLIES];
+    const cases = tables.reduce((sum, table) => sum + Object.keys(table).length, 0);
+    expect(new Set(ALL_REPLIES.map(([name]) => name)).size).toBe(cases);
+  });
+
   it("has a case for every ApiClient endpoint method", () => {
     const transport = ["constructor", "forSession", "request", "send"];
     const client = clientFor({}) as unknown as Node;
@@ -250,6 +273,7 @@ describe("the tables cover everything the app reads from the server", () => {
   it("has a case for every practice adapter method", () => {
     const methods = Object.keys(practiceApi(clientFor({})));
     expect(methods.sort()).toEqual(Object.keys(PRACTICE_REPLIES).sort());
+    expect(Object.keys(createPracticeCallApi(clientFor({}))).sort()).toEqual(Object.keys(PRACTICE_CALL_REPLIES).sort());
   });
 
   it("requests every REST path (the events path is the socket)", async () => {

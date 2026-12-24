@@ -7,11 +7,12 @@ export const READ_TIMEOUT_MS = 5_000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
-export interface CallReadsDeps {
+/** `View` is the call's kind of view, known when the reads are made: `CallView` or `PracticeCallView`. */
+export interface CallReadsDeps<View = CallView> {
   /** One GET for the bound call id; must carry the signal to `fetch`. */
-  fetch: (signal: AbortSignal) => Promise<CallView>;
+  fetch: (signal: AbortSignal) => Promise<View>;
   /** Called only for a current, non-overtaken answer. May retire the slot (which closes these reads). */
-  apply: (view: CallView) => void;
+  apply: (view: View) => void;
   setTimer: Schedule;
 }
 
@@ -28,7 +29,7 @@ interface InFlight {
  * bounded timeout that aborts and frees the slot even when the transport ignores the abort, an optional 2 s poll
  * cadence, and an "owed fresh read" that is dispatched exactly once after any older in-flight read settles.
  */
-export class CallReads {
+export class CallReads<View = CallView> {
   private seq = 0;
   private inFlight: InFlight | null = null;
   private owed = false;
@@ -36,7 +37,7 @@ export class CallReads {
   private cancelPoll: () => void = noop;
   private closed = false;
 
-  constructor(private readonly deps: CallReadsDeps) {}
+  constructor(private readonly deps: CallReadsDeps<View>) {}
 
   /** Socket-open, foreground and hint triggers: coalesced into the read already in flight. */
   trigger(): void {
@@ -91,7 +92,7 @@ export class CallReads {
     this.afterSettle();
   }
 
-  private settle(read: InFlight, view: CallView | null): void {
+  private settle(read: InFlight, view: View | null): void {
     if (this.inFlight !== read) return;
     read.cancelTimeout();
     this.inFlight = null;

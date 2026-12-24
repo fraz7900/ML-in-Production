@@ -41,9 +41,17 @@ const calls: readonly [string, (api: PracticeApi) => Promise<unknown>][] = [
 ];
 
 describe("the five words of a refusal", () => {
-  it.each(TalkRefusalCode.options)("%s passes the decoder and has a text of its own", (word) => {
+  const texts: Record<TalkRefusalCode, string> = {
+    not_available: "A practice call isn't possible right now.",
+    email_not_confirmed: "Confirm your email to ask for practice calls and to be asked.",
+    practice_off: "Practice calls are not available to you right now.",
+    day_limit: "You have asked often in the last 24 hours. Please try again later.",
+    person_limit: "You have already asked this person in the last 24 hours. Please try again later.",
+  };
+
+  it.each(TalkRefusalCode.options)("%s passes the decoder and has its own text", (word) => {
     expect(errorCodeFromBody({ error: word })).toBe(word);
-    expect(errorText(word)).not.toBe(errorText("internal"));
+    expect(errorText(word)).toBe(texts[word]);
   });
 
   it("refuses an unknown word, and a known word with an extra field", () => {
@@ -87,6 +95,19 @@ describe("requests", () => {
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 
+  it("logs nothing when a request fails or its reply is refused", async () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) => jest.spyOn(console, method));
+    await failureOf(harness(() => jsonResponse({ error: "internal" }, 503)).api.list().then(practiceFailure));
+    practiceFailure(await failureOf(harness(() => jsonResponse({ error: "conflict" }, 409)).api.list()));
+    await failureOf(harness(() => jsonResponse({ ...talkRequest, id: `treq_${"U".repeat(22)}` })).api.one(ID));
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("reads a list of more than one request", async () => {
+    const items = [talkRequest, { ...talkRequest, id: `treq_${"U".repeat(22)}` }];
+    await expect(harness(() => jsonResponse({ items })).api.list()).resolves.toHaveLength(2);
+  });
+
   it.each([
     ["one", { id: `treq_${"U".repeat(22)}` }, (api: PracticeApi) => api.one(ID)],
     ["act", { id: `treq_${"U".repeat(22)}` }, (api: PracticeApi) => api.act(ID, "cancel")],
@@ -123,6 +144,12 @@ describe("how a failed request is judged", () => {
     [429, { error: "rate_limited" }, { kind: "rate_limited" }],
     [404, { error: "not_found" }, { kind: "not_found" }],
     [400, { error: "invalid_request" }, { kind: "failed" }],
+    [401, { error: "unauthorized" }, { kind: "failed" }], // our own server: the sign-in is over
+    [401, "<html>", { kind: "no_answer" }], // somebody else's: it says nothing about us
+    [403, { error: "forbidden" }, { kind: "failed" }],
+    [408, "<html>", { kind: "failed" }],
+    [413, "<html>", { kind: "failed" }],
+    [426, "<html>", { kind: "failed" }],
     [201, { id: "no request" }, { kind: "unreadable" }],
     [200, "<html>", { kind: "unreadable" }],
     [204, undefined, { kind: "unreadable" }],

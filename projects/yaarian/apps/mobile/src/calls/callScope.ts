@@ -4,7 +4,7 @@ import type { AppEnvironment } from "../config";
 import type { SessionScope } from "../sync/sessionScope";
 import { consentToggleView } from "../viewmodel/consent";
 import { defaultSchedule } from "../sync/resource";
-import { createCallApi } from "./callApi";
+import { createCallApi, createPracticeCallApi } from "./callApi";
 import { createCallRuntime, type CallRuntime } from "./callRuntime";
 import { installFetchGuard } from "./fetchGuard";
 import { createUnavailableNative, type NativeCallDeps } from "./nativeBridges";
@@ -42,6 +42,7 @@ export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): 
   return scope.owned("calls", () =>
     createCallRuntime({
       api: createCallApi(scope.api, { environment: options.environment }),
+      practiceApi: createPracticeCallApi(scope.api),
       bus: scope.bus,
       selfId: options.selfId,
       environment: options.environment,

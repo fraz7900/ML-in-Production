@@ -1,6 +1,18 @@
-import { CallId, CallRequest, CallView as CallViewContract, FriendshipId, utcMillis, type Call, type CallAction } from "@yaarian/shared";
+import {
+  CallId,
+  CallRequest,
+  CallView as CallViewContract,
+  FriendshipId,
+  TalkCallView as TalkCallViewContract,
+  TalkRequestAction,
+  utcMillis,
+  type Call,
+  type CallAction,
+  type TalkCallView,
+} from "@yaarian/shared";
 
 import type { ApiClient } from "../api/client";
+import { PATHS } from "../api/endpoints";
 import { ApiError, RetryAfterApiError, type ApiErrorCode } from "../api/errors";
 import type { AppEnvironment } from "../config";
 import { roomTokenLifetimeOk, roomTokenSchemaFor } from "./roomTokenPolicy";
@@ -29,6 +41,65 @@ export interface CallView {
  * marker. The client drops unknown keys from the transform's input before this checks it (D-260).
  */
 const CallViewResponse = CallViewContract.transform(({ acceptedByThisSession, ...call }): CallView => ({ call, acceptedByThisSession }));
+
+/** A practice call, split like `CallView`. */
+export interface PracticeCallView {
+  call: Omit<TalkCallView, "acceptedByThisSession">;
+  acceptedByThisSession: boolean | undefined;
+}
+
+/**
+ * A practice reply about what was asked for. Its own schema, never a union with the friend's view: unknown keys are
+ * not dropped inside a plain union (D-260), and the kind is known before each request.
+ */
+const practiceCallResponse = (asked: (call: TalkCallView) => boolean) =>
+  TalkCallViewContract.refine(asked).transform(({ acceptedByThisSession, ...call }): PracticeCallView => ({ call, acceptedByThisSession }));
+
+/** The three requests in a practice call's life that answer with the call. Its room token is `CallApi.fetchRoomToken`. */
+export interface PracticeCallApi {
+  accept(requestId: string, signal?: AbortSignal): Promise<PracticeCallView>;
+  get(callId: string, signal?: AbortSignal): Promise<PracticeCallView>;
+  end(callId: string, signal?: AbortSignal): Promise<PracticeCallView>;
+}
+
+export function createPracticeCallApi(client: ApiClient): PracticeCallApi {
+  const withSignal = (signal: AbortSignal | undefined) => (signal === undefined ? {} : { signal });
+
+  return {
+    accept: async (requestId, signal) => {
+      const body = TalkRequestAction.parse({ requestId, action: "accept" });
+      return await client.send({
+        method: "POST",
+        path: PATHS.talkRequestAction(body.requestId),
+        body,
+        response: practiceCallResponse((call) => call.requestId === body.requestId),
+        headers: CALL_VIEW_HEADERS,
+        ...withSignal(signal),
+      });
+    },
+    get: async (callId, signal) => {
+      const id = CallId.parse(callId);
+      return await client.send({
+        method: "GET",
+        path: `/v1/calls/${id}`,
+        response: practiceCallResponse((call) => call.id === id),
+        headers: CALL_VIEW_HEADERS,
+        ...withSignal(signal),
+      });
+    },
+    end: async (callId, signal) => {
+      const id = CallId.parse(callId);
+      return await client.send({
+        method: "POST",
+        path: `/v1/calls/${id}/actions`,
+        body: { callId: id, action: "end" },
+        response: practiceCallResponse((call) => call.id === id),
+        headers: CALL_VIEW_HEADERS,
+        ...withSignal(signal),
+      });
+    },
+  };
+}
 
 export type RoomTokenErrorKind = "http" | "network" | "invalid_response" | "invalid_input" | "lifetime" | "policy";
 
