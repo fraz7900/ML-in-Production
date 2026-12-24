@@ -138,7 +138,9 @@ export class Delivery {
   // held until the provider's promise really settles, even after a timeout has released the queue worker.
   private readonly outstanding = new Set<string>();
 
-  constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined) {
+  // `warnEventRefused`: a talk request that ended has no event, because the contract refuses its row (F-T-041-2027).
+  constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined,
+    readonly warnEventRefused: () => void = () => undefined) {
     this.pushes = new DeliveryQueue(warnDropped);
   }
 

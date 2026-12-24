@@ -9,7 +9,7 @@ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIO
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed", "block_room_close_failed",
   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
-  ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed"]);
+  ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed", "talk_event_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
 
@@ -20,7 +20,9 @@ export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
 export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed"
   | "block_room_close_failed"
   // The two sweeps of each second (T-041 S6b1).
-  | "ring_sweep_failed" | "talk_sweep_failed";
+  | "ring_sweep_failed" | "talk_sweep_failed"
+  // A talk request that ended without its event (F-T-041-2027, 2041).
+  | "talk_event_failed";
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 

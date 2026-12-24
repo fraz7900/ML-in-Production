@@ -14,12 +14,13 @@ import { callPeople } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { capturedLog } from "../test-log-lines.js";
 import { seedPracticeCall } from "../test-practice-call.js";
+import { bareReply as bare, bareText } from "../test-talk-bare.js";
 import { sweepTalkRequests } from "./end.js";
 
 describe.skipIf(skipDbTests)("how a practice request ends without a call (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let s: PairLockScenario;
-  let events: Array<{ to: string; id: string; status: string }>;
+  let events: Array<{ to: string; id: string; status: string; request: string }>;
   let pushes: ReturnType<typeof vi.fn<(...args: unknown[]) => void>>;
   const logged = capturedLog();
   const run = (sql: string, ...args: unknown[]) => suite.pool.query(sql, args);
@@ -27,8 +28,10 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
   beforeAll(async () => {
     suite = await isolatedDatabase();
     await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
+    // The key is this suite's own: another run of it must not meet it (F-T-041-2045).
     await run(`CREATE FUNCTION test_park_end() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-      IF current_setting('application_name') LIKE 't029\\_slow%' THEN PERFORM pg_advisory_xact_lock(777); END IF;
+      IF current_setting('application_name') LIKE 't029\\_slow%' THEN
+        PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_end BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_end()");
   }, 30_000);
@@ -42,7 +45,8 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const send = Delivery.prototype.event;
     vi.spyOn(Delivery.prototype, "event").mockImplementation(function (this: Delivery, accounts, body, ...rest) {
       if (body.type === "talk.request.updated") {
-        events.push(...accounts.map((to) => ({ to, id: body.request.id, status: body.request.status })));
+        events.push(...accounts.map((to) => ({ to, id: body.request.id, status: body.request.status,
+          request: bareText(JSON.stringify(body.request)) })));
       }
       return send.call(this, accounts, body, ...rest);
     });
@@ -58,20 +62,22 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     return made;
   }
   // A stored request of one minute, `age` old.
-  async function stored(from: User, to: User, over: { held?: boolean; age?: string } = {}) {
-    const { held = false, age = "1 second" } = over;
+  // `kind` `open` is a row that the database takes and the contract refuses.
+  async function stored(from: User, to: User, over: { held?: boolean; age?: string; kind?: string } = {}) {
+    const { held = false, age = "1 second", kind = "practice" } = over;
     const id = newOpaqueId("treq");
     await run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, held, idempotency_key,
-      created_at, expires_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $4, $5,
+      created_at, expires_at) VALUES ($1, $7, $2, $3, 'en', 'practice_short', $4, $5,
       now() - $6::interval, now() - $6::interval + interval '1 minute')`,
-    id, from.accountId, to.accountId, held, randomUUID(), age);
+    id, from.accountId, to.accountId, held, randomUUID(), age, kind);
     return id;
   }
-  // A practice call, accepted `ago` before now, of the two.
-  const inCall = async (who: User, ago = "10 seconds") => {
+  // A practice call, accepted `ago` before now, of `who` with a new person; `who` made it or was asked.
+  const inCall = async (who: User, ago = "10 seconds", role: "caller" | "callee" = "caller") => {
     const [other] = await people(1);
     const at = (await run("SELECT clock_timestamp() - $1::interval AS at", ago)).rows[0]!.at as Date;
-    await seedPracticeCall(suite.pool, who.accountId, other!.accountId, { createdAt: at, acceptedAt: at });
+    const two = role === "caller" ? [who, other!] as const : [other!, who] as const;
+    await seedPracticeCall(suite.pool, two[0].accountId, two[1].accountId, { createdAt: at, acceptedAt: at });
   };
   const statusOf = async (id: string) =>
     (await run("SELECT status FROM talk_requests WHERE id = $1", id)).rows[0]!.status as string;
@@ -84,17 +90,19 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
   const both = (a: User, b: User) => [a.accountId, b.accountId].sort();
   const holdRow = (id: string) =>
     s.hold(s.role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
-  const holdKey = () => s.hold(s.role("holder"), ["SELECT pg_advisory_xact_lock(777)"]);
+  const holdKey = () => s.hold(s.role("holder"), ["SELECT pg_advisory_xact_lock(777, hashtext(current_schema()))"]);
+  // A COMMIT that fails after the end of a request was written.
+  async function failingCommit(check: () => Promise<void>) {
+    await run(`CREATE FUNCTION test_no_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE 'test_no_commit'; END $$;
+      CREATE CONSTRAINT TRIGGER test_no_commit AFTER UPDATE ON talk_requests DEFERRABLE INITIALLY DEFERRED
+        FOR EACH ROW EXECUTE FUNCTION test_no_commit()`);
+    try { await check(); } finally {
+      await run("DROP TRIGGER test_no_commit ON talk_requests; DROP FUNCTION test_no_commit()");
+    }
+  }
   const waitingFor = async (role: Role) => (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
     WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows.map((row) => row.locktype as string);
   const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-  // A reply without what must differ from one request to the next; how long a request lasts stays.
-  const bare = (reply: { statusCode: number; body: string; headers: object }) => {
-    const headers = Object.entries(reply.headers).filter(([name]) => name !== "date" && name !== "content-length");
-    return JSON.stringify([reply.statusCode, headers,
-      reply.body.replace(/(treq|acct)_[\w-]+/g, "$1").replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time")]);
-  };
-
   it.each([["decline", "declined", "closed", 1], ["cancel", "cancelled", "cancelled", 0]] as const)(
     "%s stores the end, tells both once, and answers its own repeat again", async (action, status, shown, by) => {
       const pair = await people(2);
@@ -172,16 +180,58 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     expect(await statusOf(id)).toBe("expired");
   });
 
-  it("ends nothing for somebody who signed out while the action waited", async () => {
+  it.each([
+    ["signed out", "DELETE FROM sessions WHERE account_id = $1"],
+    ["was suspended", "UPDATE accounts SET status = 'suspended' WHERE id = $1"],
+    ["let the sign-in run out", "UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1"],
+  ])("ends nothing for somebody who %s while the action waited", async (_, lose) => {
     const [a, b] = await people(2);
     const id = await stored(a!, b!);
     const holder = await holdRow(id);
     const role = s.role("act");
     const acting = await s.park(role, () => act(a!, id, "cancel", role));
-    await run("DELETE FROM sessions WHERE account_id = $1", a!.accountId);
+    await run(lose, a!.accountId);
     await holder.release();
     expect((await acting.promise).statusCode).toBe(401);
     expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
+  });
+
+  // A block holds the pair key while it writes: an action waits there, and takes no row before.
+  it("takes the keys of the two before the row", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    const holder = await s.hold(s.role("holder"), [[`SELECT pg_advisory_xact_lock(min(lock_seq), max(lock_seq))
+      FROM accounts WHERE id = ANY($1)`, [[a!.accountId, b!.accountId]]]]);
+    const role = s.role("act");
+    const acting = await s.park(role, () => act(a!, id, "cancel", role));
+    expect(await waitingFor(role)).toEqual(["advisory"]);
+    await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE NOWAIT", id)).resolves.toBeDefined();
+    await holder.release();
+    expect((await acting.promise).statusCode).toBe(200);
+  });
+
+  it.each([
+    ["an action", async (a: User, id: string) => { expect((await act(a, id, "cancel")).statusCode).toBe(500); }],
+    ["the sweep", async () => { await expect(sweep()).rejects.toThrow("test_no_commit"); }],
+  ])("tells nothing of an end by %s whose COMMIT fails", async (_, end) => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "5 seconds" });
+    await inCall(a!);
+    await failingCommit(() => end(a!, id));
+    expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
+  });
+
+  it("ends a row that the contract refuses without its event, and the others with theirs", async () => {
+    const [a, b, c, d] = await people(4);
+    const odd = await stored(a!, b!, { age: "2 minutes", kind: "open" });
+    const good = await stored(c!, d!, { age: "2 minutes" });
+    logged.skip();
+    await s.role("setup").app.ready();
+    const refused = vi.fn<() => void>();
+    await sweepTalkRequests({ pool: s.role("sweep").pool,
+      delivery: new Delivery(undefined, undefined, refused) } as unknown as Services);
+    expect([await statusOf(odd), await statusOf(good), refused.mock.calls.length]).toEqual(["expired", "expired", 1]);
+    await expect.poll(() => [told(odd), told(good)]).toEqual([[], both(c!, d!)]);
   });
 
   it("lets one of `not now` and cancel end a request that both want to end", async () => {
@@ -236,7 +286,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       await expect.poll(() => told(id)).toEqual(both(a!, b!));
       const replies = [await get(`/v1/talk-requests/${id}`, a!), await get("/v1/talk-requests", a!),
         await get("/v1/me/practice", a!), await act(a!, id, "cancel")];
-      return [...replies.map(bare), ...events.filter((event) => event.id === id).map((event) => event.status)];
+      return [...replies.map(bare), ...events.filter((event) => event.id === id).map((event) => event.request)];
     };
     expect(await read((b, id) => act(b, id, "decline"), "1 second")).toEqual(await read(() => sweep(), "2 minutes"));
   });
@@ -264,6 +314,19 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       [await made(true, "nobody", "1 second", "2 minutes"), "expired"],
       [await made(false, "nobody", "1 second"), "pending"],
     ];
+    // The person was asked in the call that they are in now, whichever side of the request they are on.
+    for (const side of ["asker", "asked"] as const) {
+      const [a, b] = await people(2);
+      rows.push([await stored(a!, b!, { age: "5 seconds" }), "withdrawn_call"]);
+      await inCall(side === "asker" ? a! : b!, "1 second", "callee");
+    }
+    // A friend call closes requests too, for its caller and for the person it rang.
+    for (const side of ["caller", "callee"] as const) {
+      const friend = await calls.friendCall("accepted");
+      await run("UPDATE accounts SET profile_set = true WHERE id = $1", friend[side].accountId);
+      const [other] = await people(1);
+      rows.push([await stored(friend[side] as User, other!, { age: "5 seconds" }), "withdrawn_call"]);
+    }
     // A call that has ended, and a ring that nobody has accepted, close nothing.
     const [a, b] = await people(2);
     rows.push([await stored(a!, b!, { age: "5 seconds" }), "pending"]);
@@ -273,7 +336,8 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const [ringer, other] = [ringing.caller, (await people(1))[0]!];
     await run("UPDATE accounts SET profile_set = true WHERE id = $1", ringer.accountId);
     rows.push([await stored(ringer as User, other, { age: "5 seconds" }), "pending"]);
-    // The friendship of the ring above has its own pushes.
+    // The friendships of the calls above have their own pushes, which follow their replies.
+    await pause(500);
     pushes.mockClear();
     await sweep();
     expect(await Promise.all(rows.map(async ([id]) => statusOf(id)))).toEqual(rows.map(([, status]) => status));
@@ -378,14 +442,32 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       RETURN NULL; END $$`);
     await run(`CREATE TRIGGER test_broken BEFORE UPDATE ON ${broken} FOR EACH STATEMENT EXECUTE FUNCTION test_broken()`);
     const lines: string[] = [];
-    const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: `${suite.redisPrefix}timer`,
-      media: idleMedia, maintenance: true, log: (line) => { lines.push(line); } });
+    // The sweep of requests belongs to the pool of the maintenance loops, not to the one of the requests (F-T-041-2025).
+    const maintenance = s.role("maintenance").pool;
+    await run(`CREATE FUNCTION test_pool() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF current_setting('application_name') NOT LIKE 't029\\_maintenance%' THEN RAISE 'test_pool'; END IF;
+      RETURN NEW; END $$;
+      CREATE TRIGGER test_pool BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_pool()`);
+    // A start waits for the migrations' key, which every suite of the database shares: try again (F-T-041-2026).
+    const start = async () => {
+      for (let tries = 1; ; tries++) {
+        const app = buildApp({ config: suite.config, redisPrefix: `${suite.redisPrefix}timer`, media: idleMedia,
+          pools: { foreground: suite.pool, delivery: suite.pool, preAuth: suite.pool, maintenance },
+          maintenance: true, log: (line) => { lines.push(line); } });
+        try { await app.ready(); return app; } catch (error) {
+          await app.close();
+          if (tries === 3 || (error as { code?: string }).code !== "AVV_ERR_PLUGIN_EXEC_TIMEOUT") throw error;
+        }
+      }
+    };
+    let app: Awaited<ReturnType<typeof start>> | undefined;
     try {
-      await app.ready();
+      app = await start();
       await check(lines);
     } finally {
-      await app.close();
-      await run(`DROP TRIGGER test_broken ON ${broken}; DROP FUNCTION test_broken()`);
+      await app?.close();
+      await run(`DROP TRIGGER test_broken ON ${broken}; DROP FUNCTION test_broken();
+        DROP TRIGGER test_pool ON talk_requests; DROP FUNCTION test_pool()`);
     }
   }
 

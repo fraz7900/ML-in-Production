@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { PairLockScenario, type User } from "../pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { seedPracticeCall } from "../test-practice-call.js";
+import { bareReply } from "../test-talk-bare.js";
 
 describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -43,17 +44,6 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
   const list = async (user: User) => (await get("/v1/talk-requests", user)).json<{ items: TalkRequest[] }>().items;
   const ids = async (user: User) => (await list(user)).map((item) => item.id);
   const state = async (user: User) => (await get("/v1/me/practice", user)).json();
-  // A reply without what must differ from one request to the next. How long each request lasts stays: the asker could read
-  // off a held one there (F-T-041-2003).
-  const bare = (reply: Awaited<ReturnType<typeof get>>) => {
-    const headers = Object.entries(reply.headers).filter(([name]) => name !== "date" && name !== "content-length");
-    const times = (name: string) => [...reply.body.matchAll(new RegExp(`"${name}":"([^"]+)"`, "g"))]
-      .map((found) => Date.parse(found[1]!));
-    const made = times("createdAt");
-    return JSON.stringify([reply.statusCode, headers, times("expiresAt").map((end, i) => end - made[i]!),
-      reply.body.replace(/(treq|acct)_[\w-]+/g, "$1").replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time")]);
-  };
-
   // Design section 3: reasons the asker cannot see.
   const HIDDEN: [string, (a: User, b: User) => Promise<unknown>][] = [
     ["B is in a call", async (_, b) => seedPracticeCall(suite.pool, (await people(1))[0]!.accountId, b.accountId)],
@@ -86,7 +76,7 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
     await run("UPDATE talk_requests SET status = 'expired', closed_at = now() WHERE id = $1", id);
     const after = [...await reads(), await ask()];
     const held = (await run("SELECT held FROM talk_requests WHERE id = $1", id)).rows[0]!.held as boolean;
-    return { held, read: [...before, ...after].map(bare) };
+    return { held, read: [...before, ...after].map(bareReply) };
   }
 
   it.each(HIDDEN)("lets the asker read the same as after no answer when %s", async (_, hide) => {
@@ -105,7 +95,7 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
     const replies = [await one(held, b!), await one(held, stranger!), await one(newOpaqueId("treq"), b!)];
     expect(replies[0]!.statusCode).toBe(404);
     expect(replies[0]!.json()).toEqual({ error: "not_found" });
-    expect(new Set(replies.map(bare)).size).toBe(1);
+    expect(new Set(replies.map(bareReply)).size).toBe(1);
     expect((await one(held, a!)).statusCode).toBe(200);
   });
 

@@ -13,6 +13,7 @@ import type { Services } from "../services.js";
 import { againOn503, callPeople } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { seedPracticeCall } from "../test-practice-call.js";
+import { bareReply as bare, bareText } from "../test-talk-bare.js";
 import { sweepTalkRequests } from "./end.js";
 
 type Ender = "block" | "closing";
@@ -21,7 +22,8 @@ const ENDERS: Ender[] = ["block", "closing"];
 describe.skipIf(skipDbTests)("a block and a closed account end open requests (requires compose)", { timeout: 120_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let s: PairLockScenario;
-  let events: Array<{ to: string; id: string; status: string }>;
+  let events: Array<{ to: string; id: string; status: string; request: string }>;
+  let lines: string[];
   // PostgreSQL's own refusal, on any connection of a role.
   let deadlocks = 0;
   let watched: Set<string>;
@@ -30,15 +32,19 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
   beforeAll(async () => {
     suite = await isolatedDatabase();
     await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
+    // The key is this suite's own: another run of it must not meet it (F-T-041-2045).
     await run(`CREATE FUNCTION test_park_end() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-      IF current_setting('application_name') LIKE 't029\\_slow%' THEN PERFORM pg_advisory_xact_lock(777); END IF;
+      IF current_setting('application_name') LIKE 't029\\_slow%' THEN
+        PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_end BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_end()");
   }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   let scenarios = 0;
   beforeEach(() => {
-    s = new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` });
+    lines = [];
+    s = new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, {}, undefined,
+      (line) => { lines.push(line); });
     events = [];
     watched = new Set();
     // Every account here registers twice for a closing: more than the limit of a minute allows.
@@ -46,7 +52,8 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     const send = Delivery.prototype.event;
     vi.spyOn(Delivery.prototype, "event").mockImplementation(function (this: Delivery, accounts, body, ...rest) {
       if (body.type === "talk.request.updated") {
-        events.push(...accounts.map((to) => ({ to, id: body.request.id, status: body.request.status })));
+        events.push(...accounts.map((to) => ({ to, id: body.request.id, status: body.request.status,
+          request: bareText(JSON.stringify(body.request)) })));
       }
       return send.call(this, accounts, body, ...rest);
     });
@@ -73,14 +80,18 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     return made;
   }
   // A stored request of one minute, `age` old.
-  async function stored(from: User, to: User, over: { held?: boolean; age?: string; id?: string } = {}) {
-    const { held = false, age = "1 second", id = newOpaqueId("treq") } = over;
+  // `kind` `open` is a row that the database takes and the contract refuses.
+  async function stored(from: User, to: User, over: { held?: boolean; age?: string; id?: string; kind?: string } = {}) {
+    const { held = false, age = "1 second", id = newOpaqueId("treq"), kind = "practice" } = over;
     await run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, held, idempotency_key,
-      created_at, expires_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $4, $5,
+      created_at, expires_at) VALUES ($1, $7, $2, $3, 'en', 'practice_short', $4, $5,
       now() - $6::interval, now() - $6::interval + interval '1 minute')`,
-    id, from.accountId, to.accountId, held, randomUUID(), age);
+    id, from.accountId, to.accountId, held, randomUUID(), age, kind);
     return id;
   }
+  // The end was written after the request was made, and after its age (F-T-041-2043).
+  const closedAfterASecond = async (...ids: string[]) => (await run(`SELECT bool_and(closed_at - created_at >=
+    interval '1 second') AS later FROM talk_requests WHERE id = ANY($1)`, ids)).rows[0]!.later as boolean;
   const statusOf = async (...ids: string[]) => Promise.all(ids.map(async (id) =>
     (await run("SELECT status FROM talk_requests WHERE id = $1", id)).rows[0]!.status as string));
   const told = (id: string) => events.filter((event) => event.id === id).map((event) => event.to).sort();
@@ -106,7 +117,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
   }
   const holdRow = (id: string) =>
     s.hold(role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
-  const holdKey = () => s.hold(role("holder"), ["SELECT pg_advisory_xact_lock(777)"]);
+  const holdKey = () => s.hold(role("holder"), ["SELECT pg_advisory_xact_lock(777, hashtext(current_schema()))"]);
   const waitingFor = async (as: Role) => (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
     WHERE NOT l.granted AND a.application_name = $1
       AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows.map((row) => row.locktype as string);
@@ -119,17 +130,12 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     }, 10_000);
     return handle;
   }
-  const bare = (reply: { statusCode: number; body: string; headers: object }) => {
-    const headers = Object.entries(reply.headers).filter(([name]) => name !== "date" && name !== "content-length");
-    return JSON.stringify([reply.statusCode, headers,
-      reply.body.replace(/(treq|acct)_[\w-]+/g, "$1").replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time")]);
-  };
-
   it("a block ends the open requests of the two, both ways, and nothing else", async () => {
     const [a, b, c, d] = await people(4);
     const rows = [await stored(a!, b!), await stored(b!, a!, { held: true }), await stored(c!, a!), await stored(d!, b!)];
     expect((await block(b!, a!)).statusCode).toBe(204);
     expect(await statusOf(...rows)).toEqual(["withdrawn_block", "withdrawn_block", "pending", "pending"]);
+    expect(await closedAfterASecond(rows[0]!, rows[1]!)).toBe(true);
     // Both are told, but the person asked by the held one is not.
     await expect.poll(() => rows.map(told)).toEqual([ids(a!, b!), ids(b!), [], []]);
   });
@@ -144,6 +150,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     expect(made.statusCode).toBe(201);
     expect(await statusOf(sent, ...received, other)).toEqual(
       ["withdrawn_closed", "withdrawn_closed", "withdrawn_closed", "pending"]);
+    expect(await closedAfterASecond(sent, ...received)).toBe(true);
     await expect.poll(() => [sent, ...received, other].map(told)).toEqual([ids(b!), ids(c!), ids(d!), []]);
     const fresh = made.json<{ sessionToken: string; accountId: string }>();
     expect((await get("/v1/talk-requests", fresh as User)).json()).toEqual({ items: [] });
@@ -171,12 +178,77 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
       await expect.poll(() => told(id).includes(a!.accountId)).toBe(true);
       const replies = [await get(`/v1/talk-requests/${id}`, a!), await get("/v1/talk-requests", a!),
         await get("/v1/me/practice", a!), await act(a!, id, "cancel")];
-      return [...replies.map(bare), ...events.filter((e) => e.id === id && e.to === a!.accountId).map((e) => e.status)];
+      return [...replies.map(bare), ...events.filter((e) => e.id === id && e.to === a!.accountId).map((e) => e.request)];
     };
     const notNow = await read((_, b, id) => act(b, id, "decline"));
     expect(await read((a, b) => block(b, a))).toEqual(notNow);
     expect(await read(async (_, b) => (await closing(b))())).toEqual(notNow);
-    expect(notNow.at(-1)).toBe("closed");
+    expect(notNow.at(-1)).toContain("closed");
+  });
+
+  // F-T-041-2041: the block is a safety action, and the closing is the person's own.
+  it.each(ENDERS)("a %s is not stopped by a row that the contract refuses, which is in the log", async (by) => {
+    const [a, b, c] = await people(3);
+    const odd = await stored(a!, b!, { kind: "open" });
+    const good = await stored(c!, b!);
+    const ender = await end(by, b!, a!);
+    expect(await ender.start()).toBe(ender.done);
+    expect(await statusOf(odd)).toEqual([by === "block" ? "withdrawn_block" : "withdrawn_closed"]);
+    await expect.poll(() => lines).toContain('{"error":"talk_event_failed"}\n');
+    expect(told(odd)).toEqual([]);
+    if (by === "closing") await expect.poll(() => told(good)).toEqual(ids(c!));
+  });
+
+  it.each(ENDERS)("a %s whose COMMIT fails ends nothing and tells nobody", async (by) => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    const ender = await end(by, b!, a!);
+    await run(`CREATE FUNCTION test_no_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE 'test_no_commit'; END $$;
+      CREATE CONSTRAINT TRIGGER test_no_commit AFTER UPDATE ON talk_requests DEFERRABLE INITIALLY DEFERRED
+        FOR EACH ROW EXECUTE FUNCTION test_no_commit()`);
+    try {
+      expect(await ender.start()).toBeGreaterThanOrEqual(500);
+    } finally {
+      await run("DROP TRIGGER test_no_commit ON talk_requests; DROP FUNCTION test_no_commit()");
+    }
+    expect([await statusOf(id), told(id)]).toEqual([["pending"], []]);
+  });
+
+  it.each(ENDERS)("a %s judges the time after it has the row", async (by) => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "59 seconds" });
+    const holder = await holdRow(id);
+    const as = role(by);
+    const ender = await end(by, b!, a!, as);
+    const ending = await park(as, ender.start);
+    await s.until("its time is over", async () =>
+      (await run("SELECT expires_at < clock_timestamp() AS over FROM talk_requests WHERE id = $1", id)).rows[0]!.over);
+    await holder.release();
+    expect(await ending.promise).toBe(ender.done);
+    expect(await statusOf(id)).toEqual(["expired"]);
+  });
+
+  it.each(ENDERS)("a %s ends a request from before the clock went back", async (by) => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "-1 minute" });
+    const ender = await end(by, b!, a!);
+    expect(await ender.start()).toBe(ender.done);
+    expect((await run("SELECT closed_at = created_at AS kept FROM talk_requests WHERE id = $1", id)).rows[0]!.kept).toBe(true);
+  });
+
+  // Design section 9: friend requests before talk requests.
+  it("a closing waits for a friend request while it holds no talk request", async () => {
+    const [gone, b, c] = await people(3);
+    const id = await stored(gone!, b!);
+    await callPeople(role("setup").app, suite.pool).askFriend(gone!, c!);
+    const holder = await s.hold(role("holder"),
+      [["SELECT 1 FROM friend_requests WHERE sender = $1 FOR UPDATE", [gone!.accountId]]]);
+    const as = role("closing");
+    const ender = await end("closing", gone!, b!, as);
+    const ending = await park(as, ender.start);
+    await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE NOWAIT", id)).resolves.toBeDefined();
+    await holder.release();
+    expect(await ending.promise).toBe(ender.done);
   });
 
   // Test 3: the person asked learns nothing of a held request. They ask the asker in the meantime.

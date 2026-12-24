@@ -65,14 +65,24 @@ const endOpen = (where: string, status: "withdrawn_block" | "withdrawn_closed") 
 const BETWEEN_SQL = endOpen("(requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1)", "withdrawn_block");
 const OF_SQL = endOpen("requester = $1 OR recipient = $1", "withdrawn_closed");
 
+// A row that the contract refuses costs its own event only: every end is stored, and a block, a closing or the sweep goes
+// on (F-T-041-2027, 2041).
+function tellEnd(deliver: Deliver, delivery: Delivery, row: TalkRow, closed?: string): void {
+  try {
+    talkUpdated(deliver, delivery, row, closed);
+  } catch {
+    delivery.warnEventRefused();
+  }
+}
+
 /** For a block. The caller holds the pair key exclusive, so no request of the two is being made. */
 export async function endTalkRequestsBetween(db: PoolClient, deliver: Deliver, delivery: Delivery, a: string, b: string) {
-  for (const row of (await db.query<TalkRow>(BETWEEN_SQL, [a, b])).rows) talkUpdated(deliver, delivery, row);
+  for (const row of (await db.query<TalkRow>(BETWEEN_SQL, [a, b])).rows) tellEnd(deliver, delivery, row);
 }
 
 /** For a closing, which holds the account key exclusive. The closed account is told nothing. */
 export async function endTalkRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string) {
-  for (const row of (await db.query<TalkRow>(OF_SQL, [id])).rows) talkUpdated(deliver, delivery, row, id);
+  for (const row of (await db.query<TalkRow>(OF_SQL, [id])).rows) tellEnd(deliver, delivery, row, id);
 }
 
 // One statement that waits for nobody: a locked row comes again a second later. A request whose time is over is `expired`.
@@ -92,6 +102,6 @@ const SWEEP_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now),
 
 export async function sweepTalkRequests({ pool, delivery }: Services): Promise<void> {
   await change(pool, async (db, deliver) => {
-    for (const row of (await db.query<TalkRow>(SWEEP_SQL)).rows) talkUpdated(deliver, delivery, row);
+    for (const row of (await db.query<TalkRow>(SWEEP_SQL)).rows) tellEnd(deliver, delivery, row);
   });
 }
