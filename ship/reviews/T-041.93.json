@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c0e7318c328b1f4dadbdfb5d9ba8f117ff120493",
+  "base": "e065da2b647462e865c7db82ab604ec6b981612d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "4eac5981-fdf9-4425-9bb7-acf50ec57329"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T18:16:02.296627+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-041 S5e at c0e7318c (merge e065da2b): PASS. No BLOCKER, no MAJOR, 4 MINOR, all new. The name is right in every rebuild tried through the real AppRoot, never another person's, gone with the call, in memory only. 'Blocked.' is never written when the block is not stored; no failure words are left once the server's word is there, except the known F-T-033-724. One row of the PR's table is wrong for the app as shipped: chat and profile get the call controller's Block, so 400, 404 and 429 still read 'We don't know...' and the new function blockFailureText is not reached there. That is as before S5e, errs on the safe side, and today's server gives a signed-in person no such refusal in practice; but client-sync.md, the table and D-472 say otherwise. Merge conflict in callUi.ts resolved rightly. The changed older tests are changed rightly. Reports behave as before.",
+    "findings": [
+      {
+        "id": "F-T-041-1941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 172,
+        "title": "In the shipped app a refused Block (400, 404, 429) on chat and profile still says 'We don't know...'; the new rule sits on a path the app does not take",
+        "evidence": "[ordinary mistake] SignedInApp.tsx:85 gives ChatScreen and DiscoveryScreen/ProfileScreen `blockPeer` whenever there is a session scope, so SafetyPanel uses blockThroughController (ReportPanel.tsx:168-179), where the controller only answers ok or failed and the text is always BLOCK_FAILED_TEXT. blockFailureText (block.ts:9) is called only in run(), i.e. without blockPeer: no signed-in screen of the open session takes that way. New sentence in docs/client-sync.md ('only a 4xx answer is a refusal and keeps its own words'), the PR table row '400, 401, 404, 429 | the words for that refusal (as before)' for profile and chat, and D-472 therefore do not describe the app. The PR's reason for the change ('a profile or chat said Something went wrong or Can't reach Yaarian where the block may be stored') did not happen on this path either. The 11 new panel cases in t041-s5e-block.test.ts mount SafetyPanel without blockPeer, so they test the unused way. Reproduced through the real AppRoot, screens, runtime, outbox and ApiClient over a fake fetch. Why not MAJOR: the behaviour is the same as at e065da2b, it never claims a block that is not there, and services/backend/src/safety/routes.ts can refuse a signed-in person only with 400 for oneself or 404 for an account that never existed (closed accounts keep their row), it has no rate limit; our 401 signs out and leaves no words. Smallest repair: correct the sentence in client-sync.md and the table (all Blocks of the signed-in app go through the controller and say 'We don't know' after every failure), or let the controller hand the error on. The first is enough now; the second is needed if a block ever gets a rate limit.",
+        "test": "data/t041-s5e-opus-r1/cases/s5eOpusR1App.test.ts: 'refusal 404|400|429 keeps its own words' (3 red). Run in projects/yaarian/apps/mobile: ../../node_modules/.bin/jest --config ../../../../data/t041-s5e-opus-r1/jest.config.js --runInBand s5eOpusR1App",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 115,
+        "title": "On an ended call iOS now speaks 'Blocked.' after a late proof, while the screen writes nothing and every other way there is silent",
+        "evidence": "[ordinary mistake] A Block on a call fails, is tried again on the ended call and fails again, then block.applied arrives. The panel is still mounted when the outbox tells it, so say() announces 'Blocked.'; at once the note, the panel and Block disappear. A sighted person and an Android user get no word, and a Block on a call that succeeds at once or on the second try speaks nothing (control test green). The PR text and D-472 say that the ended call never says 'Blocked.'. The word is true, so nobody is misled; it is only uneven. Either accept it in the text or let the call's panel (blockFailureSeen given) keep the old silent way. Before S5e the line was emptied without a word.",
+        "test": "data/t041-s5e-opus-r1/cases/s5eOpusR1App.test.ts: 'a Block fails, then block.applied: what is written and spoken' (red: spoken holds 'Blocked.'); control 'a Block that succeeds at once, and one that succeeds after a doubt' (green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s5e-block.test.ts",
+        "line": 87,
+        "title": "Two rules of the new lines have no test: a report's late proof must not say 'Blocked.', and a closed runtime forgets the name",
+        "evidence": "[ordinary mistake] Fault 1: in ReportPanel.tsx:115-116 always say(request, BLOCKED_TEXT), so a report that arrives late writes 'Blocked.' although nobody is blocked: all 551 tests of the 34 mobile test files that touch this code stay green. Fault 2: remove `keptPeer = null` in close() of callRuntime.ts:99: the same 551 stay green, although the PR text promises 'dropped ... on close' (without effect in the app, since a closed scope hands the runtime to nobody). The code itself is right in both. My two cases turn red under the faults and can be taken over as they are.",
+        "test": "data/t041-s5e-opus-r1/cases/s5eOpusR1Panel.test.ts: 'a report's failure and its late proof keep the report's words', 'a closed runtime forgets the name'; faults reportSaysBlocked and keptOnClose in mutate-transform.js, run with run-survivors.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1944",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 93,
+        "title": "The comment at the call layer still says that its key is what keeps the name",
+        "evidence": "[ordinary mistake] 'Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001)' was true while the name lived in the component. Since S5e the runtime keeps it, also over a new CallLayer; the key now only saves an open form and the panel's lines from a rebuild. A later reader may trust the key for the name. Also a missing space in __tests__/t033-s3f-front.test.ts:195 ('false },{ text'), which lint does not mind.",
+        "test": "none (text)",
+        "decision": null
+      }
+    ]
+  }
+}

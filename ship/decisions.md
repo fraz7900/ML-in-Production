@@ -6196,3 +6196,8 @@ six are the recommended options"). The operator's message, quoted:
 - S5e (app, da6f91c4) is built at c0e7318c: the name is kept with the call's runtime; after a block the app says "Blocked." when the server or its event says so, a refusal's own words when it refused, and otherwise "We don't know if this person is blocked." A profile or chat no longer says "Something went wrong" when the block may be stored.
 - The ended call still shows no note "Blocked." after a success (as today; the existing tests ask for it).
 - New small server slice S5h: once a block is stored, the server answers 204, also when the call's room is not closed yet; the recorded clean-up goes on by itself. Today it answers 503, so the app has to say that it does not know. Hanging up stays as it is (D-444).
+
+## D-473 (2026-12-24, 13:16 EST): orchestrator (spec owner): two clarifications to D-472 (T-041 S5e)
+
+- On an ended call, a late proof that the block is stored takes the doubt and the Block button away without a word, written or spoken (as after a success at once).
+- Correction to D-472: a clear refusal (400, 404, 429) is shown with its own words only where the panel sends the block itself. Chat and profile send it through the call controller, which knows only "worked" or "failed", so there the app says that it does not know. That is the safe side; the texts say so. It changes with the screens, if at all.
