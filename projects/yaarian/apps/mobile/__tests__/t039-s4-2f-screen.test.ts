@@ -362,7 +362,7 @@ test("F-T-039-1383, 1548: a Block without an answer that the server did apply en
   };
   void w.a.block()(B);
   w.a.close(); // before the answer: then the box says it
-  await wait(5);
+  await wait(15); // past the time after which a server that does not answer is a matter of the cable
   expect([w.a.words(), w.a.button(), w.a.box()]).toEqual([[BLOCK_UNKNOWN_TEXT], undefined, BOX]);
   w.a.api.block = applied;
   await safetyOutboxFor(w.a.scope)!.retry(B, (peer) => w.a.runtime.controller.blockPeer(peer)); // the box's "Try again"
@@ -568,7 +568,10 @@ test("F-T-039-1543, 1524: only a Block of this pair counts; a new call clears an
   b.tap("hangup");
   await next(w);
   expect([b.words(), b.button(), b.box()]).toEqual([[READY_TEXT], "Call again", ""]);
-  heard(b, B, A);
+  b.took();
+  heard(b, B, A); // the first Block is confirmed after all, two calls later
+  await settle();
+  expect(b.took()).toEqual(["blocked 1"]); // F-T-039-1552: the call it belonged to
   a.call();
   await settle();
   a.tap("cancel"); // the stand-in server still lets blocked people ring
@@ -648,4 +651,13 @@ test("F-T-039-1521: the safety box never says other than the words, over every t
       if (box !== "") expect([sequence, box, both]).toEqual([sequence, BOX, [true, true]]);
     }
   }
+  // A Report that may not have been sent stays in the box when the Block's entry goes.
+  const outbox = new SafetyOutbox({ block: jest.fn(), report: jest.fn() }, new EventBus());
+  const memory = memoryFor({} as never, outbox);
+  memory.peer = B;
+  outbox.keep({ kind: "report", report: { targetAccountId: B, context: "call", category: "other" } } as never, null);
+  blockSent(memory);
+  blockAnswered(memory, "refused");
+  outbox.keep(request, null);
+  expect(outbox.getSnapshot().flatMap((person) => person.requests.map((item) => item.kind))).toEqual(["report"]);
 });

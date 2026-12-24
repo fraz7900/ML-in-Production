@@ -7,7 +7,7 @@ import type { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 
 /** "failed": the request may still succeed. "missed": the server refused it. "confirmed": the server has it. */
 export type BlockState = "none" | "failed" | "missed" | "confirmed";
-type Outbox = Pick<SafetyOutbox, "onSent" | "subscribe" | "getSnapshot" | "dismiss">;
+export type Outbox = Pick<SafetyOutbox, "onSent" | "subscribe" | "getSnapshot" | "dismiss" | "keep">;
 
 export interface CallMemory {
   /** Blocks on their way. */
@@ -43,7 +43,9 @@ const hearing = new WeakSet<CallMemory>();
 function sweep(memory: CallMemory, outbox: Outbox): void {
   if (!memory.stale && memory.block !== "confirmed") return;
   for (const person of outbox.getSnapshot()) {
-    if (person.accountId === memory.peer && person.requests.every((request) => request.kind === "block")) outbox.dismiss(person.accountId);
+    if (person.accountId !== memory.peer || !person.requests.some((request) => request.kind === "block")) continue;
+    outbox.dismiss(person.accountId);
+    for (const request of person.requests) if (request.kind === "report") outbox.keep(request, person.name); // it stays
   }
 }
 

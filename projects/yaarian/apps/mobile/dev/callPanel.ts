@@ -9,8 +9,7 @@ import { PATHS } from "../src/api/endpoints";
 import { ApiError } from "../src/api/errors";
 import type { CallRuntime } from "../src/calls/callRuntime";
 import { startCallHandler } from "../src/calls/callScope";
-import type { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
-import { blockAnswered, blockSent, callBegan, type CallMemory, memoryFor, quietly } from "./callMemory";
+import { blockAnswered, blockSent, callBegan, type CallMemory, memoryFor, type Outbox, quietly } from "./callMemory";
 
 export interface CallPanelView {
   canCall: boolean;
@@ -59,7 +58,7 @@ export interface CallPanelOptions {
   /** Null until pairing is ready. */
   friendship: Friendship | null;
   /** The session's safety box: it hears of a Block that the server accepted late. */
-  outbox?: Pick<SafetyOutbox, "onSent" | "subscribe" | "getSnapshot" | "dismiss"> | null;
+  outbox?: Outbox | null;
   /** False once the session is ending: then nothing more is read or started (F-T-039-1550). */
   alive?: () => boolean;
   now?: () => number;
