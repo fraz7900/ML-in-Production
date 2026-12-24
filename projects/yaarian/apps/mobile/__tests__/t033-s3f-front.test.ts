@@ -1,6 +1,7 @@
 /**
  * T-033 S3f, second pass: only the place in front speaks (F-T-033-721), a warning is not cut off (722), an older thanks
- * takes no newer failure away (723) and a failed Block on a call is announced once a try (725).
+ * takes no newer failure away (723). Third pass (D-457): a failed Block on a call speaks by the ordinary rule again
+ * (781, 801, 802), and an older failed report does not keep a newer one from being thanked (783).
  */
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
@@ -21,7 +22,7 @@ import { CoveredContext, Underneath } from "../src/ui/Underneath";
 import { BLOCK_FAILED_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
-import { FakeClock, incoming, ringing } from "../test-support/callFakes";
+import { CALL_B, FakeClock, incoming, ringing } from "../test-support/callFakes";
 import { FRIEND, FRIENDSHIP, ME } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
@@ -99,7 +100,8 @@ function world() {
     };
     const notices = () => find(render(), (element) => element.type === Notice);
     const formOpen = () => find(render(), (element) => element.props.label === "Send report").length > 0;
-    return { report, formOpen, block: () => press(render(), "Block"), lines: () => notices().map((n) => n.props.text), live: () => notices().map((n) => n.props.live) };
+    const block = () => press(render(), "Block");
+    return { report, formOpen, block, unmount: mounted.unmount, lines: () => notices().map((n) => n.props.text), live: () => notices().map((n) => n.props.live) };
   };
   const chat = (covered = below().covered) =>
     panel({ api: scope.api, target: { accountId: SAM, context: "chat" }, name: "Sam", outbox: safetyOutboxFor(scope), onBlocked: jest.fn() }, covered);
@@ -114,10 +116,10 @@ function world() {
     sent[index]!.resolve();
     await flush();
   };
-  const ring = () => scope.bus.publish(ringing(incoming(clock)));
+  const ring = (over: Parameters<typeof incoming>[1] = {}) => scope.bus.publish(ringing(incoming(clock, over)));
   const hangUp = () => controller.hangUp(controller.snapshot().gen, controller.snapshot().callId);
   const close = () => controller.dismiss(controller.snapshot().gen);
-  return { chat, onCall, below, fail, succeed, ring, hangUp, close };
+  return { chat, onCall, below, fail, succeed, ring, hangUp, close, box: () => safetyOutboxFor(scope)!.getSnapshot() };
 }
 
 describe("721 only the place in front speaks", () => {
@@ -207,29 +209,111 @@ test("723 an older report's success leaves the newer report's failure and the fo
   expect(said()).toEqual([OFFLINE]);
 });
 
-describe("725 a failed Block on a call is announced once a try", () => {
-  test.each(["ios", "android"] as const)("%s: the first try and the retry, each once", async (system) => {
+describe("783 an older failed report does not keep a newer one from being thanked", () => {
+  test("the newer report is thanked and the form closes; going back, the box still has the older one", async () => {
+    const w = world();
+    const chat = w.chat();
+    chat.report("Harassment");
+    chat.report("Someone under 18");
+    await w.fail(0);
+    await w.succeed(1);
+    expect(chat.lines()).toEqual([null, THANKS]);
+    expect(chat.formOpen()).toBe(false);
+    expect(said()).toEqual([OFFLINE, THANKS]);
+    chat.unmount();
+    expect(w.box()).toMatchObject([{ accountId: SAM, requests: [{ kind: "report", report: { category: "harassment" } }] }]);
+  });
+
+  test("an older failure that arrives last does not hide that a later report failed", async () => {
+    const w = world();
+    const chat = w.chat();
+    chat.report("Harassment");
+    chat.report("Spam or scam");
+    chat.report("Someone under 18");
+    await w.fail(2);
+    await w.fail(0);
+    await w.succeed(1);
+    expect(chat.lines()).toEqual([null, OFFLINE]);
+    expect(chat.formOpen()).toBe(true);
+  });
+});
+
+/*
+ * 725 (a first failed Block on a call has no announcement of its own on iOS) is open until calls are switched on: D-457.
+ * The two tests that demanded it are replaced. "the first try and the retry, each once" now says what holds: only a
+ * retry is announced, on iOS, and Android reads the live region. "a failure after the call was closed" stays, below.
+ */
+describe("a failed Block on a call speaks by the ordinary rule (D-457)", () => {
+  test.each([
+    ["ios", [BLOCK_FAILED_TEXT]],
+    ["android", []],
+  ] as const)("%s: the retry's panel says it by the ordinary rule; the first try's panel is gone", async (system, byHand) => {
     const os = jest.replaceProperty(Platform, "OS", system);
     const w = world();
     w.ring();
-    const first = w.onCall(); // gone from the screen as soon as Block ends the call
+    const first = w.onCall();
+    first.lines();
     first.block();
+    first.unmount(); // Block ended the ringing call, which took its controls away
     await w.fail(0);
-    expect(said()).toEqual([BLOCK_FAILED_TEXT]);
+    expect(spoken).toEqual([]);
     const second = w.onCall();
     second.block();
     await w.fail(1);
-    expect(said()).toEqual([BLOCK_FAILED_TEXT, BLOCK_FAILED_TEXT]);
+    expect(said()).toEqual(byHand);
     expect(second.lines()).toEqual([BLOCK_FAILED_TEXT, null]);
-    expect(second.live()).toEqual([false, true]); // announced by hand, so Android must not read it a second time
+    expect(second.live()).toEqual([true, true]);
     os.restore();
+  });
+
+  /** The controls of an ended call stay on screen, for the same person, also when that person rings again. */
+  const onEndedCall = (w: ReturnType<typeof world>) => {
+    w.ring();
+    w.hangUp();
+    const panel = w.onCall();
+    panel.lines();
+    return panel;
+  };
+
+  test("781 the same person rings again before the answer: the failure is still said, once", async () => {
+    const w = world();
+    onEndedCall(w).block();
+    w.ring({ id: CALL_B });
+    await w.fail(0);
+    expect(said()).toEqual([BLOCK_FAILED_TEXT]);
+  });
+
+  test("801 a late failure from a dismissed call is not said again over another person's call", async () => {
+    const w = world();
+    const sam = onEndedCall(w);
+    sam.block();
+    w.close();
+    sam.unmount();
+    w.ring({ id: CALL_B, caller: ME });
+    w.hangUp();
+    const other = w.onCall();
+    other.lines();
+    other.block();
+    await w.fail(1);
+    await w.fail(0);
+    expect(said()).toEqual([BLOCK_FAILED_TEXT]);
+  });
+
+  test("802 the call's controls are gone before the answer: nothing is asked to speak", async () => {
+    const w = world();
+    const panel = onEndedCall(w);
+    panel.block();
+    panel.unmount();
+    await w.fail(0);
+    expect(spoken).toEqual([]);
   });
 
   test("a failure that comes after the person has closed the call is not announced by it", async () => {
     const w = world();
-    w.ring();
-    w.onCall().block();
+    const panel = onEndedCall(w);
+    panel.block();
     w.close();
+    panel.unmount();
     await w.fail(0);
     expect(spoken).toEqual([]);
   });
