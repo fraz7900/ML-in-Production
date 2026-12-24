@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5406ee075fc5726b883240f994f23aac6e1ad89f",
+  "base": "8f278eb645e73d82f56fdef559b2f622413802f2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "dd4a7032-04e8-4e48-a0ea-3b27dcc11795"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/safety.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/calls/end.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-24T16:53:31.188185+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for the join at 5406ee075fc5726b883240f994f23aac6e1ad89f over 8f278eb6. Five open MINOR findings. The five second parents in order match full SHA Opus/Astra PASS records T-041.55/56, 59/63, 70/73, 46/49 and 82/84. The supplied remerge output shows only C2, C3 and the README. Both loops stop before registerEvents' close hook and are awaited before pool shutdown. The ring sweep, attendance and occupancy logging survive, with one rate-limited call_must_end_failed code. The only subsequent changes enable S5B_MERGED and adjust the race. Block-first returns under the held row and the loop must record blocked despite suspension. Loop-first still forces the block to wait on the pair key and verifies staff. The e2e script expects hangup and 403 not_accepted. Shared changes are comments only. No new lock cycle found. Block takes exclusive pair access and skips held calls, the loop and mint take shared pair access before live rows, join prelocks the inbox then pair and call, and cleanup takes call then cleanup and rechecks the inbox after release. Pagination releases each transaction and the four-second budget belongs to each live cleanup. Foreground requests and maintenance jobs use their respective pools. The incomplete app.ts:54 maintenance demand count is already tracked in D-422. Mobile rollout remains off. Single-worker Vitest runs passed calls-end-races (17), calls-held-row (19) and calls-end-twin (10), with no skips. git diff --check passed. Used the supplied remerge output. No full suites, e2e, load test, phone run, rollback or GitHub checks independently verified. Merge is reasonable after P1 and green checks for the reviewed head. Recheck if restacking changes it.",
+    "findings": [
+      {
+        "id": "F-T-041-1761",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end-twin.test.ts",
+        "line": 133,
+        "title": "The expiry twins can pass by observing the loop instead of the block",
+        "evidence": "[ordinary mistake] S5a holds an uncommitted ringOut until whileHeld sees a waiter. S5c2 skips that row and commits the block. test-call-ends.ts:68 accepts any PID blocked by the holder. With maintenance enabled, S5c1 can see the block and wait for the row on its three-second tick, satisfying the poll. This leaves the comparison dependent on catching a 250 ms wait and lets the subsequent GET and actions race expiry. The final equality still checks useful output but the comment and barrier no longer establish the stated order.",
+        "test": "calls-end-twin.test.ts passed 10/10. For both roles, explicitly await the block under the hold, verify the stored block, commit ringOut and drive or await expiry before comparing the recordings. Avoid relying on an unidentified waiter.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p2-body.md",
+        "line": 17,
+        "title": "The four-second cutoff governs starting requests, not releasing the call row",
+        "evidence": "[ordinary mistake] rooms/media.ts:16,69-75,239,263-267 allows an RPC just before 3.5 seconds after the lock reply, with another two seconds to complete and a 0.5 second allowance for the reply. The transaction can still hold the row around six seconds. Line 5 also omits held-row retries and list traversal from the time to end a suspended call. Line 40 overlooks normal deadline expiry even with occupancy disabled.",
+        "test": "Compare the passed calls-held-row test 9b with README.md:71 and calls/routes.ts:214-220,316-327. Describe the last request start, the possible remaining wait, and manual ending as an option before normal expiry.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1763",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "Only a skipped live call needs the loop after a block",
+        "evidence": "[ordinary mistake] The merged paragraph says the loop ends the call immediately after describing a block delayed by another request. A waiting hang-up can already have ended it. If the row becomes available and is still live, safety/routes.ts:64-72 ends it in the block transaction. The loop handles the remaining live calls skipped under contention. The unconditional wording blurs which case can return 204 with the call still live.",
+        "test": "Compare passed calls-held-row.test.ts cases 9a and 9b and the queued hang-up case at line 99. Limit the loop sentence to a skipped row that remains live.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1764",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p2-body.md",
+        "line": 38,
+        "title": "The old-token schedule behind F-T-041-1364 changed when S5b joined",
+        "evidence": "[missing context] T-041.77 and .82 describe a late token for an already ended call retaining the shared pair key behind cleanup. S5c2 branched before S5b. In the join, rooms/mint-precheck.ts refuses an ended call before the keys and rooms/routes.ts:45 uses live-only locking if it ends during the probe. The earlier measurement does not establish this delay for that request on P2. A conservative warning remains useful because other paths such as provisioning settlement in calls/routes.ts:284 still take an unrestricted lockCall.",
+        "test": "Compare the recorded schedule with calls-end-neutral.test.ts and lockCall at calls/routes.ts:106-116. Label the ten seconds as a conservative estimate for remaining keyed waiters or remeasure with such a waiter. No timing rerun here.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1765",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p2-body.md",
+        "line": 53,
+        "title": "Rollback guidance omits calls left for the new loop",
+        "evidence": "[ordinary mistake] No schema rollback is needed. However, S5c2 can commit a block and return 204 with an accepted call still live. Reverting before S5c1 processes it removes the worker responsible for that end. P1 safety/routes.ts:43 returns 204 on a repeat block and P1 reconcileAcceptedCalls checks deadlines and room readiness, without scanning for blocks. Calls are switched off for users, so this matters for active test calls or a later rollout.",
+        "test": "The passed calls-held-row.test.ts case 9a shows the intermediate accepted state. Compare with 8f278eb6 app.ts and calls/routes.ts. Advise draining pending ineligible calls and confirming their ends before replacing the server. No rollback executed.",
+        "decision": null
+      }
+    ]
+  }
+}
