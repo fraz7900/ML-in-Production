@@ -1,0 +1,32 @@
+▶ phone-test-delay (T-039 S4.6)
+  ✖ uses the delay that was raised during a hold, for the handshake too (442.676937ms)
+✖ phone-test-delay (T-039 S4.6) (443.840631ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 572.206425
+
+✖ failing tests:
+
+test at J-oldTestPause30/scripts/phone-test-delay.test.ts:355:3
+✖ uses the delay that was raised during a hold, for the handshake too (442.676937ms)
+  AssertionError [ERR_ASSERTION]: 211 ms is not within 600..950
+      at between (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/J-oldTestPause30/scripts/phone-test-delay.test.ts:78:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/J-oldTestPause30/scripts/phone-test-delay.test.ts:363:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 21)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+

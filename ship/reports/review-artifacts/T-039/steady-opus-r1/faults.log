@@ -1,0 +1,36 @@
+none: GREEN in 4649 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2042.488037ms)
+   ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (2037.33549ms)
+A-noWait: RED in 2530 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2059.258942ms)
+   ✖ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (29.648469ms)
+   AssertionError [ERR_ASSERTION]: child spawned by LiveKit script must be gone
+B-killDisarmedBeforeWait: GREEN in 12420 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2074.618169ms)
+   ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (10022.834741ms)
+C-leftoverStillOk: GREEN in 4391 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2058.416496ms)
+   ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (2039.046091ms)
+D-neverGivesUp: GREEN in 4370 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2055.787541ms)
+   ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (2031.148776ms)
+E-onlyAfterAbortNotLimit: GREEN in 4489 ms
+   ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2070.146701ms)
+   ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (2034.208735ms)
+F-raiseIgnoredInHold: RED in 5009 ms
+   ✔ is a dead link during a hold: everything sets out again when it ends (3719.564127ms)
+   ✖ uses the delay that was raised during a hold, for the handshake too (1033.024681ms)
+   AssertionError [ERR_ASSERTION]: 1031 ms is not within 1595..1950
+G-handshakeKeepsOldDelay: RED in 5136 ms
+   ✔ is a dead link during a hold: everything sets out again when it ends (3710.823215ms)
+   ✖ uses the delay that was raised during a hold, for the handshake too (1223.980323ms)
+   AssertionError [ERR_ASSERTION]: 1222 ms is not within 1595..1950
+H-holdDoesNotRestartHandshake: RED in 5528 ms
+   ✖ is a dead link during a hold: everything sets out again when it ends (3712.457215ms)
+   ✔ uses the delay that was raised during a hold, for the handshake too (1604.556695ms)
+   AssertionError [ERR_ASSERTION]: 1502 ms is not within 2495..2900
+I-newTestSlow600: GREEN in 1937 ms
+   ✔ uses the delay that was raised during a hold, for the handshake too (1610.873404ms)
+J-oldTestPause30: RED in 658 ms
+   ✖ uses the delay that was raised during a hold, for the handshake too (442.676937ms)
+   AssertionError [ERR_ASSERTION]: 211 ms is not within 600..950

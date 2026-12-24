@@ -1,0 +1,32 @@
+▶ phone-test-delay (T-039 S4.6)
+  ✖ is a dead link during a hold: everything sets out again when it ends (3712.457215ms)
+  ✔ uses the delay that was raised during a hold, for the handshake too (1604.556695ms)
+✖ phone-test-delay (T-039 S4.6) (5319.907479ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5452.471614
+
+✖ failing tests:
+
+test at H-holdDoesNotRestartHandshake/scripts/phone-test-delay.test.ts:212:3
+✖ is a dead link during a hold: everything sets out again when it ends (3712.457215ms)
+  AssertionError [ERR_ASSERTION]: 1502 ms is not within 2495..2900
+      at between (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/H-holdDoesNotRestartHandshake/scripts/phone-test-delay.test.ts:78:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/H-holdDoesNotRestartHandshake/scripts/phone-test-delay.test.ts:231:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 10)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+

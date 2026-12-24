@@ -1,0 +1,39 @@
+▶ phone-test-delay (T-039 S4.6)
+  ✔ delays each direction by half the round trip (622.715083ms)
+  ✔ does not add up the delays of many small pieces (349.196481ms)
+  ✔ makes the first bytes of a new connection wait one round trip more, unless switched off (1008.443657ms)
+  ✔ does not keep back the second of two small writes, in either direction (113.804101ms)
+  ✔ delays a WebSocket upgrade and exchange like a network would (1236.245299ms)
+  ✔ keeps 5 MB in odd pieces unchanged while pausing and resuming (243.862143ms)
+  ✔ does not take in more than its limit from a sender whose reader is slow (968.333333ms)
+  ✔ never delivers a message sooner than its size allows at the rate (155.104319ms)
+  ✔ has one rate limit for all its ports and connections, like one radio link (1206.181396ms)
+  ✔ lets connections take turns at the rate limit (326.030455ms)
+  ✔ is a dead link during a hold: everything sets out again when it ends (3713.686558ms)
+  ✔ holds the other direction too (502.294714ms)
+  ✔ starts a booked piece again when a short hold ends (83.524291ms)
+  ✔ books the pieces of two connections again after a short hold, one after the other (136.004334ms)
+  ✔ starts a booked piece again after the delay, too (109.081863ms)
+  ✔ forgets the booking of a connection that is gone (277.436039ms)
+  ✔ counts the booked pieces once around a hold (438.849283ms)
+  ✔ books again at a rate that was lowered just before a hold, in both directions (1015.490112ms)
+  ✔ books again at a rate that was lowered during a hold, in both directions (1015.023583ms)
+  ✔ charges the others nothing for connections cut off during a hold (402.574729ms)
+  ✔ books again with the delay that was lowered before a hold (1305.141069ms)
+  ✔ uses the delay that was raised during a hold, for the handshake too (1602.067351ms)
+  ✔ opens the ports it checked, whatever the caller changes meanwhile (0.664667ms)
+  ✔ passes on a half close and still delivers the answer (206.165013ms)
+  ✔ passes on a reset from either side and a target that refuses (2.085888ms)
+  ✔ serves 50 connections at once (248.786451ms)
+  ✔ refuses addresses that are not 127.0.0.1 and settings of a wrong type or size (2.534405ms)
+  ✔ closes the ports it had opened when a later one is taken (102.022221ms)
+  ✔ leaves no connection, listener or timer behind after close (156.273038ms)
+✔ phone-test-delay (T-039 S4.6) (17555.437895ms)
+ℹ tests 29
+ℹ suites 1
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17812.05817

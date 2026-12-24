@@ -1,0 +1,31 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✔ waits for a start whose parent was killed, says so, and only then looks (1021.825612ms)
+  ✔ is never done while the start outlasts the wait, and Ctrl-C ends the wait (3238.97257ms)
+  ✔ never stops a LiveKit that this run did not begin (18.314262ms)
+  ✔ notes the owner just before compose, and a start by hand clears it (190.018079ms)
+✔ LiveKit start and stop (F-T-039-921, 922) (4471.331285ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (2.834512ms)
+✔ two runs at once (F-T-039-923) (3.019228ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (3.573082ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (2.971427ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (5.033246ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (1.6419ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (13.712942ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (1.038712ms)
+  ✔ lets Ctrl-C end the stop (0.253124ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (1.387784ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (1.224196ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (3.033357ms)
+✔ a failed write of the note (F-T-039-922, 926) (4.656537ms)
+ℹ tests 13
+ℹ suites 5
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4824.514395

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "245dc3222ca421522bfae53d199252312c2687e5",
+  "base": "9338b127d98e42afbe6a3268d2b949d75d22248c",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "bc034d49-03e7-4db5-9fe8-0090973b6247"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T23:22:57.241411+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-039 steady tests, 9338b127..245dc322: no BLOCKER, no MAJOR, 5 MINOR findings (F-T-039-1961 to 1965; two new, one out-of-diff, two pre-existing). The tool fault is real and fixed: without the wait the new test is red at once and without load. After a signal the tool returns when the group is gone, by SIGKILL at 2 s, and gives up after 10 s with not ok; an unsignalled good run is unchanged (6 ms with a quiet child left behind). Both tests are steady for the reason given, not by luck: the abort test now looks after the tool has seen the group gone, and the raised-delay test no longer races a 20 ms handshake (old test with a 30 ms pause: 211 ms; new test with 600 ms in place of its 50 ms pause: still green). Of 8 faults of my own, 4 turn a test red and 4 stay green (1961). Green, one run each, no load added: phone-call-test (21), phone-test-delay (29), phone-test-gaps (13), phone-test-cleanup (8), tsc on scripts, eslint on scripts. Not run: the author's runs under load, the jest wrapper, anything with Docker, LiveKit, adb or a phone, and any merge with the two reserved commits.",
+    "findings": [
+      {
+        "id": "F-T-039-1961",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.test.ts",
+        "line": 725,
+        "title": "The tests hold that the tool waits, but not the SIGKILL during the wait, the 10 s limit, its not-ok, or the time-limit path",
+        "evidence": "[ordinary mistake] Four faults leave both tests green: (B) the SIGKILL is cancelled before the wait: the new test then takes 10,023 ms instead of 2,039, because its child is a `sleep 10` that ends by itself inside the 10 s limit, and nothing bounds the time; (C) a group that is still there is answered with ok; (D) the wait never gives up; (E) the wait is done only after an abort, not after the time limit. The code is right in all four: P1 gives up after 10,011 ms with ok=false although the script ended with 0, and P3 leaves no child after the time limit.",
+        "test": "data/t039-steady-opus-r1/faults.mjs, faults.log (B, C, D, E); probe.mts, probe.log (P1, P3). Fix: in the new test let the child sleep 30 s and ask for a return within about 6 s; add P3 (time limit, about 3.5 s). P1 (a member that is never collected) shows a way to test the giving up, for 10 s of test time.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1962",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 142,
+        "title": "The sentence that processes are still there reaches nobody",
+        "evidence": "[missing context] The text of the change says the tool gives up, answers not ok 'and says so'. The sentence goes into stderr of the result, and no caller prints that: after Ctrl-C runSteps drops the result of the start (phone-call-test-messages.ts:25), after the time limit step 2 says 'check Docker and ports 17880/17881', and a stop that is not ok is named as a LiveKit leftover without the reason. With doubles, a start that leaves processes and a stop that finds nothing: no line names the processes, and the note is closed as stopped. MINOR because a member that outlives SIGKILL by 8 s is very unlikely, the exit code is 1, and before this change nothing was noticed at all.",
+        "test": "data/t039-steady-opus-r1/caller.probe.mts, caller.log. Fix: hand the sentence to the person (onNotice is there, the start only does not pass one), with the group number so that it can be looked at; or take 'and says so' out of the text.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1963",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 133,
+        "title": "Joining this with bc3d5623 or 0e59cda3 needs a decision by hand in finish()",
+        "evidence": "[missing context] Both reserved commits have the old finish() with one more field, `interrupted` (only when code !== 0). A trial merge with 0e59cda3 conflicts in phone-test-servers.ts. Taking their side drops this fix; the test 'holds no pipe' merges by itself and would then be red, so it would be noticed. Taking this side drops `interrupted`, on which their words after Ctrl-C depend. Their liveKitProblem also has no row for the new sentence and would say that the cause is not known and Docker should be started. Nothing in the folders changes while they stay at their commits.",
+        "test": "git merge-tree --write-tree --name-only 0e59cda3 245dc322 (the other conflict it names, reactShim.ts, is not from this diff); git show 0e59cda3:projects/yaarian/scripts/phone-test-filter.ts. Fix at the merge: keep the wait and `interrupted`, and add a row to KNOWN.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1964",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-servers.ts",
+        "line": 146,
+        "title": "The wait for the pipes before the group check has no limit",
+        "evidence": "[missing context] finish() starts at `close`, so the new 10 s begin only when all pipes are closed. A child that has left the group and holds a pipe is not reached by the signals: abort with `setsid sleep 13` returned after 12,987 ms, and would wait as long as such a child lives. The same before this change. phone-test-livekit.sh starts no such child itself; whether a docker or compose helper leaves the group was not looked at.",
+        "test": "data/t039-steady-opus-r1/probe.mts, probe.log (P5). Possible fix: count the limit from the signal, not from `close`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1965",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneCallTest.test.ts",
+        "line": 7,
+        "title": "phone-test-delay.test.ts is started by no automatic check that I found",
+        "evidence": "[missing context] The jest wrappers start phone-call-test, phone-test-gaps and phone-test-cleanup, not phone-test-delay; no workflow, script or package.json under .github, scripts or projects/yaarian names it, and 0e59cda3 does not either. So the second repaired test holds the delay tool only when a person runs the file. This may be on purpose, as the file takes 18 s and measures times; then it should be written down.",
+        "test": "rg for 'phone-test-delay\\.test' and 'phoneCallTest' in .github, scripts and projects/yaarian: no hit for the delay test.",
+        "decision": null
+      }
+    ]
+  }
+}

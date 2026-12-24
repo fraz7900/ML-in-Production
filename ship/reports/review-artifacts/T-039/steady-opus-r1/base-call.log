@@ -1,0 +1,31 @@
+▶ phone-call-test (T-039 S4.3b)
+  ✔ runs steps 1-6, stub step 7 (non-zero exit), and step 8 with exact adb/docker command lists (13.00805ms)
+  ✔ refuses YAARIAN_E2E_BASE_URL, checks all phone states without leaving a note, and warns on APK SHA mismatch (11.3724ms)
+  ✔ stops in reverse order once on failure and on double Ctrl-C at every step 1 to 6 (13.29579ms)
+  ✔ never prints or writes serials, tokens, dev keys, handles, or non-127.0.0.1 addresses (4.363006ms)
+  ✔ --stop handles no note, crash recovery with reused PID, and invalid database name (1.888412ms)
+  ✔ treats LiveKit start exit 3 as another run active without calling stop, and waits for start exit before stop on Ctrl-C (2.358835ms)
+  ✔ resolveAdb checks PATH, ANDROID_HOME, then ~/Android/Sdk/platform-tools/adb (0.307888ms)
+  ✔ handles unreadable notes in --stop and new runs without overwriting or claiming nothing to stop (0.827163ms)
+  ✔ refuses a new run when an active note exists, hints --stop, and allows a stopped note (F-T-039-728 part 2) (2.477295ms)
+  ✔ reports withBackend cleanup leftovers without raw error text and keeps them in the note (F-T-039-728 part 1) (1.90298ms)
+  ✔ omits a process with unreadable startTime from the note, warns with its pid, and --stop handles gone vs live untracked pid (10.437335ms)
+  ✔ gives LiveKit and adb clean-up steps timeouts above the limits of what they call (F-T-039-804) (3.653942ms)
+  ✔ stops a real process ignoring SIGTERM via SIGKILL and checks startTime before signaling (F-T-039-881) (555.964759ms)
+  ✔ records livekitStarted before start, Metro pid before port ready, and runner pid (F-T-039-882, 891) (4.878192ms)
+  ✔ cleans phones by fingerprint in --stop, handles disconnected phone, and avoids bare adb commands (F-T-039-883, 884) (1.587017ms)
+  ✔ reports step failures plainly, handles uncertain reverse add, deduplicates leftovers, and forces exit 1 (F-T-039-885..893) (9.661821ms)
+  ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2071.102088ms)
+  ✔ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (2041.587313ms)
+  ✔ writes filtered Metro log with mode 0600 capped at 200 lines and replaced each run (6.776248ms)
+  ✔ guards mutate.mjs checks: existing mapping, port 8081, clock drift, /health, and --stop DB skip (179.69887ms)
+  ✔ recovers via --stop after a crash at each step 2..6 so a new run can start (27.8721ms)
+✔ phone-call-test (T-039 S4.3b) (4967.596946ms)
+ℹ tests 21
+ℹ suites 1
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5331.68087

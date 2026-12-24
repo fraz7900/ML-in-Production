@@ -1,0 +1,18 @@
+▶ phone-test-cleanup (T-039 S4.3a)
+  ✔ CleanupStack runs backwards, shares the same promise while pending, handles late pushes, and rejects pushes after done (13.39369ms)
+  ✔ CleanupStack times out a hanging step without unref() and runs later steps (separate process) (160.254505ms)
+  ✔ writeRunNote replaces a pre-existing 0644 file atomically with mode 0600 and readRunNote distinguishes missing, unreadable, and invalid fields (12.234378ms)
+  ✔ readProcessStartTime reads field 22 after the last ')' even with spaces and brackets in comm (1.641239ms)
+  ✔ sanitizeText redacts secrets, JWTs, access_token, devkey/secret, handles, and non-127.0.0.1 IPs (1.468192ms)
+  ✔ dropIsolatedDatabase validates exact name and uses DROP DATABASE IF EXISTS (2.108923ms)
+  ✔ withBackend keeps defaults, orders onDatabasePlanned before CREATE, and cleans up on throwing hooks (36.238881ms)
+  ✔ withBackend opens a fresh admin client when lost, keeps busy DROP errors single, and preserves stop/drop/run errors (10.439431ms)
+✔ phone-test-cleanup (T-039 S4.3a) (239.850497ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.024329

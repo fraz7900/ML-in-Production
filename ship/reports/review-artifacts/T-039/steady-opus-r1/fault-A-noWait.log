@@ -1,0 +1,33 @@
+▶ phone-call-test (T-039 S4.3b)
+  ✔ kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887) (2059.258942ms)
+  ✖ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (29.648469ms)
+✖ phone-call-test (T-039 S4.3b) (2090.507516ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2426.24551
+
+✖ failing tests:
+
+test at A-noWait/scripts/phone-call-test.test.ts:725:3
+✖ does not return from an abort while a child that ignores SIGINT and holds no pipe still runs (29.648469ms)
+  AssertionError [ERR_ASSERTION]: child spawned by LiveKit script must be gone
+  
+  '7098348' !== null
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/A-noWait/scripts/phone-call-test.test.ts:737:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '7098348',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+

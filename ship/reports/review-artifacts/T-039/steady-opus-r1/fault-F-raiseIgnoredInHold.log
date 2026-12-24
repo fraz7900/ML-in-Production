@@ -1,0 +1,31 @@
+▶ phone-test-delay (T-039 S4.6)
+  ✔ is a dead link during a hold: everything sets out again when it ends (3719.564127ms)
+  ✖ uses the delay that was raised during a hold, for the handshake too (1033.024681ms)
+✖ phone-test-delay (T-039 S4.6) (4754.168415ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4888.65338
+
+✖ failing tests:
+
+test at F-raiseIgnoredInHold/scripts/phone-test-delay.test.ts:355:3
+✖ uses the delay that was raised during a hold, for the handshake too (1033.024681ms)
+  AssertionError [ERR_ASSERTION]: 1031 ms is not within 1595..1950
+      at between (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/F-raiseIgnoredInHold/scripts/phone-test-delay.test.ts:78:10)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t039-steady-opus-r1/copies/F-raiseIgnoredInHold/scripts/phone-test-delay.test.ts:369:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
