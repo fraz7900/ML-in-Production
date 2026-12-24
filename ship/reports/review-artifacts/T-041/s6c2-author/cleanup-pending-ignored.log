@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 23635ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × answers 503 when a repeat ends an over-time call whose room may still come 152ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:37:12
+   Duration  24.30s (tests 98%, transform 2%, import 1%)
+
+APPLIED cleanup-pending-ignored talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 when a repeat ends an over-time call whose room may still come
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ src/talk/accept.test.ts:518:47
+    516|     await late.query("COMMIT");
+    517|     late.release();
+    518|     expect((await saying.promise).statusCode).toBe(503);
+       |                                               ^
+    519|     expect((await calls(id))[0]).toMatchObject({ state: "ended" });
+    520|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

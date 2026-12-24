@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (35 tests | 1 failed) 10409ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × ends a row that the contract refuses without its event, and the others with theirs 73ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  17:38:46
+   Duration  10.98s (tests 95%, transform 3%, import 2%)
+
+APPLIED c0-refused-row-silent talk/end.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends a row that the contract refuses without its event, and the others with theirs
+AssertionError: expected [ 'expired', 'expired', +0 ] to deeply equal [ 'expired', 'expired', 1 ]
+
+- Expected
++ Received
+
+  [
+    "expired",
+    "expired",
+-   1,
++   0,
+  ]
+
+ ❯ src/talk/end.test.ts:231:84
+    229|     await sweepTalkRequests({ pool: s.role("sweep").pool,
+    230|       delivery: new Delivery(undefined, undefined, refused) } as unkno…
+    231|     expect([await statusOf(odd), await statusOf(good), refused.mock.ca…
+       |                                                                                    ^
+    232|     await expect.poll(() => [told(odd), told(good)]).toEqual([[], both…
+    233|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

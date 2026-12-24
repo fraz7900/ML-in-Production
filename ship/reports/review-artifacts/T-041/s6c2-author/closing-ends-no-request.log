@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 3 failed) 18558ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a closing of the asker, both ways round 533ms
+     × a yes beside a closing of the person asked, both ways round 529ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 476ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 27 passed (30)
+   Start at  18:00:01
+   Duration  21.69s (tests 87%, transform 8%, import 5%)
+
+APPLIED closing-ends-no-request auth/replace.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+Error: slow_write finished before it waited: 201
+ ❯ src/talk/accept-beside.test.ts:117:30
+    115|     const handle = s.start(() => request(as));
+    116|     await s.until(`${name} waits`, async () => {
+    117|       if (handle.done) throw new Error(`${name} finished before it wai…
+       |                              ^
+    118|       return (await waitingFor(as)).length > 0;
+    119|     }, 10_000);
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:11
+ ❯ park src/talk/accept-beside.test.ts:116:5
+ ❯ behind src/talk/accept-beside.test.ts:128:17
+ ❯ src/talk/accept-beside.test.ts:220:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/talk/accept-beside.test.ts:371:36
+    369|       if (by === "closing") {
+    370|         expect((await run(`SELECT 1 FROM talk_requests WHERE status = …
+    371|           a!.accountId)).rowCount).toBe(0);
+       |                                    ^
+    372|       }
+    373|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

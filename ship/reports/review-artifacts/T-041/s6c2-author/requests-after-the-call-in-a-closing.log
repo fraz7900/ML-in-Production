@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.talk.test.ts (39 tests | 3 failed) 251740ms
+   ❯ talk keys in the lock-site scan (S0-13) (37)
+     × reads a statement kept in a constant, and follows calls and other names 36743ms
+     × follows the callers of a function that takes them 28446ms
+     × refuses them outside talk/, and the key shape outside its helper 25473ms
+ ❯ src/talk/block-closing.test.ts (43 tests | 1 failed) 9892ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a closing waits for a held row, takes the rows by id and reaches the call after them 110ms
+
+[T-029 S0 scan] 62 lock sites, 0 S0 violations (enforced)
+
+
+ Test Files  2 failed | 16 passed (18)
+      Tests  4 failed | 514 passed (518)
+   Start at  18:07:30
+   Duration  556.92s (tests 99%)
+
+APPLIED requests-after-the-call-in-a-closing auth/replace.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > reads a statement kept in a constant, and follows calls and other names
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lock-sites.talk.test.ts:74:3
+     72|   ])("accepts two people named as %s", (_, body) => expect(found("talk…
+     73|
+     74|   it("reads a statement kept in a constant, and follows calls and othe…
+       |   ^
+     75|     const rows = 'const ROWS = `SELECT id FROM talk_requests FOR UPDAT…
+     76|     expect(found("talk/x.ts", rows + fn("askToTalk", PAIR, "await db.q…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > follows the callers of a function that takes them
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lock-sites.talk.test.ts:112:3
+    110|   });
+    111|
+    112|   it("follows the callers of a function that takes them", () => {
+       |   ^
+    113|     const keys = fn("takeKeys", PAIR, TALK);
+    114|     expect(found("talk/x.ts", keys + fn("askToTalk", "await takeKeys(d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses them outside talk/, and the key shape outside its helper
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lock-sites.talk.test.ts:120:3
+    118|   });
+    119|
+    120|   it("refuses them outside talk/, and the key shape outside its helper…
+       |   ^
+    121|     expect(found("calls/x.ts", fn("askToTalk", PAIR, TALK))).toEqual([…
+    122|     for (const mode of ["lock", "lock_shared"]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a held row, takes the rows by id and reaches the call after them
+AssertionError: promise rejected "error: could not obtain lock on row in re… { …(15) }" instead of resolving
+ ❯ src/talk/block-closing.test.ts:286:85
+    284|     // It holds no later row while it waits for an earlier one, nor th…
+    285|     await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UP…
+    286|     await expect(run("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOW…
+       |                                                                                     ^
+    287|     await holder.release();
+    288|     expect(await ending.promise).toBe(ender.done);
+
+Caused by: error: could not obtain lock on row in relation "calls"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/talk/block-closing.test.ts:286:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 109, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'heapam.c', routine: 'heap_lock_tuple' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

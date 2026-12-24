@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 30067ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when B is barred while the insert waited (practice_off) 180ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:25:39
+   Duration  32.68s (tests 93%, transform 4%, import 3%)
+
+APPLIED step6-own-bar calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B is barred while the insert waited (practice_off)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'practice_off' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "practice_off",
++     "acceptedByThisSession": true,
++     "callee": "acct_NYYGbLgwXJ8cZGrVdHZuound",
++     "caller": "acct_5Y1GFm_ZcFxMATH_P-ekfr6i",
++     "createdAt": "2026-12-24T22:25:56.002Z",
++     "endsAt": "2026-12-24T22:55:56.002Z",
++     "id": "call_Q_WVXpyfGXgpnfbGFsKJPuKU",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_HOpDlz2354iZ33A44rlFmLrP",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

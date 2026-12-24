@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 2 failed) 35003ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × stores the end of a run-out row that the contract refuses, on cancel 108ms
+     × stores the end of a run-out row that the contract refuses, on decline 639ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 64 passed (66)
+   Start at  17:20:19
+   Duration  36.07s (tests 97%, import 1%, transform 1%)
+
+APPLIED action-fails-on-a-refused-row talk/end.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on cancel
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on decline
+AssertionError: expected [ 500, { error: 'internal' } ] to deeply equal [ 409, { error: 'conflict' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   500,
+    {
+-     "error": "conflict",
++     "error": "internal",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:467:46
+    465|     const who = action === "cancel" ? a! : b!;
+    466|     const reply = await s.send(s.role("act"), "POST", `/v1/talk-reques…
+    467|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+       |                                              ^
+    468|     expect(await statusOf(id)).toBe("expired");
+    469|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

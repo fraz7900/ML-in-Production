@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 25254ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when B signed out while the insert waited (unauthorized) 168ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:35:34
+   Duration  26.56s (tests 96%, transform 2%, import 2%)
+
+APPLIED sign-in-forgotten-first-read talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B signed out while the insert waited (unauthorized)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 401, { error: 'unauthorized' } ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   200,
+    {
+-     "error": "unauthorized",
++     "acceptedByThisSession": true,
++     "callee": "acct_MeZbOGc6YkWU-aPiuP7F02Gc",
++     "caller": "acct_0bQJgcVzg-N5OioZFAHNYyGO",
++     "createdAt": "2026-12-24T22:35:49.934Z",
++     "endsAt": "2026-12-24T23:05:49.934Z",
++     "id": "call_mFCYM_H8l9yWTL1X6TXTa6L9",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_L5lkc8hTcfduEvuvofIEOR9v",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

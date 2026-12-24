@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 22470ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × logs why it refused a yes and a repeat 1190ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:36:49
+   Duration  23.28s (tests 97%, transform 2%, import 1%)
+
+APPLIED repeat-reason-not-logged talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > logs why it refused a yes and a repeat
+AssertionError: expected '{"method":"POST","route":"/v1/account…' to contain '"blocked"'
+
+- Expected
++ Received
+
+- "blocked"
++ {"method":"POST","route":"/v1/accounts","status":201,"duration":24.63}
++ {"method":"POST","route":"/v1/accounts","status":201,"duration":25.86}
++ {"method":"POST","route":"/v1/talk-requests/:id/actions","status":409,"duration":23.33,"error":"kind_disabled"}
++ {"method":"POST","route":"/v1/talk-requests/:id/actions","status":200,"duration":83.58}
++ {"method":"POST","route":"/v1/talk-requests/:id/actions","status":409,"duration":19.66,"error":"conflict"}
++
+
+ ❯ src/talk/accept.test.ts:482:45
+    480|     await run("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", …
+    481|     expect((await yes(b!, id)).statusCode).toBe(409);
+    482|     await expect.poll(() => lines.join("")).toContain('"blocked"');
+       |                                             ^
+    483|   });
+    484|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/accept.test.ts:482:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

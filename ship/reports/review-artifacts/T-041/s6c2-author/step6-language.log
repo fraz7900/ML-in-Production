@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 2 failed) 22574ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when A dropped the language while the insert waited (not_available) 105ms
+     × makes no call when B dropped the language while the insert waited (not_available) 104ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 64 passed (66)
+   Start at  17:27:37
+   Duration  23.66s (tests 96%, transform 3%, import 2%)
+
+APPLIED step6-language calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A dropped the language while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_x4zKNHBlp-AAojwi_55OrJjW",
++     "caller": "acct_A3oklNT5ZWI9ts1d8JFUTjw3",
++     "createdAt": "2026-12-24T22:27:50.029Z",
++     "endsAt": "2026-12-24T22:57:50.029Z",
++     "id": "call_me1flaXWClW7tuSJNoEEMGQm",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_-aaIoIzYQ_mYbBF1jadZtOdY",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B dropped the language while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_psVrJgH5pSGRzmmnbUnjfjPy",
++     "caller": "acct_TkyQHXjs7Gzt8P38QJ_uoGY6",
++     "createdAt": "2026-12-24T22:27:50.140Z",
++     "endsAt": "2026-12-24T22:57:50.140Z",
++     "id": "call_QaWEieJ_lYyBhve2oQgtid9l",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_hGolwzd9bXrNfwU15TqeuNR5",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

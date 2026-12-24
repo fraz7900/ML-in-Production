@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 114913ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × answers 503 to a second yes while the first makes the room, and then the same call 90245ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:17:00
+   Duration  115.82s (tests 99%)
+
+APPLIED waiting-yes-is-a-conflict talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 to a second yes while the first makes the room, and then the same call
+AssertionError: expected [ 409, { error: 'conflict' } ] to deeply equal [ 503, { error: 'internal' } ]
+
+- Expected
++ Received
+
+  [
+-   503,
++   409,
+    {
+-     "error": "internal",
++     "error": "conflict",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:389:46
+    387|     await holder.release();
+    388|     const early = await Promise.race([first.promise, second.promise]);
+    389|     expect([early.statusCode, early.json()]).toEqual([503, { error: "i…
+       |                                              ^
+    390|     open();
+    391|     const both = [await first.promise, await second.promise];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 to a second yes while the first makes the room, and then the same call
+HookTimeoutError: Hook timed out in 90000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/talk/accept.test.ts:62:3
+     60|     vi.spyOn(Delivery.prototype, "voip").mockImplementation(pushes);
+     61|   });
+     62|   afterEach(async () => { await s.finish(); vi.restoreAllMocks(); });
+       |   ^
+     63|
+     64|   async function people(count: number): Promise<User[]> {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

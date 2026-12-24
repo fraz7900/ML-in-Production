@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 21666ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × refuses a repeat after the call's time is up, and stores the call as ended 135ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:36:26
+   Duration  22.51s (tests 97%, transform 2%, import 1%)
+
+APPLIED repeat-end-rolled-back talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the call's time is up, and stores the call as ended
+AssertionError: expected { …(21) } to match object { state: 'ended', end_kind: 'time_up' }
+(19 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "end_kind": "time_up",
+-   "state": "ended",
++   "end_kind": null,
++   "state": "accepted",
+  }
+
+ ❯ src/talk/accept.test.ts:491:34
+    489|     await timeUp(id);
+    490|     expect((await yes(b!, id)).statusCode).toBe(409);
+    491|     expect((await calls(id))[0]).toMatchObject({ state: "ended", end_k…
+       |                                  ^
+    492|   });
+    493|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

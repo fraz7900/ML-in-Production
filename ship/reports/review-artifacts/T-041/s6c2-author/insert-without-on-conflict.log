@@ -1,0 +1,147 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 9 failed) 20541ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a friend's ring in which the asker rings, both ways round 1112ms
+     × a yes beside a friend's ring in which the asker is rung, both ways round 784ms
+     × a yes beside a friend's ring in which the asked rings, both ways round 691ms
+     × a yes beside a friend's ring in which the asked is rung, both ways round 905ms
+     × two yeses that share a person, the asker of one and the asked of the other 332ms
+     × two yeses that share a person, the asked of one and the asker of the other 356ms
+     × two yeses that share a person, the asked of one and the asked of the other 423ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 611ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 471ms
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 21 passed (30)
+   Start at  17:58:39
+   Duration  24.74s (tests 84%, transform 12%, import 4%)
+
+APPLIED insert-without-on-conflict calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round
+AssertionError: expected [ 201, '500 internal' ] to deeply equal [ 201, '409 not_available' ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   "409 not_available",
++   "500 internal",
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:297:26
+    295|     expect(await live(x!.one)).toBe(1);
+    296|     const last = await behind(y!.ring, yes(y!.b, y!.id));
+    297|     expect(last.replies).toEqual([201, shared === "asked" ? "409 confl…
+       |                          ^
+    298|     expect([await statusOf(y!.id), await callsOf(y!.id), await live(y!…
+    299|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round
+AssertionError: expected [ 201, '500 internal' ] to deeply equal [ 201, '409 conflict' ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   "409 conflict",
++   "500 internal",
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:297:26
+    295|     expect(await live(x!.one)).toBe(1);
+    296|     const last = await behind(y!.ring, yes(y!.b, y!.id));
+    297|     expect(last.replies).toEqual([201, shared === "asked" ? "409 confl…
+       |                          ^
+    298|     expect([await statusOf(y!.id), await callsOf(y!.id), await live(y!…
+    299|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'transactionid' ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "replies": [
+      200,
+-     "409 conflict",
++     "500 internal",
+    ],
+    "waits": [
+      "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:324:18
+    322|     const [ab, other] = [await stored(a!, b!), await stored(from, to)];
+    323|     const both = await behind(yes(b!, ab), yes(to, other));
+    324|     expect(both).toEqual({ waits: ["transactionid"], replies: [200, th…
+       |                  ^
+    325|     // The loser's request is open still, or the winner's sweep of its…
+    326|     expect(["pending", "withdrawn_call"]).toContain(await statusOf(oth…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'transactionid' ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "replies": [
+      200,
+-     "409 not_available",
++     "500 internal",
+    ],
+    "waits": [
+      "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:324:18
+    322|     const [ab, other] = [await stored(a!, b!), await stored(from, to)];
+    323|     const both = await behind(yes(b!, ab), yes(to, other));
+    324|     expect(both).toEqual({ waits: ["transactionid"], replies: [200, th…
+       |                  ^
+    325|     // The loser's request is open still, or the winner's sweep of its…
+    326|     expect(["pending", "withdrawn_call"]).toContain(await statusOf(oth…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+AssertionError: expected [ '500 internal' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "500 internal",
++ ]
+
+ ❯ src/talk/accept-beside.test.ts:362:71
+    360|       ];
+    361|       const done = await Promise.all(jobs.map((job) => job()));
+    362|       expect(done.filter((reply) => String(reply).startsWith("500"))).…
+       |                                                                       ^
+    363|       expect(done[0]).toBe(by === "block" ? 204 : 201);
+    364|       const gone = by === "block" ? [b!.accountId] : [b!.accountId, c!…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

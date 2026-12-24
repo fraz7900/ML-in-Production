@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 54481ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when B blocked A while the insert waited (not_available) 463ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:23:42
+   Duration  55.64s (tests 98%, transform 1%, import 1%)
+
+APPLIED step6-block calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B blocked A while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_REB_BnvhJ50_W12NkYXtUyig",
++     "caller": "acct_Ic5cdJ8RNgf4F-aP1xO8d566",
++     "createdAt": "2026-12-24T22:24:24.198Z",
++     "endsAt": "2026-12-24T22:54:24.198Z",
++     "id": "call_UTWhbBWvmNffACi2kkh9UvIg",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_8znfJWhock5H2og0o1F_HJND",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

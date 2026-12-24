@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 28288ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × logs why it refused a yes and a repeat 1182ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:28:54
+   Duration  29.35s (tests 97%, transform 2%, import 1%)
+
+APPLIED refusal-not-logged talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > logs why it refused a yes and a repeat
+AssertionError: expected '{"method":"POST","route":"/v1/account…' to contain 'kind_disabled'
+
+- Expected
++ Received
+
+- kind_disabled
++ {"method":"POST","route":"/v1/accounts","status":201,"duration":56.72}
++ {"method":"POST","route":"/v1/accounts","status":201,"duration":57.89}
++ {"method":"POST","route":"/v1/talk-requests/:id/actions","status":409,"duration":41.04,"error":"practice_off"}
++
+
+ ❯ src/talk/accept.test.ts:477:45
+    475|     await enable(false);
+    476|     expect((await yes(b!, id)).statusCode).toBe(409);
+    477|     await expect.poll(() => lines.join("")).toContain("kind_disabled");
+       |                                             ^
+    478|     await enable(true);
+    479|     expect((await yes(b!, id)).statusCode).toBe(200);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/accept.test.ts:477:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 26048ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × ends the other requests of the two when making the room throws 138ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:19:24
+   Duration  26.99s (tests 97%, transform 2%, import 1%)
+
+APPLIED no-sweep-when-the-room-throws talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > ends the other requests of the two when making the room throws
+AssertionError: expected 'pending' to be 'withdrawn_call' // Object.is equality
+
+Expected: "withdrawn_call"
+Received: "pending"
+
+ ❯ src/talk/accept.test.ts:552:37
+    550|     try {
+    551|       expect((await yes(b!, id)).statusCode).toBe(500);
+    552|       expect(await statusOf(other)).toBe("withdrawn_call");
+       |                                     ^
+    553|     } finally {
+    554|       await run("DROP TRIGGER test_no_room ON room_provisioning; DROP …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 24479ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when A has no sign-in while the insert waited (not_available) 152ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:27:11
+   Duration  25.51s (tests 96%, transform 2%, import 1%)
+
+APPLIED step6-asker-signed-out calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no sign-in while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_sN7GoTxLWrrwMeTzS0rp7g3x",
++     "caller": "acct_GF-y_fuqsvZZvgmIvokTt7O-",
++     "createdAt": "2026-12-24T22:27:25.325Z",
++     "endsAt": "2026-12-24T22:57:25.325Z",
++     "id": "call_GCQ6lDs9N8jQ1oVrG9hoCQqu",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_zpRvAi42JEVtoti7Tb4f3QR5",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

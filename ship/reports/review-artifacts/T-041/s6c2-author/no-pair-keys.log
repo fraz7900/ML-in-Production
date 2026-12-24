@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 4 failed) 22700ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a block by the asker, both ways round 420ms
+     × a yes beside a block by the person asked, both ways round 244ms
+     × a yes beside a closing of the asker, both ways round 333ms
+     × a yes beside a closing of the person asked, both ways round 340ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 26 passed (30)
+   Start at  17:59:05
+   Duration  25.92s (tests 89%, transform 7%, import 5%)
+
+APPLIED no-pair-keys talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'advisory' ], …(1) }
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "replies": [
+      200,
+      204,
+    ],
+    "waits": [
+-     "advisory",
++     "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:205:19
+    203|     const by = (x: User, y: User) => who === "the asker" ? block(x, y)…
+    204|     const first = await behind(yes(b!, ab), by(a!, b!));
+    205|     expect(first).toEqual({ waits: ["advisory"], replies: [200, 204] }…
+       |                   ^
+    206|     expect([await callsOf(ab), await live(a!)]).toEqual([["ended"], 0]…
+    207|     const last = await behind(by(c!, d!), yes(d!, cd), "slow_write");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'advisory' ], …(1) }
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "replies": [
+      200,
+      201,
+    ],
+    "waits": [
+-     "advisory",
++     "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:218:21
+    216|       const gone = (x: User, y: User) => who === "the asker" ? x : y;
+    217|       const first = await behind(yes(b!, ab), await closing(gone(a!, b…
+    218|       expect(first).toEqual({ waits: ["advisory"], replies: [200, 201]…
+       |                     ^
+    219|       expect([await callsOf(ab), await live(a!), await live(b!)]).toEq…
+    220|       const last = await behind(await closing(gone(c!, d!), "slow_writ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

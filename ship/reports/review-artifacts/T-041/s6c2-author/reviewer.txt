@@ -1,0 +1,34 @@
+step6-block red  1 makes no call when B blocked A while the insert waited (not_available)
+step6-asker-barred red  1 makes no call when A is barred while the insert waited (not_available)
+step6-own-bar red  1 makes no call when B is barred while the insert waited (practice_off)
+step6-own-email red  1 makes no call when B has no confirmed email while the insert waited (email_not_confirmed)
+step6-asker-email red  1 makes no call when A has no confirmed email while the insert waited (not_available)
+step6-asker-signed-out red  1 makes no call when A has no sign-in while the insert waited (not_available)
+step6-language red  2 makes no call when A dropped the language while the insert waited (not_available) | makes no call when B dropped the language while the insert waited (not_available)
+told-before-commit red  1 tells nobody when a yes is not committed
+expired-told-before-commit red NOT APPLIED 0 
+person-limit-forgotten red  1 takes a yes when the asker has made one more to this person than allowed requests
+refusal-not-logged red  1 logs why it refused a yes and a repeat
+busy-not-logged GREEN  0 
+end-before-its-start red  1 closes a request no earlier than it was made
+expired-before-its-start red  0 
+pair-key-exclusive red  0 
+sign-in-forgotten-first-read red  1 makes no call when B signed out while the insert waited (unauthorized)
+repeat-does-not-end-the-call red  1 refuses a repeat after the call's time is up, and stores the call as ended
+repeat-end-rolled-back red  1 refuses a repeat after the call's time is up, and stores the call as ended
+repeat-reason-not-logged red  1 logs why it refused a yes and a repeat
+cleanup-pending-ignored red  1 answers 503 when a repeat ends an over-time call whose room may still come
+repeat-by-the-asker-session red  1 answers 503 while the room is not ready, and the same session's next yes gets the call
+sweep-also-for-a-repeat red  1 leaves a later request of the two alone on a repeat
+one-side-told red  8 decline stores the end, tells both once, and answers its own repeat again | cancel stores the end, tells both once, and answers its own repeat again
+c0-refused-row-silent red  1 ends a row that the contract refuses without its event, and the others with theirs
+c0-sweep-asked-side-callee red  1 closes in one pass what is over or can no longer lead to a call
+c0-sweep-sees-rings red  1 closes in one pass what is over or can no longer lead to a call
+c0-key-exclusive GREEN  0 
+c0-closing-tells-the-closed red  6 a closing ends the account's open requests and tells the others only, never of a held one to the person asked | stores `expired` at a closing for a request whose time is over
+c0-closing-forgets-held red  3 a closing ends the account's open requests and tells the others only, never of a held one to the person asked | a closing waits for a held row, takes the rows by id and reaches the call after them
+c0-block-tells-early red  1 a block whose COMMIT fails ends nothing and tells nobody
+c0-closing-tells-early red  1 a closing whose COMMIT fails ends nothing and tells nobody
+c0-expired-by-the-start red  2 a block judges the time after it has the row | a closing judges the time after it has the row
+c0-end-is-the-start red  2 a block ends the open requests of the two, both ways, and nothing else | a closing ends the account's open requests and tells the others only, never of a held one to the person asked
+c0-block-reads-cancelled red  1 lets the asker read a block, a closing and `not now` alike, except for the time

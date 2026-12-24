@@ -1,0 +1,220 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/end.test.ts (35 tests | 8 failed) 18384ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × decline stores the end, tells both once, and answers its own repeat again 1153ms
+     × cancel stores the end, tells both once, and answers its own repeat again 1095ms
+     × stores `expired` for a decline after its time, tells both once and answers conflict 1098ms
+     × stores `expired` for a cancel after its time, tells both once and answers conflict 1109ms
+     × ends a row that the contract refuses without its event, and the others with theirs 1101ms
+     × lets one of `not now` and cancel end a request that both want to end 1160ms
+     × lets the asker read `not now` and no answer alike, except for the time 1078ms
+     × skips a row that a cancel is writing 1085ms
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 27 passed (35)
+   Start at  17:38:26
+   Duration  19.31s (tests 96%, transform 2%, import 2%)
+
+APPLIED one-side-told talk/view.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > decline stores the end, tells both once, and answers its own repeat again
+AssertionError: expected [ 'acct_8-mmS0qzWwHvSbPsxQmFJihV' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_8-mmS0qzWwHvSbPsxQmFJihV",
+-   "acct_EfLFOIFY_Ia0g11RNZqIhP6X",
+  ]
+
+ ❯ src/talk/end.test.ts:116:41
+    114|       const row = (await run("SELECT status, closed_at >= created_at A…
+    115|       expect(row).toEqual({ status, closed: true });
+    116|       await expect.poll(() => told(id)).toEqual(both(a, b));
+       |                                         ^
+    117|       const again = await act(pair[by]!, id, action);
+    118|       expect([again.statusCode, again.json()]).toEqual([200, reply.jso…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:116:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > cancel stores the end, tells both once, and answers its own repeat again
+AssertionError: expected [ 'acct_JhzST-y4Bs8qkYqV5LEpcPMp' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_JhzST-y4Bs8qkYqV5LEpcPMp",
+-   "acct_t29uzWoA9mLZh2FdAQEf7vg6",
+  ]
+
+ ❯ src/talk/end.test.ts:116:41
+    114|       const row = (await run("SELECT status, closed_at >= created_at A…
+    115|       expect(row).toEqual({ status, closed: true });
+    116|       await expect.poll(() => told(id)).toEqual(both(a, b));
+       |                                         ^
+    117|       const again = await act(pair[by]!, id, action);
+    118|       expect([again.statusCode, again.json()]).toEqual([200, reply.jso…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:116:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a decline after its time, tells both once and answers conflict
+AssertionError: expected [ 'acct_4PQPr8mO3wufVwhBdLt1tFHJ' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_4PQPr8mO3wufVwhBdLt1tFHJ",
+-   "acct_Elohe2FOvC55n0QTDv3udLd5",
+  ]
+
+ ❯ src/talk/end.test.ts:164:41
+    162|       }
+    163|       expect(await statusOf(id)).toBe("expired");
+    164|       await expect.poll(() => told(id)).toEqual(both(pair[0]!, pair[1]…
+       |                                         ^
+    165|     });
+    166|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a cancel after its time, tells both once and answers conflict
+AssertionError: expected [ 'acct_5eqUqdkARzraqXS0u798Kz-P' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_5eqUqdkARzraqXS0u798Kz-P",
+-   "acct_X0_6GzGxEpGdcUTcfK0XUPTX",
+  ]
+
+ ❯ src/talk/end.test.ts:164:41
+    162|       }
+    163|       expect(await statusOf(id)).toBe("expired");
+    164|       await expect.poll(() => told(id)).toEqual(both(pair[0]!, pair[1]…
+       |                                         ^
+    165|     });
+    166|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends a row that the contract refuses without its event, and the others with theirs
+AssertionError: expected [ [], …(1) ] to deeply equal [ [], [ …(2) ] ]
+
+- Expected
++ Received
+
+  [
+    [],
+    [
+      "acct_e7FO67gpltMCMgpM_yb6AKEv",
+-     "acct_efttIIrNWDGYYJMVQ8tc9xBC",
+    ],
+  ]
+
+ ❯ src/talk/end.test.ts:232:54
+    230|       delivery: new Delivery(undefined, undefined, refused) } as unkno…
+    231|     expect([await statusOf(odd), await statusOf(good), refused.mock.ca…
+    232|     await expect.poll(() => [told(odd), told(good)]).toEqual([[], both…
+       |                                                      ^
+    233|   });
+    234|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:232:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets one of `not now` and cancel end a request that both want to end
+AssertionError: expected [ 'acct_KnxA8_O8kT_Nz_dzg1ceK6aT' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_KnxA8_O8kT_Nz_dzg1ceK6aT",
+-   "acct_XjGvF4Co95VGhiK-3d3qBsTZ",
+  ]
+
+ ❯ src/talk/end.test.ts:244:39
+    242|     await holder.release();
+    243|     expect([(await declining.promise).statusCode, (await cancelling.pr…
+    244|     await expect.poll(() => told(id)).toEqual(both(a!, b!));
+       |                                       ^
+    245|     expect(await statusOf(id)).toBe("declined");
+    246|   });
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:244:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets the asker read `not now` and no answer alike, except for the time
+AssertionError: expected [ 'acct_oaE7Zuy6Dtvs2COXWukt19c7' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_oaE7Zuy6Dtvs2COXWukt19c7",
+-   "acct_t06NPwklybGoCsEVW1pcAd01",
+  ]
+
+ ❯ read src/talk/end.test.ts:284:41
+    282|       const id = await stored(a!, b!, { age });
+    283|       await end(b!, id);
+    284|       await expect.poll(() => told(id)).toEqual(both(a!, b!));
+       |                                         ^
+    285|       const replies = [await get(`/v1/talk-requests/${id}`, a!), await…
+    286|         await get("/v1/me/practice", a!), await act(a!, id, "cancel")];
+ ❯ src/talk/end.test.ts:289:12
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ read src/talk/end.test.ts:284:7
+ ❯ src/talk/end.test.ts:289:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > skips a row that a cancel is writing
+AssertionError: expected [ 'acct_A3iLXfbq9AR72aHCGBefuEfl' ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "acct_A3iLXfbq9AR72aHCGBefuEfl",
+-   "acct_hfZtsHzny07uT6y5IWlyFDIK",
+  ]
+
+ ❯ src/talk/end.test.ts:388:39
+    386|     await key.release();
+    387|     expect((await cancelling.promise).statusCode).toBe(200);
+    388|     await expect.poll(() => told(id)).toEqual(both(a!, b!));
+       |                                       ^
+    389|     expect(await statusOf(id)).toBe("cancelled");
+    390|   });
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:388:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+

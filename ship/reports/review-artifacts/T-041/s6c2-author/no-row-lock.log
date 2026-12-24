@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 5 failed) 24520ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a cancel: whoever has the row first wins 497ms
+     × a yes beside a decline: whoever has the row first wins 468ms
+     × a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 1570ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 1951ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 541ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 25 passed (30)
+   Start at  17:58:09
+   Duration  27.92s (tests 89%, transform 7%, import 4%)
+
+APPLIED no-row-lock talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'transactionid' ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "replies": [
+      200,
+-     "409 conflict",
++     "500 internal",
+    ],
+    "waits": [
+      "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:176:18
+    174|     expect([await statusOf(ab), await callsOf(ab)]).toEqual(["accepted…
+    175|     const last = await behind(act(action === "cancel" ? c! : d!, cd, a…
+    176|     expect(last).toEqual({ waits: ["transactionid"], replies: [200, "4…
+       |                  ^
+    177|     expect(await callsOf(cd)).toEqual([]);
+    178|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'transactionid' ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "replies": [
+      200,
+-     "409 conflict",
++     "500 internal",
+    ],
+    "waits": [
+      "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:196:18
+    194|     const ef = await stored(e!, f!, "2 minutes");
+    195|     const last = await behind((as) => sweep(as).then(() => ({ statusCo…
+    196|     expect(last).toEqual({ waits: ["transactionid"], replies: [200, "4…
+       |                  ^
+    197|     expect(await callsOf(ef)).toEqual([]);
+    198|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+AssertionError: expected [ '500 internal' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "500 internal",
++ ]
+
+ ❯ src/talk/accept-beside.test.ts:362:71
+    360|       ];
+    361|       const done = await Promise.all(jobs.map((job) => job()));
+    362|       expect(done.filter((reply) => String(reply).startsWith("500"))).…
+       |                                                                       ^
+    363|       expect(done[0]).toBe(by === "block" ? 204 : 201);
+    364|       const gone = by === "block" ? [b!.accountId] : [b!.accountId, c!…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

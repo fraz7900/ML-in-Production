@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (43 tests | 2 failed) 11413ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block ends the open requests of the two, both ways, and nothing else 146ms
+     × a closing ends the account's open requests and tells the others only, never of a held one to the person asked 76ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 41 passed (43)
+   Start at  17:40:43
+   Duration  12.18s (tests 95%, transform 3%, import 2%)
+
+APPLIED c0-end-is-the-start talk/end.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the open requests of the two, both ways, and nothing else
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/block-closing.test.ts:138:58
+    136|     expect((await block(b!, a!)).statusCode).toBe(204);
+    137|     expect(await statusOf(...rows)).toEqual(["withdrawn_block", "withd…
+    138|     expect(await closedAfterASecond(rows[0]!, rows[1]!)).toBe(true);
+       |                                                          ^
+    139|     // Both are told, but the person asked by the held one is not.
+    140|     await expect.poll(() => rows.map(told)).toEqual([ids(a!, b!), ids(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the account's open requests and tells the others only, never of a held one to the person asked
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/block-closing.test.ts:153:57
+    151|     expect(await statusOf(sent, ...received, other)).toEqual(
+    152|       ["withdrawn_closed", "withdrawn_closed", "withdrawn_closed", "pe…
+    153|     expect(await closedAfterASecond(sent, ...received)).toBe(true);
+       |                                                         ^
+    154|     await expect.poll(() => [sent, ...received, other].map(told)).toEq…
+    155|     const fresh = made.json<{ sessionToken: string; accountId: string …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

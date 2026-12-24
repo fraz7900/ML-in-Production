@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 22986ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × tells nobody when a yes is not committed 126ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:28:01
+   Duration  23.86s (tests 97%, transform 2%, import 1%)
+
+APPLIED told-before-commit talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > tells nobody when a yes is not committed
+AssertionError: expected [ 'pending', [], …(1) ] to deeply equal [ 'pending', [], [] ]
+
+- Expected
++ Received
+
+  [
+    "pending",
+    [],
+-   [],
++   [
++     {
++       "callId": "call_l5HbaNpsXPmLMx3tEAnB1-HS",
++       "status": "accepted",
++       "to": "acct_C5pQp7loA7UrgwK-wY7VuOL7",
++       "type": "talk.request.updated",
++     },
++     {
++       "callId": "call_l5HbaNpsXPmLMx3tEAnB1-HS",
++       "status": "accepted",
++       "to": "acct_txurMiyHBbf64iG--cEeeiG-",
++       "type": "talk.request.updated",
++     },
++   ],
+  ]
+
+ ❯ src/talk/accept.test.ts:455:63
+    453|         expect((await yes(b!, id)).statusCode).toBe(500);
+    454|         await s.until("the reply is logged", async () => lines.length …
+    455|         expect([await statusOf(id), await calls(id), events]).toEqual(…
+       |                                                               ^
+    456|       } finally {
+    457|         await run("DROP TRIGGER test_no_commit ON talk_requests; DROP …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

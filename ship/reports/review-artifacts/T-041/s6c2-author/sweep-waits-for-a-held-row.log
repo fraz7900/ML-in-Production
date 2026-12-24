@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 1 failed) 13786ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 3092ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  18:16:47
+   Duration  14.33s (tests 97%, transform 2%, import 1%)
+
+APPLIED sweep-waits-for-a-held-row talk/end.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended
+AssertionError: expected [ '503 internal', 'expired' ] to deeply equal [ 200, 'accepted' ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   "accepted",
++   "503 internal",
++   "expired",
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:191:66
+    189|     expect(await statusOf(cd)).toBe("expired");
+    190|     await key.release();
+    191|     expect([await answered(saying.promise), await statusOf(ab)]).toEqu…
+       |                                                                  ^
+    192|
+    193|     const [e, f] = await people(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

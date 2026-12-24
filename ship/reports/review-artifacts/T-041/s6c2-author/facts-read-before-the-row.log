@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 6 failed) 28233ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × judges the facts after the row: A was blocked while the yes waited (409 not_available) 940ms
+     × judges the facts after the row: A signed out while the yes waited (409 not_available) 356ms
+     × judges the facts after the row: B signed out while the yes waited (401 unauthorized) 438ms
+     × judges the facts after the row: A was barred while the yes waited (409 not_available) 305ms
+     × judges the facts after the row: B was barred while the yes waited (409 practice_off) 369ms
+     × judges the facts after the row: the switch went off while the yes waited (409 practice_off) 296ms
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 24 passed (30)
+   Start at  17:57:37
+   Duration  30.52s (tests 93%, import 3%, transform 3%)
+
+APPLIED facts-read-before-the-row talk/accept.ts
+APPLIED facts-read-before-the-row calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available)
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available)
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available)
+AssertionError: expected 200 to be '409 not_available' // Object.is equality
+
+- Expected:
+"409 not_available"
+
++ Received:
+200
+
+ ❯ src/talk/accept-beside.test.ts:161:46
+    159|     await holder.release();
+    160|     try {
+    161|       expect(await answered(saying.promise)).toBe(reply);
+       |                                              ^
+    162|       expect((await callsOf(id)).length).toBe(reply === 200 ? 1 : 0);
+    163|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized)
+AssertionError: expected 200 to be '401 unauthorized' // Object.is equality
+
+- Expected:
+"401 unauthorized"
+
++ Received:
+200
+
+ ❯ src/talk/accept-beside.test.ts:161:46
+    159|     await holder.release();
+    160|     try {
+    161|       expect(await answered(saying.promise)).toBe(reply);
+       |                                              ^
+    162|       expect((await callsOf(id)).length).toBe(reply === 200 ? 1 : 0);
+    163|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off)
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off)
+AssertionError: expected 200 to be '409 practice_off' // Object.is equality
+
+- Expected:
+"409 practice_off"
+
++ Received:
+200
+
+ ❯ src/talk/accept-beside.test.ts:161:46
+    159|     await holder.release();
+    160|     try {
+    161|       expect(await answered(saying.promise)).toBe(reply);
+       |                                              ^
+    162|       expect((await callsOf(id)).length).toBe(reply === 200 ? 1 : 0);
+    163|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

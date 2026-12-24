@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 2 failed) 24113ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a block by the asker, both ways round 515ms
+     × a yes beside a block by the person asked, both ways round 505ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  18:00:24
+   Duration  26.33s (tests 94%, transform 4%, import 3%)
+
+APPLIED block-ends-no-request safety/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+Error: slow_write finished before it waited: 204
+ ❯ src/talk/accept-beside.test.ts:117:30
+    115|     const handle = s.start(() => request(as));
+    116|     await s.until(`${name} waits`, async () => {
+    117|       if (handle.done) throw new Error(`${name} finished before it wai…
+       |                              ^
+    118|       return (await waitingFor(as)).length > 0;
+    119|     }, 10_000);
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:11
+ ❯ park src/talk/accept-beside.test.ts:116:5
+ ❯ behind src/talk/accept-beside.test.ts:128:17
+ ❯ src/talk/accept-beside.test.ts:207:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 1 failed) 24009ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × judges the facts after the row: B turned receiving off while the yes waited (200) 162ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  17:59:32
+   Duration  27.01s (tests 90%, transform 6%, import 4%)
+
+APPLIED receiving-off-stops-a-yes talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200)
+AssertionError: expected '409 not_available' to be 200 // Object.is equality
+
+- Expected:
+200
+
++ Received:
+"409 not_available"
+
+ ❯ src/talk/accept-beside.test.ts:161:46
+    159|     await holder.release();
+    160|     try {
+    161|       expect(await answered(saying.promise)).toBe(reply);
+       |                                              ^
+    162|       expect((await callsOf(id)).length).toBe(reply === 200 ? 1 : 0);
+    163|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

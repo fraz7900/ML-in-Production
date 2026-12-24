@@ -1,0 +1,137 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 2 failed) 70948ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × gives a yes up after its limit, and a block that stood behind it is stored 10106ms
+     × gives a yes up after its limit, and a closing that stood behind it is stored 10135ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 64 passed (66)
+     Errors  4 errors
+   Start at  17:15:47
+   Duration  72.23s (tests 98%, transform 1%, import 1%)
+
+APPLIED limit-of-ten-seconds talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/talk/accept.test.ts:42:3
+     40|     await run("CREATE TRIGGER test_park_call BEFORE INSERT ON calls FO…
+     41|   }, 30_000);
+     42|   afterAll(async () => { await suite?.close(); }, 15_000);
+       |   ^
+     43|   let scenarios = 0;
+     44|   const scenario = (limits: object = {}) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > gives a yes up after its limit, and a block that stood behind it is stored
+AssertionError: expected 10054 to be less than 6000
+ ❯ src/talk/accept.test.ts:412:31
+    410|     expect([reply.statusCode, reply.json()]).toEqual([503, { error: "i…
+    411|     expect((await behind.promise).statusCode).toBe(by === "block" ? 20…
+    412|     expect(Date.now() - from).toBeLessThan(6_000);
+       |                               ^
+    413|     expect([await statusOf(id), await calls(id)]).toEqual([by === "blo…
+    414|     await end("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > gives a yes up after its limit, and a closing that stood behind it is stored
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ src/talk/accept.test.ts:411:47
+    409|     const reply = await saying.promise;
+    410|     expect([reply.statusCode, reply.json()]).toEqual([503, { error: "i…
+    411|     expect((await behind.promise).statusCode).toBe(by === "block" ? 20…
+       |                                               ^
+    412|     expect(Date.now() - from).toBeLessThan(6_000);
+    413|     expect([await statusOf(id), await calls(id)]).toEqual([by === "blo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 4 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+error: terminating connection due to idle-in-transaction timeout
+ ❯ parseErrorMessage ../../node_modules/pg-protocol/dist/parser.js:306:11
+ ❯ Parser.handlePacket ../../node_modules/pg-protocol/dist/parser.js:143:27
+ ❯ Parser.parse ../../node_modules/pg-protocol/dist/parser.js:37:38
+ ❯ Socket.<anonymous> ../../node_modules/pg-protocol/dist/index.js:12:42
+ ❯ Socket.emit node:events:514:28
+ ❯ addChunk node:internal/streams/readable:568:12
+ ❯ readableAddChunkPushByteMode node:internal/streams/readable:519:3
+ ❯ Readable.push node:internal/streams/readable:399:5
+ ❯ TCP.onStreamRead node:internal/stream_base_commons:189:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 122, severity: 'FATAL', code: '25P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/talk/accept.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "stores nothing for a yes that was given up, and takes it when the app asks again". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:28
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:28
+ ❯ TCP.<anonymous> node:net:362:12
+
+This error originated in "src/talk/accept.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "stores nothing for a yes that was given up, and takes it when the app asks again". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+error: terminating connection due to idle-in-transaction timeout
+ ❯ parseErrorMessage ../../node_modules/pg-protocol/dist/parser.js:306:11
+ ❯ Parser.handlePacket ../../node_modules/pg-protocol/dist/parser.js:143:27
+ ❯ Parser.parse ../../node_modules/pg-protocol/dist/parser.js:37:38
+ ❯ Socket.<anonymous> ../../node_modules/pg-protocol/dist/index.js:12:42
+ ❯ Socket.emit node:events:514:28
+ ❯ addChunk node:internal/streams/readable:568:12
+ ❯ readableAddChunkPushByteMode node:internal/streams/readable:519:3
+ ❯ Readable.push node:internal/streams/readable:399:5
+ ❯ TCP.onStreamRead node:internal/stream_base_commons:189:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 122, severity: 'FATAL', code: '25P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/talk/accept.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "tells nobody when a yes is not committed". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:28
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:28
+ ❯ TCP.<anonymous> node:net:362:12
+
+This error originated in "src/talk/accept.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "tells nobody when a yes is not committed". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+

@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (43 tests | 2 failed) 11255ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block judges the time after it has the row 1045ms
+     × a closing judges the time after it has the row 1074ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 41 passed (43)
+   Start at  17:40:31
+   Duration  11.86s (tests 95%, transform 3%, import 2%)
+
+APPLIED c0-expired-by-the-start talk/end.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block judges the time after it has the row
+AssertionError: expected [ 'withdrawn_block' ] to deeply equal [ 'expired' ]
+
+- Expected
++ Received
+
+  [
+-   "expired",
++   "withdrawn_block",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:228:32
+    226|     await holder.release();
+    227|     expect(await ending.promise).toBe(ender.done);
+    228|     expect(await statusOf(id)).toEqual(["expired"]);
+       |                                ^
+    229|   });
+    230|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing judges the time after it has the row
+AssertionError: expected [ 'withdrawn_closed' ] to deeply equal [ 'expired' ]
+
+- Expected
++ Received
+
+  [
+-   "expired",
++   "withdrawn_closed",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:228:32
+    226|     await holder.release();
+    227|     expect(await ending.promise).toBe(ender.done);
+    228|     expect(await statusOf(id)).toEqual(["expired"]);
+       |                                ^
+    229|   });
+    230|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

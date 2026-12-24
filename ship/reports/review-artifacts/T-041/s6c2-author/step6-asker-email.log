@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 28674ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when A has no confirmed email while the insert waited (not_available) 223ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 passed (66)
+   Start at  17:26:41
+   Duration  29.83s (tests 97%, transform 2%, import 1%)
+
+APPLIED step6-asker-email calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no confirmed email while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_rBQ4RvRFGLRHG6Rz0VxKwjfB",
++     "caller": "acct_-Hgu_qFgp9pCExIlUMBSCrEM",
++     "createdAt": "2026-12-24T22:26:57.922Z",
++     "endsAt": "2026-12-24T22:56:57.922Z",
++     "id": "call_wLRuhaqOF2cX7OtpLjoCMn_N",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_VeNuwzzUeSIxyUpiThVsn7cm",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
