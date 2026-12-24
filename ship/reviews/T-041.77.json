@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "128515d07928cfcb4f25cfb04314178fecf4341a",
+  "base": "c7c03b5dbdb3581d8f515594e475737bf79bad1b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "65e63bfc-5a0a-4c16-826e-ea1ebfd8ae71"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-24T04:35:29.454224+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL c7c03b5d..128515d0. Two new MAJOR timing defects let a live repair send DeleteRoom after four seconds. One new MINOR test race and one pre-existing MINOR delay outside S5c2. All 13 forced schedules in matrix.test.ts passed. A held repair without a keyed waiter allowed independent block visibility in 13 ms. Keyed hang-up, token and join work serialized with the block. After release, the loop and competing ends produced one ordinary end per person. No new lock order, deadlock or explicit block disclosure through call events or pushes found. The separate S5b token and accept behavior is absent on this base. The held-row file passed 13 tests with the expected S5b skip. The detector control and 100 staggered block races passed. Two slow retries retained the cleanup with zero attempts and a pause. A faster pass completed it, and a later absence probe cleared a generation after an interrupted confirmation. Repeated slow replies can prevent deletion until the call ends as accepted in D-365. Old and new query results including order, cause and actor matched in 672 comparisons with stable facts. A restriction can expire between statements and the loop rechecks under lock. Two deliberate faults were detected, a 4500 ms cutoff survived the selected timing tests. No full suite, real LiveKit, S5b integration, load or independent 40000-row benchmark. Reproductions and commands in data/t041-s5c2-astra-r1/README.md.",
+    "findings": [
+      {
+        "id": "F-T-041-1361",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 266,
+        "title": "The repair clock starts after delivery of the row-lock result",
+        "evidence": "[ordinary mistake] S5c2 build item 2 and design section 5 count from acquisition. lockCleanup starts its clock only when the SELECT promise resolves. In an isolated database I confirmed another connection already skipped the locked row, then delayed delivery of that result to lockCleanup by 600 ms. With 1200 ms LiveKit responses, fetch started DeleteRoom at least 4290 ms after acquisition. The stand-in received it. The control without delay started at 3613 ms. Account for time already held before the client resumes, for example by taking a conservative timestamp before a nonwaiting acquisition and deferring a busy row. Avoid charging time spent queued for the row. Test both sides of 4000 ms. Changing the cutoff to 4500 ms survived test 9b and all three no-time-left cases in faults.test.ts.",
+        "test": "data/t041-s5c2-astra-r1/timing.test.ts -t 'including db reply'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1362",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 136,
+        "title": "The last deadline check precedes asynchronous signing",
+        "evidence": "[ordinary mistake] S5c2 build item 2 forbids starting a new LiveKit request after four seconds. ask admits the RPC before rpc awaits signer.authHeader at lines 71–73. A 600 ms pause preparing only the DeleteRoom header after three 1200 ms response stages let fetch start at 4214 ms. The stand-in received DeleteRoom. No delay was injected into the database path here. Carry the live deadline through the probe and close paths, check it after signing immediately before fetch, and propagate HeldTooLong as a pause even for probes. Requests already sent can finish.",
+        "test": "data/t041-s5c2-astra-r1/timing.test.ts -t 'including signing'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 133,
+        "title": "The accepted-call test waits for a ring push that can be suppressed",
+        "evidence": "[ordinary mistake] friendCall('accepted') accepts before the test waits for voip. If an earlier job occupies the callee's delivery queue, deliverRing sees the accepted state and returns at calls/routes.ts:330. I held that queue, accepted, released it and drained through a sentinel. The callee got call.accepted but voip was never called. The submitted wait then has no way to succeed. Make the ring, await its delivery, then accept and await call.accepted for both accounts as needed.",
+        "test": "data/t041-s5c2-astra-r1/list.test.ts -t 'busy delivery queue'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1364",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 33,
+        "title": "An old friend-call token waiter can delay a block of a new call past six seconds",
+        "evidence": "[missing context] With a second accepted call for the same pair, a late token request for the previous ended friend call still takes the shared pair key and waits behind that old call's cleanup. I verified both wait edges with pg_blocking_pids. At 1800 ms per reply, removal, a 404 delete and two confirmation lists delayed visibility of the new block by 7188 and 7420 ms. The old token returned 403, the block returned 204 and the new call ended. This is outside the live-row repair cap. The ended-call path is unchanged and S5b owns the early token refusal. Retain this schedule as an integration check there.",
+        "test": "data/t041-s5c2-astra-r1/orders.test.ts -t 'old ended cleanup'",
+        "decision": null
+      }
+    ]
+  }
+}

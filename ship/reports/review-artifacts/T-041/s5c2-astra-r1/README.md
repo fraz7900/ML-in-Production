@@ -1,0 +1,17 @@
+# T-041 S5c2 review at 128515d0
+
+Keep the source files together two directories below the repository root, for example in data/t041-s5c2-astra-r1. The local node_modules link points to the worktree's existing projects/yaarian/node_modules. Exclude this link from any copy and use the destination checkout's installed dependencies. No install needed in the review worktree. Each command runs separately from this directory using isolatedDatabase and stand-ins. Only held.test.ts and races.test.ts are unchanged test copies apart from their import paths.
+
+## Reproductions
+
+- F-T-041-1361 and F-T-041-1362 run with `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 timing.test.ts --reporter=verbose`. Each of the first two tests should fail the assertion on fetch starts. The observer starts its stopwatch *after* PostgreSQL has locked the row, so the reported hold times are lower bounds. One test delays only the delivery of that result and checks actual exclusion on a separate connection. The other delays only preparation of the DeleteRoom header. The 600 ms gaps make the schedule visible. The normal case and both retry checks passed. All three cases use a 1200 ms local HTTP stand-in with real signing.
+- F-T-041-1363 runs with `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 list.test.ts --reporter=verbose`. The first test puts a job ahead of ring delivery for the same account. Acceptance commits before the queue is released. A sentinel after acceptance proves delivery drained. The production test's assumption that voip was called fails. The other test compares old and new SQL and passed.
+- F-T-041-1364 runs with `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 orders.test.ts -t "old ended cleanup"`. This is the initial harness, with the join trigger corrected to OLD.room_name because a completed inbox row clears its name. Its final case failed twice at 7188 and 7420 ms. Use matrix.test.ts for the remaining orders. The earlier harness used the same flaky wait as the submitted tests and hit that timeout once. The matrix waits for ring delivery before accepting and gives the token a matching room.
+
+## Checks
+
+- `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 held.test.ts` passed 13 with one S5b skip after approval for local loopback. The first sandboxed attempt failed to connect with EPERM.
+- `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 matrix.test.ts --reporter=verbose` passed 13. The triggers use transaction advisory locks. pg_blocking_pids confirms queue order. The block reached a separate reader in 12.95 ms while the repair was still held.
+- `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 races.test.ts -t "counts a deadlock|a block beside"` passed six tests including the detector control and five sets of 20 rounds.
+- `node_modules/.bin/vitest run --no-cache --fsModuleCache=false --maxWorkers=1 faults.test.ts --reporter=verbose -t "a block beside the ring sweep|asks before every request|test 9b|no time left"` detected NOWAIT (500 instead of 204) and the omitted guard on the 404 confirmation (5 calls instead of 4). The 4500 ms limit passed test 9b and all three no-time-left tests. The faults are in scratch copies injected with vi.mock. They affect distinct paths in this selection.
+
