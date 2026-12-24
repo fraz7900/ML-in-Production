@@ -24,7 +24,7 @@ describe("rule 9: leaving", () => {
 
   it("after a 409 reads the request, and ends an accepted one once, never twice", () => {
     const read = run([cancel, failed("cancel", "conflict")], waiting);
-    expect(read.effects).toEqual([{ type: "readOne", requestId: req().id }]);
+    expect(read.effects).toEqual([{ type: "readOne", requestId: req().id, asked: expect.any(Number) }]);
     const done = run([{ type: "reply", of: "read", request: yes }], read.state);
     expect(done.effects).toEqual(ends);
     expect(run([event(yes), cancelReply, online], done.state).all).toEqual([]);
@@ -55,7 +55,7 @@ describe("rule 9: leaving", () => {
     ["none that fits", [req({ language: "en" })], []],
   ])("left and the POST lost: reads the list and finds %s", (_name, found, effects) => {
     const reading = run([ask, cancel, failed("create", "no_answer")]);
-    expect(reading.effects).toEqual([{ type: "readList" }]);
+    expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
     expect(run([listed(...found)], reading.state).effects).toEqual(effects);
   });
 
@@ -63,7 +63,7 @@ describe("rule 9: leaving", () => {
     const lost = failed("list", "no_answer");
     const reading = run([ask, failed("create", "no_answer"), cancel, lost, timer("leave", 1), lost]);
     expect(delays(reading.all, "leave")).toEqual([1, 2]);
-    expect(run([timer("leave", 119)], reading.state).effects).toEqual([{ type: "readList" }]);
+    expect(run([timer("leave", 119)], reading.state).effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
     const over = run([timer("leave", 120)], reading.state);
     expect(over.effects).toEqual([]);
     expect(run([online], over.state).effects).toEqual([]);
@@ -114,7 +114,7 @@ describe("rule 11: a 409 conflict on a create", () => {
     ["an accepted one", [yes], "refused", "conflict"],
     ["nothing", [], "refused", "conflict"],
   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
-    expect(reading.effects).toEqual([{ type: "readList" }]);
+    expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
     const done = run([listed(...found)], reading.state);
     expect(done.state).toMatchObject({ phase, refusal });
     expect(of(done.all, "join")).toHaveLength(0);

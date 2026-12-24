@@ -33,6 +33,9 @@ describe("F-T-041-2252: a 409 soon after joinOver", () => {
     expect(of(second.all, "post")[0]?.body.idempotencyKey).toBe(KEY2);
     expect(of(run([failed("create", "conflict")], second.state).effects, "readList")).toHaveLength(1);
   });
+  it("leaves nothing to look for at Cancel: every POST was refused", () => {
+    expect(run([cancel], tapped.state).effects).toEqual([]);
+  });
   it("is not repeated once the 10 s are over", () => {
     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
     expect(of(done.effects, "readList")).toHaveLength(1);

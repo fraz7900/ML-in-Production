@@ -46,7 +46,7 @@ describe("rule 2: 503", () => {
 
   it("try again with an old key reads the list first, then posts the new key", () => {
     const tried = run([...twice, { type: "retry", key: KEY2, at: 61 }]);
-    expect(tried.effects).toEqual([{ type: "readList" }]);
+    expect(tried.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
     expect(of(run([listed()], tried.state).effects, "post")[0]!.body.idempotencyKey).toBe(KEY2);
     expect(run([listed(req())], tried.state).state.phase).toBe("waiting");
   });
@@ -107,7 +107,7 @@ describe("rule 4:what the list says when the app is unsure", () => {
     const lost: Given = { type: "failed", of: "list", failure: { kind: "no_answer" } };
     expect(delays(run([lost], unsure.state).effects, "list")).toEqual([2]);
     const done = run([lost, timer("list", 62)], unsure.state);
-    expect(done.effects).toEqual([{ type: "readList" }]);
+    expect(done.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
     expect(done.state).toMatchObject({ phase: "unsure", offline: true });
   });
 });

@@ -31,7 +31,7 @@ describe("rules 5 and 6: when to read, and the clock ends nothing", () => {
       at += delays(done.effects, "read")[0]!;
       times.push(at);
       done = run([timer("read", skewSeconds + at)], done.state);
-      expect(done.effects).toEqual([{ type: "readOne", requestId: ID }]);
+      expect(done.effects).toEqual([{ type: "readOne", requestId: ID, asked: expect.any(Number) }]);
       done = run([{ ...read(req()), at: skewSeconds + at }], done.state);
     }
     return { times, state: done.state };
@@ -75,7 +75,7 @@ describe("rule 8: a yes counts, and is joined once", () => {
   });
 
   it("a refused join is the usual ending, and a second yes does not join again", () => {
-    const done = run([event(yes), { type: "joinOver", callId: CALL }, event(yes)], waiting);
+    const done = run([event(yes), { type: "joinOver", callId: CALL, silent: false }, event(yes)], waiting);
     expect(done.state.phase).toBe("noCall");
     expect(of(done.all, "join")).toHaveLength(1);
   });

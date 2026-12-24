@@ -48,9 +48,15 @@ export function end(state: AskState, callId: string, now: number): Step {
 const settled = (state: AskState): Step => ({ state: { ...state, leaving: null }, effects: [] });
 const going = (state: AskState, leaving: Leaving): AskState => ({ ...state, leaving: { ...leaving, busy: true } });
 
+/** Every question takes a number: only the answer to the last one counts. */
+export const readList = (state: AskState): Step =>
+  ({ state: { ...state, asked: state.asked + 1 }, effects: [{ type: "readList", asked: state.asked + 1 }] });
+export const readOne = (state: AskState, requestId: string): Step =>
+  ({ state: { ...state, asked: state.asked + 1 }, effects: [{ type: "readOne", requestId, asked: state.asked + 1 }] });
+
 const sendCancel = (state: AskState, leaving: Leaving): Step =>
   ({ state: going(state, leaving), effects: [{ type: "cancelRequest", requestId: leaving.id! }] });
-const readList = (state: AskState, leaving: Leaving): Step => ({ state: going(state, leaving), effects: [{ type: "readList" }] });
+const look = (state: AskState, leaving: Leaving): Step => readList(going(state, leaving));
 
 function later(state: AskState, leaving: Leaving): Step {
   const delayMs = PAUSES_MS[Math.min(leaving.tries, PAUSES_MS.length - 1)]!;
@@ -69,7 +75,8 @@ function heard(state: AskState, leaving: Leaving, request: TalkRequest): Step | 
 /** "Cancel", or a block of the person asked: the screen closes at once. */
 export function leave(state: AskState, now: number): Step {
   const { phase, attempt, request } = state;
-  const gone = idle(state);
+  // What was asked before "Cancel" answers nothing after it. With a request already left behind, the questions are its.
+  const gone = { ...idle(state), asked: state.leaving === null ? state.asked + 1 : state.asked };
   const left = behind(now, null, true, attempt);
   if (phase === "waiting" || phase === "joining") {
     const leaving = { ...left, id: request!.id };
@@ -77,10 +84,10 @@ export function leave(state: AskState, now: number): Step {
   }
   // Nothing was sent, or what the server holds is not this tap's (rule 11).
   const sent = attempt?.sentAt != null && (phase === "sending" || phase === "notSent" || phase === "unsure");
-  if (!sent || (phase === "unsure" && state.unsureWhy === "conflict")) return { state: gone, effects: [] };
+  const maybeStored = sent && (attempt.posting || attempt.unclear);
+  if (!maybeStored || (phase === "unsure" && state.unsureWhy === "conflict")) return { state: gone, effects: [] };
   if (attempt.posting) return { state: { ...gone, leaving: { ...left, posting: true } }, effects: [] };
-  // A list read already on its way answers for this too.
-  return phase === "unsure" && state.reading ? { state: going(gone, left), effects: [] } : readList(gone, left);
+  return look(gone, left);
 }
 
 /** "Cancel it" at "You already have an open request": A's own act, on a request this run did not send. */
@@ -91,7 +98,7 @@ export function cancelOpen(state: AskState, now: number): Step {
 function due(state: AskState, leaving: Leaving, now: number): Step {
   if (leaving.busy || leaving.posting) return { state, effects: [] };
   if (leaving.id !== null) return sendCancel(state, leaving);
-  return now - leaving.since >= GIVE_UP_MS ? settled(state) : readList(state, leaving);
+  return now - leaving.since >= GIVE_UP_MS ? settled(state) : look(state, leaving);
 }
 
 function listed(state: AskState, leaving: Leaving, requests: readonly TalkRequest[]): Step {
@@ -124,13 +131,13 @@ export function onLeaving(state: AskState, input: AskInput): Step | null {
       const told: AskState = { ...state, offline: kind === "no_answer" };
       if (input.of === "create") {
         if (!leaving.posting) return null;
-        // A 429 after a POST without an answer says nothing about that first one.
-        const stored = unknown || (kind === "rate_limited" && leaving.attempt!.lost > 0);
-        return stored ? readList(told, { ...leaving, posting: false }) : settled(told);
+        // A 429 after an unclear answer says nothing about that first POST.
+        const stored = unknown || (kind === "rate_limited" && leaving.attempt!.unclear);
+        return stored ? look(told, { ...leaving, attempt: { ...leaving.attempt!, unclear: true }, posting: false }) : settled(told);
       }
       if ("requestId" in input && input.requestId !== leaving.id) return null;
       if (input.of === "cancel" && kind === "conflict") {
-        return { state: going(told, leaving), effects: [{ type: "readOne", requestId: leaving.id! }] };
+        return readOne(going(told, leaving), leaving.id!);
       }
       if (input.of === "cancel" && !unknown && kind !== "rate_limited") return settled(told);
       if (input.of === "read" && kind === "not_found") return settled(told);

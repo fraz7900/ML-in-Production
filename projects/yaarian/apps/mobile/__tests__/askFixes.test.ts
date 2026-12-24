@@ -48,7 +48,7 @@ describe("F-T-041-2151: a join that ends neither connected nor with a 403", () =
     expect(of(later.all, "post")).toHaveLength(1);
   });
   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
-    const over = run([{ type: "joinOver", callId: CALL }], joining.state);
+    const over = run([{ type: "joinOver", callId: CALL, silent: false }], joining.state);
     expect(over.state.phase).toBe("noCall");
     expect(of(over.all, "endCall")).toEqual([]);
     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
@@ -89,7 +89,8 @@ describe("F-T-041-2141 and 2142: after a POST without an answer", () => {
   const lost = [ask, failedCreate("no_answer"), timer("retry", 2)];
 
   it("a 429 leads to the list, and Close looks there", () => {
-    expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(1);
+    // F-T-041-2253: the list asked before "Close" no longer answers, so "Close" asks its own.
+    expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(2);
   });
   it("two 503 do not say 'not sent' without a look at the list", () => {
     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
@@ -110,7 +111,7 @@ describe("F-T-041-2141 and 2142: after a POST without an answer", () => {
 describe("F-T-041-2153: online and foreground are remembered while something hangs", () => {
   it.each(["online", "foreground"] as const)("%s while a read hangs: the read goes out as soon as that one fails", (type) => {
     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { ...failed("read", "no_answer"), at: 15 } as Given]);
-    expect(done.effects).toEqual([{ type: "readOne", requestId: ID }]);
+    expect(done.effects).toEqual([{ type: "readOne", requestId: ID, asked: 2 }]);
   });
   it("only a failure for no answer is repeated at once, and only while that one request hangs", () => {
     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given];
@@ -121,7 +122,7 @@ describe("F-T-041-2153: online and foreground are remembered while something han
   it("the same for the list, the POST and the cancel", () => {
     const online: Given = { type: "online" };
     const unsure = [ask, failedCreate("no_answer"), timer("keyOld", 60)];
-    expect(run([...unsure, online, failed("list", "no_answer")]).effects).toEqual([{ type: "readList" }]);
+    expect(of(run([...unsure, online, failed("list", "no_answer")]).effects, "readList")).toHaveLength(1);
     expect(of(run([ask, online, failedCreate("no_answer")]).effects, "post")).toHaveLength(1);
     expect(run([ask, replied(req()), cancel, online, failed("cancel", "no_answer")]).effects).toEqual([{ type: "cancelRequest", requestId: ID }]);
   });

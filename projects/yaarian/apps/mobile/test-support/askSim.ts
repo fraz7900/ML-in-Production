@@ -68,8 +68,10 @@ export function simulate(seed: number, broken: Map<string, number>, happened: Ma
       plan(slow ? 10_000 - there : 20 + r() * 200, () => done(up && !slow ? answer : { kind: "no_answer" }));
     });
   };
-  const answer = (of: "create" | "read" | "cancel", a: Answer, requestId?: string) =>
-    give((a.ok ? { type: "reply", of, request: a.ok } : { type: "failed", of, requestId, failure: { kind: a.kind } }) as never);
+  const answer = (of: "create" | "read" | "cancel", a: Answer, requestId?: string, asked?: number) => {
+    const number = asked === undefined ? {} : { asked };
+    give((a.ok ? { type: "reply", of, ...number, request: a.ok } : { type: "failed", of, ...number, requestId, failure: { kind: a.kind } }) as never);
+  };
   const other = (row: Row, what: string) => { if (!row.mine && toldBefore.has(row.id)) note(broken, `${what} of the other phone's request`); };
 
   const act = (effect: AskEffect) => {
@@ -96,12 +98,13 @@ export function simulate(seed: number, broken: Map<string, number>, happened: Ma
       }
       case "readList":
         http(() => ({ ok: rows.filter((x) => x.status === "pending" || x.live).map(view) }), (a) => {
-          give((a.ok ? { type: "list", requests: a.ok } : { type: "failed", of: "list", failure: { kind: a.kind } }) as never);
+          const { asked } = effect;
+          give((a.ok ? { type: "list", asked, requests: a.ok } : { type: "failed", of: "list", asked, failure: { kind: a.kind } }) as never);
           if (a.ok) (a.ok as Row[]).forEach((x) => told.add(x.id));
         });
         break;
       case "readOne":
-        http(() => ({ ok: view(rows.find((x) => x.id === effect.requestId)!) }), (a) => answer("read", a, effect.requestId));
+        http(() => ({ ok: view(rows.find((x) => x.id === effect.requestId)!) }), (a) => answer("read", a, effect.requestId, effect.asked));
         break;
       case "cancelRequest": {
         const row = rows.find((x) => x.id === effect.requestId)!;
@@ -129,7 +132,7 @@ export function simulate(seed: number, broken: Map<string, number>, happened: Ma
         plan(20 + r() * 5_000, () => {
           if (fate < 0.8 && row.live && up) { give({ type: "joined", callId: row.callId }); return; }
           row.live = false; // the call controller sends its own End
-          give({ type: "joinOver", callId: row.callId });
+          give({ type: "joinOver", callId: row.callId, silent: fate > 0.95 });
         });
         break;
       }

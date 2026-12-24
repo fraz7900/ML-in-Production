@@ -1,6 +1,6 @@
 import type { AccountId, LanguageCode, TalkPromptId, TalkRefusalCode, TalkRequest, TalkRequestCreate } from "@yaarian/shared";
 
-import { cancelOpen, end, fitting, idle, leave, onLeaving, sameTap, type Leaving } from "./askLeaving";
+import { cancelOpen, end, fitting, idle, leave, onLeaving, readList, readOne, sameTap, type Leaving } from "./askLeaving";
 import type { PracticeFailure } from "./practiceApi";
 
 /**
@@ -10,20 +10,26 @@ import type { PracticeFailure } from "./practiceApi";
  *
  * WHAT THE RUNTIME (P4) MUST KEEP:
  * 1. Each `post`, `readOne`, `readList` and `cancelRequest` gets exactly one answer (`reply`, `list` or `failed`), also
- *    after "Cancel". Each `endCall` gets exactly one `ended`: at 200, at 503, or after 10 s without an answer.
- * 2. One timer for each name (`join` and `quota0` to `quota5` too): a new one replaces the old, a late one does no harm.
- *    They run on when the screen is closed.
- * 3. `failed` names its effect in `of`, and for a read or a cancel carries that effect's `requestId`.
- * 4. After `joinPractice` returned true it gives exactly one of `joined` (connected) and `joinOver` (over, never
- *    connected, for whatever reason), and before `joinOver` has sent "End" itself where one is needed. So `joinOver`
- *    sends none here. With neither word, the timer `join` (25 s) does, once. After false, neither word is given.
- * 5. `now` is the wall clock in ms. It dates keys and requests; the limit of creates is counted by timers.
- * 6. The effects of one step go out in their order. What must wait (a new POST for the old request and its "End") waits
+ *    after "Cancel". Each `endCall` gets exactly one `ended`: at any answer or failure of "End", at the latest after 10 s.
+ * 2. One timer for each name (`join`, `over`, `quota0` to `quota5` too): a new one replaces the old, a late one does no
+ *    harm. They run on when the screen is closed.
+ * 3. `failed` names its effect in `of`; a read or cancel carries its `requestId`; an answer to `readOne` or `readList`
+ *    carries its `asked`.
+ * 4. After `joinPractice` returned true it gives exactly one of `joined` and `joinOver` (over, never connected, for
+ *    whatever reason), and before `joinOver` has sent "End" itself where one is needed: `joinOver` sends none here.
+ *    Either word may come before `joinPractice` has returned, also when the join ends before; report `talking` before
+ *    `joined`. `silent` after a block and after the person's own "End call" while connecting. With neither word the
+ *    timer `join` (25 s) sends "End", once.
+ * 5. `joinPractice` false because the phone is busy: try again for up to 10 s when the slot is free (a refusal with a
+ *    free slot: after a pause of 1 s), then send "End" once and give `joinOver`.
+ * 6. `endCall` stops a join still being tried. At "Cancel" or a block during a join the slot is taken back without
+ *    another "End" from the controller and without an ended screen.
+ * 7. `now` is the wall clock in ms. It dates keys and requests; the limit of creates is counted by timers.
+ * 8. The effects of one step go out in their order. What must wait (a new POST for the old request and its "End") waits
  *    in here: the runtime keeps no queue.
- * 7. A list that shows the other person's request (after a 409) goes to the asked person's machine too.
- * 8. At sign-out the state and its timers are dropped, and a late answer of the old session is not fed in: an open
- *    request ends by its own time.
- * 9. Question 16 (leaving the app, not answered): there is no input for it, so the request stays open (answer a).
+ * 9. A list that shows the other person's request (after a 409) goes to the asked person's machine too.
+ * 10. At sign-out wait up to 5 s for an open POST and cancel what it tells; then drop state and timers and feed nothing.
+ * 11. Question 16 (leaving the app, not answered): there is no input for it, so the request stays open (answer a).
  */
 
 const KEY_LIFE_MS = 60_000;
@@ -37,10 +43,12 @@ const AFTER_END_FAST_READS = 10;
 const SLOT_WAIT_MS = 10_000;
 /** The safety net for a join that gets neither word. */
 const JOIN_WAIT_MS = 25_000;
+/** After `joinOver` the server may not have heard the "End" yet. */
+const JUST_OVER_MS = 10_000;
 
 /** The phone's call apart from this request's own: none, a friend's ring not yet answered, or a call. */
 export type CallSlotState = "free" | "ringing" | "talking";
-export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot" | "leave" | "join" | `quota${number}`;
+export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot" | "leave" | "join" | "over" | `quota${number}`;
 
 export interface Choice {
   to: AccountId;
@@ -60,7 +68,10 @@ export interface Attempt extends Choice {
   posting: boolean;
   lost: number;
   repeatedBusy: boolean;
-  /** The request ids this run had met when the first POST went out: none of them is this tap's. */
+  repeatedConflict: boolean;
+  /** A POST of this key got no clear answer (none, 5xx, unreadable): only then can a request of a list be its own. */
+  unclear: boolean;
+  /** The request ids this run had met at the last POST before an unclear one: none of them is this tap's. */
   before: readonly string[];
 }
 
@@ -86,6 +97,10 @@ export interface AskState {
   creates: readonly number[];
   /** `online` or `foreground` came while something hung: if that fails for no answer, it is repeated at once. */
   woken: boolean;
+  /** The number of the last `readOne` or `readList`: only its answer counts. "Cancel" takes a new one. */
+  asked: number;
+  /** A join ended less than 10 s ago. */
+  justOver: boolean;
   slot: CallSlotState;
   /** The ending came under a ring: if that ring is accepted, it is never shown. */
   underRing: boolean;
@@ -97,21 +112,25 @@ export interface AskState {
 export const ASK_IDLE = (me: AccountId): AskState => ({
   me, phase: "none", attempt: null, unsureWhy: "lost", request: null, refusal: null, leaving: null, offline: false, reading: false,
   seenAt: {}, finals: {}, afterEndReads: 0, listTries: 0, creates: [], slot: "free", underRing: false, joinSent: false,
-  joinTried: [], woken: false,
+  joinTried: [], woken: false, asked: 0, justOver: false,
 });
 
 export type AskInput = { now: number } & (
   | ({ type: "ask"; key: string } & Choice)
-  | { type: "reply"; of: "create" | "read" | "cancel"; request: TalkRequest }
-  | { type: "failed"; of: "create" | "list"; failure: PracticeFailure }
-  | { type: "failed"; of: "read" | "cancel"; requestId: string; failure: PracticeFailure }
+  | { type: "reply"; of: "create" | "cancel"; request: TalkRequest }
+  | { type: "reply"; of: "read"; asked: number; request: TalkRequest }
+  | { type: "failed"; of: "create"; failure: PracticeFailure }
+  | { type: "failed"; of: "list"; asked: number; failure: PracticeFailure }
+  | { type: "failed"; of: "read"; asked: number; requestId: string; failure: PracticeFailure }
+  | { type: "failed"; of: "cancel"; requestId: string; failure: PracticeFailure }
   | { type: "blocked"; accountId: AccountId }
-  | { type: "list"; requests: readonly TalkRequest[] }
+  | { type: "list"; asked: number; requests: readonly TalkRequest[] }
   | { type: "event"; request: TalkRequest }
   | { type: "timer"; timer: AskTimer }
   | { type: "retry"; key: string }
   | { type: "callSlot"; slot: CallSlotState }
-  | { type: "joined" | "joinOver"; callId: string }
+  | { type: "joined"; callId: string }
+  | { type: "joinOver"; callId: string; silent: boolean }
   /** "End" has its answer: 200, 503, or none after 10 s. */
   | { type: "ended"; callId: string }
   /** `cancel` is "Cancel" while sending or waiting and "Close" at an ending; `cancelOpen` is "Cancel it". */
@@ -120,8 +139,8 @@ export type AskInput = { now: number } & (
 
 export type AskEffect =
   | { type: "post"; body: TalkRequestCreate }
-  | { type: "readOne"; requestId: string }
-  | { type: "readList" }
+  | { type: "readOne"; requestId: string; asked: number }
+  | { type: "readList"; asked: number }
   | { type: "cancelRequest"; requestId: string }
   | { type: "endCall"; callId: string }
   | { type: "join";callId: string; requestId: string; to: AccountId; name: string }
@@ -162,14 +181,15 @@ function post(state: AskState, now: number): Step {
   if (free === undefined) return to(state, after("retry", MAX_DELAY_MS));
   const { to: recipient, language, promptId, key } = attempt;
   const first = attempt.sentAt === null;
-  const before = first ? Object.keys(state.seenAt) : attempt.before;
+  // While every POST was clearly refused, what has been met by now is not this tap's either.
+  const before = attempt.unclear ? attempt.before : Object.keys(state.seenAt);
   const sent: AskState = { ...state, creates: [...state.creates, free], attempt: { ...attempt, before, posting: true, sentAt: attempt.sentAt ?? now } };
   const body: TalkRequestCreate = { kind: "practice", to: recipient, language, promptId, idempotencyKey: key };
   return to(sent, { type: "post", body }, after(`quota${free}`, KEY_LIFE_MS), ...(first ? [after("keyOld", KEY_LIFE_MS)] : []));
 }
 
 const unsure = (state: AskState, unsureWhy: AskState["unsureWhy"]): Step =>
-  to({ ...state, phase: "unsure", unsureWhy, reading: true, listTries: 0 }, { type: "readList" });
+  readList({ ...state, phase: "unsure", unsureWhy, reading: true, listTries: 0 });
 
 /** The usual ending, unless A is in a call: after that call nothing is said (question 2a). */
 function ending(state: AskState): Step {
@@ -209,7 +229,8 @@ function nextRead(state: AskState, now: number): Step {
 }
 
 function createFailed(state: AskState, failure: PracticeFailure, now: number): Step {
-  const attempt = { ...state.attempt!, posting: false };
+  const unclear = failure.kind === "no_answer" || failure.kind === "server" || failure.kind === "unreadable";
+  const attempt = { ...state.attempt!, posting: false, unclear: state.attempt!.unclear || unclear };
   const old = keyIsOld(attempt, now);
   const failed: AskState = { ...state, attempt, offline: failure.kind === "no_answer" };
   const refused = (refusal: AskState["refusal"]): Step => to({ ...failed, phase: "refused", refusal });
@@ -227,9 +248,13 @@ function createFailed(state: AskState, failure: PracticeFailure, now: number): S
     case "refused":
       return refused(failure.word);
     case "conflict":
+      // It may be the call whose join has just failed: once more, before anything is said.
+      if (state.justOver && !attempt.repeatedConflict) {
+        return to({ ...failed, attempt: { ...attempt, repeatedConflict: true } }, after("retry", BUSY_PAUSE_MS));
+      }
       return unsure(failed, "conflict");
     case "rate_limited":
-      return attempt.lost > 0 ? unsure(failed, "lost") : refused(failure.kind);
+      return attempt.unclear ? unsure(failed, "lost") : refused(failure.kind);
     case "not_found":
     case "failed":
       return refused("failed");
@@ -250,18 +275,18 @@ function listed(state: AskState, requests: readonly TalkRequest[], now: number):
   const attempt = state.attempt!;
   const answered: AskState = { ...state, reading: false, offline: false };
   if (state.unsureWhy === "conflict") return conflicted(answered, requests);
-  const fits = fitting(state.me, attempt, requests);
+  const fits = attempt.unclear ? fitting(state.me, attempt, requests) : [];
   if (fits.length === 1) {
     const [met, request] = meet(answered, fits[0]!, now);
     return adopt(met, request);
   }
   if (state.unsureWhy === "lost") {
     // A request of this tap's that is known to have ended was sent: "not sent" would not be true.
-    const over = Object.values(answered.finals).some((r) => sameTap(state.me, attempt, r));
+    const over = attempt.unclear && Object.values(answered.finals).some((r) => sameTap(state.me, attempt, r));
     return over ? ending(answered) : to({ ...answered, phase: "notSent" });
   }
   if (state.unsureWhy === "unreadable") return ending(answered);
-  const fresh = { ...attempt, key: attempt.nextKey, sentAt: null, old: false, lost: 0, repeatedBusy: false };
+  const fresh = { ...attempt, key: attempt.nextKey, sentAt: null, old: false, lost: 0, repeatedBusy: false, unclear: false };
   return post({ ...answered, phase: "sending", attempt: fresh }, now);
 }
 
@@ -280,9 +305,9 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
       return timer === "retry" ? post(known, now) : to(known);
     }
     case "read":
-      return phase === "waiting" && !reading ? to({ ...state, reading: true }, { type: "readOne", requestId: state.request!.id }) : to(state);
+      return phase === "waiting" && !reading ? readOne({ ...state, reading: true }, state.request!.id) : to(state);
     case "list":
-      return phase === "unsure" && !reading ? to({ ...state, reading: true }, { type: "readList" }) : to(state);
+      return phase === "unsure" && !reading ? readList({ ...state, reading: true }) : to(state);
     case "slot":
       return phase === "joining" && !state.joinSent ? ending(state) : to(state);
     case "join": {
@@ -290,6 +315,8 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
       // This run sent the request and never joined: the call is ended, once.
       return end(ending(state).state, state.request!.callId!, now);
     }
+    case "over":
+      return to({ ...state, justOver: false });
     default:
       return to(state);
   }
@@ -314,25 +341,25 @@ function remember(state: AskState, input: AskInput): AskState {
 }
 
 const asks = (effects: readonly AskEffect[]): boolean => effects.some((e) => e.type !== "setTimer");
-const hangs = ({ reading, phase, attempt, leaving }: AskState): boolean =>
-  reading || (phase === "sending" && attempt!.posting) || (leaving !== null && (leaving.busy || leaving.posting));
 
 /** `online` and `foreground` are not lost while something hangs: its pause after no answer is then skipped. */
 function wake(input: AskInput, step: Step): Step {
   const { state, effects } = step;
   if ((input.type === "online" || input.type === "foreground") && !asks(effects)) {
-    return hangs(state) ? to({ ...state, woken: true }, ...effects) : step;
+    // Every request clears it, so it counts only for one that hangs now.
+    return to({ ...state, woken: true }, ...effects);
   }
   if (!state.woken) return step;
   const paused = effects.find((e): e is Extract<AskEffect, { type: "setTimer" }> => e.type === "setTimer");
   if (input.type === "failed" && input.failure.kind === "no_answer" && !asks(effects) && paused !== undefined) {
     return route({ ...state, woken: false }, { type: "timer", timer: paused.timer, now: input.now });
   }
-  // Every request clears it, so it never outlives the one that hung.
   return asks(effects) ? to({ ...state, woken: false }, ...effects) : step;
 }
 
 function route(state: AskState, input: AskInput): Step {
+  // An answer to an earlier question says nothing about what came after it (its ids are remembered all the same).
+  if ("asked" in input && input.asked !== state.asked) return to(state);
   const left = state.leaving === null ? null : onLeaving(state, input);
   if (left === null) return current(state, input);
   const waiting = left.state.phase === "sending" && left.state.attempt!.sentAt === null;
@@ -351,7 +378,7 @@ function current(state: AskState, input: AskInput): Step {
       if (phase !== "none" && phase !== "noCall" && phase !== "refused") return to(state);
       const { to: recipient, name, language, promptId, key } = input;
       const fresh: Attempt = { to: recipient, name, language, promptId, key, nextKey: key, sentAt: null, old: false,
-        posting: false, lost: 0, repeatedBusy: false, before: [] };
+        posting: false, lost: 0, repeatedBusy: false, repeatedConflict: false, unclear: false, before: [] };
       // A tap that waits for the old request says what that one's last try said.
       const offline = state.leaving !== null && state.offline;
       return post({ ...idle(state), phase: "sending", attempt: fresh, refusal: null, offline, reading: false }, now);
@@ -397,9 +424,12 @@ function current(state: AskState, input: AskInput): Step {
     case "callSlot":
       return onSlot(state, input.slot);
     case "joined":
-    case "joinOver":
+    case "joinOver": {
       if (phase !== "joining" || state.request?.callId !== input.callId) return to(state);
-      return input.type === "joined" ? to(idle(state)) : ending(state);
+      if (input.type === "joined") return to(idle(state));
+      const done = input.silent ? idle(state) : ending(state).state;
+      return to({ ...done, justOver: true }, after("over", JUST_OVER_MS));
+    }
     case "ended":
       return to(state);
     case "cancel":

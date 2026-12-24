@@ -16,15 +16,18 @@ export const req = (over: Partial<TalkRequest> = {}): TalkRequest => ({
 export const yes = req({ status: "accepted", callId: CALL });
 export const closed = req({ status: "closed" });
 
-export type Given = AskInput extends infer I ? (I extends AskInput ? Omit<I, "now"> & { at?: number } : never) : never;
+export type Given = AskInput extends infer I ? (I extends AskInput ? Omit<I, "now" | "asked"> & { at?: number; asked?: number } : never) : never;
 
-/** `at` is seconds after the start and stays until the next one of the same call. */
+/**
+ * `at` is seconds after the start and stays until the next one of the same call. An answer to a read that names no
+ * `asked` answers the last question.
+ */
 export function run(inputs: readonly Given[], from: AskState = ASK_IDLE(ME)) {
   let at = 0;
   return inputs.reduce<{ state: AskState; effects: AskEffect[]; all: AskEffect[] }>(
     (before, { at: when, ...input }) => {
       at = when ?? at;
-      const step = next(before.state, { ...input, now: T0 + at * 1000 } as AskInput);
+      const step = next(before.state, { asked: before.state.asked, ...input, now: T0 + at * 1000 } as AskInput);
       return { state: step.state, effects: [...step.effects], all: [...before.all, ...step.effects] };
     },
     { state: from, effects: [], all: [] },
