@@ -31,6 +31,7 @@ import { startSweep } from "./rooms/sweep.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
+import { sweepTalkRequests } from "./talk/end.js";
 import { registerTalkReads } from "./talk/reads.js";
 import { registerTalk } from "./talk/routes.js";
 
@@ -295,8 +296,11 @@ export function buildApp(options: Options = {}) {
       timer.unref();
       ringTimer = setInterval(() => {
         if (ringSweep) return;
+        // Practice requests after the rings, also when those failed: each has its own line in the log (D-430).
         ringSweep = expireRingingCalls(maintenanceServices)
-          .catch(() => logging.logger.error("ring_sweep")).finally(() => { ringSweep = undefined; });
+          .catch(() => logging.warnNotice("ring_sweep_failed"))
+          .then(() => sweepTalkRequests(maintenanceServices))
+          .catch(() => logging.warnNotice("talk_sweep_failed")).finally(() => { ringSweep = undefined; });
       }, RING_SWEEP_INTERVAL_MS);
       ringTimer.unref();
       noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.warnNotice("notice_sweep_failed")); }, NOTICE_SWEEP_INTERVAL_MS);

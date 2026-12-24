@@ -1,5 +1,5 @@
-// T-041 S6a1b and S6a1c (design sections 5 and 8): asking somebody for a practice call.
-import { newOpaqueId, TalkRequestCreate } from "@yaarian/shared";
+// T-041 S6a1b, S6a1c and S6b1 (design sections 5 and 8): asking somebody for a practice call, and answering or taking back.
+import { newOpaqueId, TalkRequestAction, TalkRequestCreate, TalkRequestId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
@@ -8,8 +8,9 @@ import { deadlineAfter, remainingMs } from "../auth/deadline.js";
 import { requestSession } from "../auth/routes.js";
 import { lockPairKeys, lockTalkKeys, one, snapshot, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
-import { HttpError, parse } from "../http.js";
+import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
+import { endTalkRequest } from "./end.js";
 import { decide, readFacts, type Ask, type Decision } from "./facts.js";
 import { talkUpdated, talkView, type TalkRow } from "./view.js";
 
@@ -17,6 +18,9 @@ import { talkUpdated, talkView, type TalkRow } from "./view.js";
 // wait without one, and for each the whole, from the wait for a place to the COMMIT, has this much time.
 const CREATE_PLACES = 3;
 const CREATE_BUDGET_MS = 2_000;
+
+// `accept` is not an action yet (S6c1): like any unknown word it is a 400, before anything about a request is read.
+const EndAction = TalkRequestAction.extend({ action: TalkRequestAction.shape.action.extract(["decline", "cancel"]) });
 
 type Refusal = Extract<Decision, { kind: "refuse" }>;
 const STATUS: Partial<Record<Refusal["code"], number>> = {
@@ -89,5 +93,15 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
       promptId: body.promptId, idempotencyKey: body.idempotencyKey.toLowerCase() };
     const result = await snapshot(pool, (db) => early(db, ask, services)) ?? await storeInTime(creates, ask, services);
     return reply.code(result.status).send(result.request);
+  });
+
+  app.post("/v1/talk-requests/:id/actions", noStore, async (http) => {
+    const session = await requestSession(pool, http);
+    const id = param(http, "id", TalkRequestId);
+    const body = parse(EndAction, http.body);
+    requireSame(body.requestId, id);
+    await rate.check("talkActions", session.accountId);
+    return change(pool, (db, deliver) => endTalkRequest(db, deliver, services,
+      { id, action: body.action, me: session.accountId, tokenHash: session.tokenHash }));
   });
 }
