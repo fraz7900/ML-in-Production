@@ -80,6 +80,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     TALK_REQUESTS_PER_PERSON_PER_DAY: integer(1, 100).default(2),
     TALK_OPEN_FOR_RECIPIENT: integer(1, 100).default(5),
     TALK_REQUEST_TTL_SECONDS: integer(1, MAX_TALK_REQUEST_TTL_SECONDS).default(TALK_REQUEST_TTL_SECONDS),
+    // Ended requests without a call are deleted after this. Never under 24: the daily limits and the repeat of a create
+    // count on that long. The user chose 24 (D-470); a ceiling above 48 would be a new decision of theirs.
+    TALK_REQUEST_RETENTION_HOURS: integer(24, 48).default(24),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
     // The listener reserves its port only when it is enabled (F-T-019-2302).

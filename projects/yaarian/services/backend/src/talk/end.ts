@@ -40,12 +40,14 @@ export async function endTalkRequest(db: PoolClient, deliver: Deliver, { deliver
   if (!two) throw new HttpError(404, "not_found");
   await lockPairKeys(db, [two.requester, two.recipient], "shared");
   const row = await one<TalkRow>(db, "SELECT * FROM talk_requests WHERE id = $1 FOR UPDATE", [id]);
+  // Deleted since the first read: it had ended long ago (talk/retention.ts).
+  if (!row) throw new HttpError(404, "not_found");
   // One statement, begun after the row is locked: the time and the sign-in are those after the wait.
   const at = await one<{ now: string; over: boolean; signedIn: boolean }>(db, AT_SQL, [id, tokenHash, me]);
   if (!at!.signedIn) throw new HttpError(401, "unauthorized");
-  if (row!.status !== "pending") {
-    if (row!.status !== status) throw new HttpError(409, "conflict");
-    return talkView(row!);
+  if (row.status !== "pending") {
+    if (row.status !== status) throw new HttpError(409, "conflict");
+    return talkView(row);
   }
   const ended = await one<TalkRow>(db, `UPDATE talk_requests SET status = $2,
     closed_at = GREATEST($3::timestamptz, created_at) WHERE id = $1 RETURNING *`,

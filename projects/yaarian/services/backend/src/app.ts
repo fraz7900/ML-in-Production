@@ -32,6 +32,7 @@ import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
 import { sweepTalkRequests } from "./talk/end.js";
+import { deleteOldTalkRequests } from "./talk/retention.js";
 import { registerTalkReads } from "./talk/reads.js";
 import { registerTalk } from "./talk/routes.js";
 
@@ -292,6 +293,8 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance"))
           // Last, and also after an earlier step that failed (F-T-041-905).
           .then(() => closeUnknownAttendance(maintenancePool)).catch(() => logging.logger.error("maintenance"))
+          .then(() => deleteOldTalkRequests(maintenancePool, config.TALK_REQUEST_RETENTION_HOURS))
+          .catch(() => logging.warnNotice("talk_delete_failed"))
           .finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
