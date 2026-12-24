@@ -72,6 +72,15 @@ describe("T-041 S5e: the name survives a rebuilt call screen", () => {
     expect(t.screen([])()).toBe("Your friend");
   });
 
+  test("the kept name answers only for the person it was found for", () => {
+    const t = world();
+    t.ring();
+    const shown = t.runtime.controller.snapshot();
+    expect(t.runtime.peerName(shown, "sam")).toBe("sam");
+    expect(t.runtime.peerName(shown, undefined)).toBe("sam");
+    expect(t.runtime.peerName({ ...shown, peerId: OTHER }, undefined)).toBeNull();
+  });
+
   test("another sign-in never gets the name", () => {
     const one = world();
     const first = one.screen(SAM);
