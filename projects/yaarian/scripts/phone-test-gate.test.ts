@@ -468,6 +468,15 @@ describe("what is not surely this run's is left, and said (F-T-039-1341, 1344, 1
     assert.match(closed.said, /Everything of that run is stopped\./);
   });
 
+  it("what the phone said yes to is noted as made, so that a --stop after a killed run removes it", async () => {
+    let noted: unknown;
+    const r = rig((what) => {
+      if (what === "measure") noted = r.note().phones!.map((phone) => [phone.appState, ...new Set(phone.reversePorts.map((port) => port.state))]);
+    });
+    await runPhoneCallTest(START, r.deps);
+    assert.deepEqual(noted, [["made", "made"], ["made", "made"]]);
+  });
+
   it("1344: what a run failed to remove or close is left to the person", async () => {
     let cleaning = false;
     const r = rig((what) => {
