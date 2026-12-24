@@ -41,9 +41,9 @@ export const event =(request: TalkRequest): Given => ({ type: "event", request }
 export const failedCreate = (kind: Exclude<PracticeFailure["kind"], "refused">, at?: number): Given => ({
   type: "failed", of: "create", failure: { kind }, ...when(at),
 });
-export const failed = (op: "create" | "list" | "cancel", kind: Exclude<PracticeFailure["kind"], "refused">): Given => ({
-  type: "failed", of: op, failure: { kind },
-});
+export const failed = (op: "create" | "read" | "list" | "cancel", kind: Exclude<PracticeFailure["kind"], "refused">, requestId = ID): Given => ({
+  type: "failed", of: op, failure: { kind }, ...(op === "read" || op === "cancel" ? { requestId } : {}),
+}) as Given;
 export const listed =(...requests: TalkRequest[]): Given => ({ type: "list", requests });
 export const timer = (name: AskTimer, at?: number): Given => ({ type: "timer", timer: name, ...when(at) });
 export const of = <T extends AskEffect["type"]>(effects: AskEffect[], type: T) =>
