@@ -23,12 +23,15 @@ export type PracticeFailure =
   | { kind: "conflict" }
   | { kind: "rate_limited" }
   | { kind: "not_found" }
+  /** A success reply the app cannot use. The request may exist: read the list, never a new key, never "it failed". */
+  | { kind: "unreadable" }
   | { kind: "failed" };
 
 export function practiceFailure(error: unknown): PracticeFailure {
   if (!(error instanceof ApiError)) return { kind: "failed" };
   const { status, code } = error;
   if (status === 0) return { kind: "no_answer" };
+  if (code === "invalid_response") return { kind: "unreadable" };
   if (status >= 500) return { kind: "server" };
   if (status === 404) return { kind: "not_found" };
   if (status !== 409 && status !== 429) return { kind: "failed" };
@@ -64,22 +67,29 @@ async function inTime<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
   }
 }
 
+/** A reply about another request than the one asked for counts as unreadable. */
+const requestWithId = (id: string) => TalkRequest.refine((request) => request.id === id);
+
 export function createPracticeApi(client: ApiClient): PracticeApi {
   return {
     create: async (input) => {
       const body = TalkRequestCreate.parse(input);
-      return await inTime((signal) => client.send({ method: "POST", path: PATHS.talkRequests, body, response: TalkRequest, signal }));
+      // Everything of the choice that a request sends back; the key is not in it.
+      const response = TalkRequest.refine(
+        (made) => made.recipient === body.to && made.language === body.language && made.promptId === body.promptId,
+      );
+      return await inTime((signal) => client.send({ method: "POST", path: PATHS.talkRequests, body, response, signal }));
     },
     list: async () =>
       (await inTime((signal) => client.send({ method: "GET", path: PATHS.talkRequests, response: TalkRequestList, signal }))).items,
     one: async (requestId) => {
-      const path = PATHS.talkRequest(TalkRequestId.parse(requestId));
-      return await inTime((signal) => client.send({ method: "GET", path, response: TalkRequest, signal }));
+      const id = TalkRequestId.parse(requestId);
+      return await inTime((signal) => client.send({ method: "GET", path: PATHS.talkRequest(id), response: requestWithId(id), signal }));
     },
     act: async (requestId, action) => {
       const body = TalkRequestAction.parse({ requestId, action });
       const path = PATHS.talkRequestAction(body.requestId);
-      return await inTime((signal) => client.send({ method: "POST", path, body, response: TalkRequest, signal }));
+      return await inTime((signal) => client.send({ method: "POST", path, body, response: requestWithId(body.requestId), signal }));
     },
     ownState: async () =>
       (await inTime((signal) => client.send({ method: "GET", path: PATHS.myPractice, response: PracticeOwnState, signal }))).state,

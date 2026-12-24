@@ -87,6 +87,18 @@ describe("requests", () => {
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["one", { id: `treq_${"U".repeat(22)}` }, (api: PracticeApi) => api.one(ID)],
+    ["act", { id: `treq_${"U".repeat(22)}` }, (api: PracticeApi) => api.act(ID, "cancel")],
+    ...[{ recipient: `acct_${"Z".repeat(22)}` }, { language: "en" }, { promptId: "practice_together" }].map(
+      (other) => ["create", other, (api: PracticeApi) => api.create({ ...choice, idempotencyKey: INSTALL_ID })] as const,
+    ),
+  ] as const)("%s refuses a reply about another request: %j", async (_name, other, run) => {
+    const { api } = harness(() => jsonResponse({ ...talkRequest, ...other }));
+    const error = await failureOf(run(api));
+    expect(practiceFailure(error)).toEqual({ kind: "unreadable" });
+  });
+
   it("sends nothing for a choice outside the contract", async () => {
     const { api, seen } = harness(() => jsonResponse(talkRequest, 201));
     await expect(api.create({ ...choice, idempotencyKey: INSTALL_ID, text: "hello" })).rejects.toThrow();
@@ -111,7 +123,9 @@ describe("how a failed request is judged", () => {
     [429, { error: "rate_limited" }, { kind: "rate_limited" }],
     [404, { error: "not_found" }, { kind: "not_found" }],
     [400, { error: "invalid_request" }, { kind: "failed" }],
-    [201, { id: "no request" }, { kind: "failed" }],
+    [201, { id: "no request" }, { kind: "unreadable" }],
+    [200, "<html>", { kind: "unreadable" }],
+    [204, undefined, { kind: "unreadable" }],
   ])("%i %j is %j", async (status, body, expected) => {
     await expect(failed(status, body)).resolves.toEqual(expected);
   });

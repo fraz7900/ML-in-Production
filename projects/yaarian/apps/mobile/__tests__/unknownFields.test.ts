@@ -182,7 +182,7 @@ const practiceApi = (client: ApiClient) => createPracticeApi(client);
 const talkCreate = { kind: "practice", to: FRIEND, language: "ur", promptId: "practice_short", idempotencyKey: INSTALL_ID };
 
 const PRACTICE_REPLIES: Record<keyof PracticeApi, ReplyCase> = {
-  create: { run: (c) => practiceApi(c).create(talkCreate), reply: talkRequest },
+  create: { run: (c) => practiceApi(c).create(talkCreate), reply: { ...talkRequest, requester: ME, recipient: FRIEND } },
   list: { run: (c) => practiceApi(c).list(), reply: { items: [talkRequest] } },
   one: { run: (c) => practiceApi(c).one(talkRequest.id), reply: talkRequest },
   act: { run: (c) => practiceApi(c).act(talkRequest.id, "cancel"), reply: talkRequest },
