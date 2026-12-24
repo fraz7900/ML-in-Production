@@ -66,10 +66,13 @@ describe("rule 3: no network", () => {
     const tap: Given[] = [ask, { type: "failed", of: "create", failure: { kind: "refused", word: "not_available" } }];
     const done = run([...tap, ...tap, ...tap, ...tap, ...tap, ...tap, ask]);
     expect(of(done.all, "post")).toHaveLength(6);
+    // The seventh tap is only held back: its first send goes out when the minute allows it.
+    expect(delays(done.effects, "retry")).toEqual([10]);
+    expect(of(run([timer("retry", 60)], done.state).effects, "post")).toHaveLength(1);
   });
 });
 
-describe("rule 4: what the list says when the app is unsure", () => {
+describe("rule 4:what the list says when the app is unsure", () => {
   const unsure = run([ask, failedCreate("no_answer"), timer("keyOld", 60)]);
 
   it.each([

@@ -221,7 +221,9 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
   switch (timer) {
     case "retry":
     case "keyOld": {
-      if (attempt === null || attempt.sentAt === null) return to(state);
+      if (attempt === null) return to(state);
+      // Never sent: the limit a minute held the first one back.
+      if (attempt.sentAt === null) return timer === "retry" && phase === "sending" ? post(state, now) : to(state);
       const known = timer === "keyOld" ? { ...state, attempt: { ...attempt, old: true } } : state;
       if (phase !== "sending" || attempt.posting) return to(known);
       if (keyIsOld(known.attempt!, now)) return unsure(known, "lost");
