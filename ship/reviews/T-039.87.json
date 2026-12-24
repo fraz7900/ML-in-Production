@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "0e59cda322d348fa06fb0ee52e0a02c9ea86193b",
+  "base": "7fe603b45e51c21149cc9bd3575c1eba978d7761",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "a25b16d6-f2b7-427b-a50b-c8afaf86ea97"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.close-account.test.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/safety.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/end.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-24T16:47:27.417770+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Verdict PASS for the joining at 0e59cda3: no BLOCKER or MAJOR of class new or regression; six MINOR. Both merges keep both sides: all conflict solutions were read against both parents. With stand-ins, a signal and a second one during step 7 abort the recorder, it finishes while the backend is still up, then the backend stops first, then phones and Metro beside LiveKit; the note loses 'recording' and ends as stopped. SIGHUP and SIGTERM during the real recorder in a process of its own are covered by the joined gate test (the lock stays held until the last adb command is back). A record made by the guide passes every rule, also with an unanswered ring between the calls and with Block on phone B. One sentence should be added to the guide before the call (F-T-039-1941: the button comes back at 4:00, which is too early). All 16 phone script test files (428 tests) and the 39 screen and pairing tests pass, the scripts type-check. The list for the judges is data/measured-join-opus-r1/known-gaps-for-judges.md; each hand check was tried on a record with the fault and on a good one. Not verified: anything with real phones, real adb, Docker, LiveKit, Metro or Postgres (so also DROP DATABASE directly after the recorder's connection closes), the whole mobile suite, scripts/check.sh, CI.",
+    "findings": [
+      {
+        "id": "F-T-039-1941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-039/measured-rehearsal/report.md",
+        "line": 105,
+        "title": "The screen asks for the second 'I hear the other side' at 4:00, too early for the guide's End at 5:10 to 5:25, and the guide does not warn",
+        "evidence": "[missing context] callPanel.ts:38 brings the button back at 240 s with 'Still hearing the other side? Tap once more.'; after that tap it shows 'Noted.' and there is no button for the rest of the call. The guide says only 'after 4:30'. Reproduced with guide_records.mts: the second tap at 4:04 after 'connected' and End at 5:05 gives rule 3 UNKNOWN and overall UNKNOWN, also when only one of the two phones does it; the same record with the tap at 4:50 passes. With End at 5:10 to 5:25 every tap before 4:10 to 4:25 is lost. A person who follows the guide exactly passes, and the table shows the slip, so MINOR; but it costs a whole run and is easy to do. Add to step 4 of the long call: 'At 4:00 the phone asks you to tap once more. Do not tap yet: wait until the clock shows 4:30. You can tap only once more.' Later the screen can ask at 4:30.",
+        "test": "data/measured-join-opus-r1/guide_records.mts (hear-at-4-04, hear-at-4-04-one-phone, guide-exact)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-039/measured-rehearsal/report.md",
+        "line": 114,
+        "title": "The guide has no way out when 'Not complete' stays, and counts a ring that nobody answered as a third call",
+        "evidence": "[missing context] Step 4 after Block gives one minute only for the case that neither line comes. If 'Not complete' has come, the person is told to leave the cables in and look at a phone, with no end. Say: 'if The recording is complete has not come one minute later, press Ctrl-C and write that down.' Line 126 says to start again after 'a third call'. A ring that was missed is not a connected call: the record ring-between (60 s of ringing, state missed, then the call with Block) passes every rule. Say: 'Only calls in which you were connected count. If B did not answer in time, wait 15 seconds and tap Call again.'",
+        "test": "data/measured-join-opus-r1/guide_records.mts (ring-between); phone-record-live.ts:68",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-gate.test.ts",
+        "line": 587,
+        "title": "Since the join, a test of the command writes records into data/phone-runs, where the real ones lie",
+        "evidence": "[missing context] The program of its own in the SIGHUP and SIGTERM test takes createDefaultDeps() with no recordDir. In 7849c020 its step 7 was the placeholder that only waits; after the join it is the real recorder, whose default folder is data/phone-runs. Each run of this file leaves two more records there (counted 4 -> 6), named like real ones: proof 'a', android '34', 0.05 s long, 'ended by hand'. The user runs the measured call in a worktree where these tests may run too, so a file could be taken for the real one; the program does print the right name. Good side: the test now covers the real recorder under both signals. Give the stand-in program a measureStep or a folder of its own.",
+        "test": "Count data/phone-runs before and after: tsx --test scripts/phone-test-gate.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1944",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 388,
+        "title": "If step 7 throws, the screen says nothing of it and ends with 'Everything this run started is stopped.'",
+        "evidence": "[ordinary mistake] The catch prints only while the backend is not ready. With a measureStep that throws, the output goes from 'Step 7: record the call ...' straight to 'Cleaning up the phones', the exit code is 1, 'Step 8: stop backend and drop database ... done' is missing too, and no sentence says that the recording failed or that there is no file. The clean-up itself is complete and in the right order. 7fe603b4 has the same condition. The recorder handles its expected faults itself, so this needs a fault in our own code. Print one fixed sentence, without the error's text.",
+        "test": "data/measured-join-opus-r1/step7.mts (throws, throws-leftover)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1945",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneCallTest.test.ts",
+        "line": 7,
+        "title": "phone-test-delay.test.ts is run by nothing",
+        "evidence": "[ordinary mistake] The wrapper names 14 script tests and phoneTestCleanup.test.ts one more. phone-test-delay.test.ts (29 tests) stands in no list and no package.json, so CI cannot notice a break of the delay tool. It passes when run by hand. The list was the same before the join.",
+        "test": "grep -rn phone-test-delay projects/yaarian (without node_modules); tsx --test scripts/phone-test-delay.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1946",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 356,
+        "title": "The screen says '(not measured yet)' and 'Press Ctrl-C to stop everything' at the moment when the recording begins",
+        "evidence": "[ordinary mistake] The sentence is from the time when step 7 was a placeholder. Now the recording runs while the person reads 'not measured yet', and 'Press Ctrl-C to stop everything' invites an early Ctrl-C. At the end a complete recording is followed by 'Step 7: not measured yet'. The rehearsal report (its point 1) names the words at the end and the guide explains them; those at the start are named nowhere. Say: 'Step 7: recording. Press Ctrl-C only when the guide says so.' The gate test waits for the words 'Press Ctrl-C to stop', so it changes too.",
+        "test": "data/measured-join-opus-r1/step7.mts (signal) prints both sentences",
+        "decision": null
+      }
+    ]
+  }
+}

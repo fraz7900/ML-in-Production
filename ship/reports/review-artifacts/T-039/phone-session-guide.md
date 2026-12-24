@@ -1,6 +1,6 @@
 # The first try with two phones, by ear
 
-**You can start once you have answered question 3 with "a" (D-445).** The whole test ran on this computer on 2026-12-23 with stand-ins for the phones, and it worked.
+**You can start at any time (D-446).** After a restart of the computer the two `usbipd attach` windows (part 1, step 4) are needed again. The whole test ran on this computer on 2026-12-23 with stand-ins for the phones, and it worked.
 
 **What we want to know:** do both people hear each other, and is it silent after End and after Block? It is not a measurement, and calls stay off for users.
 
