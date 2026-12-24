@@ -14,6 +14,7 @@ import { EventBus } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
+import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { FRIEND, ME, makeCall } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
 
@@ -143,7 +144,7 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   socket.onEvent({ type: "block.applied" } as never);
   expect(seen).toHaveBeenCalled();
   // F-T-039-1246: the calls of this runtime are what is reported.
-  expect(watch.mock.calls).toEqual([[runtimes[0].controller, expect.any(Function), runtimes[0]]]);
+  expect(watch.mock.calls).toEqual([[runtimes[0].controller, expect.any(Function), runtimes[0], expect.any(SafetyOutbox)]]);
   // F-T-039-1247: the screen's clocks stop, so this file also ends when it runs alone.
   overlay.unmount();
   screen.unmount();

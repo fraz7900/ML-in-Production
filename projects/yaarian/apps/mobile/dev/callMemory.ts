@@ -5,8 +5,9 @@
 import type { CallRuntime } from "../src/calls/callRuntime";
 import type { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 
-/** "failed": no confirmation yet. "missed": a newer answer says both may still call. "confirmed": the server has it. */
+/** "failed": the request may still succeed. "missed": the server refused it. "confirmed": the server has it. */
 export type BlockState = "none" | "failed" | "missed" | "confirmed";
+type Outbox = Pick<SafetyOutbox, "onSent" | "subscribe" | "getSnapshot" | "dismiss">;
 
 export interface CallMemory {
   /** Blocks on their way. */
@@ -16,6 +17,11 @@ export interface CallMemory {
   lost: boolean;
   /** The call that is or was last connected: its clock and the "I hear" tap. */
   connected: { callId: string | null; at: number; heardAt: number | null } | null;
+  /** The other phone of this pair, once known; only a Block of that account counts (F-T-039-1543). */
+  peer: string | null;
+  readonly blocked: Set<string>;
+  /** What the safety box holds of the pair's Block is out of date: refused, or the two called again since. */
+  stale: boolean;
   /** The panels on screen, told when a Block moves. */
   readonly moved: Set<() => void>;
 }
@@ -33,35 +39,52 @@ const tell = (memory: CallMemory) => memory.moved.forEach(quietly);
 const memories = new WeakMap<CallRuntime, CallMemory>();
 const hearing = new WeakSet<CallMemory>();
 
-export function memoryFor(runtime: CallRuntime, outbox: Pick<SafetyOutbox, "onSent"> | null): CallMemory {
-  const memory = memories.get(runtime) ?? { blocking: 0, block: "none", calledBefore: false, lost: false, connected: null, moved: new Set<() => void>() };
+/** An out-of-date entry goes from the box, so that it never says something else than the words do (F-T-039-1521). */
+function sweep(memory: CallMemory, outbox: Outbox): void {
+  if (!memory.stale && memory.block !== "confirmed") return;
+  for (const person of outbox.getSnapshot()) {
+    if (person.accountId === memory.peer && person.requests.every((request) => request.kind === "block")) outbox.dismiss(person.accountId);
+  }
+}
+
+export function memoryFor(runtime: CallRuntime, outbox: Outbox | null): CallMemory {
+  const memory = memories.get(runtime) ?? { blocking: 0, block: "none", calledBefore: false, lost: false, connected: null, peer: null, blocked: new Set<string>(), stale: false, moved: new Set<() => void>() };
   memories.set(runtime, memory);
   // F-T-039-1141: `block.applied` and an answer after its 30 s count too; the session's safety box hears both.
   if (outbox !== null && !hearing.has(memory)) {
     hearing.add(memory);
     outbox.onSent((request) => {
       if (request.kind !== "block") return;
-      memory.block = "confirmed";
+      memory.blocked.add(request.accountId);
       tell(memory);
     });
+    outbox.subscribe(() => quietly(() => sweep(memory, outbox)));
   }
   return memory;
 }
 
+/** With a new call, what was not known of an earlier Block is past; a confirmed one stays. */
+export function callBegan(memory: CallMemory, outbox: Outbox | null): void {
+  if (memory.block === "confirmed") return;
+  memory.stale ||= memory.block !== "none";
+  memory.block = "none";
+  if (outbox !== null) sweep(memory, outbox);
+}
+
 export function blockSent(memory: CallMemory): void {
   memory.blocking += 1;
+  memory.stale = false;
   tell(memory);
 }
 
-export function blockAnswered(memory: CallMemory, ok: boolean): void {
+/** "unknown": no answer that rules a success out, whatever a consent read says meanwhile (F-T-039-1542). */
+export function blockAnswered(memory: CallMemory, result: "ok" | "refused" | "unknown"): void {
   memory.blocking -= 1;
-  if (ok) memory.block = "confirmed";
-  else if (memory.block !== "confirmed") memory.block = "failed";
+  if (result === "ok") memory.block = "confirmed";
+  // A refusal of this request says nothing of an earlier one that is still not known.
+  else if (memory.block !== "confirmed" && !(result === "refused" && memory.block === "failed")) {
+    memory.block = result === "refused" ? "missed" : "failed";
+    memory.stale = result === "refused";
+  }
   tell(memory);
-}
-
-/** An answer of the server that began after the last failed Block. */
-export function consentAnswered(memory: CallMemory, mutual: boolean): void {
-  if (!mutual && memory.block !== "none") memory.block = "confirmed";
-  if (mutual && memory.block === "failed" && memory.blocking === 0) memory.block = "missed";
 }

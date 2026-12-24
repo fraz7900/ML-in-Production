@@ -29,7 +29,9 @@ export const REFUSED_TEXT =
 /** F-T-039-1123: a sound session that started too slowly refuses every later call until the app is closed. */
 export const LOST_TEXT = "If this happens twice, close the app and open it again.";
 export const BLOCKING_TEXT = "Blocking…";
-export const BLOCK_UNKNOWN_TEXT = "We don't know whether the block arrived. Tap Block again if it is offered, otherwise restart the command.";
+export const BLOCK_UNKNOWN_TEXT = "We don't know whether the block arrived. If a red box offers Try again, tap it. If there is none, restart the command on the computer.";
+/** F-T-039-1522: with no answer from the server the cable comes first. */
+export const BLOCK_CABLE_TEXT = "Check the cable and that the command is still running on the computer, and wait. We don't know yet whether the block arrived.";
 export const BLOCK_MISSED_TEXT = "The block did not arrive.";
 export const HEAR_LABEL = "I hear the other side";
 export const HEAR_AGAIN_TEXT = "Still hearing the other side? Tap once more.";
@@ -99,16 +101,25 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
     [scope, session.sessionToken, wsOrigin],
   );
 
-  // Once for the session's runtime: lines for the call's phases, the readings and the taps on the call screen.
-  useEffect(
-    () => (runtime === null ? undefined : lines.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }), runtime)),
-    [runtime],
-  );
+  // One report for the session: lines for the call's phases, the readings and the taps on the call screen. Only the
+  // session stops it; a screen only shows and passes on taps (F-T-039-1545). It is made after the call runtime, so
+  // it is closed after it and hears the last end.
+  useEffect(() => {
+    if (runtime === null) return;
+    scope.owned("harness-report", () => {
+      const read = () => readSample(native.probed?.() ?? { room: null, track: null });
+      const stop = lines.watch(runtime.controller, read, runtime, safetyOutboxFor(scope) ?? undefined);
+      return { finish: () => Promise.resolve(), close: stop };
+    });
+  }, [runtime]);
 
   useEffect(() => (runtime === null ? undefined : endWhenGone(runtime, lines)), [runtime]);
 
   // F-T-039-1144: one panel, and so one poll, for both parts of the screen.
-  const panel = useMemo(() => (runtime === null ? null : createCallPanel({ api, runtime, friendship, outbox: safetyOutboxFor(scope) })), [api, runtime, friendship]);
+  const panel = useMemo(
+    () => (runtime === null ? null : createCallPanel({ api, runtime, friendship, outbox: safetyOutboxFor(scope), alive: () => scope.state === "open" })),
+    [api, runtime, friendship],
+  );
   useEffect(() => panel?.start(), [panel]);
 
   if (runtime === null || panel === null) return <Screen title="Phone test">{children}</Screen>;
@@ -130,7 +141,7 @@ type Panel = ReturnType<typeof createCallPanel>;
 const statusText = ({ refused, block, checking, canCall }: CallPanelView): string | null => {
   if (refused) return REFUSED_TEXT;
   if (block === "sending") return BLOCKING_TEXT;
-  if (block === "unknown") return BLOCK_UNKNOWN_TEXT;
+  if (block === "unknown") return checking === "long" ? BLOCK_CABLE_TEXT : BLOCK_UNKNOWN_TEXT;
   if (checking !== null) return checking === "long" ? STILL_CHECKING_TEXT : CHECKING_TEXT;
   return canCall ? READY_TEXT : null;
 };
@@ -147,6 +158,7 @@ export function CallControls({ panel, friendship, report: lines = report }: { pa
         <Button
           label={view.calledBefore ? "Call again" : "Call"}
           onPress={() => {
+            if (panel.retired?.()) return; // a button of a screen that is gone: no line either (F-T-039-1544)
             lines.tap("call");
             panel.call();
           }}
@@ -168,6 +180,7 @@ export function CallNotices({ panel, runtime, scope, report: lines = report }: {
           <Text>{clockText(view.seconds)}</Text>
           {view.askAgain ? <Text>{HEAR_AGAIN_TEXT}</Text> : null}
           {view.heard && !view.askAgain ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={() => {
+            if (panel.retired?.() || panel.getSnapshot().call !== view.call) return; // F-T-039-1549
             lines.tap("hear");
             panel.heard();
           }} />}

@@ -5,6 +5,7 @@
  */
 import type { CallController } from "../src/calls/CallController";
 import type { CallRuntime } from "../src/calls/callRuntime";
+import type { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { quietly } from "./callMemory";
 import { createLineWriter, type LineFields } from "./harnessLine";
 
@@ -47,17 +48,19 @@ export function endedWhy(reason: EndedReason | null, endedHere: boolean): Why {
 export function createReport(writeLine = createLineWriter(), now: () => number = () => performance.now()) {
   let c: number | null = null;
   /** What the present call's lines have said: it belongs to the call, not to one mounted screen (F-T-039-1241). */
-  const states = new WeakMap<CallController, { last: Phase | null; endedHere: boolean; connectedAt: number | null }>();
+  const states = new WeakMap<CallController, { last: Phase | null; endedHere: boolean; connectedAt: number | null; noTap: boolean }>();
   // F-T-039-1381: no error of the report leaves it, so a tap always reaches the controller.
   const write = (fields: LineFields) => quietly(() => writeLine(fields));
   const phase = (p: Phase, why: Why = null) => write({ k: "phase", p, c, why });
   const tap = (b: Tap) => write({ k: "tap", c, b });
 
   /**
-   * Returns the stop, which also gives the controller its own actions back. `runtime`: so that the session's own
-   * teardown, which hangs up too, writes no tap (F-T-039-1265).
+   * One for a session, from its start to its end, whether a screen is there or not (F-T-039-1545). Returns the stop,
+   * which also gives the controller its own actions back; after it nothing late is written (F-T-039-1547).
+   * `runtime`: so that the session's own teardown, which hangs up too, writes no tap (F-T-039-1265). `outbox`: it
+   * hears of a Block that is confirmed late.
    */
-  const watch = (controller: CallController, read: () => Promise<Sample>, runtime?: Pick<CallRuntime, "finish">): (() => void) => {
+  const watch = (controller: CallController, read: () => Promise<Sample>, runtime?: Pick<CallRuntime, "finish">, outbox?: Pick<SafetyOutbox, "onSent">): (() => void) => {
     const original = { accept: controller.accept, hangUp: controller.hangUp, blockPeer: controller.blockPeer };
     const finish = runtime?.finish;
     let closing = false;
@@ -67,11 +70,23 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
         return finish();
       };
     }
-    const seen = states.get(controller) ?? { last: null, endedHere: false, connectedAt: null };
+    const seen = states.get(controller) ?? { last: null, endedHere: false, connectedAt: null, noTap: false };
     states.set(controller, seen);
     let timer: ReturnType<typeof setInterval> | null = null;
+    let stopped = false;
+    /** The Block that waits for its confirmation: it belongs to the call in which it was tapped (F-T-039-1552). */
+    let asked: { call: number | null; peer: string; told: boolean } | null = null;
+    const blocked = (peer: string) => {
+      if (stopped || asked === null || asked.told || asked.peer !== peer) return;
+      asked = { ...asked, told: true };
+      write({ k: "phase", p: "blocked", c: asked.call, why: null });
+    };
+    const unhear = outbox?.onSent((request) => {
+      if (request.kind === "block") quietly(() => blocked(request.accountId));
+    });
 
-    const reading = (call: number, since: number) => {
+    /** `last`: the one taken at the end, which is written however late it comes. */
+    const reading = (call: number, since: number, last = false) => {
       const s = Math.floor((now() - since) / 1_000);
       // F-T-039-1264: no error of a reading leaves the report; what cannot be read is null.
       let asked: Promise<Sample>;
@@ -82,7 +97,9 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
       }
       void asked
         .catch(() => UNREAD)
-        .then((sample) => write({ k: "reading", c: call, s, ...sample }));
+        .then((sample) => {
+          if (last || !stopped) write({ k: "reading", c: call, s, ...sample });
+        });
     };
     const stopTimer = () => {
       if (timer !== null) clearInterval(timer);
@@ -118,7 +135,7 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
       }
       if (next === "ended" && seen.connectedAt !== null) {
         stopTimer();
-        reading(call, seen.connectedAt); // once at the end
+        reading(call, seen.connectedAt, true); // once at the end
       }
     };
     const watched = () => quietly(update);
@@ -128,22 +145,24 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
       original.accept.call(controller, at, callId);
     };
     controller.hangUp = (at, callId) => {
-      if (!closing) tap("end");
+      if (!closing && !seen.noTap) tap("end");
+      seen.noTap = false;
       seen.endedHere = true;
       original.hangUp.call(controller, at, callId);
     };
     controller.blockPeer = async (peerId) => {
       tap("block");
       seen.endedHere = true;
+      if (asked === null || asked.peer !== peerId || asked.call !== c) asked = { call: c, peer: peerId, told: false };
       const result = await original.blockPeer.call(controller, peerId);
-      if (result === "ok") phase("blocked");
+      if (result === "ok") blocked(peerId);
       return result;
     };
     const unsubscribe = controller.subscribe(watched);
-    // A screen built anew during a connected call goes on with its readings.
-    if (seen.connectedAt !== null && seen.last !== null && seen.last !== "ended") startTimer(c!, seen.connectedAt);
     watched();
     return () => {
+      stopped = true;
+      unhear?.();
       unsubscribe();
       stopTimer();
       Object.assign(controller, original);
@@ -151,10 +170,12 @@ export function createReport(writeLine = createLineWriter(), now: () => number =
     };
   };
 
-  /** A screen that is gone ends the call itself: that end is this phone's, although no one tapped. */
+  /** A screen that is gone ends the call itself, with the next `hangUp`: this phone's end, but no one's tap. */
   const endedByScreen = (controller: CallController) => {
     const seen = states.get(controller);
-    if (seen !== undefined && seen.last !== "ended") seen.endedHere = true;
+    if (seen === undefined) return;
+    seen.noTap = true;
+    if (seen.last !== "ended") seen.endedHere = true;
   };
 
   return { phase, tap, watch, endedByScreen };

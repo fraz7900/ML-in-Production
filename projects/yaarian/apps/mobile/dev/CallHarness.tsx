@@ -13,6 +13,7 @@ import { type BackendOrigins, DEV_BACKEND_ORIGIN, loadBackendOrigins, resolveApp
 import type { RegisterScreen } from "../src/screens/RegisterScreen";
 import { deviceSessionStore } from "../src/session/appOwner";
 import type { SignedInAppProps } from "../src/SignedInApp";
+import type { SessionScope } from "../src/sync/sessionScope";
 import { Button, Notice, Screen } from "../src/ui/kit";
 import { HarnessCall } from "./HarnessCall";
 import { report } from "./harnessReport";
@@ -94,15 +95,31 @@ export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof Re
   );
 }
 
+/**
+ * One set of native parts for a session: the call runtime keeps the first one, and the report has to read that one,
+ * whatever becomes of the screen (F-T-039-1541).
+ */
+const natives = new WeakMap<SessionScope, ReturnType<typeof createHarnessNative>>();
+/** A pairing that succeeded is the session's: a screen built anew does not look for a partner again (F-T-039-1551). */
+const pairs = new WeakMap<SessionScope, PairingResult>();
+
+function nativeFor(scope: SessionScope | undefined): ReturnType<typeof createHarnessNative> {
+  if (scope === undefined) return createHarnessNative();
+  const native = natives.get(scope) ?? createHarnessNative();
+  natives.set(scope, native);
+  return native;
+}
+
 export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environment = null, onOnline, notice = null, noticeTone = "error" }: SignedInAppProps) {
-  const native = useMemo(createHarnessNative, []);
+  const native = useMemo(() => nativeFor(scope), [scope]);
   // The session's own client, as in `SignedInApp`: its 401 closes the scope and brings Start back.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
   const [step, setStep] = useState<PairingStep>("profile");
-  const [result, setResult] = useState<PairingResult | null>(null);
+  const [result, setResult] = useState<PairingResult | null>(() => (scope === undefined ? null : (pairs.get(scope) ?? null)));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (scope !== undefined && pairs.has(scope)) return undefined;
     const controller = new AbortController();
     setResult(null);
     report.phase("registered");
@@ -115,6 +132,7 @@ export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environ
       if (controller.signal.aborted) return;
       setResult(done);
       if (done.ok) {
+        if (scope !== undefined) pairs.set(scope, done);
         report.phase("microphone");
         report.phase("ready");
       } else if (done.reason !== "cancelled") report.phase("stopped", done.reason === "ambiguous" ? "pairing_ambiguous" : done.reason);
