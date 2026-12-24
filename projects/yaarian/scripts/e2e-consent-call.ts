@@ -222,13 +222,13 @@ async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: Ca
     method: "POST", path: "/v1/blocks", body: Block.parse({ accountId: other.account.accountId }),
   }, z.undefined());
   assert.equal(result.status, 204, `${direction} block must succeed`);
-  await other.events.wait("call.ended", ({ callId, reason }) => callId === id && reason === "ended");
+  await other.events.wait("call.ended", ({ callId, reason }) => callId === id && reason === "hangup");
   const call = success(await other.http.request({ method: "GET", path: `/v1/calls/${id}` }, Call), "read blocked call");
   assert(call.id === id && call.state === "ended", "block did not end the active call");
   for (const peer of [caller, callee]) {
-    refused(await token(peer, id), "not_friends", "token after block removed the friendship", 403);
+    refused(await token(peer, id), "not_accepted", "token after the block ended the call", 403);
   }
-  passed(`${direction} block ends the call and both token requests return 403 not_friends`);
+  passed(`${direction} block ends the call and both token requests return 403 not_accepted`);
 }
 
 async function exercise(base: URL): Promise<void> {
@@ -301,8 +301,8 @@ async function exercise(base: URL): Promise<void> {
 
       const withdrawn = success(await consent(bob, friendshipId, false), "withdraw Bob's consent");
       assert(!withdrawn.mine && !withdrawn.mutual, "expected Bob to withdraw consent");
-      refused(await token(alice, id), "no_mutual_consent", "mint with only Alice consenting", 403);
-      passed("unilateral consent gives 403 no_mutual_consent on an accepted call");
+      refused(await token(alice, id), "not_accepted", "mint with only Alice consenting", 403);
+      passed("unilateral consent gives 403 not_accepted on an accepted call");
       assert(success(await consent(bob, friendshipId, true), "restore Bob's consent").mutual, "consent was not restored");
       return [a.identity, b.identity];
     });

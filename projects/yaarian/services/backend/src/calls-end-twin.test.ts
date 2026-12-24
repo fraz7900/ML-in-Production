@@ -1,7 +1,7 @@
 // T-041 S5a (design t041-s5-design.md sections 3 and 8, D-345): when one person blocks the other during a call, the other
 // person gets what an ordinary end gives. Two fresh pairs take the same steps; one call ends by the ordinary act, one by a
 // block. Everything the other person gets is compared as a whole: events and pushes in their order, then GET, each of the four
-// actions and a report. S5b adds the token request to `looks`.
+// actions, a room token and a report.
 import type { FriendRequest } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -79,6 +79,7 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     };
     const looks = [await look("GET", people.send("GET", `/v1/calls/${call.id}`, them))];
     for (const name of ["accept", "decline", "cancel", "end"]) looks.push(await look(name, people.action(them, call.id, name)));
+    looks.push(await look("token", people.send("POST", `/v1/calls/${call.id}/token`, them)));
     looks.push(await look("report", people.send("POST", "/v1/reports", them,
       { targetAccountId: actor.accountId, context: "call", category: "other", callId: call.id })));
     const labels = new Map([[them.accountId, "<them>"], [actor.accountId, "<actor>"], [them.handle, "<their handle>"],

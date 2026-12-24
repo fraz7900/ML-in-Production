@@ -1,5 +1,5 @@
 import {
-  callEligibility, talkRequestBindsCall, type CallDecision, type CallIneligibleReason, type CallRefusalReason, type CallStage,
+  callEligibility, talkRequestBindsCall, type CallDecision, type CallRefusalReason, type CallStage,
 } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
@@ -119,11 +119,23 @@ export function joinRefusalReason(decision: CallDecision, endedHere: boolean): C
 }
 
 /**
- * The token route's reply to a refusal. A friend call says why, as before. Every other kind answers as an ended call does,
- * the same for each reason, and only the log names it, as a fixed code.
+ * The token route's reply to a refusal: the words of a call that ended in the ordinary way, so nobody reads a block, a staff
+ * act or a withdrawn consent of the other person from it (D-345). Only the log names the reason, as a fixed code. One word
+ * is kept: the requester of a friend call hears of its own suspension (F-T-048-243).
  */
-export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason): HttpError {
-  return kind === "friend"
-    ? new HttpError(403, reason as CallIneligibleReason, true)
+export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason, requester: Account): HttpError {
+  return kind === "friend" && reason === "suspended" && requester.status !== "active"
+    ? new HttpError(403, "suspended", true)
     : new HttpError(403, "not_accepted", true, reason);
+}
+
+/**
+ * A call that is over is refused before anything about the two people is read, whatever ended it: the same words, the same
+ * statements and no waiting for the clean-up of its room (F-T-041-701, 821). A friend call's ring that ran out says so to
+ * both, whatever happened between them afterwards; a block within the ring's time leaves the call in another state.
+ */
+export function refuseEndedCall(call: CallRow): void {
+  if (call.state === "ringing" || call.state === "accepted") return;
+  if (call.kind === "friend" && call.state === "expired") throw new HttpError(403, "ring_expired", true);
+  throw new HttpError(403, "not_accepted", true);
 }

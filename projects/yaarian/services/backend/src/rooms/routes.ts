@@ -12,7 +12,7 @@ import { dbNow, one, snapshot as snapshotOf } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
-import { roomDecision, roomRefusal } from "./eligibility.js";
+import { refuseEndedCall, roomDecision, roomRefusal } from "./eligibility.js";
 import { mintPrecheck } from "./mint-precheck.js";
 import { readMintSnapshot, needsProbe, sameMintSnapshot } from "./mint-snapshot.js";
 import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
@@ -42,7 +42,11 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       return { snapshot, room };
     };
     const mintOnce = ({ snapshot, room }: Awaited<ReturnType<typeof probeBeforeLocks>>, repair: boolean) => change(pool, async (db, deliver) => {
-      const { call, accounts, friendship, now } = await lockCall(db, id, me);
+      const locked = await lockCall(db, id, me, true);
+      // The call ended after the plain read. A request that has not locked the row yet must not wait for the clean-up of its
+      // room (F-T-041-1143): it starts again, and the plain read refuses it.
+      if (!locked) return { outdated: true as const };
+      const { call, accounts, friendship, now } = locked;
       const current = await readMintSnapshot(db, id);
       if (!current || !sameMintSnapshot(snapshot, current)) return { outdated: true as const };
       const fresh = await expireCall(db, services, deliver, call, now);
@@ -55,9 +59,12 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
       }
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
+      // The expiry above may have ended a friend call: refused as the plain read refuses it, so a ring that ran out names no
+      // block or suspension that came after it. The other kinds' decision below answers with one word anyway.
+      if (fresh.kind === "friend") refuseEndedCall(fresh);
       const eligibility = await roomDecision(db, services, "token",
         { call: fresh, friendship, accounts, now, callState: fresh.state, requesterIsParticipant: true, sessionAllowed });
-      if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason);
+      if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason, accounts.get(me)!);
       // A cleanup row fences provisioning (design 3): no repair create can race its DeleteRoom by name.
       if (await roomCleanupExists(db, id)) throw new HttpError(503, "internal", true);
       if (!fresh.room_provisioned_once) throw new HttpError(503, "internal");
