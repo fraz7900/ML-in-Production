@@ -110,7 +110,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       expect([again.statusCode, again.json()]).toEqual([200, reply.json()]);
       const other = action === "decline" ? await act(a, id, "cancel") : await act(b, id, "decline");
       expect([other.statusCode, other.json()]).toEqual([409, { error: "conflict" }]);
-      expect([await statusOf(id), events.length, pushes.mock.calls.length]).toEqual([status, 2, 0]);
+      expect([await statusOf(id), told(id).length, pushes.mock.calls.length]).toEqual([status, 2, 0]);
     });
 
   it.each(["expired", "withdrawn_call", "withdrawn_block"])("answers conflict to both after a %s end", async (status) => {
@@ -120,7 +120,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     for (const reply of [await act(b!, id, "decline"), await act(a!, id, "cancel")]) {
       expect([reply.statusCode, reply.json()]).toEqual([409, { error: "conflict" }]);
     }
-    expect([await statusOf(id), events]).toEqual([status, []]);
+    expect([await statusOf(id), told(id)]).toEqual([status, []]);
   });
 
   it("refuses in its order, and says 404 in one way to everybody who has no such action", async () => {
@@ -137,7 +137,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       await act(b, id, "cancel"), await act(a, newOpaqueId("treq"), "cancel")];
     expect([none[0]!.statusCode, none[0]!.json()]).toEqual([404, { error: "not_found" }]);
     expect(new Set(none.map(bare)).size).toBe(1);
-    expect([await statusOf(id), events]).toEqual(["pending", []]);
+    expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
   });
 
   it("allows thirty actions in a minute", async () => {
@@ -181,7 +181,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     await run("DELETE FROM sessions WHERE account_id = $1", a!.accountId);
     await holder.release();
     expect((await acting.promise).statusCode).toBe(401);
-    expect([await statusOf(id), events]).toEqual(["pending", []]);
+    expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
   });
 
   it("lets one of `not now` and cancel end a request that both want to end", async () => {
@@ -193,7 +193,8 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const cancelling = await s.park(back, () => act(a!, id, "cancel", back));
     await holder.release();
     expect([(await declining.promise).statusCode, (await cancelling.promise).statusCode]).toEqual([200, 409]);
-    expect([await statusOf(id), events.length]).toEqual(["declined", 2]);
+    await expect.poll(() => told(id)).toEqual(both(a!, b!));
+    expect(await statusOf(id)).toBe("declined");
   });
 
   // Test 3: the person asked learns nothing of a held request, however it ends. They ask the asker in the meantime.
@@ -322,7 +323,8 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     expect(cancelling.done).toBe(false);
     await key.release();
     expect((await cancelling.promise).statusCode).toBe(200);
-    expect([await statusOf(id), events.length]).toEqual(["cancelled", 2]);
+    await expect.poll(() => told(id)).toEqual(both(a!, b!));
+    expect(await statusOf(id)).toBe("cancelled");
   });
 
   it("makes an action wait for the sweep that is writing its row, and refuses it then", async () => {

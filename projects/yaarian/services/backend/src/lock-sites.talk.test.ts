@@ -54,7 +54,7 @@ describe("talk keys in the lock-site scan (S0-13)", () => {
       "behind the talk keys"],
     ["behind them: a shared pair key written out", [PAIR, TALK, 'await db.query("SELECT pg_advisory_xact_lock_shared($1, $2)", [a, b]);'],
       "behind the talk keys"],
-    ["after a table lock",[PAIR, 'await db.query("LOCK TABLE talk_requests");', TALK], "after a row lock"],
+    ["after a table lock", [PAIR, 'await db.query("LOCK TABLE talk_requests");', TALK], "after a row lock"],
     ["after a merge", [PAIR, 'await db.query("MERGE INTO talk_requests t USING x ON true");', TALK], "after a row lock"],
     ["after an insert", [PAIR, 'await db.query("INSERT INTO talk_requests (id) VALUES ($1)", [a]);', TALK], "after a row lock"],
     ["after a delete", [PAIR, 'await db.query("DELETE FROM talk_requests");', TALK], "after a row lock"],
@@ -76,6 +76,10 @@ describe("talk keys in the lock-site scan (S0-13)", () => {
     expect(found("talk/x.ts", rows + fn("askToTalk", PAIR, "await db.query<Row>(ROWS, [a]);", TALK)))
       .toEqual([expect.stringContaining("after a row lock")]);
     expect(found("talk/x.ts", rows + fn("askToTalk", PAIR, TALK, "await one(db, ROWS, [a]);"))).toEqual([]);
+    // A key kept in a constant counts where it is passed (F-T-041-1985).
+    const share = 'const SHARE = "SELECT pg_advisory_xact_lock_shared(0, $1)";\n';
+    expect(found("talk/x.ts", share + fn("askToTalk", PAIR, TALK, "await db.query(SHARE, [a]);")))
+      .toEqual([expect.stringContaining("behind the talk keys")]);
     // One that stands behind a function is none of its statements (F-T-041-1923).
     expect(found("talk/x.ts", fn("early", "await one(db, 'SELECT 1');") + rows + fn("askToTalk", PAIR, "await early(db);", TALK)))
       .toEqual([]);

@@ -285,7 +285,9 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     const reply = await ask(a!, b!, undefined, s.role("fail"));
     expect(reply.statusCode).toBe(500);
     await new Promise(setImmediate);
-    expect(events).toEqual([]);
+    // Of these three only: an event of the test before may still arrive (F-T-041-1987).
+    const mine = [a!, b!, c!].map((user) => user.accountId);
+    expect(events.filter((event) => mine.includes(event.to))).toEqual([]);
     expect(await statusOf(old)).toBe("pending");
   });
 
@@ -399,16 +401,48 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     const asks = [await s.park(role, () => ask(a!, b!, undefined, role))];
     for (const other of others) asks.push(s.start(() => ask(other, b!, undefined, role)));
     await s.until("two more wait for the person asked", async () => (await s.blockedBackends(role)).length === 3);
-    const from = performance.now();
     expect((await s.send(role, "GET", "/v1/me/profile", c!)).statusCode).toBe(200);
     // A repeat and a refused person take no place.
     expect((await ask(friend!, c!, key, role)).statusCode).toBe(200);
     expect((await ask(c!, newOpaqueId("acct"), undefined, role)).statusCode).toBe(409);
-    expect(performance.now() - from).toBeLessThan(500);
+    // All three were answered while the three creates still waited. No bound by the clock (F-T-041-1982).
     expect((await s.blockedBackends(role)).length).toBe(3);
     const replies = await Promise.all(asks.map(async (asking) => (await asking.promise).statusCode));
     expect(replies.filter((status) => status !== 503 && status !== 201)).toEqual([]);
     expect(replies[0]).toBe(503);
+  });
+
+  // F-T-041-1981.
+  it("has three places for the whole server, also when the creates ask different people", async () => {
+    const all = await people(10);
+    const [asked, askers] = [all.slice(0, 5), all.slice(5)];
+    await holder(asked.map(talkKey));
+    const role = s.role("ask");
+    const asks = askers.map((asker, i) => s.start(() => ask(asker, asked[i]!, undefined, role)));
+    await s.until("three wait", async () => (await s.blockedBackends(role)).length >= 3);
+    // The other two have the time to take a connection, if anything let them.
+    await new Promise((done) => setTimeout(done, 500));
+    expect((await s.blockedBackends(role)).length).toBe(3);
+    await Promise.all(asks.map((asking) => asking.promise));
+  });
+
+  it("counts the 2 s from before the wait for a place", async () => {
+    const [b, c, ...askers] = await people(8);
+    const first = await holder([talkKey(b!)]);
+    await s.hold(s.role("second"), [talkKey(c!)]);
+    const role = s.role("ask");
+    const front = askers.slice(0, 3).map((asker) => s.start(() => ask(asker, b!, undefined, role)));
+    await s.until("three wait", async () => (await s.blockedBackends(role)).length === 3);
+    const from = performance.now();
+    const behind = askers.slice(3).map((asker) => s.start(async () =>
+      [(await ask(asker, c!, undefined, role)).statusCode, performance.now() - from] as const));
+    await new Promise((done) => setTimeout(done, 1_200));
+    await first.release();
+    await Promise.all(front.map((asking) => asking.promise));
+    const seen = await Promise.all(behind.map((asking) => asking.promise));
+    expect(seen.map(([status]) => status)).toEqual([503, 503, 503]);
+    // A new 2 s once the place is got would end after 3.2 s at the soonest.
+    expect(Math.max(...seen.map(([, took]) => took))).toBeLessThan(2_900);
   });
 
   it("lets a server shut down while creates wait, for a place or a lock", async () => {

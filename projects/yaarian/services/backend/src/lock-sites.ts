@@ -76,7 +76,7 @@ const ROW_TOUCH =
 // F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
 const SQL_CONSTANT = /\bconst (\w+) = (["'`])((?:\\[\s\S]|(?!\2)[\s\S])*)\2/g;
 const MODULE_CONSTANT = /^(?:export )?const \w+ = (["'`])(?:\\[\s\S]|(?!\1)[\s\S])*\1;?/gm;
-const PASSED_SQL =/\b(?:query|one)\b[^();]*\(\s*(?:\w+\s*,\s*)?([A-Za-z_]\w*)\s*[,)]/g;
+const PASSED_SQL = /\b(?:query|one)\b[^();]*\(\s*(?:\w+\s*,\s*)?([A-Za-z_]\w*)\s*[,)]/g;
 // T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
 const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
 // Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
@@ -656,12 +656,15 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const takesTalk = (segment: Segment) => reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(TALK_KEY));
   const constants = new Map([...sources].map(([file, source]) =>
     [file, new Map([...stripComments(source).matchAll(SQL_CONSTANT)].map((found) => [found[1]!, `\`${found[3]!}\``]))]));
-  const touchesRows = (segment: Segment) => {
-    // F-T-041-1923: a constant that stands behind a function is no statement of it; it counts where it is passed.
+  // The text of a function with the constants of its file that it passes as statements. F-T-041-1923: a constant that
+  // stands behind a function is no statement of it; it counts where it is passed.
+  const statementsOf = (segment: Segment) => {
     const code = inTransaction(segment.text).replace(MODULE_CONSTANT, "");
     const passed = [...code.matchAll(PASSED_SQL)].map((found) => constants.get(segment.file)?.get(found[1]!) ?? "");
-    return sqlStatements([code, ...passed].join("\n"), stripSqlComments).some(({ text }) => ROW_TOUCH.test(text));
+    return [code, ...passed].join("\n");
   };
+  const touchesRows = (segment: Segment) =>
+    sqlStatements(statementsOf(segment), stripSqlComments).some(({ text }) => ROW_TOUCH.test(text));
   const earlierKeys = new Set([...(keyFn ? [keyFn.name] : []), ...EARLIER_KEYS]);
   // Whether some pair-key call in `code` names exactly these two.
   const pairKeysOf = (code: string, one: string, two: string) => [...code.matchAll(new RegExp(`\\b${keyFn?.name}\\b`, "g"))]
@@ -682,9 +685,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     if (reaches(before, touchesRows)) fail("the talk keys after a row lock or a write");
     if (reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(CALL_KEY))) fail("the talk keys beside the call key");
     const after = { ...segment, text: code.slice(first.index + first[0].length) };
-    // By the helper's name, or as SQL written out (F-T-041-1922).
+    // By the helper's name, or as SQL written out or kept in a constant of the file (F-T-041-1922, 1985).
     if (reaches(after, (s) => calledNames(inTransaction(s.text)).some((name) => earlierKeys.has(name))
-      || (s.name !== TALK_KEY && s.name !== CALL_KEY && /pg_(?:try_)?advisory_xact_lock/.test(inTransaction(s.text))))) {
+      || (s.name !== TALK_KEY && s.name !== CALL_KEY && /pg_(?:try_)?advisory_xact_lock/.test(statementsOf(s))))) {
       fail("another kind of key behind the talk keys");
     }
     if (!meanings(first[1]!).includes(TALK_KEY)) continue;
