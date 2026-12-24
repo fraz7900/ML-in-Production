@@ -6190,3 +6190,9 @@ six are the recommended options"). The operator's message, quoted:
 - Slices after the contract S6-0 (14, each planned at most about 350 lines): S6a0, S6a1a, S6a1b, S6a1c, S6a2, S6b1, S6b2, S6c1, S6c2, S6d1, S6d2, S6e1, S6e2, S6f. S6f waits no longer (6b: 24 hours).
 - Reviews: every slice gets a fresh Opus; the Astra reviews are joined, one for two or three slices that belong together (S6-0 with S6a0; S6a1a to c; S6a2 with S6b1; and so on), each head with its own record. No rule is waived: every slice has both reviews before it goes into a group.
 - PENDING, question 14, not urgent (the screens): what does the app say when a request could not be sent although the phone has a connection? The app has already tried twice; "Try again" stands below. a (recommended): "We couldn't send your request just now. Please try again." b: "Something went wrong on our side. Please try again in a moment."
+
+## D-472 (2026-12-24, 13:06 EST): orchestrator (spec owner): what a person reads after a block (T-041 S5e, S5h)
+
+- S5e (app, da6f91c4) is built at c0e7318c: the name is kept with the call's runtime; after a block the app says "Blocked." when the server or its event says so, a refusal's own words when it refused, and otherwise "We don't know if this person is blocked." A profile or chat no longer says "Something went wrong" when the block may be stored.
+- The ended call still shows no note "Blocked." after a success (as today; the existing tests ask for it).
+- New small server slice S5h: once a block is stored, the server answers 204, also when the call's room is not closed yet; the recorded clean-up goes on by itself. Today it answers 503, so the app has to say that it does not know. Hanging up stays as it is (D-444).
