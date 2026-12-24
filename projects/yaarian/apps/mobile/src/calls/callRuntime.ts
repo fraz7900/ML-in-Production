@@ -3,7 +3,7 @@ import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
 import { overlayShown } from "../viewmodel/callUi";
 import { nextPeerLabel, type PeerLabel } from "../viewmodel/peerLabel";
-import type { CallApi } from "./callApi";
+import type { CallApi, PracticeCallApi } from "./callApi";
 import { CallController } from "./CallController";
 import type { CallSnapshot } from "./callTypes";
 import { NATIVE_CAPTURE_ENABLED } from "./captureConfig";
@@ -17,6 +17,7 @@ interface BusLike {
 
 export interface CallRuntimeDeps {
   api: CallApi;
+  practiceApi?: PracticeCallApi;
   bus: BusLike;
   selfId: string;
   /** The build environment, for the signaling gate. */
@@ -49,19 +50,18 @@ export interface CallRuntime extends ScopeOwned {
 export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   const { native } = deps;
   const inFlightActs = new Set<Promise<void>>();
-  const trackedApi: CallApi = {
-    ...deps.api,
-    act: (callId, action, signal) => {
-      const request = deps.api.act(callId, action, signal);
-      const settled = request.then(
-        () => undefined,
-        () => undefined,
-      );
-      inFlightActs.add(settled);
-      void settled.finally(() => inFlightActs.delete(settled));
-      return request;
-    },
+  const track = <T>(request: Promise<T>): Promise<T> => {
+    const settled = request.then(
+      () => undefined,
+      () => undefined,
+    );
+    inFlightActs.add(settled);
+    void settled.finally(() => inFlightActs.delete(settled));
+    return request;
   };
+  const trackedApi: CallApi = { ...deps.api, act: (callId, action, signal) => track(deps.api.act(callId, action, signal)) };
+  const { practiceApi } = deps;
+  const trackedPractice = practiceApi && { ...practiceApi, end: (callId: string, signal?: AbortSignal) => track(practiceApi.end(callId, signal)) };
   const media = createLiveKitMedia({
     sessionId: deps.selfId,
     environment: deps.environment,
@@ -82,6 +82,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
     media,
     acceptEnabled,
     blockPeer: deps.blockPeer,
+    ...(trackedPractice === undefined ? {} : { practiceApi: trackedPractice }),
   });
   const unsubscribe = deps.bus.subscribe((event) => controller.handleEvent(event));
   let closed = false;
