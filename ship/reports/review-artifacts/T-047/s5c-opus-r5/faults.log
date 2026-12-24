@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/data/t047-s5c-opus-r5
+
+MATRIX clean | original | green | 
+MATRIX clean | short | green | 200 held 117 stood 1 room 62.4
+MATRIX clean | long | green | 200 held 713 stood 1 room 60.5
+MATRIX late500 | original | RED expected 60500.8232421875 to be less than or equal to 60150 | 
+MATRIX late500 | short | RED expected 1798131788014.6875 to be less than 1798131787584 | 200 held 122 stood 1 room -430.7
+MATRIX late500 | long | RED expected 1798131788016.841 to be less than 1798131787582 | 200 held 717 stood 1 room -434.8
+MATRIX late200 | original | RED expected 60200.90478515625 to be less than or equal to 60150 | 
+MATRIX late200 | short | RED expected 1798131789733.872 to be less than 1798131789594 | 200 held 113 stood 1 room -139.9
+MATRIX late200 | long | RED expected 1798131789731.8618 to be less than 1798131789590 | 200 held 710 stood 1 room -141.9
+MATRIX late160 | original | RED expected 60160.92822265625 to be less than or equal to 60150 | 
+MATRIX late160 | short | RED expected 1798131791711.818 to be less than 1798131791612 | 200 held 112 stood 1 room -99.8
+MATRIX late160 | long | RED expected 1798131791712.8386 to be less than 1798131791612 | 200 held 711 stood 1 room -100.8
+MATRIX early500 | original | RED expected 59501.7626953125 to be greater than or equal to 59900 | 
+MATRIX early500 | short | RED expected 59499.76220703125 to be greater than or equal to 59900 | 200 held 112 stood 1 room 558.2
+MATRIX early500 | long | RED expected 59499.794189453125 to be greater than or equal to 59900 | 200 held 711 stood 1 room 559.2
+MATRIX ttl30 | original | RED expected 30000.91796875 to be greater than or equal to 59900 | 
+MATRIX ttl30 | short | RED expected 30000.914306640625 to be greater than or equal to 59900 | 200 held 109 stood 1 room 30057.1
+MATRIX ttl30 | long | RED expected 29999.736328125 to be greater than or equal to 59900 | 200 held 710 stood 1 room 30059.3
+MATRIX afterWait | original | RED expected 60710 to be less than or equal to 60150 | 
+MATRIX afterWait | short | RED expected 1798131797734 to be less than 1798131797678 | 200 held 117 stood 1 room -56.0
+MATRIX afterWait | long | RED expected 1798131798337 to be less than 1798131797678 | 200 held 716 stood 1 room -659.0
+MATRIX restampLongWait | original | RED expected 60717 to be less than or equal to 60150 | 
+MATRIX restampLongWait | short | green | 200 held 112 stood 1 room 59.1
+MATRIX restampLongWait | long | RED expected 1798131800404 to be less than 1798131799743 | 200 held 713 stood 1 room -661.0
+MATRIX retryRestamp | original | RED expected 60514 to be less than or equal to 60150 | 
+MATRIX retryRestamp | short | green | 200 held 113 stood 1 room 60.1
+MATRIX retryRestamp | long | RED expected 1798131802214 to be less than 1798131801762 | 200 held 715 stood 1 room -452.0
+MATRIX halfWait | original | RED expected 60350.845947265625 to be less than or equal to 60150 | 
+MATRIX halfWait | short | green | 200 held 111 stood 1 room 5.8
+MATRIX halfWait | long | RED expected 1798131804149.6316 to be less than 1798131803852 | 200 held 711 stood 1 room -297.6
+MATRIX quarterWait | original | RED expected 60175.95458984375 to be less than or equal to 60150 | 
+MATRIX quarterWait | short | green | 200 held 110 stood 1 room 31.4
+MATRIX quarterWait | long | RED expected 1798131805990.1663 to be less than 1798131805871 | 200 held 708 stood 1 room -119.2
+MATRIX minusWait | original | RED expected 59274.81103515625 to be greater than or equal to 59900 | 
+MATRIX minusWait | short | RED expected 59891.859130859375 to be greater than or equal to 59900 | 200 held 115 stood 7 room 170.1
+MATRIX minusWait | long | RED expected 59261.85400390625 to be greater than or equal to 59900 | 200 held 717 stood 5 room 799.1
+MATRIX cap50 | original | RED expected 503 to be 200 // Object.is equality | 
+MATRIX cap50 | short | RED expected 503 to be 200 // Object.is equality | 503 held 121 stood 3 room NaN
+MATRIX cap50 | long | RED expected 503 to be 200 // Object.is equality | 503 held 720 stood 1 room NaN
+MATRIX cap500 | original | RED expected 503 to be 200 // Object.is equality | 
+MATRIX cap500 | short | green | 200 held 117 stood 1 room 65.1
+MATRIX cap500 | long | RED expected 503 to be 200 // Object.is equality | 503 held 718 stood 1 room NaN
+MATRIX cap650 | original | RED expected 503 to be 200 // Object.is equality | 
+MATRIX cap650 | short | green | 200 held 119 stood 2 room 66.2
+MATRIX cap650 | long | RED expected 503 to be 200 // Object.is equality | 503 held 721 stood 2 room NaN
+MATRIX fail500LongWait | original | RED expected 500 to be 200 // Object.is equality | 
+MATRIX fail500LongWait | short | green | 200 held 115 stood 1 room 61.5
+MATRIX fail500LongWait | long | RED expected [ 200, 503 ] to include 500 | 500 held 719 stood 1 room NaN
+ ✓ src/review.test.ts (19 tests | 18 skipped) 33511ms
+   ✓ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (19)
+     ✓ matrix 32579ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  12:02:04
+   Duration  34.19s (tests 98%, import 1%, transform 1%)
+

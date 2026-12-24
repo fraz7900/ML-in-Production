@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "0e5a59a25b328a79b922e99c63faa9a7df8e03f7",
+  "base": "a22911d0caa8401fb4c89af613d1a18a0fb4ca2c",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "47c1b7e5-8287-4f59-880d-2b372401668b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T17:05:02.587971+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for a22911d0..0e5a59a2. F-T-047-421 is fixed. Played against the original (097613cf) with 15 faults: the original is red on all 15, and on each at least one of the two new cases is red (the long hold on all 15); right code is green in all three. The new limit holds on a right server: the request arrives before the wait begins, and COMMIT is asked no earlier than the hold after that, so the room is the time from arrival to the wait plus 50 ms, less about 2 ms for early timers and rounding. 200 rounds on right code (100 of each case, four at a time in each of two runs side by side): none red, none repeated, smallest room 54.4 ms. More time between the look and the hold only adds room; 300 ms of it in every round makes the long hold end as 'this computer was too slow', not as a wrong expiry. Only a wall clock set back by more than about 55 ms between arrival and COMMIT makes right code red (20 and 45 ms green, 100 ms red, simulated on the COMMIT time only); that is not an ordinary busy round and no finding. Two new MINOR, neither needs another pass. Run here: the unchanged file (18 passed) and the scratch copy in data/t047-s5c-opus-r5. The 200 rounds, the disturbed holds and the unchanged file ran at the same time as four processes of one worker each, not one after the other. Not run: full suite, typecheck, lint, repo gate, CI.",
+    "findings": [
+      {
+        "id": "F-T-047-421",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 364,
+        "title": "An expiry that is wrong only after a long lock wait is red again",
+        "evidence": "[ordinary mistake] The three reported faults: new arrival time after a wait over 500 ms, long hold red by 661 ms; lock cap 500 ms and a retry with a new arrival time, red by 452 ms; half of the wait added, red by 298 ms. The short hold is green on these three, as expected. Also red in the long hold: a quarter of the wait added (by 119 ms), expiry 160, 200 and 500 ms late, 500 ms early, a 30 s lifetime, arrival taken after the wait, expiry less the wait, lock caps of 50, 500 and 650 ms, and a 500 after a long wait. The original is red on the same 15.",
+        "test": "data/t047-s5c-opus-r5/make.py builds src/review.test.ts; faults.log (REVIEW_SET=faults)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-441",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 364,
+        "title": "In a slow round a small constant delay of the expiry can pass both cases",
+        "evidence": "[ordinary mistake] The original always allowed 150 ms from just before the request. The new limit allows the time from arrival to the wait, any lateness of the hold, and 50 ms. In the 200 rounds the median was 65 to 74 ms, stricter than the original, the 90th percentile 148 to 156 ms, the most 253 ms. So an expiry a constant 160 ms late is red in a quiet round (seen, by 100 ms) but would pass in the slowest rounds; that follows from the measured room and was not played as a fault in a slow round. A fault of 500 ms, or one that grows with a long wait, stays well outside. This is the price of not failing on a busy computer, and was already described under F-T-047-401. No change needed.",
+        "test": "data/t047-s5c-opus-r5/quick-1.log and quick-2.log (REVIEW_SET=quick)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s5c-body.md",
+        "line": 13,
+        "title": "The PR text gives the bound the wrong way round",
+        "evidence": "[ordinary mistake] The row for F-T-047-421 says COMMIT less the hold is 'no later than the start of the wait'. It is no EARLIER than that: holdWait sends COMMIT at least holdMs after the wait began. The direction matters, because the other way round a right server could be red. The comment in the test (line 323) has it right. Change the one word in the PR text; no code change.",
+        "test": "Read: pr139-lock-wait.ts holdWait, and the PR text",
+        "decision": null
+      }
+    ]
+  }
+}

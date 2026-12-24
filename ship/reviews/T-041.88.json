@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c9ad4b803049d734a6dda8db3f3fbd26d92c3836",
+  "base": "f96cd1d45c8a13959d165cb5263d3834be6823f8",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "55f3e6bc-5dc3-4645-b7cc-81bcd8594319"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-24T17:03:45.139373+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: 0 BLOCKER, 0 MAJOR, 6 new MINOR (F-T-041-1801 to 1806). Fresh second review of f96cd1d4..c9ad4b80 (T-041 S6-0). All 15 points of the list are in, word for word or with the corrections asked for, and nothing else. F-T-041-1784, 1785 and 1786 are closed in what they named; two leave a smaller remainder in the new wording (1784: F-T-041-1802, 1786: F-T-041-1803). Four comments say something that the design or the running server does not do. They should be put right before S6a1, because the builder takes the rule from them: above all 1801 (an old block does not count between friends) and 1802 (what is read again after the INSERT of a call). Nothing on the wire tells a person more about the other than the design accepts. Old and new app and server go together in every event version: there are three, not two, and v3 carries the events too. 20 deliberate faults: 14 noticed, 6 not (the place of the new reason, a fourth own state). S6a0 can be built as it is; S6a1 too, with the design beside it, once 1801 is corrected. NOT verified: S6 server code (none exists), events over real sockets, a real LiveKit, phones, the full backend and app suites, scripts/check.sh, test:e2e.",
+    "findings": [
+      {
+        "id": "F-T-041-1801",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 188,
+        "title": "blockedEitherWay: the sentence about a closed account of the requester's line leaves out that it does not count between two people who are connected",
+        "evidence": "[missing context] The comment says without exception that at the request stage a block of a closed account of the requester's line counts. The rule in force does not (T-048 design 4.2: 'only if S and X are not connected'; db.ts:269-280, lineBlockedSql ends in AND NOT connectedSql). Between friends, or with a pending friend request that both see, the old block does not count and the profile stays visible. The test 'changes nothing between two who are connected' in services/backend/src/line-block.test.ts:216 holds this today; I ran the file, it passes. Whoever builds the fact from the comment, with a plain look into blocks and line_id, refuses a friend with 409 `not_available` although the friend's profile is visible. That also contradicts the new comment on TalkRequestStatus (a visible profile is never refused for a hidden reason). The list has the same words (point 5), so the author copied them. The design names the function only for the other direction, lineBlockedSql(B, A), so S6a1 could get this wrong. MINOR: a comment, and no code uses it yet.",
+        "test": "Wording: '... has blocked a closed account of the requester's line and the two are not connected (`lineBlockedSql(requester, recipient)`, T-048 4.2)'. S6a1: B blocks A's closed old account, A's new account and B are friends, A asks B: 201 and shown; not friends: 409 not_available.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1802",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 402,
+        "title": "The sentence about the last lock wait: too wide for a friend's call, too narrow for a practice call",
+        "evidence": "[ordinary mistake] (a) 'a friend's call is checked again before each event and push' holds for the ring only: deliverRing checks before call.ringing and before the VoIP push (calls/routes.ts:335-389). call.expired and the push call.missed go out without the rule; `expired` (calls/routes.ts:175-183) asks only whether the account is closed. So if the callee switches 'receiving' off while the INSERT waits, the ring is not shown, but the missed-call push is still sent. The comment on friendDecision, to which the sentence points, speaks of the stage `ring` only. (b) For a practice call the server is to read 'the facts about the two people once more'. The design (section 9, step 6) also reads again the recipient's sign-in (F-T-041-1201), the switch and other calls, and rolls everything back if one of them no longer holds. The contract names neither the sign-in, nor the switch, nor the roll-back. Read, not run.",
+        "test": "Wording: '... for a practice call the server then reads once more the facts about the two people, the recipient's sign-in, the switch and other calls, and rolls everything back if one no longer holds (a friend's ring is checked again before each call.ringing event and each VoIP push, see friendDecision)'. Test 10b of the design covers the practice half.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1803",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 85,
+        "title": "PracticeOwnState: 'whether anything about ME stands against asking and being asked' promises more than the three words can say",
+        "evidence": "[ordinary mistake] The missing profile is now named, as F-T-041-1786 asked. But the new first sentence says 'anything', and more things about me stand against it while the state reads `ready`: 'receiving calls' off and quiet hours (requests to me are then held and I never see them, design section 3), a live call, an open request of mine, a used-up daily limit. In the design (section 5) `ready` means only: not switched off, not barred, email confirmed. An app that shows 'You can be asked now' for `ready` would be wrong for somebody with quiet hours on.",
+        "test": "Wording: 'the first of two reasons that stand against practice calls for ME: switched off or barred, email not confirmed. `ready` means neither holds; it does not speak of a missing profile, the receive-calls switch, quiet hours, a live call or a limit.' S6a2, test 4: an account with receiving off reads `ready`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1804",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 203,
+        "title": "The place of not_reachable among the reasons is held by no test, although the PR says 'in its place'",
+        "evidence": "[ordinary mistake] Five faults in fresh copies leave all 374 tests green: not_reachable after `busy` (request, accept), before the checks of the pair (request, accept), and before `not_recipient` at accept (data/t041-s6-0-opus-r1/mutants.mjs, mutants-output.txt). The test makes one fact wrong at a time, so it sees the reason but not the order; for friend calls there is a test of the order (F-T-041-30), for practice there is none, before this change either. A forgotten check, an optional fact, a wrong sign and a wrong reason are all noticed. No reply changes by it: the reason goes into the log only, and the design's two questions need only yes or no. But the log would then name another cause than the first one, and at accept the promise 'who is asking before anything about the pair' would be broken unseen. The sentence in the PR body is not true as it stands.",
+        "test": "As for friend calls: all facts wrong, then correct one after the other in the order of the rule, and expect the full list of reasons, for request and accept. This turns all five faults red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1805",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 88,
+        "title": "'The three states and nothing else' is not held: a fourth own state passes all tests",
+        "evidence": "[ordinary mistake] With `barred` added to PracticeOwnState all 374 tests stay green (same script). The test tries only the word `restricted`. This is the one word list here in which a new word matters most: D-407 decided that a barred person reads neutral words, and `practice_off` must not say which of the two it is. The list of the five refusal codes is held in full, and so are the other lists ('changing one is a contract change').",
+        "test": "expect(PracticeOwnState.shape.state.options).toEqual([\"ready\", \"practice_off\", \"email_not_confirmed\"]).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1806",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 180,
+        "title": "Two sentences elsewhere are out of date after this change: 'kept apart only by', and the critical paths in PROJECT.md",
+        "evidence": "[ordinary mistake] (a) The comment over practicePairFacts still says that two people are kept apart only by a block, a restriction or the limit on requests to one person, and that a later exclusion gets its own fact. `otherReachable` is now such a fact: a stranger without a sign-in or without a saved profile cannot be asked. (b) ship/critical_paths.txt gets services/backend/src/talk/**, but PROJECT.md:162 lists the same paths as {auth,rooms,calls,consent,safety}. PROJECT.md is the file every agent reads first. The PR body also does not say that the human has to merge this PR because of critical_paths.txt (PROJECT.md, protected main, point 4); the list says so in point 15.",
+        "test": "(a) Add 'or because the asker cannot see the other's profile (`otherReachable`)'. (b) Add `talk` in the PROJECT.md change that already waits for the user (c8ed18fe), and one sentence in the PR body.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1784",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 402,
+        "title": "The sentence about the last lock wait was not true for a friend's call",
+        "evidence": "[ordinary mistake] Closed: the second read is now promised for a practice call only, and the friend's call is named with what holds there. The doubled mark is not there. A smaller remainder in the new words: F-T-041-1802.",
+        "test": "Read against calls/routes.ts:335-389 and 496-568.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1785",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 27,
+        "title": "The countdown started anew with every read",
+        "evidence": "[ordinary mistake] Closed: one countdown, from the first time the client learns of the request, not started again by a later read. The words 'this is an upper limit' were proposed and are not in: an app opened in second 50 still counts a full minute. 'Only the server's word ends a request' keeps that harmless, so I raise nothing new.",
+        "test": "Screens slice: three reads of the same request do not lengthen the countdown.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1786",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 86,
+        "title": "`ready` was described as 'I can ask and be asked', also for a person without a saved profile",
+        "evidence": "[ordinary mistake] Closed: the comment names the missing profile and the 400. The new first sentence is again too wide in another way: F-T-041-1803.",
+        "test": "S6a1 and S6a2, test 4 of the design.",
+        "decision": null
+      }
+    ]
+  }
+}

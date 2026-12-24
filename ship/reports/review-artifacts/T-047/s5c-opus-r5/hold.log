@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/data/t047-s5c-opus-r5
+
+MATRIX lookLate50 | original | green | 
+MATRIX lookLate50 | short | green | 200 held 250 stood 1 room 196.2
+MATRIX lookLate50 | long | green | 200 held 853 stood 1 room 200.5
+MATRIX lookLate300 | original | green | 
+MATRIX lookLate300 | short | green | 200 held 597 stood 1 room 539.6
+MATRIX lookLate300 | long | RED this computer was too slow to try it (3 late rounds): the owner row was let go 1053 ms int | 503 held 1096 stood 1 room NaN ; 503 held 1110 stood 1 room NaN ; 503 held 1204 stood 1 room NaN
+MATRIX back20 | original | green | 
+MATRIX back20 | short | green | 200 held 123 stood 1 room 50.2
+MATRIX back20 | long | green | 200 held 719 stood 1 room 47.2
+MATRIX back45 | original | green | 
+MATRIX back45 | short | green | 200 held 387 stood 1 room 289.1
+MATRIX back45 | long | green | 200 held 809 stood 1 room 107.3
+MATRIX back100 | original | green | 
+MATRIX back100 | short | RED expected 1798131853082.8477 to be less than 1798131853049 | 200 held 119 stood 1 room -33.8
+MATRIX back100 | long | RED expected 1798131853084.8975 to be less than 1798131853051 | 200 held 719 stood 1 room -33.9
+ ✓ src/review.test.ts (19 tests | 18 skipped) 19469ms
+   ✓ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (19)
+     ✓ matrix 15151ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  12:02:55
+   Duration  20.24s (tests 97%, transform 2%, import 1%)
+

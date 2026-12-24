@@ -1,0 +1,23 @@
+node data/t041-s6-0-opus-r1/mutants.mjs, c9ad4b80, 2026-12-24. 374 tests in each copy.
+
+GREEN  none (control)                                     374 passed
+red    request: check left out                            1 failed
+red    accept: check left out                             1 failed
+GREEN  request: not_reachable after busy                  374 passed  <- not noticed
+GREEN  accept: not_reachable after busy                   374 passed  <- not noticed
+GREEN  request: not_reachable before the pair checks      374 passed  <- not noticed
+GREEN  accept: not_reachable before the pair checks       374 passed  <- not noticed
+GREEN  accept: not_reachable before not_recipient         374 passed  <- not noticed
+red    request: fact optional                             1 failed
+red    accept: fact optional                              1 failed
+red    request: wrong polarity                            1 failed
+red    request: reason not_reachable swapped for blocked  1 failed
+red    refusal code: a sixth word 'busy'                  1 failed
+red    refusal code: a word missing                       1 failed
+red    own state: not strict                              1 failed
+GREEN  own state: a fourth value 'barred'                 374 passed  <- not noticed
+red    events: received not strict                        1 failed
+red    events: updated left out of the union              3 failed
+red    events: updated left out of the list               1 failed
+red    events: talk.* left out of v2 only                 4 failed
+red    events: talk.* left out of v3 only                 1 failed

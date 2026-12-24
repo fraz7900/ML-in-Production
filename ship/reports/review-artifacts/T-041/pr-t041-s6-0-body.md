@@ -8,10 +8,10 @@ Nothing yet. It fixes the words in which the app and the server will talk about 
 ## What changes
 - **Five fixed refusal words** (`TalkRefusalCode`): `not_available`, `email_not_confirmed`, `practice_off`, `day_limit`, `person_limit`. `not_available` is about the other person and never says why; the others are about the person who acts.
 - **`PracticeOwnState`** for `GET /v1/me/practice`: `ready`, `practice_off` or `email_not_confirmed`, about me alone.
-- **Two events**, `talk.request.received` and `talk.request.updated`, in both protocol versions, with the rule who gets them: never the recipient of a request that was not shown to them.
+- **Two events**, `talk.request.received` and `talk.request.updated`, in all three protocol versions, with the rule who gets them: never the recipient of a request that was not shown to them.
 - **One new fact**, `otherReachable`, at the request and at the accept stage, with the server-only reason `not_reachable`. Strict facts make every caller supply it.
 - **Comments that are part of the contract:** how long a create's key is good (at least 24 hours; the app throws it away after 60 seconds); that a request which the other person cannot or does not want to get is stored and runs out instead of being refused; one countdown for each request, never against the phone's clock; which wait may still come after the facts were read.
-- `ship/critical_paths.txt`: `services/backend/src/talk/**`, the folder of the coming routes.
+- `ship/critical_paths.txt` and the same list in `PROJECT.md`: `services/backend/src/talk/**`, the folder of the coming routes. Because of these two files a person has to merge this pull request.
 
 ## Who has to follow
 - Server (S6a0): `http.ts` and `logging.ts` take the five words from here.
@@ -21,7 +21,7 @@ Nothing yet. It fixes the words in which the app and the server will talk about 
 `t041-s6-design.md` revision 5 (D-464, D-467), checked before this was written; D-407, D-409, D-430, D-449, D-470.
 
 ## Tests
-- `talk.test.ts`: each stage refuses for the new fact with its own reason and in its place; exactly five words, and none of the server's own reasons is among them; the three states and nothing else.
+- `talk.test.ts`: each stage refuses for the new fact with its own reason, and in the order of the list when several things are wrong; exactly five words, and none of the server's own reasons is among them; the three states and nothing else.
 - `contracts.test.ts`: both events parse in both versions; the list of event types matches the schema.
 - App `unknownFields.test.ts`: both events with unknown extra keys.
 
