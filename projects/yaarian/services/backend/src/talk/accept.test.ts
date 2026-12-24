@@ -335,6 +335,20 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
     expect((await saying.promise).json()).toEqual({ error: "conflict" });
   });
 
+  it("answers 404 when the request is deleted between the plain read and the row lock", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    const client = await suite.pool.connect();
+    await client.query("BEGIN");
+    await client.query("DELETE FROM talk_requests WHERE id = $1", [id]);
+    const role = s.role("yes");
+    const saying = await s.park(role, () => yes(b!, id, role));
+    await client.query("COMMIT");
+    client.release();
+    const reply = await saying.promise;
+    expect([reply.statusCode, reply.json()]).toEqual([404, { error: "not_found" }]);
+  });
+
   it("answers a second yes that waited for the row with the same call", async () => {
     const [a, b] = await people(2);
     const id = await stored(a!, b!);

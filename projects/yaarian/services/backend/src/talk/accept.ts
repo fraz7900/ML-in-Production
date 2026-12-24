@@ -23,7 +23,9 @@ async function acceptWithinKeys(db: PoolClient, deliver: Deliver, services: Serv
   session: Session): Promise<CallRow | undefined> {
   const me = session.accountId;
   await lockPairKeys(db, [requester, me], "shared");
-  const row = (await one<TalkRow>(db, "SELECT * FROM talk_requests WHERE id = $1 FOR UPDATE", [id]))!;
+  const row = await one<TalkRow>(db, "SELECT * FROM talk_requests WHERE id = $1 FOR UPDATE", [id]);
+  // An ended request is deleted after a while (S6f): gone since the plain read, it answers like an unknown id.
+  if (!row) throw new HttpError(404, "not_found");
   if (row.status === "accepted") return undefined;
   if (row.status !== "pending") throw notPending();
   const accept = { requester, me, tokenHash: session.tokenHash, language: row.language, requestId: id };
