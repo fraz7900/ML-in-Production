@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5234068e3f5cd18da427712836ce3b3ada88018f",
+  "base": "d93201ceabee3470bb2615f02e6b9ab47bbffa11",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "bf815264-cc52-4c43-9b09-de4ce24baf39"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.ts"
+  ],
+  "written_at": "2026-12-24T19:16:02.205414+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6a2, d93201ce..5234068e, fresh Opus round 1: 0 BLOCKER, 0 MAJOR, 6 MINOR. The code does what sections 2, 3, 5 and 10 of the design ask. Tried through the real routes: a held request gives its recipient the same 404 as an unknown id and is missing from the list, also when both ask each other and after a block; median time of the 404 over 750 calls each: 1.300 ms held, 1.291 ms unknown. The reads work on a connection that is read-only, and answered in 3 to 24 ms while another transaction held the request, both accounts, the sessions and the switch, and a create waited behind it. With 80 000 old requests and 16 000 ended calls the list took 0.1 ms and one request 0.5 ms in the database. The six findings: the list has no upper bound (2004), and five faults or groups of faults that the tests let through (2001, 2002, 2003, 2005, 2006); the code itself is right in those five.",
+    "findings": [
+      {
+        "id": "F-T-041-2001",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/reads.test.ts",
+        "line": 95,
+        "title": "No test reads somebody else's request that was shown, accepted or ended",
+        "evidence": "[ordinary mistake] The code is right: a stranger gets 404. But the only test with a stranger (line 101) uses a held request. With the condition in `single` widened to `(${MINE} OR NOT r.held)`, any signed-in person who has an id reads who asked whom, and reads.test.ts, facts.test.ts and routes.test.ts stay green (93 passed). The same for a stranger let in to accepted requests only, or to ended ones only. The list has such a test (line 126), for pending requests. Point 2 of the brief asks for the 404 for a stranger, and the PR text names 'anybody reading by id' as a fault that turned red; that holds for held requests only. Repair: in the test of line 108, which already goes through every stored state, let a third person read each id and expect the 404; the same for the running and the ended call of line 132.",
+        "test": "data/t041-s6a2-opus-r1/run-faults.mjs with single-stranger-unheld, single-id-any-viewer-accepted, single-any-viewer-closed: 93 passed each",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2002",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/reads.test.ts",
+        "line": 144,
+        "title": "Nothing holds 'no write, no lock' for the reads",
+        "evidence": "[ordinary mistake] The code is right: all three reads give 200 on a connection with default_transaction_read_only = on, for both people. But with `FOR SHARE OF r` added to the read of one request, or an account row lock added to the own state, the three talk test files stay green (93 passed each). The lock scan reports the account row lock in the form tried, but not a FOR SHARE or FOR UPDATE on talk_requests in reads.ts, and not an UPDATE of talk_requests there. The app reads every 10 s while somebody waits, so a read with a row lock would wait behind an accept, and a create would wait behind reads. Repair: one test that runs the three reads on a role whose connections are read-only; Postgres then refuses both a row lock and a write.",
+        "test": "data/t041-s6a2-opus-r1/run-faults.mjs with list-lock, own-lock; scan.test.ts; probe.test.ts P1 is the proposed test and passes",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2003",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/reads.test.ts",
+        "line": 50,
+        "title": "The twin test wipes out the times, so a held request with another length passes",
+        "evidence": "[ordinary mistake] The code is right: the length is the same. `bare` replaces every time by the word 'time'. A create that gives held requests 30 s instead of the configured length, or a view that shows `expiresAt` 5 s earlier for a held one, leaves all 93 tests green. The asker could read off from `expiresAt` minus `createdAt` that the request was held, and the app counts exactly this difference (design section 3, comment on TALK_REQUEST_TTL_SECONDS in talk.ts). The test's own promise is 'everything the asker reads is the same'. Repair: let `bare` keep the difference of the two times of each request.",
+        "test": "data/t041-s6a2-opus-r1/run-faults.mjs with held-shorter, view-held-shorter: 93 passed each",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2004",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/reads.ts",
+        "line": 18,
+        "title": "The list has no upper bound of its own",
+        "evidence": "[missing context] The lists of friend requests, friends and messages use LIST_LIMIT (200) and `listResponse` (http.ts:9-13); this one has neither. In normal running the rules bound it: one own request, five shown ones, one accepted. The five count only requests whose time is not over, while the list shows every one that is stored as `pending`. So it grows as long as nothing stores the end: today always (the sweep is S6b1), later while the sweep fails. Put in by SQL: 1000 run-out requests to one person gave 1000 items and 282 011 bytes in one reply. Nobody can reach this today, because practice calls are off, and each asker can have one pending request only. Repair: LIMIT and `listResponse` as in friends.ts:181. Mind the order: with the oldest first a plain LIMIT would cut off the newest, which are the ones that are still open, and the accepted one; so take the newest and turn them round, or leave the accepted one outside the limit. It fits into S6b1 with the sweep.",
+        "test": "data/t041-s6a2-opus-r1/probe.test.ts P7",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2005",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/reads.test.ts",
+        "line": 154,
+        "title": "No test for a badly formed id, nor that the sign-in comes before it",
+        "evidence": "[ordinary mistake] The code is right: seven badly formed ids gave the person asked by a held request and a stranger the same 400, and 401 without a sign-in; a broken percent sequence gives 400 before the route, to everybody. But without the check of the id, and with the check put before the sign-in, all 93 tests stay green. Neither gives a held request away; the replies would only leave the order of design section 5 (400 for a wrong form, 401 first as everywhere). Repair: one test with a wrong id, with and without a sign-in.",
+        "test": "data/t041-s6a2-opus-r1/run-faults.mjs with single-id-first, single-no-id-check: 93 passed each; probe.test.ts P4",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2006",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/facts.ts",
+        "line": 80,
+        "title": "No test keeps the switch of the other kind (`open`) apart from the one for practice",
+        "evidence": "[ordinary mistake] The code is right: it reads the row 'practice'. With `SELECT bool_or(enabled) FROM call_kind_switches` instead, so that switching `open` on would open practice calls too, reads.test.ts, facts.test.ts and routes.test.ts stay green (93 passed). The text comes from S6a1a and was only moved here, but since this slice the own state stands on it as well. The bar of the other kind is held by a test in facts.test.ts. Repair: in the last test of reads.test.ts, switch `open` on while `practice` is off and expect `practice_off`.",
+        "test": "data/t041-s6a2-opus-r1/run-faults.mjs with own-switch-kind: 93 passed",
+        "decision": null
+      }
+    ]
+  }
+}

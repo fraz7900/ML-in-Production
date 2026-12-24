@@ -1,0 +1,6 @@
+{
+  "held-shorter": { "file": "talk/routes.ts", "from": "config.TALK_REQUEST_TTL_SECONDS, decision.kind === \"held\"]", "to": "decision.kind === \"held\" ? 30 : config.TALK_REQUEST_TTL_SECONDS, decision.kind === \"held\"]" },
+  "view-held-shorter": { "file": "talk/view.ts", "from": "expiresAt: row.expires_at.toISOString()", "to": "expiresAt: new Date(row.expires_at.getTime() - (row.held ? 5000 : 0)).toISOString()" },
+  "list-ended-an-hour": { "file": "talk/reads.ts", "from": "WHERE r.status = 'pending' AND ${MINE}", "to": "WHERE (r.status = 'pending' OR (r.status = 'cancelled' AND r.requester = $1)) AND ${MINE}" },
+  "own-suspended-word": { "file": "talk/facts.ts", "from": "if (!kindEnabled || own.restricted) return", "to": "if (own.restricted && kindEnabled && false) return refuse(\"practice_off\"); if (!kindEnabled || own.restricted) return" }
+}
