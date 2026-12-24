@@ -719,9 +719,15 @@ describe("v2 consent offer and confirmation", () => {
 });
 
 describe("signaling and push", () => {
+  const talkRequest = {
+    id: id("treq", "t"), kind: "practice", requester: alice, recipient: bob, language: "ur", promptId: "practice_short",
+    status: "pending", createdAt: "2026-12-23T10:00:00.000Z", expiresAt: "2026-12-23T10:01:00.000Z",
+  };
   const events = [
     { ...env, type: "friend.request.received", request: friendRequest },
     { ...env, type: "friend.request.updated", request: { ...friendRequest, status: "accepted" } },
+    { ...env, type: "talk.request.received", request: talkRequest },
+    { ...env, type: "talk.request.updated", request: { ...talkRequest, status: "closed" } },
     { ...env, type: "chat.message", message: chatMessage },
     { ...env, type: "consent.updated", state: consentProjection },
     { ...env, type: "call_settings.updated", settings: { receiveCalls: true, quietHours: null, revision: 3 } },

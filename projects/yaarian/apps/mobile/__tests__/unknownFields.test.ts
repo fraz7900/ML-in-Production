@@ -173,6 +173,10 @@ const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
 const callEvent = (type: string) => ({ event: { type, callId: CALL_ID } });
+const talkRequest = {
+  id: `treq_${"T".repeat(22)}`, kind: "practice", requester: FRIEND, recipient: ME, language: "ur", promptId: "practice_short",
+  status: "pending", createdAt: "2026-12-16T12:00:00.000Z", expiresAt: "2026-12-16T12:01:00.000Z",
+};
 
 interface EventCase {
   event: Node;
@@ -182,6 +186,8 @@ interface EventCase {
 const EVENTS: Record<string, EventCase> = {
   "friend.request.received": { event: { type: "friend.request.received", request } },
   "friend.request.updated": { event: { type: "friend.request.updated", request } },
+  "talk.request.received": { event: { type: "talk.request.received", request: talkRequest } },
+  "talk.request.updated": { event: { type: "talk.request.updated", request: { ...talkRequest, status: "closed" } } },
   "chat.message": { event: { type: "chat.message", message } },
   "consent.updated": { event: { type: "consent.updated", state: consent }, optional: ["state.revision"] },
   "call_settings.updated": { event: { type: "call_settings.updated", settings }, optional: ["settings.revision"] },

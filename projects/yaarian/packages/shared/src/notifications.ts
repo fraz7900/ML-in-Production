@@ -19,7 +19,10 @@ export const StandardPushPayload = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("consent.mutual"), friendshipId: FriendshipId }),
   z.strictObject({ kind: z.literal("chat.message"), friendshipId: FriendshipId }),
   z.strictObject({ kind: z.literal("call.missed"), friendshipId: FriendshipId }),
-  /** A request to practise from someone who may not be a friend (T-041). Ordinary push only, and only the request id. */
+  /**
+   * A request to practise from someone who may not be a friend (T-041). Ordinary push only, and only the request id. Not used
+   * in the first version (D-409).
+   */
   z.strictObject({ kind: z.literal("talk.request.received"), requestId: TalkRequestId }),
 ]);
 export type StandardPushPayload = z.infer<typeof StandardPushPayload>;
