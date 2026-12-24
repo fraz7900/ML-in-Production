@@ -78,18 +78,20 @@ type Limits = Pick<Config, "TALK_REQUESTS_PER_DAY" | "TALK_REQUESTS_PER_PERSON_P
 const restricted = (who: string) => `EXISTS (SELECT 1 FROM call_kind_restrictions, t WHERE account_id = ${who}
   AND kind = 'practice' AND (restricted_until IS NULL OR restricted_until > t.now))`;
 const kindEnabledSql = "COALESCE((SELECT enabled FROM call_kind_switches WHERE kind = 'practice'), false)";
-const confirmedSql = "email_confirmed_at IS NOT NULL";
+// The one read of this column here, in the one form that its guard test allows.
+const confirmedColumn = "email_confirmed_at IS NOT NULL AS confirmed";
 /** The facts of `ownBar` alone, for the account `who`, under the same names as `OwnState` has them. */
 export const ownBarSql = (who: string) => `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now)
   SELECT ${kindEnabledSql} AS "kindEnabled", ${restricted(who)} AS restricted,
-    COALESCE((SELECT ${confirmedSql} FROM accounts WHERE id = ${who}), false) AS "emailConfirmed" FROM t`;
+    COALESCE((SELECT confirmed FROM (SELECT ${confirmedColumn} FROM accounts WHERE id = ${who}) AS a), false)
+      AS "emailConfirmed" FROM t`;
 const inLiveCall =(who: string) => `EXISTS (SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND ${who} IN (caller, callee))`;
 const open = "status = 'pending' AND expires_at > t.now";
 
 // $1 the asker, $2 the person asked, $3 the asker's token hash, $4 the language, $5 the prompt, $6 the key.
 // An unknown `$2` reads as a person with nothing wrong that the asker cannot reach.
 export const FACTS_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now),
-  people AS (SELECT *, ${confirmedSql} AS confirmed FROM accounts WHERE id IN ($1, $2)),
+  people AS (SELECT *, ${confirmedColumn} FROM accounts WHERE id IN ($1, $2)),
   me AS (SELECT * FROM people WHERE id = $1),
   them AS (SELECT * FROM people WHERE id = $2),
   sent AS (SELECT r.recipient, r.status FROM talk_requests r, t WHERE r.created_at > t.now - interval '24 hours'
