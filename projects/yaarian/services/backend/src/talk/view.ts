@@ -30,9 +30,10 @@ export function talkView(row: TalkRow): TalkRequest {
   });
 }
 
-// To both, but never to the recipient of a held request.
-export function talkUpdated(deliver: Deliver, delivery: Delivery, row: TalkRow): void {
+// To both, but never to the recipient of a held request, nor to an account that is being closed.
+export function talkUpdated(deliver: Deliver, delivery: Delivery, row: TalkRow, closed?: string): void {
   const request = talkView(row);
-  deliver(row.held ? [row.requester] : [row.requester, row.recipient],
+  const told = row.held ? [row.requester] : [row.requester, row.recipient];
+  deliver(told.filter((account) => account !== closed),
     (account) => delivery.event([account], { type: "talk.request.updated", request }));
 }

@@ -11,6 +11,7 @@ import { change } from "../delivery.js";
 import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
 import type { Services } from "../services.js";
+import { endTalkRequestsBetween } from "../talk/end.js";
 
 export async function preserveReport(pool: Pool, id: string): Promise<boolean> {
   const result = await pool.query(`
@@ -54,12 +55,8 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
         WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL RETURNING id
       `, orderedPair(me, other));
       await db.query("DELETE FROM consents WHERE friendship_id = ANY($1)", [removed.rows.map((row) => row.id)]);
-      // Open talk requests of the pair end before its calls; closed_at may not lie before created_at.
-      await db.query(`
-        UPDATE talk_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'withdrawn_block' END,
-          closed_at = GREATEST(clock_timestamp(), created_at)
-        WHERE status = 'pending' AND ((requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1))
-      `, [me, other]);
+      // Open talk requests of the pair end before its calls, by id (T-041 S6b2).
+      await endTalkRequestsBetween(db, deliver, delivery, me, other);
       // A held row is skipped (T-041 S5c2): its holder, a room repair for one, may keep it long. The block is stored all the
       // same, and the loop of calls/must-end.ts ends the call.
       const calls = await db.query<CallRow>(`

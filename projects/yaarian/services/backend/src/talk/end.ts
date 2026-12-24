@@ -1,10 +1,11 @@
-// T-041 S6b1 (design sections 5, 9 "Locks" and 10): how a request ends without a call. "Not now", cancel, and the sweep
-// for what has run out or can no longer lead to a call. Every end is written once and told after the COMMIT.
+// T-041 S6b1 and S6b2 (design sections 5, 9 "Locks" and 10): how a request ends without a call. "Not now", cancel, the sweep
+// for what has run out or can no longer lead to a call, a block and a closed account. Every end is written once and told
+// after the COMMIT.
 import type { TalkRequest } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { lockPairKeys, one } from "../db.js";
-import { change, type Deliver } from "../delivery.js";
+import { change, type Deliver, type Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
 import { talkUpdated, talkView, type TalkRow } from "./view.js";
@@ -53,6 +54,25 @@ export async function endTalkRequest(db: PoolClient, deliver: Deliver, { deliver
   // Its time is over: that end is stored and committed, and the action is refused.
   if (at!.over) throw new HttpError(409, "conflict", true);
   return talkView(ended!);
+}
+
+// A block and a closing end every open request they meet. They wait for a row that another writes, and take theirs in id
+// order, as the create does, so that no two of them can each hold a row that the other wants.
+const endOpen = (where: string, status: "withdrawn_block" | "withdrawn_closed") => `WITH open AS (
+    SELECT id FROM talk_requests WHERE status = 'pending' AND (${where}) ORDER BY id FOR UPDATE)
+  UPDATE talk_requests r SET status = CASE WHEN r.expires_at <= clock_timestamp() THEN 'expired' ELSE '${status}' END,
+    closed_at = GREATEST(clock_timestamp(), r.created_at) FROM open WHERE r.id = open.id RETURNING r.*`;
+const BETWEEN_SQL = endOpen("(requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1)", "withdrawn_block");
+const OF_SQL = endOpen("requester = $1 OR recipient = $1", "withdrawn_closed");
+
+/** For a block. The caller holds the pair key exclusive, so no request of the two is being made. */
+export async function endTalkRequestsBetween(db: PoolClient, deliver: Deliver, delivery: Delivery, a: string, b: string) {
+  for (const row of (await db.query<TalkRow>(BETWEEN_SQL, [a, b])).rows) talkUpdated(deliver, delivery, row);
+}
+
+/** For a closing, which holds the account key exclusive. The closed account is told nothing. */
+export async function endTalkRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string) {
+  for (const row of (await db.query<TalkRow>(OF_SQL, [id])).rows) talkUpdated(deliver, delivery, row, id);
 }
 
 // One statement that waits for nobody: a locked row comes again a second later. A request whose time is over is `expired`.
