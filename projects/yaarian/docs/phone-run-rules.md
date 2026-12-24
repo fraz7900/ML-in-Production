@@ -2,7 +2,7 @@
 
 **Whatever a rule forbids, or was not seen, has a line that begins with "!!": a good run should have none.** First look at those lines and at the line "looked until" of each phone: a good value that was last seen long before the tap says nothing about the end. A "!!" line is not FAIL by itself, but no rule it touches is passed until you can say why.
 
-**A run whose first line says DOES NOT COUNT is repeated; do not judge it.** A clock set and set back between two of the program's looks at it is not noticed.
+**A run whose first line says DOES NOT COUNT is repeated; do not judge it.** Not noticed: a phone's clock that is set and set back between two answers, or set after the last answer that the phone gave (its cable was out).
 
 Each reader works alone; `npx tsx scripts/phone-call-test.ts --show <file>` prints a record's numbers. The result below the table is only a hint.
 

@@ -49,7 +49,8 @@ export interface ReadLine { stamp: number; arrived: number; line: HarnessLine }
  * line with an answer of the phone's clock before and after it (by that clock), at most 60 s apart. It is widened
  * by what a clock may drift between the two. The log stamps a line at or after the event, so how much later than
  * the fastest line of the same app start (stamp minus `t`) widens the early end too. The recorder calls this only
- * for a run in which no clock was seen to be set; a clock set AND set back between two answers is not noticed.
+ * for a run in which no clock was seen to be set. Not noticed: a phone's clock that is set and set back between
+ * two answers, or set after the last answer that the phone gave (its cable was out).
  */
 export function lineSpans(lines: readonly ReadLine[], samples: readonly ClockSample[]): Array<Span | null> {
   let start = 0;
