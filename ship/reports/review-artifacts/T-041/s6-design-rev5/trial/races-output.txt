@@ -1,0 +1,72 @@
+schema suite_ws1c0jiyjkhi0mrnynsjnsnc (dropped by this name at the end; also by hand after a killed run)
+
+(+) the sweep
+ok   100 run-out rows in one pass, 20 passes middle 16.4 ms, longest 68.1 ms
+ok   beside a create that holds its rows the sweep does not wait 6.9 ms
+     (6.9 s)
+
+(a) F-T-041-1281: three creates in a circle over three old rows
+ok   revision 4 deadlocks (old rows shown) ["40P01","conflict","conflict"]
+ok   revision 5 does not: all three are made (old rows shown) ["shown","shown","shown"]
+ok   revision 4 deadlocks (old rows held) ["conflict","40P01","conflict"]
+ok   revision 5 does not: all three are made (old rows held) ["shown","shown","shown"]
+     rev4 100 rounds, not forced: [["shown",300]]
+     keys 100 rounds, not forced: [["shown",300]]
+ok   revision 5 at full speed: every create is made 100 rounds, not forced: [["shown",300]]
+ok   the mutant without the fixed order of the two keys deadlocks in round 1
+     (16.6 s)
+
+(b) F-T-041-1282: something changes while the create waits
+ok   rev4, behind a sweep, the switch goes off: still made as if nothing had changed shown
+ok   keys, behind a sweep, the switch goes off: still made as if nothing had changed shown
+ok   rev5, behind a sweep, the switch goes off: practice_off practice_off
+ok   rev4, behind a sweep, A signs out (DELETE /v1/session): still made as if nothing had changed shown
+ok   keys, behind a sweep, A signs out (DELETE /v1/session): still made as if nothing had changed shown
+ok   rev5, behind a sweep, A signs out (DELETE /v1/session): unauthorized unauthorized
+ok   rev4, behind a sweep, B switches receiving off: still made as if nothing had changed shown
+ok   keys, behind a sweep, B switches receiving off: still made as if nothing had changed shown
+ok   rev5, behind a sweep, B switches receiving off: held held
+ok   rev4, behind a sweep, A is barred: still made as if nothing had changed shown
+ok   keys, behind a sweep, A is barred: still made as if nothing had changed shown
+ok   rev5, behind a sweep, A is barred: practice_off practice_off
+ok   rev4, behind a cancel, the switch goes off: still made as if nothing had changed shown
+ok   keys, behind a cancel, the switch goes off: still made as if nothing had changed shown
+ok   rev5, behind a cancel, the switch goes off: practice_off practice_off
+ok   rev4, behind a cancel, A signs out (DELETE /v1/session): still made as if nothing had changed shown
+ok   keys, behind a cancel, A signs out (DELETE /v1/session): still made as if nothing had changed shown
+ok   rev5, behind a cancel, A signs out (DELETE /v1/session): unauthorized unauthorized
+ok   rev4, behind a cancel, B switches receiving off: still made as if nothing had changed shown
+ok   keys, behind a cancel, B switches receiving off: still made as if nothing had changed shown
+ok   rev5, behind a cancel, B switches receiving off: held held
+ok   rev4, behind a cancel, A is barred: still made as if nothing had changed shown
+ok   keys, behind a cancel, A is barred: still made as if nothing had changed shown
+ok   rev5, behind a cancel, A is barred: practice_off practice_off
+ok   rev5, behind the other key, the switch goes off: practice_off practice_off
+ok   rev5, behind the other key, A signs out (DELETE /v1/session): unauthorized unauthorized
+ok   rev5, behind the other key, B switches receiving off: held held
+ok   rev5, behind the other key, A is barred: practice_off practice_off
+ok   rev5, the sweep rolls back: made, and the old row is expired 
+     (1.0 s)
+
+(+) somebody keeps A's old row for 3 s
+ok   A gets 503 after 2 s; another asker of B waits no longer than that; a pair beside them does not wait {"mine":["503",2004],"other":["shown",2030],"free":["shown",39]}
+ok   1.2 s for B's key and then A's old row: 503 after 2 s in all, not after 3.2 s ["503",2004]
+     (6.6 s)
+
+(c) F-T-041-1283: the limits, two at once
+ok   rev4: 19 sent, two more at once, the first cancelled: 21, one too many 21 ["shown","shown"]
+ok   rev4: 29 shown today, two askers at once: 31, one too many 31 ["shown","shown"]
+ok   rev4: four open, two askers at once: 6, one too many 6 ["shown","shown"]
+ok   rev5: 19 sent, two more at once, the first cancelled: 20 20 ["conflict","shown"]
+ok   rev5: 29 shown today, two askers at once: 30 30 ["held","shown"]
+ok   rev5: four open, two askers at once: 5 5 ["held","shown"]
+ok   rev5: the same key twice at once: one request, two answers with the same id [false,true]
+     (0.5 s)
+
+(+) F-T-041-1288: an accept that waits past the end of the request
+ok   run out AND switched off during the wait: conflict, stored as expired {"refused":"conflict"} expired
+ok   600 accepts around the last moment: no error, both outcomes, call and request have one time {"call":355,"over":245,"error":0}
+     (8.4 s)
+
+PostgreSQL's own refusals in the whole run: [["40P01",3],["57014",2]]
+ALL AS EXPECTED

@@ -1,0 +1,39 @@
+schema suite_rf6jxnysanlco2vc64_fuvla (dropped by this name at the end; also by hand after a killed run)
+rev5: 300 rounds in 65.8 s
+     accept: busy 250
+     accept: conflict 2211
+     accept: done 478
+     accept: not_available 47
+     accept: unauthorized 36
+     block: 204 595
+     block: 503 5
+     cancel: conflict 295
+     cancel: done 139
+     closing: 201 300
+     create: conflict 1230
+     create: day_limit 37
+     create: held 397
+     create: not_available 67
+     create: person_limit 99
+     create: shown 1778
+     create: unauthorized 292
+     friend's call: 201 266
+     friend's call: 409 34
+     friend's yes: 200 266
+     hang-up: 200 349
+     hang-up: 401 3
+     hang-up: 503 40
+     must-end: done 300
+     not now: conflict 313
+     not now: done 140
+     ring sweep: done 300
+     rooms cleaned: done 300
+     rooms made: done 300
+     sign-out: 204 300
+     suspended: done 300
+     sweep: done 600
+     PostgreSQL's own refusals: []
+ok   no deadlock (40P01) and no statement ran out of time (57014) 
+ok   nothing failed, no 500, and no insert waited or met a row 
+ok   what must never be, looked at after every round []
+ALL AS EXPECTED
