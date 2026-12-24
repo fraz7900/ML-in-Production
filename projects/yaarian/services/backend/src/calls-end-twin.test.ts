@@ -163,9 +163,22 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
       });
       expect(itself.events.map((event) => event.type)).toEqual(["call.expired"]);
       expect(itself.pushes).toEqual(byCaller ? [{ kind: "call.missed", friendshipId: "<friendship>" }] : []);
-      // The row is held until the block waits for it, so the ring sweep cannot take it first.
-      const blocked = await record(app, setup, byCaller, (actor, them, call) => succeeds(
-        app.people.whileHeld((db) => app.people.ringOut(db, call.id), () => app.people.block(actor, them))));
+      // The ring runs out uncommitted and the block is answered before the commit: it sees a ring that is still on and skips
+      // its held row (S5c2). The order needs no loop and no timer (F-T-041-1742, 1761); the ring sweep or the loop then ends it.
+      const blocked = await record(app, setup, byCaller, async (actor, them, call) => {
+        const holder = await suite.pool.connect();
+        try {
+          await holder.query("BEGIN");
+          await app.people.ringOut(holder, call.id);
+          await succeeds(app.people.block(actor, them));
+          expect(await state(call.id)).toBe("ringing");
+          await holder.query("COMMIT");
+        } finally {
+          await holder.query("ROLLBACK");
+          holder.release();
+        }
+        await expect.poll(() => state(call.id), { timeout: 5_000 }).toBe("expired");
+      });
       expect(blocked).toStrictEqual(itself);
     });
 });

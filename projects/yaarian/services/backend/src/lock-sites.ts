@@ -202,12 +202,15 @@ function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ te
 // F-T-041-661: the literal is read as written in the source, so a continued line is joined and `\t` is white space first.
 // F-T-041-1602, 1623: a line is continued only after an odd number of backslashes.
 const stripSqlComments = (sql: string) => sql.replace(/(?<!\\)((?:\\\\)*)\\\r?\n/g, "$1").replace(/\\t/g, " ")
-  .replace(/\\[nr]/g, "\n").replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
+  // F-T-041-1722: `\\n` in the source is a backslash and a letter in the SQL, no line break.
+  .replace(/(?<!\\)((?:\\\\)*)\\[nr]/g, "$1\n").replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
 
 // F-T-041-1621, 1622: the text on which S0-12b counts brackets, as long as `sql`. Dollar-quoted text is blanked (`$${` is a
 // numbered parameter, not the start of it) and an escaped quote loses its backslash. Nothing is removed from what is judged.
+// An ordinary quoted value is stepped over, so that two `'$$'` do not pair up (F-T-041-1521).
 const forBrackets = (sql: string) => sql
-  .replace(/\$([A-Za-z_]\w*)?\$(?!\{)[\s\S]*?\$\1\$/g, (quoted) => " ".repeat(quoted.length))
+  .replace(/('(?:[^']|'')*')|\$([A-Za-z_]\w*)?\$(?!\{)[\s\S]*?\$\2\$/g,
+    (quoted: string, value?: string) => value ?? " ".repeat(quoted.length))
   .replace(/\\(?=['`])/g, " ");
 
 // F-T-029-2721: what S5d-2 refuses on a literal that names accounts, without reading any table. LOCK BOTH is never SQL.
@@ -676,7 +679,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // it, whichever comes first.
   // Known text-scan limits (D-207, F-T-041-405): SET (state, ...) =, MERGE INTO calls, state of another table, tautologies (state = state, OR true),
   // a WHERE inside a subquery of the SET part before `state =`, a comment mark inside an SQL string value, white space written
-  // as another escape (`\x09`, `\u0009`), and the words `UPDATE calls SET` inside an SQL value, which end the statement there.
+  // as another escape (`\x09`, `\u0009`), the words `UPDATE calls SET` inside an SQL value, which end the statement there, and
+  // an E-string with an escaped apostrophe (`E'it\\'s)'`), whose bracket counts as SQL (F-T-041-1721).
   if (!legacyFixture) {
     const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
     const hasStatePredicate = (text: string) => {

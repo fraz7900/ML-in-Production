@@ -150,6 +150,20 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     await status(call.caller, "suspended");
     await pass(hooked("FOR UPDATE", async () => { await blocked(call.callee, call.caller); await status(call.caller, "active"); }));
     expect(await row(call)).toEqual({ state: "ended", end_kind: "blocked" });
+    // The person too: a ring shows who it is now. On the app's own pool, since another one delivers no event; the change
+    // comes right after the list.
+    const ring = await people.friendCall("ringing");
+    await status(ring.caller, "suspended");
+    const query = suite.pool.query.bind(suite.pool) as (...args: unknown[]) => Promise<unknown>;
+    const spy = vi.spyOn(suite.pool, "query").mockImplementationOnce((async (...args: unknown[]) => {
+      const listed = await query(...args);
+      await status(ring.callee, "suspended");
+      await status(ring.caller, "active");
+      return listed;
+    }) as never);
+    try { await pass(); } finally { spy.mockRestore(); }
+    expect((await row(ring)).state).toBe("declined");
+    await expect.poll(() => told(ring)).toEqual(["callee call.declined", "caller call.declined"]);
   });
 
   it("a call that ended after the list is left alone", async () => {
@@ -207,23 +221,115 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     expect((await row(bad)).state).toBe("ended");
   });
 
-  it("25 calls that fail do not keep a 26th out, and the list starts again at the end", async () => {
+  // More calls than one page of the list: their ids in the list's order, and which of them still live.
+  const many = async (count: number) => {
     const calls: TestCall[] = [];
-    for (let n = 0; n < 26; n++) calls.push(await people.practiceCall());
-    await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = ANY($1)", [calls.map((call) => call.caller.accountId)]);
+    for (let n = 0; n < count; n++) calls.push(await people.practiceCall());
     const ids = (await suite.pool.query<{ id: string }>("SELECT id FROM calls WHERE id = ANY($1) ORDER BY id",
       [calls.map((call) => call.id)])).rows.map((found) => found.id);
     const live = async () => (await suite.pool.query<{ id: string }>("SELECT id FROM calls WHERE id = ANY($1) AND state = 'accepted' ORDER BY id",
       [ids])).rows.map((found) => found.id);
+    const suspend = () => suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = ANY($1)",
+      [calls.map((call) => call.caller.accountId)]);
+    return { ids, live, suspend };
+  };
+  // The loop's pool. It counts its lists, its connections and the most it held at once; once `down`, every use fails.
+  function watched(released: (connects: number) => void = () => undefined) {
+    const seen = { lists: 0, connects: 0, most: 0, down: false };
+    let held = 0;
+    const take = () => {
+      if (seen.down) throw new Error("database down");
+      seen.most = Math.max(seen.most, ++held);
+    };
+    const pool = { query: async (text: string, values: unknown[]) => {
+      seen.lists++;
+      take();
+      try { return await suite.pool.query(text, values); } finally { held--; }
+    }, connect: async () => {
+      take();
+      seen.connects++;
+      const client = await suite.pool.connect();
+      return Object.assign(Object.create(client) as PoolClient, { query: client.query.bind(client),
+        release: () => { held--; client.release(); released(seen.connects); } });
+    } } as unknown as Pool;
+    return { pool, seen };
+  }
+
+  it("one pass ends 51 calls, over three pages, with one connection at a time", async () => {
+    const { live } = await many(51);
+    await practiceSwitch(false);
+    const { pool, seen } = watched();
+    await pass(pool);
+    expect(await live()).toEqual([]);
+    expect(seen.most).toBe(1);
+  });
+
+  it("a failing call and a held row are tried once in a pass and keep nobody out", async () => {
+    const { ids, live, suspend } = await many(27);
+    await suspend();
+    const repair = await failing([ids[0]!]);
+    const client = await suite.pool.connect();
+    const { pool, seen } = watched();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [ids[24]]); // the last of the first page
+      await expect(pass(pool)).rejects.toThrow("failing");
+      expect([await live(), seen.connects]).toEqual([[ids[0], ids[24]], 27]);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+      await repair();
+    }
+    await pass();
+    expect(await live()).toEqual([]);
+  });
+
+  it("25 calls that fail do not keep a 26th out of their pass, and the next pass starts at the beginning", async () => {
+    const { ids, live, suspend } = await many(26);
+    await suspend();
     const repair = await failing(ids.slice(0, 25));
     const next = passes();
     await expect(next()).rejects.toThrow();
-    expect(await live()).toEqual(ids);
-    await next();
     expect(await live()).toEqual(ids.slice(0, 25));
     await repair();
     await next();
     expect(await live()).toEqual([]);
+  });
+
+  it.each([
+    ["a stop", (stop: AbortController) => stop.abort(), "fulfilled"],
+    ["a database that is down", (_stop: AbortController, seen: { down: boolean }) => { seen.down = true; }, "rejected"],
+  ] as const)("%s between two pages ends the pass with no further call", async (name, between, outcome) => {
+    const { ids, live, suspend } = await many(26);
+    await suspend();
+    const stop = new AbortController();
+    const { pool, seen } = watched((connects) => { if (connects === 25) between(stop, seen); });
+    const [result] = await Promise.allSettled([passes(pool, stop.signal)()]);
+    expect(result!.status).toBe(outcome);
+    expect([await live(), seen.connects, seen.lists]).toEqual([[ids[25]], 25, name === "a stop" ? 1 : 2]);
+    await pass();
+  });
+
+  // A pass may now take longer than the timer's interval.
+  it("never two passes at once: a tick during a pass begins none", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    let lists = 0;
+    let finish = () => {};
+    const held = new Promise<void>((resolve) => { finish = resolve; });
+    const loop = startMustEnd(services({ query: async () => { lists++; await held; return { rows: [] }; } } as unknown as Pool),
+      () => undefined);
+    try {
+      vi.advanceTimersByTime(9_000);
+      expect(lists).toBe(1);
+      finish();
+      await new Promise((resolve) => setImmediate(resolve));
+      vi.advanceTimersByTime(3_000);
+      expect(lists).toBe(2);
+    } finally {
+      finish();
+      await loop.close();
+      vi.useRealTimers();
+    }
   });
 
   // `later` must hold also where the usual expiry ends the call first.

@@ -26,6 +26,10 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
   let services: Services;
   // PostgreSQL's own refusal, whoever ran the statement: a request, a sweep or a clean-up.
   let deadlocks = 0;
+  // While `patient`, the loop waits 10 s for a lock: its own 250 ms would end the wait while a forced order is still being
+  // set up. A held row has its test in calls-must-end.
+  let patient = false;
+  let lengthened = 0;
   const events = vi.spyOn(Delivery.prototype, "event");
   // Two hundred accounts in a minute is more than the registration limit allows.
   const limit = vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
@@ -36,6 +40,12 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     pool.on("connect", (client) => {
       (client as unknown as { connection: NodeJS.EventEmitter }).connection
         .on("errorMessage", (message: { code?: string }) => { if (message.code === "40P01") deadlocks++; });
+      const query = client.query.bind(client) as (...args: unknown[]) => unknown;
+      client.query = ((request: { text?: string }, ...rest: unknown[]) => {
+        if (!patient || request.text !== "SET LOCAL lock_timeout = 250") return query(request, ...rest);
+        lengthened++;
+        return query({ ...request, text: "SET LOCAL lock_timeout = 10000" }, ...rest);
+      }) as typeof client.query;
     });
     const config = { ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60 };
     app = buildApp({ config, pool, redisPrefix: suite.redisPrefix, media: idleMedia });
@@ -106,6 +116,11 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
       expect(replies).toContain(reply);
       await after();
     }
+    await endedOnce(made);
+  }
+
+  // Each call is over, each of its two people heard it once, and there was no deadlock.
+  async function endedOnce(made: TestCall[]) {
     const ends = () => made.map((call) => events.mock.calls.filter(([, body]) => "callId" in body && body.callId === call.id
       && ENDS.includes(body.type)).flatMap(([accounts]) => accounts).sort());
     const once = made.map((call) => [call.caller.accountId, call.callee.accountId].sort());
@@ -260,5 +275,53 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     await cleaning;
     expect(await stored(call.id)).toEqual({ state: "ended", rooms: 0 });
     await toldOnce(call);
+  });
+
+  // Until `count` sessions wait for `pid`, directly or behind one another.
+  const queued = (pid: number, count: number) => expect.poll(async () => (await pool.query<{ n: number }>(`WITH RECURSIVE queue(pid)
+    AS (VALUES ($1::int) UNION SELECT a.pid FROM pg_stat_activity a, queue q WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+    SELECT count(*)::int - 1 AS n FROM queue`, [pid])).rows[0]!.n, { interval: 5, timeout: 5_000 }).toBe(count);
+
+  // Both orders, forced: the test holds the call row, and the two queue for it one after the other. A block that comes
+  // first does not queue.
+  it.each([
+    ["a hang-up that queues before the loop: the call ends as hangup", "a hang-up", "before", "hangup"],
+    ["a hang-up that queues after the loop: the call ends as staff", "a hang-up", "after", "staff"],
+    ["a block that comes before the loop skips the held row and is stored at once; the loop ends the call",
+      "a block", "before", "blocked"],
+    ["a block that queues after the loop: the call ends as staff", "a block", "after", "staff"],
+  ] as const)("%s", async (_title, name, place, endKind) => {
+    const { replies, other } = besideLoop.find((writer) => writer.name === name)!;
+    const call = await people.practiceCall();
+    await pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [call.caller.accountId]);
+    const loop = () => mustEndPasses(services, new AbortController().signal)();
+    const act = () => other(call).then((reply) => expect(replies).toContain(reply));
+    const holder = await pool.connect();
+    const started: Promise<unknown>[] = [];
+    lengthened = 0;
+    patient = true;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [call.id]);
+      const { pid } = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+      let waiting = 0;
+      for (const start of place === "before" ? [act, loop] : [loop, act]) {
+        const run = start();
+        started.push(run);
+        // A block that comes first skips the held row (S5c2): it is stored at once and leaves the call to the loop.
+        if (name === "a block" && place === "before" && start === act) await run;
+        else await queued(pid, ++waiting);
+      }
+      await holder.query("COMMIT");
+      await Promise.all(started);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+      await Promise.allSettled(started);
+      patient = false;
+    }
+    expect(lengthened).toBeGreaterThan(0);
+    expect((await pool.query("SELECT end_kind FROM calls WHERE id = $1", [call.id])).rows[0]).toEqual({ end_kind: endKind });
+    await endedOnce([call]);
   });
 });

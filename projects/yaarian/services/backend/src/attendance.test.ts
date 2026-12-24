@@ -379,7 +379,7 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     try {
       await maintained.ready();
       await holding(tableLock, [], async () => {
-        // A pass is under way, so the expired report below is left to a later one.
+        // The first pass has reached the locked table by now. If it still waits there, no later pass can delete the report below.
         await new Promise((resolve) => setTimeout(resolve, 1_500));
         const call = await practice();
         await sql(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)

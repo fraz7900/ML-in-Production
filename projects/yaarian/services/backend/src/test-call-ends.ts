@@ -18,11 +18,20 @@ let counter = 0;
 // the app does not ask by itself. Only after a 503 that took that wait, which uses up a registration's whole budget: the
 // 5 s less 1 s of slack, so more than 4 s. A quicker 503 has another reason and stays a failure (F-T-041-1541).
 const KEY_WAIT_MS = REGISTRATION_BUDGET_MS - 1_000;
+// How long the one request took that gave a reply, for an `ask` that makes more than one (F-T-041-1522).
+const took = new WeakMap<object, number>();
+export async function timed<T extends object>(request: () => PromiseLike<T>): Promise<T> {
+  const started = performance.now();
+  const reply = await request();
+  took.set(reply, performance.now() - started);
+  return reply;
+}
 export async function againOn503<T extends { statusCode: number }>(ask: () => PromiseLike<T>): Promise<T> {
   for (let asked = 1; ; asked++) {
     const started = performance.now();
     const reply = await ask();
-    if (reply.statusCode !== 503 || performance.now() - started <= KEY_WAIT_MS || asked > 3) return reply;
+    const waited = took.get(reply) ?? performance.now() - started;
+    if (reply.statusCode !== 503 || waited <= KEY_WAIT_MS || asked > 3) return reply;
   }
 }
 
@@ -100,10 +109,10 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
       [who.accountId, createHash("sha256").update(installId).digest("hex")]);
     const payload = { installId, handle, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true };
     return async () => {
-      const first = await send("POST", "/v1/accounts", undefined, payload);
+      const first = await timed(() => send("POST", "/v1/accounts", undefined, payload));
       const value = first.headers[EXISTING_ACCOUNT_HEADER.toLowerCase()];
-      return value === undefined ? first : app.inject({ method: "POST", url: "/v1/accounts", payload,
-        headers: { [CLOSE_ACCOUNT_HEADER]: String(value) } });
+      return value === undefined ? first : timed(() => app.inject({ method: "POST", url: "/v1/accounts", payload,
+        headers: { [CLOSE_ACCOUNT_HEADER]: String(value) } }));
     };
   };
   return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld, closing };

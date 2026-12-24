@@ -54,9 +54,10 @@ const WEBHOOK_HOST = "127.0.0.1";
 // The ring sweep runs beside the maintenance pass, not in it (F-T-041-401), on the maintenance pool (3 by default). Who draws
 // on it: the pass 1, this sweep 1, the notice jobs 2, the loop that ends what may not go on 1, the loop for abandoned calls 1
 // when its switch is on, join checks, the room sweep, and the webhook's own writes, above all the leaves. So more can be
-// wanted than there are. Design test 13 measured three as enough beside the two loops; the pool is measured once more
-// before calls are switched on (D-422). A sweep that gets no connection within 2.5 s (POOL_CHECKOUT_TIMEOUT_MS) fails, is
-// logged, and the next comes a second later.
+// wanted than there are: the first five of these alone can want 6 (F-T-041-1744). Whoever gets no connection within 2.5 s
+// (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it. The ring sweep comes again a second later. The loop that ends what may not
+// go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
+// test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
 
 function safeStatusCode(error: unknown): number {

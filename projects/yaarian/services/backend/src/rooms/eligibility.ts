@@ -132,7 +132,9 @@ export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason, re
 /**
  * A call that is over is refused before anything about the two people is read, whatever ended it: the same words, the same
  * statements and no waiting for the clean-up of its room (F-T-041-701, 821). A friend call's ring that ran out says so to
- * both, whatever happened between them afterwards; a block within the ring's time leaves the call in another state.
+ * both, whatever happened between them afterwards. A block within the ring's time ends the call in another state, except
+ * when it skipped a held row and the ring ran out before the loop got to it: that call is stored and answered as a ring
+ * that ran out, which gives nothing away (F-T-041-1743).
  */
 export function refuseEndedCall(call: CallRow): void {
   if (call.state === "ringing" || call.state === "accepted") return;
