@@ -6207,3 +6207,9 @@ six are the recommended options"). The operator's message, quoted:
 - The user's words, typed to the operator's session about 13:20 EST: "tell the orchestrator that my student thing would done in 48 hours", so about the afternoon of Dec 26. The operator had advised to wait with buying GitHub Pro. The user has not said that Pro was bought.
 - Until then no checks are expected and no pull request is opened; P1 (8f278eb6) and P2 (5406ee07) stay ready. The benefit alone may not lift the block: GitHub's message named a failed payment or the spending limit. After it is active: look for a failed payment, the used minutes and the budget for Actions; then one small try before the big groups.
 - I do not ask about question 1 again before the afternoon of Dec 26.
+
+## D-475 (2026-12-24, 14:38 EST): correction to D-474 (GitHub's checks), relayed by the operator session
+
+- The user looked at the billing page; in their words: "there is no failed payment there". The operator added up the job times of this repository in December: about 5,559 minutes, all between Dec 16 and 23. Free holds about 2,000 a month, Pro about 3,000 (the operator's numbers). So the minutes of December are used up with either plan, and the student benefit alone does not bring the checks back.
+- What brings them back: a small budget for Actions, or the monthly reset. **PENDING, the user's decision, question 15:** a (recommended): a budget for Actions of about $5 with "stop usage when the limit is reached"; b: wait for the reset at the turn of the month. Until then P1 and P2 stay ready and building goes on.
+- From now on: one push to an open pull request costs about 6.5 minutes (yaarian 4.3, check 2.2). So: no pull request before its group is final; one push for each group; draft texts, comments and small fixes are collected; one group at a time. No workflow is changed.
