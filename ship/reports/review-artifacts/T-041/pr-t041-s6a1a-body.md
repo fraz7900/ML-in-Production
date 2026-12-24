@@ -26,9 +26,9 @@ Nothing yet. No route, lock or write. Practice calls stay switched off. Profiles
 - 704 tests of the touched and neighbouring files pass (talk, lock scans, profile visibility, config, accounts).
 - `npm run typecheck`, `npm run lint`, `bash scripts/check.sh`: pass. `npm run test:e2e`: 8 of 8.
 - 32 deliberate faults, each turned a test red.
+- Full backend suite on `3a834cb9`: 169 files passed, 1 skipped; 2174 tests passed, 10 skipped, 0 failed (552 s).
 
 ### Limits
-- The full backend suite has not run.
 - The existing fragments for "shown" and "connected" use `statement_timestamp()`; everything new uses the statement's own `t.now`.
 - Request lifetime, events, locks and the insert come with S6a1b and S6a1c.
 
