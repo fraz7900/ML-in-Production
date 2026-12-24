@@ -282,3 +282,9 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 8. A block of the asker (here or on another phone) during a yes or before the join: like "Cancel", without a text.
 9. A text stays until "Close" (input `close(id)`); only then the next card.
 10. Only the card on the screen is read; the length counts from first sight, never anew. A hidden one whose length is over is read before it is shown.
+
+### Joining (from the questions of P2b's builder)
+1. `joinPractice` takes the call as read from the server and the expected request (id, both people). For A, P4 reads `GET /v1/calls/:id` first; that read, its repeats and the token's 10 s must fit into the 30 seconds of D-302. A call read as ended makes no slot.
+2. While this phone has never joined: an end by event, read or 403 shows no call screen; the caller gets the word "over". A block closes it without a word. After joining everything is as today.
+3. The snapshot carries the server's `createdAt` and `endsAt` of a practice call; P11 decides what "nearly used up" means.
+4. "The call ended." on the screen still counts as `talking`; an ended slot without a screen is free.
