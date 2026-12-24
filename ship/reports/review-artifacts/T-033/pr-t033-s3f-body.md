@@ -21,7 +21,7 @@ Tests of this slice that changed:
 - `t033-s3f-two-lines.test.ts` watches the announcement with options too and passes its text to the same check; the expected texts are unchanged.
 
 Known and open:
-- **725:** open until calls are switched on. The first failed Block on a ringing call has no announcement of its own on iOS, because Block takes its controls away; the ended call writes it. A retry is announced.
+- **725:** open until calls are switched on. The first failed Block on a ringing call has no announcement of its own on iOS, and on Android a ringing call stays silent too, because Block takes its controls away; the ended call writes it. A retry is announced.
 - **784:** while a call's screen is up, the row of tabs, the storage warning and the update notice are not hidden from Android's screen reader.
 - A further report about the same message or call, sent from the same screen after the thanks of 783, counts the earlier failure as read (the existing rule), so the box no longer shows it.
 - A failure that arrives while a call covers the chat is never announced; the line is there when the call is closed.

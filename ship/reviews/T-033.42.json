@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "ea0f8c39e6eed642517f09aa1ae5198f1df4446a",
+  "base": "33d37c8c383dee0ab0fdabce7d43cf6660239c73",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "79d5e5ef-0ff7-4fe7-8ad0-34eaae393259"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T08:01:07.184068+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ea0f8c39 (33d37c8c..ea0f8c39, calls also compared with 988083c7). The addition is out completely: CallLayer.tsx is byte for byte the one of 988083c7, and in 120 seeded scripts on the call's screen per system (1260 steps each on iOS and Android, whole mounted app, real renderer) what is asked to be spoken, the live regions and the texts on screen are identical to 988083c7 in every step; 33d37c8c differed in 60 (iOS) and 93 (Android) steps for speech. 781, 782, 783, 784, 801, 802 are fixed; 721, 722, 723 hold; 724 and 725 are open as agreed. Three different reports in all 48 combinations of order and outcome: no false thanks, a later failure is never hidden, and after Back the box is there exactly when a report failed. No false 'Blocked.' or thanks found, written or spoken. Two new MINOR, neither blocks: 821 (the author's named limit also covers an older failure that nobody could have seen, because a call lay over the chat) and 822 (the PR text names 725 for iOS only, but Android has no announcement there either). Ran, one worker, single files: my r4.test.ts on the three commits; the author's t033-s3f-front and t033-s3f-two-lines at head (36 green), the new front file at 33d37c8c (6 red: 781, 801, 802, 783 and the two retry cases); ten deliberate faults, each turns the author's tests red; the earlier Opus and Astra files at head (68 of 82 green). The 14 red ones: 725 (first block failure twice, 'Android first' twice, ios and android retry once, C, J, all stop at the first announcement), 784 (D and 'call hides Android tab buttons', app left as it is by the brief), 724 (twice), 'background chat' (also red at 988083c7), and E (presses Send report, which is gone now because the form closes after the thanks). Not verified: real speech, order or interruption with VoiceOver or TalkBack; whether iOS or Android reads a first text of a formerly empty line; full suite, typecheck, lint and CI (the brief says the suite ran green). My traces compare the spoken text, not the queue option, which differs from 988083c7 on purpose (722).",
+    "findings": [
+      {
+        "id": "F-T-033-821",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 115,
+        "title": "The named limit of 783 also drops an older failure that the person could not have noticed",
+        "evidence": "[missing context] The author's limit is described truthfully in the PR text, and in the ordinary case it is harmless: the older failure was written, and on iOS spoken, before the thanks (test '783 limit'). It is not harmless in one narrow case. In Sam's chat, send 'Someone under 18', then 'Harassment'; Kim's call comes up; the first report fails and the second arrives while the call lies over the chat; close the call. The chat shows only the thanks, and nothing was announced for the failure (721 asks for that). One more report about Sam from that chat counts the first failure as read, so after Back there is no box: the person is never told that 'Someone under 18' may not have arrived. Without the third report the box does tell it. Rare, and it needs a call over the chat, which is switched off today. At 988083c7 the box was dropped in the same way, but iOS spoke the failure. The comment at ReportPanel.tsx line 141 ('the outbox still holds it and tells it when this screen goes away') leaves out this exception. No repair is asked in this slice; it fits the list of things to do before calls are switched on.",
+        "test": "data/t033-s3f-opus-r4/r4.test.ts -t \"821\" with data/t033-s3f-opus-r4/jest.cjs, from projects/yaarian/apps/mobile: ../../node_modules/.bin/jest --runInBand --config <full path>/jest.cjs --testPathPatterns 'opus-r4/r4.test' -t 821 (red; COPY=old and COPY=pre also red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-822",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-033/pr-t033-s3f-body.md",
+        "line": 24,
+        "title": "The PR text says 725 is about iOS only; on Android the first failed Block on a call is silent too",
+        "evidence": "[missing context] Line 24 says the first failed Block on a ringing call 'has no announcement of its own on iOS', and line 10 says a failed Block on a call is a polite live region on Android. On a ringing call Block takes the controls away and the ended call writes the sentence through CallOverlay.tsx (Notice text={model.note}), which is not a live region. In my scripts this happened 15 times per system: 0 spoken and 0 in a live region, on Android as on iOS, at ea0f8c39 and at 988083c7. The behaviour is the agreed one (725, D-457) and needs no change now. The text matters because it is the reminder for the day calls are switched on: a repair for iPhone only would leave Android out. The comment above the D-457 tests in t033-s3f-front.test.ts line 242 also says iOS only. The brief of this review says 'on iPhone' as well.",
+        "test": "data/t033-s3f-opus-r4/astra/live.test.ts -t \"Android first\" with jest.cjs (red at head and COPY=old); node data/t033-s3f-opus-r4/first-failure.cjs after r4.test.ts has written the traces",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-781",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "iOS: nobody says a call's failed Block aloud if the same person rings again before the answer",
+        "evidence": "[ordinary mistake] The reproductions 781 and 781b (after a retry) are green in the whole mounted app, and so is probe A. The author's own 781 test is red at 33d37c8c.",
+        "test": "data/t033-s3f-opus-r4/opus/F-T-033-781.test.ts -t \"781\"; opus/probe.test.ts -t \"A \"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-782",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 68,
+        "title": "A late failed Block of one person is announced in another person's call",
+        "evidence": "[ordinary mistake] The same defect as 801. The reproduction is green; the box tells Sam's failure by name in Kim's call. Probe C is red only at its first line, which expects Kim's own first failure to be announced (725, open).",
+        "test": "data/t033-s3f-opus-r4/opus/F-T-033-781.test.ts -t \"782\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-783",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 144,
+        "title": "A newer report's success is not told if an older one failed, and sending again then drops the older one",
+        "evidence": "[ordinary mistake] 783 and 783b are green. With three different reports, all 48 combinations of order and outcome behave: a thanks only for a report that arrived and only while no later report's failure stands on the line, the form stays open in that case, and the box is there after Back exactly when a report failed. Two failures with different words: the older one, arriving last, writes its words, the line still counts as the later report's, so a middle success does not thank over it, and the box holds both. The faults oldGuard, lastFailureWins and noUnsentGuard each turn the author's tests red. For the named limit see 821.",
+        "test": "data/t033-s3f-opus-r4/r4.test.ts -t \"783\"; opus/F-T-033-781.test.ts -t \"783\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-784",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 32,
+        "title": "The document said that everything under a call is hidden, which is not true for the row of tabs",
+        "evidence": "[missing context] The document now names what is wrapped (the open chat or the content of the tabs) and what is not (the row of tabs, the storage warning, the update notice); that matches SignedInApp.tsx. The app itself is unchanged, as the fix brief asked, and the PR text lists it as known.",
+        "test": "data/t033-s3f-opus-r4/opus/probe.test.ts -t \"D under\" (still red, as agreed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 68,
+        "title": "A dismissed call repeats an unnamed block warning over another person's call",
+        "evidence": "[ordinary mistake] 'old failure after a different call failed' is green with the real renderer. The author's 801 test is red at 33d37c8c and red with the fault goneSpeaks.",
+        "test": "data/t033-s3f-opus-r4/astra/edges.test.ts -t \"old failure\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-802",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "Call block failure requests speech even with no app screen in front",
+        "evidence": "[ordinary mistake] 'unmounted call has no speaker' and 'background call' are green. 'background chat' is still red, as at 988083c7: no code asks whether the app is in front before an ordinary announcement. That is older than this slice and was recorded by both earlier reviews.",
+        "test": "data/t033-s3f-opus-r4/astra/more.test.ts -t \"unmounted call\"; astra/edges.test.ts -t \"background call\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 106,
+        "title": "A hidden chat announces “Blocked.” over another person's failed block on iOS",
+        "evidence": "[ordinary mistake] Still holds: the reproduction and probes F, G and H are green; the faults coveredIgnored, neverUnder and notHidden turn the author's tests red.",
+        "test": "data/t033-s3f-opus-r4/opus/F-T-033-721.test.ts; opus/probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 108,
+        "title": "An immediately following iOS confirmation can interrupt the block warning",
+        "evidence": "[ordinary mistake] Still holds: the thanks waits in the queue, also on a call (probe I). The fault noQueue turns three tests red. Real speech was not measured.",
+        "test": "data/t033-s3f-opus-r4/opus/flows.test.ts -t \"two announcements\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-723",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 144,
+        "title": "An older message's real success replaces the newer message's failure until Back",
+        "evidence": "[ordinary mistake] Still holds after the change for 783, for different messages and for different reasons, in every order. The fault noUnsentGuard turns two tests red.",
+        "test": "data/t033-s3f-opus-r4/opus/flows.test.ts -t \"old success\"; r4.test.ts -t \"every order\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-724",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 83,
+        "title": "Retrying after a delayed block.applied can restore uncertainty for a confirmed block",
+        "evidence": "[ordinary mistake] Known and left as it is; the PR text describes it.",
+        "test": "data/t033-s3f-opus-r4/opus/two-people.test.ts -t \"confirmed block\" (red, as expected)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-725",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 24,
+        "title": "The first failed Block on a call has no automatic announcement",
+        "evidence": "[ordinary mistake] Open again by the user's decision D-457 until calls are switched on; not counted. It concerns Android as well, see 822.",
+        "test": "data/t033-s3f-opus-r4/opus/flows.test.ts -t \"first block failure\" (red, as agreed)",
+        "decision": null
+      }
+    ]
+  }
+}
