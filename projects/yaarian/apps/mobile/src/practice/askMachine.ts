@@ -5,11 +5,25 @@ import type { PracticeFailure } from "./practiceApi";
 
 /**
  * The asker's side of a practice request (T-041 S7, plan 2.1): `next(state, input) -> { state, effects }`. No timer,
- * network or screen inside, and no state is changed in place. The runtime turns effects into requests and timers; a
- * timer set again replaces the one of the same name. Sending and waiting are here (rules 1 to 8 and 11), a request
- * walked away from is in `askLeaving.ts` (rules 9, 10 and 12). Each `post`, `readOne`, `readList`, `cancelRequest` and
- * `endCall` gets one answer; each `join` gets one of `joined` (connected) and `joinOver` (over, never connected, for
- * whatever reason; the call controller has sent "End" where one is needed).
+ * network or screen inside, and no state is changed in place. Sending and waiting are here (rules 1 to 8 and 11), a
+ * request walked away from is in `askLeaving.ts` (rules 9, 10 and 12).
+ *
+ * WHAT THE RUNTIME (P4) MUST KEEP:
+ * 1. Each `post`, `readOne`, `readList` and `cancelRequest` gets exactly one answer (`reply`, `list` or `failed`), also
+ *    after "Cancel". Each `endCall` gets exactly one `ended`: at 200, at 503, or after 10 s without an answer.
+ * 2. One timer for each name (`join` and `quota0` to `quota5` too): a new one replaces the old, a late one does no harm.
+ *    They run on when the screen is closed.
+ * 3. `failed` names its effect in `of`, and for a read or a cancel carries that effect's `requestId`.
+ * 4. After `joinPractice` returned true it gives exactly one of `joined` (connected) and `joinOver` (over, never
+ *    connected, for whatever reason), and before `joinOver` has sent "End" itself where one is needed. So `joinOver`
+ *    sends none here. With neither word, the timer `join` (25 s) does, once. After false, neither word is given.
+ * 5. `now` is the wall clock in ms. It dates keys and requests; the limit of creates is counted by timers.
+ * 6. The effects of one step go out in their order. What must wait (a new POST for the old request and its "End") waits
+ *    in here: the runtime keeps no queue.
+ * 7. A list that shows the other person's request (after a 409) goes to the asked person's machine too.
+ * 8. At sign-out the state and its timers are dropped, and a late answer of the old session is not fed in: an open
+ *    request ends by its own time.
+ * 9. Question 16 (leaving the app, not answered): there is no input for it, so the request stays open (answer a).
  */
 
 const KEY_LIFE_MS = 60_000;
