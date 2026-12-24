@@ -1,0 +1,182 @@
+{
+ "four-places": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "const CREATE_PLACES = 3;",
+    "const CREATE_PLACES = 4;"
+   ]
+  ]
+ },
+ "two-places": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "const CREATE_PLACES = 3;",
+    "const CREATE_PLACES = 2;"
+   ]
+  ]
+ },
+ "place-never-back-on-error": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "  return creates.run(\"create\", requestSignal(), deadline, () => change(services.pool,\n    (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));",
+    "  return creates.acquire(\"create\", requestSignal(), deadline).then(async (release) => {\n    const made = await change(services.pool, (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline)));\n    release();\n    return made;\n  });"
+   ]
+  ]
+ },
+ "places-per-asker": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "creates.run(\"create\",",
+    "creates.run(ask.me,"
+   ]
+  ]
+ },
+ "places-per-asked": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "creates.run(\"create\",",
+    "creates.run(ask.to,"
+   ]
+  ]
+ },
+ "client-gone-waits-on": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "requestSignal(), deadline",
+    "new AbortController().signal, deadline"
+   ]
+  ]
+ },
+ "time-from-the-place": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "Math.floor(remainingMs(deadline))",
+    "CREATE_BUDGET_MS"
+   ]
+  ]
+ },
+ "early-inside-place": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "await snapshot(pool, (db) => early(db, ask, services)) ?? await storeInTime(creates, ask, services)",
+    "await creates.run(\"create\", requestSignal(), deadlineAfter(CREATE_BUDGET_MS), () => snapshot(pool, (db) => early(db, ask, services))) ?? await storeInTime(creates, ask, services)"
+   ]
+  ]
+ },
+ "place-in-connection": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "  return creates.run(\"create\", requestSignal(), deadline, () => change(services.pool,\n    (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));",
+    "  return change(services.pool, (db, deliver) => creates.run(\"create\", requestSignal(), deadline,\n    () => askWithinKeys(db, deliver, ask, services)), Math.floor(remainingMs(deadline)));"
+   ]
+  ]
+ },
+ "limit-says-conflict": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "  return creates.run(\"create\", requestSignal(), deadline, () => change(services.pool,\n    (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline))));",
+    "  return creates.run(\"create\", requestSignal(), deadline, () => change(services.pool,\n    (db, deliver) => askWithinKeys(db, deliver, ask, services), Math.floor(remainingMs(deadline)))).catch((error: unknown) => {\n    if (remainingMs(deadline) <= 0) throw new HttpError(409, \"conflict\");\n    throw error;\n  });"
+   ]
+  ]
+ },
+ "budget-3s": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "const CREATE_BUDGET_MS = 2_000;",
+    "const CREATE_BUDGET_MS = 2_600;"
+   ]
+  ]
+ },
+ "commit-late": {
+  "file": "budget.ts",
+  "replace": [
+   [
+    "    if (deadline - Date.now() <= 0) {\n      await control(\"ROLLBACK\").catch(destroy);\n      throw budgetExpired();\n    }\n    await commit();",
+    "    await commit();"
+   ]
+  ]
+ },
+ "received-before-commit": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "if (!made.held) deliver([ask.to], (account) => delivery.event([account], { type: \"talk.request.received\", request }));",
+    "if (!made.held) void delivery.event([ask.to], { type: \"talk.request.received\", request });"
+   ]
+  ]
+ },
+ "ended-told-before-commit": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "for (const row of ended.rows) talkUpdated(deliver, delivery, row);",
+    "for (const row of ended.rows) void delivery.event([row.requester], { type: \"talk.request.updated\", request: talkView(row) });"
+   ]
+  ]
+ },
+ "call-id-lost": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "SELECT r.*, c.id AS call_id FROM",
+    "SELECT r.*, NULL AS call_id FROM"
+   ]
+  ]
+ },
+ "ttl-fixed": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "config.TALK_REQUEST_TTL_SECONDS, decision",
+    "60, decision"
+   ]
+  ]
+ },
+ "fault-commits": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "503, \"internal\", false, \"talk_insert_met_row\"",
+    "503, \"internal\", true, \"talk_insert_met_row\""
+   ]
+  ]
+ },
+ "early-repeat-dropped": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "return decision.kind === \"repeat\" ? storedRequest(db, decision.requestId) : undefined;",
+    "return undefined;"
+   ]
+  ]
+ },
+ "held-of-other-locked": {
+  "file": "talk/routes.ts",
+  "replace": [
+   [
+    "recipient = $1 AND NOT held))",
+    "recipient = $1))"
+   ]
+  ]
+ },
+ "migration-locks-calls": {
+  "file": "talk-asking-migration.test.ts",
+  "replace": [
+   [
+    "      await db.query(\"BEGIN\");\n      await db.query(sql);\n      const { rows } = await db.query<{ relname",
+    "      await db.query(\"BEGIN\");\n      await db.query(\"LOCK TABLE calls IN ACCESS EXCLUSIVE MODE\");\n      await db.query(sql);\n      const { rows } = await db.query<{ relname"
+   ]
+  ]
+ }
+}

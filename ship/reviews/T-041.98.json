@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "2b8dc956d6e859151662d2fbc0b44bfc269485fe",
+  "base": "d93201ceabee3470bb2615f02e6b9ab47bbffa11",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "d6145de0-cdc0-4b82-9875-29aea9d5bee2"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts"
+  ],
+  "written_at": "2026-12-24T19:34:05.750053+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Review of d93201ce..2b8dc956 (S6a1c), judged at the end state 2b8dc956. No BLOCKER, no MAJOR, seven new MINOR (F-T-041-1981 to 1987); ten earlier points checked, all fixed. (1) Places: with 24 creates waiting for one person exactly 3 connections were in use in 40 samples, and with eight different people asked also 3. A person refused by the first look got the 409 after 38 ms with all places taken; a repeat takes none. After three errors in the COMMIT, three refusals inside the place, three limits, three clients that left while holding a place and two that left while waiting for one, all three places were there again; the two that left while waiting stored nothing. A shutdown is held by the author's test. (2) Limit: it covers the wait for a place, the connection, the keys, the rows and the COMMIT. Before the COMMIT: 503, nothing stored, same key 201. COMMIT waiting in the database: 503 after 2.04 s (55P03), nothing stored, no event, same key 201. COMMIT done but its answer late: 503 after 2.5 s (the client's 500 ms extra), stored, same key 200 (1984). No connection free after the place: 503 after 2.1 s. The look before the place (sign-in, first snapshot) is outside the 2 s, as the design says; with no free connection there it is the general 500 after the pool's 2.5 s. (3) Nothing new shows about the other person: with all places full a held and a shown request took 1702 and 1700 ms, both 201; a blocked asker gets the same quick 409 as before. The wait for somebody who is just being asked is accepted in the design (section 3, 'Time'). Filling the places on purpose: one account can take 2 of 3 (its two REST places), but a place lasts only some ms unless somebody holds a lock for long, and I found no way for a user to cause that (a closing behind a hang-up behind a slow room repair would do it, and needs a slow LiveKit). In a flood by 30 accounts a stranger's create took 1.0 s and got 201; the daily 20 stop such a flood soon. (4) With the server's own four pools and 42 waiting creates: profile and discovery 81 ms, a message 187 ms, a block 17 ms, a hang-up 29 ms (without them 36, 46 and 72 ms for the first three). Only the asker's own further requests can wait (1986). (5) 1921, 1922, 1923, 1883, 1841, 1842, 1843 fixed; no alarm on the real code, and the POST route is seen: a write before the keys or a call key behind them, put into the route, is reported there. (6) Half right: an idle kept-open connection is closed at once (2 ms); one whose request is under way when the close begins holds app.close() for 73.3 s (1983, pre-existing). (7) 19 of my own deliberate faults and 1 in the migration test: 14 of the 19 and the migration one seen; not seen are places-per-asked and time-from-the-place (1981), a client that has gone (named in the PR text), a limit of 2.6 s (within the tolerance), and the missing check before the COMMIT (budget.ts, outside this route's tests). One of six runs of the author's tests failed on right code (1982). Cosmetic: a space was lost in talk/routes.ts:21, lock-sites.ts:79 and one line of lock-sites.talk.test.ts. Probes and faults: data/t041-s6a1c-opus-r1/.",
+    "findings": [
+      {
+        "id": "F-T-041-1981",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 392,
+        "title": "Two faults in the heart of the slice leave all 28 route tests green: places for each person asked, and a new 2 s once the place is got",
+        "evidence": "[ordinary mistake] The code is right; the tests do not hold it. (a) creates.run(ask.to, ...) instead of creates.run(\"create\", ...): three places for EACH person asked, so no limit for the server. Test 7c lets everybody ask the same person, so it sees 3 all the same. With eight different people asked, 8 creates wait on a connection instead of 3. (b) CREATE_BUDGET_MS instead of remainingMs(deadline) as the limit of the transaction: who waited for a place gets another 2 s. Answers then come after 3.24 to 3.29 s instead of 2.08 s. No test looks at the time of somebody who waited for a place first. The PR text says that the one fault not seen (a wait for a place without a limit) cannot be seen from outside; this neighbour of it can. Both checks are ready in gaps.probe.test.ts: green on the real code, each red with its fault.",
+        "test": "data/t041-s6a1c-opus-r1/gaps.probe.test.ts with FAULT=places-per-asked and FAULT=time-from-the-place",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1982",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 407,
+        "title": "Test 7c can fail on right code: three requests together must take less than 500 ms",
+        "evidence": "[ordinary mistake] With the author's file run three at a time, twice, one of six runs failed: 'expected 904.3 to be less than 500', on a computer with 16 cores and a load of about 2. CI has 2 cores and 4 workers. The bound covers a profile read, a repeat and a refusal one after the other. What the test wants to show needs no clock: the three were answered while the three creates still waited, and line 408 already looks at that. Repair: drop the bound, or compare with the moment at which the first create ends. The PR text names the danger for tests that stop a create within its 2 s, not for this one.",
+        "test": "data/t041-s6a1c-opus-r1/run-second.sh, part 'three at once'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1983",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 116,
+        "title": "app.close() waits up to 73 s for a kept-open connection whose request is under way when the close begins",
+        "evidence": "[missing context] The author's suspicion is half right. Measured with buildApp, Fastify 5.12.10 and Node 24.21.0: an idle kept-open connection does not hold the close (2 ms; Node closes idle ones in server.close()). A connection whose request is being handled at that moment does: the reply still says 'connection: keep-alive', because Fastify writes 'close' only on requests that ARRIVE after the close began, and nobody closes the connection once it is idle. It ends with keepAliveTimeout, 72 s by default and not set by us: app.close() took 73303 ms. It holds for every route. What it matters: index.ts has no limit of its own, so on SIGTERM the process stays for more than a minute, or is killed by whoever runs it, and then the onClose steps (the running maintenance pass, removals, pools) do not finish. A phone that sends another request on that connection gets Fastify's 503 with 'close', which ends the wait. No data is lost by it, since all of these are repeated after a restart. Not part of this slice. Possible repair: an onSend hook that sets 'connection: close' once the close has begun, or a shorter keepAliveTimeout.",
+        "test": "data/t041-s6a1c-opus-r1/close.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1984",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/routes.ts",
+        "line": 68,
+        "title": "When the answer to the COMMIT comes too late, the request is stored but the person asked is never told, not even after the repeat",
+        "evidence": "[missing context] Forced: the database commits after 4 ms, its answer is held back for 3.5 s. The asker gets 503 after 2.5 s, the row is stored as pending and not held, and no talk.request.received goes out, because change() sends events only when the COMMIT was confirmed (delivery.ts:319-328). The same key then gives 200 with the request, and still no event. So the asker's app shows a request that is waiting, and the other person learns of it only if their app happens to read the list within the 60 s; the event for a run-out old request is lost in the same way. The design accepts that such a request is stored and that events are hints, but neither the design nor the PR text says that nobody is told in this case. Very rare: it needs a COMMIT whose answer takes longer than the time left and 500 ms. Enough: one sentence in the comment and in the design; or let the repeat of an open request that is not held send the event once more. The two other endings are right: a limit before the COMMIT, and one while the COMMIT waits in the database, store nothing and tell nobody.",
+        "test": "data/t041-s6a1c-opus-r1/event.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1985",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 686,
+        "title": "A key taken behind the talk keys by an SQL constant of the same file is not reported, although the comment says such constants are seen",
+        "evidence": "[ordinary mistake] The repair of 1922 looks for pg_advisory_xact_lock in the text of the function only. With const SHARE = \"SELECT pg_advisory_xact_lock_shared(0, $1)\" at the top of talk/routes.ts and db.query(SHARE, [1]) behind lockTalkKeys the scan of the real sources reports nothing; the same SQL written in place is reported. The comment (lines 640 and 641) counts among the unseen only SQL that reaches query() 'otherwise than as a literal or as a constant of the same file'. Rows and writes in constants are followed (touchesRows), keys are not. Nobody writes it today. Repair: use the same list of passed constants for this rule, or one word in the comment. Beside it, a small rest of 1923: a constant with a type (const MARK: string = \"UPDATE ...\") between two functions still gives the false alarm.",
+        "test": "data/t041-s6a1c-opus-r1/scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1986",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/admission.ts",
+        "line": 117,
+        "title": "Somebody with two creates under way waits up to 2 s with everything else they do",
+        "evidence": "[missing context] Each account has two places for REST requests at a time (DB_VIEWER_SLOTS = 2), and a create keeps one of them while it waits, also while it waits only for one of the three places. Measured with the server's own pools: with two own creates waiting, the same person's message was sent after 1866 ms; others' messages took 187 ms at that time. It would be the same for their block or hang-up. It concerns the asker alone, tells nothing about others, and this slice makes it better, because the wait now has an end. The app sends one create at a time, so it takes two phones or a request given up by the phone. For the design's sentence 'nothing else of the server' and for the measurement of D-422; no change needed here.",
+        "test": "data/t041-s6a1c-opus-r1/rest.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1987",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 288,
+        "title": "An event of one test can arrive in the next one, and a new test expects that there is none",
+        "evidence": "[ordinary mistake] The suite keeps all events in one variable that beforeEach empties. The event of a 201 goes out a few ms after its reply. With the same hooks and a create as the last act of each test, 29 of 30 events arrived after the next test had emptied the list, about 4 ms later; finish() does not wait for them. My own first probe was misled by it. 'tells nobody of anything before the commit' expects an empty list and stands behind a test that ends with a create. It did not fail in 10 runs of the two together nor in any full run, probably because that last round is not over with its 201. Moving or adding a test can make it fail. Repair: compare only the events of this test's people, as 'ends a run-out request' does.",
+        "test": "data/t041-s6a1c-opus-r1/late-event.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1781",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/routes.ts",
+        "line": 72,
+        "title": "Waiting creates could take all connections of the shared pool",
+        "evidence": "[missing context] Three at most, with one and with eight people asked; with 42 waiting creates and the server's own pools a profile read took 81 ms, a message 187 ms, a hang-up 29 ms. How far the tests hold it: see 1981.",
+        "test": "waiting.probe.test.ts 1a, gaps.probe.test.ts, rest.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1782",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 356,
+        "title": "Test 7b: somebody else who asks the same person gets through",
+        "evidence": "[ordinary mistake] The test starts the other asker only after the first has waited for more than 500 ms, and checks the 201 and not only the time.",
+        "test": "talk/routes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1790",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+        "line": 42,
+        "title": "The probe 'somebody waits' must know all connections",
+        "evidence": "[ordinary mistake] The tests find the waiting connections by the application name of the role in pg_stat_activity and pg_locks, which every connection of its pool carries from the start; no list has to be kept.",
+        "test": "talk/routes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1921",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 281,
+        "title": "Nine faults of the create that no test saw",
+        "evidence": "[ordinary mistake] Seven of them put in again, each turns at least one test red: received before the commit, ended told before the commit, call id lost, lifetime fixed at 60, the 503 of the empty insert commits, the early repeat dropped, the other person's held request locked. The two about the word of an accepted and a cancelled request are covered by the new test of both (read, not run).",
+        "test": "run-faults.sh with the last seven faults of faults.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1922",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 686,
+        "title": "A shared account or pair key written as SQL behind the talk keys",
+        "evidence": "[ordinary mistake] Both forms, put into the real askWithinKeys, are reported as 'another kind of key behind the talk keys'. The form with a constant is new finding 1985.",
+        "test": "scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1923",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 661,
+        "title": "False alarm for an SQL constant between two functions",
+        "evidence": "[missing context] An unused constant between early() and askWithinKeys(), on one line or as a template over several, gives no alarm any more; used before the keys it is still reported. The real code gives none. A constant with a type still does (named in 1985).",
+        "test": "scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1883",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-asking-migration.test.ts",
+        "line": 91,
+        "title": "The sentence 'no other table is locked' of migration 031 had no test",
+        "evidence": "[ordinary mistake] The new test reads the locks from pg_locks before the COMMIT. With LOCK TABLE calls IN ACCESS EXCLUSIVE MODE beside the migration it fails: 'calls, talk_requests' instead of 'talk_requests'.",
+        "test": "FAULT=migration-locks-calls",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1841",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "README: a closing, too, can wait behind a request that waits for the repaired row",
+        "evidence": "[missing context] The half-sentence stands there now and agrees with what was measured in the review of S5g: the closing waits, and can answer 503 with nothing changed.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1842",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 59,
+        "title": "The comment on the maintenance pool did not say that a join check without a connection removes the person",
+        "evidence": "[missing context] It says so now, with the right setting (JOIN_CHECK_LOCK_WAIT_MS, 5 s by default in config.ts:57) and the hint for D-422.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1843",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+        "line": 27,
+        "title": "The comment on the room sweep named a pool of 10",
+        "evidence": "[missing context] It names the maintenance pool and its 3 connections now, and that decisions can then wait for each other; app.ts starts the sweep with maintenanceServices.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}
