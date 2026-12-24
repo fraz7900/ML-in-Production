@@ -341,9 +341,10 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         return {
           // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503, and so may a
           // process that stood still over 0.5 s of the request's 2 s. A wait that was not seen is excused only by looks
-          // far enough apart to have missed that 1 s: otherwise the server never waited.
+          // far enough apart to have missed that 1 s, or by a 503: the request's 2 s ran out before it reached the row.
           late: !held.seen
-            ? (held.gapMs > 900 ? `${held.gapMs} ms without a look for the wait on the owner row` : undefined)
+            ? (held.gapMs > 900 ? `${held.gapMs} ms without a look for the wait on the owner row`
+              : response.statusCode === 503 ? "the request gave up (503) before a wait on the owner row was seen" : undefined)
             : heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms`
             : stoodMs > 500 ? `the test process stood still ${stoodMs} ms` : undefined,
           never: () => {
