@@ -1,0 +1,133 @@
+=== b182db3a 0cdf8bb6 ffc40030 merge: T-041 S5c2 into group P2 (ffc40030)
+
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/README.md
+index 67a2d22c..f135ebe4 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -68,11 +68,7 @@ Staging and production refuse to start with the flag on until a logged test with
+ 
+ ### A call that may not go on ends
+ 
+-<<<<<<< 0cdf8bb6 (merge: T-041 S5d into group P2 (28ba52a5))
+-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass. While passes fail, `call_must_end_failed` is logged at most once a minute.
+-=======
+-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So within about 3 seconds after an operator writes such a change by SQL, the calls end; the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. One pass ends at most 25 calls, so many calls take longer: 500 about a minute. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block never waits for such a call: it is stored at once, and the call ends by this loop. While passes fail, `call_must_end_failed` is logged at most once a minute.
+->>>>>>> ffc40030 (fix(yaarian): T-041 S5c2 fix 1 the four seconds hold: asked after the signing, with a reserve for a slow reply (F-T-041-1361, 1362))
++Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). The call then ends by this loop. While passes fail, `call_must_end_failed` is logged at most once a minute.
+ 
+ ### What token expiry does not guarantee
+ 
+=== 0cdf8bb6 7b497a92 28ba52a5 merge: T-041 S5d into group P2 (28ba52a5)
+=== 7b497a92 75b2a284 9750a987 merge: T-041 S5c1 into group P2 (9750a987)
+
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/app.ts
+index 2e14b7de..bc9c23f3 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -160,7 +160,6 @@ export function buildApp(options: Options = {}) {
+   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
+   app.get("/health", async () => ({ ok: true }));
+   app.get("/healthz", async () => ({ ok: true }));
+-<<<<<<< 75b2a284 (merge: T-041 S5b into group P2 (c0be3fae))
+   let closing = false;
+   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+   let occupancyClosed: Promise<void> | undefined;
+@@ -170,7 +169,7 @@ export function buildApp(options: Options = {}) {
+   app.addHook("preClose", async () => {
+     closing = true;
+     occupancyClosed = occupancyLoop?.close();
+-=======
++  });
+   // The loop that ends what may not go on (T-041 S5c1). Stopping it is the first thing a close does, so this hook stays
+   // above registerEvents: its preClose can wait on a hanging connection (F-T-041-862).
+   let closeRequested = false;
+@@ -179,7 +178,6 @@ export function buildApp(options: Options = {}) {
+   app.addHook("preClose", async () => {
+     closeRequested = true;
+     mustEndClosed = mustEnd?.close();
+->>>>>>> 9750a987 (fix(yaarian): T-041 S5c1 one pass works through the whole list (F-T-041-1241))
+   });
+   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
+   registerAuth(app, pool, services.rate);
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index abacb314..6c1a74cf 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -7,12 +7,7 @@ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-<<<<<<< 75b2a284 (merge: T-041 S5b into group P2 (c0be3fae))
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "call_must_end_failed",
+->>>>>>> 9750a987 (fix(yaarian): T-041 S5c1 one pass works through the whole list (F-T-041-1241))
++  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed",
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+=== 75b2a284 f2fd6848 c0be3fae merge: T-041 S5b into group P2 (c0be3fae)
+=== f2fd6848 8f278eb6 dfe0e94d merge: T-041 S5a into group P2 (dfe0e94d)
+
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/app.ts
+index 7e22bb45..126fdbef 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -229,17 +229,6 @@ export function buildApp(options: Options = {}) {
+   let noticeTimer: NodeJS.Timeout | undefined;
+   let ringTimer: NodeJS.Timeout | undefined;
+   let ringSweep: Promise<void> | undefined;
+-<<<<<<< 8f278eb6 (merge: T-041 S4d into group P1 (caa0299e))
+-=======
+-  let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
+-  let occupancyClosed: Promise<void> | undefined;
+-  // onClose waits for the open requests first, so the loop is stopped here (F-T-041-862): no question and no end from
+-  // now on, and an onReady hook that is still under way does not start it. Awaited in onClose.
+-  app.addHook("preClose", async () => {
+-    closing = true;
+-    occupancyClosed = occupancyLoop?.close();
+-  });
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+   if (options.maintenance) {
+     app.addHook("onReady", async () => {
+       await redis.ping();
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index 9f43a1fd..69facf94 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -7,12 +7,7 @@ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-<<<<<<< 8f278eb6 (merge: T-041 S4d into group P1 (caa0299e))
+   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused",
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+@@ -82,16 +77,10 @@ export function createLogging(write: (line: string) => void) {
+       logger.warn({ [key]: { error: code } });
+     },
+     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+-<<<<<<< 8f278eb6 (merge: T-041 S4d into group P1 (caa0299e))
+     warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
+     /** Fixed code and fixed reason only: never a call, account, handle or language. */
+     warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+     warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+-=======
+-    warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+-    /** Fixed code and fixed reason only: never a call, account, handle or language. */
+-    warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+->>>>>>> dfe0e94d (fix(yaarian): T-041 S5a one way to end a call, and a block uses it)
+     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
+     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
+   };
