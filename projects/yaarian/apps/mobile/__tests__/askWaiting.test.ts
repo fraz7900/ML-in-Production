@@ -59,10 +59,10 @@ describe("rules 5 and 6: when to read, and the clock ends nothing", () => {
 
   it("goes on reading after a failed read, and ends when the request is not found", () => {
     const reading = run([ask, replied(req()), timer("read", 5)]).state;
-    const lost = run([{ type: "failed", of: "read", failure: { kind: "no_answer" } }], reading);
+    const lost = run([{ type: "failed", of: "read", requestId: ID, failure: { kind: "no_answer" } }], reading);
     expect(lost.state).toMatchObject({ phase: "waiting", offline: true });
     expect(delays(lost.effects, "read")).toHaveLength(1);
-    expect(run([{ type: "failed", of: "read", failure: { kind: "not_found" } }], reading).state.phase).toBe("noCall");
+    expect(run([{ type: "failed", of: "read", requestId: ID, failure: { kind: "not_found" } }], reading).state.phase).toBe("noCall");
   });
 });
 
@@ -71,11 +71,11 @@ describe("rule 8: a yes counts, and is joined once", () => {
 
   it("joins after the request's time is over", () => {
     const done = run([{ ...event(yes), at: 75 }], waiting);
-    expect(done.effects).toEqual([{ type: "join", callId: CALL, requestId: ID, to: FRIEND, name: "chai_lover" }]);
+    expect(of(done.effects, "join")).toEqual([{ type: "join", callId: CALL, requestId: ID, to: FRIEND, name: "chai_lover" }]);
   });
 
   it("a refused join is the usual ending, and a second yes does not join again", () => {
-    const done = run([event(yes), { type: "joinRefused", callId: CALL }, event(yes)], waiting);
+    const done = run([event(yes), { type: "joinOver", callId: CALL }, event(yes)], waiting);
     expect(done.state.phase).toBe("noCall");
     expect(of(done.all, "join")).toHaveLength(1);
   });
@@ -91,10 +91,11 @@ describe("rule 8: a yes counts, and is joined once", () => {
     expect(of(run([slot("free")], held.state).effects, "join")).toHaveLength(1);
   });
 
-  it("waits again when the phone turns busy before the join is done", () => {
+  // F-T-041-2152 changed this rule: it was "waits again and joins a second time".
+  it("sends no second join when the phone turns busy before the join is done", () => {
     const sent = run([event(yes), slot("ringing")], waiting);
-    expect(delays(sent.effects, "slot")).toEqual([10]);
-    expect(of(run([slot("free")], sent.state).effects, "join")).toHaveLength(1);
+    expect(delays(sent.effects, "slot")).toEqual([]);
+    expect(of(run([slot("free")], sent.state).effects, "join")).toHaveLength(0);
   });
 
   it("gives up when the phone stays busy: silent in a call, the usual ending under a ring", () => {

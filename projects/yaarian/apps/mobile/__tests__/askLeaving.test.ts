@@ -70,7 +70,8 @@ describe("rule 9: leaving", () => {
   });
 
   it("a refusal of the POST leaves nothing to cancel, and a tap never sent leaves nothing at all", () => {
-    expect(run([ask, cancel, failed("create", "rate_limited"), online]).all).toHaveLength(2);
+    // The POST, its key's timer and, since F-T-041-2144, its quota timer.
+    expect(run([ask, cancel, failed("create", "rate_limited"), online]).all).toHaveLength(3);
   });
 
   it("a new tap waits until the old request is settled, then posts with its own key", () => {

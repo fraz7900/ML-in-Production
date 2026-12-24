@@ -68,7 +68,8 @@ describe("rule 3: no network", () => {
     expect(of(done.all, "post")).toHaveLength(6);
     // The seventh tap is only held back: its first send goes out when the minute allows it.
     expect(delays(done.effects, "retry")).toEqual([10]);
-    expect(of(run([timer("retry", 60)], done.state).effects, "post")).toHaveLength(1);
+    // F-T-041-2144: the minute is counted by timers, so the first create's own timer frees its place.
+    expect(of(run([timer("quota0", 60), timer("retry", 60)], done.state).effects, "post")).toHaveLength(1);
   });
 });
 
