@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "7fe603b45e51c21149cc9bd3575c1eba978d7761",
+  "base": "d2abdbac7f73bb979abe27d6fe8d3e298d9dba0b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "36a02076-71e3-4f10-b3b4-9dbf24d1246a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T09:06:21.322136+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 7fe603b4 (object d2abdbac..7fe603b4). F-T-039-1901 to 1906 are repaired for the reviewer's records a to o. No BLOCKER, no MAJOR; 6 MINOR (F-T-039-1921 to 1926; 3 of them pre-existing). Rule 7: in 2,765 made-up bad runs (microphone on for 4 to 9 s outside every call on one phone, 0 to 3 lines lost in each call, End and Block on either phone, unanswered rings, looks of 0.25 to 3.5 s; runs in which no look lay wholly in that time were left out) none was passed and none was without a '!! rule 7' line; with no line lost every one was FAIL. In good runs with 0, 1 or 2 lines lost in each call rule 7 never FAILed. With 3 lost it FAILed in 47 of 720, always by the older '10 s after' look and not by the new part (F-T-039-1922). Taking away every choice of up to 3 lines (other than readings) of one call on one phone (928 choices) makes a good run FAIL rule 7 in 2 cases; at d2abdbac it was 62. Both heads over 210 records and 872 judged rows: marks went only where 1903 or 1904 asked for it (records f, g, h); a new record shows one mark that went without being asked for (F-T-039-1921). In the old rows, two now FAIL because they switch the microphone on at 'calling'; D-461 wants that, and the author changed those rows rightly. Run: phone-show.test.ts and phone-rows.test.ts 193 pass, 0 fail; tsc on scripts and eslint on the five changed files clean; 13 deliberate faults in a copy, 12 noticed. Not run: the other tests, scripts/check.sh, any phone. That the microphone cannot go on before 'connecting' was taken from D-461 and not checked again.",
+    "findings": [
+      {
+        "id": "F-T-039-1921",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 291,
+        "title": "Sent bytes that are known and stand get no mark any more when the received bytes are not known",
+        "evidence": "[ordinary mistake] bothKnown asks for all four values, sent and received, in the last two readings. 1904 asked for 'did not rise' only when both values are known and the later one is not higher; that holds for each direction by itself. Record q: phone 1's sent bytes stand in the last reading before End (1210000 to 1210000) and the received bytes are not known there. At d2abdbac 40 of 40 seeds have the mark 'the bytes did not rise'; at 7fe603b4 40 of 40 have no '!!' at all and the hint says PASS. The app can write such a reading: sending and receiving are read from two connections, each with its own time limit (harnessStats.ts on origin/agent/T-039-s4-2f-open-points). MINOR: the row still says 'sent bytes did not rise', and the page names a stand of up to 15 s before the tap as a thing that cannot be seen, so no rule is broken. Repair: mark when, for either direction, both values are known and the later one is not higher.",
+        "test": "From projects/yaarian: node --import tsx ../../data/s4-4d2-table-opus-r5/sending.ts; record out/q-sending-stands-received-not-known.json. Wanted test: this record has the mark; record h (all values unknown) has none.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1922",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 210,
+        "title": "Rule 7 still FAILs in a good run: an unanswered ring between the calls, and the three lines that begin the call with Block lost",
+        "evidence": "[missing context] If 'calling' (or 'ringing'), 'connecting' and 'connected' of the call with Block are lost on one phone, only one connected call is left there, and 'the call with Block' becomes the number after the long one: the unanswered ring. staysOff then looks 10 s after that ring, finds the microphone of the real second call and says FAIL 'microphone on 10 s after call 2'. The new part beside it rightly says 'not clear'. D-461: where the lines are missing it is not known, never a fail. This is the only pattern left in the 928 choices of false-fail.ts (one case on each phone), and it was FAIL at d2abdbac too. In the sweep with 3 lost lines in EACH call it also comes when 'connected' of both calls is lost on one phone. MINOR: rule 0 is UNKNOWN there anyway ('there are not two calls, one after the other'), so the run is not passed either way; only the word FAIL is wrong. Repair: in staysOff, answer UNKNOWN where the judged call has no 'connected' line.",
+        "test": "node --import tsx ../../data/s4-4d2-table-opus-r5/false-fail.ts; mine5.ts record p4 (out/p4-ring-between-then-3-lines-lost.json). Wanted test: p4 gives rule 7 UNKNOWN.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1923",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 337,
+        "title": "Where rule 7 is 'not clear', the table does not say in how many looks nor which line is missing, and the row says 'microphone on in 0'",
+        "evidence": "[missing context] Record f ('connecting' lost): the mark says 'it is not clear that the microphone was on only during the calls', the row says '99 looks, microphone on in 0'. Record p6 (the microphone on by itself from 14 to 22 s after End, 'ended' lost): the row also says 0, although the program found looks with the microphone on that it could not place (outsideCalls counts them as 'perhaps'). The reader learns of the cause only by putting it together from row 0 ('lines lost') and, for 'ended', another mark; for a lost 'connecting' no row names it. The advice 'wait 15 s after each call' in the hint does not fit a lost 'connecting' either. The verdict UNKNOWN itself is right in every case I looked at. Repair: add 'perhaps outside: N more looks with the microphone on (call c: \"connecting\" or \"ended\" missing)' to the row.",
+        "test": "mine.ts record f; mine5.ts record p6 (out/p6-ended-lost-and-on-20s-after-End.json). Wanted test: the row names a number above 0 in both.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1924",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 146,
+        "title": "A short accepted call of which every line was lost makes rule 7 FAIL, although the missing lines are seen to be missing",
+        "evidence": "[missing context] micTimes knows only calls that have at least one line. Record p1: a third call, accepted for 5 s before the long one; its three lines are lost on phone 1. The record shows the hole (three line numbers missing, and the first call there is call 2), but the microphone of those 5 s counts as 'on outside the calls, in 6 of 131 looks': FAIL, as at d2abdbac. By D-461 this is not known, never a fail. MINOR: it needs a third call that was accepted and lost whole, and the table of the other phone shows that call, so a reader can find it. Repair: where a call number is missing beside a gap in the line numbers, the time of that gap is not known.",
+        "test": "mine5.ts record p1 (out/p1-short-accepted-call-wholly-lost.json). Wanted test: rule 7 UNKNOWN.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1925",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 290,
+        "title": "The new exception for 'lost' at the tap has no test, and its sentence says 'did not rise' where that is not known",
+        "evidence": "[ordinary mistake] Deliberate fault: lostAtTap replaced by false: all 193 tests stay green. Record r (Block after 8 s, the other phone writes 'lost'): the mark comes in 40 of 40 seeds, which fits the page ('lost' is ordinary only if the last readings still rose), but it says 'the bytes did not rise in the last readings' while the row says 'fewer than two'. The other 12 faults that I tried were noticed, among them the start of the window at the ring or at 'connected', each kind of lost line, and the 30 s limit at 1.5 s and 300 s. Repair: one test with record r, and 'it is not known that the bytes still rose' as the sentence there.",
+        "test": "node data/s4-4d2-table-opus-r5/faults5.mjs (and faults5b.mjs); more5.ts record r (out/r-Block-after-8s-other-phone-lost.json).",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1926",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 371,
+        "title": "Row 0 can say 'outside them: -3': lines lost just between the two calls are counted in both",
+        "evidence": "[ordinary mistake] Record p5: 3 lines lost at the start of the call with Block: 'lines lost 3 (call 1: 3, call 2: 3, outside them: -3)'. A hole right after the last line of one call and right before the first of the next belongs to both by the code (before <= last + 1, before >= first). For the limit of 3 this is on the careful side, but the number below nothing makes a reader doubt the table. Not touched by this change. Repair: count such a hole once for the row, or write 'between them'.",
+        "test": "mine5.ts record p5 (out/p5-no-ring-3-lines-lost-of-Block.json). Wanted test: no number below 0 in row 0.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 145,
+        "title": "After a ring that nobody answered, a microphone that is on outside the two calls is not seen: rule 7 PASS and 'microphone on in 0'",
+        "evidence": "[ordinary mistake] Fixed. Records b and c: FAIL 'microphone on outside the calls' in 60 of 60 seeds, and the row tells 13 and 19 looks; record o: FAIL in the set. My record p7 (the same after a ring that follows Block) was PASS at d2abdbac and is FAIL now. The good records with rings (e, n) get no FAIL.",
+        "test": "data/s4-4d2-table-opus-r5/mine.ts records b, c, e; both.ts (record o of the set); mine5.ts record p7; sweep.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 149,
+        "title": "A microphone that is on while a call still rings, before Accept, is not told",
+        "evidence": "[missing context] Fixed. Record d: FAIL in 60 of 60, 7 looks told. Also with the 'connecting' line lost (my record p8): FAIL, because the Accept tap before the hole still says where the ring was.",
+        "test": "mine.ts record d; mine5.ts record p8.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-verdict.ts",
+        "line": 160,
+        "title": "Up to three lost lines, which rule 0 allows, can turn a good run into rule 7 FAIL",
+        "evidence": "[ordinary mistake] Fixed for record f: UNKNOWN in 60 of 60, never FAIL. Every choice of up to 3 lines (other than readings) of one call, tried on both phones and with a ring before, between, after or none: FAIL in 62 of 928 at d2abdbac, in 2 now; those 2 come from another place and are F-T-039-1922.",
+        "test": "mine.ts record f; false-fail.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1904",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 288,
+        "title": "'The bytes did not rise' is said although there are fewer than two readings or a value is not known",
+        "evidence": "[ordinary mistake] Fixed for records g and h: 60 of 60 without any '!!'. The repair goes a little too far (F-T-039-1921) and leaves the wrong words in one rare case (F-T-039-1925).",
+        "test": "mine.ts records g, h.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1905",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-show.ts",
+        "line": 337,
+        "title": "The row 'outside calls' does not tell looks that were not understood, or that nobody looked",
+        "evidence": "[missing context] Fixed. Record i: 'not understood 16'; record j: 'longest without a look 12.2 s'; a good run says 0 and about 1.5 s.",
+        "test": "mine.ts records i, j.",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1906",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-world.ts",
+        "line": 36,
+        "title": "The test world has no 'calling', 'ringing' or 'connecting' lines, and no test holds the 30 s limit",
+        "evidence": "[ordinary mistake] Fixed. The world writes the ring, 'connecting' and 'connected' in the app's order, with the microphone on from 'connecting'. The three faults that all tests let pass before are now noticed: the window from 'connected' on (107 tests fail), 300 s (1) and 1.5 s (2).",
+        "test": "node data/s4-4d2-table-opus-r5/faults5b.mjs.",
+        "decision": null
+      }
+    ]
+  }
+}
