@@ -334,7 +334,10 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       assert.equal(stops.length, new Set(stops).size, `duplicate stop at step ${step}`);
       if (step === 1) { assert.deepEqual(hf.dockerCommands, []); assert.equal(existsSync(hf.notePath), false); }
       if (step >= 2) assert.equal(hf.dockerCommands.filter((c) => c.endsWith("stop")).length, 1);
-      if (step >= 4) assert.ok(stops.indexOf("metro:stop") < stops.indexOf("backend:stop"));
+      // The backend ends first, not after the phones (F-T-039-1463); then the phones, then Metro.
+      if (step >= 5) assert.ok(stops.indexOf("backend:stop") < stops.indexOf("metro:stop"));
+      // Failing at step 5 nothing was mapped yet.
+      if (step === 6) assert.ok(stops.indexOf("backend:stop") < stops.indexOf("adb:reverse:remove:tcp:3000"));
       if (step >= 5) assert.ok(stops.indexOf("adb:reverse:remove:tcp:3000") < stops.indexOf("metro:stop"));
 
       const hc = createHarness(`ctrlc-${step}`, { proof: "a", ctrlCAtStep: step, secondCtrlCDuringCleanup: true });
@@ -659,8 +662,8 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         startedAt: "2026-12-23T00:00:00.000Z",
         phoneSalt: salt,
         phones: [
-          { fingerprint: fp1, reversePorts: [{ phonePort: 3000, hostPort: 43210 }, { phonePort: 8081, hostPort: 8081 }], appOpened: true },
-          { fingerprint: fp2, reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: true },
+          { fingerprint: fp1, reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }, { phonePort: 8081, hostPort: 8081, state: "made" }], appOpened: true, appState: "made" },
+          { fingerprint: fp2, reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }], appOpened: true, appState: "made" },
         ],
       },
     });
@@ -888,7 +891,7 @@ describe("phone-call-test (T-039 S4.3b)", () => {
         ...(step >= 2 ? { livekitStarted: true } : {}),
         ...(step >= 3 ? { database: GOOD_DB, backend: { pid: 4001, startTime: "100", port: 43210 } } : {}),
         ...(step >= 4 ? { metro: { pid: 4002, startTime: "200", port: 8081 } } : {}),
-        ...(step >= 5 ? { phoneSalt: "0123456789abcdef0123456789abcdef", phones: [{ fingerprint: phoneFingerprint("0123456789abcdef0123456789abcdef", SERIAL_1), reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: step >= 6 }] } : {}), // pragma: allowlist secret
+        ...(step >= 5 ? { phoneSalt: "0123456789abcdef0123456789abcdef", phones: [{ fingerprint: phoneFingerprint("0123456789abcdef0123456789abcdef", SERIAL_1), reversePorts: [{ phonePort: 3000, hostPort: 43210, state: "made" }], appOpened: step >= 6, appState: "made" }] } : {}), // pragma: allowlist secret
       };
       writeRunNote(h.notePath, note);
       assert.equal(await stopFromNote(h.deps), 0, `stop after step ${step}`);

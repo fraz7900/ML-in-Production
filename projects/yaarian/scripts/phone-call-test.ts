@@ -17,6 +17,7 @@ import {
 } from "./phone-call-test-messages.js";
 import {
   CleanupStack,
+  PHONE_DB_TIMEOUT_MS,
   isSameProcess,
   readRunNote,
   sanitizeText,
@@ -39,7 +40,7 @@ import {
   type MetroHandle,
 } from "./phone-test-servers.js";
 import { NOTE_FAILED, phoneSteps, untilCtrlC } from "./phone-test-steps.js";
-import { STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, refuseStop, stopFromNote } from "./phone-test-stop.js";
+import { FIND_LOST_RUN, STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, refuseStop, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
 export type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions };
@@ -122,12 +123,12 @@ async function runGuarded(
     if (existing.note.runner && isSameProcess(existing.note.runner, deps.readProcessStartTime)) {
       deps.print(`Refused: a phone-test run (pid ${existing.note.runner.pid}) is still running in another window. ${endItThere(existing.note.runner.pid)}`);
     } else {
-      deps.print(`Refused: a previous phone-test run has not finished stopping. Run: ${STOP_CMD}`);
+      deps.print(`Refused: a previous phone-test run has not finished stopping. Run: ${STOP_CMD}. ${FIND_LOST_RUN}`);
     }
     return 1;
   }
   if (!guarded) {
-    deps.print("Refused: another phone-test run or --stop is starting or running on this computer, perhaps from another folder. Wait for it,or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number.");
+    deps.print(`Refused: another phone-test run or --stop is starting or running on this computer, perhaps from another folder. Wait for it, or end it there with Ctrl-C. ${FIND_LOST_RUN}`);
     return 1;
   }
 
@@ -147,7 +148,6 @@ async function runGuarded(
   let noteWritten = false;
   let noteWriteFailed = false;
   let backendReady = false;
-  let innerCleaned = false;
   let interrupted = false;
 
   const saveNote = (): boolean => {
@@ -305,74 +305,72 @@ async function runGuarded(
         throw error;
       }
     };
+    // Nothing is cleaned up in here, so that the backend stops as soon as this returns, not after the phones.
     await deps.runWithBackend(
       async (backendBase) => {
-        try {
-          backendReady = true;
-          say("Step 3: start backend ... done");
-          const ok = await runSteps([
-            {
-              num: 4,
-              name: "start Metro",
-              run: async () => {
-                if (await deps.checkPort(8081)) return "port 8081 is already in use. Close the other Metro or program on it (find it: ss -ltnp | grep 8081), then run again.";
-                const no = heldBack();
-                if (no !== undefined) return no;
-                let metro: MetroHandle | null = null;
-                innerCleanup.push("Stop Metro", async () => {
-                  if (!metro) return;
-                  await metro.stop();
-                  say(`Step 8: stop Metro ... done (its last lines, for you only: data/${basename(logPath)})`);
-                }, STOP_CMD, METRO_CLEANUP_TIMEOUT_MS);
-                metro = await deps.startMetro({
-                  onProcessStarted: (pid) => recordProcess("metro", "Metro", pid, 8081),
-                  secrets,
-                  logPath,
-                });
-                if (!note.metro && !note.untracked?.some((u) => u.label === "Metro")) {
-                  recordProcess("metro", "Metro", metro.pid, metro.port);
-                }
-                return null;
-              },
+        backendReady = true;
+        say("Step 3: start backend ... done");
+        const ok = await runSteps([
+          {
+            num: 4,
+            name: "start Metro",
+            run: async () => {
+              if (await deps.checkPort(8081)) return "port 8081 is already in use. Close the other Metro or program on it (find it: ss -ltnp | grep 8081), then run again.";
+              const no = heldBack();
+              if (no !== undefined) return no;
+              let metro: MetroHandle | null = null;
+              innerCleanup.push("Stop Metro", async () => {
+                if (!metro) return;
+                const written = await metro.stop();
+                const where = written === false ? "its last lines could not be written; check the data folder" : `its last lines, for you only: data/${basename(logPath)}`;
+                say(`Step 8: stop Metro ... done (${where})`);
+              }, STOP_CMD, METRO_CLEANUP_TIMEOUT_MS);
+              metro = await deps.startMetro({
+                onProcessStarted: (pid) => recordProcess("metro", "Metro", pid, 8081),
+                secrets,
+                logPath,
+              });
+              if (!note.metro && !note.untracked?.some((u) => u.label === "Metro")) {
+                recordProcess("metro", "Metro", metro.pid, metro.port);
+              }
+              return null;
             },
-            ...phoneSteps({
-              adb, phones, phoneRecords, note, saveNote, backendBase, options, say, innerCleanup,
-              // Every adb command of these steps is remembered until it has come back.
-              deps: { ...deps, execAdb: stepAdb },
-              cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
-            }),
-          ], say, abortController.signal, stepErrorText);
-          if (!ok) return;
+          },
+          ...phoneSteps({
+            adb, phones, phoneRecords, note, saveNote, backendBase, options, say, innerCleanup,
+            // Every adb command of these steps is remembered until it has come back.
+            deps: { ...deps, execAdb: stepAdb },
+            cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
+          }),
+        ], say, abortController.signal, stepErrorText);
+        if (!ok) return;
 
-          // From here a run that ends without its clean-up may leave log readers, which --stop then says.
-          note.recording = true;
-          if (!saveNote()) {
-            delete note.recording;
-            say("Step 7: not begun: the note that a recording runs could not be written. Check permissions on data/ and run again.");
-            return;
-          }
-          say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
-          say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
-          const result = await deps.measureStep({
-            proof: options.proof, phones, backendBase, signal: abortController.signal,
-            adb, execAdb: adbCalls.exec, database: plannedDb, launched, say,
-          });
-          // It came back, so it has ended its readers.
+        // From here a run that ends without its clean-up may leave log readers, which --stop then says.
+        note.recording = true;
+        if (!saveNote()) {
           delete note.recording;
-          saveNote();
-          if (result === "not_measured") {
-            say("Step 7: not measured yet (exiting non-zero so it is not read as PASS).");
-            exitCode = 2;
-          } else {
-            exitCode = result === "pass" ? 0 : 1;
-          }
-        } finally {
-          innerCleaned = true;
-          allLeftovers.push(...(await innerCleanup.runAll()));
+          say("Step 7: not begun: the note that a recording runs could not be written. Check permissions on data/ and run again.");
+          return;
+        }
+        say(`Ready. Now tap Start on ${phones.length === 1 ? "the phone" : "both phones"}.`);
+        say("Step 7: record the call ... (not measured yet). Press Ctrl-C to stop everything.");
+        const result = await deps.measureStep({
+          proof: options.proof, phones, backendBase, signal: abortController.signal,
+          adb, execAdb: adbCalls.exec, database: plannedDb, launched, say,
+        });
+        // It came back, so it has ended its readers.
+        delete note.recording;
+        saveNote();
+        if (result === "not_measured") {
+          say("Step 7: not measured yet (exiting non-zero so it is not read as PASS).");
+          exitCode = 2;
+        } else {
+          exitCode = result === "pass" ? 0 : 1;
         }
       },
       {
         ...DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
+        dbTimeoutMs: PHONE_DB_TIMEOUT_MS,
         onDatabasePlanned: (database) => {
           note.database = database;
           holdDatabase();
@@ -392,10 +390,9 @@ async function runGuarded(
     }
     exitCode = 1;
   } finally {
-    if (!innerCleaned) {
-      allLeftovers.push(...(await innerCleanup.runAll()));
-    }
-    allLeftovers.push(...(await outerCleanup.runAll()));
+    // LiveKit stops beside the phones: one that does not answer must not keep a call going.
+    const cleaned = await Promise.all([innerCleanup.runAll(), outerCleanup.runAll()]);
+    allLeftovers.push(...cleaned.flat());
     waitingForAdb = true;
     await waitForAdb(adbCalls, deps.adbWaitMs ?? ADB_WAIT_MS, phoneName, say);
     if (allLeftovers.length > 0) {
@@ -414,7 +411,9 @@ async function runGuarded(
       say("Nothing was started, so nothing is left.");
     }
     if (allLeftovers.length > 0 || adbCalls.open().length > 0) {
-      say("Not everything is stopped: what is left is named above.");
+      const left = allLeftovers.map((item) => item.label);
+      if (adbCalls.open().length > 0) left.push("a command to a phone");
+      say(`Not everything is stopped. Not done: ${left.join("; ")}.`);
     }
     unsubscribeSigint();
   }

@@ -70,6 +70,10 @@ export function formatBackendStepFailure(error: unknown): string {
   if (message.includes("it may exist: ")) {
     return "Postgres did not confirm that the test database was made. Check that the local stack runs, then run --stop.";
   }
+  const refused = /Postgres refused \(code (\w{5})\)/.exec(message);
+  if (refused) {
+    return `Postgres refused to make the test database (code ${refused[1]}); nothing was made. Look at the Postgres log (docker compose -f infra/docker-compose.yml logs postgres).`;
+  }
   if (message.includes("could not create isolated test database")) {
     return "could not reach shared Postgres on 127.0.0.1:5432. Start the local stack and try again.";
   }
@@ -86,11 +90,13 @@ export function formatMetroStepFailure(error: unknown, logPath: string): string 
   const message = error instanceof Error ? error.message : "";
   // Never the whole path: it holds the name of the person's home folder.
   const shown = `data/${basename(logPath)}`;
+  // A file of an earlier run would be read as this one's.
+  const look = message.includes("(no log written)") ? "Its log could not be written (check data/)" : `Check ${shown}`;
   if (message.includes("exited before listening")) {
-    return `Metro exited before listening on 127.0.0.1:8081. Check ${shown} and try again.`;
+    return `Metro exited before listening on 127.0.0.1:8081. ${look} and try again.`;
   }
   if (message.includes("did not become ready")) {
-    return `Metro did not become ready on 127.0.0.1:8081. Check ${shown} and try again.`;
+    return `Metro did not become ready on 127.0.0.1:8081. ${look} and try again.`;
   }
   return "Metro step failed for a cause that was not recognised. Run again; if it repeats, run --stop.";
 }

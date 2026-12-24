@@ -23,7 +23,8 @@ export const METRO_LOG_HEADER = "Made for the person who runs the test. Do not p
 export interface MetroHandle {
   pid: number;
   port: number;
-  stop: () => Promise<void>;
+  /** False: its last lines could not be written to the log file. */
+  stop: () => Promise<boolean | void>;
 }
 
 export interface StartMetroOptions {
@@ -168,18 +169,21 @@ export async function startMetroProcess(
   child.stdout?.on("data", appendOutput);
   child.stderr?.on("data", appendOutput);
 
-  const flushLog = () => {
+  const flushLog = (): boolean => {
     try {
       writeFilteredMetroLog(outputTail, secrets, logPath);
+      return true;
     } catch {
-      // Best-effort log write on failure.
+      // The caller says that there is no file of this run.
+      return false;
     }
   };
+  const notWritten = (written: boolean) => (written ? "" : " (no log written)");
 
-  const stop = async (): Promise<void> => {
+  const stop = async (): Promise<boolean> => {
     // Kept at every end, also a good one: an app that fails while running leaves its reason only here.
-    flushLog();
-    if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+    const written = flushLog();
+    if (!child.pid || child.exitCode !== null || child.signalCode !== null) return written;
     const exited = once(child, "exit");
     child.kill("SIGTERM");
     const timeout = Symbol("timeout");
@@ -187,6 +191,7 @@ export async function startMetroProcess(
       child.kill("SIGKILL");
       await exited;
     }
+    return written;
   };
 
   let exitedEarly = false;
@@ -196,8 +201,7 @@ export async function startMetroProcess(
   const deadline = performance.now() + (options.readyTimeoutMs ?? 30_000);
   while (performance.now() < deadline) {
     if (exitedEarly) {
-      flushLog();
-      throw new Error("Metro exited before listening on 127.0.0.1:8081.");
+      throw new Error(`Metro exited before listening on 127.0.0.1:8081.${notWritten(flushLog())}`);
     }
     if (await isPortInUse(port)) {
       if (child.pid === undefined) {
@@ -208,6 +212,5 @@ export async function startMetroProcess(
     }
     await delay(150);
   }
-  await stop();
-  throw new Error("Metro did not become ready on 127.0.0.1:8081.");
+  throw new Error(`Metro did not become ready on 127.0.0.1:8081.${notWritten(await stop())}`);
 }

@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 
 import type { ExecAdb } from "./phone-test-phones.js";
 
-const COMMANDS = ["getprop", "date", "pm", "am", "curl"];
+const COMMANDS = ["getprop", "date", "pm", "am", "curl", "pidof"];
 const STAND_INS = [
   "record() { printf '%s\\037' \"$@\"; printf '\\036'; }",
   ...COMMANDS.map((name) => `${name}() { record ${name} "$@"; }`),

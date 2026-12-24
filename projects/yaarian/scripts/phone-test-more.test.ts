@@ -99,7 +99,7 @@ async function run(change: Partial<PhoneCallTestDeps> = {}, adb: (joined: string
 /** --stop over a note with one phone that has a port and the open app, and a LiveKit of ours. */
 async function stopOver(change: Partial<PhoneCallTestDeps>) {
   const salt = "0".repeat(32);
-  const phones = [{ fingerprint: phoneFingerprint(salt, SERIAL), reversePorts: [{ phonePort: 3000, hostPort: 3000 }], appOpened: true }];
+  const phones = [{ fingerprint: phoneFingerprint(salt, SERIAL), reversePorts: [{ phonePort: 3000, hostPort: 3000, state: "made" as const }], appOpened: true, appState: "made" as const }];
   const { deps, output } = await run();
   output.length = 0;
   writeRunNote(notePath, { version: 1, startedAt: "s", phoneSalt: salt, phones, livekitStarted: true, livekitOwner: OWNER });
