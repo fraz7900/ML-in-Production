@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED refused-row-not-logged app.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 2 failed) 15034ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block is not stopped by a row that the contract refuses, which is in the log 1128ms
+     × a closing is not stopped by a row that the contract refuses, which is in the log 1091ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block is not stopped by a row that the contract refuses, which is in the log
+AssertionError: expected [ …(4) ] to include '{"error":"talk_event_failed"}\n'
+ ❯ src/talk/block-closing.test.ts:197:36
+    195|     expect(await ender.start()).toBe(ender.done);
+    196|     expect(await statusOf(odd)).toEqual([by === "block" ? "withdrawn_b…
+    197|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+       |                                    ^
+    198|     expect(told(odd)).toEqual([]);
+    199|     if (by === "closing") await expect.poll(() => told(good)).toEqual(…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:197:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log
+AssertionError: expected [ …(5) ] to include '{"error":"talk_event_failed"}\n'
+ ❯ src/talk/block-closing.test.ts:197:36
+    195|     expect(await ender.start()).toBe(ender.done);
+    196|     expect(await statusOf(odd)).toEqual([by === "block" ? "withdrawn_b…
+    197|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+       |                                    ^
+    198|     expect(told(odd)).toEqual([]);
+    199|     if (by === "closing") await expect.poll(() => told(good)).toEqual(…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:197:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 41 passed (43)
+   Start at  16:59:21
+   Duration  16.03s (tests 94%, transform 3%, import 2%)
+

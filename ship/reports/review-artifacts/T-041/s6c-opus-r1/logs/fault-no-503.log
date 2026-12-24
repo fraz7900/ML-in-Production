@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts [ src/talk/accept.test.ts ]
+Error: fault no-503 does not fit talk/accept.ts
+  Plugin: planted-fault
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/talk/accept.ts
+ ❯ TransformPluginContext.transform ../../../../node_modules/.vite-temp/vitest.config.mjs.timestamp-1798149343855-f0e5951e23ba4.mjs:27:49
+ ❯ TransformPluginContext.<anonymous> ../../node_modules/vite/dist/node/chunks/node.js:35003:27
+ ❯ EnvironmentPluginContainer.transform ../../node_modules/vite/dist/node/chunks/node.js:8625:51
+ ❯ loadAndTransform ../../node_modules/vite/dist/node/chunks/node.js:19367:48
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:55:43
+   Duration  810ms (worker 98%, environment 2%)
+

@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED time-judged-before-the-row talk/accept.ts
+ ❯ src/talk/accept.test.ts (37 tests | 1 failed) 13448ms
+   ❯ saying yes to a practice request (requires compose) (37)
+     × judges the time after it has the row 1059ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > judges the time after it has the row
+AssertionError: expected { error: 'practice_off' } to deeply equal { error: 'conflict' }
+
+- Expected
++ Received
+
+  {
+-   "error": "conflict",
++   "error": "practice_off",
+  }
+
+ ❯ src/talk/accept.test.ts:193:43
+    191|     await enable(false);
+    192|     await holder.release();
+    193|     expect((await saying.promise).json()).toEqual({ error: "conflict" …
+       |                                           ^
+    194|     expect(await statusOf(id)).toBe("expired");
+    195|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  16:56:36
+   Duration  14.33s (tests 95%, transform 3%, import 2%)
+

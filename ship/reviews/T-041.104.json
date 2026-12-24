@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "a8c816297761ef8b612257626364c913566d45aa",
+  "base": "d9f90d27c9e591455501b0a4014cbd15ba4299a9",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7671601-7842-43b7-ba2f-b2d867160cf0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/practice-start.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts"
+  ],
+  "written_at": "2026-12-24T22:03:04.075597+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6c1a, d9f90d27..a8c81629, judged with S6c1b in view and run at the head 01622cff: no BLOCKER, no MAJOR, 5 MINOR findings (F-T-041-2071 to 2075). One call: in forced orders a yes beside a cancel, `not now`, a block, a sweep (each both ways round), a sign-out, a friend's ring and another yes that shares a person never gave two calls or a 500, and a loser left its request pending without a call. 40 mixed rounds (up to 8 yeses and creates, ring, block, cancel, closing and four loops at once) gave no deadlock, no 500, never two live calls of one person and no call left between two people of whom one had blocked or closed. Facts: every row of the design's table is read in one statement after the row lock and again behind the INSERT; nine single changes during the INSERT's wait were each refused with the right word on the unchanged code. The line-block is left out by design (design line 154). Replies: the log line of a refused yes has a fixed word and no id. Own faults: 16 for this slice, 14 stayed green, all on right code (2072, 2073; the red of end-before-its-start came from the unsteady test of 2086). 10 of the author's faults repeated: 8 red, one not noticed as the author says (asker-busy-forgotten), one (no-503) no longer fits the text of the head. Not run: the full suite; closings in a forced order (they were only in the mixed rounds); a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-2071",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 77,
+        "title": "A yes has no time limit: while it waits it holds up a block and closings for up to 12 s",
+        "evidence": "[missing context] A yes whose INSERT waits for a call that never commits ran 12.2 s and answered 500. Meanwhile, with the production pool: a block of the pair waited 12.1 s and was then stored (204); a closing of the asker answered 503 after 5.0 s with nothing stored; a closing by a third person, sent 0.3 s after it, waited 4.8 s at the key (0, 0) and was stored (201); a block by a third person took 95 ms. So I could not show a block that is lost, nor a third person's closing that is lost; with several closings in the queue the latter is possible. A friend's ring that waits does the same to a block today (12.0 s), so the pattern is not new, but this path is. It needs a transaction that hangs with an uncommitted call; I found no ordinary holder. Also, by reading: the sweep passes the locked row, so the asker reads `pending` past expiresAt for as long, which an unanswered request does not show.",
+        "test": "data/t041-s6c-opus-r1/hold.probe.test.ts. Recommendation: give the first yes a limit as the create has, `change(pool, ..., 3_000)`. Tried without changing a file (remedy.mjs): the yes answers 503 after 3.0 s, block and both closings are stored within 3.0 s, and accept.test.ts stays green. Before practice calls are switched on.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2072",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 308,
+        "title": "Step 6 is tested for three facts only; the restriction that the design's test 10b names is missing",
+        "evidence": "[ordinary mistake] The test changes the switch, B's sign-in and A's suspension while the INSERT waits. With one other fact at a time taken as good in the second read (block, A's bar, B's bar, either email, A's sign-in, language) all tests stay green: seven faults. Design test 10b lists suspension, restriction, switch and B's sign-out. The code is right in all of them.",
+        "test": "data/t041-s6c-opus-r1/faults.mjs (step6-*); step6.probe.test.ts has nine cases that pass on the unchanged code and can be taken over",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2073",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 285,
+        "title": "Six more things of the first yes can break without a red test",
+        "evidence": "[ordinary mistake] Green with: (1) `accepted` told before the COMMIT, and (2) `expired` told before the COMMIT; (3) the limit of requests to one person left out of the accept, because the limits test sends the others to a third person; (4) the log words of a refusal and of `busy` left out; (5) no GREATEST for the end time, in `expired` and in the accept (the run for the accept was red, but only through the unsteady double-tap test of F-T-041-2086); (6) the pair key taken exclusive instead of shared, also with the lock scan. On the unchanged code a yes whose COMMIT fails tells nobody. (1) and (3) matter most.",
+        "test": "data/t041-s6c-opus-r1/faults.mjs; step6.probe.test.ts (last test) for (1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2074",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 39,
+        "title": "A run-out request that the contract refuses makes the yes answer 500, as `not now` and cancel do",
+        "evidence": "[ordinary mistake] The `expired` branch calls talkUpdated inside the transaction, so the ZodError rolls the stored end back: 500, still pending. Cancel answered 500 on the same row (talk/end.ts:53, pre-existing). Only the sweep, block and closing got tellEnd in S6c0. Such a row can only be written by hand today, and the sweep ends it within a second, therefore MINOR.",
+        "test": "data/t041-s6c-opus-r1/orders.probe.test.ts (CANDIDATE 4). Use tellEnd here, at the latest with kind `open`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2075",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 83,
+        "title": "The new setting PRACTICE_CALL_MINUTES is in no document",
+        "evidence": "[ordinary mistake] The README names CALL_MAX_DURATION_MINUTES with its default; it names neither this setting (30, at most 60) nor the TALK_* settings of earlier slices.",
+        "test": "Search of the backend README, the project README and infra/. One sentence for all of them is enough.",
+        "decision": null
+      }
+    ]
+  }
+}

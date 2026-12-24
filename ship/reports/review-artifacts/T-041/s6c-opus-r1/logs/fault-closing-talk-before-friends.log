@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED closing-talk-before-friends auth/replace.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 1 failed) 13205ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a closing waits for a friend request while it holds no talk request 180ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a friend request while it holds no talk request
+AssertionError: promise rejected "error: could not obtain lock on row in re… { …(15) }" instead of resolving
+ ❯ src/talk/block-closing.test.ts:249:89
+    247|     const ender = await end("closing", gone!, b!, as);
+    248|     const ending = await park(as, ender.start);
+    249|     await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UP…
+       |                                                                                         ^
+    250|     await holder.release();
+    251|     expect(await ending.promise).toBe(ender.done);
+
+Caused by: error: could not obtain lock on row in relation "talk_requests"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/talk/block-closing.test.ts:249:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 117, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'heapam.c', routine: 'heap_lock_tuple' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 passed (43)
+   Start at  17:00:24
+   Duration  14.03s (tests 95%, transform 3%, import 2%)
+

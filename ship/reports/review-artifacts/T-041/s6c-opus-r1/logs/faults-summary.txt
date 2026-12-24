@@ -1,0 +1,34 @@
+step6-own-bar | GREEN (not noticed)  0 
+step6-block | GREEN (not noticed)  0 
+step6-asker-barred | GREEN (not noticed)  0 
+step6-own-email | GREEN (not noticed)  0 
+c0-closing-tells-the-closed | red  6 a closing ends the account's open requests and tells the others only, never of a held one to the person asked | stores `expired` at a closing for a request whose time is 
+step6-asker-email | GREEN (not noticed)  0 
+step6-asker-signed-out | GREEN (not noticed)  0 
+told-before-commit | GREEN (not noticed)  0 
+step6-language | GREEN (not noticed)  0 
+c0-closing-forgets-held | red  3 a closing ends the account's open requests and tells the others only, never of a held one to the person asked | a closing waits for a held row, takes the rows by id and r
+expired-told-before-commit | GREEN (not noticed)  0 
+person-limit-forgotten | GREEN (not noticed)  0 
+refusal-not-logged | GREEN (not noticed)  0 
+busy-not-logged | GREEN (not noticed)  0 
+end-before-its-start | red  1 answers a second yes that waited for the row with the same call
+expired-before-its-start | GREEN (not noticed)  0 
+sign-in-forgotten-first-read | red  1 makes no call when B signed out while the insert waited
+c0-block-tells-early | red  1 a block whose COMMIT fails ends nothing and tells nobody
+repeat-does-not-end-the-call | GREEN (not noticed)  0 
+repeat-end-rolled-back | GREEN (not noticed)  0 
+repeat-reason-not-logged | GREEN (not noticed)  0 
+c0-closing-tells-early | red  1 a closing whose COMMIT fails ends nothing and tells nobody
+cleanup-pending-ignored | GREEN (not noticed)  0 
+repeat-by-the-asker-session | red  1 answers 503 while the room is not ready, and the same session's next yes gets the call
+sweep-also-for-a-repeat | GREEN (not noticed)  0 
+c0-expired-by-the-start | red  2 a block judges the time after it has the row | a closing judges the time after it has the row
+c0-refused-row-silent | red  1 ends a row that the contract refuses without its event, and the others with theirs
+one-side-told | red  8 decline stores the end, tells both once, and answers its own repeat again | cancel stores the end, tells both once, and answers its own repeat again
+c0-sweep-asked-side-callee | red  1 closes in one pass what is over or can no longer lead to a call
+c0-end-is-the-start | red  2 a block ends the open requests of the two, both ways, and nothing else | a closing ends the account's open requests and tells the others only, never of a held one to the 
+c0-sweep-sees-rings | red  1 closes in one pass what is over or can no longer lead to a call
+c0-key-exclusive | GREEN (not noticed)  0 
+c0-block-reads-cancelled | red  1 lets the asker read a block, a closing and `not now` alike, except for the time
+pair-key-exclusive | GREEN (not noticed)  0 

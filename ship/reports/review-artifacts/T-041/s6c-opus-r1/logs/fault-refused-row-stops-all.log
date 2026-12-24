@@ -1,0 +1,396 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED refused-row-stops-all talk/end.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 2 failed) 15120ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block is not stopped by a row that the contract refuses, which is in the log 71ms
+     × a closing is not stopped by a row that the contract refuses, which is in the log 86ms
+ ❯ src/talk/end.test.ts (35 tests | 12 failed) 19605ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × ends a row that the contract refuses without its event, and the others with theirs 110ms
+     × never shows or tells the person asked a held request that is run out in the sweep 56ms
+     × never shows or tells the person asked a held request that is closed by the sweep for a call 72ms
+     × tells the asker alone when a held request ends 114ms
+     × lets the asker read `not now` and no answer alike, except for the time 218ms
+     × closes in one pass what is over or can no longer lead to a call 1487ms
+     × closes at most 100 in one pass 31ms
+     × does not wait for a row that somebody holds, and takes it a pass later 72ms
+     × skips a row that a cancel is writing 143ms
+     × makes an action wait for the sweep that is writing its row, and refuses it then 156ms
+     × lets a create go on that waited for the sweep 225ms
+     × ends requests while the ring sweep fails, which is in the log with its own word 10449ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block is not stopped by a row that the contract refuses, which is in the log
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/talk/block-closing.test.ts:195:33
+    193|     const good = await stored(c!, b!);
+    194|     const ender = await end(by, b!, a!);
+    195|     expect(await ender.start()).toBe(ender.done);
+       |                                 ^
+    196|     expect(await statusOf(odd)).toEqual([by === "block" ? "withdrawn_b…
+    197|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ src/talk/block-closing.test.ts:195:33
+    193|     const good = await stored(c!, b!);
+    194|     const ender = await end(by, b!, a!);
+    195|     expect(await ender.start()).toBe(ender.done);
+       |                                 ^
+    196|     expect(await statusOf(odd)).toEqual([by === "block" ? "withdrawn_b…
+    197|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends a row that the contract refuses without its event, and the others with theirs
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:229:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out in the sweep
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:260:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is closed by the sweep for a call
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ ENDINGS src/talk/end.test.ts:254:72
+ ❯ src/talk/end.test.ts:260:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > tells the asker alone when a held request ends
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:275:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets the asker read `not now` and no answer alike, except for the time
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ read src/talk/end.test.ts:283:7
+ ❯ src/talk/end.test.ts:289:78
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes in one pass what is over or can no longer lead to a call
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:340:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes at most 100 in one pass
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:350:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > does not wait for a row that somebody holds, and takes it a pass later
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:370:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > skips a row that a cancel is writing
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  }
+]
+ ❯ talkView src/talk/view.ts:25:22
+     23|
+     24| export function talkView(row: TalkRow): TalkRequest {
+     25|   return TalkRequest.parse({
+       |                      ^
+     26|     id: row.id, kind: row.kind, requester: row.requester, recipient: r…
+     27|     promptId: row.prompt_id, status: SHOWN_STATUSES.includes(row.statu…
+ ❯ talkUpdated src/talk/view.ts:35:19
+ ❯ tellEnd src/talk/end.ts:71:3
+ ❯ src/talk/end.ts:103:80
+ ❯ transact src/db.ts:114:16
+ ❯ change src/delivery.ts:324:9
+ ❯ sweepTalkRequests src/talk/end.ts:102:3
+ ❯ src/talk/end.test.ts:384:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > makes an action wait for the sweep that is writing its row, and refuses it then
+Error: act request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ src/talk/end.test.ts:400:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for the sweep
+Error: ask request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ src/talk/end.test.ts:422:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends requests while the ring sweep fails, which is in the log with its own word
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/end.test.ts:476:66
+    474|     const id = await stored(a!, b!, { age: "2 minutes" });
+    475|     await timed("calls", async (lines) => {
+    476|       await expect.poll(() => statusOf(id), { timeout: 10_000 }).toBe(…
+       |                                                                  ^
+    477|       expect(lines).toContain('{"error":"ring_sweep_failed"}\n');
+    478|       expect(lines.join("")).not.toContain("talk_sweep_failed");
+ ❯ timed src/talk/end.test.ts:464:13
+ ❯ src/talk/end.test.ts:475:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/end.test.ts:476:7
+ ❯ timed src/talk/end.test.ts:464:7
+ ❯ src/talk/end.test.ts:475:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  14 failed | 64 passed (78)
+   Start at  16:58:45
+   Duration  36.23s (tests 96%, import 2%, transform 2%)
+

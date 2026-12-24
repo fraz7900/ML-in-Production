@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED no-greatest talk/end.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 2 failed) 14791ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block ends a request from before the clock went back 95ms
+     × a closing ends a request from before the clock went back 110ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends a request from before the clock went back
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/talk/block-closing.test.ts:235:33
+    233|     const id = await stored(a!, b!, { age: "-1 minute" });
+    234|     const ender = await end(by, b!, a!);
+    235|     expect(await ender.start()).toBe(ender.done);
+       |                                 ^
+    236|     expect((await run("SELECT closed_at = created_at AS kept FROM talk…
+    237|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends a request from before the clock went back
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ src/talk/block-closing.test.ts:235:33
+    233|     const id = await stored(a!, b!, { age: "-1 minute" });
+    234|     const ender = await end(by, b!, a!);
+    235|     expect(await ender.start()).toBe(ender.done);
+       |                                 ^
+    236|     expect((await run("SELECT closed_at = created_at AS kept FROM talk…
+    237|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 41 passed (43)
+   Start at  16:59:56
+   Duration  15.77s (tests 94%, transform 4%, import 2%)
+

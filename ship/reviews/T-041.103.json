@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d9f90d27c9e591455501b0a4014cbd15ba4299a9",
+  "base": "def77333db4424a3b538d5de87d04c128e03a577",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7671601-7842-43b7-ba2f-b2d867160cf0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts"
+  ],
+  "written_at": "2026-12-24T22:03:04.006995+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6c0, def77333..d9f90d27: no BLOCKER, no MAJOR, 1 new MINOR finding (F-T-041-2061). Of the earlier points 2021 to 2027, 2041, 2042, 2043 and 2045 are fixed; 2044 is documented and its behaviour is unchanged, as the slice says (see F-T-041-2071 for what S6c1a adds). Checked at the head 01622cff: talk/** and the lock scans, 25 files, 699 tests passed, 62 lock sites, 0 violations; logging, delivery, config and accept-marker tests, 150 passed; typecheck clean; eslint clean on the changed folders and files, not on the whole repository. All 17 faults of the author for this slice turn a test red here too. Of 12 own faults 11 are noticed; the twelfth (a decline that takes the pair key exclusive instead of shared) stays green and is harmless. Not run: the full backend suite, test:e2e, scripts/check.sh. Not tried: a fault for the retry of a slow server start (2026), which the author names as well.",
+    "findings": [
+      {
+        "id": "F-T-041-2061",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 102,
+        "title": "The new README sentence cuts the one after it off from its reason, and names only the request row",
+        "evidence": "[ordinary mistake] The sentence on open requests stands between the text on D-472 (a stored block answers 204 whatever becomes of the room) and 'So a 204 for a block does not say that the room is gone', which now seems to follow from the request rows. Since S6c1a a block of the pair also waits at the pair key, behind a yes that waits for another call; the sentence speaks only of 'a request whose row another request is writing'.",
+        "test": "Read only. Move the sentence behind 'does not say that the room is gone' and add the pair key.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2021",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.test.ts",
+        "line": 71,
+        "title": "The sweep tests know only calls that the person started, and only practice calls",
+        "evidence": "[ordinary mistake] Now also the person asked and friend calls. Faults callee-forgotten, practice-calls-only, c0-sweep-asked-side-callee and c0-sweep-sees-rings each turn the sweep test red.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs, faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2022",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.test.ts",
+        "line": 91,
+        "title": "The `not now` against no answer test wipes out the times",
+        "evidence": "[ordinary mistake] One helper (test-talk-bare.ts) keeps the length, for the replies and now for the event. Fault declined-looks-shorter is red.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2023",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.test.ts",
+        "line": 175,
+        "title": "Only a deleted session is tested while an action waits",
+        "evidence": "[ordinary mistake] Three cases now. Faults suspended-may-act and run-out-session-may-act are red, each in its own case.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2024",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.ts",
+        "line": 40,
+        "title": "Nothing notices an action that takes no pair keys, or only its own key",
+        "evidence": "[ordinary mistake] Faults no-keys and keys-of-one are red. An exclusive key instead of a shared one is still not noticed; it only makes others wait longer.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs; faults.mjs (c0-key-exclusive)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2025",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.test.ts",
+        "line": 98,
+        "title": "No test sees an event before the commit, nor the sweep on the pool of the requests",
+        "evidence": "[ordinary mistake] Faults told-before-commit and sweep-on-other-pool are red.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2026",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.test.ts",
+        "line": 384,
+        "title": "The two timer tests can fail on right code when the server starts slowly",
+        "evidence": "[ordinary mistake] The start is tried three times, and only after the plugin timeout. Judged by reading; the two tests were green in every run beside other suites. No fault was planted for it, as the author says.",
+        "test": "Read only; clean runs in data/t041-s6c-opus-r1/logs/clean-talk.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2027",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.ts",
+        "line": 75,
+        "title": "One row that the contract refuses stops the sweep for everybody",
+        "evidence": "[ordinary mistake] tellEnd costs such a row its own event only. Faults refused-row-stops-all and c0-refused-row-silent are red. The yes, `not now` and cancel still fail on such a row: F-T-041-2074.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs, faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2041",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/end.ts",
+        "line": 70,
+        "title": "One open request that the contract refuses makes a block and a closing impossible",
+        "evidence": "[ordinary mistake] Both are stored now, and talk_event_failed is in the log. Faults refused-row-stops-all and refused-row-not-logged are red.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2042",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 125,
+        "title": "The twin test for block, closing and `not now` wipes out the times",
+        "evidence": "[ordinary mistake] Faults block-looks-shorter, closing-looks-shorter and c0-block-reads-cancelled are red.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs, faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2043",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 308,
+        "title": "Five more faults leave the tests of this slice green",
+        "evidence": "[ordinary mistake] All five are red now: told before the COMMIT (block and closing apart), closed_at = created_at, `expired` by the start of the transaction, talk requests before friend requests, no GREATEST.",
+        "test": "data/t041-s6c-opus-r1/author-c0.mjs, faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2045",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 34,
+        "title": "The test key 777 belongs to the whole database",
+        "evidence": "[ordinary mistake] The key now carries the schema's hash. Two clean runs of block-closing.test.ts and end.test.ts (78 tests each) stayed green while the fault runs used the same files, and accept.test.ts ran up to four times at once. The closing key (0, 0) is shared by design; the tests ask again after it.",
+        "test": "Two clean runs beside author-c0.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2044",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 59,
+        "title": "A block behind a request row that stays locked answers 500 after 12 s and is not stored",
+        "evidence": "[missing context] Behaviour unchanged on purpose; this slice adds the README sentence (see F-T-041-2061). What a waiting yes adds, with measurements and a tried remedy: F-T-041-2071.",
+        "test": "data/t041-s6c-opus-r1/hold.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

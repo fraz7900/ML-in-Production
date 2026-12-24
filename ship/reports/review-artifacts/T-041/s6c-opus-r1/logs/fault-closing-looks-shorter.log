@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED closing-looks-shorter talk/view.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 1 failed) 28480ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × lets the asker read a block, a closing and `not now` alike, except for the time 920ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > lets the asker read a block, a closing and `not now` alike, except for the time
+AssertionError: expected [ …(5) ] to deeply equal [ …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[55000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\"}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+-   "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[[55000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:185:62
+    183|     const notNow = await read((_, b, id) => act(b, id, "decline"));
+    184|     expect(await read((a, b) => block(b, a))).toEqual(notNow);
+    185|     expect(await read(async (_, b) => (await closing(b))())).toEqual(n…
+       |                                                              ^
+    186|     expect(notNow.at(-1)).toContain("closed");
+    187|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 passed (43)
+   Start at  16:57:50
+   Duration  29.40s (tests 97%, transform 2%, import 1%)
+

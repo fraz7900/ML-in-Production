@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED c0-closing-tells-early talk/end.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 1 failed) 30366ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a closing whose COMMIT fails ends nothing and tells nobody 215ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing whose COMMIT fails ends nothing and tells nobody
+AssertionError: expected [ [ 'pending' ], …(1) ] to deeply equal [ [ 'pending' ], [] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "pending",
+    ],
+-   [],
++   [
++     "acct_1ytOny44i_IXWNMS4tozMjUi",
++   ],
+  ]
+
+ ❯ src/talk/block-closing.test.ts:214:44
+    212|       await run("DROP TRIGGER test_no_commit ON talk_requests; DROP FU…
+    213|     }
+    214|     expect([await statusOf(id), told(id)]).toEqual([["pending"], []]);
+       |                                            ^
+    215|   });
+    216|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 passed (43)
+   Start at  16:53:00
+   Duration  31.66s (tests 96%, transform 2%, import 1%)
+

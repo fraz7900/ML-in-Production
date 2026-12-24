@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED practice-calls-only talk/end.ts
+ ❯ src/talk/end.test.ts (35 tests | 1 failed) 29058ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × closes in one pass what is over or can no longer lead to a call 3494ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes in one pass what is over or can no longer lead to a call
+AssertionError: expected [ 'pending', 'withdrawn_call', …(14) ] to deeply equal [ 'pending', 'withdrawn_call', …(14) ]
+
+- Expected
++ Received
+
+@@ -9,10 +9,10 @@
+    "expired",
+    "expired",
+    "pending",
+    "withdrawn_call",
+    "withdrawn_call",
+-   "withdrawn_call",
+-   "withdrawn_call",
++   "pending",
++   "pending",
+    "pending",
+    "pending",
+  ]
+
+ ❯ src/talk/end.test.ts:341:71
+    339|     pushes.mockClear();
+    340|     await sweep();
+    341|     expect(await Promise.all(rows.map(async ([id]) => statusOf(id)))).…
+       |                                                                       ^
+    342|     await expect.poll(() => rows.every(([id, status]) => (told(id).len…
+    343|     expect(pushes).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  16:57:15
+   Duration  30.60s (tests 96%, transform 3%, import 2%)
+

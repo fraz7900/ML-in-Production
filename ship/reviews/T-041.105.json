@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "01622cff1bae94044ae230685323a10dbdea5443",
+  "base": "a8c816297761ef8b612257626364c913566d45aa",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7671601-7842-43b7-ba2f-b2d867160cf0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-24T22:03:04.147034+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6c1b, a8c81629..01622cff: no BLOCKER, no MAJOR, 4 MINOR findings (F-T-041-2086 to 2089). The repeat takes no lock on the request, answers only the session that accepted (two sessions at once: 200 and 409) and gives the same call. After a block, a bar, a suspension, the end of the time and a switch-off it answers 409 `conflict`, one word for all, and makes no room. The late yes is judged once, after the row lock. The sweep of the two leaves other people's requests alone. Own faults: 6 for this slice, 5 stayed green, all on right code (2089). 6 of the author's faults repeated, all red. Tests at the head: talk/** and the lock scans, 699 passed; typecheck clean. The full suite was clean at 73790086; the one commit after it changes one line of accept.ts (the 404 for a deleted row) and adds its test, both only in talk/, which I ran whole. That is enough; no new full run is needed for this review. Not run: the full suite, test:e2e, scripts/check.sh, a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-2086",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 352,
+        "title": "A double tap gets 503 while the first yes makes the room, so this test fails now and then on right code",
+        "evidence": "[missing context] The second yes finds the call accepted and its room on the way, and answers 503. With a room that takes no time: 7 of 60 double taps gave 200 and 503. With a room that takes 30 ms: 20 of 20. A later yes always got 200 with the same call. The slice's text says 'A second yes that waited for the first gets the same call'; the design allows 503 `room not ready` and says it can be repeated, therefore MINOR. The test expects 200 and 200: it went red in a planted fault that has nothing to do with it (end-before-its-start: 200, 503), and will do so in CI.",
+        "test": "data/t041-s6c-opus-r1/double.probe.test.ts; logs/fault-end-before-its-start.log. Let the test accept 503 and then ask again for the same id; correct the sentence. The app has to treat 503 here as `ask again`, not as a failure.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2087",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 50,
+        "title": "A repeated yes whose sign-in ended while it waited still gets the call",
+        "evidence": "[missing context] The repeat compares the session's digest but does not read whether the session still exists. With the call row held and the session deleted meanwhile it answered 200 with the call; if the room was not ready it would also go on to make it. The first yes reads the sign-in after its waits (401), and so does the token route (F-T-041-1201), so by reading nobody gets into the room this way: what leaks is the view of one's own call to a phone that was signed in when it asked. The repeated accept of a friend call reads no sign-in either.",
+        "test": "data/t041-s6c-opus-r1/orders.probe.test.ts (CANDIDATE 1). Read the sign-in after lockCall, as the first yes does: 401.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2088",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 80,
+        "title": "If the room step throws, the other requests of the two are not swept",
+        "evidence": "[ordinary mistake] prepareRoom stands before the sweep without a catch. With an INSERT into room_provisioning that fails the yes answered 500, the request was accepted and the other request of the asker stayed pending. The text says 'also when the room is not ready', which holds only when prepareRoom returns. The timer's sweep closes it within about a second, and the next yes got 200.",
+        "test": "data/t041-s6c-opus-r1/orders.probe.test.ts (CANDIDATE 3). Sweep before the room, or in a finally.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2089",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 143,
+        "title": "Five faults in the repeat leave the tests green",
+        "evidence": "[ordinary mistake] Green with: the repeat does not end a call whose time is up; that end is rolled back with the refusal; the reason is not logged; a clean-up that is still pending is ignored (200 instead of 503); the sweep runs for every repeat too. A repeat after a block, a bar or a suspension has no test either; it is right on the unchanged code, and a call whose time was up was stored as ended.",
+        "test": "data/t041-s6c-opus-r1/faults.mjs (repeat-does-not-end-the-call, repeat-end-rolled-back, repeat-reason-not-logged, cleanup-pending-ignored, sweep-also-for-a-repeat); orders.probe.test.ts has the four repeats",
+        "decision": null
+      }
+    ]
+  }
+}

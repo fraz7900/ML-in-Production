@@ -1,0 +1,174 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED c0-closing-tells-the-closed talk/end.ts
+ ❯ src/talk/block-closing.test.ts (43 tests | 6 failed) 32772ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a closing ends the account's open requests and tells the others only, never of a held one to the person asked 1607ms
+     × stores `expired` at a closing for a request whose time is over 1504ms
+     × a closing is not stopped by a row that the contract refuses, which is in the log 1115ms
+     × a closing before a cancel ends the request, which the other then finds ended 1697ms
+     × a closing before a decline ends the request, which the other then finds ended 1600ms
+     × a closing before a sweep ends the request, which the other then finds ended 1609ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the account's open requests and tells the others only, never of a held one to the person asked
+AssertionError: expected [ [ …(2) ], [ …(2) ], …(2) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,12 @@
+  [
+    [
++     "acct_Go0OCTpyQnwPtiJntPT579Ul",
+      "acct_KcA1E7oYh-OImsp4p_OKxSA1",
+    ],
+    [
++     "acct_Go0OCTpyQnwPtiJntPT579Ul",
+      "acct_hkP5ni8Y6LAj1iAlbwCYA6mX",
+    ],
+    [
+      "acct_lD3EQurs3nwHUp_q7tjzizNr",
+    ],
+
+ ❯ src/talk/block-closing.test.ts:154:67
+    152|       ["withdrawn_closed", "withdrawn_closed", "withdrawn_closed", "pe…
+    153|     expect(await closedAfterASecond(sent, ...received)).toBe(true);
+    154|     await expect.poll(() => [sent, ...received, other].map(told)).toEq…
+       |                                                                   ^
+    155|     const fresh = made.json<{ sessionToken: string; accountId: string …
+    156|     expect((await get("/v1/talk-requests", fresh as User)).json()).toE…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:154:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a closing for a request whose time is over
+AssertionError: expected [ …(2) ] to deeply equal [ 'acct_96wRtOTcKVNnJx-RP0u8RK0V' ]
+
+- Expected
++ Received
+
+  [
+    "acct_96wRtOTcKVNnJx-RP0u8RK0V",
++   "acct_W9pAH6DentyqW8T8akuLMwJN",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:170:39
+    168|     expect(await ender.start()).toBe(ender.done);
+    169|     expect(await statusOf(id)).toEqual(["expired"]);
+    170|     await expect.poll(() => told(id)).toEqual(by === "block" ? ids(a!,…
+       |                                       ^
+    171|   });
+    172|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:170:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log
+AssertionError: expected [ …(2) ] to deeply equal [ 'acct_h4DKOvAiIwnfcWOVlWeXuZCJ' ]
+
+- Expected
++ Received
+
+  [
++   "acct_dJIzqTaXRegoZPjCWce1eiNl",
+    "acct_h4DKOvAiIwnfcWOVlWeXuZCJ",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:199:63
+    197|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+    198|     expect(told(odd)).toEqual([]);
+    199|     if (by === "closing") await expect.poll(() => told(good)).toEqual(…
+       |                                                               ^
+    200|   });
+    201|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:199:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended
+AssertionError: expected [ …(2) ] to deeply equal [ 'acct_Df9THBzIcxSZIgxNMt6Ta7ci' ]
+
+- Expected
++ Received
+
+  [
+    "acct_Df9THBzIcxSZIgxNMt6Ta7ci",
++   "acct_g83Onc_PlfGrc0XKMBCfi6ah",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:336:39
+    334|     expect(await ending.promise).toBe(ender.done);
+    335|     expect(await statusOf(id)).toEqual([by === "block" ? "withdrawn_bl…
+    336|     await expect.poll(() => told(id)).toEqual(by === "block" ? ids(a!,…
+       |                                       ^
+    337|   });
+    338|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:336:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a decline ends the request, which the other then finds ended
+AssertionError: expected [ …(2) ] to deeply equal [ 'acct_DP9RnbxO97MOLseUUs6D8Hyx' ]
+
+- Expected
++ Received
+
+  [
+    "acct_DP9RnbxO97MOLseUUs6D8Hyx",
++   "acct_kOVktmYcVEgRq1RUJvH06SSq",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:336:39
+    334|     expect(await ending.promise).toBe(ender.done);
+    335|     expect(await statusOf(id)).toEqual([by === "block" ? "withdrawn_bl…
+    336|     await expect.poll(() => told(id)).toEqual(by === "block" ? ids(a!,…
+       |                                       ^
+    337|   });
+    338|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:336:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a sweep ends the request, which the other then finds ended
+AssertionError: expected [ …(2) ] to deeply equal [ 'acct_2Jc0WPVS7soE_aTR1XFojmbs' ]
+
+- Expected
++ Received
+
+  [
+    "acct_2Jc0WPVS7soE_aTR1XFojmbs",
++   "acct_SLpeXYLJc69WFjGzg7V6bxPM",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:336:39
+    334|     expect(await ending.promise).toBe(ender.done);
+    335|     expect(await statusOf(id)).toEqual([by === "block" ? "withdrawn_bl…
+    336|     await expect.poll(() => told(id)).toEqual(by === "block" ? ids(a!,…
+       |                                       ^
+    337|   });
+    338|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/block-closing.test.ts:336:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 37 passed (43)
+   Start at  16:51:22
+   Duration  34.72s (tests 95%, transform 3%, import 2%)
+

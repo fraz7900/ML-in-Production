@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED expired-not-committed talk/accept.ts
+ ❯ src/talk/accept.test.ts (37 tests | 2 failed) 20555ms
+   ❯ saying yes to a practice request (requires compose) (37)
+     × judges the time after it has the row 1062ms
+     × stores `expired` after its time, whatever else is true, and tells both once 299ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > judges the time after it has the row
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/accept.test.ts:194:32
+    192|     await holder.release();
+    193|     expect((await saying.promise).json()).toEqual({ error: "conflict" …
+    194|     expect(await statusOf(id)).toBe("expired");
+       |                                ^
+    195|   });
+    196|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores `expired` after its time, whatever else is true, and tells both once
+AssertionError: expected [ 'pending', [] ] to deeply equal [ 'expired', [] ]
+
+- Expected
++ Received
+
+  [
+-   "expired",
++   "pending",
+    [],
+  ]
+
+ ❯ src/talk/accept.test.ts:281:51
+    279|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+    280|     }
+    281|     expect([await statusOf(id), await calls(id)]).toEqual(["expired", …
+       |                                                   ^
+    282|     await expect.poll(() => events.map((event) => event.to).sort()).to…
+    283|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 35 passed (37)
+   Start at  16:55:44
+   Duration  21.28s (tests 97%, transform 2%, import 1%)
+

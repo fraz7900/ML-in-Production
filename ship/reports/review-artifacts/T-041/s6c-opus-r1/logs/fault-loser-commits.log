@@ -1,0 +1,185 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED loser-commits calls/practice-start.ts
+ ❯ src/talk/accept.test.ts (37 tests | 5 failed) 17029ms
+   ❯ saying yes to a practice request (requires compose) (37)
+     × leaves everything when B got into another call first 200ms
+     × leaves everything when A got into another call first 322ms
+     × makes no call when practice calls were switched off while the insert waited 384ms
+     × makes no call when B signed out while the insert waited 586ms
+     × makes no call when A was suspended while the insert waited 514ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when B got into another call first
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when A got into another call first
+AssertionError: expected [ 'accepted', [], [] ] to deeply equal [ 'pending', [], [] ]
+
+- Expected
++ Received
+
+  [
+-   "pending",
++   "accepted",
+    [],
+    [],
+  ]
+
+ ❯ src/talk/accept.test.ts:305:59
+    303|     const reply = await saying.promise;
+    304|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: wo…
+    305|     expect([await statusOf(id), await calls(id), events]).toEqual(["pe…
+       |                                                           ^
+    306|   });
+    307|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when practice calls were switched off while the insert waited
+AssertionError: expected [ 'accepted', [ { …(21) } ] ] to deeply equal [ 'pending', [] ]
+
+- Expected
++ Received
+
+  [
+-   "pending",
+-   [],
++   "accepted",
++   [
++     {
++       "accept_session_digest": "5976d17f203a781a2977ff11ab5c2c46388e005090aa04857d9511c785d31dff",
++       "accepted_at": 2026-12-24T21:55:56.094Z,
++       "callee": "acct_YRxvPmWl3EikERkU041sta7k",
++       "caller": "acct_Ac5Mtv3ve7U0JflzUAg4NKeY",
++       "created_at": 2026-12-24T21:55:56.094Z,
++       "end_kind": null,
++       "ended_at": null,
++       "friendship_id": null,
++       "id": "call_d3Qx5aZ0oKECjkYUqyMEYRx8",
++       "kind": "practice",
++       "latest_token_exp_at": null,
++       "planned_end_at": 2026-12-24T22:25:56.094Z,
++       "ring_expires_at": null,
++       "room_nonce": null,
++       "room_provisioned_once": false,
++       "room_ready_at": null,
++       "room_retry_at": 2026-12-24T21:55:56.101Z,
++       "room_sid": null,
++       "state": "accepted",
++       "talk_request_expected_status": "accepted",
++       "talk_request_id": "treq__O5xF_bcpfxOaaCIZBgV1lht",
++     },
++   ],
+  ]
+
+ ❯ src/talk/accept.test.ts:322:51
+    320|     const reply = await saying.promise;
+    321|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+    322|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+       |                                                   ^
+    323|   });
+    324|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B signed out while the insert waited
+AssertionError: expected [ 'accepted', [ { …(21) } ] ] to deeply equal [ 'pending', [] ]
+
+- Expected
++ Received
+
+  [
+-   "pending",
+-   [],
++   "accepted",
++   [
++     {
++       "accept_session_digest": "ea3f2de22fd84049899056e79630e0870db9102fc352d4896a111532a2735008",
++       "accepted_at": 2026-12-24T21:55:56.583Z,
++       "callee": "acct_TTXzQ2bnLFdtRIVB9SI9xFh9",
++       "caller": "acct_5Ap8lYCW49XGLk3orvbjn6zN",
++       "created_at": 2026-12-24T21:55:56.583Z,
++       "end_kind": null,
++       "ended_at": null,
++       "friendship_id": null,
++       "id": "call_wYlyQWYbYvnRzSY9xlcz7BYi",
++       "kind": "practice",
++       "latest_token_exp_at": null,
++       "planned_end_at": 2026-12-24T22:25:56.583Z,
++       "ring_expires_at": null,
++       "room_nonce": null,
++       "room_provisioned_once": false,
++       "room_ready_at": null,
++       "room_retry_at": 2026-12-24T21:55:56.587Z,
++       "room_sid": null,
++       "state": "accepted",
++       "talk_request_expected_status": "accepted",
++       "talk_request_id": "treq_sCGpkgn_UP1JnA_2KT2CrmlX",
++     },
++   ],
+  ]
+
+ ❯ src/talk/accept.test.ts:322:51
+    320|     const reply = await saying.promise;
+    321|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+    322|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+       |                                                   ^
+    323|   });
+    324|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A was suspended while the insert waited
+AssertionError: expected [ 'accepted', [ { …(21) } ] ] to deeply equal [ 'pending', [] ]
+
+- Expected
++ Received
+
+  [
+-   "pending",
+-   [],
++   "accepted",
++   [
++     {
++       "accept_session_digest": "9cbe340ffffdffeeeccf97cd83db53d8e85298a63492ffa8369a93099b424886",
++       "accepted_at": 2026-12-24T21:55:57.185Z,
++       "callee": "acct_YynSYArTxxy2N1BciyJ25Yn6",
++       "caller": "acct_IHnsdE2p9_lmOpdqnX-ikZs-",
++       "created_at": 2026-12-24T21:55:57.185Z,
++       "end_kind": null,
++       "ended_at": null,
++       "friendship_id": null,
++       "id": "call_-FKM_sVoTuRI6t3z_wUnlxy3",
++       "kind": "practice",
++       "latest_token_exp_at": null,
++       "planned_end_at": 2026-12-24T22:25:57.185Z,
++       "ring_expires_at": null,
++       "room_nonce": null,
++       "room_provisioned_once": false,
++       "room_ready_at": null,
++       "room_retry_at": 2026-12-24T21:55:57.190Z,
++       "room_sid": null,
++       "state": "accepted",
++       "talk_request_expected_status": "accepted",
++       "talk_request_id": "treq_dfB8U6LgJ7VfCh6HxOVOjvuY",
++     },
++   ],
+  ]
+
+ ❯ src/talk/accept.test.ts:322:51
+    320|     const reply = await saying.promise;
+    321|     expect([reply.statusCode, reply.json()]).toEqual([status, { error:…
+    322|     expect([await statusOf(id), await calls(id)]).toEqual(["pending", …
+       |                                                   ^
+    323|   });
+    324|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 32 passed (37)
+   Start at  16:55:41
+   Duration  17.87s (tests 96%, transform 3%, import 1%)
+
