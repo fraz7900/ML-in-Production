@@ -7,7 +7,8 @@
 interface Mount {
   slots: unknown[];
   cursor: number;
-  effects: (() => void)[];
+  effects: (() => unknown)[];
+  cleanups: (() => void)[];
   mounted: boolean;
 }
 
@@ -38,8 +39,10 @@ export function shimmedReact<R extends object>(actual: R): R {
     useRef: <T>(initial: T) => slot(() => ({ current: initial })),
     useMemo: <T>(factory: () => T) => slot(factory),
     useCallback: <T>(callback: T) => callback,
+    // No renderer, so no provider above the component: a test sets the context's value around a render.
+    useContext: <T>(context: { _currentValue: T }) => context._currentValue,
     useSyncExternalStore: <T>(_subscribe: unknown, getSnapshot: () => T) => getSnapshot(),
-    useEffect: (effect: () => void) => {
+    useEffect: (effect: () => unknown) => {
       const mount = state.active;
       if (mount !== null && !mount.mounted) mount.effects.push(effect);
     },
@@ -48,9 +51,12 @@ export function shimmedReact<R extends object>(actual: R): R {
 }
 
 /** Mounts `component` with fixed props; `render()` re-runs it and returns the tree it produced. */
-export function mountShimmed<P, T>(component: (props: P) => T, props: P): { render: () => T } {
-  const mount: Mount = { slots: [], cursor: 0, effects: [], mounted: false };
+export function mountShimmed<P, T>(component: (props: P) => T, props: P): { render: () => T; unmount: () => void } {
+  const mount: Mount = { slots: [], cursor: 0, effects: [], cleanups: [], mounted: false };
   return {
+    unmount: () => {
+      for (const cleanup of mount.cleanups.splice(0)) cleanup();
+    },
     render: () => {
       mount.cursor = 0;
       state.active = mount;
@@ -62,7 +68,10 @@ export function mountShimmed<P, T>(component: (props: P) => T, props: P): { rend
       }
       if (!mount.mounted) {
         mount.mounted = true;
-        for (const effect of mount.effects) effect();
+        for (const effect of mount.effects) {
+          const cleanup = effect();
+          if (typeof cleanup === "function") mount.cleanups.push(cleanup as () => void);
+        }
       }
       return tree;
     },

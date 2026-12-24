@@ -23,6 +23,7 @@ import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
+import { Underneath } from "./ui/Underneath";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -150,17 +151,19 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
-        <ChatScreen
-          api={api}
-          me={session.accountId}
-          friendship={chatWith}
-          bus={bus}
-          onBack={leaveChat}
-          onBlocked={leaveChat}
-          outbox={outbox}
-          {...(blockPeer === undefined ? {} : { blockPeer })}
-          {...(onCall === undefined ? {} : { onCall })}
-        />
+        <Underneath calls={runtime?.controller ?? null}>
+          <ChatScreen
+            api={api}
+            me={session.accountId}
+            friendship={chatWith}
+            bus={bus}
+            onBack={leaveChat}
+            onBlocked={leaveChat}
+            outbox={outbox}
+            {...(blockPeer === undefined ? {} : { blockPeer })}
+            {...(onCall === undefined ? {} : { onCall })}
+          />
+        </Underneath>
         {banner}
         {callLayer}
       </View>
@@ -169,7 +172,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
 
   return (
     <View style={styles.root}>
-      <View style={styles.content}>
+      <Underneath calls={runtime?.controller ?? null}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -180,7 +183,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
         {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
-      </View>
+      </Underneath>
       {banner}
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
       <Row>
@@ -195,5 +198,4 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
-  content: { flex: 1 },
 });

@@ -21,13 +21,21 @@ entries, in-flight requests and owed reads still complete, and failed reads keep
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
 The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
-one rule (F-T-033-621, 641): a failure that a screen says counts as read only once the person does something with it
-(tries again, sends a new report about the same message or call there, or closes the ended call). Going back is not reading
-(D-360): a screen that goes away, by Back, another tab or being built again, hands it to the box; so does a screen that
-is already gone when the request fails. A failed block on a call
+one rule (F-T-033-621, 641): a failure that a screen says is held until the same request has arrived or the person
+closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, by Back, another tab
+or being built again, hands it to the box; so does a screen that is already gone when the request fails, and a panel
+whose line a different report takes (F-T-033-821, 841). One report of the session is on its way at a time (D-466): until
+it is answered, or for 30 s, every "Send report" reads "Sending…" and a report in the box cannot be tried again; a Block
+is never held up. "Try again" and "Close" act on what the box shows, the newest report first; a report that fails again
+goes behind the person's others, and one closed in the box is not handed back by a panel (F-T-033-864, 865). A failed block on a call
 is held by the scope: the ended call says it, also after the screen is built again, and the box takes over if another
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
+
+Only the place in front speaks to a screen reader (F-T-033-721): while the call's screen is up, the open chat or the
+content of the tabs under it (`ui/Underneath.tsx`) is silent and hidden, and what it wrote meanwhile is not announced
+later. The row of tabs, the storage warning and the update notice are not wrapped, so Android's screen reader may still
+find them (F-T-033-784). Anything new that can lie over a screen needs the same.
 
 `ApiClient.block` and `ApiClient.report`, and no other request, are waited for `SAFETY_ANSWER_LIMIT_MS` (30 s); then
 they fail like a lost connection, the request runs on, and a later success is told through `ApiClient.lateSuccess`

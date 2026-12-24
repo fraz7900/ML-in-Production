@@ -1,5 +1,5 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Platform, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
@@ -8,6 +8,7 @@ import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
 import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
+import { CoveredContext } from "./Underneath";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
   { value: "harassment", label: "Harassment" },
@@ -36,6 +37,8 @@ interface Line {
 type Lines = Readonly<Record<SafetyRequest["kind"], Line>>;
 const NO_LINE: Line = { text: null, failed: null };
 const NO_LINES: Lines = { block: NO_LINE, report: NO_LINE };
+const neverChanges = () => () => undefined;
+const noneOnWay = () => false;
 
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
 function useShownFor(accountId: AccountId): (asked: AccountId) => boolean {
@@ -93,11 +96,16 @@ export function SafetyPanel({
     setLines(latest.current);
   };
   /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
+  const covered = useContext(CoveredContext);
+  const reportOnWay = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.getReportOnWay ?? noneOnWay);
   const say = (request: SafetyRequest, text: string, failure = false) => {
     const changed = latest.current[request.kind].text !== text;
     put(request.kind, { text, failed: failure ? keyOf(request) : null });
-    // Once only, and not where this screen no longer shows the person: the box says it then.
-    if (changed && Platform.OS === "ios" && shownFor(personOf(request))) AccessibilityInfo.announceForAccessibility(text);
+    // Only the place in front speaks (F-T-033-721).
+    const aloud = Platform.OS === "ios" && !covered() && shownFor(personOf(request));
+    // A warning interrupts, except another warning; anything else waits its turn (722).
+    const queue = !failure || latest.current[request.kind === "block" ? "report" : "block"].failed !== null;
+    if (changed && aloud) AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue });
   };
   useEffect(
     () =>
@@ -136,29 +144,16 @@ export function SafetyPanel({
   /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
   const applied = (request: SafetyRequest, since: number) => outbox?.deliveredAfter(keyOf(request), since) === true;
 
-  const reportAttempts = useRef(0);
   /** A new attempt empties the line of its own kind, so that the same words are news again (F-T-033-702). */
   const attempting = (kind: SafetyRequest["kind"]) => put(kind, NO_LINE);
 
   const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
-    const attempt = request.kind === "report" ? ++reportAttempts.current : 0;
     attempting(request.kind);
     const since = outbox?.started(request) ?? 0;
     try {
       await action();
     } catch (error) {
-      const accepted = applied(request, since);
-      // A refused report that an equal one got through since is no new success: nothing is announced to the box, which
-      // may hold a newer failure (F-T-033-601). The person still hears that it arrived, unless a newer report is under
-      // way or the line says a failure: an unsent report must never look sent (F-T-033-701).
-      if (accepted && request.kind === "report") {
-        if (attempt === reportAttempts.current && latest.current.report.text === null) {
-          say(request, done);
-          if (shownFor(personOf(request))) after?.();
-        }
-        return;
-      }
-      if (!accepted) {
+      if (!applied(request, since)) {
         say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
         unread(request, since);
         return;
@@ -180,8 +175,14 @@ export function SafetyPanel({
     succeeded(request, "Blocked.", onBlocked);
   };
 
+  /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
+  const chosen = useRef("");
+  chosen.current = `${category} ${target.messageId}`;
+
   const submitReport = () => {
-    if (category === null) return Promise.resolve();
+    const tapped = chosen.current;
+    const close = () => void (chosen.current === tapped && setOpen(false));
+    if (category === null || outbox?.reportUnderWay(true) === false) return Promise.resolve();
     const report = {
       targetAccountId: target.accountId,
       context: target.context,
@@ -189,7 +190,7 @@ export function SafetyPanel({
       ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
-    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", () => setOpen(false));
+    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", close).finally(() => outbox?.reportUnderWay(false));
   };
 
   return (
@@ -222,7 +223,7 @@ export function SafetyPanel({
               <Chip key={item.value} label={item.label} selected={category === item.value} onPress={() => setCategory(item.value)} />
             ))}
           </Row>
-          <Button label="Send report" disabled={category === null} onPress={() => void submitReport()} />
+          <Button label={reportOnWay ? "Sending…" : "Send report"} busy={reportOnWay} disabled={reportOnWay || category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
       <Notice text={lines.block.text} live />

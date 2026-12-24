@@ -89,9 +89,12 @@ function activeStatus(snapshot: CallSnapshot, peer: string): string {
   return snapshot.connected ? `On a call with ${peer}` : "Connecting audio…";
 }
 
+/** Whether the call's screen is up, over everything else. */
+export const overlayShown = (snapshot: CallSnapshot): boolean => snapshot.phase !== "idle" && snapshot.overlay;
+
 /** What the call overlay shows for a snapshot, or null when it is hidden. Pure: no media, no credentials. */
 export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: string; acceptEnabled: boolean; blockFailed?: boolean }): CallOverlayModel | null {
-  if (snapshot.phase === "idle" || !snapshot.overlay) return null;
+  if (!overlayShown(snapshot)) return null;
   const blockFailed = options.blockFailed === true; // F-T-015-710: the call already ended locally, but the person is not blocked
   const shown = statusAndActions(snapshot, options.peerLabel, options.acceptEnabled);
   return {

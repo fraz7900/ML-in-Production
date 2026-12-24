@@ -21,14 +21,16 @@ export interface ButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Told to a screen reader only; the caller also disables the button. */
+  busy?: boolean;
   kind?: "primary" | "secondary" | "danger" | "link";
 }
 
-export function Button({ label, onPress, disabled = false, kind = "primary" }: ButtonProps) {
+export function Button({ label, onPress, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, busy }}
       disabled={disabled}
       onPress={onPress}
       style={[styles.button, styles[kind], disabled && styles.disabled]}
