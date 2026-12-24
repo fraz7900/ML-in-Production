@@ -57,7 +57,7 @@ describe("T-041 S5e: the name survives a rebuilt call screen", () => {
     t.scope.bus.publish(callEvent("call.cancelled") as never);
     const { gen } = t.runtime.controller.snapshot();
     t.runtime.controller.dismiss(gen); // closed while no screen draws it
-    t.scope.bus.publish(ringing(incoming(t.clock, { callId: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
+    t.scope.bus.publish(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
     expect(t.screen([])()).toBe("Your friend");
   });
 
@@ -67,7 +67,7 @@ describe("T-041 S5e: the name survives a rebuilt call screen", () => {
     t.ring();
     expect(first()).toBe("sam");
     t.scope.bus.publish(callEvent("call.cancelled") as never);
-    const call = incoming(t.clock, { callId: "call_BBBBBBBBBBBBBBBBBBBBBB", callerId: OTHER });
+    const call = incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB", caller: OTHER });
     t.scope.bus.publish(ringing(call));
     expect(t.screen([])()).toBe("Your friend");
   });

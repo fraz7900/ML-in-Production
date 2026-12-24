@@ -160,10 +160,9 @@ describe("561 the block and the report each have a line of their own", () => {
     screen.block();
     await flush();
     if (context !== "call") await w.fail(1);
-    const failed = context === "call" ? BLOCK_FAILED_TEXT : OFFLINE;
-    expect(screen.lines()).toEqual([failed, null]);
+    expect(screen.lines()).toEqual([BLOCK_FAILED_TEXT, null]);
     await w.succeed(0);
-    expect(screen.lines()).toEqual([failed, REPORTED]);
+    expect(screen.lines()).toEqual([BLOCK_FAILED_TEXT, REPORTED]);
   });
 
   test("starting a report or a block leaves the other line, and each success clears only its own failure", async () => {
@@ -172,14 +171,14 @@ describe("561 the block and the report each have a line of their own", () => {
     screen.block();
     await w.fail(0);
     screen.sendReport();
-    expect(screen.lines()).toEqual([OFFLINE, null]);
+    expect(screen.lines()).toEqual([BLOCK_FAILED_TEXT, null]);
     await w.fail(1);
     screen.block();
     expect(screen.lines()).toEqual([null, OFFLINE]); // a new attempt empties its own line only (F-T-033-702)
     await w.fail(2);
-    expect(screen.lines()).toEqual([OFFLINE, OFFLINE]);
+    expect(screen.lines()).toEqual([BLOCK_FAILED_TEXT, OFFLINE]);
     w.outbox.sent({ kind: "block", accountId: SAM });
-    expect(screen.lines()).toEqual([null, OFFLINE]);
+    expect(screen.lines()).toEqual(["Blocked.", OFFLINE]);
     screen.block();
     w.outbox.sent({ kind: "block", accountId: SAM });
     await w.fail(3);
@@ -195,7 +194,7 @@ describe("561 the block and the report each have a line of their own", () => {
     await w.fail(1);
     screen.sendReport();
     await w.succeed(2);
-    expect(screen.lines()).toEqual([OFFLINE, REPORTED]);
+    expect(screen.lines()).toEqual([BLOCK_FAILED_TEXT, REPORTED]);
   });
 
   test("Android: each line is a polite live region that is there before it has anything to say", () => {
@@ -216,7 +215,7 @@ describe("561 the block and the report each have a line of their own", () => {
     await w.fail(1);
     screen.sendReport();
     await w.fail(2);
-    expect(announce.mock.calls).toEqual([[OFFLINE], [OFFLINE], [OFFLINE]]);
+    expect(announce.mock.calls).toEqual([[BLOCK_FAILED_TEXT], [OFFLINE], [OFFLINE]]);
     announce.mockClear();
     screen.sendReport();
     screen.sendReport(); // one is on its way: nothing is sent

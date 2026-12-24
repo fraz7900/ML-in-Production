@@ -141,7 +141,7 @@ describe("541 the result belongs to the session, not to the screen", () => {
     const screen = panel(w);
     screen.block();
     await w.fail(0);
-    expect(texts(screen.render())).toContain("Can't reach Yaarian");
+    expect(texts(screen.render())).toContain("We don't know if this person is blocked");
     expect(held(w.outbox)).toEqual([]);
   });
 

@@ -129,11 +129,11 @@ describe("721 only the place in front speaks", () => {
     w.ring();
     expect(w.below()).toMatchObject({ hidden: true, android: "no-hide-descendants" });
     await w.fail(0);
-    expect(chat.lines()).toEqual([OFFLINE, null]);
+    expect(chat.lines()).toEqual([BLOCK_FAILED_TEXT, null]);
     w.hangUp();
     w.close();
     expect(w.below()).toMatchObject({ hidden: false, android: "auto" });
-    expect(chat.lines()).toEqual([OFFLINE, null]);
+    expect(chat.lines()).toEqual([BLOCK_FAILED_TEXT, null]);
     expect(spoken).toEqual([]);
   });
 
@@ -154,7 +154,7 @@ describe("721 only the place in front speaks", () => {
     w.hangUp();
     w.close();
     await w.fail(0);
-    expect(said()).toEqual([OFFLINE]);
+    expect(said()).toEqual([BLOCK_FAILED_TEXT]);
   });
 });
 
@@ -180,7 +180,7 @@ describe("722 a warning is spoken first and not cut off", () => {
     if (order === "warning first") await w.fail(1);
     await w.succeed(0);
     if (order === "thanks first") await w.fail(1);
-    const warning = { text: OFFLINE, queue: false };
+    const warning = { text: BLOCK_FAILED_TEXT, queue: false };
     const thanks = { text: THANKS, queue: true };
     expect(spoken).toEqual(order === "warning first" ? [warning, thanks] : [thanks, warning]);
   });
@@ -192,7 +192,7 @@ describe("722 a warning is spoken first and not cut off", () => {
     chat.block();
     await w.fail(1);
     await w.fail(0);
-    expect(spoken).toEqual([{ text: OFFLINE, queue: false }, { text: OFFLINE, queue: true }]);
+    expect(spoken).toEqual([{ text: BLOCK_FAILED_TEXT, queue: false },{ text: OFFLINE, queue: true }]);
   });
 });
 

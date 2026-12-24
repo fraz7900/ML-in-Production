@@ -1,5 +1,14 @@
+import { ApiError } from "../api/errors";
+import { errorText } from "./errorText";
+
 /** Shown wherever a Block request failed (profile, chat, call). The answer may be lost after the block was stored. */
 export const BLOCK_FAILED_TEXT = "We don't know if this person is blocked. Please try again.";
+export const BLOCKED_TEXT = "Blocked.";
+
+/** A 4xx answer refuses the request; after anything else (503, no answer) the block may be stored (D-363, D-449). */
+export function blockFailureText(error: unknown): string {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500 ? errorText(error.code) : BLOCK_FAILED_TEXT;
+}
 
 export interface BlockSteps {
   /** Runs first, synchronously, before any request (on a call: stops the microphone and ends the call). */

@@ -5,7 +5,7 @@ import { AccessibilityInfo, Platform, Text, View } from "react-native";
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
-import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
+import { BLOCK_FAILED_TEXT, BLOCKED_TEXT, blockFailureText, runBlock } from "../viewmodel/block";
 import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
 import { CoveredContext } from "./Underneath";
@@ -111,7 +111,9 @@ export function SafetyPanel({
     () =>
       outbox?.onSent((request, unseen) => {
         if (latest.current[request.kind].failed === keyOf(request)) {
-          put(request.kind, NO_LINE); // it has worked since: the old failure is not true any more
+          // It has worked since: the old failure is not true any more. A Block says so (D-449).
+          if (request.kind === "block") say(request, BLOCKED_TEXT);
+          else put(request.kind, NO_LINE);
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -154,7 +156,8 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
-        say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
+        const reportText = error instanceof ApiError ? errorText(error.code) : errorText("internal");
+        say(request, request.kind === "block" ? blockFailureText(error) : reportText, true);
         unread(request, since);
         return;
       }
@@ -172,7 +175,7 @@ export function SafetyPanel({
       unread(request, since);
       return;
     }
-    succeeded(request, "Blocked.", onBlocked);
+    succeeded(request, BLOCKED_TEXT, onBlocked);
   };
 
   /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
@@ -209,7 +212,7 @@ export function SafetyPanel({
                   onBlockFailed?.();
                   throw failure;
                 }), onBlocked: () => undefined }),
-              onBlockStart === undefined ? "Blocked." : "Blocked. The call was ended.",
+              onBlockStart === undefined ? BLOCKED_TEXT : "Blocked. The call was ended.",
               onBlocked,
             )
           }

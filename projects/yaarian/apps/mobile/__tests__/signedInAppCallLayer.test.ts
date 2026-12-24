@@ -213,7 +213,7 @@ describe("SignedInApp keeps the CallLayer instance across chat open and close (F
     expect(t.title()).toBe("sam");
   });
 
-  test("B2: ali blocked in chat (chat closes before reload) keeps sam", () => {
+  test("B2: ali blocked in chat (chat closes and the list is already new in the same drawing) keeps sam", () => {
     const t = mountApp([sam, ali]);
     t.openAli();
     t.event(ring());

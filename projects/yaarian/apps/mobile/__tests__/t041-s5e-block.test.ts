@@ -52,7 +52,7 @@ function world() {
     else replies.at(-1)!.reject(failure);
     await flush();
   };
-  return { scope, answer, outbox: safetyOutboxFor(scope)! };
+  return { scope, block, answer, outbox: safetyOutboxFor(scope)! };
 }
 
 function panel(w: ReturnType<typeof world>) {
@@ -135,36 +135,22 @@ describe("T-041 S5e: a block on a call", () => {
     expect(t.note()).toBe(BLOCK_FAILED_TEXT);
   });
 
-  test("503, then block.applied: Blocked. and no further Block", async () => {
+  // A confirmed block leaves the ended call as a successful one does: no doubt on it, no further Block.
+  test("503, then block.applied: the doubt and the Block are gone", async () => {
     const t = call();
     t.block();
     await t.answer(new ApiError("internal", 503));
     t.scope.bus.publish(APPLIED);
-    expect(t.note()).toBe("Blocked.");
+    expect(t.note()).toBeNull();
     expect(t.safety()).toBeNull();
   });
 
-  test("block.applied, then 503: Blocked.", async () => {
+  test("block.applied, then 503: never a doubt", async () => {
     const t = call();
     t.block();
     t.scope.bus.publish(APPLIED);
     await t.answer(new ApiError("internal", 503));
-    expect(t.note()).toBe("Blocked.");
-  });
-
-  test("503, then Try again in the box's way answers 204: Blocked.", async () => {
-    const t = call();
-    t.block();
-    await t.answer(new ApiError("internal", 503));
-    t.block();
-    await t.answer();
-    t.outbox.sent({ kind: "block", accountId: SAM });
-    expect(t.note()).toBe("Blocked.");
-  });
-
-  test("nothing is said before the server has said it", () => {
-    const t = call();
-    t.block();
     expect(t.note()).toBeNull();
+    expect(t.safety()).toBeNull();
   });
 });

@@ -32,6 +32,12 @@ is held by the scope: the ended call says it, also after the screen is built aga
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
 
+What a failed Block says (D-363, D-449): only a 4xx answer is a refusal and keeps its own words. After a 503, another
+server error or no answer, the block may be stored, so the app says that it does not know. When `block.applied`, a late
+answer or a repeat (204) shows that it is stored, the panel that said the doubt says "Blocked.". The box drops its
+entry, and an ended call drops the doubt and the Block, so it looks as after a success. The call runtime, not the
+component, keeps the other person's handle for the length of the call screen (`CallRuntime.peerName`, F-T-041-1041).
+
 Only the place in front speaks to a screen reader (F-T-033-721): while the call's screen is up, the open chat or the
 content of the tabs under it (`ui/Underneath.tsx`) is silent and hidden, and what it wrote meanwhile is not announced
 later. The row of tabs, the storage warning and the update notice are not wrapped, so Android's screen reader may still
