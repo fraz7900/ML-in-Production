@@ -6075,3 +6075,10 @@ six are the recommended options"). The operator's message, quoted:
 - All three MAJOR come from ONE addition of the last pass, the special way of speaking on calls (725, itself only MINOR). Calls are switched off in the app.
 - Options: (a, recommended) take that one addition out again, so that calls speak as they did before the pass, keep the other repairs, correct 783; about 20 lines; then a fresh Opus and a fresh Astra; 725 stays on the list of things to do before calls are switched on. (b) Leave everything as it is, name the three faults as known limits and repair them before calls are switched on.
 - Why (a): less code instead of more, no open MAJOR goes to main, and nothing waits for it at the moment, because GitHub's checks do not run.
+
+## D-455 (PENDING, 2026-12-24, 00:03 EST): question 9 to the user: the recorder of the measured phone call (T-039 S4.4d2)
+
+- After its last allowed pass (D-451) the two fresh reviewers disagree at 5cc53cd3: Opus PASS (T-039.75; 1701, 1702, 1703, 1705 fixed; MINOR 1704, 1721 to 1723), Astra FAIL (T-039.74; MAJOR 1601 to 1606, 1608, 1609, 1611; MINOR 1607, 1610).
+- Three of them (1601, 1602, 1603), and 1581, 1701, 1721, 1722 before and beside them, have one root: the recorder tries to compute right times even when a phone's clock is set, or the computer sleeps, in the middle of the run. Each repair left a rarer case.
+- Options: (a, recommended) stop doing that: if a clock is set or the computer sleeps during a run, the record says so at the top, no time of it counts, and the run is repeated; a fixed margin covers ordinary drift. That is less code. The other points (1604 to 1611, 1704, 1723) get small single repairs. Then a fresh Opus and a fresh Astra, then the two readers of the table. (b) Use the recorder as it is; the nine points become a list of known limits that the two judges must check by hand.
+- Why (a): a five-minute call is quickly repeated; a record with a wrong time is worth nothing, and the judges could not see it. The first try by ear does not depend on it.
