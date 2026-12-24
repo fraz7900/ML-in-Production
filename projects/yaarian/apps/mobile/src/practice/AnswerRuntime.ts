@@ -6,7 +6,9 @@
 import type { AccountId, TalkRequest } from "@yaarian/shared";
 
 import type { PracticeCallApi, PracticeCallView } from "../calls/callApi";
+import type { BlockListener } from "../calls/CallController";
 import type { BusEvent } from "../events/bus";
+import { createBlockWatch } from "./blockWatch";
 import {
   ANSWER_IDLE, card, next, type AnswerEffect, type AnswerInput, type AnswerState, type CallSlotState,
 } from "./answerMachine";
@@ -47,6 +49,8 @@ export interface AnswerRuntimeDeps {
   now: () => number;
   setTimer: Schedule;
   joiner: AnswerJoiner;
+  /** The call controller's word of every Block tapped on this phone. */
+  subscribeBlocks: (listener: BlockListener) => () => void;
 }
 
 /** What a screen needs; the words are the screen's. */
@@ -203,9 +207,14 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     }
   }
 
+  const blocks = createBlockWatch({
+    blocked: (accountId) => feed({ type: "blocked", accountId }),
+    failed: (accountId) => feed({ type: "blockFailed", accountId }),
+  });
+  const unsubscribeBlocks = deps.subscribeBlocks(blocks.tapped);
   const unsubscribe = deps.bus.subscribe((event) => {
     if (event.type === "talk.request.received" || event.type === "talk.request.updated") feed({ type: "event", request: event.request });
-    if (event.type === "block.applied") feed({ type: "blocked", accountId: event.accountId });
+    if (event.type === "block.applied") blocks.applied(event.accountId);
   });
   feed({ type: "start" });
 
@@ -234,6 +243,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       if (closed) return;
       closed = true;
       unsubscribe();
+      unsubscribeBlocks();
       inbox.close();
       timers.stopAll();
       joiner.close();

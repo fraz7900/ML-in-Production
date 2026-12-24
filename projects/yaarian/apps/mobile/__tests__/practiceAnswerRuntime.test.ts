@@ -45,7 +45,7 @@ function world() {
   };
   let wall = 0;
   const now = () => clock.now() + wall;
-  const runtime = createAnswerRuntime({ api, calls, bus, selfId: ME, now, setTimer: clock.setTimer, joiner });
+  const runtime = createAnswerRuntime({ api, calls, bus, selfId: ME, now, setTimer: clock.setTimer, joiner, subscribeBlocks: () => () => undefined });
   // The stand-in joiner never says `held`: these tests are about the requests.
   const of = (op: Op) => sent.filter((call) => call.op === op);
   const answer = async (op: Op, value: unknown) => {

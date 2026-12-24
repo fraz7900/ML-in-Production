@@ -40,7 +40,7 @@ function world() {
   };
   const controller = new CallController({
     api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, practiceApi: calls, selfId: ME, now: clock.now,
-    setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => Promise.resolve(),
+    setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => later("block"),
   });
   const refresh = jest.spyOn(controller, "refresh");
   bus.subscribe((event) => controller.handleEvent(event));
@@ -49,7 +49,10 @@ function world() {
     calls: controller, bus, selfId: ME, peerName: () => "chai_lover",
     report: (slot) => (slots.push(slot), runtime.callSlot(slot)),
   });
-  const runtime: AnswerRuntime = createAnswerRuntime({ api, calls, bus, selfId: ME, now: clock.now, setTimer: clock.setTimer, joiner });
+  const runtime: AnswerRuntime = createAnswerRuntime({
+    api, calls, bus, selfId: ME, now: clock.now, setTimer: clock.setTimer, joiner,
+    subscribeBlocks: (listener) => controller.subscribeBlocks(listener),
+  });
   controller.subscribe(joiner.observe);
   const of = (op: string) => sent.filter((call) => call.op === op);
   const answer = async (op: string, value: unknown) => {
@@ -166,6 +169,96 @@ describe("the join", () => {
     expect(second()).toBe(false);
     await elapse(t.clock, 1_000);
     expect([second(), t.runtime.snapshot().text]).toEqual([true, "setup_failed"]);
+  });
+});
+
+describe("a Block tapped on this phone", () => {
+  /** A card of the person is up; each `tap` is one Block of them, answered by `say`. */
+  async function carded() {
+    const t = world();
+    await t.publish({ type: "talk.request.received", request: CARD });
+    const results: Promise<string>[] = [];
+    const tap = async () => {
+      results.push(t.controller.blockPeer(FRIEND));
+      await settle();
+    };
+    const say = async (nth: number, error?: unknown) => {
+      const { answer } = t.of("block")[nth]!;
+      if (error === undefined) answer.resolve(undefined);
+      else answer.reject(error);
+      await settle();
+    };
+    const up = () => t.runtime.snapshot().card?.id ?? null;
+    /** What a list read now brings. */
+    const list = async () => {
+      t.runtime.foreground();
+      await t.answer("list", [CARD]);
+      return up();
+    };
+    return { ...t, tap, say, up, list, results };
+  }
+  const refused = () => new ApiError("invalid_request", 400);
+
+  it("takes the card off at the tap, and a refused one brings it back with a new list", async () => {
+    const t = await carded();
+    await t.tap();
+    expect(t.up()).toBeNull();
+    const lists = t.of("list").length;
+    await t.say(0, refused());
+    expect(t.of("list")).toHaveLength(lists + 1);
+    await t.answer("list", [CARD]);
+    expect([t.up(), await t.results[0]]).toEqual([ID, "failed"]);
+  });
+
+  it.each([
+    ["stored", undefined],
+    ["without an answer", new ApiError("network", 0)],
+    ["answered with a 5xx", new ApiError("internal", 503)],
+  ])("keeps the person away after a Block %s", async (_, error) => {
+    const t = await carded();
+    await t.tap();
+    await t.say(0, error);
+    expect(await t.list()).toBeNull();
+  });
+
+  it("waits for every Block of the person that is out before it lifts them", async () => {
+    const t = await carded();
+    await t.tap();
+    await t.tap();
+    await t.say(0, refused());
+    expect(await t.list()).toBeNull();
+    await t.say(1, refused());
+    expect(await t.list()).toBe(ID);
+  });
+
+  it("does not lift a person one of whose Blocks was stored", async () => {
+    const t = await carded();
+    await t.tap();
+    await t.tap();
+    await t.say(1);
+    await t.say(0, refused());
+    expect(await t.list()).toBeNull();
+  });
+
+  it("does not lift a person the server says is blocked", async () => {
+    const t = await carded();
+    await t.tap();
+    await t.publish({ type: "block.applied", accountId: FRIEND });
+    await t.say(0, refused());
+    expect(await t.list()).toBeNull();
+  });
+
+  it("with a join out: no next card of theirs in between, no text, and the controller's one End", async () => {
+    const t = world();
+    await t.tapped();
+    await t.answer("accept", MINE);
+    const cards: unknown[] = [];
+    t.runtime.subscribe((snapshot) => cards.push(snapshot.card));
+    void t.controller.blockPeer(FRIEND);
+    await settle();
+    t.of("block")[0]!.answer.reject(refused());
+    await settle();
+    expect([cards.filter((card) => card !== null), t.runtime.snapshot().text, t.counts()]).toEqual([[], null, [1, 0]]);
   });
 });
 

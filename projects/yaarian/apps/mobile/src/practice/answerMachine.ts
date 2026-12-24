@@ -16,9 +16,9 @@ import { overWhileReading, YES_IDLE, yesNext, type YesEffect, type YesInput, typ
  *    join is the machine's). After true exactly one of `joined` (only when connected) and `joinOver`. `joinPractice`
  *    on a call read as ended calls `onOver` before it returns false: report `joinOver` first. `joinOver` is `silent`
  *    after a block (`onOver(blocked)`) and after my own "End call" (the controller's `hangUp`).
- * 5. An `end` for a call whose join is out also takes back the slot that `joinPractice` made, without an ended screen
- *    and without a second "End": the controller needs a way for that (built in P4). After a block with a join out the
- *    machine sends no `end`; the controller ends the call and frees the slot.
+ * 5. An `end` for a call whose join is out goes through the controller's `takeBackPractice`, which frees the slot
+ *    without an ended screen and sends the one "End"; its settling is `ended`. Without a held join the runtime sends its
+ *    own. After a block with a join out the machine sends no `end`; the controller ends the call and frees the slot.
  * 6. `now` and `startedAt` come from one clock that never goes back.
  * 7. `callSlot` describes other calls only; the call's screen counts as `talking` until it is closed.
  * 8. Each reply goes back under the name of its effect: `readOne` as `read`, `readAfter` as `readAfter`, a failure with
@@ -28,7 +28,8 @@ import { overWhileReading, YES_IDLE, yesNext, type YesEffect, type YesInput, typ
  * 10. `join` names only the call. `joinPractice` also needs the call as read, the request and the name: keep the view of
  *     `accepted` (up to 10 s old at the join) or read the call again.
  * 11. After `joined` the next card is drawn at once: report `callSlot` `talking` before `joined`.
- * 12. A block the server refuses for good (4xx) is told with `blockFailed`, unless the person is blocked anyway.
+ * 12. `blocked` comes at the tap. A block the server refuses for good (4xx) is told with `blockFailed`, unless the
+ *     person is blocked anyway or another block of them is still out (`blockWatch.ts`).
  */
 
 /** The phone's call apart from the requests here. `talking` lasts until the call's screen is closed. */
