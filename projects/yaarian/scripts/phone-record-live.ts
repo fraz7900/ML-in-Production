@@ -37,20 +37,33 @@ export function liveLines(start: number): (tracks: readonly Track[], now: number
     const c = lastCall(track);
     if (c === null || phase(track, "ended", c)) return null;
     const readings = track.lines.flatMap(({ stamp, line }) => (line.k === "reading" && line.c === c ? [{ stamp, energy: line.energy }] : []));
-    const heard = readings.findLast((r, i) => r.energy !== null && r.energy > (readings[i - 1]?.energy ?? 0));
+    // Against the last energy that was KNOWN: after an unknown one, the same value is no new sound.
+    const heard = readings.findLast((r, i) => r.energy !== null && r.energy > (readings.slice(0, i).findLast((p) => p.energy !== null)?.energy ?? 0));
     const ago = (stamp: number | undefined) => (stamp === undefined ? "never" : `${Math.max(0, Math.round((now - when(track, stamp)) / 1000))} s ago`);
     const seconds = Math.max(0, Math.round((now - when(track, phase(track, "connected", c)!.stamp)) / 1000));
     const length = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     return { c, says: `phone ${track.phone.index} connected ${length}, sound ${ago(heard?.stamp)}, reading ${ago(readings.at(-1)?.stamp)}` };
   };
 
-  const complete = (tracks: readonly Track[], now: number) => {
-    if (!tracks.some((track) => phase(track, "blocked"))) return false;
-    return tracks.every((track) => {
-      const c = lastCall(track);
-      const ended = c === null ? undefined : phase(track, "ended", c);
-      return ended !== undefined && now - when(track, ended.stamp) >= AFTER_END_MS;
+  /** The second call of this phone has begun and ended, long enough ago. */
+  const whole = (track: Track, now: number) => {
+    const numbers = new Set(track.lines.flatMap(({ line }) => (line.k === "phase" && line.p === "connected" ? [line.c] : [])));
+    const c = lastCall(track);
+    const ended = numbers.size < 2 || c === null ? undefined : phase(track, "ended", c);
+    return ended !== undefined && now - when(track, ended.stamp) >= AFTER_END_MS;
+  };
+
+  /** After Block: the record is whole, or the person is told once which phone's lines are missing. */
+  const afterBlock = (tracks: readonly Track[], now: number): string[] => {
+    const blocked = tracks.flatMap((track) => {
+      const line = phase(track, "blocked");
+      return line ? [now - when(track, line.stamp)] : [];
     });
+    if (blocked.length === 0) return [];
+    const missing = tracks.filter((track) => !whole(track, now)).map((track) => track.phone.index);
+    if (missing.length === 0) return once("complete", "The recording is complete. Press Ctrl-C.");
+    if (Math.max(...blocked) < AFTER_END_MS) return [];
+    return once("missing", `Not complete: the second call of phone ${missing.join(" and ")} is not all in the record. Do not press Ctrl-C yet; look at its cable.`);
   };
 
   return (tracks, now) => {
@@ -61,9 +74,11 @@ export function liveLines(start: number): (tracks: readonly Track[], now: number
     const calls = tracks.flatMap((track) => inCall(track, now) ?? []);
     if (calls.length > 0 && now - status >= STATUS_EVERY_MS) {
       status = now;
-      lines.push(`Call ${calls[0]!.c}: ${calls.map((call) => call.says).join("; ")}`);
+      const { c } = calls[0]!;
+      // A phone whose call was not seen is named, while it can still be mended.
+      const each = tracks.map((track) => inCall(track, now)?.says ?? `phone ${track.phone.index} ${phase(track, "ended", c) ? "ended" : "no call seen"}`);
+      lines.push(`Call ${c}: ${each.join("; ")}`);
     }
-    if (complete(tracks, now)) lines.push(...once("complete", "The recording is complete. Press Ctrl-C."));
-    return lines;
+    return [...lines, ...afterBlock(tracks, now)];
   };
 }

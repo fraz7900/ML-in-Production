@@ -7,12 +7,13 @@ import { after, describe, it } from "node:test";
 import { createDefaultDeps, parseCliArgs, runPhoneCallTest } from "./phone-call-test.js";
 import { newTrack, recordText, takeDump, takeServerRead, type Server } from "./phone-record.js";
 import { showRecord } from "./phone-show.js";
-import { CLOCK, dumpsIn, find, good, readings, type World } from "./phone-world.js";
+import { CLOCK, OFF, ON, drop, dumpsIn, find, good, readings, type World } from "./phone-world.js";
 
 /** The record file of a run of the hint's test world, as the recorder would have written it. */
-function recordOf(world: World, over: { asked?: number | null; blocks?: number } = {}): string {
+function recordOf(world: World, over: { asked?: number | null; blocks?: number; api?: string } = {}): string {
   const tracks = world.phones.map((phone, i) => {
-    const track = newTrack({ index: (i + 1) as 1 | 2, serial: "SERIAL", androidVersion: "14", apiLevel: "34", abi: "arm64-v8a" });
+    const apiLevel = over.api ?? "34";
+    const track = newTrack({ index: (i + 1) as 1 | 2, serial: "SERIAL", androidVersion: apiLevel === "34" ? "14" : "11", apiLevel, abi: "arm64-v8a" });
     track.uid = 10_234;
     // Two answers of one clock, one before every line and one after.
     track.samples.push({ at: 0, phone: 0, offset: { from: 0, to: 0 } }, { at: CLOCK * 2, phone: CLOCK * 2, offset: { from: 0, to: 0 } });
@@ -21,6 +22,7 @@ function recordOf(world: World, over: { asked?: number | null; blocks?: number }
       track.lines.push({ stamp: CLOCK + line.t, arrived: CLOCK + line.t, line: { v: 1, n: n + 1, ...line, ...(line.k === "phase" ? { why } : {}) } as never });
     }
     for (const { from, to, audio } of phone.dumps) takeDump(track, { from, to }, audio);
+    track.readers.push({ from: CLOCK, to: CLOCK + 450_000, lines: phone.lines.length, end: "ended by us" });
     return track;
   });
   const server: Server = { reason: "the run's database could not be read", lastRead: null, changes: [] };
@@ -43,9 +45,10 @@ describe("the table of a record", () => {
     assert.match(out, /abc1234.*ended by hand/);
     assert.match(row(out, 1, "1 "), /call 1: 306\.0 s from "connected" to "ended", "local"; call 2: 31\.0 s from "connected" to "ended", "local"/);
     assert.match(row(out, 1, "2 "), /up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881/);
-    assert.match(row(out, 1, "3 "), /largest gap between readings 5\.0 s; bytes without growth at most 5\.0 s up, 5\.0 s down/);
+    assert.match(row(out, 1, "3 "), /largest gap between readings 5\.000 s \(at most 15\.5 s: kept\); bytes without growth at most 5\.000 s [^)]*\) up, 5\.000 s [^)]*\) down/);
     assert.match(row(out, 2, "4 "), /dumps, at most \d\.\d s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0/);
-    assert.match(row(out, 1, "5 "), /End tapped at 1315\.0 on phone 1; this phone ended 1\.0 s after it; last dumps before: yes yes yes; first off 1\.\d s after/);
+    assert.match(row(out, 1, "5 "), /End tapped at 1315\.0 on phone 1; this phone ended 1\.000 s \(at most 5 s: kept\) after it; last dumps before: yes yes yes; first off 1\.\d+ s \(at most 5 s: kept\) after/);
+    assert.match(row(out, 1, "6 "), /Block tapped at 1430\.0 on phone 1/);
     assert.match(row(out, 1, "7 "), /call 1: \d+ dumps, microphone on in 0.*call 2: \d+ dumps, microphone on in 0/);
     assert.match(out, /Server: call 1 ended.*call 2 ended.*a block stands/);
     assert.doesNotMatch(out, /SERIAL/);
@@ -74,7 +77,7 @@ describe("the table of a record", () => {
   it("shows when the log was read and why each stretch ended, and the two words of the clock", () => {
     const record = JSON.parse(recordOf(good()));
     record.phones[0].log.readers = [{ from: 0.4, to: 100, lines: 2000, end: "cable" }, { from: 120, to: 450, lines: 0, end: "ended by us" }];
-    record.phones[1].log.notRead = "the app's user id on the phone is not known";
+    Object.assign(record.phones[1].log, { readers: [], notRead: "the app's user id on the phone is not known" });
     Object.assign(record.phones[0].clock, { jumped: false, drifted: true });
     const out = shown(JSON.stringify(record));
     assert.match(row(out, 1, "reading"), /from 0\.4 to 100\.0 \(2000 log lines, then: cable\), from 120\.0 to 450\.0 \(0 log lines, then: ended by us\); lines of the app between \d+\.\d and \d+\.\d/);
@@ -89,8 +92,8 @@ describe("the table of a record", () => {
     for (const reading of readings(one!)) if (reading.t > 295_000) Object.assign(reading, { bytesUp: 29_000, bytesDown: 29_000, energy: 290 });
     dumpsIn(one!, 312_500, 315_000, { recording: "no" });
     const out = shown(recordOf(world));
-    assert.match(row(out, 1, "last readings"), /before the End tap: sent \+0 bytes, received \+0 bytes, sound energy \+0\.0/);
-    assert.match(row(out, 2, "last readings"), /sent \+500 bytes/);
+    assert.match(row(out, 1, "last readings"), /before the End tap: sent bytes did not rise, 29000 to 29000; received bytes did not rise, 29000 to 29000; sound energy did not rise, 290 to 290/);
+    assert.match(row(out, 2, "last readings"), /sent bytes rose, \d+ to \d+/);
     assert.match(row(out, 1, "5 "), /last dumps before: no no no/);
   });
 
@@ -112,7 +115,7 @@ describe("the table of a record", () => {
     assert.match(row(out, 1, "4 "), /speaker on: [1-9]/);
     assert.match(row(out, 2, "4 "), /at most 2\d\.\d s without a look/);
     assert.match(row(out, 2, "2 "), /up: 60 of 60 known, 59 tcp 17881, other: udp 50000 x1/);
-    assert.match(row(out, 2, "3 "), /bytes without growth at most 5\.0 s up, 35\.0 s down/);
+    assert.match(row(out, 2, "3 "), /bytes without growth at most 5\.000 s [^)]*\) up, 35\.000 s \(at most 15\.5 s: NOT KEPT\) down/);
     assert.match(row(out, 2, "1 "), /"connected" to "ended", "lost"/);
   });
 
@@ -133,6 +136,90 @@ describe("the table of a record", () => {
     const half = shown(recordOf(world));
     assert.match(row(half, 2, "1 "), /no call was seen connected/);
     assert.equal(hint(half, 4), "UNKNOWN");
+  });
+});
+
+/** The reader review's records (F-T-039-1661 to 1674): a world, and the "!!" line that shows its fault. */
+const changed = (change: (world: World) => void, seed: number | "without jitter" = 7) => {
+  const world = good(seed === "without jitter" ? undefined : seed);
+  change(world);
+  return world;
+};
+const CASES: Array<[string, () => string, RegExp | null]> = [
+  ["a good run", () => recordOf(good(7)), null],
+  ["a good run with small energies", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) for (const c of [1, 2]) for (const r of readings(p, c)) r.energy = Number(((r.s as number) * 0.00264).toFixed(4));
+  })), null],
+  ["a good run on Android 11", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) dumpsIn(p, 0, 450_000, { mode: "unknown", speakerOff: "unknown" });
+  }), { api: "30" }), null],
+  // A gap just before a call's first line may hold lines of the call, as the hint also counts it.
+  ["four lines lost just before the first call", () => {
+    const record = JSON.parse(recordOf(good(7)));
+    for (const entry of record.phones[0].lines) entry.line.n += 5;
+    record.phones[0].lines.unshift({ at: { from: 1005, to: 1005 }, line: { v: 1, n: 1, t: 5_000, k: "phase", p: "start", c: null, why: null } });
+    return JSON.stringify(record);
+  }, /4 lines of call 1 were lost/],
+  ["the sound stands for the last 40 s", () => recordOf(changed(({ phones }) => {
+    for (const r of readings(phones[1]!)) if (r.t > 275_000) r.energy = 265;
+  })), /sound energy last rose (39|4\d)\.\d s before/],
+  ["a cable out for 20 s", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) for (const r of readings(p)) if (r.t > 150_000 && r.t < 172_000) Object.assign(r, { bytesUp: 14_000, bytesDown: 14_000 });
+    dumpsIn(phones[0]!, 150_000, 170_000, null);
+  })), /did not grow for 2\d\.\d+ s/],
+  ["no reading in the last 55 s", () => recordOf(changed(({ phones }) => {
+    drop(phones[1]!, (l) => l.k === "reading" && l.c === 1 && l.t > 265_000);
+  })), /call 1, before the End tap: no reading for 5\d\.\d+ s/],
+  ["the microphone on again within 5 s", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 317_400, 319_400, ON), "without jitter")),
+    /ON AGAIN 2\.\d s after the End tap/],
+  ["the microphone off in the call with Block", () => recordOf(changed(({ phones }) => {
+    for (const r of readings(phones[0]!, 2)) r.mic = false;
+  })), /microphone was OFF: in 0 readings of call 1, 5 of call 2/],
+  ["296.5 s to the End tap", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) {
+      drop(p, (l) => l.k === "reading" && l.c === 1 && l.t > 306_500);
+      for (const l of p.lines) if (l.c === 1 && l.b === "end") l.t = 306_500; else if (l.c === 1 && l.p === "ended") l.t = 310_500;
+      dumpsIn(p, 310_400, 330_000, OFF);
+    }
+  }, "without jitter")), /connected only 296\.500 s \(at least 300 s: NOT KEPT, close to the limit\)/],
+  ["no dump for 20 s before Block", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 409_000, 430_000, null))),
+    /call 2, before the Block tap: no dump for 2\d\.\d+ s/],
+  ["the database last read before Block", () => recordOf(good(7), { asked: 405_000 }), /database was not read after the Block tap/],
+  ["40 ms short of 300 s", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) {
+      drop(p, (l) => l.k === "reading" && l.c === 1 && l.t > 309_900);
+      find(p, "ended").t = 315_000;
+      dumpsIn(p, 314_000, 330_000, OFF);
+    }
+    find(phones[0]!, "end").t = 309_960;
+  }, "without jitter")), /connected only 299\.960 s \(at least 300 s: NOT KEPT, close/],
+  ["counts that fell", () => recordOf(changed(({ phones }) => {
+    for (const r of readings(phones[1]!)) if ((r.s as number) >= 150) Object.assign(r, { bytesDown: (r.s as number) * 100 - 14_900, energy: (r.s as number) - 149 });
+  })), /a count fell \(received bytes 1 time, sound energy 1 time\)/],
+  ["one phone without the second call", () => recordOf(changed(({ phones }) => drop(phones[1]!, (l) => l.c === 2))),
+    /call 2 \(the one with Block\) is not in this phone's record/],
+  ["the microphone on 10 s after the call", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 320_000, 345_000, { recording: "yes" }))),
+    /microphone was ON in [1-9]\d* dumps 10 to 15 s after/],
+  ["the app started anew", () => {
+    const record = JSON.parse(recordOf(good(7)));
+    record.phones[0].lines[40].line.n = 1;
+    return JSON.stringify(record);
+  }, /THE APP WAS STARTED ANEW/],
+];
+
+describe("a bad call cannot look good", () => {
+  for (const [name, make, fault] of CASES) {
+    it(name, () => {
+      const marked = shown(make()).split("\n").filter((line) => line.trimStart().startsWith("!!"));
+      if (!fault) return assert.deepEqual(marked, []);
+      assert.ok(marked.some((line) => fault.test(line)), marked.join("\n") || "no line marked");
+    });
+  }
+
+  it("shows small energies as they are, and a limit just missed as missed", () => {
+    const small = CASES[1]![1]();
+    assert.match(row(shown(small), 1, "last readings"), /sound energy rose, 0\.\d+ to 0\.\d+/);
+    assert.match(shown(CASES[12]![1]()), /call 1 ended 5\.040 s \(at most 5 s: NOT KEPT, close to the limit\) after the End tap/);
   });
 });
 

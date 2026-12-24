@@ -81,8 +81,9 @@ function lasted(evidence: Evidence): Fact[] {
     if (!wholeRecords(evidence)) return [unknown(`${says}, and it is not known whether End was tapped`, "check the cable and run again")];
     return [fail(`${says}, and nobody tapped End`)];
   });
-  const longest = times.length === 2 && times.some((time) => atLeast(time, LONGEST_MS) === "PASS");
-  return longest ? facts : [...facts, unknown("neither phone was surely connected for 300 s", "wait until both phones show 5:10")];
+  // The 300 s count from the later "connected", so BOTH phones' own times have to reach them.
+  const together = times.length === 2 && times.every((time) => atLeast(time, LONGEST_MS) === "PASS");
+  return together ? facts : [...facts, unknown("the two were not surely connected together for 300 s", "wait until both phones show 5:10")];
 }
 
 type Reading = Of<"reading">["line"];
