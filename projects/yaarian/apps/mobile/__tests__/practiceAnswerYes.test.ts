@@ -71,7 +71,8 @@ describe("rule 3: the yes", () => {
   it("says that the call could not be set up when 10 s brought nothing", () => {
     const step = run(tapped(), tick("limit"));
     expect([told(step), gone(step)]).toEqual(["setup_failed", true]);
-    expect(run(step, accepted()).effects).toEqual([]);
+    // A late yes reply joins nothing: the call it took is ended.
+    expect(run(step, accepted()).effects).toEqual([{ type: "end", requestId: A, callId: CALL_ID }]);
   });
 
   it("sends the same yes once more after a reply it could not read, and only once", () => {
@@ -90,7 +91,9 @@ describe("rule 3: the yes", () => {
     ["400", { kind: "failed" }, "setup_failed"],
   ] as const)("answers %s with its text, and no repeat", (_, failure, text) => {
     const step = run(tapped(), failed(failure));
-    expect([told(step), step.effects, gone(step)]).toEqual([text, [], true]);
+    // No second yes. Where nothing clear was said, the clean-up declines.
+    const cleanUp = text === "setup_failed" ? [{ type: "decline", requestId: A }] : [];
+    expect([told(step), step.effects, gone(step)]).toEqual([text, cleanUp, true]);
   });
 
   it("removes the card without a text when another phone has the call, and never joins or ends it", () => {

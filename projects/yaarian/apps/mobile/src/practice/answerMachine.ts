@@ -47,9 +47,9 @@ export type AnswerInput = YesFollowUp | ({ now: number } & (
 ));
 
 /** What answers a yes: passed on as it is. */
-type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" }>;
+type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" | "online" }>;
 
-export type AnswerEffect = { type: "readList" } | { type: "decline"; requestId: string } | YesEffect;
+export type AnswerEffect = { type: "readList" } | YesEffect;
 
 export interface Step {
   state: AnswerState;
@@ -114,9 +114,12 @@ export function next(state: AnswerState, input: AnswerInput): Step {
   const { now } = input;
   switch (input.type) {
     case "start":
-    case "online":
     case "foreground":
       return to(state, { type: "readList" });
+    case "online": {
+      const cleaned = answer(state, { type: "online", now });
+      return to(cleaned.state, { type: "readList" }, ...cleaned.effects);
+    }
     case "list":
       return front(to(listed(state, input.requests, input.startedAt)));
     case "event":
@@ -140,11 +143,20 @@ export function next(state: AnswerState, input: AnswerInput): Step {
     case "joined":
     case "joinRefused":
     case "close":
+    case "cancel":
+    case "declined":
+    case "callRead":
+    case "ended":
       return answer(state, input);
     case "blocked": {
-      const theirs = Object.values(state.known).filter((known) => known.request.requester === input.accountId);
-      const gone = theirs.reduce((all, known) => dismiss(all, known.request.id), state);
-      return front(to({ ...gone, blockedAt: { ...gone.blockedAt, [input.accountId]: now } }));
+      // A yes to this person that is not through is walked away from, like "Cancel".
+      const running = state.yes.answering;
+      const left = running?.from === input.accountId
+        ? answer(state, { type: "cancel", requestId: running.requestId, now })
+        : to(state);
+      const theirs = Object.values(left.state.known).filter((known) => known.request.requester === input.accountId);
+      const gone = theirs.reduce((all, known) => dismiss(all, known.request.id), left.state);
+      return front(to({ ...gone, blockedAt: { ...gone.blockedAt, [input.accountId]: now } }, ...left.effects));
     }
   }
 }

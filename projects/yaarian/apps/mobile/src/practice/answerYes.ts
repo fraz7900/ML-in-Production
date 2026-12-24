@@ -1,6 +1,7 @@
-import type { AccountId, TalkRequest } from "@yaarian/shared";
+import type { AccountId } from "@yaarian/shared";
 
 import type { PracticeCallView } from "../calls/callApi";
+import { leave, leaveNext, type LeaveEffect, type LeaveInput, type Leavings, type LeaveStepName } from "./answerLeave";
 import type { CallSlotState } from "./answerMachine";
 import type { PracticeFailure } from "./practiceApi";
 
@@ -32,25 +33,23 @@ export interface YesState {
   answering: Answering | null;
   /** The request whose card came back because this person is in another call. */
   inCall: string | null;
+  /** Yeses walked away from or given up, not yet cleaned up. */
+  leaving: Leavings;
 }
 
-export const YES_IDLE: YesState = { answering: null, inCall: null };
+export const YES_IDLE: YesState = { answering: null, inCall: null, leaving: {} };
 
 export type YesInput = { now: number } & (
   | { type: "yes"; requestId: string; from: AccountId }
-  | { type: "accepted"; requestId: string; view: PracticeCallView }
-  | { type: "failed"; of: "accept" | "read"; requestId: string; failure: PracticeFailure }
-  | { type: "read"; request: TalkRequest }
-  | { type: "timer"; timer: "limit" | "retry" | "slot"; requestId: string }
-  | { type: "joined" | "joinRefused" | "close"; requestId: string }
+  | { type: "joined" | "joinRefused" | "close" | "cancel"; requestId: string }
   | { type: "callSlot"; slot: CallSlotState }
+  | LeaveInput
 );
 
 export type YesEffect =
+  | LeaveEffect
   | { type: "accept"; requestId: string }
-  | { type: "readOne"; requestId: string }
   | { type: "join"; requestId: string; callId: string; from: AccountId }
-  | { type: "end"; requestId: string; callId: string }
   | { type: "setTimer"; timer: "limit" | "retry" | "slot"; requestId: string; delayMs: number };
 
 export interface YesStep {
@@ -58,6 +57,8 @@ export interface YesStep {
   effects: readonly YesEffect[];
   /** This request is never a card again. */
   over?: string;
+  /** To be cleaned up from here on. */
+  give?: { requestId: string; step: LeaveStepName; callId?: string | null };
 }
 
 const to = (state: YesState, ...effects: YesEffect[]): YesStep => ({ state, effects });
@@ -67,8 +68,14 @@ const set = (state: YesState, answering: Answering, ...effects: YesEffect[]): Ye
 const send = (answering: Answering): YesEffect =>
   ({ type: answering.step === "reading" ? "readOne" : "accept", requestId: answering.requestId });
 
-function say(state: YesState, answering: Answering, text: Said, ...effects: YesEffect[]): YesStep {
-  return { ...set(state, { ...answering, step: "said", text, posting: false }, ...effects), over: answering.requestId };
+function say(state: YesState, answering: Answering, text: Said): YesStep {
+  return { ...set(state, { ...answering, step: "said", text, posting: false }), over: answering.requestId };
+}
+
+/** "Could not be set up": there may be a call or an open request behind it, so it is cleaned up. */
+function giveUp(state: YesState, answering: Answering, step: LeaveStepName = "decline"): YesStep {
+  const { requestId, callId } = answering;
+  return { ...say(state, answering, "setup_failed"), give: { requestId, step, callId } };
 }
 
 /** After no answer or a 5xx. With the pauses used up, the limit timer ends it. */
@@ -92,7 +99,7 @@ function acceptFailed(state: YesState, answering: Answering, failure: PracticeFa
       return later(state, answering);
     case "unreadable":
       // The call may exist: the same yes gives the same call back.
-      if (answering.repeated) return say(state, answering, "setup_failed");
+      if (answering.repeated) return giveUp(state, answering);
       return set(state, { ...answering, repeated: true }, send(answering));
     case "conflict": {
       const reading: Answering = { ...answering, step: "reading", pauses: 0 };
@@ -107,8 +114,16 @@ function acceptFailed(state: YesState, answering: Answering, failure: PracticeFa
     }
     case "rate_limited":
     case "failed":
-      return say(state, answering, "setup_failed");
+      return giveUp(state, answering);
   }
+}
+
+/** "Cancel", also by a block: the screen closes at once and the reply that is on its way is waited for. */
+function cancel(state: YesState, answering: Answering): YesStep {
+  const { step, posting, requestId, callId } = answering;
+  if (step === "said") return to(state);
+  const from: LeaveStepName = step === "joining" ? "end" : step === "sending" && posting ? "await" : "decline";
+  return { state: { ...state, answering: null }, effects: [], over: requestId, give: { requestId, step: from, callId } };
 }
 
 function accepted(state: YesState, answering: Answering, view: PracticeCallView, slot: CallSlotState): YesStep {
@@ -119,25 +134,25 @@ function accepted(state: YesState, answering: Answering, view: PracticeCallView,
 }
 
 function onTimer(state: YesState, answering: Answering, name: "limit" | "retry" | "slot"): YesStep {
-  const { step, posting, requestId, callId, joinSent } = answering;
+  const { step, posting, joinSent } = answering;
   const open = step === "sending" || step === "reading";
-  if (name === "limit") return open ? say(state, answering, "setup_failed") : to(state);
+  if (name === "limit") return open ? giveUp(state, answering) : to(state);
   if (name === "retry") return open && !posting ? set(state, { ...answering, posting: true }, send(answering)) : to(state);
   if (step !== "joining" || joinSent) return to(state);
-  // The call was taken here and never joined: it is ended once, and the other call is not touched.
-  return say(state, answering, "setup_failed", { type: "end", requestId, callId: callId! });
+  // The call was taken here and never joined: it is ended, and the other call is not touched.
+  return giveUp(state, answering, "end");
 }
 
-export function yesNext(state: YesState, input: YesInput, slot: CallSlotState): YesStep {
+function answerNext(state: YesState, input: YesInput, slot: CallSlotState): YesStep {
   const { answering } = state;
   // A second yes cannot come: the machine takes one only for a drawn card, and none is drawn while one is answered.
   if (input.type === "yes") {
     const { requestId, from } = input;
     const sending: Answering = { requestId, from, step: "sending", text: null, posting: true, pauses: 0, repeated: false,
       callId: null, joinSent: false };
-    return to({ answering: sending, inCall: null }, send(sending), timer("limit", requestId, ANSWER_LIMIT_MS));
+    return to({ ...state, answering: sending, inCall: null }, send(sending), timer("limit", requestId, ANSWER_LIMIT_MS));
   }
-  if (answering === null) return to(state);
+  if (answering === null || input.type === "online") return to(state);
   if (input.type === "callSlot") {
     if (answering.step !== "joining" || (input.slot === "free") === answering.joinSent) return to(state);
     return tryJoin(state, answering, input.slot);
@@ -154,9 +169,15 @@ export function yesNext(state: YesState, input: YesInput, slot: CallSlotState): 
     case "read":
       if (step !== "reading") return to(state);
       if (input.request.status !== "pending") return say(state, answering, "no_longer_open");
-      return to({ answering: null, inCall: requestId });
+      return to({ ...state, answering: null, inCall: requestId });
     case "timer":
-      return onTimer(state, answering, input.timer);
+      return input.timer === "leave" ? to(state) : onTimer(state, answering, input.timer);
+    case "cancel":
+      return cancel(state, answering);
+    case "callRead":
+    case "declined":
+    case "ended":
+      return to(state);
     case "joinRefused":
       return step === "joining" ? set(state, { ...answering, joinSent: false }, timer("slot", requestId, SLOT_WAIT_MS)) : to(state);
     case "joined":
@@ -164,4 +185,20 @@ export function yesNext(state: YesState, input: YesInput, slot: CallSlotState): 
     case "close":
       return step === "said" ? to({ ...state, answering: null }) : to(state);
   }
+}
+
+export function yesNext(state: YesState, input: YesInput, slot: CallSlotState): YesStep {
+  // What is being cleaned up hears its own replies first, then the yes in front.
+  const isLeaveInput = !["yes", "joined", "joinRefused", "close", "cancel", "callSlot"].includes(input.type);
+  const left = isLeaveInput ? leaveNext(state.leaving, input as LeaveInput) : { leaving: state.leaving, effects: [] };
+  const front = answerNext({ ...state, leaving: left.leaving }, input, slot);
+  const given = front.give;
+  const more = given === undefined
+    ? { leaving: front.state.leaving, effects: [] }
+    : leave(front.state.leaving, given.requestId, given.step, given.callId);
+  return {
+    state: { ...front.state, leaving: more.leaving },
+    effects: [...left.effects, ...front.effects, ...more.effects],
+    ...(front.over === undefined ? {} : { over: front.over }),
+  };
 }
