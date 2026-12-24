@@ -1,10 +1,11 @@
 import type { AccountId, TalkRequest } from "@yaarian/shared";
 
+import { YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from "./answerYes";
+
 /**
  * The side of the person who is asked (T-041 S7, plan 2.2 and section 10): `next(state, input) -> { state, effects }`.
  * No timer, network or screen inside, and no state is changed in place. The runtime turns effects into requests.
- * This slice keeps the cards: which requests are known and which one is in front (rules 1, 5, 6). The reads that find
- * a dead card are the next one, and the yes comes after that.
+ * Here are the cards: which requests are known and which one is in front (rules 1, 5, 6). The yes is in `answerYes`.
  */
 
 /** The phone's call apart from the requests here. `talking` lasts until the call's screen is closed. */
@@ -26,24 +27,29 @@ export interface AnswerState {
   dismissed: readonly string[];
   blockedAt: Readonly<Record<string, number>>;
   slot: CallSlotState;
+  /** While a yes is being answered, or its text is up, no card is drawn. */
+  yes: YesState;
 }
 
 export const ANSWER_IDLE = (me: AccountId): AnswerState => ({
-  me, known: {}, shownId: null, dismissed: [], blockedAt: {}, slot: "free",
+  me, known: {}, shownId: null, dismissed: [], blockedAt: {}, slot: "free", yes: YES_IDLE,
 });
 
-export type AnswerInput = { now: number } & (
+export type AnswerInput = YesFollowUp | ({ now: number } & (
   | { type: "start" | "online" | "foreground" }
   /** `startedAt`: when this list was asked for. */
   | { type: "list"; requests: readonly TalkRequest[]; startedAt: number }
   | { type: "event"; request: TalkRequest }
-  | { type: "notNow"; requestId: string }
+  | { type: "notNow" | "yes"; requestId: string }
   | { type: "callSlot"; slot: CallSlotState }
   /** By this phone or, as an event, by another one of mine. */
   | { type: "blocked"; accountId: AccountId }
-);
+));
 
-export type AnswerEffect = { type: "readList" } | { type: "decline"; requestId: string };
+/** What answers a yes: passed on as it is. */
+type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" }>;
+
+export type AnswerEffect = { type: "readList" } | { type: "decline"; requestId: string } | YesEffect;
 
 export interface Step {
   state: AnswerState;
@@ -52,12 +58,12 @@ export interface Step {
 
 /**
  * What to draw: the card and how many more wait behind it. No card while the phone rings or talks; one that comes back
- * is drawn anew.
+ * is drawn anew. `inCall`: say on it that no yes is possible during another call.
  */
-export function card(state: AnswerState): { request: TalkRequest; more: number } | null {
-  const { slot, shownId, known } = state;
-  if (slot !== "free" || shownId === null) return null;
-  return { request: known[shownId]!.request, more: Object.keys(known).length - 1 };
+export function card(state: AnswerState): { request: TalkRequest; more: number; inCall: boolean } | null {
+  const { slot, shownId, known, yes } = state;
+  if (slot !== "free" || shownId === null || yes.answering !== null) return null;
+  return { request: known[shownId]!.request, more: Object.keys(known).length - 1, inCall: yes.inCall === shownId };
 }
 
 const to = (state: AnswerState, ...effects: AnswerEffect[]): Step => ({ state, effects });
@@ -98,6 +104,12 @@ function listed(state: AnswerState, requests: readonly TalkRequest[], startedAt:
     .reduce((all, request) => admit(all, request, startedAt), { ...state, known: Object.fromEntries(kept) });
 }
 
+function answer(state: AnswerState, input: YesInput): Step {
+  const step = yesNext(state.yes, input, state.slot);
+  const answered: AnswerState = { ...state, yes: step.state };
+  return front(to(step.over === undefined ? answered : dismiss(answered, step.over), ...step.effects));
+}
+
 export function next(state: AnswerState, input: AnswerInput): Step {
   const { now } = input;
   switch (input.type) {
@@ -115,8 +127,20 @@ export function next(state: AnswerState, input: AnswerInput): Step {
       if (card(state)?.request.id !== requestId) return to(state);
       return front(to(dismiss(state, requestId), { type: "decline", requestId }));
     }
+    case "yes": {
+      const drawn = card(state)?.request;
+      return drawn?.id === input.requestId ? answer(state, { ...input, type: "yes", from: drawn.requester }) : to(state);
+    }
     case "callSlot":
-      return to({ ...state, slot: input.slot });
+      return answer({ ...state, slot: input.slot }, input);
+    case "accepted":
+    case "failed":
+    case "read":
+    case "timer":
+    case "joined":
+    case "joinRefused":
+    case "close":
+      return answer(state, input);
     case "blocked": {
       const theirs = Object.values(state.known).filter((known) => known.request.requester === input.accountId);
       const gone = theirs.reduce((all, known) => dismiss(all, known.request.id), state);
