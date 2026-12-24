@@ -1,6 +1,6 @@
 import type { AccountId, TalkRequest } from "@yaarian/shared";
 
-import { YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from "./answerYes";
+import { overWhileReading, YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from "./answerYes";
 
 /**
  * The side of the person who is asked (T-041 S7, plan 2.2 and section 10): `next(state, input) -> { state, effects }`.
@@ -12,14 +12,23 @@ import { YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from 
  *    The accept is aborted on the `limit` timer of a yes that is still wanted.
  * 2. After "Cancel" or a block the accept on its way is not aborted, and its `limit` timer keeps running.
  * 3. A timer set again replaces the one of the same name AND request, for every name.
- * 4. `join` is answered at once and in order: false gives `joinRefused`, then `callSlot`. After true exactly one of
- *    `joined` (only when connected) and `joinOver`. `joinPractice` on a call read as ended calls `onOver` before it
- *    returns false: report `joinOver` first.
- * 5. An `end` for a call whose join is out also takes back the slot that `joinPractice` made.
+ * 4. `join` is answered at once and in order: false gives `joinRefused`, then `callSlot` (the pause before the next
+ *    join is the machine's). After true exactly one of `joined` (only when connected) and `joinOver`. `joinPractice`
+ *    on a call read as ended calls `onOver` before it returns false: report `joinOver` first. `joinOver` is `silent`
+ *    after a block (`onOver(blocked)`) and after my own "End call" (the controller's `hangUp`).
+ * 5. An `end` for a call whose join is out also takes back the slot that `joinPractice` made, without an ended screen
+ *    and without a second "End": the controller needs a way for that (built in P4). After a block with a join out the
+ *    machine sends no `end`; the controller ends the call and frees the slot.
  * 6. `now` and `startedAt` come from one clock that never goes back.
  * 7. `callSlot` describes other calls only; the call's screen counts as `talking` until it is closed.
  * 8. Each reply goes back under the name of its effect: `readOne` as `read`, `readAfter` as `readAfter`, a failure with
  *    that `of`. One read of one kind for a request at a time.
+ * 9. The two words of a join may come before `joinPractice` has returned: keep the new state before performing the
+ *    effects, and feed inputs one at a time.
+ * 10. `join` names only the call. `joinPractice` also needs the call as read, the request and the name: keep the view of
+ *     `accepted` (up to 10 s old at the join) or read the call again.
+ * 11. After `joined` the next card is drawn at once: report `callSlot` `talking` before `joined`.
+ * 12. A block the server refuses for good (4xx) is told with `blockFailed`, unless the person is blocked anyway.
  */
 
 /** The phone's call apart from the requests here. `talking` lasts until the call's screen is closed. */
@@ -59,12 +68,14 @@ export type AnswerInput = YesFollowUp | ({ now: number } & (
   | { type: "event"; request: TalkRequest }
   | { type: "notNow" | "yes"; requestId: string }
   | { type: "callSlot"; slot: CallSlotState }
-  /** By this phone or, as an event, by another one of mine. */
+  /** By this phone or, as an event, by another one of mine. It counts at once. */
   | { type: "blocked"; accountId: AccountId }
+  /** The server refused that block: it is forgotten. */
+  | { type: "blockFailed"; accountId: AccountId }
 ));
 
 /** What answers a yes: passed on as it is. */
-type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" | "online" }>;
+type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" | "online" | "blockCancel" }>;
 
 export type AnswerEffect = { type: "readList" } | YesEffect;
 
@@ -106,9 +117,9 @@ function dismiss(state: AnswerState, id: string): AnswerState {
 /** A word of the server about one request, true at `heardAt`. A final word stays. */
 function admit(state: AnswerState, request: TalkRequest, heardAt: number): AnswerState {
   const { id } = request;
-  if (request.recipient !== state.me || state.blocked.includes(request.requester)) return state;
+  if (request.recipient !== state.me) return state;
   if (request.status !== "pending") return dismiss(state, id);
-  if (state.dismissed.includes(id)) return state;
+  if (state.dismissed.includes(id) || state.blocked.includes(request.requester)) return state;
   const known = { request, heardAt: Math.max(heardAt, state.known[id]?.heardAt ?? heardAt) };
   return { ...state, known: { ...state.known, [id]: known } };
 }
@@ -122,14 +133,25 @@ function listed(state: AnswerState, requests: readonly TalkRequest[], startedAt:
 }
 
 function answer(state: AnswerState, input: YesInput): Step {
-  const running = state.yes.answering;
-  const gone = running !== null && state.known[running.requestId] === undefined;
-  const step = yesNext(state.yes, input, state.slot, gone);
+  const step = yesNext(state.yes, input, state.slot);
   const answered: AnswerState = { ...state, yes: step.state };
   return front(to(step.over === undefined ? answered : dismiss(answered, step.over), ...step.effects));
 }
 
+/** A final word or a list that is already known counts at once, not only when the read after a 409 comes back. */
+function settle(step: Step): Step {
+  const { state, effects } = step;
+  const running = state.yes.answering;
+  if (running?.step !== "reading" || state.known[running.requestId] !== undefined) return step;
+  const told = dismiss({ ...state, yes: overWhileReading(state.yes) }, running.requestId);
+  return to(told, ...effects.filter((effect) => effect.type !== "readOne"));
+}
+
 export function next(state: AnswerState, input: AnswerInput): Step {
+  return settle(apply(state, input));
+}
+
+function apply(state: AnswerState, input: AnswerInput): Step {
   const { now } = input;
   switch (input.type) {
     case "start":
@@ -173,11 +195,14 @@ export function next(state: AnswerState, input: AnswerInput): Step {
       // A yes to this person that is not through is walked away from, like "Cancel".
       const running = state.yes.answering;
       const left = running?.from === input.accountId
-        ? answer(state, { type: "cancel", requestId: running.requestId, now })
+        ? answer(state, { type: "blockCancel", requestId: running.requestId, now })
         : to(state);
-      const theirs = Object.values(left.state.known).filter((known) => known.request.requester === input.accountId);
-      const gone = theirs.reduce((all, known) => dismiss(all, known.request.id), left.state);
-      return front(to({ ...gone, blocked: [...gone.blocked, input.accountId] }, ...left.effects));
+      // Forgotten, not dismissed: a block the server refuses lets their cards come back.
+      const others = Object.entries(left.state.known).filter(([, known]) => known.request.requester !== input.accountId);
+      const kept: AnswerState = { ...left.state, known: Object.fromEntries(others) };
+      return front(to({ ...kept, blocked: [...kept.blocked, input.accountId] }, ...left.effects));
     }
+    case "blockFailed":
+      return to({ ...state, blocked: state.blocked.filter((id) => id !== input.accountId) }, { type: "readList" });
   }
 }

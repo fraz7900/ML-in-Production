@@ -30,7 +30,7 @@ const answeredWith = (mine: boolean | undefined): AnswerInput => ({ type: "accep
 const accepted = () => answeredWith(true);
 const failed = (failure: PracticeFailure, of: "accept" | "read" = "accept"): AnswerInput =>
   ({ type: "failed", of, requestId: A, failure, now: 2 });
-const tick = (timer: "limit" | "retry" | "slot"): AnswerInput => ({ type: "timer", timer, requestId: A, now: 3 });
+const tick = (timer: "limit" | "retry" | "slot" | "rejoin"): AnswerInput =>({ type: "timer", timer, requestId: A, now: 3 });
 const read = (status: "pending" | "closed"): AnswerInput => ({ type: "read", request: request(A, 1, { status }), now: 4 });
 const slot = (value: "free" | "talking"): AnswerInput => ({ type: "callSlot", slot: value, now: 5 });
 const close: AnswerInput = { type: "close", requestId: A, now: 6 };
@@ -156,8 +156,9 @@ describe("rule 3: joining once, and only beside no other call", () => {
 
   it("tries again when the join was refused; a slot that turns busy with a join out changes nothing", () => {
     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
-    expect(refused.effects).toEqual([wait("slot", 10_000)]);
-    expect(run(refused, slot("free")).effects).toEqual(join);
+    expect(refused.effects).toEqual([wait("slot", 10_000), wait("rejoin", 1_000)]);
+    expect(run(refused, slot("free")).effects).toEqual([]);
+    expect(run(refused, tick("rejoin")).effects).toEqual(join);
     const busy = run(tapped(), accepted(), slot("talking"));
     expect(busy.effects).toEqual([]);
     expect(run(busy, slot("free")).effects).toEqual([]);
@@ -172,7 +173,7 @@ describe("rule 3: joining once, and only beside no other call", () => {
 
   it("says so, and sends no end, when the call was over before it connected", () => {
     for (const before of [[accepted()], [slot("talking"), accepted()]]) {
-      const step = run(tapped(), ...before, { type: "joinOver", requestId: A, now: 4 });
+      const step = run(tapped(), ...before, { type: "joinOver", requestId: A, silent: false, now: 4 });
       expect([step.effects, told(step), step.state.yes.leaving]).toEqual([[], "setup_failed", {}]);
     }
   });

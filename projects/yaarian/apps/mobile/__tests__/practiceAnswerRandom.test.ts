@@ -63,7 +63,8 @@ function simulate(seed: number) {
   const left = new Set<string>();
   const joinOut = new Set<Call>();
   const blocked = new Set<string>();
-  const facts = { joined: 0, said: 0, ended: 0, over: 0, refused: 0 };
+  const joins = new Map<Call, number>();
+  const facts = { joined: 0, said: 0, ended: 0, over: 0, refused: 0, silent: 0, unblocked: 0 };
   const problem = (what: string) => problems.add(`seed ${seed} at ${now}: ${what}`);
 
   const view = ({ id, requester, status, call, ends }: Request) => ({
@@ -132,13 +133,16 @@ function simulate(seed: number) {
     const requestId = request.id;
     if (slot !== "free") problem("a join beside another call");
     if (call.connected || joinOut.has(call)) problem("two joins of one call");
+    // Refusals are a pause apart, so the 10 s hold only so many.
+    joins.set(call, (joins.get(call) ?? 0) + 1);
+    if (joins.get(call)! > 20) return problem("join after join without the clock");
     later(0, () => {
       if (left.has(requestId)) return;
       if (call.over || call.stubborn || chance(0.2)) {
         facts.refused++;
-        if (call.over) { call.saidOver = true; feed({ type: "joinOver", requestId }); }
+        if (call.over) { call.saidOver = true; feed({ type: "joinOver", requestId, silent: false }); }
         feed({ type: "joinRefused", requestId });
-        later(between(50, 500), () => feed({ type: "callSlot", slot }));
+        later(chance(0.5) ? 0 : between(50, 500), () => feed({ type: "callSlot", slot }));
         return;
       }
       joinOut.add(call);
@@ -146,8 +150,17 @@ function simulate(seed: number) {
       // Now and then neither word comes: the net is for that.
       if (outcome < 0.15) return;
       later(between(10, 3000), () => {
-        if (left.has(requestId)) return;
-        if (outcome < 0.3 || call.over) { facts.over++; call.saidOver = true; feed({ type: "joinOver", requestId }); return; }
+        if (left.has(requestId) || call.saidOver) return;
+        if (outcome < 0.75 || call.over) {
+          // Or it is my own "End call".
+          const silent = !call.over && outcome < 0.45;
+          facts[silent ? "silent" : "over"]++;
+          call.saidOver = true;
+          call.over = true;
+          feed({ type: "joinOver", requestId, silent });
+          if (silent && state.yes.answering?.requestId === requestId) problem("a text after my own End");
+          return;
+        }
         call.connected = true;
         facts.joined++;
         feed({ type: "joined", requestId });
@@ -204,9 +217,24 @@ function simulate(seed: number) {
     }
   }
 
+  /** A call this phone took and will not join must be ended. */
+  function missingEnd(before: typeof state, input: NoTime<AnswerInput>, effects: readonly AnswerEffect[]) {
+    const ends = (id: string) => effects.some((effect) => effect.type === "end" && effect.requestId === id);
+    if (input.type === "accepted" && input.view.acceptedByThisSession === true) {
+      const cleaning = before.yes.leaving[input.requestId];
+      if (cleaning !== undefined && cleaning.step !== "end" && !ends(input.requestId)) problem("a late yes reply without End");
+    }
+    const was = before.yes.answering;
+    if (was?.step !== "joining" || state.yes.answering?.step === "joining") return;
+    const theirs = input.type === "joined" || input.type === "joinOver" || (input.type === "blocked" && was.joinSent);
+    if (!theirs && !ends(was.requestId)) problem(`gave up the join on ${input.type} without End`);
+  }
+
   function feed(input: NoTime<AnswerInput>) {
+    const before = state;
     const step = next(state, { ...input, now } as AnswerInput);
     state = step.state;
+    missingEnd(before, input, step.effects);
     if (state.yes.answering?.step === "said" && input.type !== "close") facts.said++;
     step.effects.forEach(perform);
     const drawn = card(state);
@@ -252,12 +280,23 @@ function simulate(seed: number) {
     } else if (pick < 0.82) {
       slot = SLOTS[between(0, 3)]!;
       feed({ type: "callSlot", slot });
-    } else if (pick < 0.84) {
+    } else if (pick < 0.86) {
       const who = ASKERS[between(0, 3)]!;
       blocked.add(who);
+      const refusedBlock = chance(0.5);
       if (running !== null && running.from === who && running.step !== "said") left.add(running.requestId);
-      for (const request of requests.values()) if (request.requester === who) close(request, "closed");
+      // The call controller hears of the block too and ends the call that is being joined.
+      if (running?.from === who && running.step === "joining" && running.joinSent) {
+        const call = requests.get(running.requestId)!.call!;
+        call.saidOver = call.over = true;
+      }
+      if (!refusedBlock) for (const request of requests.values()) if (request.requester === who) close(request, "closed");
       feed({ type: "blocked", accountId: who });
+      if (refusedBlock) later(between(10, 3000), () => {
+        blocked.delete(who);
+        facts.unblocked++;
+        feed({ type: "blockFailed", accountId: who });
+      });
     }
   });
 
@@ -283,6 +322,7 @@ describe(`the asked person's machine in ${RUNS} random runs`, () => {
   });
 
   it("did meet what it is about", () => {
-    for (const fact of ["joined", "said", "ended", "over", "refused"] as const) expect(total(fact)).toBeGreaterThan(20);
+    const met = ["joined", "said", "ended", "over", "refused", "silent", "unblocked"] as const;
+    for (const fact of met) expect(total(fact)).toBeGreaterThan(20);
   });
 });

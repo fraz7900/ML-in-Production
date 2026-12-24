@@ -148,7 +148,8 @@ describe("rule 6: a block of the asker while a yes runs", () => {
     const step = run(tapped(), block(FRIEND));
     expect([step.state.yes.answering, open(step)]).toEqual([null, [A]]);
     expect(run(step, accepted()).effects).toEqual([end]);
-    expect(run(tapped(), accepted(), block(FRIEND)).effects).toEqual([end]);
+    // With the join out, the call controller hears of the block and sends the "End".
+    expect(run(tapped(), accepted(), block(FRIEND)).effects).toEqual([]);
   });
 
   it("leaves a yes to somebody else alone", () => {
