@@ -10,9 +10,9 @@ import type { PracticeCallView } from "../calls/callApi";
 import type { CallController } from "../calls/CallController";
 import type { CallSnapshot } from "../calls/callTypes";
 import type { BusEvent } from "../events/bus";
-import { overlayShown } from "../viewmodel/callUi";
 import type { CallSlotState } from "./askMachine";
 import type { AskJoiner, JoinEffect, JoinPort } from "./PracticeRuntime";
+import { otherCallSlot } from "./runtimeParts";
 
 const READ_PAUSES_MS = [1_000, 2_000, 4_000] as const;
 const READ_LIMIT_MS = 8_000;
@@ -50,12 +50,8 @@ interface Attempt {
 export function createAskJoiner(deps: AskJoinerDeps): Joiner {
   let current: Attempt | null = null;
 
-  const slotOf = (snapshot: CallSnapshot): CallSlotState => {
-    const own = current !== null && !current.done && snapshot.callId === current.effect.callId;
-    if (own || !overlayShown(snapshot)) return "free";
-    return snapshot.phase === "incomingRinging" ? "ringing" : "talking";
-  };
-  const observe = (snapshot: CallSnapshot): void => deps.report(slotOf(snapshot));
+  const observe = (snapshot: CallSnapshot): void =>
+    deps.report(otherCallSlot(snapshot, current !== null && !current.done ? current.effect.callId : null));
 
   const after = (attempt: Attempt, delayMs: number, run: () => void): (() => void) => {
     const cancel = deps.setTimer(() => (attempt.done ? undefined : run()), delayMs);
