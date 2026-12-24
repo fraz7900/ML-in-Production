@@ -20,7 +20,9 @@ const READS: Record<string, string> = {
   "rooms/eligibility.ts": "a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed",
 };
 
-// The bare name, in any file but a test: a statement cannot write the column without it, however it is broken into lines.
+// The bare name, in any script, SQL or JSON file under src/ but a test, however a statement is broken into lines.
+// Limits (F-T-041-543): a name built from parts at run time passes, and nothing outside src/ is read (scripts/, migrations).
+const SCANNED = /\.(ts|mts|cts|js|mjs|cjs|sql|json)$/;
 const naming = (sources: Record<string, string>) => Object.keys(sources).filter((file) =>
   !file.endsWith(".test.ts") && !MAY_NAME_IT.includes(file)
   && /email_confirmed_at/i.test(sources[file]!.replace(READS[file] ?? "", "")));
@@ -28,11 +30,15 @@ const naming = (sources: Record<string, string>) => Object.keys(sources).filter(
 describe("nothing under src/ names email_confirmed_at", () => {
   it("finds no writer in the sources", async () => {
     const root = new URL("./", import.meta.url);
-    const files = (await readdir(root, { recursive: true })).filter((file) => /\.(ts|js|sql|json)$/.test(file));
+    const files = (await readdir(root, { recursive: true })).filter((file) => SCANNED.test(file));
     const sources = Object.fromEntries(await Promise.all(files.map(async (file) =>
       [file, await readFile(new URL(file, root), "utf8")] as const)));
     expect(Object.keys(sources)).toEqual(expect.arrayContaining(["db.ts", "auth/routes.ts"]));
     expect(naming(sources)).toEqual([]);
+  });
+
+  it("reads every script ending", () => {
+    for (const file of ["a.ts", "a.mts", "a.cts", "a.js", "a.mjs", "a.cjs", "a.sql", "a.json"]) expect(file).toMatch(SCANNED);
   });
 
   it("finds a planted writer, also in a template string and across line breaks", () => {
