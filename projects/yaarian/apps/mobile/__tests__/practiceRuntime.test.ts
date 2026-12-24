@@ -109,6 +109,13 @@ describe("requests, reads and the yes", () => {
     expect([t.of("create").length, t.of("list").length]).toEqual([2, 0]);
   });
 
+  it("takes the server's events: a request it says is closed gets the usual ending", async () => {
+    const t = world();
+    await t.waiting();
+    await t.publish(req({ status: "closed" }));
+    expect(t.phase()).toBe("noCall");
+  });
+
   it("keeps one timer of each name", async () => {
     const t = world();
     await t.waiting();
