@@ -1,4 +1,4 @@
-// T-041 S6c1a (design sections 5, 9 and 12: tests 9, 10c and step 6 of 10b): saying yes. Orders are forced with locks.
+// T-041 S6c1 (design sections 5, 9 and 12: tests 9, 10, 10c, 11 and step 6 of 10b): saying yes. Orders are forced with locks.
 import { randomUUID } from "node:crypto";
 
 import { newOpaqueId, TalkCallView, TalkRequest } from "@yaarian/shared";
@@ -19,6 +19,7 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
   let events: Array<{ to: string; type: string; status?: string; callId?: string | undefined }>;
   let pushes: ReturnType<typeof vi.fn<() => void>>;
   let roomFails = 0;
+  let lines: string[];
   const media = { ...idleMedia, open: async () => {
     if (roomFails-- > 0) throw new RoomCreateNotSent();
     return "RM_test";
@@ -26,14 +27,23 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
   const run = (sql: string, ...args: unknown[]) => suite.pool.query(sql, args);
   const enable = (on: boolean) => run("UPDATE call_kind_switches SET enabled = $1 WHERE kind = 'practice'", on);
 
-  beforeAll(async () => { suite = await isolatedDatabase(); }, 30_000);
+  // A role whose name starts with `slow` waits, between the accepted request and its call, for the key that the test holds.
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    await run(`CREATE FUNCTION test_park_call() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF current_setting('application_name') LIKE 't029\\_slow%' THEN
+        PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
+      RETURN NEW; END $$`);
+    await run("CREATE TRIGGER test_park_call BEFORE INSERT ON calls FOR EACH ROW EXECUTE FUNCTION test_park_call()");
+  }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   let scenarios = 0;
   const scenario = (limits: object = {}) =>
-    new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, limits, media);
+    new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, limits, media,
+      (line) => { lines.push(line); });
   beforeEach(async () => {
     await enable(true);
-    [events, roomFails, pushes, s] = [[], 0, vi.fn<() => void>(), scenario()];
+    [events, lines, roomFails, pushes, s] = [[], [], 0, vi.fn<() => void>(), scenario()];
     const send = Delivery.prototype.event;
     vi.spyOn(Delivery.prototype, "event").mockImplementation(function (this: Delivery, accounts, body, ...rest) {
       if (body.type === "talk.request.updated" || body.type === "call.accepted") {
@@ -104,13 +114,108 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
     expect(TalkRequest.parse((await get(`/v1/talk-requests/${id}`, a!)).json())).toMatchObject({ callId: view.id });
   });
 
-  it("answers 503 while the room is not ready: the call stands, and a second yes is a conflict", async () => {
-    const [a, b] = await people(2);
+  // Test 11. Also: the other open requests of the two end right after the yes, without the timer, and nobody else's.
+  it("answers 503 while the room is not ready, and the same session's next yes gets the call", async () => {
+    const [a, b, c, d, e] = await people(5);
     const id = await stored(a!, b!);
+    const theirs = [await stored(c!, a!), await stored(b!, c!)];
+    const elsewhere = await stored(d!, e!, { age: "2 minutes" });
     roomFails = 1;
     expect((await yes(b!, id)).statusCode).toBe(503);
     expect([await statusOf(id), (await calls(id)).length]).toEqual(["accepted", 1]);
-    expect((await yes(b!, id)).json()).toEqual({ error: "conflict" });
+    expect([await statusOf(theirs[0]!), await statusOf(theirs[1]!), await statusOf(elsewhere)])
+      .toEqual(["withdrawn_call", "withdrawn_call", "pending"]);
+    const [again, more] = [await yes(b!, id), await yes(b!, id)];
+    expect([again.statusCode, again.json().id]).toEqual([200, (await calls(id))[0]!.id]);
+    expect(more.json()).toEqual(again.json());
+    expect((await run("SELECT room_sid FROM calls WHERE talk_request_id = $1", id)).rows).toEqual([{ room_sid: "RM_test" }]);
+    expect((await yes(a!, id)).statusCode).toBe(404);
+  });
+
+  it("repeats a yes while somebody holds the row of the request", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    expect((await yes(b!, id)).statusCode).toBe(200);
+    await s.hold(s.role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
+    expect((await yes(b!, id)).statusCode).toBe(200);
+  });
+
+  it.each<[string, (b: User, id: string) => Promise<User>]>([
+    ["from another session", async (b) => {
+      const token = `yr1_${"a".repeat(43)}`;
+      await run(`INSERT INTO sessions (token_hash, account_id, expires_at)
+        VALUES (encode(sha256(convert_to($1, 'UTF8')), 'hex'), $2, now() + interval '1 hour')`, token, b.accountId);
+      return { ...b, sessionToken: token };
+    }],
+    ["after the call has ended", async (b, id) => {
+      await run("UPDATE calls SET state = 'ended', ended_at = now(), end_kind = 'hangup' WHERE talk_request_id = $1", id);
+      return b;
+    }],
+    ["after practice calls were switched off", async (b) => { await enable(false); return b; }],
+  ])("refuses a repeat %s", async (_, change) => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    expect((await yes(b!, id)).statusCode).toBe(200);
+    const reply = await yes(await change(b!, id), id);
+    expect([reply.statusCode, reply.json()]).toEqual([409, { error: "conflict" }]);
+  });
+
+  it("answers the yes although the sweep of the two fails, and logs its word", async () => {
+    const [a, b, c] = await people(3);
+    const [id, other] = [await stored(a!, b!), await stored(c!, a!)];
+    await run(`CREATE FUNCTION test_broken() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF NEW.status = 'withdrawn_call' THEN RAISE 'test_broken'; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER test_broken BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_broken()`);
+    try {
+      expect((await yes(b!, id)).statusCode).toBe(200);
+      await expect.poll(() => lines).toContain('{"error":"talk_sweep_failed"}\n');
+      expect(await statusOf(other)).toBe("pending");
+    } finally {
+      await run("DROP TRIGGER test_broken ON talk_requests; DROP FUNCTION test_broken()");
+    }
+  });
+
+  // Test 10: the late yes.
+  const holdRow = (id: string) =>
+    s.hold(s.role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
+  const overdue = (id: string) => s.until("its time is over", async () =>
+    (await run("SELECT expires_at < clock_timestamp() AS over FROM talk_requests WHERE id = $1", id)).rows[0]!.over);
+
+  it("judges the time after it has the row", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "59 seconds" });
+    const holder = await holdRow(id);
+    const role = s.role("yes");
+    const saying = await s.park(role, () => yes(b!, id, role));
+    await overdue(id);
+    await enable(false);
+    await holder.release();
+    expect((await saying.promise).json()).toEqual({ error: "conflict" });
+    expect(await statusOf(id)).toBe("expired");
+  });
+
+  it("makes the call of a yes that was in time, although it commits later: nobody reads `closed` before", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "58 seconds" });
+    const key = await s.hold(s.role("holder"), ["SELECT pg_advisory_xact_lock(777, hashtext(current_schema()))"]);
+    const slow = s.role("slow_yes");
+    const saying = await s.park(slow, () => yes(b!, id, slow));
+    await overdue(id);
+    expect((await get(`/v1/talk-requests/${id}`, a!)).json()).toMatchObject({ status: "pending" });
+    await key.release();
+    expect((await saying.promise).statusCode).toBe(200);
+    expect(await statusOf(id)).toBe("accepted");
+  });
+
+  it("keeps the time of its first read when the insert waited past the end", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!, { age: "58 seconds" });
+    const end = await otherCall(b!);
+    const role = s.role("yes");
+    const saying = await s.park(role, () => yes(b!, id, role));
+    await overdue(id);
+    await end("ROLLBACK");
+    expect((await saying.promise).statusCode).toBe(200);
   });
 
   it("answers 404 to all but the person asked, and conflict after another end", async () => {
@@ -230,7 +335,7 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
     expect((await saying.promise).json()).toEqual({ error: "conflict" });
   });
 
-  it("lets one of two yeses that waited for the row make the call", async () => {
+  it("answers a second yes that waited for the row with the same call", async () => {
     const [a, b] = await people(2);
     const id = await stored(a!, b!);
     const holder = await s.hold(s.role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
@@ -239,7 +344,7 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
     const second = await s.park(two, () => yes(b!, id, two));
     await holder.release();
     const [x, y] = [await first.promise, await second.promise];
-    expect([x.statusCode, y.statusCode, y.json()]).toEqual([200, 409, { error: "conflict" }]);
+    expect([x.statusCode, y.statusCode, y.json().id]).toEqual([200, 200, x.json().id]);
     expect(await calls(id)).toHaveLength(1);
   });
 });
