@@ -11,6 +11,7 @@ import { Delivery } from "../delivery.js";
 import { PairLockScenario, type Role, type User } from "../pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { capturedLog } from "../test-log-lines.js";
+import { seedPracticeCall } from "../test-practice-call.js";
 
 describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -27,11 +28,18 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
       IF current_setting('application_name') LIKE 't029\\_empty%' THEN RETURN NULL; END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_talk BEFORE INSERT ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_talk()");
+    // For a role whose name starts with `fail`, the COMMIT of an insert fails.
+    await run(`CREATE FUNCTION test_fail_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF current_setting('application_name') LIKE 't029\\_fail%' THEN RAISE EXCEPTION 'test_commit'; END IF;
+      RETURN NULL; END $$`);
+    await run(`CREATE CONSTRAINT TRIGGER test_fail_commit AFTER INSERT ON talk_requests DEFERRABLE INITIALLY DEFERRED
+      FOR EACH ROW EXECUTE FUNCTION test_fail_commit()`);
   }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   // A prefix for each test, so that the limit of registrations for each minute counts one test only.
   let scenarios = 0;
-  const scenario = () => new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, {}, undefined, logged.log);
+  const scenario = (overrides: { TALK_REQUEST_TTL_SECONDS?: number } = {}) =>
+    new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, overrides, undefined, logged.log);
   beforeEach(() => {
     s = scenario();
     events = [];
@@ -270,6 +278,46 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     }
   });
 
+  // F-T-041-1921.
+  it("tells nobody of anything before the commit", async () => {
+    const [a, b, c] = await people(3);
+    const old = await stored(a!, c!, { age: "2 minutes" });
+    const reply = await ask(a!, b!, undefined, s.role("fail"));
+    expect(reply.statusCode).toBe(500);
+    await new Promise(setImmediate);
+    expect(events).toEqual([]);
+    expect(await statusOf(old)).toBe("pending");
+  });
+
+  it("repeats an accepted and a cancelled request, and waits for nobody to do so", async () => {
+    const [a, b, c] = await people(3);
+    const seed = await seedPracticeCall(suite.pool, a!.accountId, b!.accountId, { state: "ended", endedAt: new Date(), endKind: "hangup" });
+    const { rows: [row] } = await run("SELECT idempotency_key AS key, prompt_id AS prompt FROM talk_requests WHERE id = $1",
+      seed.requestId);
+    const accepted = await s.send(s.role("ask"), "POST", "/v1/talk-requests", a!, { ...choice(b!, row.key), promptId: row.prompt });
+    expect([accepted.statusCode, accepted.json()]).toMatchObject([200, { status: "accepted", callId: seed.callId }]);
+    const key = randomUUID();
+    await stored(c!, b!, { status: "cancelled", key });
+    await holder([talkKey(c!), talkKey(b!)]);
+    const cancelled = await ask(c!, b!, key);
+    expect([cancelled.statusCode, cancelled.json()]).toMatchObject([200, { status: "cancelled" }]);
+  });
+
+  it("stamps the lifetime that is set", async () => {
+    const [a, b] = await people(2);
+    await s.finish();
+    s = scenario({ TALK_REQUEST_TTL_SECONDS: 200 });
+    const request = TalkRequest.parse((await ask(a!, b!)).json());
+    expect(Date.parse(request.expiresAt) - Date.parse(request.createdAt)).toBe(200_000);
+  });
+
+  it("leaves a held old request of the other person alone", async () => {
+    const [a, b] = await people(2);
+    const held = await stored(b!, a!, { age: "2 minutes", held: true });
+    expect((await ask(a!, b!)).statusCode).toBe(201);
+    expect(await statusOf(held)).toBe("pending");
+  });
+
   // How long the longest wait of a role has lasted, from pg_locks; 0 if it waits for nothing.
   const waitedMs = async (role: Role) => Number((await run(`SELECT COALESCE(max(extract(epoch FROM
     clock_timestamp() - l.waitstart) * 1000), 0) AS ms FROM pg_locks l JOIN pg_stat_activity a USING (pid)
@@ -381,10 +429,12 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     expect(await Promise.all(asks.map((asking) => asking.promise))).toEqual(askers.map(() => 503));
   });
 
-  it("answers 503 and logs its own word when the insert gives no row", async () => {
-    const [a, b] = await people(2);
+  it("answers 503 and logs its own word when the insert gives no row, and commits nothing", async () => {
+    const [a, b, c] = await people(3);
+    const old = await stored(a!, c!, { age: "2 minutes" });
     const reply = await ask(a!, b!, undefined, s.role("empty"));
     expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
     expect(await logged.refusals()).toEqual(["talk_insert_met_row"]);
+    expect(await statusOf(old)).toBe("pending");
   });
 });

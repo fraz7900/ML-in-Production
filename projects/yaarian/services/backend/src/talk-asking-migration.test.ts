@@ -87,6 +87,25 @@ describe.skipIf(skipDbTests)("031 on a database with talk requests (requires com
     } finally { await s.close(); }
   });
 
+  // F-T-041-1883: the locks it holds before its COMMIT, read from pg_locks. Reading and referring are not counted.
+  it("locks no table but talk_requests against writers", async () => {
+    const sql = await readFile(new URL(MIGRATION, MIGRATIONS), "utf8");
+    const s = await at030();
+    const db = await s.pool.connect();
+    try {
+      await db.query("BEGIN");
+      await db.query(sql);
+      const { rows } = await db.query<{ relname: string }>(`SELECT DISTINCT t.relname FROM pg_locks l
+        JOIN pg_class t ON t.oid = l.relation WHERE l.pid = pg_backend_pid() AND t.relnamespace = $1::regnamespace
+        AND t.relkind = 'r' AND l.mode NOT IN ('AccessShareLock', 'RowShareLock')`, [s.schema]);
+      expect(rows.map((row) => row.relname)).toEqual(["talk_requests"]);
+    } finally {
+      await db.query("ROLLBACK");
+      db.release();
+      await s.close();
+    }
+  });
+
   it("takes the table lock first and waits for an older server's write", async () => {
     const sql = await readFile(new URL(MIGRATION, MIGRATIONS), "utf8");
     expect(sql.replace(/--[^\n]*/g, "").trim().split(";")[0]).toBe("LOCK TABLE talk_requests IN ACCESS EXCLUSIVE MODE");
