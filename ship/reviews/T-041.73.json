@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "9750a987d7a37525cbe3cdda05db6ecdeac37b9b",
+  "base": "dfe0e94d7d90f90e930c3cdb1f914b6ba76f5858",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7623d458-32b1-482d-b576-4369a4f5252a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts"
+  ],
+  "written_at": "2026-12-24T04:25:08.644964+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS c7c03b5d..9750a987. F-T-041-1241 through 1243 fixed under D-442. No new findings or weakened tests. The changed timing text matches the recorded 318–337 ms measurement for 51 calls, subject to known 1381 and 1382. Ran 35 loop tests and four forced races, all green, then confirmed all three deliberate faults turned the relevant tests red. Vitest used one worker, --no-cache --fsModuleCache=false and --configLoader native for mutations. The initial sandboxed loop run hit EPERM on localhost:5432 and passed on approved rerun. Used isolatedDatabase and fake media. No full suite, load run, real outage or independent timing benchmark.",
+    "findings": [
+      {
+        "id": "F-T-041-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 55,
+        "title": "Switching practice off takes another three seconds per 25 calls",
+        "evidence": "[ordinary mistake] D-442 is met. All 51 ended as staff by the 4.001 s real-timer check with zero failures. A one-page mutation left 26 live. Each list and each transaction is awaited, and the timer keeps one running promise. The cursor advances before each attempt, including a lock timeout or failed write. A held last row and failing first row left only those two live in 27 attempts. Call 26 now ends despite 25 failures, with all 25 retried after repair. Stop prevents the next call and page. A failed list rejects immediately. Simulated checkout loss on a full page gave 25 failed attempts before the second list rejected, consistent with known 1382. A new higher ID ended on the next page and a lower ID on the next pass. Strictly increasing IDs in the finite application ID space prevent cycling. New arrivals can extend a pass, with no fixed wall-clock cap.",
+        "test": "data/t041-s5c1-astra-r2/batch.mts via tsx --no-cache from services/backend. calls-must-end.test.ts including the 51-call case, also run with one-page.mjs.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-must-end.test.ts",
+        "line": 163,
+        "title": "The changed-cause test cannot detect reuse of the original person",
+        "evidence": "[ordinary mistake] The new ringing case switches suspension from caller to callee after listing. It checks declined in storage and both event recipients. Reusing the listed person gave cancelled and failed at line 163. The original changed-cause assertion remains.",
+        "test": "calls-must-end.test.ts -t \"a cause that changed\" with data/t041-s5c1-astra-r2/stale.mjs from round 1.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1243",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 170,
+        "title": "Race tests use sleeps and never require both orders",
+        "evidence": "[ordinary mistake] The four D-442 cases hold the call row, wait for one then two sessions in the holder's blocking chain and release only then. A block can queue indirectly via the pair key. Each checks the first writer's end_kind without a follow-up pass, then events, terminal state and deadlocks. Reversing the start order made all four fail at line 204. The longer lock timeout applies only during these cases. The 20 mixed rounds per pair and their assertions remain unchanged.",
+        "test": "calls-end-races.test.ts -t \"that queues\" at head and with data/t041-s5c1-astra-r2/reverse.mjs.",
+        "decision": null
+      }
+    ]
+  }
+}
