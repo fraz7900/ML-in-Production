@@ -1,0 +1,48 @@
+=== 8f278eb6 583939e2 caa0299e merge: T-041 S4d into group P1 (caa0299e)
+=== 583939e2 5b06cbde 19377682 merge: T-041 S4d into group P1 (19377682)
+
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/logging.ts
+index db2013bf..69facf94 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -6,13 +6,8 @@ import pino from "pino";
+ import { ERROR_CODES } from "./http.js";
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+-<<<<<<< 5b06cbde (merge: T-041 S4c into group P1 (ec2fb1fe))
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+-=======
+-const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed",
+->>>>>>> 19377682 (fix(yaarian): T-041 S4d a visit before the first look makes the next one a return (F-T-041-1081))
++  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten",
+   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+@@ -82,13 +77,10 @@ export function createLogging(write: (line: string) => void) {
+       logger.warn({ [key]: { error: code } });
+     },
+     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+-<<<<<<< 5b06cbde (merge: T-041 S4c into group P1 (ec2fb1fe))
+     warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
+     /** Fixed code and fixed reason only: never a call, account, handle or language. */
+     warnJoinRefused(reason: CallRefusalReason) { logger.warn({ [key]: { error: "join_refused", reason } }); },
+-=======
+     warnOccupancy(code: OccupancyCode) { logger.warn({ [key]: { error: code } }); },
+->>>>>>> 19377682 (fix(yaarian): T-041 S4d a visit before the first look makes the next one a return (F-T-041-1081))
+     warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
+     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
+   };
+=== 5b06cbde 25fabc89 ec2fb1fe merge: T-041 S4c into group P1 (ec2fb1fe)
+=== 25fabc89 2c24e204 5c6cf724 merge: T-041 S4e into group P1 (5c6cf724)
+=== 2c24e204 b91564e1 b2f60d12 merge: T-041 S4b2 into group P1 (b2f60d12)
+=== b91564e1 ab5fc3de b006ea5a merge: T-041 S4b into group P1 (b006ea5a)
+=== ab5fc3de 49cdb529 6c88caa0 merge: T-041 S4a into group P1 (6c88caa0)
+=== 49cdb529 43afd8b4 aa65f224 merge: #206 into group P1 (aa65f224)
+=== 43afd8b4 4b254237 2dbed28d merge: T-041 S3c into group P1 (2dbed28d)
+=== 4b254237 404fabd5 0e6d2018 merge: #205 into group P1 (0e6d2018)
+=== 404fabd5 c6d51e03 d5ca893a merge: #197 into group P1 (d5ca893a)
+=== c6d51e03 e9c7e02e 097613cf merge: T-047 S2 into group P1 (097613cf)
+=== e9c7e02e 50b8f35e 6923a63b merge: T-047 S1 into group P1 (6923a63b)

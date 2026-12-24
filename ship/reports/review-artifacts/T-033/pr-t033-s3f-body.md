@@ -1,19 +1,29 @@
-## T-033 S3f: block and report messages side by side, and three small gaps (app only)
+## T-033 S3f: block and report messages side by side, and small gaps (app only)
 
-Stacked on S3e (`ef354c3e`). No new texts, no packages, no changes to `packages/shared` or the server.
+Stacked on S3e (`ef354c3e`). No new texts, no packages, no changes to `packages/shared` or the server. No screen looks different.
 
-- **561:** the Report/Block controls on chat, profile and call have a line for the block and a line for the report, block first. Starting or finishing one leaves the other. A new attempt empties the line of its own kind, so the same failure is heard again. Each line is a polite live region (Android); on iOS a changed text is announced, and only while the screen still shows that person. An empty line takes no visible room. On a call, the first failed Block is shown in the call's note but not read out; a second failure is read out by the panel.
+- **561:** the Report/Block controls on chat, profile and call have a line for the block and a line for the report, block first. Starting or finishing one leaves the other. A new attempt empties the line of its own kind, so the same failure is heard again. Each line is a polite live region (Android); on iOS a changed text is announced, and only while the screen still shows that person. An empty line takes no visible room.
+- **721:** only the place in front speaks. While the call's screen is up, the chat or tabs under it (`src/ui/Underneath.tsx`) are not announced (iOS) and are hidden from the screen reader (both platforms). Their lines stay written and are not announced afterwards. A success under a call is still processed: a successful Block still closes the chat.
+- **722:** a warning is spoken at once, and anything else waits its turn (`announceForAccessibilityWithOptions`, `queue`). A second warning from the same controls waits for the first.
+- **723:** the success of one report no longer takes the line of another report's failure, and the form stays open.
+- **725:** a failed Block on a call is announced once for each try, by hand on both platforms, also for the first one, whose controls the call had removed. That line is no live region while it says the failure, so Android does not read it twice.
 - **601:** a refused report that an equal one, sent earlier or later, got through since is not a new success: nothing is told to the box, so a newer failure is kept. If it answers the panel's latest report and the report line is empty, the person gets the usual "Thanks" and the form closes. `block.applied` works as before.
 - **602:** "Try again" sends what the box holds and replaces only that very request (`started(request, { replacesOlder: false })`). Only a new report from the panel replaces an older one with another reason.
 - **683:** a test that a report without a message stays beside one with a message.
 - **562:** registration and the catalog load wait at most 10 seconds for the body of a 401, then fail like a lost connection. Nothing is asked of the server.
 
-No test from before this slice was changed. New tests: `__tests__/t033-s3f-two-lines.test.ts`, `__tests__/t033-s3f-public-401.test.ts`.
+No test from before this slice was weakened. New tests: `__tests__/t033-s3f-two-lines.test.ts`, `__tests__/t033-s3f-public-401.test.ts`, `__tests__/t033-s3f-front.test.ts`. The hook shim (`test-support/reactShim.ts`) gained `useContext`.
 
-Two tests of this slice changed, because a new attempt now empties its line:
+Tests of this slice that changed:
 - "starting a report or a block leaves the other line": old rule, a second Block left the first failure on its line until the answer; new rule, the line is empty until the answer. The other line is still untouched, and the clearing by success is still checked.
 - "iOS announcements": old rule, the same failure from a new attempt was not announced; new rule, it is. A line that two answers leave unchanged is still read once.
+- `t033-s3f-two-lines.test.ts` watches the announcement with options too and passes its text to the same check; the expected texts are unchanged.
 
-Open: the failed-request box has no iOS announcement. No device check with VoiceOver or TalkBack, in particular that Android still reads the first text of a line that was empty (it is 1x1 and out of the layout until then).
+Known and open:
+- A failure that arrives while a call covers the chat is never announced; the line is there when the call is closed.
+- **724:** after a lost Block reply and a later `block.applied`, pressing Block again in the chat still open and losing that reply too says again that we don't know.
+- Two warnings from different controls at the same moment (a report on the call and the call's failed Block): the later one may interrupt the earlier.
+- The failed-request box has no iOS announcement.
+- No device check with VoiceOver or TalkBack: not for the order or interruption of announcements, and not that Android still reads the first text of a line that was empty (it is 1x1 and out of the layout until then).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
