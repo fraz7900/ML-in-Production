@@ -208,7 +208,8 @@ export function createOccupancy(): Occupancy {
   };
 }
 
-// At startup and then every 3 s, never two passes at once.
+// Every 3 s, never two passes at once. No pass at the start itself: a close that began while the server was starting
+// stops the loop before anything is asked (F-T-041-1082), and after a restart every wait begins anew anyway.
 export function startOccupancy(services: Services, occupancy: Occupancy): { close(): Promise<void> } {
   const closing = new AbortController();
   let running: Promise<void> | undefined;
@@ -218,7 +219,6 @@ export function startOccupancy(services: Services, occupancy: Occupancy): { clos
     running = occupancy.pass(services, undefined, closing.signal).catch(() => undefined)
       .finally(() => { running = undefined; });
   };
-  run();
   const timer = setInterval(run, OCCUPANCY_INTERVAL_MS);
   timer.unref();
   // No new question and no new end; only what is on its way is awaited.
