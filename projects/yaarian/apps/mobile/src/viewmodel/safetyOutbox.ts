@@ -167,7 +167,8 @@ export class SafetyOutbox implements ScopeOwned {
     calls: Pick<CallController, "snapshot" | "subscribe">,
   ): void {
     if (this.closed || this.deliveredAfter(keyOf(request), since)) return;
-    if (calls.snapshot().gen !== gen) return this.keep(request, name, since);
+    const shown = calls.snapshot();
+    if (shown.gen !== gen || shown.phase !== "ended") return this.keep(request, name, since); // no ended screen to say it
     const others = this.said.filter((item) => item.gen === undefined);
     this.said = [...others, { request, name, since, screen: "call", gen }];
     this.stopWatchingCall();

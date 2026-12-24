@@ -20,6 +20,8 @@ export const PEER_ABSENT_END_MS = 20_000;
  * (D-302). Check it against the joins measured in the phone test (T-039) before practice calls are switched on.
  */
 export const PRACTICE_JOIN_LIMIT_MS = 20_000;
+/** How long a join that was taken back waits for the answer to its End. */
+export const TAKE_BACK_WAIT_MS = 10_000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
@@ -45,25 +47,27 @@ export interface PracticeJoin {
   peerName: string | null;
   /**
    * After `joinPractice` returned true, exactly one of these two is called, once (also before it returns): the room is
-   * connected, or this join is finished and never was. After `onOver` the caller sends no End: any owed one was sent.
-   * `blocked` means a block ended it, and the caller shows no text of its own.
+   * connected, or this join is finished and never was. `over` leaves no call screen, and the caller sends no End: any
+   * owed one is the controller's. `silent` means the person ended it (a block, End call, Cancel, sign-out by way of
+   * `finish`), and the caller shows no text.
    */
   onConnected: () => void;
-  onOver: (blocked: boolean) => void;
+  onOver: (silent: boolean) => void;
 }
 
 /** A practice slot's facts, and the one word of its join: whichever of the two comes first. */
 function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin) {
-  let told = false;
-  const once = (say: () => void): void => {
-    if (told) return;
-    told = true;
+  let told: "connected" | "over" | null = null;
+  const once = (word: "connected" | "over", say: () => void): void => {
+    if (told !== null) return;
+    told = word;
     say();
   };
   return {
     facts: { createdAt: call.createdAt, endsAt: call.endsAt, peerName },
-    connected: () => once(onConnected),
-    over: (blocked: boolean) => once(() => onOver(blocked)),
+    wasConnected: (): boolean => told === "connected",
+    connected: () => once("connected", onConnected),
+    over: (silent: boolean) => once("over", () => onOver(silent)),
   };
 }
 
@@ -122,8 +126,8 @@ const TERMINAL_EVENTS: Readonly<Record<string, EndedReason>> = {
 const POLLING_PHASES: readonly CallPhase[] = ["outgoingRinging", "accepting"];
 const noop = (): void => undefined;
 const isLive = (slot: Slot | null): slot is Slot => slot !== null && slot.phase !== "ended";
-/** A practice call this phone has not joined yet: if it ends now, there is no call screen to leave behind. */
-const unjoinedPractice = (slot: Slot): boolean => slot.practice !== null && slot.phase === "joining";
+/** A practice call whose join has not said `connected`: however it ends now, it leaves no call screen behind. */
+const unjoinedPractice = (slot: Slot): boolean => slot.practice !== null && !slot.practice.wasConnected();
 
 /**
  * One call slot per signed-in session, plain TypeScript (design: docs/call-lifecycle.md). Every transition bumps
@@ -249,8 +253,28 @@ export class CallController {
     if (phase === "outgoingStarting") return this.retire("cancelled");
     const action = phase === "outgoingRinging" ? (slot.acceptedObserved ? "end" : "cancel") : phase === "incomingRinging" || phase === "accepting" ? "decline" : "end";
     const correctable = action === "cancel" || (action === "decline" && slot.intent !== null);
-    const send = (): void => this.dispatchAction(slot.callId, action, correctable ? slot : undefined, slot.practice !== null);
-    this.retire(action === "cancel" ? "cancelled" : action === "decline" ? "declined" : "hangup", false, send);
+    const send = (): void => void this.dispatchAction(slot.callId, action, correctable ? slot : undefined, slot.practice !== null);
+    this.retire(action === "cancel" ? "cancelled" : action === "decline" ? "declined" : "hangup", send);
+  }
+
+  /**
+   * "Cancel" while connecting: stops the join of this call, sends the one End and says `over`, silent. Settles when
+   * that End has any answer, or after `TAKE_BACK_WAIT_MS` without one: a new request sent sooner would meet the old
+   * call. Never rejects. There is no such join, or it has connected ("End call" is then the way): nothing happens, and
+   * it settles at once.
+   */
+  takeBackPractice(callId: string): Promise<void> {
+    const slot = this.slot;
+    if (!isLive(slot) || slot.callId !== callId || !unjoinedPractice(slot)) return Promise.resolve();
+    let answered = Promise.resolve();
+    this.retire("hangup", () => (answered = this.dispatchAction(callId, "end", undefined, true)));
+    return new Promise((resolve) => {
+      const cancel = this.deps.setTimer(resolve, TAKE_BACK_WAIT_MS);
+      void answered.then(() => {
+        cancel();
+        resolve();
+      });
+    });
   }
 
   dismiss(gen: number): void {
@@ -261,8 +285,13 @@ export class CallController {
   checkDeadlines(): void {
     const slot = this.slot;
     if (!isLive(slot) || slot.deadlineMs === null || this.deps.now() < slot.deadlineMs) return;
-    if (slot.practice !== null) this.failLocally(slot, "connection_error"); // the join took too long
+    if (slot.practice !== null) this.giveUpJoin(slot);
     else this.retire("expired");
+  }
+
+  /** The practice join took too long. */
+  private giveUpJoin(slot: Slot): void {
+    this.failLocally(slot, "connection_error");
   }
 
   /** Socket open and foreground: re-check deadlines and refresh every known live id, coalesced. */
@@ -275,12 +304,17 @@ export class CallController {
 
   /** Every Block control goes through here: a same-peer Block stops media before the request is made. */
   async blockPeer(peerId: string): Promise<"ok" | "failed"> {
-    if (isLive(this.slot) && this.slot.peerId === peerId) this.retire("blocked");
+    const slot = isLive(this.slot) && this.slot.peerId === peerId ? this.slot : null;
+    if (slot !== null) this.retire("blocked");
     const request = this.send(() => this.deps.blockPeer(peerId));
     if (request === null) return "failed";
     return await request.then(
       () => "ok" as const,
-      () => "failed" as const,
+      () => {
+        // A block ends a call by itself; one that failed did not, and the join is over all the same.
+        if (slot !== null && unjoinedPractice(slot)) this.dispatchAction(slot.callId, "end", undefined, true);
+        return "failed" as const;
+      },
     );
   }
 
@@ -291,7 +325,7 @@ export class CallController {
     if (event.type === "call.ringing") return this.onRing(event.call);
     const slot = this.slot;
     if (!isLive(slot)) return;
-    if (event.type === "block.applied") return event.accountId === slot.peerId ? this.retire("blocked", unjoinedPractice(slot)) : undefined;
+    if (event.type === "block.applied") return event.accountId === slot.peerId ? this.retire("blocked") : undefined;
     if (!("callId" in event)) return;
     if (slot.phase === "outgoingStarting") return this.bufferEarly(slot, event.type, event.callId);
     if (event.callId !== slot.callId) return;
@@ -425,8 +459,7 @@ export class CallController {
 
   /** The server's end of the call, whichever way it was heard: event, read or a refused room token. */
   private endedByServer(slot: Slot, reason: EndedReason): void {
-    if (!unjoinedPractice(slot)) return this.retire(this.remoteEndReason(slot, reason));
-    this.retire(reason, true);
+    this.retire(this.remoteEndReason(slot, reason));
   }
 
   private acceptedWhileAccepting(slot: Slot, view: CallView): void {
@@ -553,8 +586,8 @@ export class CallController {
   }
 
   private failLocally(slot: Slot, reason: EndedReason): void {
-    const end = (): void => this.dispatchAction(slot.callId, "end", undefined, slot.practice !== null);
-    this.retire(reason, unjoinedPractice(slot), end);
+    const end = (): void => void this.dispatchAction(slot.callId, "end", undefined, slot.practice !== null);
+    this.retire(reason, end);
   }
 
   private safeState(media: MediaJoin | null) {
@@ -574,9 +607,10 @@ export class CallController {
    * Synchronous local teardown. The slot is invalidated (`gen` bumped, ended slot installed, dispatch refused to stale
    * callers) BEFORE anything that can call back: timers, the abort signal, the media release and subscribers.
    */
-  private retire(reason: EndedReason, drop = false, send: () => void = noop): void {
+  private retire(reason: EndedReason, send: () => void = noop): void {
     const slot = this.slot;
     if (!isLive(slot)) return;
+    const drop = unjoinedPractice(slot); // no ended screen: the slot is free at once
     if (slot.callId !== null && slot.ringEndMs !== null) this.remember(this.retired, slot.callId, slot.ringEndMs);
     if (slot.intent?.status === "pending") slot.intent.status = "abandoned";
     this.gen += 1;
@@ -591,7 +625,7 @@ export class CallController {
     slot.reads?.close();
     this.emit();
     send(); // the End goes out before the word
-    slot.practice?.over(reason === "blocked"); // every teardown ends here; ignored once `connected` was told
+    slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
   }
 
   /**
@@ -608,7 +642,13 @@ export class CallController {
     const merged: Slot = { ...base, ...patch, epoch: this.gen };
     const next: Slot = { ...merged, reads: merged.callId === null ? null : this.makeReads(merged.callId, merged.epoch, merged.practice !== null) };
     const armGen = this.gen;
-    const cancelTimer = next.deadlineMs !== null ? this.deps.setTimer(() => (this.gen === armGen ? this.checkDeadlines() : undefined), Math.max(0, (next.deadlineMs as number) - this.deps.now())) : noop;
+    // A practice join is given up when its timer fires, whatever the clock says: the clock may only make it sooner.
+    const due = (): void => {
+      if (this.gen !== armGen) return;
+      if (next.practice !== null && isLive(this.slot)) this.giveUpJoin(this.slot);
+      else this.checkDeadlines();
+    };
+    const cancelTimer = next.deadlineMs !== null ? this.deps.setTimer(due, Math.max(0, next.deadlineMs - this.deps.now())) : noop;
     const stored: Slot = { ...next, cancelTimer };
     this.slot = stored;
     if (POLLING_PHASES.includes(next.phase)) next.reads?.startPolling();
@@ -652,12 +692,15 @@ export class CallController {
   /**
    * One best-effort REST action; refused after `destroy`. Errors are swallowed: teardown already happened. `end` is sent
    * at most once per call. A `conflict` to a retired cancel or decline gets ONE corrective read (`correctable`).
+   * Settles when the action has its answer, at once when none was sent; never rejects.
    */
-  private dispatchAction(callId: string | null, action: "cancel" | "decline" | "end", correctable?: Slot, practice = false): void {
-    if (callId === null || (action === "end" && this.endSent.has(callId))) return;
+  private dispatchAction(callId: string | null, action: "cancel" | "decline" | "end", correctable?: Slot, practice = false): Promise<void> {
+    if (callId === null || (action === "end" && this.endSent.has(callId))) return Promise.resolve();
     if (action === "end") this.endSent.add(callId);
     const practiceApi = practice && action === "end" ? this.deps.practiceApi : undefined;
-    void this.send<unknown>(() => (practiceApi === undefined ? this.deps.api.act(callId, action) : practiceApi.end(callId)))?.catch((error: unknown) => {
+    const request = this.send<unknown>(() => (practiceApi === undefined ? this.deps.api.act(callId, action) : practiceApi.end(callId)));
+    if (request === null) return Promise.resolve();
+    return request.then(noop, (error: unknown) => {
       if (correctable !== undefined && error instanceof ApiError && error.code === "conflict") this.correctRetired(correctable);
     });
   }
