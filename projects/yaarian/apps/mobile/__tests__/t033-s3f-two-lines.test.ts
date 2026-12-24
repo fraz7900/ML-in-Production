@@ -36,6 +36,8 @@ jest.mock("react", () => {
 });
 
 const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+// The panel announces with options (F-T-033-722); the texts below are the same ones.
+jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation((text) => AccessibilityInfo.announceForAccessibility(text));
 afterEach(() => {
   mockCleanups.length = 0;
   announce.mockClear();

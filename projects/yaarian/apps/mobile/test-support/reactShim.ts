@@ -38,6 +38,8 @@ export function shimmedReact<R extends object>(actual: R): R {
     useRef: <T>(initial: T) => slot(() => ({ current: initial })),
     useMemo: <T>(factory: () => T) => slot(factory),
     useCallback: <T>(callback: T) => callback,
+    // No renderer, so no provider above the component: a test sets the context's value around a render.
+    useContext: <T>(context: { _currentValue: T }) => context._currentValue,
     useSyncExternalStore: <T>(_subscribe: unknown, getSnapshot: () => T) => getSnapshot(),
     useEffect: (effect: () => void) => {
       const mount = state.active;
