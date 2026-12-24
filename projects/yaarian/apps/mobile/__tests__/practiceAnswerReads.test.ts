@@ -1,0 +1,145 @@
+// T-041 S7 P5a2: the reads that find a dead card, and the three tries of "Not now". Nothing is shown yet.
+import { TalkRequest } from "@yaarian/shared";
+
+import { ANSWER_IDLE, card, next, type AnswerInput, type AnswerState, type Step } from "../src/practice/answerMachine";
+import type { PracticeFailure } from "../src/practice/practiceApi";
+import { FRIEND, ME } from "../test-support/fixtures";
+
+const A = `treq_${"A".repeat(22)}`;
+const B = `treq_${"B".repeat(22)}`;
+
+function request(id: string, minute: number, over: Partial<TalkRequest> = {}): TalkRequest {
+  return TalkRequest.parse({
+    id, kind: "practice", requester: FRIEND, recipient: ME, language: "ur", promptId: "practice_short", status: "pending",
+    createdAt: `2026-12-16T12:0${minute}:00.000Z`, expiresAt: `2026-12-16T12:0${minute + 1}:00.000Z`, ...over,
+  });
+}
+
+const run = (from: Step, ...inputs: AnswerInput[]): Step =>
+  inputs.reduce((step, input) => next(step.state, input), from);
+const start = (...inputs: AnswerInput[]): Step => run({ state: ANSWER_IDLE(ME), effects: [] }, ...inputs);
+const shown = (state: AnswerState) => card(state)?.request.id ?? null;
+
+const event = (now: number, of = request(A, 1)): AnswerInput => ({ type: "event", request: of, now });
+const read = (now: number, of = request(A, 1)): AnswerInput => ({ type: "read", request: of, now });
+const tick = (now: number, requestId = A): AnswerInput => ({ type: "timer", timer: "read", requestId, now });
+const slot = (value: "free" | "ringing" | "talking", now: number): AnswerInput => ({ type: "callSlot", slot: value, now });
+const failed = (now: number, kind: "no_answer" | "not_found" = "no_answer", requestId = A): AnswerInput =>
+  ({ type: "failed", of: "read", requestId, failure: { kind }, now });
+const list = (startedAt: number, ...requests: TalkRequest[]): AnswerInput =>
+  ({ type: "list", requests, startedAt, now: startedAt + 1 });
+const timer = (delayMs: number, requestId = A) => ({ type: "setTimer", timer: "read", requestId, delayMs });
+const readOne = (requestId = A) => ({ type: "readOne", requestId });
+
+/** The card came at 0 and is 60 s long. */
+const OVER = 62_000;
+const answered = (step: Step, times: number): Step =>
+  Array.from({ length: times }, (_, i) => OVER + i * 10_000).reduce((at, now) => run(at, tick(now), read(now + 1)), step);
+
+describe("rule 2: a card nobody answers for does not stand for ever", () => {
+  it("reads 2 s after the length is over, one read at a time, for the front card only", () => {
+    const first = start(event(0));
+    expect(first.effects).toEqual([timer(OVER)]);
+    const due = run(first, tick(OVER));
+    expect(due.effects).toEqual([readOne()]);
+    expect(run(due, tick(OVER + 5)).effects).toEqual([]);
+    expect(run(first, tick(OVER, B)).effects).toEqual([]);
+  });
+
+  it("waits no longer than the length and 2 s when the clock was set back", () => {
+    expect(run(start(event(3_600_000)), tick(10), read(11)).effects).toEqual([timer(OVER)]);
+  });
+
+  it("reads every 10 s after that, and the sixth open answer takes the card away", () => {
+    const five = answered(start(event(0)), 5);
+    expect([shown(five.state), five.effects]).toEqual([A, [timer(10_000)]]);
+    const six = answered(start(event(0)), 6);
+    expect([shown(six.state), six.effects]).toEqual([null, []]);
+  });
+
+  it("counts no read from before the length was over, and counts an unanswered one", () => {
+    const early = run(start(event(0)), tick(10), read(11));
+    expect(shown(answered(early, 5).state)).toBe(A);
+    const silent = [0, 1, 2, 3, 4, 5].reduce((at, i) => run(at, tick(OVER + i * 10_000), failed(OVER + i * 10_000 + 1)), start(event(0)));
+    expect(shown(silent.state)).toBeNull();
+  });
+
+  it("lets a later list bring the card back, read before it is drawn", () => {
+    const back = run(answered(start(event(0)), 6), list(200_000, request(A, 1)));
+    expect([shown(back.state), back.effects]).toEqual([null, [readOne()]]);
+    expect(shown(run(back, read(200_100)).state)).toBe(A);
+  });
+
+  it("takes the card when the read says it has ended or is not there", () => {
+    expect(shown(run(start(event(0)), tick(OVER), read(OVER + 1, request(A, 1, { status: "closed" }))).state)).toBeNull();
+    const lost = run(start(event(0)), tick(OVER), failed(OVER + 1, "not_found"), event(OVER + 2));
+    expect(shown(lost.state)).toBeNull();
+  });
+});
+
+describe("read before it is shown", () => {
+  /** B waits behind A until A goes, long after B's own length. */
+  const behind = () => start(event(0), event(1, request(B, 2)), event(90_000, request(A, 1, { status: "closed" })));
+
+  it("never draws a hidden card whose length is over before the server has said it is open", () => {
+    const step = behind();
+    expect([shown(step.state), step.effects]).toEqual([null, [readOne(B)]]);
+    expect(next(step.state, { type: "notNow", requestId: B, now: 90_001 }).effects).toEqual([]);
+    const open = run(step, read(90_100, request(B, 2)));
+    expect([shown(open.state), open.effects]).toEqual([B, [timer(10_000, B)]]);
+    expect(shown(run(step, read(90_100, request(B, 2, { status: "closed" }))).state)).toBeNull();
+  });
+
+  it("keeps it hidden while the read gets no answer", () => {
+    const step = run(behind(), failed(90_100, "no_answer", B));
+    expect([shown(step.state), step.effects]).toEqual([null, [timer(10_000, B)]]);
+    expect(run(step, tick(100_100, B)).effects).toEqual([readOne(B)]);
+  });
+
+  it("reads the front card again after a call, and draws it only on a new word", () => {
+    const after = start(event(0), slot("ringing", 5), slot("talking", 6), slot("free", 20));
+    expect([shown(after.state), after.effects]).toEqual([null, [readOne()]]);
+    expect(run(after, list(19, request(A, 1))).effects).toEqual([]);
+    for (const word of [read(21), list(21, request(A, 1)), event(21)]) {
+      const heard = run(after, word);
+      expect([shown(heard.state), heard.effects]).toEqual([A, [timer(61_979 + (word.type === "list" ? -1 : 0))]]);
+    }
+  });
+
+  it("reads nothing while the phone rings or talks", () => {
+    const busy = start(event(0), slot("talking", 5));
+    expect(run(busy, tick(OVER)).effects).toEqual([]);
+    expect(start(slot("talking", 0), event(1)).effects).toEqual([]);
+  });
+});
+
+describe("not now: three tries", () => {
+  const tapped = () => start(event(0), { type: "notNow", requestId: A, now: 10 });
+  const lost = (now: number, kind: PracticeFailure["kind"] = "no_answer"): AnswerInput =>
+    ({ type: "failed", of: "decline", requestId: A, failure: { kind } as PracticeFailure, now });
+  const again = (now: number): AnswerInput => ({ type: "timer", timer: "decline", requestId: A, now });
+  const decline = { type: "decline", requestId: A };
+  const wait = (delayMs: number) => ({ type: "setTimer", timer: "decline", requestId: A, delayMs });
+
+  it("tries after 1 and 2 s and then gives up", () => {
+    const one = run(tapped(), lost(11));
+    expect(one.effects).toEqual([wait(1_000)]);
+    const two = run(one, again(1_011));
+    expect(two.effects).toEqual([decline]);
+    expect(run(two, again(1_012)).effects).toEqual([]);
+    const three = run(two, lost(1_100, "server"));
+    expect(three.effects).toEqual([wait(2_000)]);
+    const end = run(three, again(3_100), lost(3_200, "rate_limited"));
+    expect(end.effects).toEqual([]);
+    expect(run(end, again(9_000)).effects).toEqual([]);
+  });
+
+  it("tries at once when online again, beside the list", () => {
+    expect(run(tapped(), lost(11), { type: "online", now: 12 }).effects).toEqual([{ type: "readList" }, decline]);
+  });
+
+  it.each(["answered", "conflict", "not_found", "unreadable", "failed"] as const)("is over after %s", (kind) => {
+    const word: AnswerInput = kind === "answered" ? { type: "declined", requestId: A, now: 11 } : lost(11, kind);
+    expect(run(tapped(), word, { type: "online", now: 12 }).effects).toEqual([{ type: "readList" }]);
+  });
+});
