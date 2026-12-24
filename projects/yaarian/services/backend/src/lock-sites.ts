@@ -57,6 +57,15 @@ const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
 const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+// The talk key T (S0-13, T-041 S6): a 0 second int, exclusive only, so it shares no key space with A, P, C or R.
+const TALK_KEY = "lockTalkKeys";
+// Any key written ($n, 0), in either mode.
+const ZERO_SECOND = /pg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(\s*\$\d+(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/;
+const ZERO_SECOND_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$\d+(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/g;
+// The two people, named by two different expressions.
+const TALK_CALL_ARGS = /^\s*\(\s*\w+\s*,\s*([\w.]+)\s*,\s*([\w.]+)\s*\)/;
+// A statement that locks a row or writes one.
+const ROW_TOUCH = /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
 // T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
 const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
 // Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
@@ -408,7 +417,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   for (const segment of all) {
     if (segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL.test(stripComments(segment.text))) continue;
     const taken = calledNames(inTransaction(segment.text))
-      .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
+      .filter((name) => name === keyFn?.name || name === CALL_KEY || name === TALK_KEY || forbidden.has(name));
     if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
   }
   // S0-8 (T-029 S2a0, D-200): row-lock modes on calls. A grant takes FOR UPDATE; the consent OFF's live-call lock takes FOR KEY SHARE
@@ -426,7 +435,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // or through any callee (S5c: the pair keys and the call row carry all exclusion). The read segments (GET call and its projection)
   // take no key, helper or row lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without
   // these functions.
-  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
+  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, TALK_KEY, "lockMembership"]);
   const direct = (segment: Segment) => calledNames(inTransaction(segment.text));
   const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
   // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
@@ -602,13 +611,45 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
-  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY];
+  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];
   const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
   for (const [file, source] of sources) {
     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
     if (twoInts(source) > inHelpers) {
       out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
     }
+  }
+  // S0-13 (T-041 S6, design section 9): the talk keys. (x, 0) only in lockTalkKeys, exclusive, in ascending lock_seq. Every
+  // function that reaches it takes them once, with no row lock or write before them and never beside the call key; the one
+  // that calls it is in talk/, names two different people and has taken the pair keys first. Text order, like the rest.
+  const talkKey = byName.get(TALK_KEY);
+  for (const segment of all.filter((candidate) => candidate.name !== TALK_KEY && ZERO_SECOND.test(stripComments(candidate.text)))) {
+    out.push(violation("S0-13 a talk key (x, 0) outside lockTalkKeys", segment, segment.name));
+  }
+  const talkText = talkKey ? stripComments(talkKey.text) : "";
+  const talkCalls = (talkText.match(ADVISORY_CALL) ?? []).length;
+  if (talkKey && (talkCalls === 0 || talkCalls !== (talkText.match(ZERO_SECOND_EXCLUSIVE) ?? []).length
+    || !/ORDER BY lock_seq\b(?! DESC)/i.test(talkText) || /\b(?:reverse|toReversed|sort|toSorted)\s*\(/.test(talkText))) {
+    out.push(violation("S0-13 lockTalkKeys takes (lock_seq, 0) exclusive in ascending order", talkKey, talkKey.name));
+  }
+  const takesTalk = (segment: Segment) => reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(TALK_KEY));
+  const touchesRows = (segment: Segment) => sqlStatements(inTransaction(segment.text)).some(({ text }) => ROW_TOUCH.test(text));
+  for (const segment of all.filter((candidate) => candidate.name !== TALK_KEY && takesTalk(candidate))) {
+    const code = inTransaction(segment.text);
+    const takes = [...code.matchAll(/\b(\w+)\s*(?=\()/g)].filter((found) => found[1] !== segment.name
+      && meanings(found[1]!).some((name) => name === TALK_KEY || (byName.has(name) && takesTalk(byName.get(name)!))));
+    const first = takes[0];
+    if (!first) continue;
+    const fail = (why: string) => out.push(violation(`S0-13 ${why}`, segment, segment.name));
+    const before = { ...segment, text: code.slice(0, first.index) };
+    if (takes.length > 1) fail("the talk keys are taken twice");
+    if (reaches(before, touchesRows)) fail("the talk keys after a row lock or a write");
+    if (reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(CALL_KEY))) fail("the talk keys beside the call key");
+    if (!meanings(first[1]!).includes(TALK_KEY)) continue;
+    const people = TALK_CALL_ARGS.exec(code.slice(first.index + first[0].length));
+    if (!segment.file.startsWith("talk/")) fail("the talk keys are taken in talk/ only");
+    if (!people || people[1] === people[2]) fail("the talk keys for two different people");
+    if (!keyFn || !writtenNames(before.text).includes(keyFn.name)) fail("the talk keys after the pair keys");
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.

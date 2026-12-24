@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { CallRefusalReason } from "@yaarian/shared";
+import { CallRefusalReason, TalkRefusalCode } from "@yaarian/shared";
 import pino from "pino";
 
 import { ERROR_CODES } from "./http.js";
@@ -8,7 +8,8 @@ import { ERROR_CODES } from "./http.js";
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed",
-  "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+  "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
+  ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
 
@@ -16,7 +17,9 @@ export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
   | "call_occupancy_slow" | "call_occupancy_slow_over";
 
 // The last one is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
-export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed";
+export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed"
+  // The two sweeps of each second (T-041 S6b1 writes them).
+  | "ring_sweep_failed" | "talk_sweep_failed";
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 
