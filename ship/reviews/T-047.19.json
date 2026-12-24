@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "FAIL",
+  "reviewed_head": "873baf8dee196e4bf74ab1c44a845235c86a117f",
+  "base": "608f522dec4e2557977cf7a0800a63dc8938da61",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a1e21706-8ae7-4855-9cb3-43748943682f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T16:29:31.269554+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for 608f522d..873baf8d. All three original findings are fixed. F-T-047-401 weakens the expiry check. No additional ordinary busy-round failure identified. Local replay and static review only, no database run.",
+    "findings": [
+      {
+        "id": "F-T-047-321",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 337,
+        "title": "A permanent 500 ms consent lock cap now passes the offer test",
+        "evidence": "[ordinary mistake] The 700 ms hold starts from the observed lock age. In a timely round a 500 ms cap yields 503 and fails the required 200 at line 363.",
+        "test": "Static comparison with whole-astra-r1/review-hold.test.ts and its recorded short-cap result.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-322",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 356,
+        "title": "A late observation can discard a 500 from the offer route",
+        "evidence": "[ordinary mistake] judgedRounds calls never before deciding to retry. A first-round 500 now fails the status check even with a 1.2 s observation gap.",
+        "test": "Static trace of whole-astra-r1/review-gap.test.ts first500.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-323",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1993,
+        "title": "An unanswered token request keeps polling with the holder checked out",
+        "evidence": "[ordinary mistake] The five-second deadline stops polling when pg_locks keeps returning no waiter. The settled assertion then fails inside the try, reaching rollback and release. The catch observes late rejections and the awaited original promise still propagates errors.",
+        "test": "Static trace with one pending request and empty lock observations.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 337,
+        "title": "The longer hold lets an offer expire 500 ms too late",
+        "evidence": "[ordinary mistake] S5 requires preserving existing checks. Line 359 uses COMMIT time plus 60 s as the upper bound. Moving COMMIT from 100 to 700 ms lets a 60,500 ms receipt pass on a quiet run. The saved replay ran the head round with only the hold duration varied. Both accepted 60,000 ms. Only the 100 ms hold rejected 60,500 ms. Keep the short expiry case alongside a separate 700 ms success case.",
+        "test": "node /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-047/s5c-delta-astra-r1/expiry.mjs (passed, simulated waiter and decoded receipt, actual round and timing helpers)",
+        "decision": null
+      }
+    ]
+  }
+}

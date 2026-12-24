@@ -6145,3 +6145,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Astra 1067e185 (codex-academic): FAIL for revision 4: 1281 (three creates can block each other), 1282 (switch and sign-in are checked before the last wait), 1283 (daily limits can be passed by requests at the same moment), 1284 (a key can be used again after the request was deleted); MINOR 1285 to 1289. Nothing is built yet.
 - Rulings: a create takes one exclusive lock for each of the two people, in a fixed order, before it reads any fact; the key of a create is good as long as the request is kept, at least 24 hours; the first read after sending comes early. Brief: T-041/s6-design-rev5-brief.md, designer on claude5. Then a fresh Opus check; Astra looks at the contract S6-0 when it is written.
+
+## D-465 (2026-12-24, 11:29 EST): orchestrator (spec owner), applying D-269: the offer test of T-047 S5c after its second Astra look
+
+- Astra a1e21706 (codex-personal): FAIL at 873baf8d (T-047.19): 321, 322, 323 fixed; new MAJOR F-T-047-401: because the row is now held for 700 ms, an offer that expires half a second too late passes. The fresh Opus had said PASS (T-047.18; 381, 382 MINOR).
+- ONE narrow pass by b796e78e: two cases instead of one: the short hold (100 ms) judges the expiry, the long hold (700 ms) judges only that the server really waits that long; 381 and 382 with it. Then a fresh Opus (F-T-047-421 to 440) and a fresh Astra (441 to 460), the Astra on Dec 26, because this week's reviews are used up. An open MAJOR after that goes to the user.
