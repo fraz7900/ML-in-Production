@@ -25,14 +25,15 @@ export type Leavings = Readonly<Record<string, Leaving>>;
 
 export type LeaveInput =
   | { type: "accepted" | "callRead"; requestId: string; view: PracticeCallView }
-  | { type: "failed"; of: "accept" | "decline" | "read" | "readCall" | "end"; requestId: string; failure: PracticeFailure }
-  | { type: "read"; request: TalkRequest }
+  | { type: "failed"; of: "accept" | "decline" | "read" | "readAfter" | "readCall" | "end"; requestId: string; failure: PracticeFailure }
+  /** `read` answers the front's `readOne`, `readAfter` the clean-up's own: one is never taken for the other. */
+  | { type: "read" | "readAfter"; request: TalkRequest }
   | { type: "declined" | "ended"; requestId: string }
   | { type: "timer"; timer: "limit" | "retry" | "slot" | "leave"; requestId: string }
   | { type: "online" };
 
 export type LeaveEffect =
-  | { type: "decline" | "readOne"; requestId: string }
+  | { type: "decline" | "readOne" | "readAfter"; requestId: string }
   | { type: "readCall" | "end"; requestId: string; callId: string }
   | { type: "setTimer"; timer: "leave"; requestId: string; delayMs: number };
 
@@ -47,7 +48,7 @@ const done = (leaving: Leavings, id: string): LeaveResult =>
 
 function effectOf(id: string, { step, callId }: Leaving): LeaveEffect {
   if (step === "readCall" || step === "end") return { type: step, requestId: id, callId: callId! };
-  return { type: step === "decline" ? "decline" : "readOne", requestId: id };
+  return { type: step === "decline" ? "decline" : "readAfter", requestId: id };
 }
 
 function send(leaving: Leavings, id: string): LeaveResult {
@@ -84,7 +85,8 @@ export function leaveNext(leaving: Leavings, input: LeaveInput): LeaveResult {
       return keep(one.leaving, ...all.effects, ...one.effects);
     }, keep(leaving));
   }
-  const id = input.type === "read" ? input.request.id : input.requestId;
+  if (input.type === "read") return keep(leaving);
+  const id = "request" in input ? input.request.id : input.requestId;
   const entry = leaving[id];
   if (entry === undefined) return keep(leaving);
   const { step } = entry;
@@ -96,13 +98,13 @@ export function leaveNext(leaving: Leavings, input: LeaveInput): LeaveResult {
     case "failed": {
       const { of, failure } = input;
       if (of === "accept") return step === "await" ? acceptFailed(leaving, id, failure) : keep(leaving);
-      if (of !== (step === "readRequest" ? "read" : step)) return keep(leaving);
+      if (of !== (step === "readRequest" ? "readAfter" : step)) return keep(leaving);
       // 409 to the decline: it ended another way. Was it by my own yes?
       return of === "decline" && failure.kind === "conflict" ? leave(leaving, id, "readRequest") : failed(leaving, id, failure);
     }
     case "declined":
       return step === "decline" ? done(leaving, id) : keep(leaving);
-    case "read": {
+    case "readAfter": {
       if (step !== "readRequest") return keep(leaving);
       const { callId } = input.request;
       return callId === undefined ? done(leaving, id) : leave(leaving, id, "readCall", callId);

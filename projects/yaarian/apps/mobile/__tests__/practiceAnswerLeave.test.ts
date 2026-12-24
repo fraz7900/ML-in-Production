@@ -26,13 +26,13 @@ const tapped = () => run({ state: ANSWER_IDLE(ME), effects: [] },
 
 const view = (mine: boolean, state = "accepted") => ({ call: { id: CALL_ID, state }, acceptedByThisSession: mine }) as PracticeCallView;
 const accepted = (mine = true): AnswerInput => ({ type: "accepted", requestId: A, view: view(mine), now: 2 });
-const failed = (of: "accept" | "decline" | "read" | "readCall" | "end", kind: PracticeFailure["kind"] = "no_answer"): AnswerInput =>
+const failed = (of: "accept" | "decline" | "readAfter" | "readCall" | "end",kind: PracticeFailure["kind"] = "no_answer"): AnswerInput =>
   ({ type: "failed", of, requestId: A, failure: { kind } as PracticeFailure, now: 3 });
 const cancel: AnswerInput = { type: "cancel", requestId: A, now: 2 };
 const declined: AnswerInput = { type: "declined", requestId: A, now: 4 };
 const ended: AnswerInput = { type: "ended", requestId: A, now: 4 };
 const tick = (timer: "limit" | "leave"): AnswerInput => ({ type: "timer", timer, requestId: A, now: 5 });
-const read: AnswerInput = { type: "read", request: request(A, { status: "accepted", callId: CALL_ID }), now: 6 };
+const read: AnswerInput = { type: "readAfter", request: request(A, { status: "accepted", callId: CALL_ID }), now: 6 };
 const callRead = (mine: boolean, state?: string): AnswerInput => ({ type: "callRead", requestId: A, view: view(mine, state), now: 7 });
 const online: AnswerInput = { type: "online", now: 8 };
 
@@ -83,7 +83,7 @@ describe("rule 4: cancel after yes", () => {
   });
 
   it("reads request and call after 409 on the decline, and ends only what this session accepted", () => {
-    expect(conflicted().effects).toEqual([{ type: "readOne", requestId: A }]);
+    expect(conflicted().effects).toEqual([{ type: "readAfter", requestId: A }]);
     const reading = run(conflicted(), read);
     expect(reading.effects).toEqual([readCall]);
     expect(run(reading, callRead(true)).effects).toEqual([end]);
@@ -102,7 +102,7 @@ describe("rule 4: the clean-up gives up after three tries", () => {
       readCall: () => run(conflicted(), read),
       end: () => run(tapped(), accepted(), cancel),
     }[stage]();
-    const of = stage === "readRequest" ? "read" : stage;
+    const of = stage === "readRequest" ? "readAfter" : stage;
     const one = run(at, failed(of));
     expect(one.effects).toEqual([wait(1_000)]);
     const two = run(one, tick("leave"));

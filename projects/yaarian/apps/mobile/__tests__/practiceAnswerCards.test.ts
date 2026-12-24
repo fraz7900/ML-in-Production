@@ -98,10 +98,11 @@ describe("rule 6: a block", () => {
     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
   });
 
-  it("takes nothing of theirs from a list asked for before the block", () => {
+  it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
     expect(shown(after(block, list(19, request(A, 1))))).toBeNull();
     expect(shown(after(block, list(19, request(C, 3, { requester: OTHER }))))).toBe(C);
-    expect(shown(after(block, list(21, request(A, 1))))).toBe(A);
+    expect(shown(after(block, list(21, request(A, 1))))).toBeNull();
+    expect(shown(after(block, event(request(A, 1), 30)))).toBeNull();
   });
 });
 

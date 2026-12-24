@@ -10,6 +10,8 @@ import type { PracticeFailure } from "./practiceApi";
 const ANSWER_LIMIT_MS = 10_000;
 const PAUSES_MS = [1_000, 2_000, 4_000] as const;
 const SLOT_WAIT_MS = 10_000;
+/** A join that has brought neither `joined` nor `joinOver` after this long is given up. */
+const JOIN_NET_MS = 25_000;
 
 /** What is told after a yes that brought no call. The words come with the screens. */
 export type Said = "no_longer_open" | "no_call" | "practice_off" | "email_not_confirmed" | "setup_failed";
@@ -26,8 +28,13 @@ export interface Answering {
   /** The yes has been sent once more after a reply that could not be read. */
   repeated: boolean;
   callId: string | null;
+  /** A join is out and was not refused. */
   joinSent: boolean;
+  /** The one 10 s for the slot: not yet started, running, or used up. */
+  slotWait: "none" | "running" | "over";
 }
+
+type YesTimer = "limit" | "retry" | "slot" | "net";
 
 export interface YesState {
   answering: Answering | null;
@@ -41,7 +48,12 @@ export const YES_IDLE: YesState = { answering: null, inCall: null, leaving: {} }
 
 export type YesInput = { now: number } & (
   | { type: "yes"; requestId: string; from: AccountId }
-  | { type: "joined" | "joinRefused" | "close" | "cancel"; requestId: string }
+  /**
+   * `joinRefused`: the join returned false. After true exactly one of `joined` (connected) and `joinOver` (finished
+   * without connecting, any "End" already sent by the call controller) follows.
+   */
+  | { type: "joined" | "joinOver" | "joinRefused" | "close" | "cancel"; requestId: string }
+  | { type: "timer"; timer: "net"; requestId: string }
   | { type: "callSlot"; slot: CallSlotState }
   | LeaveInput
 );
@@ -50,7 +62,7 @@ export type YesEffect =
   | LeaveEffect
   | { type: "accept"; requestId: string }
   | { type: "join"; requestId: string; callId: string; from: AccountId }
-  | { type: "setTimer"; timer: "limit" | "retry" | "slot"; requestId: string; delayMs: number };
+  | { type: "setTimer"; timer: YesTimer; requestId: string; delayMs: number };
 
 export interface YesStep {
   state: YesState;
@@ -62,7 +74,7 @@ export interface YesStep {
 }
 
 const to = (state: YesState, ...effects: YesEffect[]): YesStep => ({ state, effects });
-const timer = (name: "limit" | "retry" | "slot", requestId: string, delayMs: number): YesEffect =>
+const timer = (name: YesTimer, requestId: string, delayMs: number): YesEffect =>
   ({ type: "setTimer", timer: name, requestId, delayMs });
 const set = (state: YesState, answering: Answering, ...effects: YesEffect[]): YesStep => to({ ...state, answering }, ...effects);
 const send = (answering: Answering): YesEffect =>
@@ -85,11 +97,20 @@ function later(state: YesState, answering: Answering): YesStep {
   return set(state, waiting, ...(pause === undefined ? [] : [timer("retry", answering.requestId, pause)]));
 }
 
-/** Only while no other call is in the way; else it waits for `free`, up to 10 s. */
+/** Waits for the slot: 10 s once for the whole yes, however often the slot changes or a join is refused. */
+function waitForSlot(state: YesState, answering: Answering): YesStep {
+  // The call was taken here and never joined: it is ended, and the other call is not touched.
+  if (answering.slotWait === "over") return giveUp(state, answering, "end");
+  const start = answering.slotWait === "none" ? [timer("slot", answering.requestId, SLOT_WAIT_MS)] : [];
+  return set(state, { ...answering, joinSent: false, slotWait: "running" }, ...start);
+}
+
+/** Only while no other call is in the way. */
 function tryJoin(state: YesState, answering: Answering, slot: CallSlotState): YesStep {
   const { requestId, from } = answering;
-  if (slot !== "free") return set(state, { ...answering, joinSent: false }, timer("slot", requestId, SLOT_WAIT_MS));
-  return set(state, { ...answering, joinSent: true }, { type: "join", requestId, callId: answering.callId!, from });
+  if (slot !== "free") return waitForSlot(state, answering);
+  return set(state, { ...answering, joinSent: true }, { type: "join", requestId, callId: answering.callId!, from },
+    timer("net", requestId, JOIN_NET_MS));
 }
 
 function acceptFailed(state: YesState, answering: Answering, failure: PracticeFailure): YesStep {
@@ -128,36 +149,42 @@ function cancel(state: YesState, answering: Answering): YesStep {
 
 function accepted(state: YesState, answering: Answering, view: PracticeCallView, slot: CallSlotState): YesStep {
   const over = answering.requestId;
-  // Another phone of mine has the call: no text, no join, and it is never ended from here.
-  if (view.acceptedByThisSession !== true) return { state: { ...state, answering: null }, effects: [], over };
+  // The server leaves the marker out, or false, only when the call is already over (another phone gets 409): nothing
+  // is joined and nothing ended from here.
+  if (view.acceptedByThisSession !== true) return say(state, answering, "setup_failed");
   return { ...tryJoin(state, { ...answering, step: "joining", posting: false, callId: view.call.id }, slot), over };
 }
 
-function onTimer(state: YesState, answering: Answering, name: "limit" | "retry" | "slot"): YesStep {
+function onTimer(state: YesState, answering: Answering, name: YesTimer): YesStep {
   const { step, posting, joinSent } = answering;
   const open = step === "sending" || step === "reading";
   if (name === "limit") return open ? giveUp(state, answering) : to(state);
   if (name === "retry") return open && !posting ? set(state, { ...answering, posting: true }, send(answering)) : to(state);
-  if (step !== "joining" || joinSent) return to(state);
-  // The call was taken here and never joined: it is ended, and the other call is not touched.
-  return giveUp(state, answering, "end");
+  if (step !== "joining") return to(state);
+  if (name === "net") return joinSent ? giveUp(state, answering, "end") : to(state);
+  // With a join out, its answer decides: a refusal then ends it at once.
+  return joinSent ? set(state, { ...answering, slotWait: "over" }) : giveUp(state, answering, "end");
 }
 
-function answerNext(state: YesState, input: YesInput, slot: CallSlotState): YesStep {
+/** `gone`: the request being answered is no longer known, by a final word or a list. */
+function answerNext(state: YesState, input: YesInput, slot: CallSlotState, gone: boolean): YesStep {
   const { answering } = state;
   // A second yes cannot come: the machine takes one only for a drawn card, and none is drawn while one is answered.
   if (input.type === "yes") {
     const { requestId, from } = input;
     const sending: Answering = { requestId, from, step: "sending", text: null, posting: true, pauses: 0, repeated: false,
-      callId: null, joinSent: false };
+      callId: null, joinSent: false, slotWait: "none" };
     return to({ ...state, answering: sending, inCall: null }, send(sending), timer("limit", requestId, ANSWER_LIMIT_MS));
   }
   if (answering === null || input.type === "online") return to(state);
   if (input.type === "callSlot") {
-    if (answering.step !== "joining" || (input.slot === "free") === answering.joinSent) return to(state);
-    return tryJoin(state, answering, input.slot);
+    // With a join out the call controller decides: a slot that turns busy changes nothing.
+    const waiting = answering.step === "joining" && !answering.joinSent && input.slot === "free";
+    return waiting ? tryJoin(state, answering, input.slot) : to(state);
   }
-  if ((input.type === "read" ? input.request.id : input.requestId) !== answering.requestId) return to(state);
+  // The clean-up's own read is not the front's.
+  if (input.type === "readAfter") return to(state);
+  if (("request" in input ? input.request.id : input.requestId) !== answering.requestId) return to(state);
   const { step, posting, requestId } = answering;
   switch (input.type) {
     case "accepted":
@@ -168,7 +195,8 @@ function answerNext(state: YesState, input: YesInput, slot: CallSlotState): YesS
       return input.failure.kind === "not_found" ? say(state, answering, "no_longer_open") : later(state, answering);
     case "read":
       if (step !== "reading") return to(state);
-      if (input.request.status !== "pending") return say(state, answering, "no_longer_open");
+      // An older read may still say pending after the final word has come.
+      if (input.request.status !== "pending" || gone) return say(state, answering, "no_longer_open");
       return to({ ...state, answering: null, inCall: requestId });
     case "timer":
       return input.timer === "leave" ? to(state) : onTimer(state, answering, input.timer);
@@ -179,19 +207,22 @@ function answerNext(state: YesState, input: YesInput, slot: CallSlotState): YesS
     case "ended":
       return to(state);
     case "joinRefused":
-      return step === "joining" ? set(state, { ...answering, joinSent: false }, timer("slot", requestId, SLOT_WAIT_MS)) : to(state);
+      return step === "joining" ? waitForSlot(state, answering) : to(state);
     case "joined":
       return step === "joining" ? to({ ...state, answering: null }) : to(state);
+    case "joinOver":
+      // No "End": the call controller has sent it where one is needed.
+      return step === "joining" ? say(state, answering, "setup_failed") : to(state);
     case "close":
       return step === "said" ? to({ ...state, answering: null }) : to(state);
   }
 }
 
-export function yesNext(state: YesState, input: YesInput, slot: CallSlotState): YesStep {
+export function yesNext(state: YesState, input: YesInput, slot: CallSlotState, gone: boolean): YesStep {
   // What is being cleaned up hears its own replies first, then the yes in front.
-  const isLeaveInput = !["yes", "joined", "joinRefused", "close", "cancel", "callSlot"].includes(input.type);
+  const isLeaveInput = !["yes", "joined", "joinOver", "joinRefused", "close", "cancel", "callSlot"].includes(input.type);
   const left = isLeaveInput ? leaveNext(state.leaving, input as LeaveInput) : { leaving: state.leaving, effects: [] };
-  const front = answerNext({ ...state, leaving: left.leaving }, input, slot);
+  const front = answerNext({ ...state, leaving: left.leaving }, input, slot, gone);
   const given = front.give;
   const more = given === undefined
     ? { leaving: front.state.leaving, effects: [] }

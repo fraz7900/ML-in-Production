@@ -25,14 +25,17 @@ export interface AnswerState {
   shownId: string | null;
   /** Never a card again: "Not now", a block, or a final word. */
   dismissed: readonly string[];
-  blockedAt: Readonly<Record<string, number>>;
+  /** Askers I blocked in this run: nothing of theirs becomes a card, however late it arrives. */
+  blocked: readonly string[];
+  /** When the newest list taken in was asked for: an older one says nothing new. */
+  listedAt: number;
   slot: CallSlotState;
   /** While a yes is being answered, or its text is up, no card is drawn. */
   yes: YesState;
 }
 
 export const ANSWER_IDLE = (me: AccountId): AnswerState => ({
-  me, known: {}, shownId: null, dismissed: [], blockedAt: {}, slot: "free", yes: YES_IDLE,
+  me, known: {}, shownId: null, dismissed: [], blocked: [], listedAt: -Infinity, slot: "free", yes: YES_IDLE,
 });
 
 export type AnswerInput = YesFollowUp | ({ now: number } & (
@@ -89,7 +92,7 @@ function dismiss(state: AnswerState, id: string): AnswerState {
 /** A word of the server about one request, true at `heardAt`. A final word stays. */
 function admit(state: AnswerState, request: TalkRequest, heardAt: number): AnswerState {
   const { id } = request;
-  if (request.recipient !== state.me) return state;
+  if (request.recipient !== state.me || state.blocked.includes(request.requester)) return state;
   if (request.status !== "pending") return dismiss(state, id);
   if (state.dismissed.includes(id)) return state;
   const known = { request, heardAt: Math.max(heardAt, state.known[id]?.heardAt ?? heardAt) };
@@ -97,15 +100,17 @@ function admit(state: AnswerState, request: TalkRequest, heardAt: number): Answe
 }
 
 function listed(state: AnswerState, requests: readonly TalkRequest[], startedAt: number): AnswerState {
+  if (startedAt < state.listedAt) return state;
   const listedIds = new Set(requests.map((request) => request.id as string));
   const kept = Object.entries(state.known).filter(([id, known]) => listedIds.has(id) || known.heardAt >= startedAt);
-  return requests
-    .filter((request) => !((state.blockedAt[request.requester] ?? -Infinity) >= startedAt))
-    .reduce((all, request) => admit(all, request, startedAt), { ...state, known: Object.fromEntries(kept) });
+  const taken: AnswerState = { ...state, known: Object.fromEntries(kept), listedAt: startedAt };
+  return requests.reduce((all, request) => admit(all, request, startedAt), taken);
 }
 
 function answer(state: AnswerState, input: YesInput): Step {
-  const step = yesNext(state.yes, input, state.slot);
+  const running = state.yes.answering;
+  const gone = running !== null && state.known[running.requestId] === undefined;
+  const step = yesNext(state.yes, input, state.slot, gone);
   const answered: AnswerState = { ...state, yes: step.state };
   return front(to(step.over === undefined ? answered : dismiss(answered, step.over), ...step.effects));
 }
@@ -139,8 +144,10 @@ export function next(state: AnswerState, input: AnswerInput): Step {
     case "accepted":
     case "failed":
     case "read":
+    case "readAfter":
     case "timer":
     case "joined":
+    case "joinOver":
     case "joinRefused":
     case "close":
     case "cancel":
@@ -156,7 +163,7 @@ export function next(state: AnswerState, input: AnswerInput): Step {
         : to(state);
       const theirs = Object.values(left.state.known).filter((known) => known.request.requester === input.accountId);
       const gone = theirs.reduce((all, known) => dismiss(all, known.request.id), left.state);
-      return front(to({ ...gone, blockedAt: { ...gone.blockedAt, [input.accountId]: now } }, ...left.effects));
+      return front(to({ ...gone, blocked: [...gone.blocked, input.accountId] }, ...left.effects));
     }
   }
 }

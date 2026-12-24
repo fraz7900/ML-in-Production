@@ -36,8 +36,9 @@ const slot = (value: "free" | "talking"): AnswerInput => ({ type: "callSlot", sl
 const close: AnswerInput = { type: "close", requestId: A, now: 6 };
 
 const accept = { type: "accept", requestId: A };
-const join = { type: "join", requestId: A, callId: CALL_ID, from: FRIEND };
 const wait = (timer: string, delayMs: number) => ({ type: "setTimer", timer, requestId: A, delayMs });
+/** A join goes out with its safety net. */
+const join = [{ type: "join", requestId: A, callId: CALL_ID, from: FRIEND }, wait("net", 25_000)];
 const told = (step: Step) => step.state.yes.answering?.text ?? null;
 const drawn = (step: Step) => card(step.state)?.request.id ?? null;
 /** The card of A never comes back, whatever a list says. */
@@ -64,7 +65,7 @@ describe("rule 3: the yes", () => {
     }
     expect(run(step, failed({ kind })).effects).toEqual([]);
     const joined = run(step, accepted());
-    expect(joined.effects).toEqual([join]);
+    expect(joined.effects).toEqual(join);
     expect(run(joined, accepted()).effects).toEqual([]);
   });
 
@@ -78,7 +79,7 @@ describe("rule 3: the yes", () => {
   it("sends the same yes once more after a reply it could not read, and only once", () => {
     const again = run(tapped(), failed({ kind: "unreadable" }));
     expect([again.effects, told(again)]).toEqual([[accept], null]);
-    expect(run(again, accepted()).effects).toEqual([join]);
+    expect(run(again, accepted()).effects).toEqual(join);
     expect(told(run(again, failed({ kind: "unreadable" })))).toBe("setup_failed");
   });
 
@@ -96,10 +97,10 @@ describe("rule 3: the yes", () => {
     expect([told(step), step.effects, gone(step)]).toEqual([text, cleanUp, true]);
   });
 
-  it("removes the card without a text when another phone has the call, and never joins or ends it", () => {
+  it("says that the call could not be set up for a 200 without the marker, and never joins or ends it", () => {
     for (const mine of [false, undefined]) {
       const step = run(tapped(), answeredWith(mine));
-      expect([step.effects, step.state.yes.answering, drawn(step)]).toEqual([[], null, B]);
+      expect([step.effects, told(step), gone(step)]).toEqual([[], "setup_failed", true]);
     }
   });
 
@@ -142,7 +143,7 @@ describe("rule 3: joining once, and only beside no other call", () => {
   it("waits up to 10 s for the slot to be free", () => {
     expect(waiting().effects).toEqual([wait("slot", 10_000)]);
     const freed = run(waiting(), slot("free"));
-    expect(freed.effects).toEqual([join]);
+    expect(freed.effects).toEqual(join);
     expect(run(freed, slot("free")).effects).toEqual([]);
     expect(run(freed, tick("slot")).effects).toEqual([]);
   });
@@ -153,12 +154,36 @@ describe("rule 3: joining once, and only beside no other call", () => {
     expect(run(step, tick("slot"), slot("free")).effects).toEqual([]);
   });
 
-  it("tries again when the join was refused or the phone turned busy first", () => {
-    for (const input of [slot("talking"), { type: "joinRefused", requestId: A, now: 4 } as const]) {
-      const step = run(tapped(), accepted(), input);
-      expect(step.effects).toEqual([wait("slot", 10_000)]);
-      expect(run(step, slot("free")).effects).toEqual([join]);
+  it("tries again when the join was refused; a slot that turns busy with a join out changes nothing", () => {
+    const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+    expect(refused.effects).toEqual([wait("slot", 10_000)]);
+    expect(run(refused, slot("free")).effects).toEqual(join);
+    const busy = run(tapped(), accepted(), slot("talking"));
+    expect(busy.effects).toEqual([]);
+    expect(run(busy, slot("free")).effects).toEqual([]);
+  });
+
+  it("waits 10 s once: a refusal after them ends the call", () => {
+    const out = run(waiting(), slot("free"), tick("slot"));
+    expect(out.effects).toEqual([]);
+    const step = run(out, { type: "joinRefused", requestId: A, now: 4 });
+    expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+  });
+
+  it("says so, and sends no end, when the call was over before it connected", () => {
+    for (const before of [[accepted()], [slot("talking"), accepted()]]) {
+      const step = run(tapped(), ...before, { type: "joinOver", requestId: A, now: 4 });
+      expect([step.effects, told(step), step.state.yes.leaving]).toEqual([[], "setup_failed", {}]);
     }
+  });
+
+  it("gives up 25 s after a join that brought neither word, and ends the call once", () => {
+    const net: AnswerInput = { type: "timer", timer: "net", requestId: A, now: 30 };
+    const step = run(tapped(), accepted(), net);
+    expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+    expect(run(step, net).effects).toEqual([]);
+    expect(run(tapped(), accepted(), { type: "joined", requestId: A, now: 5 }, net).effects).toEqual([]);
+    expect(run(waiting(), net).effects).toEqual([]);
   });
 
   it("is done once joined", () => {

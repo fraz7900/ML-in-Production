@@ -12,8 +12,10 @@ const request = (id: string, minute: number, over: object = {}) => ({
 const run = (from: Step, ...inputs: AnswerInput[]): Step => inputs.reduce((step, input) => next(step.state, input), from);
 const start = (): Step => ({ state: ANSWER_IDLE(ME), effects: [] });
 const tapped = () => run(start(), { type: "event", request: request("A", 1), now: 0 }, { type: "yes", requestId: "A", now: 1 });
-const accepted = (state = "accepted", mine: boolean | undefined = true) =>
-  ({ type: "accepted", requestId: "A", view: { call: { id: "call_1", state }, acceptedByThisSession: mine }, now: 100 }) as unknown as AnswerInput;
+const reply = (view: object) => ({ type: "accepted", requestId: "A", view, now: 100 }) as unknown as AnswerInput;
+const accepted = () => reply({ call: { id: "call_1", state: "accepted" }, acceptedByThisSession: true });
+/** As the server answers for a call that is over: no marker at all. */
+const endedReply = () => reply({ call: { id: "call_1", state: "ended" } });
 const conflict: AnswerInput = { type: "failed", of: "accept", requestId: "A", failure: { kind: "conflict" }, now: 100 };
 const slotTimerAt = (step: Step) => step.effects.find((e) => e.type === "setTimer" && e.timer === "slot");
 
@@ -44,8 +46,8 @@ describe("F-T-041-2211: a join that is refused while the slot is free", () => {
 
 describe("F-T-041-2212: the server's 200 for a call that has ended carries no marker", () => {
   it("says something", () => {
-    const step = run(tapped(), accepted("ended", undefined));
-    expect(step.state.yes.answering?.text ?? null).toBe("setup_failed");
+    const step = run(tapped(), endedReply());
+    expect([step.state.yes.answering?.text ?? null, step.effects]).toEqual(["setup_failed", []]);
   });
 });
 
