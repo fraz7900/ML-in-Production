@@ -1,0 +1,110 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2211: a join that is refused while the slot is free › ends within 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "said"
+    Received: "joining"
+
+      34 |       step = run(step, { type: "callSlot", slot: "free", now });
+      35 |     }
+    > 36 |     expect(step.state.yes.answering?.step).toBe("said");
+         |                                            ^
+      37 |     expect(now).toBeLessThan(10_500);
+      38 |   });
+      39 |
+
+      at Object.toBe (__tests__/practiceAnswerReview.test.ts:36:44)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits up to 10 s for the slot to be free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "delayMs": 10000,
+    +     "delayMs": 60000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+      ]
+
+      142 |
+      143 |   it("waits up to 10 s for the slot to be free", () => {
+    > 144 |     expect(waiting().effects).toEqual([wait("slot", 10_000)]);
+          |                               ^
+      145 |     const freed = run(waiting(), slot("free"));
+      146 |     expect(freed.effects).toEqual(join);
+      147 |     expect(run(freed, slot("free")).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:144:31)
+
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "delayMs": 10000,
+    +     "delayMs": 60000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+      ]
+
+      157 |   it("tries again when the join was refused; a slot that turns busy with a join out changes nothing", () => {
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+    > 159 |     expect(refused.effects).toEqual([wait("slot", 10_000)]);
+          |                             ^
+      160 |     expect(run(refused, slot("free")).effects).toEqual(join);
+      161 |     const busy = run(tapped(), accepted(), slot("talking"));
+      162 |     expect(busy.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:159:29)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 20 at 24553: still joining after 20308 ms",
+    +   "seed 20 at 24701: still joining after 20456 ms",
+    +   "seed 20 at 25163: still joining after 20918 ms",
+    +   "seed 20 at 25499: still joining after 21254 ms",
+    +   "seed 20 at 25557: still joining after 21312 ms",
+    +   "seed 20 at 25880: still joining after 21635 ms",
+    +   "seed 20 at 26002: still joining after 21757 ms",
+    +   "seed 20 at 26261: still joining after 22016 ms",
+    +   "seed 20 at 26615: still joining after 22370 ms",
+    +   "seed 20 at 26688: still joining after 22443 ms",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 3 failed, 3 passed, 6 total
+Tests:       4 failed, 80 passed, 84 total
+Snapshots:   0 total
+Time:        2.918 s
+Ran all test suites.

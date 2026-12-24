@@ -1,0 +1,56 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "delayMs": 10000,
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "timer": "slot",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      160 |     expect(run(refused, slot("free")).effects).toEqual(join);
+      161 |     const busy = run(tapped(), accepted(), slot("talking"));
+    > 162 |     expect(busy.effects).toEqual([]);
+          |                          ^
+      163 |     expect(run(busy, slot("free")).effects).toEqual([]);
+      164 |   });
+      165 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:162:26)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "seed 641 at 10146: two joins of one call",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        2.684 s
+Ran all test suites.

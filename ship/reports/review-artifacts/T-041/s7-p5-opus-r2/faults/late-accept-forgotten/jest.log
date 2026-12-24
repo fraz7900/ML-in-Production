@@ -1,0 +1,33 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › ends a call that a late accept shows to be mine, also while it reads
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      87 |
+      88 |   it("ends a call that a late accept shows to be mine, also while it reads", () => {
+    > 89 |     expect(run(reading(), accepted()).effects).toEqual(end);
+         |                                                ^
+      90 |     const call = run(reading(), { type: "readAfter", request: request(A, { status: "accepted", callId: CALL_ID }), now: 6 });
+      91 |     expect(run(call, accepted()).effects).toEqual(end);
+      92 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:89:48)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.425 s
+Ran all test suites.

@@ -1,0 +1,81 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2202: a request that was on its way when I blocked the person › is no card
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      72 |   it("is no card", () => {
+      73 |     const step = run(start(), { type: "blocked", accountId: FRIEND, now: 20 }, { type: "event", request: request("A", 1), now: 60 });
+    > 74 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      75 |   });
+      76 | });
+      77 |
+
+      at Object.toBeNull (__tests__/practiceAnswerReview.test.ts:74:30)
+
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › remembers the block for the run: nothing of theirs becomes a card, however late
+
+    expect(received).toBeNull()
+
+    Received: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+    > 102 |     expect(shown(after(block, list(19, request(A, 1))))).toBeNull();
+          |                                                          ^
+      103 |     expect(shown(after(block, list(19, request(C, 3, { requester: OTHER }))))).toBe(C);
+      104 |     expect(shown(after(block, list(21, request(A, 1))))).toBeNull();
+      105 |     expect(shown(after(block, event(request(A, 1), 30)))).toBeNull();
+
+      at Object.toBeNull (__tests__/practiceAnswerCards.test.ts:102:58)
+
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2203: the cards › remembers a first block after a second one
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "treq_AAAAAAAAAAAAAAAAAAAAAA", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}}
+
+      42 |   it("remembers a first block after a second one", () => {
+      43 |     const step = run(idle(), block(FRIEND), block(OTHER), event(request(A)));
+    > 44 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      45 |   });
+      46 |
+      47 |   it("keeps the time of an event when an older list also has the request", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerHolds.test.ts:44:30)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "seed 21 at 7087: a card of a blocked person",
+    +   "seed 230 at 2104: a card of a blocked person",
+    +   "seed 230 at 2769: a card of a blocked person",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 4 failed, 2 passed, 6 total
+Tests:       4 failed, 80 passed, 84 total
+Snapshots:   0 total
+Time:        4.586 s
+Ran all test suites.

@@ -1,0 +1,23 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › remembers the block for the run: nothing of theirs becomes a card, however late
+
+    expect(received).toBeNull()
+
+    Received: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+    > 102 |     expect(shown(after(block, list(19, request(A, 1))))).toBeNull();
+          |                                                          ^
+      103 |     expect(shown(after(block, list(19, request(C, 3, { requester: OTHER }))))).toBe(C);
+      104 |     expect(shown(after(block, list(21, request(A, 1))))).toBeNull();
+      105 |     expect(shown(after(block, event(request(A, 1), 30)))).toBeNull();
+
+      at Object.toBeNull (__tests__/practiceAnswerCards.test.ts:102:58)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.441 s
+Ran all test suites.

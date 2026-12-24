@@ -1,0 +1,36 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2214: the yes › lets the 10 s of the yes touch neither a call that is taken nor a text
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 7
+
+      Array [
+    -   "joining",
+    -   Array [],
+    +   "said",
+    +   Array [
+    +     Object {
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "decline",
+    +     },
+    +   ],
+      ]
+
+      58 |   it("lets the 10 s of the yes touch neither a call that is taken nor a text", () => {
+      59 |     const waiting = run(tapped(), slot("talking"), accepted());
+    > 60 |     expect([at(run(waiting, tick("limit"))), run(waiting, tick("limit")).effects]).toEqual(["joining", []]);
+         |                                                                                    ^
+      61 |     expect(told(run(tapped(), failed("accept", "not_found"), tick("limit")))).toBe("no_longer_open");
+      62 |   });
+      63 |
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:60:84)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.482 s
+Ran all test suites.

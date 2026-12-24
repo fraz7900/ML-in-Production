@@ -1,0 +1,100 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2214: the yes › reads again after rate_limited, counting the pauses anew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 2
+
+      Array [
+    -   "reading",
+    -   Array [
+    -     Object {
+    -       "delayMs": 1000,
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "timer": "retry",
+    -       "type": "setTimer",
+    -     },
+    -   ],
+    +   "said",
+    +   Array [],
+      ]
+
+      77 |     const step = run(tapped(), failed("accept", "server"), tick("retry"), failed("accept", "server"), tick("retry"),
+      78 |       failed("accept", "conflict"), failed("read", kind));
+    > 79 |     expect([at(step), step.effects]).toEqual(["reading", [{ type: "setTimer", timer: "retry", requestId: A, delayMs: 1_000 }]]);
+         |                                      ^
+      80 |   });
+      81 | });
+      82 |
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:79:38)
+
+  ● F-T-041-2214: the yes › reads again after failed, counting the pauses anew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 2
+
+      Array [
+    -   "reading",
+    -   Array [
+    -     Object {
+    -       "delayMs": 1000,
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "timer": "retry",
+    -       "type": "setTimer",
+    -     },
+    -   ],
+    +   "said",
+    +   Array [],
+      ]
+
+      77 |     const step = run(tapped(), failed("accept", "server"), tick("retry"), failed("accept", "server"), tick("retry"),
+      78 |       failed("accept", "conflict"), failed("read", kind));
+    > 79 |     expect([at(step), step.effects]).toEqual(["reading", [{ type: "setTimer", timer: "retry", requestId: A, delayMs: 1_000 }]]);
+         |                                      ^
+      80 |   });
+      81 | });
+      82 |
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:79:38)
+
+  ● F-T-041-2214: the yes › reads again after unreadable, counting the pauses anew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 2
+
+      Array [
+    -   "reading",
+    -   Array [
+    -     Object {
+    -       "delayMs": 1000,
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "timer": "retry",
+    -       "type": "setTimer",
+    -     },
+    -   ],
+    +   "said",
+    +   Array [],
+      ]
+
+      77 |     const step = run(tapped(), failed("accept", "server"), tick("retry"), failed("accept", "server"), tick("retry"),
+      78 |       failed("accept", "conflict"), failed("read", kind));
+    > 79 |     expect([at(step), step.effects]).toEqual(["reading", [{ type: "setTimer", timer: "retry", requestId: A, delayMs: 1_000 }]]);
+         |                                      ^
+      80 |   });
+      81 | });
+      82 |
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:79:38)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       3 failed, 81 passed, 84 total
+Snapshots:   0 total
+Time:        3.254 s
+Ran all test suites.

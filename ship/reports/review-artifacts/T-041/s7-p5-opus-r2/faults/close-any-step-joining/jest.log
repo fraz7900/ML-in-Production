@@ -1,0 +1,24 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2214: the yes › closes only a text
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "reading"
+    Received: null
+
+      70 |   it("closes only a text", () => {
+      71 |     const reading = run(tapped(), failed("accept", "conflict"));
+    > 72 |     expect(at(run(reading, close))).toBe("reading");
+         |                                     ^
+      73 |     expect(at(run(tapped(), accepted(), close))).toBe("joining");
+      74 |   });
+      75 |
+
+      at Object.toBe (__tests__/practiceAnswerHolds.test.ts:72:37)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.822 s
+Ran all test suites.

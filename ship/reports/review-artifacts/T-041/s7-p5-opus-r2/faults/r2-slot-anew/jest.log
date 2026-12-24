@@ -1,0 +1,71 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2211: a join that is refused while the slot is free › ends within 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "said"
+    Received: "joining"
+
+      34 |       step = run(step, { type: "callSlot", slot: "free", now });
+      35 |     }
+    > 36 |     expect(step.state.yes.answering?.step).toBe("said");
+         |                                            ^
+      37 |     expect(now).toBeLessThan(10_500);
+      38 |   });
+      39 |
+
+      at Object.toBe (__tests__/practiceAnswerReview.test.ts:36:44)
+
+  ● F-T-041-2211: a join that is refused while the slot is free › waits 10 s in all, also when the slot was free for a moment
+
+    expect(received).toBeUndefined()
+
+    Received: {"delayMs": 10000, "requestId": "A", "timer": "slot", "type": "setTimer"}
+
+      41 |     const talking = run(tapped(), { type: "callSlot", slot: "talking", now: 50 }, accepted());
+      42 |     const again = run(talking, { type: "callSlot", slot: "free", now: 9_000 }, { type: "joinRefused", requestId: "A", now: 9_001 });
+    > 43 |     expect(slotTimerAt(again)).toBeUndefined();
+         |                                ^
+      44 |   });
+      45 | });
+      46 |
+
+      at Object.toBeUndefined (__tests__/practiceAnswerReview.test.ts:43:32)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 20 at 24553: still joining after 20308 ms",
+    +   "seed 20 at 24701: still joining after 20456 ms",
+    +   "seed 20 at 25163: still joining after 20918 ms",
+    +   "seed 20 at 25499: still joining after 21254 ms",
+    +   "seed 20 at 25557: still joining after 21312 ms",
+    +   "seed 20 at 25880: still joining after 21635 ms",
+    +   "seed 20 at 26002: still joining after 21757 ms",
+    +   "seed 20 at 26261: still joining after 22016 ms",
+    +   "seed 20 at 26615: still joining after 22370 ms",
+    +   "seed 20 at 26688: still joining after 22443 ms",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       3 failed, 81 passed, 84 total
+Snapshots:   0 total
+Time:        3.672 s
+Ran all test suites.

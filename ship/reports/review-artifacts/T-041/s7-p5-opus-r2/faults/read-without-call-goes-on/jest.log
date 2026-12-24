@@ -1,0 +1,82 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › is done when the read says closed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "readRequest",
+    + ]
+
+      93 |
+      94 |   it.each(["closed", "cancelled"] as const)("is done when the read says %s", (status) => {
+    > 95 |     expect(cleaning(run(reading(), { type: "readAfter", request: request(A, { status }), now: 6 }))).toEqual([]);
+         |                                                                                                      ^
+      96 |   });
+      97 |
+      98 |   it("sends every waiting clean-up when online again", () => {
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:95:102)
+
+  ● F-T-041-2223: the clean-up › is done when the read says cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "readRequest",
+    + ]
+
+      93 |
+      94 |   it.each(["closed", "cancelled"] as const)("is done when the read says %s", (status) => {
+    > 95 |     expect(cleaning(run(reading(), { type: "readAfter", request: request(A, { status }), now: 6 }))).toEqual([]);
+         |                                                                                                      ^
+      96 |   });
+      97 |
+      98 |   it("sends every waiting clean-up when online again", () => {
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:95:102)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 25 at 69123: a clean-up never finished",
+    +   "seed 26 at 72834: a clean-up never finished",
+    +   "seed 43 at 69672: a clean-up never finished",
+    +   "seed 104 at 74906: a clean-up never finished",
+    +   "seed 115 at 67589: a clean-up never finished",
+    +   "seed 133 at 73395: a clean-up never finished",
+    +   "seed 193 at 75314: a clean-up never finished",
+    +   "seed 201 at 66984: a clean-up never finished",
+    +   "seed 242 at 69416: a clean-up never finished",
+    +   "seed 244 at 72908: a clean-up never finished",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       3 failed, 81 passed, 84 total
+Snapshots:   0 total
+Time:        2.074 s
+Ran all test suites.

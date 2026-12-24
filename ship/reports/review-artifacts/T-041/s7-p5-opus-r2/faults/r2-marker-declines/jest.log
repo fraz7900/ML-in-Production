@@ -1,0 +1,65 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2212: the server's 200 for a call that has ended carries no marker › says something
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Array [
+        "setup_failed",
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "A",
+    +       "type": "decline",
+    +     },
+    +   ],
+      ]
+
+      48 |   it("says something", () => {
+      49 |     const step = run(tapped(), endedReply());
+    > 50 |     expect([step.state.yes.answering?.text ?? null, step.effects]).toEqual(["setup_failed", []]);
+         |                                                                    ^
+      51 |   });
+      52 | });
+      53 |
+
+      at Object.toEqual (__tests__/practiceAnswerReview.test.ts:50:68)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › says that the call could not be set up for a 200 without the marker, and never joins or ends it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "decline",
+    +     },
+    +   ],
+        "setup_failed",
+        true,
+      ]
+
+      101 |     for (const mine of [false, undefined]) {
+      102 |       const step = run(tapped(), answeredWith(mine));
+    > 103 |       expect([step.effects, told(step), gone(step)]).toEqual([[], "setup_failed", true]);
+          |                                                      ^
+      104 |     }
+      105 |   });
+      106 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:103:54)
+
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        3.172 s
+Ran all test suites.

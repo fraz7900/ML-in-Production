@@ -1,0 +1,30 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2213: the final word came by event while the read was on its way › says that the request is no longer open
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        null,
+    -   "no_longer_open",
+    +   null,
+      ]
+
+      57 |       { type: "event", request: request("A", 1, { status: "closed" }), now: 150 },
+      58 |       { type: "read", request: request("A", 1), now: 200 });
+    > 59 |     expect([card(step.state), step.state.yes.answering?.text ?? null]).toEqual([null, "no_longer_open"]);
+         |                                                                        ^
+      60 |   });
+      61 | });
+      62 |
+
+      at Object.toEqual (__tests__/practiceAnswerReview.test.ts:59:72)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.154 s
+Ran all test suites.

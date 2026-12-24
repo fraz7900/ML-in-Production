@@ -1,0 +1,38 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › waits for no accept when Cancel comes while the request is read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 2
+
+      Array [
+    -   Array [
+    -     Object {
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "type": "decline",
+    -     },
+    -   ],
+    +   Array [],
+        Array [
+    -     "decline",
+    +     "await",
+        ],
+      ]
+
+      121 |   it("waits for no accept when Cancel comes while the request is read", () => {
+      122 |     const step = run(tapped(), failed("accept", "conflict"), cancel);
+    > 123 |     expect([step.effects, cleaning(step)]).toEqual([[{ type: "decline", requestId: A }], ["decline"]]);
+          |                                            ^
+      124 |   });
+      125 |
+      126 |   it("lets neither a late Cancel nor a block close a text that stands there", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:123:44)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.936 s
+Ran all test suites.

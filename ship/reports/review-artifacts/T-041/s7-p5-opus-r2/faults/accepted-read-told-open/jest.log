@@ -1,0 +1,41 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2214: the yes › takes a read that says accepted as no longer open
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no_longer_open"
+    Received: null
+
+      65 |     const over = request(A, status === "accepted" ? { status, callId: CALL_ID } : { status });
+      66 |     const step = run(tapped(), failed("accept", "conflict"), { type: "read", request: over, now: 4 });
+    > 67 |     expect(told(step)).toBe("no_longer_open");
+         |                        ^
+      68 |   });
+      69 |
+      70 |   it("closes only a text", () => {
+
+      at toBe (__tests__/practiceAnswerHolds.test.ts:67:24)
+
+  ● F-T-041-2214: the yes › takes a read that says cancelled as no longer open
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no_longer_open"
+    Received: null
+
+      65 |     const over = request(A, status === "accepted" ? { status, callId: CALL_ID } : { status });
+      66 |     const step = run(tapped(), failed("accept", "conflict"), { type: "read", request: over, now: 4 });
+    > 67 |     expect(told(step)).toBe("no_longer_open");
+         |                        ^
+      68 |   });
+      69 |
+      70 |   it("closes only a text", () => {
+
+      at toBe (__tests__/practiceAnswerHolds.test.ts:67:24)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        3.055 s
+Ran all test suites.

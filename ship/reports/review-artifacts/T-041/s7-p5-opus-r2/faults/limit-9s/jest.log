@@ -1,0 +1,38 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › sends one accept with a limit of 10 s, only for the card that is drawn
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,11 +2,11 @@
+        Object {
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "accept",
+        },
+        Object {
+    -     "delayMs": 10000,
+    +     "delayMs": 9000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "limit",
+          "type": "setTimer",
+        },
+      ]
+
+      48 | describe("rule 3: the yes", () => {
+      49 |   it("sends one accept with a limit of 10 s, only for the card that is drawn", () => {
+    > 50 |     expect(tapped().effects).toEqual([accept, wait("limit", 10_000)]);
+         |                              ^
+      51 |     expect(drawn(tapped())).toBeNull();
+      52 |     expect(run(tapped(), { type: "yes", requestId: B, now: 2 }).effects).toEqual([]);
+      53 |     expect(run(asked(), { type: "yes", requestId: B, now: 2 }).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:50:30)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.69 s
+Ran all test suites.

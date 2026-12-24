@@ -1,0 +1,24 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: 409 conflict reads the request › repeats the read inside the same 10 s
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "setup_failed"
+    Received: null
+
+      134 |     expect(silent.effects).toEqual([wait("retry", 1_000)]);
+      135 |     expect(run(silent, tick("retry")).effects).toEqual([{ type: "readOne", requestId: A }]);
+    > 136 |     expect(told(run(silent, tick("limit")))).toBe("setup_failed");
+          |                                              ^
+      137 |   });
+      138 | });
+      139 |
+
+      at Object.toBe (__tests__/practiceAnswerYes.test.ts:136:46)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.712 s
+Ran all test suites.

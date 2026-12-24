@@ -291,3 +291,9 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 5. **After `joinPractice` returned true the caller gets exactly one of `connected` and `over`** (finished, never connected, for whatever reason). The controller sends the "End" itself where one is needed; the caller never sends one after `over`. The asker's machine has a safety net of 25 s for the case that neither word comes, and only then sends one "End".
 6. **The whole join has 20 s** in the controller (token, room, sound), then "End" and `over`: below the machines' 25 s and the 30 s of D-302. `over` carries whether it came by a block; then the caller shows no text.
    Read from the code, not measured: today a join may take 35 s at most and still succeed (sound and token 10, signalling 10, media 15). 20 s cuts the slowest ones, which would not fit into the 30 s anyway. **Before the switch: compare the 20 s with the joins measured in the phone test (T-039).**
+
+### After the second review of the asked person's machine (for both machines, P4 and P6)
+1. **`joinOver` carries `silent`** (F-T-041-2296): true after a block and after the person's own "End call" while connecting; then no text.
+2. **A join refused while the slot is free** (2297) is tried again only after a pause of 1 s, within the one 10 s.
+3. **Taking the slot back silently** (2300): the controller needs a way for "Cancel" and a block during a join that shows no ended screen; "End" is sent by one side only. It belongs to P4 (first user); P6 uses it.
+4. The two words may come before `joinPractice` has returned; the runtime reports `talking` before `joined`.

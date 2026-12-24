@@ -1,0 +1,56 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › sends every waiting clean-up when online again
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"requestId": "treq_BBBBBBBBBBBBBBBBBBBBBB", "type": "decline"}]
+
+      100 |       { type: "cancel", requestId: B, now: 5 }, failed("accept", "no_answer", B), failed("decline", "no_answer", B),
+      101 |       { type: "online", now: 8 });
+    > 102 |     expect(two.effects.filter((effect) => effect.type === "decline")).toHaveLength(2);
+          |                                                                       ^
+      103 |   });
+      104 |
+      105 |   it("goes on declining after a late reply about another phone's call", () => {
+
+      at Object.toHaveLength (__tests__/practiceAnswerHolds.test.ts:102:71)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 26 at 72834: a clean-up never finished",
+    +   "seed 53 at 72813: a clean-up never finished",
+    +   "seed 105 at 74629: a clean-up never finished",
+    +   "seed 187 at 70046: a clean-up never finished",
+    +   "seed 277 at 75038: a clean-up never finished",
+    +   "seed 405 at 70792: a clean-up never finished",
+    +   "seed 425 at 71907: a clean-up never finished",
+    +   "seed 578 at 75354: a clean-up never finished",
+    +   "seed 586 at 72917: a clean-up never finished",
+    +   "seed 598 at 70918: a clean-up never finished",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        2.2 s
+Ran all test suites.

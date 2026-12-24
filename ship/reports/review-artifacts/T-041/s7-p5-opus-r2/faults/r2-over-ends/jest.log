@@ -1,0 +1,76 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › says so, and sends no end, when the call was over before it connected
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 15
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "end",
+    +     },
+    +   ],
+        "setup_failed",
+    -   Object {},
+    +   Object {
+    +     "treq_AAAAAAAAAAAAAAAAAAAAAA": Object {
+    +       "busy": true,
+    +       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +       "step": "end",
+    +       "tries": 1,
+    +     },
+    +   },
+      ]
+
+      174 |     for (const before of [[accepted()], [slot("talking"), accepted()]]) {
+      175 |       const step = run(tapped(), ...before, { type: "joinOver", requestId: A, now: 4 });
+    > 176 |       expect([step.effects, told(step), step.state.yes.leaving]).toEqual([[], "setup_failed", {}]);
+          |                                                                  ^
+      177 |     }
+      178 |   });
+      179 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:176:66)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 12 at 7412: an end after the controller said over",
+    +   "seed 12 at 8748: an end after the controller said over",
+    +   "seed 12 at 11194: an end after the controller said over",
+    +   "seed 30 at 21053: an end after the controller said over",
+    +   "seed 30 at 28560: an end after the controller said over",
+    +   "seed 30 at 30811: an end after the controller said over",
+    +   "seed 36 at 15054: an end after the controller said over",
+    +   "seed 48 at 9919: an end after the controller said over",
+    +   "seed 52 at 12328: an end after the controller said over",
+    +   "seed 66 at 5565: an end after the controller said over",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        3.908 s
+Ran all test suites.

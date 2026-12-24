@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "a2caa098bc33c07686317bc83adceeb93c03cdf0",
+  "base": "974afbcdc74f69083239f21f54366b202a336617",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2bbb06b-6ef0-4547-88e7-f8c1e13504cb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:37:54.667063+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5c round 2, 974afbcd..a2caa098, run at 97c179c4: no BLOCKER, no MAJOR, 4 new MINOR findings (F-T-041-2296 to 2299). The MAJOR of round 1 (2211) is fixed: one 10 s for the slot, a net of 25 s for a join, no End after joinOver. Round 1's driver, adapted to the new names and to the controller's two words, was clean in 3 x 3,000 random sequences with new seeds; planted faults turned it red. All fixes of behaviour (2201, 2202, 2211, 2212, 2213, 2221) hold, and the changed expectations are the five listed in the text, all of them right. Machine tests and surface.test.ts 90/90, app typecheck and lint of the slice's files clean. Settle 2296 and 2297 before P6 is built: they are about the seam between the machine and the call controller.",
+    "findings": [
+      {
+        "id": "F-T-041-2201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 117,
+        "title": "An older list that answers late brings back a request that a newer list no longer has",
+        "evidence": "[ordinary mistake] listedAt keeps the start of the newest list taken in; an older one is dropped whole.",
+        "test": "practiceAnswerReview.test.ts; faults r2-older-list and r2-listed-not-kept turn it red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 109,
+        "title": "A request that was on its way when I blocked the person still becomes a card",
+        "evidence": "[ordinary mistake] The block is remembered for the run and checked for events and lists. For a Block that failed see 2299.",
+        "test": "practiceAnswerReview.test.ts and practiceAnswerCards.test.ts; faults r2-blocked-event and r2-blocked-only-event turn them red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerHolds.test.ts",
+        "line": 41,
+        "title": "Three faults in the card rules leave the tests green",
+        "evidence": "[ordinary mistake] Two are caught now. The third (block-tie) has no place in the code any more, because a block has no time.",
+        "test": "Faults block-forgets-others and heardAt-not-max: red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2211",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 101,
+        "title": "A refused join starts the 10 s anew each time",
+        "evidence": "[missing context] slotWait is none, running or over, and the slot timer is set only once for a yes. With a join out at the deadline, a refusal ends it at once. joinOver tells setup_failed without an End; if neither word comes, the net of 25 s tells the same and sends one End. No path without a clock was found, provided the runtime lets its timers run (2297).",
+        "test": "practiceAnswerReview.test.ts; driver.mts 700001 3000 with modes 0, 1 and 2, no problem. Faults r2-slot-anew, r2-slot-over-forgotten, r2-slot-ignored-join-out, r2-slot-cuts-join, r2-no-net, r2-net-without-end, r2-net-always, r2-over-ends and r2-over-ignored: each red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2212",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 154,
+        "title": "200 without the marker means that the call is already over",
+        "evidence": "[missing context] Tells setup_failed, with no join and no End, as the corrected table says. withMarker in calls/accept-session.ts leaves the marker out for every call that is not accepted.",
+        "test": "practiceAnswerReview.test.ts, practiceAnswerYes.test.ts; faults r2-marker-false-joins, r2-marker-no-text and r2-marker-declines: red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2213",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 199,
+        "title": "409, then the final word by event, then a read that still says pending: neither card nor text",
+        "evidence": "[ordinary mistake] An older pending gives `This request is no longer open.` The neighbouring case, a read that does not answer, is 2298.",
+        "test": "practiceAnswerReview.test.ts; fault r2-gone-ignored: red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2214",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerHolds.test.ts",
+        "line": 53,
+        "title": "Eight faults in the yes leave the tests green",
+        "evidence": "[ordinary mistake] Seven are caught. late-joined-ignored stays green and is named: joined cannot come without a join out. That reason is right.",
+        "test": "faults.mjs with the eight names.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerLeave.ts",
+        "line": 88,
+        "title": "The clean-up takes the front's older read for its own",
+        "evidence": "[ordinary mistake] The clean-up has its own effect and input, readAfter, for the answer and for the failure. The failure half has no test (2301).",
+        "test": "practiceAnswerReview.test.ts; fault r2-cleanup-takes-front-read: red.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 10,
+        "title": "The list `What P6 must keep` is not complete",
+        "evidence": "[missing context] The eight points of round 1 are in one list. What the joining words of P2c add to it is a new finding, 2300.",
+        "test": "By reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerHolds.test.ts",
+        "line": 83,
+        "title": "Ten faults in the clean-up leave the tests green",
+        "evidence": "[ordinary mistake] All ten turn a test red now.",
+        "test": "faults.mjs with the ten names.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2296",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 213,
+        "title": "joinOver does not say why: after a block, or after the person's own `End call`, the text `The call could not be set up.` appears",
+        "evidence": "[missing context] CallController (7abd6c25) calls onOver(blocked), and section 10, Joining 6 says that after a block the caller shows no text. The machine's joinOver has no such field. The controller hears block.applied on the bus and says its word at once; if joinOver is passed on first, the text stands and the later `blocked` does not remove it (section 10, asked person 8: like Cancel, without a text). If the runtime tells the block instead, the machine sends an End for a call whose End is already settled, against Joining 5; this is harmless for the server. The likelier case is `End call` on the call screen, which shows `Connecting...` above everything while the join is out: hangUp also ends in onOver(false), so a person who hung up reads that the call could not be set up. MINOR because a runtime that sorts the words can avoid the text, and no call runs on. The parameter is newer than this slice's brief.",
+        "test": "data/t041-s7-p5-opus-r2/probes.test.ts, `a block of the asker while the join is out` (2 tests, red). Fix: let joinOver carry whether the person ended it (block or End call); then the screen closes with no text and no End. The controller must pass on the same for hangUp.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2297",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 182,
+        "title": "A join refused while the slot is free is sent again with no pause; a runtime that follows point 4 word by word goes round for ever",
+        "evidence": "[missing context] Point 4: `join is answered at once and in order: false gives joinRefused, then callSlot`. With callSlot free the machine answers with the next join in the same moment. If the runtime does this synchronously, the clock never moves, the one 10 s timer never fires and the app hangs. The pause of round 1's text (refresh the calls first, then report the slot) is not in the list. With an answer 50 to 500 ms later there were still up to 44 joins of one call in 10 s, each with a refresh. Needed: joinPractice returns false each time while no other call is there. From the code that is only a call that does not fit the request, a missing practiceApi or a destroyed controller, so it is not an everyday case.",
+        "test": "data/t041-s7-p5-opus-r2/probes.test.ts, `does not go round without the clock moving` (red after 1,000 rounds); driver.mts 700001 3000 2, maxJoins 44. Fix: after a refusal with a free slot wait 1 s by a timer before the next join; or say in point 4 that callSlot follows only after a refresh has answered and never in the same turn.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2298",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 161,
+        "title": "The final word is known, but the screen waits for the read and may then say `could not be set up`",
+        "evidence": "[ordinary mistake] After a 409 the machine reads the request. If the event with the final word comes meanwhile, `gone` is looked at only when a read answers. With a read that is lost, B stays on `Connecting` up to the 10 s and then reads `The call could not be set up.` in place of `This request is no longer open.`; a useless decline goes out too. The table of rule 3 wants the second text for a final request.",
+        "test": "data/t041-s7-p5-opus-r2/probes.test.ts, `the request is known to be over while the read after a 409 finds no answer` (red). Fix: in `reading`, tell no_longer_open as soon as the request is gone, or at least at the limit.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2299",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 180,
+        "title": "A Block that the server refused is remembered like one that worked",
+        "evidence": "[ordinary mistake] Rule 6 tells the machine of the block before the server answers. A Block can fail (viewmodel/block.ts, BLOCK_FAILED_TEXT and the 4xx texts), and safetyOutbox sends nothing again by itself. The person is then not blocked, but none of their requests becomes a card until the app starts again, and they wait in vain. Before this slice the next list brought the card back. It errs on the safe side, because the user did want the block. By reading.",
+        "test": "No run. Fix: an input `blockFailed(accountId)` for a clear refusal (4xx) that takes the person off the list; or write it down as accepted.",
+        "decision": null
+      }
+    ]
+  }
+}

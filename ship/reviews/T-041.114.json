@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "0d6a029bfe6ff1058bea7be7ceaaf48904f2c983",
+  "base": "a2caa098bc33c07686317bc83adceeb93c03cdf0",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2bbb06b-6ef0-4547-88e7-f8c1e13504cb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:37:54.783249+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5d round 2, a2caa098..0d6a029b: no BLOCKER, no MAJOR, 2 new MINOR findings (F-T-041-2300, 2301). Only tests and one comment changed. Of the 21 faults of 2203, 2214 and 2223, 19 turn a test red now; the two that are named and not tested (block-tie, late-joined-ignored) cannot be met any more, and the reasons given are right. The list for P6 has all eight points of round 1, but it does not yet cover what the call controller of P2c really offers.",
+    "findings": [
+      {
+        "id": "F-T-041-2300",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 10,
+        "title": "P6 could not be built from the list alone: five points are missing or do not fit the controller",
+        "evidence": "[missing context] By reading, against CallController at 7abd6c25. (a) Point 4 says nothing about onOver(blocked) and hangUp (2296), or about the pause after a refusal (2297). (b) Point 5 wants the slot taken back, but the controller has only hangUp: it sends an End of its own, so two go out, and it leaves an ended call whose screen stands until dismiss. After Cancel nothing should stand there, and until it is closed the next joinPractice is refused. (c) onConnected and onOver may come before joinPractice returns: the runtime must store the new state before it performs effects and take inputs one after the other. (d) The join effect carries only the callId, while joinPractice needs the call as read, the request and the name: the runtime must keep the view of `accepted`, which can be 10 s old after a wait for the slot, or read the call again. (e) After `joined` the next card is drawn at once, unless callSlot talking was told first.",
+        "test": "No run. Fix: add the five points to the list and to P6's brief; for (b) give the controller one way to leave an unjoined practice call silently.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerHolds.test.ts",
+        "line": 115,
+        "title": "The second half of 2221 has no test: a failure of the front's read may use up a try of the clean-up",
+        "evidence": "[ordinary mistake] Round 1 named both halves, the answer and the failure. If the clean-up also takes `failed` of `read`, all 84 tests stay green. The code is right.",
+        "test": "Fault r2-front-read-failure-costs-try in data/t041-s7-p5-opus-r2/faults.mjs. Fix: one line, failed(\"read\", \"no_answer\") during readRequest changes nothing.",
+        "decision": null
+      }
+    ]
+  }
+}

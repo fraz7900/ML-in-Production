@@ -1,0 +1,73 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on no_answer, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      59 |       step = run(step, failed({ kind }));
+      60 |       expect(step.effects).toEqual([wait("retry", pause)]);
+    > 61 |       expect(run(step, accepted()).effects).toEqual([]);
+         |                                             ^
+      62 |       step = run(step, tick("retry"));
+      63 |       expect(step.effects).toEqual([accept]);
+      64 |       expect(run(step, tick("retry")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:61:45)
+
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on server, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      59 |       step = run(step, failed({ kind }));
+      60 |       expect(step.effects).toEqual([wait("retry", pause)]);
+    > 61 |       expect(run(step, accepted()).effects).toEqual([]);
+         |                                             ^
+      62 |       step = run(step, tick("retry"));
+      63 |       expect(step.effects).toEqual([accept]);
+      64 |       expect(run(step, tick("retry")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:61:45)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        3.375 s
+Ran all test suites.

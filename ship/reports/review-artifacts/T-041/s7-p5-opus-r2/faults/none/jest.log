@@ -1,0 +1,74 @@
+FAIL ../../../../data/t041-s7-p5-opus-r2/probes.test.ts
+  ● a block of the asker while the join is out › shows no text when the controller's word comes first (section 10, asked person 8; Joining 6)
+
+    expect(received).toBeNull()
+
+    Received: "setup_failed"
+
+      19 | describe("a block of the asker while the join is out", () => {
+      20 |   it("shows no text when the controller's word comes first (section 10, asked person 8; Joining 6)", () => {
+    > 21 |     expect(text(run(tapped(), accepted, over, blocked))).toBeNull();
+         |                                                          ^
+      22 |   });
+      23 |   it("sends no End after the controller's word (Joining 5), if the runtime keeps that word back and tells only the block", () => {
+      24 |     expect(ends(run(tapped(), accepted, blocked))).toBe(0);
+
+      at Object.toBeNull (../../../../data/t041-s7-p5-opus-r2/probes.test.ts:21:58)
+
+  ● a block of the asker while the join is out › sends no End after the controller's word (Joining 5), if the runtime keeps that word back and tells only the block
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      22 |   });
+      23 |   it("sends no End after the controller's word (Joining 5), if the runtime keeps that word back and tells only the block", () => {
+    > 24 |     expect(ends(run(tapped(), accepted, blocked))).toBe(0);
+         |                                                    ^
+      25 |   });
+      26 | });
+      27 |
+
+      at Object.toBe (../../../../data/t041-s7-p5-opus-r2/probes.test.ts:24:52)
+
+  ● a join that is refused every time while the slot is free › does not go round without the clock moving
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1000
+    Received:   1000
+
+      34 |       step = run(step, { type: "joinRefused", requestId: "A", now: 100 }, { type: "callSlot", slot: "free", now: 100 });
+      35 |     }
+    > 36 |     expect(rounds).toBeLessThan(1000);
+         |                    ^
+      37 |   });
+      38 | });
+      39 |
+
+      at Object.toBeLessThan (../../../../data/t041-s7-p5-opus-r2/probes.test.ts:36:20)
+
+  ● the request is known to be over while the read after a 409 finds no answer › says that it is no longer open, not that the call could not be set up
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no_longer_open"
+    Received: "setup_failed"
+
+      43 |       { type: "event", request: request("A", 1, { status: "closed" }), now: 150 },
+      44 |       { type: "timer", timer: "limit", requestId: "A", now: 10_001 });
+    > 45 |     expect(text(step)).toBe("no_longer_open");
+         |                        ^
+      46 |   });
+      47 | });
+      48 |
+
+      at Object.toBe (../../../../data/t041-s7-p5-opus-r2/probes.test.ts:45:24)
+
+
+Test Suites: 1 failed, 6 passed, 7 total
+Tests:       4 failed, 87 passed, 91 total
+Snapshots:   0 total
+Time:        4.826 s
+Ran all test suites.

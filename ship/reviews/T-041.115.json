@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "97c179c453209776c0211509e0defc1eeb663269",
+  "base": "0d6a029bfe6ff1058bea7be7ceaaf48904f2c983",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2bbb06b-6ef0-4547-88e7-f8c1e13504cb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:37:54.880301+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5d2 round 2, 0d6a029b..97c179c4: no BLOCKER, no MAJOR, 1 new MINOR finding (F-T-041-2302). 800 runs with fixed seeds, no real clock and no real chance: the same result three times, 0.6 to 0.8 s for the file. It notices faults against each promise I planted one for: a join beside another call, the 10 s started anew, no net, an End after over, over or joined ignored, a card of a blocked person, a clean-up that never ends. It also checks that joins, texts, Ends, overs and refusals did happen.",
+    "findings": [
+      {
+        "id": "F-T-041-2302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerRandom.test.ts",
+        "line": 185,
+        "title": "The random runs check that no wrong End goes out, but not that a needed one does",
+        "evidence": "[ordinary mistake] If the net tells the text and sends no End, or a late accept of mine is forgotten by the clean-up, the random test stays green, although the asker then waits for the server's 30 s. The tests of single steps do catch both. The slice's text does not promise it.",
+        "test": "Faults r2-net-without-end and late-accept-forgotten in data/t041-s7-p5-opus-r2/faults.mjs: red only in practiceAnswerYes and practiceAnswerHolds. Fix: when the machine tells setup_failed for a call it took, without joinOver, or walks away from it, at least one End must have been sent.",
+        "decision": null
+      }
+    ]
+  }
+}

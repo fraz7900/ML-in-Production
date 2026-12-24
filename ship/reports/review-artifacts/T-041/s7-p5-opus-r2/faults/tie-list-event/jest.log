@@ -1,0 +1,24 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 1: which requests are known › does not let a list asked for before an event remove its request; a later one does
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+    Received: null
+
+      53 |     expect(shown(after(heard, list(9)))).toBe(A);
+      54 |     expect(shown(after(heard, list(11)))).toBeNull();
+    > 55 |     expect(shown(after(heard, list(11, request(A, 1)), list(11)))).toBe(A);
+         |                                                                    ^
+      56 |   });
+      57 |
+      58 |   it("keeps a final word, whatever says pending later", () => {
+
+      at Object.toBe (__tests__/practiceAnswerCards.test.ts:55:68)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.289 s
+Ran all test suites.

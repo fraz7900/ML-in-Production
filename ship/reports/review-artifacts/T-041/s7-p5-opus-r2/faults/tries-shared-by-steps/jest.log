@@ -1,0 +1,61 @@
+FAIL __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: the clean-up gives up after three tries › readRequest
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "delayMs": 1000,
+    +     "delayMs": 2000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "leave",
+          "type": "setTimer",
+        },
+      ]
+
+      105 |     const of = stage === "readRequest" ? "readAfter" : stage;
+      106 |     const one = run(at, failed(of));
+    > 107 |     expect(one.effects).toEqual([wait(1_000)]);
+          |                         ^
+      108 |     const two = run(one, tick("leave"));
+      109 |     expect(two.effects).toEqual(at.effects);
+      110 |     expect(run(two, tick("leave")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerLeave.test.ts:107:25)
+
+  ● rule 4: the clean-up gives up after three tries › readCall
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "delayMs": 1000,
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "timer": "leave",
+    -     "type": "setTimer",
+    -   },
+    - ]
+    + Array []
+
+      105 |     const of = stage === "readRequest" ? "readAfter" : stage;
+      106 |     const one = run(at, failed(of));
+    > 107 |     expect(one.effects).toEqual([wait(1_000)]);
+          |                         ^
+      108 |     const two = run(one, tick("leave"));
+      109 |     expect(two.effects).toEqual(at.effects);
+      110 |     expect(run(two, tick("leave")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerLeave.test.ts:107:25)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        2.468 s
+Ran all test suites.

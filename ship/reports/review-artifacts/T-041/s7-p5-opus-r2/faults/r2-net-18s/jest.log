@@ -1,0 +1,162 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on no_answer, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "join",
+        },
+        Object {
+    -     "delayMs": 25000,
+    +     "delayMs": 18000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "net",
+          "type": "setTimer",
+        },
+      ]
+
+      66 |     expect(run(step, failed({ kind })).effects).toEqual([]);
+      67 |     const joined = run(step, accepted());
+    > 68 |     expect(joined.effects).toEqual(join);
+         |                            ^
+      69 |     expect(run(joined, accepted()).effects).toEqual([]);
+      70 |   });
+      71 |
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:68:28)
+
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on server, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "join",
+        },
+        Object {
+    -     "delayMs": 25000,
+    +     "delayMs": 18000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "net",
+          "type": "setTimer",
+        },
+      ]
+
+      66 |     expect(run(step, failed({ kind })).effects).toEqual([]);
+      67 |     const joined = run(step, accepted());
+    > 68 |     expect(joined.effects).toEqual(join);
+         |                            ^
+      69 |     expect(run(joined, accepted()).effects).toEqual([]);
+      70 |   });
+      71 |
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:68:28)
+
+  ● rule 3: the yes › sends the same yes once more after a reply it could not read, and only once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "join",
+        },
+        Object {
+    -     "delayMs": 25000,
+    +     "delayMs": 18000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "net",
+          "type": "setTimer",
+        },
+      ]
+
+      80 |     const again = run(tapped(), failed({ kind: "unreadable" }));
+      81 |     expect([again.effects, told(again)]).toEqual([[accept], null]);
+    > 82 |     expect(run(again, accepted()).effects).toEqual(join);
+         |                                            ^
+      83 |     expect(told(run(again, failed({ kind: "unreadable" })))).toBe("setup_failed");
+      84 |   });
+      85 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:82:44)
+
+  ● rule 3: joining once, and only beside no other call › waits up to 10 s for the slot to be free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "join",
+        },
+        Object {
+    -     "delayMs": 25000,
+    +     "delayMs": 18000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "net",
+          "type": "setTimer",
+        },
+      ]
+
+      144 |     expect(waiting().effects).toEqual([wait("slot", 10_000)]);
+      145 |     const freed = run(waiting(), slot("free"));
+    > 146 |     expect(freed.effects).toEqual(join);
+          |                           ^
+      147 |     expect(run(freed, slot("free")).effects).toEqual([]);
+      148 |     expect(run(freed, tick("slot")).effects).toEqual([]);
+      149 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:146:27)
+
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "type": "join",
+        },
+        Object {
+    -     "delayMs": 25000,
+    +     "delayMs": 18000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "net",
+          "type": "setTimer",
+        },
+      ]
+
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+      159 |     expect(refused.effects).toEqual([wait("slot", 10_000)]);
+    > 160 |     expect(run(refused, slot("free")).effects).toEqual(join);
+          |                                                ^
+      161 |     const busy = run(tapped(), accepted(), slot("talking"));
+      162 |     expect(busy.effects).toEqual([]);
+      163 |     expect(run(busy, slot("free")).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:160:48)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       5 failed, 79 passed, 84 total
+Snapshots:   0 total
+Time:        3.661 s
+Ran all test suites.

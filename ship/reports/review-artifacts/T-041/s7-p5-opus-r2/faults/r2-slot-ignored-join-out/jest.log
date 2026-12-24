@@ -1,0 +1,37 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits 10 s once: a refusal after them ends the call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 2
+
+      Array [
+    -   Array [
+    -     Object {
+    -       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "type": "end",
+    -     },
+    -   ],
+    -   "setup_failed",
+    +   Array [],
+    +   null,
+      ]
+
+      168 |     expect(out.effects).toEqual([]);
+      169 |     const step = run(out, { type: "joinRefused", requestId: A, now: 4 });
+    > 170 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      171 |   });
+      172 |
+      173 |   it("says so, and sends no end, when the call was over before it connected", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:170:40)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.797 s
+Ran all test suites.

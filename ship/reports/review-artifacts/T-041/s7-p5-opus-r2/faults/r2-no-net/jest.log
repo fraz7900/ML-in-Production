@@ -1,0 +1,69 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › gives up 25 s after a join that brought neither word, and ends the call once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 2
+
+      Array [
+    -   Array [
+    -     Object {
+    -       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "type": "end",
+    -     },
+    -   ],
+    -   "setup_failed",
+    +   Array [],
+    +   null,
+      ]
+
+      181 |     const net: AnswerInput = { type: "timer", timer: "net", requestId: A, now: 30 };
+      182 |     const step = run(tapped(), accepted(), net);
+    > 183 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      184 |     expect(run(step, net).effects).toEqual([]);
+      185 |     expect(run(tapped(), accepted(), { type: "joined", requestId: A, now: 5 }, net).effects).toEqual([]);
+      186 |     expect(run(waiting(), net).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:183:40)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 80 at 72459: still joining after 66096 ms",
+    +   "seed 80 at 72459: stuck in joining",
+    +   "seed 108 at 72963: stuck in joining",
+    +   "seed 244 at 68682: still joining after 61865 ms",
+    +   "seed 244 at 72908: stuck in joining",
+    +   "seed 248 at 84542: stuck in joining",
+    +   "seed 344 at 73334: stuck in joining",
+    +   "seed 652 at 70593: still joining after 64645 ms",
+    +   "seed 652 at 70593: stuck in joining",
+    +   "seed 764 at 75929: stuck in joining",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        4.133 s
+Ran all test suites.

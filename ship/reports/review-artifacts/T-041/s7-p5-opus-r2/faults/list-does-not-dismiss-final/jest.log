@@ -1,0 +1,23 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 1: which requests are known › keeps a final word, whatever says pending later
+
+    expect(received).toBeNull()
+
+    Received: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+
+      59 |     const closed = event(request(A, 1, { status: "cancelled" }), 11);
+      60 |     expect(shown(after(event(request(A, 1), 10), closed))).toBeNull();
+    > 61 |     expect(shown(after(closed, event(request(A, 1), 12), list(13, request(A, 1))))).toBeNull();
+         |                                                                                     ^
+      62 |   });
+      63 |
+      64 |   it("puts the oldest in front, never replaces it, and counts the others", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerCards.test.ts:61:85)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.406 s
+Ran all test suites.

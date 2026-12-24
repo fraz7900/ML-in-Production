@@ -1,0 +1,100 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › declines nothing after not_available
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   Array [],
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "decline",
+    +     },
+    +   ],
+    +   Array [
+    +     "decline",
+    +   ],
+      ]
+
+      110 |     const refused: AnswerInput = { type: "failed", of: "accept", requestId: A, failure: { kind: "refused", word }, now: 6 };
+      111 |     const step = run(tapped(), cancel, refused);
+    > 112 |     expect([step.effects, cleaning(step)]).toEqual([[], []]);
+          |                                            ^
+      113 |   });
+      114 |
+      115 |   it("repeats an unreadable read, and takes an unreadable decline or end as done", () => {
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:112:44)
+
+  ● F-T-041-2223: the clean-up › declines nothing after practice_off
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   Array [],
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "decline",
+    +     },
+    +   ],
+    +   Array [
+    +     "decline",
+    +   ],
+      ]
+
+      110 |     const refused: AnswerInput = { type: "failed", of: "accept", requestId: A, failure: { kind: "refused", word }, now: 6 };
+      111 |     const step = run(tapped(), cancel, refused);
+    > 112 |     expect([step.effects, cleaning(step)]).toEqual([[], []]);
+          |                                            ^
+      113 |   });
+      114 |
+      115 |   it("repeats an unreadable read, and takes an unreadable decline or end as done", () => {
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:112:44)
+
+  ● F-T-041-2223: the clean-up › declines nothing after email_not_confirmed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   Array [],
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "decline",
+    +     },
+    +   ],
+    +   Array [
+    +     "decline",
+    +   ],
+      ]
+
+      110 |     const refused: AnswerInput = { type: "failed", of: "accept", requestId: A, failure: { kind: "refused", word }, now: 6 };
+      111 |     const step = run(tapped(), cancel, refused);
+    > 112 |     expect([step.effects, cleaning(step)]).toEqual([[], []]);
+          |                                            ^
+      113 |   });
+      114 |
+      115 |   it("repeats an unreadable read, and takes an unreadable decline or end as done", () => {
+
+      at toEqual (__tests__/practiceAnswerHolds.test.ts:112:44)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       3 failed, 81 passed, 84 total
+Snapshots:   0 total
+Time:        2.04 s
+Ran all test suites.

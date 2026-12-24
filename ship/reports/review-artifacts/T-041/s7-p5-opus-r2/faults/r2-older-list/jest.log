@@ -1,0 +1,23 @@
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2201: two lists that answer in the other order › does not let the older list bring back what the newer one no longer has
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      65 |     const step = run(start(), { type: "list", requests: [], startedAt: 20, now: 30 },
+      66 |       { type: "list", requests: [request("A", 1)], startedAt: 10, now: 40 });
+    > 67 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      68 |   });
+      69 | });
+      70 |
+
+      at Object.toBeNull (__tests__/practiceAnswerReview.test.ts:67:30)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.793 s
+Ran all test suites.

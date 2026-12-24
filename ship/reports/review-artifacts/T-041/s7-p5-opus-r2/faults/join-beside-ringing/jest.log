@@ -1,0 +1,53 @@
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2214: the yes › joins nothing while a friend rings
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   "join",
+        "setTimer",
+      ]
+
+      53 | describe("F-T-041-2214: the yes", () => {
+      54 |   it("joins nothing while a friend rings", () => {
+    > 55 |     expect(run(tapped(), slot("ringing"), accepted()).effects.map((effect) => effect.type)).toEqual(["setTimer"]);
+         |                                                                                             ^
+      56 |   });
+      57 |
+      58 |   it("lets the 10 s of the yes touch neither a call that is taken nor a text", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:55:93)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "seed 107 at 42915: a join beside another call",
+    +   "seed 118 at 10294: a join beside another call",
+    +   "seed 482 at 12700: a join beside another call",
+    + ]
+
+      280 |
+      281 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 282 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      283 |   });
+      284 |
+      285 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:282:61)
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        2.921 s
+Ran all test suites.

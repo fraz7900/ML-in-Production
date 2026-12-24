@@ -1,0 +1,59 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits up to 10 s for the slot to be free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "end",
+    +   },
+    + ]
+
+      146 |     expect(freed.effects).toEqual(join);
+      147 |     expect(run(freed, slot("free")).effects).toEqual([]);
+    > 148 |     expect(run(freed, tick("slot")).effects).toEqual([]);
+          |                                              ^
+      149 |   });
+      150 |
+      151 |   it("ends the call it took, once, when the slot stays taken", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:148:46)
+
+  ● rule 3: joining once, and only beside no other call › waits 10 s once: a refusal after them ends the call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "end",
+    +   },
+    + ]
+
+      166 |   it("waits 10 s once: a refusal after them ends the call", () => {
+      167 |     const out = run(waiting(), slot("free"), tick("slot"));
+    > 168 |     expect(out.effects).toEqual([]);
+          |                         ^
+      169 |     const step = run(out, { type: "joinRefused", requestId: A, now: 4 });
+      170 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+      171 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:168:25)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       2 failed, 82 passed, 84 total
+Snapshots:   0 total
+Time:        3.692 s
+Ran all test suites.

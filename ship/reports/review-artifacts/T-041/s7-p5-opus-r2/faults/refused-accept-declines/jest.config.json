@@ -1,0 +1,20 @@
+{
+  "preset": "jest-expo",
+  "rootDir": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/apps/mobile",
+  "roots": [
+    "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/apps/mobile/__tests__",
+    "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t041-s7-p5-opus-r2"
+  ],
+  "cacheDirectory": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t041-s7-p5-opus-r2/cache/refused-accept-declines",
+  "modulePathIgnorePatterns": [
+    "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t041-s7-p5-opus-r2/cache"
+  ],
+  "testRegex": [
+    "practiceAnswer.*\\.test\\.ts$"
+  ],
+  "moduleNameMapper": {
+    "^(\\.|\\.\\./src/practice)/(answerMachine|answerYes|answerLeave)$": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t041-s7-p5-opus-r2/faults/refused-accept-declines/$2.ts",
+    "^@yaarian/shared$": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/packages/shared/dist/index.js",
+    "^@babel/runtime/(.*)$": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/node_modules/@babel/runtime/$1"
+  }
+}

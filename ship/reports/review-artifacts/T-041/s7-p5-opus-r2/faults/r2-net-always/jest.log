@@ -1,0 +1,32 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › gives up 25 s after a join that brought neither word, and ends the call once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "end",
+    +   },
+    + ]
+
+      184 |     expect(run(step, net).effects).toEqual([]);
+      185 |     expect(run(tapped(), accepted(), { type: "joined", requestId: A, now: 5 }, net).effects).toEqual([]);
+    > 186 |     expect(run(waiting(), net).effects).toEqual([]);
+          |                                         ^
+      187 |   });
+      188 |
+      189 |   it("is done once joined", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:186:41)
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        2.849 s
+Ran all test suites.

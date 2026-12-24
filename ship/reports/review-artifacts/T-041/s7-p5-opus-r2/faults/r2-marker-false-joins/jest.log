@@ -1,0 +1,46 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › says that the call could not be set up for a 200 without the marker, and never joins or ends it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  3
+    + Received  + 16
+
+      Array [
+    -   Array [],
+    -   "setup_failed",
+    -   true,
+    +   Array [
+    +     Object {
+    +       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +       "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "type": "join",
+    +     },
+    +     Object {
+    +       "delayMs": 25000,
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "timer": "net",
+    +       "type": "setTimer",
+    +     },
+    +   ],
+    +   null,
+    +   false,
+      ]
+
+      101 |     for (const mine of [false, undefined]) {
+      102 |       const step = run(tapped(), answeredWith(mine));
+    > 103 |       expect([step.effects, told(step), gone(step)]).toEqual([[], "setup_failed", true]);
+          |                                                      ^
+      104 |     }
+      105 |   });
+      106 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:103:54)
+
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 83 passed, 84 total
+Snapshots:   0 total
+Time:        3.246 s
+Ran all test suites.
