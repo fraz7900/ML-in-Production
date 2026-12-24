@@ -28,7 +28,8 @@ export interface ExecResult {
   timedOut?: boolean;
 }
 
-export type ExecAdb = (adb: string, args: string[]) => Promise<ExecResult>;
+/** `limitMs`: a caller that has no use for a late answer may ask for a shorter limit than the general one. */
+export type ExecAdb = (adb: string, args: string[], limitMs?: number) => Promise<ExecResult>;
 
 export interface PhoneInfo {
   index: 1 | 2;

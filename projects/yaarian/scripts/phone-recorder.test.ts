@@ -51,7 +51,8 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
   const v = virtualTime();
   const phones: Phone[] = over.map((o) => ({ ahead: 0, log: [], out: [], speaker: false, api: "34", dumpTakes: () => 300, ...o }));
   const run = {
-    calls: [] as Array<{ at: number; words: string }>, writes: [] as string[], said: [] as string[], follows: 0, open: 0,
+    dateTakes: (() => 40) as (phone: number, at: number) => number,
+    calls: [] as Array<{ at: number; words: string; phone: number; limitMs: number | undefined }>, writes: [] as string[], said: [] as string[], follows: 0, open: 0,
     since: [] as string[], mappingsGone: new Set<number>(), busy: new Set<number>(), uid: true,
     disk: (() => null) as (at: number) => string | null,
     onCall: (() => {}) as (words: string) => void,
@@ -60,19 +61,21 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
   const gone = (i: number) => phones[i]!.out.some(([from, to]) => v.now() >= from && v.now() < to);
   const ok = (stdout: string) => ({ ok: true, stdout, stderr: "", code: 0 });
   const no = { ok: false, stdout: "", stderr: "adb: device 'SERIAL' not found", code: 1 };
-  const execAdb = async (_adb: string, args: string[]) => {
+  const execAdb = async (_adb: string, args: string[], limitMs?: number) => {
     const i = SERIALS.indexOf(args[1]!);
     const phone = phones[i]!;
     const words = args.slice(2).join(" ");
-    run.calls.push({ at: v.now(), words });
+    run.calls.push({ at: v.now(), words, phone: i, limitMs });
     run.onCall(words);
     run.open += 1;
     try {
       if (gone(i)) return (await v.sleep(20), no);
       if (words === "shell date +%s.%N") {
-        await v.sleep(20);
+        const takes = run.dateTakes(i, v.now());
+        if (takes > (limitMs ?? Infinity)) return (await v.sleep(limitMs!), { ...no, stderr: "", timedOut: true });
+        await v.sleep(takes / 2);
         const stamp = ((EPOCH + v.now() + phone.ahead) / 1000).toFixed(9);
-        await v.sleep(20);
+        await v.sleep(takes / 2);
         return ok(`${stamp}\n`);
       }
       if (words === "get-state") return ok("device\n");
@@ -120,6 +123,7 @@ function rig(over: Partial<Phone>[] = [{}, {}]) {
       const stop = new AbortController();
       const sent = new Set<Written>();
       const done = (async () => {
+        onLine("--------- beginning of main");
         while (!stop.signal.aborted && !gone(i)) {
           for (const line of phone.log) {
             const stamp = EPOCH + line.at + phone.ahead;
@@ -237,6 +241,41 @@ describe("the recording of a measured call", () => {
     assert.ok(one.clock.samples.at(-1).at >= 100);
   });
 
+  it("gives the last look at the clocks 5 s in all, says when it is slow, and ends it at a failed try", async () => {
+    const r = rig([{ log: usual() }, { out: [[25_000, 90_000]] }]);
+    r.run.dateTakes = (phone, at) => (phone === 0 && at >= 30_000 ? 4_900 : 40);
+    const record = await r.record(30_000);
+    // Ctrl-C at 30 s, the dump that was out, then 5 s.
+    assert.ok(record.lasted.seconds > 34 && record.lasted.seconds <= 35.5, `${record.lasted.seconds}`);
+    assert.ok(record.phones[0].clock.samples.at(-1).at >= 30, "the one answer that came is kept");
+    assert.equal(r.run.said.filter((line) => /Still asking/.test(line)).length, 1);
+    assert.equal(r.run.calls.filter((call) => call.phone === 1 && call.words.includes("date") && call.at >= 30_000).length, 1);
+    const quick = rig();
+    await quick.record(30_000);
+    assert.deepEqual(quick.run.said.filter((line) => /Still asking/.test(line)), []);
+  });
+
+  it("says why no log reader could start, and counts no head of a log as a line", async () => {
+    const noUser = rig();
+    noUser.run.uid = false;
+    await noUser.record(30_000);
+    const noClock = rig();
+    noClock.run.dateTakes = () => 600_000;
+    await noClock.record(30_000);
+    for (const [r, why] of [[noUser, /user id on the phone is not known/], [noClock, /clock could not be read/]] as const) {
+      const said = r.run.said.filter((line) => /^Phone 1:/.test(line));
+      assert.equal(said.length, 1);
+      assert.match(said[0]!, why);
+      assert.doesNotMatch(said[0]!, /Tap Start/);
+    }
+    // The 20 s count from the launch of the app, not from the start of the record.
+    const silent = rig();
+    silent.context.launched = new Map(SERIALS.map((serial) => [serial, -8_000]));
+    const [one] = (await silent.record(13_000)).phones;
+    assert.match(silent.run.said.join("\n"), /Phone 1: no line of the app has come/);
+    assert.equal(one.log.readers[0].lines, 0);
+  });
+
   it("waits neither for a look at the ports that hangs nor for a database that does not close", async () => {
     const r = rig([{ log: usual() }, {}]);
     r.run.portsTake = 600_000;
@@ -254,6 +293,8 @@ describe("the recording of a measured call", () => {
       // From the app's launch on the phone's clock, at the early end of what the clock answer allows.
       "-T", ((EPOCH - 520) / 1000).toFixed(3), "ReactNativeJS:V", "*:S"]);
     assert.deepEqual(of("pm"), ["-s", "SERIAL-ONE", "shell", "pm", "list", "packages", "-U", "--user", "current", "com.anonymous.yaarian"]);
+    // Every look of the recording brings its own short limit.
+    assert.ok(r.run.calls.every((call) => (call.at < 5_000 ? call.limitMs === 5_000 : call.limitMs! <= 5_000)));
     const broken = rig();
     broken.run.broken = true;
     assert.equal((await broken.record(5_000)).end, "stopped by a fault");

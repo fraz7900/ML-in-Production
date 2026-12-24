@@ -40,6 +40,20 @@ export const clockDrifted = (samples: readonly ClockSample[]) =>
   samples.length > 0 && clockJumps(samples).length === 0
   && Math.max(...samples.map((s) => s.offset.from)) > Math.min(...samples.map((s) => s.offset.to));
 
+/** Room on both sides of the stamps a clock passes twice, for the errors of the answers. */
+const TWICE_MARGIN_MS = 100;
+
+/**
+ * A clock that was set back passes the same stamps a second time. A line with such a stamp may be from after the
+ * set-back although two answers from before it stand around the stamp. `since`: the set-back was later than this.
+ */
+const passedTwice = (samples: readonly ClockSample[]) => samples.slice(1).flatMap((after, i) => {
+  const before = samples[i]!;
+  if (fit(before, after) || after.offset.from >= before.offset.from) return [];
+  const gap = after.at - before.at + TWICE_MARGIN_MS;
+  return [{ since: before.at, from: after.phone - gap, to: before.phone + gap }];
+});
+
 /** `stamp`: Android's time of the log line, ms of the phone's clock. `arrived`: when it reached the computer. */
 export interface ReadLine { stamp: number; arrived: number; line: HarnessLine }
 
@@ -49,8 +63,10 @@ export interface ReadLine { stamp: number; arrived: number; line: HarnessLine }
  * The log stamps a line at or after the event, so how much later than the fastest line of the same app start
  * (stamp minus `t`) widens the early end: the app writes a line at once, and a few ms of that are inside the
  * error of the answers. A line that stands LOWER than others of its start may have been written while the clock
- * was set back: its late end reaches that much further, never past its arrival.
- * Not noticed: a clock set back and forth between two answers while EVERY line of an app start lies in between.
+ * was set back: its late end reaches that much further, never past its arrival. A line that could be from after a
+ * set-back (by its stamp, and it arrived late enough) reaches up to its arrival.
+ * Not noticed, when EVERY line of an app start was written while the clock was wrong: a clock set and set back again
+ * between two answers, or set back after the last answer the phone gave (its cable stayed out).
  */
 export function lineSpans(lines: readonly ReadLine[], samples: readonly ClockSample[]): Array<Span | null> {
   let start = 0;
@@ -62,6 +78,7 @@ export function lineSpans(lines: readonly ReadLine[], samples: readonly ClockSam
     fastest.set(starts[i]!, Math.min(fastest.get(starts[i]!) ?? Infinity, stamp - line.t));
     slowest.set(starts[i]!, Math.max(slowest.get(starts[i]!) ?? -Infinity, stamp - line.t));
   }
+  const twice = passedTwice(samples);
   return lines.map(({ stamp, arrived, line }, i) => {
     const k = samples.findLastIndex((s) => s.phone <= stamp);
     const [before, after] = [samples[k], samples[k + 1]];
@@ -69,7 +86,8 @@ export function lineSpans(lines: readonly ReadLine[], samples: readonly ClockSam
     const offset = envelope([before, after]);
     const behind = stamp - line.t;
     const from = stamp - (behind - fastest.get(starts[i]!)!) - offset.to;
-    const to = Math.min(stamp - offset.from + slowest.get(starts[i]!)! - behind, arrived);
+    const again = twice.some((t) => arrived >= t.since && t.from <= stamp && stamp <= t.to);
+    const to = again ? arrived : Math.min(stamp - offset.from + slowest.get(starts[i]!)! - behind, arrived);
     return from <= to ? { from, to } : null;
   });
 }

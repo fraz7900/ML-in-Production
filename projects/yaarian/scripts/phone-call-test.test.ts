@@ -254,6 +254,8 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       assert.ok(!flat.includes(bad), `forbidden verb: ${bad}`);
     }
     assert.equal(statSync(h.notePath).mode & 0o777, 0o600);
+    // Step 7 came back, so the note no longer says that a recording may have left log readers.
+    assert.doesNotMatch(readFileSync(h.notePath, "utf8"), /"recording"/);
   });
 
   it("refuses YAARIAN_E2E_BASE_URL, checks all phone states without leaving a note, and warns on APK SHA mismatch", async () => {

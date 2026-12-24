@@ -25,8 +25,8 @@ export function acquireRunGuard(notePath: string, lockName?: string): Promise<((
 export function trackAdb(exec: ExecAdb) {
   const open = new Map<Promise<ExecResult>, string[]>();
   return {
-    exec: ((adb, args) => {
-      const call = exec(adb, args);
+    exec: ((adb: string, args: string[], limitMs?: number) => {
+      const call = exec(adb, args, limitMs);
       open.set(call, args);
       const back = () => void open.delete(call);
       call.then(back, back);
