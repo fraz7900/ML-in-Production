@@ -1,6 +1,6 @@
 import {
   CALL_RING_TIMEOUT_SECONDS, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
-  liveKitServerUrlSchema,
+  liveKitServerUrlSchema, MAX_TALK_REQUEST_TTL_SECONDS, TALK_REQUEST_TTL_SECONDS,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -79,6 +79,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     TALK_REQUESTS_PER_DAY: integer(1, 1_000).default(20),
     TALK_REQUESTS_PER_PERSON_PER_DAY: integer(1, 100).default(2),
     TALK_OPEN_FOR_RECIPIENT: integer(1, 100).default(5),
+    TALK_REQUEST_TTL_SECONDS: integer(1, MAX_TALK_REQUEST_TTL_SECONDS).default(TALK_REQUEST_TTL_SECONDS),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
     // The listener reserves its port only when it is enabled (F-T-019-2302).
