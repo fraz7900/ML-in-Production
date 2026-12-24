@@ -23,7 +23,11 @@ export type CallKind = z.infer<typeof CallKind>;
 export const CallStage = z.enum(["request", "accept", "ring", "token", "join"]);
 export type CallStage = z.infer<typeof CallStage>;
 
-/** Default time a request stays open. The server stamps it into `expiresAt`; clients count down to that, not to this. */
+/**
+ * Default time a request stays open. The server stamps it into `expiresAt`; `expiresAt` minus `createdAt` is the length. A
+ * client starts ONE countdown of that length when it first learns of a request, does not start it again when it reads the
+ * request once more, and never compares `expiresAt` with the phone's clock. Only the server's word ends a request.
+ */
 export const TALK_REQUEST_TTL_SECONDS = 60;
 export const MAX_TALK_REQUEST_TTL_SECONDS = 300;
 /** Default length of a practice call. The server stamps it into `endsAt`. */
@@ -46,7 +50,10 @@ const requestChoice = { kind: z.literal("practice"), language: LanguageCode, pro
 
 /**
  * `POST /v1/talk-requests`. The key belongs to the signed-in requester. Sending it again with the same choice (person, kind,
- * language, prompt) returns the same request; with a different choice it is a 409 `conflict`, never a request to somebody else.
+ * language, prompt) returns the same request, as it is now; with a different choice it is a 409 `conflict`, never a request to
+ * somebody else. This holds as long as the server keeps the request: at least 24 hours after `createdAt`. After that the same
+ * key makes a new request. So a client throws its key away 60 seconds after it first sent it, with or without a reply, and
+ * then reads its list of requests instead of repeating.
  */
 export const TalkRequestCreate = z.strictObject({ ...requestChoice, to: AccountId, idempotencyKey: z.uuidv4() });
 export type TalkRequestCreate = z.infer<typeof TalkRequestCreate>;
@@ -56,10 +63,31 @@ export type TalkRequestCreate = z.infer<typeof TalkRequestCreate>;
  * people: declined, expired, blocked, busy, switched off, or withdrawn by the server because one of them entered another
  * call. The word names no cause. Its timing still shows something (closed early means it was not simply missed), and no
  * text in the app may claim more. The server stores the real cause for itself, apart from the asker's own cancel, and shows
- * a request that it withdrew as `closed`. A refusal because of the other person is always 409 `not_available`, whatever the reason.
+ * a request that it withdrew as `closed`.
+ *
+ * If the requester cannot see the other person's profile, or the language is not in it, the refusal is always 409
+ * `not_available`, whatever the reason. If the profile is visible but the other person cannot or does not want to be asked
+ * now, the server stores the request, never shows it to them, and lets it run out: the requester reads `pending`, then
+ * `closed`, as after no answer.
  */
 export const TalkRequestStatus = z.enum(["pending", "accepted", "cancelled", "closed"]);
 export type TalkRequestStatus = z.infer<typeof TalkRequestStatus>;
+
+/**
+ * The fixed codes of the talk routes, in the body `{ error }` with status 409, for the two limits 429. `not_available` is
+ * about the other person and never says why. The other four are about the person who acts. `practice_off` means switched
+ * off or barred, and does not say which. The server's error type, its log and the app's decoder take the codes from here.
+ */
+export const TalkRefusalCode = z.enum(["not_available", "email_not_confirmed", "practice_off", "day_limit", "person_limit"]);
+export type TalkRefusalCode = z.infer<typeof TalkRefusalCode>;
+
+/**
+ * `GET /v1/me/practice`: whether anything about ME stands against asking and being asked; the first reason that holds. It says
+ * nothing about other people. A person without a saved profile also reads `ready`: the app leads through the profile first,
+ * and asking without one is a 400.
+ */
+export const PracticeOwnState = z.strictObject({ state: z.enum(["ready", "practice_off", "email_not_confirmed"]) });
+export type PracticeOwnState = z.infer<typeof PracticeOwnState>;
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;
@@ -156,7 +184,10 @@ export function talkRequestBindsCall(request: BoundRequest, call: BoundCall): bo
 const practicePairFacts = {
   /** The server's switch for this kind of call. */
   kindEnabled: z.boolean(),
-  /** Either account has blocked the other. */
+  /**
+   * Either account has blocked the other. At the request stage also: the recipient has blocked a closed account of the
+   * requester's line (T-048). Not at accept and later.
+   */
   blockedEitherWay: z.boolean(),
   /** Either account's status is anything but active. */
   eitherSuspended: z.boolean(),
@@ -182,9 +213,14 @@ const practiceCallFacts = {
 
 export const PracticeRequestFacts = z.strictObject({
   ...practicePairFacts,
+  /** The requester can see the recipient's profile, by the same rule as `GET /v1/profiles/:id`. */
+  otherReachable: z.boolean(),
   /** Both people have the chosen language, as speaker or learner. */
   languageShared: z.boolean(),
-  /** The requester is under the server's limits on requests: pending at once, per day, and to this person. */
+  /**
+   * The requester is under the server's limits on requests (open at once, per day, and to this person), and the recipient
+   * under the limit on open requests shown to them.
+   */
   withinLimits: z.boolean(),
   /** Either person has a ringing or accepted call of ANY kind, with anyone, including each other. */
   eitherInLiveCall: z.boolean(),
@@ -203,11 +239,13 @@ export const PracticeAcceptFacts = z.strictObject({
   requestExpired: z.boolean(),
   /** `talkRequestBindsCall` holds for the stored request and the call about to be made. */
   requestBindingValid: z.boolean(),
+  /** The requester still has a sign-in, or the two are friends. */
+  otherReachable: z.boolean(),
   /** As at the request stage, read again now. */
   languageShared: z.boolean(),
   /**
    * The requester still keeps the limits as they are now. This request counts once, as the one already sent: accepting it
-   * never uses up another.
+   * never uses up another. The recipient's limit on open requests does not count here.
    */
   withinLimits: z.boolean(),
   eitherInLiveCall: z.boolean(),
@@ -241,6 +279,7 @@ export const CallRefusalReason = z.enum([
   "restricted",
   "email_not_confirmed",
   "language_not_shared",
+  "not_reachable",
   "over_limit",
   "busy",
   "not_recipient",
@@ -295,6 +334,7 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
       const facts = PracticeRequestFacts.parse(input);
       return firstRefusal([
         ...pairChecks(facts),
+        [!facts.otherReachable, "not_reachable"],
         [!facts.languageShared, "language_not_shared"],
         [!facts.withinLimits, "over_limit"],
         [facts.eitherInLiveCall, "busy"],
@@ -308,6 +348,7 @@ function practiceDecision(stage: CallStage, input: unknown): CallDecision {
         [facts.requestExpired, "request_expired"],
         [!facts.requestBindingValid, "binding_invalid"],
         ...pairChecks(facts),
+        [!facts.otherReachable, "not_reachable"],
         [!facts.languageShared, "language_not_shared"],
         [!facts.withinLimits, "over_limit"],
         [facts.eitherInLiveCall, "busy"],
@@ -358,7 +399,9 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
  * the database that this version does not know is refused, never treated as a friend call. Wrong or missing facts throw.
  *
  * It decides on facts only. The server's own duties (PROJECT.md, D-250):
- * - read all facts in one statement, after its last lock wait;
+ * - read all facts in one statement, after its last lock wait; the one exception is the INSERT of a call, which can still wait:
+ *   for a practice call the server then reads the facts about the two people once more before it commits (a friend's call is
+ *   checked again before each event and push, see `friendDecision`);
  * - END a live call on a block, a suspension, a closed account, a missing adult declaration, a restriction, switching the
  *   kind off, its `endsAt`, and when its kind is one this version does not know. Refusing the next token or join is not
  *   enough, because LiveKit keeps connected people connected (D-004). An email that is no longer confirmed refuses the next

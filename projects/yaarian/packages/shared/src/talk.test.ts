@@ -3,9 +3,10 @@ import type { z } from "zod";
 
 import {
   callEligibility, CallKind, CallRefusalReason, callRingEligibility, CallStage, MAX_PRACTICE_CALL_MINUTES,
-  MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, PracticeAcceptFacts, PracticeJoinFacts, PracticeRequestFacts,
-  PracticeTokenFacts, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS, TALK_REQUEST_TTL_SECONDS, TalkCallView, TalkRequest,
-  TalkRequestAction, talkRequestBindsCall, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
+  MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, PracticeAcceptFacts, PracticeJoinFacts,
+  PracticeOwnState, PracticeRequestFacts,
+  PracticeTokenFacts, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS, TALK_REQUEST_TTL_SECONDS, TalkCallView,
+  TalkRefusalCode, TalkRequest, TalkRequestAction, talkRequestBindsCall, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
 } from "./index.js";
 
 const alice = newOpaqueId("acct");
@@ -44,19 +45,22 @@ const runningReasons = {
 const practice: Record<string, { schema: z.ZodObject; good: Record<string, boolean>; reasons: Record<string, string> }> = {
   request: {
     schema: PracticeRequestFacts,
-    good: { ...pair, languageShared: true, withinLimits: true, eitherInLiveCall: false },
-    reasons: { ...pairReasons, languageShared: "language_not_shared", withinLimits: "over_limit", eitherInLiveCall: "busy" },
+    good: { ...pair, otherReachable: true, languageShared: true, withinLimits: true, eitherInLiveCall: false },
+    reasons: {
+      ...pairReasons, otherReachable: "not_reachable", languageShared: "language_not_shared", withinLimits: "over_limit",
+      eitherInLiveCall: "busy",
+    },
   },
   accept: {
     schema: PracticeAcceptFacts,
     good: {
-      ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, requestBindingValid: true, languageShared: true,
-      withinLimits: true, eitherInLiveCall: false,
+      ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, requestBindingValid: true,
+      otherReachable: true, languageShared: true, withinLimits: true, eitherInLiveCall: false,
     },
     reasons: {
       ...pairReasons, actorIsRecipient: "not_recipient", requestPending: "request_closed", requestExpired: "request_expired",
-      requestBindingValid: "binding_invalid", languageShared: "language_not_shared", withinLimits: "over_limit",
-      eitherInLiveCall: "busy",
+      requestBindingValid: "binding_invalid", otherReachable: "not_reachable", languageShared: "language_not_shared",
+      withinLimits: "over_limit", eitherInLiveCall: "busy",
     },
   },
   token: {
@@ -71,6 +75,25 @@ const practice: Record<string, { schema: z.ZodObject; good: Record<string, boole
 const stages = CallStage.options;
 
 describe("talk contracts", () => {
+  it("the talk routes have exactly five fixed refusal codes, and none names a cause in the other person", () => {
+    expect([...TalkRefusalCode.options].sort()).toEqual([
+      "day_limit", "email_not_confirmed", "not_available", "person_limit", "practice_off",
+    ]);
+    // The words that would tell the requester something about the other person exist for the server's log only.
+    for (const hidden of ["blocked", "suspended", "restricted", "busy", "not_reachable", "language_not_shared", "over_limit"]) {
+      expect(TalkRefusalCode.safeParse(hidden).success, hidden).toBe(false);
+    }
+  });
+
+  it("my own practice state is one of three words and nothing else", () => {
+    for (const state of ["ready", "practice_off", "email_not_confirmed"]) {
+      expect(PracticeOwnState.parse({ state })).toEqual({ state });
+      expect(PracticeOwnState.safeParse({ state, since: at(0) }).success).toBe(false);
+    }
+    expect(PracticeOwnState.safeParse({ state: "restricted" }).success).toBe(false);
+    expect(PracticeOwnState.safeParse({}).success).toBe(false);
+  });
+
   const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
     ["TalkRequestCreate", TalkRequestCreate, create],
     ["TalkRequest", TalkRequest, request],
