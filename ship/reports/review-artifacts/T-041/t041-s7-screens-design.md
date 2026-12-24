@@ -305,3 +305,11 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 4. Sign-out feeds `cancel` into the machine and carries on until nothing is left behind, 5 s at most. A join that the controller holds is ended by the calls' own sign-out.
 5. The door for the screens also has "Cancel it" for an open request of the other phone.
 6. A block on this phone reaches the runtime by the server's `block.applied`; with the socket down the asker sees the usual ending.
+
+### The first screens (from the questions of P7's builder)
+1. Between the yes and the call's screen (reading the call, waiting for the phone): "Connecting…" with "Cancel".
+2. "No connection. Trying again." only when the runtime reports `offline`; otherwise "Sending your request…" (corrects rule 4 of section 2.1 for an unclear answer with a working connection).
+3. The practice screens are no overlay: the app below is not drawn but kept, and the box for a failed block stays visible below them.
+4. All sentences live in `practiceTexts.ts`; `errorText.ts` takes its five from there.
+5. Every button of the app is at least 48 high (visible in the whole app).
+6. At "You already have an open request." the back button means "Close", never "Cancel it". Under a friend's call a practice screen is silent and takes no back button.
