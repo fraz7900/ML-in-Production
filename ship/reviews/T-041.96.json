@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d93201ceabee3470bb2615f02e6b9ab47bbffa11",
+  "base": "3a834cb934ef30b1a408f58f6256b0ea20484ff7",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "ca6e1e09-4c6b-4ca6-9c33-a76eabf05d49"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts",
+    "projects/yaarian/services/backend/src/talk/view.ts"
+  ],
+  "written_at": "2026-12-24T18:45:51.771928+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: 0 BLOCKER, 0 MAJOR, 3 new MINOR (F-T-041-1921 to 1923); of the earlier ones 1881, 1882, 1884, 1885 and 1901 to 1903 are fixed, 1883 only for the scan. Fresh second review of 714c0dbe and 714c0dbe..d93201ce. (1) Order: after the facts there is only the UPDATE of rows already locked and the INSERT. The rows the insert could meet are waited for first, the pair and account keys keep block and closing out until the commit, the talk keys every other create. A sign-out, a suspension or a switch written by SQL can still commit between the facts and the commit; that is the same as coming just after, and the design leaves it to the accept. The early look only refuses, or repeats a stored request, from one state that existed; the decision to store is always made again behind the locks. (2) Races with the real routes, orders forced with locks: block second (201, then withdrawn_block) and first (409 not_available); closing of the asker second (201, and the new account of the line gets day_limit, so the old account's last request is counted) and first (401); closing of the person asked first (409 not_available); sign-out and switch off during the wait for the old row (401, practice_off, nothing written). Stress of 25 s with real asks, blocks and rings, a cancel and a sweep written in SQL, requests of 1 s: 1,299 asks, 215 blocks, 115 rings, no 5xx, never more than the limit open for one person. An earlier stress run gave one 503: my probe had inserted a request without any key, which no real path does; it was gone with that part removed. (3) Held and shown: same bytes and headers (the author's test), median time 20.2 and 20.0 ms over 150 each, and the asker's own phones get the same events in the same order, also with an old request that ran out. A held request of the other person is neither locked nor changed and does not stand in the way. (4) Every talk event could be read as committed when it was sent, and each passes the contract in all three protocols. (5) The scan reports nothing in the real code, nor for the route wrapped in an Admission and a time limit as in S6a1c. (6) 12 deliberate faults in the route: 3 noticed, 9 not (1921). Merge: git merges both sides to exactly 714c0dbe, no hand edit; typecheck and four test files of both sides are green on d93201ce.",
+    "findings": [
+      {
+        "id": "F-T-041-1921",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/routes.test.ts",
+        "line": 178,
+        "title": "Nine deliberate faults leave all 16 tests of the route green, among them events before the commit and a repeat of an accepted request",
+        "evidence": "[ordinary mistake] The code is right in each point; the tests do not hold it. Green with the fault in: (a) talk.request.received, or talk.request.updated, sent inside the transaction instead of after the commit (received-before-commit, ended-told-before-commit); the brief asks for 'after the commit the events', and a person could get a card for a request that was rolled back; (b) the call id missing from the stored request, or 'accepted' or 'cancelled' read as 'closed' (call-id-lost, accepted-shown-closed, cancelled-shown-closed): the only ended repeat in the tests is a declined one; without the call id a repeat after a yes fails in the contract check; (c) TALK_REQUEST_TTL_SECONDS ignored and always 60 (ttl-fixed); (d) the 503 of talk_insert_met_row commits the run-out rows (fault-commits); (e) a repeat no longer answered by the first look, so that it waits for the keys (early-repeat-dropped); (f) the other person's held run-out request is locked and ended too (held-of-other-locked; this one does little harm). Repairs: a commit that fails, or a look at the row from a second connection when the event is sent; a repeat of an accepted and of a cancelled request; one app with another length; a repeat while the talk key is held. My probe has the last three except the length, and all pass on the real code.",
+        "test": "node data/t041-s6a1b-opus-r1/mutants.mjs (needs a copy of the backend at data/t041-s6a1b-opus-r1/ws/services/backend; results in mutants.txt); data/t041-s6a1b-opus-r1/races.test.ts, 'repeat of an accepted and of a cancelled one'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1922",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 639,
+        "title": "A shared account or pair key written as SQL behind the talk keys is reported by no rule, and the comment does not name it",
+        "evidence": "[ordinary mistake] The new rule 'another kind of key behind the talk keys' goes by the names of the helpers. With SELECT pg_advisory_xact_lock_shared(0, $1) or pg_advisory_xact_lock_shared($1, $2) written directly into askWithinKeys behind lockTalkKeys, the scan of the real sources reports nothing. The exclusive forms are reported by the T-048 rules, and all helpers are reported, also through other functions. A shared key waits for a block or a closing, so it is exactly the wait that point 1 of 'No circle' (design section 9) rules out. Nobody writes it today. Repair: look for any pg_advisory_xact_lock text behind the talk keys, or name it under 'Not seen'.",
+        "test": "data/t041-s6a1b-opus-r1/scan.test.ts, 'behind raw A shared', 'behind raw P shared'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1923",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 641,
+        "title": "A false alarm waits for the next slices: an SQL constant between two functions counts as a write of the function above it",
+        "evidence": "[missing context] With const MARK = \"UPDATE talk_requests SET ...\" placed between early() and askWithinKeys() and used by nobody, the scan reports the POST route: 'the talk keys after a row lock or a write'. A segment runs to the next function, so the text of the constant belongs to early(), which the route calls before the keys. The list 'Reported although it may be right' in the comment does not name it. No alarm in the code of today. It matters because the designer's prototype keeps such a statement in a constant (EXPIRE in requests.ts), and because the danger of a false alarm is that somebody loosens the rule. Until then: put such constants at the top of the file, before the first function. One word in the comment is enough.",
+        "test": "data/t041-s6a1b-opus-r1/scan.test.ts, 'FALSE ALARM?'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1883",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/talk-asking-migration.test.ts",
+        "line": 1,
+        "title": "Half fixed: the scan parts now have tests, the sentence 'no other table is locked' of migration 031 still has none",
+        "evidence": "[ordinary mistake] The scan parts have their tests in lock-sites.talk.test.ts. The second half of the finding is untouched: with LOCK TABLE calls IN ACCESS EXCLUSIVE MODE added behind the first LOCK TABLE of 031, all 20 tests of talk-asking-migration.test.ts and talk-schema.test.ts stay green. The commit eb427a61 names 1881 to 1885 as repaired, and the text of the slice does not say that this half is left out. The sentence itself is true today.",
+        "test": "add the second LOCK TABLE to a copy of migrations/031_talk_asking.sql and run the two test files",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1881",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 682,
+        "title": "Keys of another kind behind the talk keys, and pair keys of other people",
+        "evidence": "[ordinary mistake] Each helper behind the talk keys is reported in the real route, also through keyedActiveFriendship and lockCall, and so are talk keys for other people than the pair keys. What is left, keys written as SQL in shared mode, is 1922.",
+        "test": "data/t041-s6a1b-opus-r1/scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1882",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 77,
+        "title": "SQL in a constant of the file, and the key shape with lock_seq in shared mode",
+        "evidence": "[ordinary mistake] Reported now, and the comment names what stays unseen.",
+        "test": "lock-sites.talk.test.ts; data/t041-s6a1b-opus-r1/scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1884",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 68,
+        "title": "False alarms for a trailing comma, people[0] and a!",
+        "evidence": "[ordinary mistake] None of the three is reported any more; two creates in transactions of their own are named in the comment.",
+        "test": "lock-sites.talk.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1885",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/logging.ts",
+        "line": 19,
+        "title": "The comment 'The last one' pointed at the wrong word",
+        "evidence": "[ordinary mistake] The comment names call_must_end_failed now.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1901",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 247,
+        "title": "The limits were tested only in their simplest form",
+        "evidence": "[ordinary mistake] Cases for held, overdue and ended requests among the five, for all five withdrawn endings and for the other person's overdue request are there and pass. Judged by reading and by the green run; I did not repeat the old faults.",
+        "test": "talk/facts.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 236,
+        "title": "No test for a bar with an end or of the other kind, a run-out sign-in, the minute of quiet hours",
+        "evidence": "[ordinary mistake] The cases are there and pass. Judged by reading and by the green run; I did not repeat the old faults.",
+        "test": "talk/facts.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 281,
+        "title": "The log word of a refusal was not checked with real rows",
+        "evidence": "[ordinary mistake] Five cases with real rows check the log word and pass. Judged by reading and by the green run; I did not repeat the old faults.",
+        "test": "talk/facts.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
