@@ -1,0 +1,132 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 4 failed) 16440ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 262ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 632ms
+     ✓ stores `expired` at a block for a request whose time is over 171ms
+     ✓ stores `expired` at a closing for a request whose time is over 186ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 608ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 202ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 322ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 388ms
+     ✓ a block waits for a held row, takes the rows by id and reaches the call after them 297ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 247ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 176ms
+     ✓ a block behind a decline leaves its end and tells nothing more 172ms
+     × a block behind a sweep leaves its end and tells nothing more 193ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 193ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 230ms
+     × a closing behind a sweep leaves its end and tells nothing more 411ms
+     ✓ a block before a cancel ends the request, which the other then finds ended 398ms
+     ✓ a block before a decline ends the request, which the other then finds ended 384ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 390ms
+     ✓ a closing before a cancel ends the request, which the other then finds ended 436ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 554ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 436ms
+     × a block of C and a create to B wait for one row, the create first 288ms
+     ✓ a block of C and a create to B wait for one row, the ender first 378ms
+     × a closing of C and a create to B wait for one row, the create first 380ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 389ms
+     ✓ a block behind a create of the same two ends the new request too 342ms
+     ✓ a closing behind a create of the same two ends the new request too 482ms
+     ✓ a block ends the call and the requests in one transaction 228ms
+     ✓ a closing ends the call and the requests in one transaction 294ms
+     ✓ counts a deadlock made on purpose 1025ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 745ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2355ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 448ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a sweep leaves its end and tells nothing more
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/talk/block-closing.test.ts:238:34
+    236|     await key.release();
+    237|     await writing.promise;
+    238|     expect(await ending.promise).toBe(ender.done);
+       |                                  ^
+    239|     expect(await statusOf(id)).toEqual([status]);
+    240|     await expect.poll(() => told(id)).toEqual(ids(a!, b!));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a sweep leaves its end and tells nothing more
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ src/talk/block-closing.test.ts:238:34
+    236|     await key.release();
+    237|     await writing.promise;
+    238|     expect(await ending.promise).toBe(ender.done);
+       |                                  ^
+    239|     expect(await statusOf(id)).toEqual([status]);
+    240|     await expect.poll(() => told(id)).toEqual(ids(a!, b!));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the create first
+AssertionError: expected [ 201, 500 ] to deeply equal [ 201, 204 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   204,
++   500,
+  ]
+
+ ❯ src/talk/block-closing.test.ts:282:66
+    280|         .toEqual([["transactionid"], ["tuple"]]);
+    281|       await holder.release();
+    282|       expect([await first.promise, await second.promise].sort()).toEqu…
+       |                                                                  ^
+    283|       expect(await statusOf(old)).toEqual(["expired"]);
+    284|       expect(deadlocks).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the create first
+AssertionError: expected [ 201, 500 ] to deeply equal [ 201, 201 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   201,
++   500,
+  ]
+
+ ❯ src/talk/block-closing.test.ts:282:66
+    280|         .toEqual([["transactionid"], ["tuple"]]);
+    281|       await holder.release();
+    282|       expect([await first.promise, await second.promise].sort()).toEqu…
+       |                                                                  ^
+    283|       expect(await statusOf(old)).toEqual(["expired"]);
+    284|       expect(deadlocks).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 30 passed (34)
+   Start at  15:29:55
+   Duration  17.01s (tests 97%, transform 2%, import 1%)
+

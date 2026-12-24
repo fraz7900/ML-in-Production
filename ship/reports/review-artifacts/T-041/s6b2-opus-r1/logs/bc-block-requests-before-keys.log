@@ -1,0 +1,147 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 10 failed) 18426ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 407ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 506ms
+     ✓ stores `expired` at a block for a request whose time is over 292ms
+     ✓ stores `expired` at a closing for a request whose time is over 292ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 595ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 164ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 163ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 146ms
+     ✓ a block waits for a held row, takes the rows by id and reaches the call after them 155ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 188ms
+     × a block behind a cancel leaves its end and tells nothing more 139ms
+     × a block behind a decline leaves its end and tells nothing more 183ms
+     ✓ a block behind a sweep leaves its end and tells nothing more 278ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 193ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 168ms
+     ✓ a closing behind a sweep leaves its end and tells nothing more 175ms
+     × a block before a cancel ends the request, which the other then finds ended 1130ms
+     × a block before a decline ends the request, which the other then finds ended 1229ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 323ms
+     ✓ a closing before a cancel ends the request, which the other then finds ended 299ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 384ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 335ms
+     × a block of C and a create to B wait for one row, the create first 388ms
+     × a block of C and a create to B wait for one row, the ender first 321ms
+     × a closing of C and a create to B wait for one row, the create first 302ms
+     × a closing of C and a create to B wait for one row, the ender first 295ms
+     × a block behind a create of the same two ends the new request too 249ms
+     ✓ a closing behind a create of the same two ends the new request too 296ms
+     ✓ a block ends the call and the requests in one transaction 111ms
+     ✓ a closing ends the call and the requests in one transaction 165ms
+     ✓ counts a deadlock made on purpose 1019ms
+     × makes no circle and leaves nothing open in 20 mixed rounds with a block 1468ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 3467ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 315ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a cancel leaves its end and tells nothing more
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a decline leaves its end and tells nothing more
+AssertionError: expected [ 'transactionid' ] to deeply equal [ 'advisory' ]
+
+- Expected
++ Received
+
+  [
+-   "advisory",
++   "transactionid",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:235:34
+    233|     const ender = await end(by, b!, a!, as);
+    234|     const ending = await park(as, ender.start);
+    235|     expect(await waitingFor(as)).toEqual([waits]);
+       |                                  ^
+    236|     await key.release();
+    237|     await writing.promise;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a cancel ends the request, which the other then finds ended
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a decline ends the request, which the other then finds ended
+AssertionError: expected 500 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 500
+
+ ❯ src/talk/block-closing.test.ts:260:37
+    258|       await key.release();
+    259|       // A closed account's own action finds no sign-in any more.
+    260|       expect(await writing.promise).toBe(by === "closing" && writer ==…
+       |                                     ^
+    261|     }
+    262|     expect(await ending.promise).toBe(ender.done);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the create first
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the create first
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the ender first
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ src/talk/block-closing.test.ts:284:25
+    282|       expect([await first.promise, await second.promise].sort()).toEqu…
+    283|       expect(await statusOf(old)).toEqual(["expired"]);
+    284|       expect(deadlocks).toBe(0);
+       |                         ^
+    285|     });
+    286|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too
+AssertionError: expected [ 'tuple' ] to deeply equal [ 'advisory' ]
+
+- Expected
++ Received
+
+  [
+-   "advisory",
++   "tuple",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:295:36
+    293|     const creating = await park(asks, () => ask(asks, a!, b!));
+    294|     const ending = await park(ends, ender.start);
+    295|     expect(await waitingFor(ends)).toEqual(["advisory"]);
+       |                                    ^
+    296|     await holder.release();
+    297|     const made = await creating.promise;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a block
+AssertionError: expected [ 200, 409 ] to include 500
+ ❯ src/talk/block-closing.test.ts:355:26
+    353|       ]);
+    354|       expect(ended).toBe(ender.done);
+    355|       expect([200, 409]).toContain(cancelled);
+       |                          ^
+    356|       expect([200, 409]).toContain(declined);
+    357|       expect([200, 503]).toContain(hungUp);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 24 passed (34)
+   Start at  15:30:26
+   Duration  19.03s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,20 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/reads.test.ts (33 tests) 10676ms
+   ✓ reading practice requests (requires compose) (33)
+     ✓ lets the asker read the same as after no answer when B is in a call 692ms
+     ✓ lets the asker read the same as after no answer when B does not receive calls 627ms
+     ✓ lets the asker read the same as after no answer when B has quiet hours 482ms
+     ✓ lets the asker read the same as after no answer when B is barred 529ms
+     ✓ lets the asker read the same as after no answer when B has no confirmed email 392ms
+     ✓ lets the asker read the same as after no answer when B has five open requests 785ms
+     ✓ lets the asker read the same as after no answer when A blocked B's old, closed account 684ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  15:31:35
+   Duration  11.25s (tests 96%, transform 3%, import 2%)
+

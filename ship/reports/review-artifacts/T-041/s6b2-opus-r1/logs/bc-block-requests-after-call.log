@@ -1,0 +1,68 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 1 failed) 15235ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 292ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 398ms
+     ✓ stores `expired` at a block for a request whose time is over 128ms
+     ✓ stores `expired` at a closing for a request whose time is over 279ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 604ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 127ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 121ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 156ms
+     × a block waits for a held row, takes the rows by id and reaches the call after them 187ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 143ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 278ms
+     ✓ a block behind a decline leaves its end and tells nothing more 292ms
+     ✓ a block behind a sweep leaves its end and tells nothing more 230ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 307ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 297ms
+     ✓ a closing behind a sweep leaves its end and tells nothing more 300ms
+     ✓ a block before a cancel ends the request, which the other then finds ended 278ms
+     ✓ a block before a decline ends the request, which the other then finds ended 335ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 245ms
+     ✓ a closing before a cancel ends the request, which the other then finds ended 439ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 380ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 195ms
+     ✓ a block of C and a create to B wait for one row, the create first 188ms
+     ✓ a block of C and a create to B wait for one row, the ender first 223ms
+     ✓ a closing of C and a create to B wait for one row, the create first 175ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 157ms
+     ✓ a block behind a create of the same two ends the new request too 200ms
+     ✓ a closing behind a create of the same two ends the new request too 246ms
+     ✓ a block ends the call and the requests in one transaction 114ms
+     ✓ a closing ends the call and the requests in one transaction 208ms
+     ✓ counts a deadlock made on purpose 1072ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 1520ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 3322ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 181ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block waits for a held row, takes the rows by id and reaches the call after them
+AssertionError: promise rejected "error: could not obtain lock on row in re… { …(15) }" instead of resolving
+ ❯ src/talk/block-closing.test.ts:214:85
+    212|     // It holds no later row while it waits for an earlier one, nor th…
+    213|     await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UP…
+    214|     await expect(run("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOW…
+       |                                                                                     ^
+    215|     await holder.release();
+    216|     expect(await ending.promise).toBe(ender.done);
+
+Caused by: error: could not obtain lock on row in relation "calls"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/talk/block-closing.test.ts:214:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 109, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'heapam.c', routine: 'heap_lock_tuple' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  15:30:23
+   Duration  15.84s (tests 97%, transform 2%, import 1%)
+

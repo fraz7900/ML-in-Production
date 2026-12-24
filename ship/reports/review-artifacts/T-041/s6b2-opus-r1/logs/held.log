@@ -1,0 +1,45 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+closing 503 {"error":"internal"} 5016
+block, row held 3 s: 204  3030
+block, held request's row locked for good: 500 {"error":"internal"} 12012 events of other acts meanwhile { account: 'active', sessions: 1, blocks: 0, line: 0 }
+status after pending { account: 'active', sessions: 1, blocks: 0, line: 0 }
+poison block 500 {"error":"internal"} pending { account: 'active', sessions: 1, blocks: 0, line: 0 }
+poison closing 500 {"error":"internal"} pending { account: 'active', sessions: 1, blocks: 0, line: 0 }
+ ❯ ../../../../data/t041-s6b2-opus-r1/held.probe.test.ts (4 tests | 1 failed) 27907ms
+   ❯ a held row (4)
+     × closing: 503 after its 5 s, nothing stored, and it works afterwards 10137ms
+     ✓ block: how long, what the blocker reads, and whether it is stored 15162ms
+     ✓ a row the contract refuses (kind `open`): block and closing 83ms
+     ✓ a new account on the same phone: no requests, counts over the line, none over the other's line 370ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b2-opus-r1/held.probe.test.ts > a held row > closing: 503 after its 5 s, nothing stored, and it works afterwards
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ ../../../../data/t041-s6b2-opus-r1/held.probe.test.ts:44:40
+     42|     });
+     43|     expect([await statusOf(suite, id), await counts(gone!.accountId, o…
+     44|     expect((await close()).statusCode).toBe(201);
+       |                                        ^
+     45|     expect(await statusOf(suite, id)).toBe("withdrawn_closed");
+     46|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  15:25:33
+   Duration  28.50s (tests 98%, transform 1%, import 1%)
+

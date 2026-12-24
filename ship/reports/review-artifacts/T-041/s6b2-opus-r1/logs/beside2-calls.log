@@ -1,0 +1,29 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/calls-closing.test.ts (16 tests) 20348ms
+   ✓ T-041 S5c3 the closing of an account ends its call (requires compose) (16)
+     ✓ ends a ringing friend call, by the caller as that person's own act, told to the other person only 1300ms
+     ✓ ends a ringing friend call, by the callee as that person's own act, told to the other person only 1099ms
+     ✓ ends an accepted friend call, by the caller as that person's own act, told to the other person only 1187ms
+     ✓ ends an accepted friend call, by the callee as that person's own act, told to the other person only 1102ms
+     ✓ ends a practice call, by the caller as that person's own act, told to the other person only 895ms
+     ✓ ends a practice call, by the callee as that person's own act, told to the other person only 809ms
+     ✓ expires a ring that ran out, and pushes no missed call to a closed callee 1222ms
+     ✓ pushes one missed call to the callee of a closed caller whose ring ran out 983ms
+     ✓ pushes no missed call to a closed callee when the sweep expires the held row later 898ms
+     ✓ still pushes a missed call exactly once when nobody is closed 706ms
+     ✓ still pushes the missed call to a suspended callee 739ms
+     ✓ pushes the missed call while the requests' pool is used up, and none to a closed callee 2205ms
+     ✓ takes the call's row only after the friend requests are ended 1218ms
+     ✓ does not wait for a held call row, and the loop ends that call 900ms
+     ✓ leaves the call as it was when the handle of the new account is taken 993ms
+     ✓ leaves the call as it was, and tells nobody, when the commit fails after the call was ended 997ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  15:33:04
+   Duration  20.98s (tests 97%, transform 2%, import 1%)
+

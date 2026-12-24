@@ -1,0 +1,108 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 3 failed) 68538ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 368ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 384ms
+     ✓ stores `expired` at a block for a request whose time is over 120ms
+     ✓ stores `expired` at a closing for a request whose time is over 212ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 481ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 306ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 313ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 399ms
+     ✓ a block waits for a held row, takes the rows by id and reaches the call after them 286ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 383ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 250ms
+     ✓ a block behind a decline leaves its end and tells nothing more 312ms
+     ✓ a block behind a sweep leaves its end and tells nothing more 184ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 5217ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 271ms
+     × a closing behind a sweep leaves its end and tells nothing more 15212ms
+     ✓ a block before a cancel ends the request, which the other then finds ended 318ms
+     ✓ a block before a decline ends the request, which the other then finds ended 418ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 217ms
+     × a closing before a cancel ends the request, which the other then finds ended 10190ms
+     × a closing before a decline ends the request, which the other then finds ended 10203ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 10186ms
+     ✓ a block of C and a create to B wait for one row, the create first 431ms
+     ✓ a block of C and a create to B wait for one row, the ender first 401ms
+     ✓ a closing of C and a create to B wait for one row, the create first 452ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 481ms
+     ✓ a block behind a create of the same two ends the new request too 395ms
+     ✓ a closing behind a create of the same two ends the new request too 479ms
+     ✓ a block ends the call and the requests in one transaction 192ms
+     ✓ a closing ends the call and the requests in one transaction 222ms
+     ✓ counts a deadlock made on purpose 1891ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 2884ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2335ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 93ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a sweep leaves its end and tells nothing more
+Error: timed out after 10000 ms waiting for closing waits
+{"app":"t029_slow_writer_suite_4vuv8ps6k67l_dkiuzjiqkaq16","state":"active","wait":"Lock","blockers":"{147497,147498}","query":"WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now),\n  "}
+{"app":"t029_closing_suite_j07pfnxxf2bua1igrfiffwso16","state":"active","wait":"Lock","blockers":"{147499}","query":"SELECT pg_advisory_xact_lock(0, 0)"}
+{"app":"t029_holder_suite_4vuv8ps6k67l_dkiuzjiqkaq16","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(777)"}
+{"app":"t029_slow_writer_suite_gt7lxaprq1scm8u72klej1rb15","state":"active","wait":"Lock","blockers":"{147497}","query":"UPDATE talk_requests SET status = $2,\n    closed_at = GREATE"}
+{"app":"t029_closing_suite_gt7lxaprq1scm8u72klej1rb15","state":"active","wait":"Lock","blockers":"{147498}","query":"SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHER"}
+{"app":"t029_closing_suite_4vuv8ps6k67l_dkiuzjiqkaq16","state":"active","wait":"Lock","blockers":"{147499,147494}","query":"SELECT pg_advisory_xact_lock(0, 0)"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ park src/talk/block-closing.test.ts:116:5
+ ❯ src/talk/block-closing.test.ts:234:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/talk/block-closing.test.ts:260:37
+    258|       await key.release();
+    259|       // A closed account's own action finds no sign-in any more.
+    260|       expect(await writing.promise).toBe(by === "closing" && writer ==…
+       |                                     ^
+    261|     }
+    262|     expect(await ending.promise).toBe(ender.done);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a decline ends the request, which the other then finds ended
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ src/talk/block-closing.test.ts:260:37
+    258|       await key.release();
+    259|       // A closed account's own action finds no sign-in any more.
+    260|       expect(await writing.promise).toBe(by === "closing" && writer ==…
+       |                                     ^
+    261|     }
+    262|     expect(await ending.promise).toBe(ender.done);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 31 passed (34)
+   Start at  15:28:20
+   Duration  69.18s (tests 99%, transform 1%)
+

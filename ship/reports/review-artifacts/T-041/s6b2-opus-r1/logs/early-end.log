@@ -1,0 +1,20 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/end.test.ts (29 tests) 8679ms
+   ✓ how a practice request ends without a call (requires compose) (29)
+     ✓ judges the time after the row is locked 1063ms
+     ✓ closes in one pass what is over or can no longer lead to a call 526ms
+     ✓ lets a create go on that waited for a cancel 424ms
+     ✓ lets a create go on that waited for a `not now` 485ms
+     ✓ lets a create go on that waited for the sweep 486ms
+     ✓ ends requests while the ring sweep fails, which is in the log with its own word 1164ms
+     ✓ ends rings while the sweep of requests fails, which is in the log with its own word 1371ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  15:34:16
+   Duration  9.28s (tests 94%, transform 3%, import 2%)
+

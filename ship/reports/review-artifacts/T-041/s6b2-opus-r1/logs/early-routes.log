@@ -1,0 +1,20 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/routes.test.ts (30 tests) 18609ms
+   ✓ asking for a practice call (requires compose) (30)
+     ✓ lets two ask each other at once, twenty times, with one request each time 969ms
+     ✓ gives up after 2 s, writes nothing, and lets a later ask of the same person through 2173ms
+     ✓ has 2 s for all its waits together 2099ms
+     ✓ keeps only three creates of a server on a connection, and leaves the rest of the server free 2259ms
+     ✓ has three places for the whole server, also when the creates ask different people 2302ms
+     ✓ counts the 2 s from before the wait for a place 2343ms
+     ✓ lets a server shut down while creates wait, for a place or a lock 2161ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  15:34:26
+   Duration  19.19s (tests 97%, transform 2%, import 1%)
+

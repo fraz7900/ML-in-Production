@@ -1,0 +1,18 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+two blocks wait for [ 'advisory', 'transactionid' ]
+while a block waits: loops 9 ms, call accepted | A asks D 409 | C asks D 201 | run-out row of C expired
+closing A, closing B, B blocks A, B asks C meanwhile: 201 201 204 201 withdrawn_closed 1
+rounds: {"decline 409":32,"block ab 204":26,"cancel 409":28,"block ba 204":40,"closing 201":40,"create 201":38,"block ac 204":40,"create 401":3,"create 409":79,"cancel 200":7,"block ab 401":14,"decline 401":4,"cancel 401":5,"decline 200":4} deadlocks 0
+ ✓ ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts (4 tests) 7216ms
+   ✓ orders (4)
+     ✓ everything at once, 40 rounds 5511ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:27:15
+   Duration  8.15s (tests 90%, transform 6%, import 4%)
+

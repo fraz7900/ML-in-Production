@@ -1,0 +1,17 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+block, row held 3 s: 204  3014
+block, held request's row locked for good: 500 {"error":"internal"} 12015 events of other acts meanwhile { account: 'active', sessions: 1, blocks: 0, line: 0 }
+status after pending { account: 'active', sessions: 1, blocks: 0, line: 0 }
+ ✓ ../../../../data/t041-s6b2-opus-r1/held.probe.test.ts (4 tests | 3 skipped) 16923ms
+   ✓ a held row (4)
+     ✓ block: how long, what the blocker reads, and whether it is stored 15220ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  15:34:07
+   Duration  17.49s (tests 97%, transform 2%, import 1%)
+

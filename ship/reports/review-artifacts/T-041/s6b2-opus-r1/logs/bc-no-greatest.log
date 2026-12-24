@@ -1,0 +1,19 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/block-closing.test.ts (34 tests) 13293ms
+   ✓ a block and a closed account end open requests (requires compose) (34)
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 378ms
+     ✓ a block of C and a create to B wait for one row, the create first 408ms
+     ✓ a closing behind a create of the same two ends the new request too 369ms
+     ✓ counts a deadlock made on purpose 1079ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 2037ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2247ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  15:30:12
+   Duration  13.90s (tests 96%, transform 2%, import 1%)
+

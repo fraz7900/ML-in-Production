@@ -1,0 +1,29 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/end.test.ts (29 tests) 15257ms
+   ✓ how a practice request ends without a call (requires compose) (29)
+     ✓ decline stores the end, tells both once, and answers its own repeat again 304ms
+     ✓ cancel stores the end, tells both once, and answers its own repeat again 312ms
+     ✓ allows thirty actions in a minute 375ms
+     ✓ judges the time after the row is locked 1128ms
+     ✓ lets one of `not now` and cancel end a request that both want to end 384ms
+     ✓ lets the asker read `not now` and no answer alike, except for the time 336ms
+     ✓ closes in one pass what is over or can no longer lead to a call 1091ms
+     ✓ closes at most 100 in one pass 303ms
+     ✓ does not wait for a row that somebody holds, and takes it a pass later 303ms
+     ✓ skips a row that a cancel is writing 584ms
+     ✓ makes an action wait for the sweep that is writing its row, and refuses it then 317ms
+     ✓ lets a create go on that waited for a cancel 603ms
+     ✓ lets a create go on that waited for a `not now` 612ms
+     ✓ lets a create go on that waited for the sweep 516ms
+     ✓ ends requests while the ring sweep fails, which is in the log with its own word 1114ms
+     ✓ ends rings while the sweep of requests fails, which is in the log with its own word 1503ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  15:33:04
+   Duration  15.89s (tests 96%, transform 2%, import 1%)
+

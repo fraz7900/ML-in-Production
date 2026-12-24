@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "def77333db4424a3b538d5de87d04c128e03a577",
+  "base": "b4c1f5dc2e5db60243f167ee06441cc941595c8b",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "8f0fb1dd-6a59-4e8c-9d64-dc4d59dc4bbd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/view.ts"
+  ],
+  "written_at": "2026-12-24T20:37:34.674366+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6b2, b4c1f5dc..def77333: no BLOCKER, no MAJOR, 5 MINOR findings (F-T-041-2041 to 2045; four new, one pre-existing). Locks: no circle in the forced orders (two blocks the other way round, a closing beside the other person's closing, block, create and a friend's ring, a waiting block beside the sweep, the ring sweep and the 3-second loop) nor in 40 mixed rounds with 9 HTTP calls and 3 loops each: no 40P01, no 500, nothing left open, each person told at most once. A row that stays locked: the closing answers 503 after 5.0 s and stores nothing; a block waits as long as the row is held (3 s: 204), and at 12 s answers 500 with nothing stored, as before this slice (2044). Real sockets: the asker gets the same frame and reads the same, with the same length, after `not now`, a block and a closing, shown or held; the person asked by a held one gets nothing; the closed account gets nothing. The 204 is 0.4 to 0.5 ms slower at the median with an open request (8.6 against 8.1 ms, quartiles 4 ms apart), the same for shown and held; the statement before this slice showed 0 to 0.6 ms, so there is no clear new difference. A new account has no requests, and both daily limits go over the line of the asker only. A rolled-back block or closing tells nobody. Of 17 single faults of my own the slice's test file notices 10; the 7 others are in 2042 and 2043.",
+    "findings": [
+      {
+        "id": "F-T-041-2041",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/end.ts",
+        "line": 70,
+        "title": "One open request that the contract refuses makes a block and a closing impossible",
+        "evidence": "[ordinary mistake] endTalkRequestsBetween and endTalkRequestsOf build the event inside the transaction, and talkView calls TalkRequest.parse. If it refuses the row, the ZodError rolls the block or the closing back: 500, no block stored, the account stays open. With one pending row of kind `open` (allowed by migration 026, refused by the contract) both answered 500. The statement before this slice did not parse: the same block answered 204 and was stored. It would not pass by itself, because the sweep fails on the same row (F-T-041-2027), so the row stays pending. Nobody can write such a row today, therefore MINOR; it becomes possible when `open` comes, or when a prompt or language is taken out of the contract while requests are open. For a block this weighs more than for the sweep: it is a safety action.",
+        "test": "data/t041-s6b2-opus-r1/held.probe.test.ts (third test), logs/held.log; with the earlier statement: logs/poison-old.log. Fix together with 2027, at the latest with kind `open`: build the event for each row in its own try, log a fixed word, and keep the end.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2042",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 125,
+        "title": "The twin test for block, closing and `not now` wipes out the times (F-T-041-2022 again)",
+        "evidence": "[ordinary mistake] `bare` puts the word time in the place of every time, and the events are compared by status only. If a request ended by a block, or by a closing, read 5 s shorter than a declined one, the asker could tell them apart, and all 34 tests stay green (each fault run alone; end.test.ts is green for the block, reads.test.ts for the closing). The code is right: over real sockets and in the read afterwards the length is 60 s for every ending.",
+        "test": "Faults block-looks-shorter and closing-looks-shorter in data/t041-s6b2-opus-r1/vitest.config.ts, logs/alone-*.log; sockets.probe.test.ts compares the length. Fix: put expiresAt minus createdAt in the place of the times, as reads.test.ts does, and compare the request in the event too. One helper for the three files would stop the slip from coming back.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2043",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 308,
+        "title": "Five more faults leave the tests of this slice green",
+        "evidence": "[ordinary mistake] (1) A block and a closing that tell before the COMMIT: block-closing, end, routes and calls-closing tests all green; if the transaction then rolled back, both people would read `closed` for a request that is still open. The author's fault `requests in a transaction of their own` is another one. (2) closed_at set to created_at: nothing reads the end time; the deletion of S6f counts from it. (3) `expired` judged by now(), the start of the transaction, instead of the time after the wait: only the stored word is wrong. (4) The closing takes talk requests before friend requests, against the order in design section 9; I found no circle through it, the account key keeps the others out. (5) Without GREATEST: matters only if the clock goes back. The code is right in all five.",
+        "test": "Faults block-and-closing-tell-early, wrong-end-time, time-of-the-start, closing-talk-before-friends, no-greatest; logs/bc-*.log, logs/early-*.log. rollback.probe.test.ts (first test) notices (1). Fix for (1): a trigger that refuses the UPDATE of the call, then expect 500, the request pending and no event; for (2): one look at closed_at in the first two tests.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2044",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 59,
+        "title": "A block behind a request row that stays locked answers 500 after 12 s and is not stored",
+        "evidence": "[missing context] Row held for 3 s: 204 after 3.0 s. Row held on: 500 `internal` after 12.0 s, no block, the request still pending; a second try after the release gives 204. The blocker is told nothing wrong, but a block of a person whose request they were never shown can fail for a reason they cannot see. The call row just below is skipped for exactly this reason (`The block is stored all the same`, T-041 S5c2). The statement before this slice waited in the same way (same times measured), and the design wants the wait. Today no holder keeps a request row for more than about 2 s (a create). The accept of S6c1 will keep it while its INSERT waits for another call, but it holds the pair key too, so a block of these two would wait there first.",
+        "test": "data/t041-s6b2-opus-r1/held.probe.test.ts (second test), logs/held.log and logs/block-old.log. To decide with S6c1, when the longest hold is known: a short limit for the wait and one more try, or leave the row to the sweep, which would then have to end requests of a blocked pair. Until then a line in the README is enough.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2045",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 34,
+        "title": "The test key 777 belongs to the whole database: two runs of this file at once fail on right code",
+        "evidence": "[ordinary mistake] A parked closing holds the key (0, 0) and waits for 777. If another run of the same file holds 777 and its own closing waits for (0, 0), neither moves until a limit is reached. Two runs side by side on unchanged code: one failure in each (`a closing before a decline`, `a closing before a cancel`: 200 instead of 401 and 409). That happens when two worktrees test on this machine at the same time, since all use one test database. Within one run it does no harm: three rounds beside end.test.ts, routes.test.ts and calls-closing.test.ts were green, as these do not combine 777 with a closing.",
+        "test": "data/t041-s6b2-opus-r1/logs/twin1.log and twin2.log; the good rounds: logs/beside*.log. Fix: a key of the suite's own, for example pg_advisory_xact_lock(777, hashtext(current_schema())) in the trigger and in holdKey.",
+        "decision": null
+      }
+    ]
+  }
+}

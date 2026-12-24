@@ -1,0 +1,86 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+two blocks wait for [ 'advisory', 'transactionid' ]
+while a block waits: loops 6 ms, call accepted | A asks D 409 | C asks D 201 | run-out row of C expired
+rounds: {"decline 409":31,"block ba 204":40,"cancel 409":30,"block ac 204":39,"create 201":38,"block ab 204":25,"closing 201":40,"create 409":80,"decline 200":6,"block ab 401":15,"create 401":2,"cancel 200":5,"block ac 401":1,"cancel 401":5,"decline 401":3} deadlocks 0
+ ❯ ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts (4 tests | 1 failed) 78431ms
+   ❯ orders (4)
+     ✓ two blocks the other way round, the first behind a held row 197ms
+     ✓ a block that waits for a request holds up neither the loops nor other people, and the two sweeps pass it 99ms
+     × a closing that waits: the other person's block, their create, two closings of the two 3700ms
+     ✓ everything at once, 40 rounds 12425ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts > orders
+HookTimeoutError: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts:37:3
+     35|   });
+     36|   beforeEach(() => { events = []; });
+     37|   afterAll(async () => { await on?.close(); await suite?.close(); vi.r…
+       |   ^
+     38|
+     39|   const services = () => ({ pool: on.pool, delivery: new Delivery(unde…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts > orders > a closing that waits: the other person's block, their create, two closings of the two
+Error: never 1 waits: []
+ ❯ until ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts:44:11
+     42|   async function until(count: number) {
+     43|     for (let i = 0; i < 300; i++) { if ((await waiting()).length >= co…
+     44|     throw new Error(`never ${count} waits: ${JSON.stringify(await wait…
+       |           ^
+     45|   }
+     46|   async function hold(sql: string, args: unknown[]) {
+ ❯ ../../../../data/t041-s6b2-opus-r1/races.probe.test.ts:98:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+error: terminating connection due to idle-in-transaction timeout
+ ❯ parseErrorMessage ../../node_modules/pg-protocol/dist/parser.js:306:11
+ ❯ Parser.handlePacket ../../node_modules/pg-protocol/dist/parser.js:143:27
+ ❯ Parser.parse ../../node_modules/pg-protocol/dist/parser.js:37:38
+ ❯ Socket.<anonymous> ../../node_modules/pg-protocol/dist/index.js:12:42
+ ❯ Socket.emit ../../node:events:514:28
+ ❯ addChunk ../../node:internal/streams/readable:568:12
+ ❯ readableAddChunkPushByteMode ../../node:internal/streams/readable:519:3
+ ❯ Readable.push ../../node:internal/streams/readable:399:5
+ ❯ TCP.onStreamRead ../../node:internal/stream_base_commons:189:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 122, severity: 'FATAL', code: '25P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "../../../../data/t041-s6b2-opus-r1/races.probe.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper ../../node:events:639:12
+ ❯ Connection.emit ../../node:events:514:28
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit ../../node:events:514:28
+ ❯ TCP.<anonymous> ../../node:net:362:12
+
+This error originated in "../../../../data/t041-s6b2-opus-r1/races.probe.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+     Errors  2 errors
+   Start at  15:25:33
+   Duration  79.04s (tests 99%)
+

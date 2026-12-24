@@ -1,0 +1,17 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+old-block old rows 0 none: 150 median 9.67 p25 7.77 p75 10.60 | shown: 150 median 10.22 p25 8.10 p75 11.16 | held: 150 median 10.04 p25 8.18 p75 11.03
+old-block old rows 30000 none: 150 median 8.40 p25 6.09 p75 10.41 | shown: 150 median 8.79 p25 6.46 p75 10.84 | held: 150 median 8.40 p25 6.41 p75 10.89
+ ✓ ../../../../data/t041-s6b2-opus-r1/timing.probe.test.ts (2 tests) 17747ms
+   ✓ the time of a block (2)
+     ✓ none, shown and held, beside 0 old requests 7119ms
+     ✓ none, shown and held, beside 30000 old requests 9682ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:27:50
+   Duration  18.37s (tests 97%, transform 2%, import 1%)
+

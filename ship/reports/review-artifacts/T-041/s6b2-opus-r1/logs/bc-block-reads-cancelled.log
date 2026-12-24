@@ -1,0 +1,108 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 3 failed) 68223ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 279ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 418ms
+     ✓ stores `expired` at a block for a request whose time is over 116ms
+     ✓ stores `expired` at a closing for a request whose time is over 210ms
+     × lets the asker read a block, a closing and `not now` alike, except for the time 380ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 184ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 315ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 392ms
+     ✓ a block waits for a held row, takes the rows by id and reaches the call after them 218ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 303ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 306ms
+     ✓ a block behind a decline leaves its end and tells nothing more 315ms
+     ✓ a block behind a sweep leaves its end and tells nothing more 187ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 369ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 5311ms
+     ✓ a closing behind a sweep leaves its end and tells nothing more 15391ms
+     ✓ a block before a cancel ends the request, which the other then finds ended 344ms
+     ✓ a block before a decline ends the request, which the other then finds ended 318ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 175ms
+     × a closing before a cancel ends the request, which the other then finds ended 10360ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 10165ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 10248ms
+     ✓ a block of C and a create to B wait for one row, the create first 501ms
+     ✓ a block of C and a create to B wait for one row, the ender first 394ms
+     ✓ a closing of C and a create to B wait for one row, the create first 420ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 684ms
+     ✓ a block behind a create of the same two ends the new request too 412ms
+     ✓ a closing behind a create of the same two ends the new request too 497ms
+     ✓ a block ends the call and the requests in one transaction 145ms
+     ✓ a closing ends the call and the requests in one transaction 106ms
+     × counts a deadlock made on purpose 1021ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 2480ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2921ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 212ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > lets the asker read a block, a closing and `not now` alike, except for the time
+AssertionError: expected [ …(5) ] to deeply equal [ …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++   "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"cancelled\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"items\\\":[]}\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"state\\\":\\\"ready\\\"}\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"{\\\"error\\\":\\\"conflict\\\"}\"]",
+-   "closed",
++   "cancelled",
+  ]
+
+ ❯ src/talk/block-closing.test.ts:177:47
+    175|     };
+    176|     const notNow = await read((_, b, id) => act(b, id, "decline"));
+    177|     expect(await read((a, b) => block(b, a))).toEqual(notNow);
+       |                                               ^
+    178|     expect(await read(async (_, b) => (await closing(b))())).toEqual(n…
+    179|     expect(notNow.at(-1)).toBe("closed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/talk/block-closing.test.ts:260:37
+    258|       await key.release();
+    259|       // A closed account's own action finds no sign-in any more.
+    260|       expect(await writing.promise).toBe(by === "closing" && writer ==…
+       |                                     ^
+    261|     }
+    262|     expect(await ending.promise).toBe(ender.done);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > counts a deadlock made on purpose
+error: deadlock detected
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/talk/block-closing.test.ts:325:7
+    323|     try {
+    324|       for (const client of [one, two]) await client.query("BEGIN");
+    325|       await lock(one, 1);
+       |       ^
+    326|       await lock(two, 2);
+    327|       expect((await Promise.allSettled([lock(one, 2), lock(two, 1)])).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 31 passed (34)
+   Start at  15:28:20
+   Duration  68.86s (tests 99%, transform 1%)
+

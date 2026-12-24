@@ -1,0 +1,18 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+rolled back: 500 500 pending []
+loop beside a waiting block: 282 ms 204 {"state":"ended","end_kind":"blocked"}
+ring beside a waiting closing: 201 404 withdrawn_closed live calls 0
+ ✓ ../../../../data/t041-s6b2-opus-r1/rollback.probe.test.ts (3 tests) 2262ms
+   ✓ rolled back, and beside the loops (3)
+     ✓ the 3-second loop meets the call of a block that waits 373ms
+     ✓ a friend's ring to somebody whose closing waits 317ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:32:30
+   Duration  3.32s (tests 70%, transform 19%, import 11%)
+

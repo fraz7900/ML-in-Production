@@ -1,0 +1,29 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/block-closing.test.ts (34 tests) 16532ms
+   ✓ a block and a closed account end open requests (requires compose) (34)
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 583ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 695ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 334ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 323ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 307ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 397ms
+     ✓ a closing behind a sweep leaves its end and tells nothing more 320ms
+     ✓ a closing before a cancel ends the request, which the other then finds ended 407ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 399ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 306ms
+     ✓ a block of C and a create to B wait for one row, the create first 389ms
+     ✓ a closing of C and a create to B wait for one row, the create first 501ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 320ms
+     ✓ counts a deadlock made on purpose 1025ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 1286ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2637ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  15:33:30
+   Duration  17.31s (tests 96%, transform 3%, import 1%)
+

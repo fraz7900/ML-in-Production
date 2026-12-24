@@ -1,0 +1,69 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/block-closing.test.ts (34 tests | 1 failed) 25924ms
+   ❯ a block and a closed account end open requests (requires compose) (34)
+     ✓ a block ends the open requests of the two, both ways, and nothing else 139ms
+     ✓ a closing ends the account's open requests and tells the others only, never of a held one to the person asked 210ms
+     ✓ stores `expired` at a block for a request whose time is over 93ms
+     ✓ stores `expired` at a closing for a request whose time is over 56ms
+     ✓ lets the asker read a block, a closing and `not now` alike, except for the time 357ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the asker 99ms
+     ✓ never shows or tells the person asked a held request that ends by a block by the person asked 122ms
+     ✓ never shows or tells the person asked a held request that ends by the closing of the asker 133ms
+     ✓ a block waits for a held row, takes the rows by id and reaches the call after them 149ms
+     ✓ a closing waits for a held row, takes the rows by id and reaches the call after them 121ms
+     ✓ a block behind a cancel leaves its end and tells nothing more 95ms
+     ✓ a block behind a decline leaves its end and tells nothing more 123ms
+     ✓ a block behind a sweep leaves its end and tells nothing more 108ms
+     ✓ a closing behind a cancel leaves its end and tells nothing more 126ms
+     ✓ a closing behind a decline leaves its end and tells nothing more 115ms
+     ✓ a closing behind a sweep leaves its end and tells nothing more 160ms
+     ✓ a block before a cancel ends the request, which the other then finds ended 187ms
+     ✓ a block before a decline ends the request, which the other then finds ended 156ms
+     ✓ a block before a sweep ends the request, which the other then finds ended 147ms
+     × a closing before a cancel ends the request, which the other then finds ended 5264ms
+     ✓ a closing before a decline ends the request, which the other then finds ended 5207ms
+     ✓ a closing before a sweep ends the request, which the other then finds ended 5440ms
+     ✓ a block of C and a create to B wait for one row, the create first 782ms
+     ✓ a block of C and a create to B wait for one row, the ender first 119ms
+     ✓ a closing of C and a create to B wait for one row, the create first 143ms
+     ✓ a closing of C and a create to B wait for one row, the ender first 158ms
+     ✓ a block behind a create of the same two ends the new request too 172ms
+     ✓ a closing behind a create of the same two ends the new request too 260ms
+     ✓ a block ends the call and the requests in one transaction 128ms
+     ✓ a closing ends the call and the requests in one transaction 183ms
+     ✓ counts a deadlock made on purpose 1027ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a block 777ms
+     ✓ makes no circle and leaves nothing open in 20 mixed rounds with a closing 2033ms
+     ✓ gives a request to nobody without a saved profile, so `used` needs no word for requests 180ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/talk/block-closing.test.ts:260:37
+    258|       await key.release();
+    259|       // A closed account's own action finds no sign-in any more.
+    260|       expect(await writing.promise).toBe(by === "closing" && writer ==…
+       |                                     ^
+    261|     }
+    262|     expect(await ending.promise).toBe(ender.done);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  15:35:05
+   Duration  26.54s (tests 98%, transform 1%, import 1%)
+

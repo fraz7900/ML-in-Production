@@ -1,0 +1,50 @@
+[MIXED_EXPORTS] Entry module "../../data/t041-s6b2-opus-r1/vitest.config.ts" is using named (including "FAULTS", "default") and default exports together. Consumers of your bundle will have to use `chunk.default` to access the default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+rolled back: 500 500 pending ["acct_RGi-qwhy4t-YV9Clzoluz01V talk.request.updated","acct_emLaG85NxV6zv_vOmAwh-4GK talk.request.updated","acct_RGi-qwhy4t-YV9Clzoluz01V talk.request.updated"]
+loop beside a waiting block: 274 ms 204 {"state":"ended","end_kind":"blocked"}
+ring beside a waiting closing: 201 404 withdrawn_closed live calls 0
+ ❯ ../../../../data/t041-s6b2-opus-r1/rollback.probe.test.ts (3 tests | 1 failed) 1776ms
+   ❯ rolled back, and beside the loops (3)
+     × a block and a closing whose call cannot be ended: nothing stored, nobody told 281ms
+     ✓ the 3-second loop meets the call of a block that waits 355ms
+     ✓ a friend's ring to somebody whose closing waits 156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6b2-opus-r1/rollback.probe.test.ts > rolled back, and beside the loops > a block and a closing whose call cannot be ended: nothing stored, nobody told
+AssertionError: expected [ 500, 500, 'pending', [ …(3) ] ] to deeply equal [ 500, 500, 'pending', [] ]
+
+- Expected
++ Received
+
+  [
+    500,
+    500,
+    "pending",
+-   [],
++   [
++     "acct_RGi-qwhy4t-YV9Clzoluz01V talk.request.updated",
++     "acct_emLaG85NxV6zv_vOmAwh-4GK talk.request.updated",
++     "acct_RGi-qwhy4t-YV9Clzoluz01V talk.request.updated",
++   ],
+  ]
+
+ ❯ ../../../../data/t041-s6b2-opus-r1/rollback.probe.test.ts:60:89
+     58|       await sleep(100);
+     59|       console.log("rolled back:", block.statusCode, closing.statusCode…
+     60|       expect([block.statusCode, closing.statusCode, await statusOf(sui…
+       |                                                                                         ^
+     61|     } finally { await suite.pool.query("DROP TRIGGER probe_refuse ON c…
+     62|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  15:35:02
+   Duration  2.67s (tests 70%, transform 18%, import 12%)
+
