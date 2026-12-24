@@ -1,0 +1,26 @@
+== scanNoJoin
+      Tests  1 failed | 42 passed (43)
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+AssertionError: expected [] to deeply equal [ Array(1) ]
+fault applied: scanNoJoin
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== scanNoTab
+      Tests  1 failed | 42 passed (43)
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1
+AssertionError: expected [] to deeply equal [ Array(1) ]
+fault applied: scanNoTab
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== scanNoCr
+      Tests  1 failed | 42 passed (43)
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1
+AssertionError: expected [] to deeply equal [ Array(1) ]
+fault applied: scanNoCr
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== scanNoBracket
+      Tests  3 failed | 40 passed (43)
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM c
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET
+ FAIL  src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_clea
+AssertionError: expected [] to deeply equal [ Array(1) ]
+fault applied: scanNoBracket
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯

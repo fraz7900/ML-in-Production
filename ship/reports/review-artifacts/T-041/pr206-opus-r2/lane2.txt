@@ -1,0 +1,24 @@
+== sweepMissing
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663)
+AssertionError: expected { …(21) } to match object { state: 'ended', end_kind: 'lost' }
+fault applied: sweepMissing
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== friendEndKind
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL)
+AssertionError: expected { …(21) } to deeply equal { …(21) }
+fault applied: friendEndKind
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== friendSwapped
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL)
+AssertionError: expected '{"id":"call_ltJ_mATKmqEIGaoHPW89D3gk"…' to be '{"id":"call_ltJ_mATKmqEIGaoHPW89D3gk"…' // Object.is equality
+fault applied: friendSwapped
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== friendRingEnd
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL)
+AssertionError: expected '{"id":"call_LuGTpEYNsbvH_zGzVGDROm-x"…' to be '{"id":"call_LuGTpEYNsbvH_zGzVGDROm-x"…' // Object.is equality
+fault applied: friendRingEnd
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

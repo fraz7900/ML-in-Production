@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "base": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9e1fa378-80ee-4b77-9a92-e398ccb7223b"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-24T04:31:53.701387+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS 3849048e..aa65f224. All nine prior MINOR findings fixed as reported. Four open MINOR findings, three uncommon scanner regressions and one test gap. No production friend change or second production writer found. 43 scanner tests and 15 call tests passed, plus targeted TypeScript checking and nine scanner comparisons. Four faults in a combined run produced four expected failures. Doubling ring duration survived. Initial sandbox EPERM on PostgreSQL and probe git show resolved by approved identical reruns. No full suite or CI.",
+    "findings": [
+      {
+        "id": "F-T-041-1621",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "A dollar-quoted parenthesis hides a state writer outside calls/",
+        "evidence": "[ordinary mistake] In rooms/routes.ts, UPDATE calls SET room_sid = NULLIF(room_sid, $$)$$), state = 'ended' WHERE id = $1 gives one S0-12b violation on 3849048e and zero on aa65f224. topLevel counts the quoted ) as syntax and cuts off the SET list before state. The ordinary single-quoted value control is caught on both. Skip PostgreSQL dollar strings when counting brackets.",
+        "test": "data/pr206-astra-r2/compare.mjs samples 3–4",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1622",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "The first of two UPDATEs can borrow the second state check",
+        "evidence": "[ordinary mistake] In a single-quoted TS literal, WITH a AS (UPDATE calls SET state = \\'ended\\' WHERE id = $1) UPDATE calls SET state = \\'expired\\' WHERE id = $2 AND state = \\'ringing\\' drops from one S0-12b violation to zero. stringEnd skips escaped closing quotes, so topLevel misses the CTE close. Keep the next UPDATE as an additional upper bound and decode TS quoting first.",
+        "test": "data/pr206-astra-r2/compare.mjs samples 1–2",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1623",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 179,
+        "title": "A doubled backslash at the end of a SQL comment hides the following writer",
+        "evidence": "[ordinary mistake] A template literal containing -- old room followed by two backslashes and a physical newline preserves the newline at runtime. The new continuation replacement removes it, so comment stripping swallows the following UPDATE or INSERT outside calls/. Both counts fell from one to zero. Join only after an odd run of backslashes.",
+        "test": "data/pr206-astra-r2/compare.mjs samples 5–6",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1624",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 359,
+        "title": "Friend parity test accepts twice the configured ring duration",
+        "evidence": "[ordinary mistake] Changing the ringEnd multiplier from 1000 to 2000 left all 15 tests green. Both expected timestamps come from the row and the expiry setup overwrites them. Assert that the stored difference equals the configured timeout in milliseconds. Production timing is unchanged.",
+        "test": "data/pr206-astra-r2/faults.mjs with --mode timer --no-cache --fsModuleCache=false --maxWorkers=1 on src/calls-kind.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 71,
+        "title": "Missing planned end returns 404",
+        "evidence": "[ordinary mistake] The practice view requires a Date. GET and both end attempts return not_found and the stored end is lost. Removing the guard produced 500.",
+        "test": "calls-kind.test.ts 138–150",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-642",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 152,
+        "title": "Unknown kind exercised in read and maintenance",
+        "evidence": "[ordinary mistake] The real open row exercises both SQL ELSE branches. Changing both to positive infinity failed the read and maintenance assertions independently at lines 158 and 193. The test also waits for expired report deletion.",
+        "test": "data/pr206-astra-r2/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-643",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "A later WHERE no longer masks the reported CTE forms",
+        "evidence": "[ordinary mistake] Both reported trailing queries are covered. The SELECT probe changed from zero to one violation. See 1622 for a separate quoting regression.",
+        "test": "data/pr206-astra-r2/compare.mjs sample 9 and lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-644",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 343,
+        "title": "Friend transitions and both post-block callers covered",
+        "evidence": "[ordinary mistake] Tests compare serialized replies and database transitions through expiry. Both blocked participants can start separate calls. A wrong expiry projection failed at line 390. See 1624 for a remaining duration check.",
+        "test": "data/pr206-astra-r2/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-645",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 36,
+        "title": "Stored legacy cause represented",
+        "evidence": "[ordinary mistake] CallRow permits legacy while finishCall still takes CallEndKind. The single-file TypeScript check passed with the positive and negative assignments.",
+        "test": "data/pr206-astra-r2/tsconfig.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 179,
+        "title": "Escaped whitespace forms recognized",
+        "evidence": "[ordinary mistake] Tab, carriage return and continuation cases pass. The qualified alias with escaped tab changed from zero to one violation, while the CASE control stayed clean.",
+        "test": "data/pr206-astra-r2/compare.mjs samples 7–8 and lock-sites.one-live-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 71,
+        "title": "Incomplete practice view handled",
+        "evidence": "[ordinary mistake] The friend branch returns before the new check. Missing planned end now follows the existing 404 path. Removing the guard failed line 145.",
+        "test": "data/pr206-astra-r2/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 163,
+        "title": "Maintenance selection exercised",
+        "evidence": "[ordinary mistake] Room-ready open, missing-time and overdue practice rows exercise the selection query. The test checks all three causes after report cleanup and caught a skipped open row.",
+        "test": "data/pr206-astra-r2/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-664",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 343,
+        "title": "Wire and row checks include expiry",
+        "evidence": "[ordinary mistake] Ring, accept, end and expiry now compare response bytes with expected views and check persisted state. Returning ringing for an expired read failed line 390.",
+        "test": "data/pr206-astra-r2/faults.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

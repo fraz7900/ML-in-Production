@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "aa65f224b3e47901a9e2509876f44f4007f9570d",
+  "base": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "936cb029-20d2-465f-a5bc-c49f448897ad"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/notifications.ts",
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/F-T-033-81.test.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-24T04:32:25.679888+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at aa65f224 (delta 3849048e..aa65f224): no BLOCKER or MAJOR, two MINOR, both in the test-only text scan. calls/routes.ts does what 641, 645 and 662 asked and nothing else: the friend branch of callView, all SQL and all other functions are unchanged; a practice row without a planned end now answers 404; the row type of end_kind also allows 'legacy' while the causes finishCall accepts do not. All nine earlier findings are fixed. The scan became stronger for tabs, continued lines and CTEs, but weaker in two unusual forms: two UPDATEs inside one template literal (1601) and an SQL comment that ends with a backslash (1602). No production statement has either form; the real sources give no S0-12 violation with the old or the new scan. Run: calls-kind.test.ts and lock-sites.one-live-call.test.ts (58 of 58 passed), the backend type check (clean), 25 sample texts against both scans, 12 deliberate faults (12 of 12 noticed, --no-cache --fsModuleCache=false). Not verified: other test files, lint, GitHub checks, a live device, and a deliberate fault for the type-only change 645.",
+    "findings": [
+      {
+        "id": "F-T-041-1601",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "S0-12b no longer stops at the next UPDATE calls, so a second UPDATE's WHERE can again stand in for the first one's",
+        "evidence": "[ordinary mistake] At 3849048e each UPDATE was judged up to the next UPDATE calls. Now it is judged up to the closing bracket only, and the old stop was dropped instead of kept beside it. In calls/routes.ts the template literal `${x ? \"UPDATE calls SET state = 'ended' WHERE id = $1\" : \"UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'\"} RETURNING *` gave one violation before and gives none now: the state check of the second UPDATE serves the first. The same happens in a CTE when an odd apostrophe (for example $$it's$$) hides the closing bracket from topLevel. Outside calls/ both UPDATEs are still reported. No production statement has this form, and the scan is test-only, hence MINOR. Repair tried on a copy: cut `rest` at the start of the next match as well (norm.slice(index, starts[k + 1]), then the bracket); both forms are reported again and the other 23 samples give the same result. A red test with the template literal belongs with it.",
+        "test": "data/pr206-opus-r2/scan-probe.ts ('template choice, first bad' and 'odd apostrophe'); repaired copy: data/pr206-opus-r2/scan-probe-repaired.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1602",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 179,
+        "title": "An SQL comment that ends with an escaped backslash swallows the next line",
+        "evidence": "[ordinary mistake] The new joining of continued lines also matches the second backslash of `\\\\` before a line break. That is a real backslash followed by a real line break, not a continued line. In rooms/media.ts, `UPDATE calls SET room_sid = NULL -- path \\\\<line break> , state = 'ended' WHERE id = $1` gave one violation before and gives none now, because the assignment becomes part of the comment. Very unusual, and no production statement has it. Adding it to the list of known limits is enough.",
+        "test": "data/pr206-opus-r2/scan-probe.ts ('comment ends with a backslash, then a line break')",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 71,
+        "title": "A practice call without planned_end_at is ended correctly, but GET and end answer 500",
+        "evidence": "[ordinary mistake] callView now throws the same 404 as for a missing request. The new test drops the table check, reads and ends as both people, and finds the stored end (ended, lost). Without the new check in callView that test fails with 500.",
+        "test": "calls-kind.test.ts:138; fault viewWithoutCheck",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-642",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 152,
+        "title": "The 'unknown kind is due now' branch of readCall and of the sweep has no test",
+        "evidence": "[ordinary mistake] Real 'open' rows are now read through readCall and ended by a real maintenance pass, which also deletes an expired report in a later step. Changing ELSE to infinity in readCall or in the sweep makes a test fail each time.",
+        "test": "faults readElse and sweepElse",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-643",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 611,
+        "title": "S0-12b: a later WHERE of the same statement still stands in for the UPDATE's own WHERE, and the limit is not listed",
+        "evidence": "[ordinary mistake] Both reported CTE forms are now violations, and three tests fail when the stop at the bracket is removed. The repair opened the smaller gap F-T-041-1601.",
+        "test": "fault scanNoBracket",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-644",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 343,
+        "title": "The test for unchanged friend calls covers less than the S3b brief asks",
+        "evidence": "[ordinary mistake] Ring, accept, end and expiry now compare the reply text exactly with what the stored row must give, and compare whole rows. The block test now shows that both people are free. Three friend faults (end fields written, caller and callee swapped, ring end moved by 1 ms) are all noticed.",
+        "test": "faults friendEndKind, friendSwapped, friendRingEnd",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-645",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 36,
+        "title": "The row type of end_kind leaves out 'legacy', which the table allows and migration 027 writes",
+        "evidence": "[ordinary mistake] The stored row type allows 'legacy'; CallEndKind, the type of the cause finishCall accepts, does not. The backend type check is clean with the new assignment and its @ts-expect-error line. The type check guards this, not Vitest, as the test says. I tried no deliberate fault here.",
+        "test": "npx tsc --noEmit -p tsconfig.json in services/backend",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-661",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 179,
+        "title": "S0-12b misses a state assignment after escaped whitespace",
+        "evidence": "[ordinary mistake] Tab, carriage return and continued line are reported now, also inside a word, before a quoted column and in INSERT INTO calls. Removing each of the three replacements makes one test fail. The joining opened the very small gap F-T-041-1602.",
+        "test": "faults scanNoJoin, scanNoTab, scanNoCr",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 71,
+        "title": "Missing planned end produces a 500 for either participant",
+        "evidence": "[ordinary mistake] Same repair and test as F-T-041-641: 404 on GET and on end, for both people on end.",
+        "test": "fault viewWithoutCheck",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 163,
+        "title": "The unknown-kind test bypasses the sweep's selection query",
+        "evidence": "[ordinary mistake] An open call and a call without a planned end, both with ready rooms, now come before a third due call in one real maintenance pass. Changing either fallback of the selection query makes the test fail.",
+        "test": "faults sweepElse and sweepMissing",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-664",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-kind.test.ts",
+        "line": 343,
+        "title": "Friend parity test omits expiry and checks only selected fields",
+        "evidence": "[ordinary mistake] Expiry by read and by a late accept is covered, with exact reply text and whole rows. See F-T-041-644.",
+        "test": "faults friendEndKind, friendSwapped, friendRingEnd",
+        "decision": null
+      }
+    ]
+  }
+}

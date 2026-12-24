@@ -1,0 +1,24 @@
+== viewWithoutCheck
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > answers 404, never 500, for a practice call without a planned end, and a stored end stays (F-T-041-641, 662)
+AssertionError: expected 500 to be 404 // Object.is equality
+fault applied: viewWithoutCheck
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== readElse
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reads an open call and a call without a planned end as ended (F-T-041-642, 663)
+AssertionError: expected 'accepted' to be 'ended' // Object.is equality
+fault applied: readElse
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== readMissing
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reads an open call and a call without a planned end as ended (F-T-041-642, 663)
+AssertionError: expected 'accepted' to be 'ended' // Object.is equality
+fault applied: readMissing
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== sweepElse
+      Tests  1 failed | 3 passed | 11 skipped (15)
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663)
+AssertionError: expected { …(21) } to match object { state: 'ended', end_kind: 'lost' }
+fault applied: sweepElse
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
