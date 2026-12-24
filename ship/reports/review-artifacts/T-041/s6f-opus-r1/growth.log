@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows
+5k kept, no calls: median 2.0 ms, worst 62.7 ms
+   ->  Subquery Scan on "ANY_subquery"   ; ->  Nested Loop Anti Join   ; Join Filter: (c.talk_request_id = r.id) ; ->  Seq Scan on talk_requests r   ; ->  Seq Scan on calls c   ; ->  Index Scan using talk_requests_call_binding_key on talk_requests  
+
+stdout | ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows
+5k kept, 100000 accepted with their calls: median 15.0 ms, worst 80.3 ms
+   ->  Subquery Scan on "ANY_subquery"   ; ->  Hash Right Anti Join   ; ->  Seq Scan on calls c   ; ->  Seq Scan on talk_requests r   ; ->  Index Scan using talk_requests_pkey on talk_requests  
+
+stdout | ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows
+5k kept, 200000 accepted with their calls: median 95.0 ms, worst 198.2 ms
+   ->  Subquery Scan on "ANY_subquery"   ; ->  Hash Right Anti Join   ; ->  Seq Scan on calls c   ; ->  Seq Scan on talk_requests r   ; ->  Index Scan using talk_requests_pkey on talk_requests  
+
+stdout | ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows
+5k kept, 300000 accepted with their calls: median 38.3 ms, worst 75.5 ms
+   ->  Subquery Scan on "ANY_subquery"   ; ->  Hash Right Anti Join   ; ->  Seq Scan on calls c   ; ->  Seq Scan on talk_requests r   ; ->  Index Scan using talk_requests_pkey on talk_requests  
+
+stdout | ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows
+the same with a partial index on closed_at: median 0.9 ms, worst 30.2 ms
+   ->  Subquery Scan on "ANY_subquery"   ; ->  Hash Right Anti Join   ; ->  Seq Scan on calls c   ; ->  Bitmap Heap Scan on talk_requests r   ; ->  Bitmap Index Scan on probe_closed   ; ->  Index Scan using talk_requests_pkey on talk_requests  
+
+ ✓ ../../../../data/t041-s6f-opus-r1/growth.probe.test.ts > grows 101090ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:06:30
+   Duration  126.55s (tests 99%, transform 1%)
+

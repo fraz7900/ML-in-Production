@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED noRowCheck talk/end.ts
+ ❯ src/talk/retention.test.ts (10 tests | 2 failed) 8377ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × waits for nobody, and meets creates and repeated endings without harm 531ms
+     × answers 404 to an ending whose request was deleted while it waited 148ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > waits for nobody, and meets creates and repeated endings without harm
+AssertionError: expected [ 201, false ] to deeply equal [ 201, true ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   true,
++   false,
+  ]
+
+ ❯ src/talk/retention.test.ts:127:72
+    125|       const old = await stored(a!, b!, "2 days");
+    126|       const [made, ended] = await Promise.all([ask(b!, a!), cancel(a!,…
+    127|       expect([made.statusCode, [200, 404].includes(ended.statusCode)])…
+       |                                                                        ^
+    128|       expect((await cancel(b!, made.json().id as string)).statusCode).…
+    129|       await run("DELETE FROM talk_requests");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > answers 404 to an ending whose request was deleted while it waited
+AssertionError: expected [ 500, { error: 'internal' } ] to deeply equal [ 404, { error: 'not_found' } ]
+
+- Expected
++ Received
+
+  [
+-   404,
++   500,
+    {
+-     "error": "not_found",
++     "error": "internal",
+    },
+  ]
+
+ ❯ src/talk/retention.test.ts:143:46
+    141|     await holder.release();
+    142|     const reply = await acting.promise;
+    143|     expect([reply.statusCode, reply.json()]).toEqual([404, { error: "n…
+       |                                              ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  17:01:12
+   Duration  9.40s (tests 90%, transform 6%, import 4%)
+

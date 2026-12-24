@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED insideThePass app.ts
+ ❯ src/talk/retention.test.ts (10 tests | 2 failed) 25914ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × keeps the rest of the maintenance pass working when deleting from talk_requests fails 10240ms
+     × keeps the rest of the maintenance pass working when deleting from reports fails 11105ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > keeps the rest of the maintenance pass working when deleting from talk_requests fails
+AssertionError: expected '{"error":"internal"}\n{"error":"inter…' to contain '"talk_delete_failed"'
+
+- Expected
++ Received
+
+- "talk_delete_failed"
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++ {"error":"internal"}
++
+
+ ❯ src/talk/retention.test.ts:163:70
+    161|       try {
+    162|         await app.ready();
+    163|         await expect.poll(() => lines.join(""), { timeout: 10_000 }).t…
+       |                                                                      ^
+    164|         if (table === "reports") {
+    165|           await expect.poll(async () => (await left()).length, { timeo…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/retention.test.ts:163:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > keeps the rest of the maintenance pass working when deleting from reports fails
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/talk/retention.test.ts:165:85
+    163|         await expect.poll(() => lines.join(""), { timeout: 10_000 }).t…
+    164|         if (table === "reports") {
+    165|           await expect.poll(async () => (await left()).length, { timeo…
+       |                                                                                     ^
+    166|         } else {
+    167|           await report(); // a later pass still does its work
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/retention.test.ts:165:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  17:01:22
+   Duration  27.17s (tests 96%, transform 3%, import 1%)
+

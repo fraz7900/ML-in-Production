@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED heldLeftOut talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 8440ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × deletes every kind of ending after 24 hours and not a moment before, held ones too 371ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > deletes every kind of ending after 24 hours and not a moment before, held ones too
+AssertionError: expected [ …(24) ] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+@@ -1,17 +1,25 @@
+  [
++   "treq_2XJtfHUJxaIzGZrnvq9rbr9c",
+    "treq_7ttiNY_MeDsl5pP0P7-YCwNM",
++   "treq_A4ZMJMsrRfe_x13pAk48vzHY",
+    "treq_Aoun-pqdkg-u3I73mgDzi4_D",
++   "treq_D_GuhEmL7q8oEBkLdntvTd8X",
+    "treq_GJZRrxOIiAovY2_JoJftoZho",
+    "treq_HPSoQbFfp-omNAjXqZOfG2OC",
+    "treq_Jg1IkTMNrw9jrxCPkVhnKLV3",
+    "treq_LHKtA8kbG5gtm-Cxs1VB5dKy",
++   "treq_Of1Gm_eEulgXXJQ2dEcxL_kC",
+    "treq_S0R_Ig36EYrKyDuLprP8-ONL",
+    "treq_STmZXLFpXyfEm13AP_1-98VQ",
+    "treq_Twh2SDoQA8UMWgIhe63M22Yw",
++   "treq_VzWtnhr9IipBFz9RPkWJJotV",
+    "treq_boUFQX1ckYlfoe-qfP7Odh7a",
+    "treq_eLk-DBg1-5-cxyyvX-DTs4Qb",
++   "treq_gIs8eMaaLdPobsH7Ri1L4Vmq",
++   "treq_hRsRp_AHyeXdBR3P2erIYkH5",
++   "treq_h_MZ6kATxiRHmsOyM8Q4JQpg",
+    "treq_nZm8DatwDT_DQo8Wmb3SknmR",
+    "treq_oysWHd7OJoyMjymAT3M6--55",
+    "treq_trg-ZNgn6ECZsprz95MAF-At",
+    "treq_u177H1bWVhmRf1nJnJco6oZq",
+    "treq_uA7xlMewr3w336AlG3zzRZNk",
+
+ ❯ src/talk/retention.test.ts:74:26
+     72|     }
+     73|     await pass();
+     74|     expect(await left()).toEqual(kept.sort());
+       |                          ^
+     75|   });
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:01
+   Duration  10.31s (tests 83%, transform 14%, import 4%)
+

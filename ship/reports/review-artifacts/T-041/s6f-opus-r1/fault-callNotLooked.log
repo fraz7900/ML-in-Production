@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED callNotLooked talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 8542ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × leaves a request that a call refers to, whatever its state says, and deletes the others 152ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > leaves a request that a call refers to, whatever its state says, and deletes the others
+AssertionError: expected [] to deeply equal [ 'treq_i_ZJNaZ8-uVew8x-87TR9CI2' ]
+
+- Expected
++ Received
+
+- [
+-   "treq_i_ZJNaZ8-uVew8x-87TR9CI2",
+- ]
++ []
+
+ ❯ src/talk/retention.test.ts:189:26
+    187|     await stored(a!, b!, "2 days");
+    188|     await pass();
+    189|     expect(await left()).toEqual([call.requestId]);
+       |                          ^
+    190|   });
+    191| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:12
+   Duration  9.55s (tests 90%, transform 6%, import 4%)
+

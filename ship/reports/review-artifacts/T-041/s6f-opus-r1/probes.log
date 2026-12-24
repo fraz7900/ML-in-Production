@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+100k kept, none due, no statistics: median 14.9 ms, worst 22.0 ms, removed 0
+    ->  Nested Loop  rows=100 ; ->  HashAggregate  rows=100 ; ->  Subquery Scan on "ANY_subquery"  rows=100 ; ->  Limit  rows=100 ; ->  Hash Anti Join  rows=24466 ; Hash Cond: (r.id = c.talk_request_id) ; ->  Seq Scan on talk_requests r  rows=24522 ; ->  Hash  rows=170 ; ->  Seq Scan on calls c  rows=170 ; ->  Index Scan using talk_requests_pkey on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+100k kept, none due, analysed: median 15.6 ms, worst 24.1 ms, removed 0
+    ->  Nested Loop  rows=10 ; ->  HashAggregate  rows=10 ; ->  Subquery Scan on "ANY_subquery"  rows=10 ; ->  Limit  rows=10 ; ->  Nested Loop Anti Join  rows=10 ; Join Filter: (c.talk_request_id = r.id) ; ->  Seq Scan on talk_requests r  rows=10 ; ->  Seq Scan on calls c  rows=1 ; ->  Index Scan using talk_requests_call_binding_key on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
++100k accepted with calls, statistics from before: median 24.2 ms, worst 33.1 ms, removed 0
+    ->  Nested Loop  rows=15 ; ->  HashAggregate  rows=15 ; ->  Subquery Scan on "ANY_subquery"  rows=15 ; ->  Limit  rows=15 ; ->  Nested Loop Anti Join  rows=15 ; ->  Seq Scan on talk_requests r  rows=20 ; ->  Index Scan using calls_talk_request_id_key on calls c  rows=1 ; ->  Index Scan using talk_requests_call_binding_key on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
++100k accepted with calls, analysed: median 29.8 ms, worst 46.7 ms, removed 0
+    ->  Nested Loop  rows=100 ; ->  HashAggregate  rows=100 ; ->  Subquery Scan on "ANY_subquery"  rows=100 ; ->  Limit  rows=100 ; ->  Merge Right Anti Join  rows=24974 ; ->  Index Scan using calls_talk_request_id_key on calls c  rows=100000 ; ->  Index Scan using talk_requests_pkey on talk_requests r  rows=49949 ; ->  Index Scan using talk_requests_pkey on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+60k more, due: median 75.6 ms, worst 137.7 ms, removed 1500
+    ->  Nested Loop  rows=100 ; ->  HashAggregate  rows=100 ; ->  Subquery Scan on "ANY_subquery"  rows=100 ; ->  Limit  rows=100 ; ->  Merge Anti Join  rows=60376 ; ->  Index Scan using talk_requests_pkey on talk_requests r  rows=98111 ; ->  Index Scan using calls_talk_request_id_key on calls c  rows=100000 ; ->  Index Scan using talk_requests_pkey on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+the 60k gone, statistics still expect them: median 37.4 ms, worst 51.2 ms, removed 0
+    ->  Nested Loop  rows=100 ; ->  HashAggregate  rows=100 ; ->  Subquery Scan on "ANY_subquery"  rows=100 ; ->  Limit  rows=100 ; ->  Merge Anti Join  rows=60377 ; ->  Index Scan using talk_requests_pkey on talk_requests r  rows=98113 ; ->  Index Scan using calls_talk_request_id_key on calls c  rows=100000 ; ->  Index Scan using talk_requests_pkey on talk_requests  rows=1
+
+stdout | ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+after vacuum: median 47.7 ms, worst 66.9 ms, removed 0
+    ->  Nested Loop  rows=100 ; ->  HashAggregate  rows=100 ; ->  Subquery Scan on "ANY_subquery"  rows=100 ; ->  Limit  rows=100 ; ->  Merge Anti Join  rows=24930 ; ->  Index Scan using talk_requests_pkey on talk_requests r  rows=49860 ; ->  Index Scan using calls_talk_request_id_key on calls c  rows=100000 ; ->  Index Scan using talk_requests_pkey on talk_requests  rows=1
+
+ × ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures 52347ms
+   → Query read timeout
+ ✓ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > keeps a request that was made more than a day ago but ended less than a day ago 181ms
+stdout | ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > answers a repeat with the old request or makes a new one, never a fault, while the row goes
+ask, cancel, decline: {"201,404,404":25}
+
+ ✓ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > answers a repeat with the old request or makes a new one, never a fault, while the row goes 1526ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts > measures
+Error: Query read timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ callsFor ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts:37:3
+     35| }
+     36| async function callsFor(first: number, count: number) {
+     37|   await db.query(`INSERT INTO calls (id, kind, talk_request_id, caller…
+       |   ^
+     38|       ended_at, end_kind)
+     39|     SELECT 'call_' || substr(id, 6), 'practice', id, requester, recipi…
+ ❯ ../../../../data/t041-s6f-opus-r1/cost.probe.test.ts:80:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:02:59
+   Duration  60.59s (tests 98%, import 1%, transform 1%)
+

@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED oneEndingLeftOut talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 8672ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × deletes every kind of ending after 24 hours and not a moment before, held ones too 402ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > deletes every kind of ending after 24 hours and not a moment before, held ones too
+AssertionError: expected [ …(18) ] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+@@ -6,13 +6,15 @@
+    "treq_DzZEacRFFFqTfRwmi6f678LD",
+    "treq_FHFy62r5yqZHsnfK7VBSOrrL",
+    "treq_FZSHIYBAxo0xMKJ60o36sDi3",
+    "treq_IyAHEenOkIBIr674smTKESqR",
+    "treq_J9Xzyl6YxSHPDCEeCMBiWjvl",
++   "treq_NjcZg9yciqjOs_iAx8SPfhvz",
+    "treq__3nQLHmRZ7DKJnAGoMxrPtG0",
+    "treq_auhbqijpJZWAdeTTJf44ySBm",
+    "treq_dMyW2QI9gZV34bXlZ4Fqa_9Y",
+    "treq_fY5r6AffvLeISM-qa2yLTjjt",
+    "treq_f_9_0pq5wThII_mBXzVKP43m",
+    "treq_o_ETSkvM0Iv5QP9E3PwzWVY2",
++   "treq_u5WNzXDVs2OAxH8fRhjxgX4O",
+    "treq_wv2Hd6_f09A87gwMLPbP9phD",
+  ]
+
+ ❯ src/talk/retention.test.ts:74:26
+     72|     }
+     73|     await pass();
+     74|     expect(await left()).toEqual(kept.sort());
+       |                          ^
+     75|   });
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:01
+   Duration  10.35s (tests 85%, transform 11%, import 4%)
+

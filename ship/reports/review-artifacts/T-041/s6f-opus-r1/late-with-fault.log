@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED createdNotClosed talk/retention.ts
+ × ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > keeps a request that was made more than a day ago but ended less than a day ago 130ms
+   → expected [] to deeply equal [ Array(1) ]
+ ↓ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > answers a repeat with the old request or makes a new one, never a fault, while the row goes
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > keeps a request that was made more than a day ago but ended less than a day ago
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "id": "treq_Lh-oTP1RWDY3B6s5TXHfEtAb",
+-   },
+- ]
++ []
+
+ ❯ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts:48:60
+     46|   const late = await stored("24 hours 3 minutes", "23 hours 59 minutes…
+     47|   await pass();
+     48|   expect((await run("SELECT id FROM talk_requests")).rows).toEqual([{ …
+       |                                                            ^
+     49| });
+     50|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  17:08:43
+   Duration  12.91s (tests 90%, import 6%, transform 4%)
+

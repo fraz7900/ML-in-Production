@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "cad928ee74bdb33de3d9af028caadc17468266e4",
+  "base": "d9f90d27c9e591455501b0a4014cbd15ba4299a9",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "7b892359-0c47-4585-93a8-f91be1188c2c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/retention.test.ts",
+    "projects/yaarian/services/backend/src/talk/retention.ts"
+  ],
+  "written_at": "2026-12-24T22:09:22.281972+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6f, d9f90d27..cad928ee: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-041-2126 to 2128, all new). Nothing still needed is deleted: closed_at is never before created_at (check in 026), so the 24-hour counts and the key of a create have both let go of a row before it goes; pending rows have no closed_at, accepted ones are left out by state. Every ended row has a closed_at (check in 026), and every writer sets it from the database's clock, the late yes at 01622cff included. The pass beside a repeat of the create, a cancel and a `not now` on the same old row, 72 rounds with staggered starts: only 200, 201, 404 and 409, no 500, no deadlock. An empty pass over 100,000 kept rows: median 15 ms here (author: 12). Of 12 faults of my own, 9 turn retention.test.ts red; the 3 others are in 2126 and 2127. Green: talk/**, the lock scans and the log words (25 files, 673 tests), 10 files that use or stand beside the maintenance pass (78 tests), backend typecheck, eslint on the touched files. No full backend suite and no e2e run.",
+    "findings": [
+      {
+        "id": "F-T-041-2126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/retention.test.ts",
+        "line": 48,
+        "title": "The tests do not notice when the 24 hours are counted from the asking instead of the end",
+        "evidence": "[ordinary mistake] `stored` gives every ended row the same created_at and closed_at. With r.created_at in the place of r.closed_at in DELETE_SQL all tests of retention.test.ts stay green, although the text, the README and D-470 say 24 hours after the end. The code is right. The harm of such a slip would be small: a row would go at most 5 minutes early (the longest life of a request), and the daily limits and the key count from created_at anyway. The other half is F-T-041-2043 (2): end.test.ts only asks for closed_at >= created_at, so an end stored with the time of the asking is not noticed either.",
+        "test": "Fault createdNotClosed in data/t041-s6f-opus-r1/faults.mjs, fault-createdNotClosed.log. races.probe.test.ts (first test) is green on the code and red with the fault (late-with-fault.log). Fix: one row made 24 hours 3 minutes ago and ended 23 hours 59 minutes ago must stay.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2127",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/retention.test.ts",
+        "line": 58,
+        "title": "No test holds that the setting reaches the deletion",
+        "evidence": "[ordinary mistake] The tests check that the config reads 24 to 48, and call the deletion with 24 only. A deletion that ignores its argument, and an app that passes a fixed 24, both leave retention.test.ts green. A server set to 48 would then delete after 24 hours. With the default nothing changes, and 24 hours is enough for limits and key. The code is right.",
+        "test": "Faults hoursIgnored and appPasses24 in data/t041-s6f-opus-r1/faults.mjs, fault-hoursIgnored.log, fault-appPasses24.log. Fix: in the test that starts the app, set TALK_REQUEST_RETENTION_HOURS to 48 and store one row of 30 hours, which must stay, beside the one of 2 days, which must go.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2128",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/retention.ts",
+        "line": 12,
+        "title": "The cost of the pass each second grows with every practice call ever made, which the measurement leaves out",
+        "evidence": "[missing context] Accepted requests stay as long as their calls, and nothing deletes calls (design section 11, D-299). Without an index on closed_at each pass reads the whole table, and with many calls PostgreSQL also reads the whole calls table for NOT EXISTS (Hash Right Anti Join over two Seq Scans). Nothing to delete, 5,000 kept rows, statistics fresh: no calls 2 ms, 100,000 calls 15 ms, 300,000 calls 38 ms at the median; 200,000 calls gave 95 ms, so the numbers are noisy on this busy computer and only the direction is sure. With a partial index on closed_at (status not pending, not accepted) the 300,000 cost 0.9 ms. The author's case (100,000 kept, none due) is confirmed at 15 ms, and no step waits for it but the next pass. So leaving the index out is fair now: practice calls are switched off, and 100,000 calls are far away. The text should not read as if the cost had a ceiling.",
+        "test": "data/t041-s6f-opus-r1/growth.probe.test.ts, growth.log; cost.probe.test.ts, probes.log (its last step ran into the client's time limit while filling the table). Fix: one sentence in the limits of the text, and the partial index with the next migration that touches talk_requests, or together with the decision how long calls are kept (D-299).",
+        "decision": null
+      }
+    ]
+  }
+}

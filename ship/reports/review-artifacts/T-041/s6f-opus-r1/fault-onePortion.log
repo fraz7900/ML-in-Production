@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED onePortion talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 5436ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × takes ten portions of a hundred in one pass, and the rest in the next 112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > takes ten portions of a hundred in one pass, and the rest in the next
+AssertionError: expected 1150 to be 250 // Object.is equality
+
+- Expected
++ Received
+
+- 250
++ 1150
+
+ ❯ src/talk/retention.test.ts:111:35
+    109|     a!.accountId, b!.accountId);
+    110|     await pass();
+    111|     expect((await left()).length).toBe(250);
+       |                                   ^
+    112|     await pass();
+    113|     expect(await left()).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:31
+   Duration  6.53s (tests 85%, transform 9%, import 6%)
+

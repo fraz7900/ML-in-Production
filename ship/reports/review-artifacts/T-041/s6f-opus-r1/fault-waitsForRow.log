@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED waitsForRow talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 18582ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × waits for nobody, and meets creates and repeated endings without harm 12132ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > waits for nobody, and meets creates and repeated endings without harm
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ deleteOldTalkRequests src/talk/retention.ts:20:26
+     18| export async function deleteOldTalkRequests(pool: Pool, retentionHours…
+     19|   for (let portion = 0; portion < DELETE_PORTIONS_PER_PASS; portion +=…
+     20|     const { rowCount } = await pool.query(DELETE_SQL, [retentionHours,…
+       |                          ^
+     21|     if ((rowCount ?? 0) < DELETE_PORTION) return;
+     22|   }
+ ❯ src/talk/retention.test.ts:121:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:11
+   Duration  19.77s (tests 95%, transform 3%, import 2%)
+

@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+APPLIED tenSecondsEarly talk/retention.ts
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 5028ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × deletes every kind of ending after 24 hours and not a moment before, held ones too 164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > deletes every kind of ending after 24 hours and not a moment before, held ones too
+AssertionError: expected [] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+- [
+-   "treq_3ih0A4B9S4bXxoVd95bepZHC",
+-   "treq_51KdWCc2qUwt_w-ZO-qWlit6",
+-   "treq_8_KA49r6bCTlvH1XBGh_yr-A",
+-   "treq_Ab4IDpBIxuAxqSeg2aJw9Ufs",
+-   "treq_ERSS8ofxfkp30L0Q1gC4n-M-",
+-   "treq_L68w3NqPJehyiOUL1FhO3KOq",
+-   "treq_Q32X1H8iD7R6zzDcgaXnvOCB",
+-   "treq_QnBATXiPwp4TlbYRxEUadgiO",
+-   "treq_Rp6mwM9U1opIUXC3UhFEZ1in",
+-   "treq_Yni5UIaoPCRx-T60vL4x7HjK",
+-   "treq__jetkb66hSP1GcZoD3_Lbve0",
+-   "treq_ftWkXQQif89Zxed3oy4VXz_Y",
+-   "treq_hjtdp3tTkNRgTgbbL8MIqNCQ",
+-   "treq_ps2QFgttv6iwXXrBJkXckFne",
+-   "treq_txJLV3D5LJI1ehBxnfJjtMot",
+-   "treq_wQhQdIFvBOT1PkunDI2po8Vb",
+- ]
++ []
+
+ ❯ src/talk/retention.test.ts:74:26
+     72|     }
+     73|     await pass();
+     74|     expect(await left()).toEqual(kept.sort());
+       |                          ^
+     75|   });
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:01:38
+   Duration  5.62s (tests 91%, transform 6%, import 4%)
+

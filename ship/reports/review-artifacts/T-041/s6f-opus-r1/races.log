@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > keeps a request that was made more than a day ago but ended less than a day ago 314ms
+stdout | ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > answers a repeat with the old request or makes a new one, never a fault, while the row goes
+ask, cancel, decline: {"201,404,404":22,"200,404,404":34,"200,200,409":15,"200,404,409":1}
+
+ ✓ ../../../../data/t041-s6f-opus-r1/races.probe.test.ts > answers a repeat with the old request or makes a new one, never a fault, while the row goes 16087ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:05:54
+   Duration  36.37s (tests 97%, transform 2%, import 1%)
+
