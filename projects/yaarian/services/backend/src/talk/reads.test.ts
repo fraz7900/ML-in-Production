@@ -43,10 +43,14 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
   const list = async (user: User) => (await get("/v1/talk-requests", user)).json<{ items: TalkRequest[] }>().items;
   const ids = async (user: User) => (await list(user)).map((item) => item.id);
   const state = async (user: User) => (await get("/v1/me/practice", user)).json();
-  // A reply without what must differ from one request to the next.
+  // A reply without what must differ from one request to the next. How long each request lasts stays: the asker could read
+  // off a held one there (F-T-041-2003).
   const bare = (reply: Awaited<ReturnType<typeof get>>) => {
     const headers = Object.entries(reply.headers).filter(([name]) => name !== "date" && name !== "content-length");
-    return JSON.stringify([reply.statusCode, headers,
+    const times = (name: string) => [...reply.body.matchAll(new RegExp(`"${name}":"([^"]+)"`, "g"))]
+      .map((found) => Date.parse(found[1]!));
+    const made = times("createdAt");
+    return JSON.stringify([reply.statusCode, headers, times("expiresAt").map((end, i) => end - made[i]!),
       reply.body.replace(/(treq|acct)_[\w-]+/g, "$1").replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time")]);
   };
 
@@ -109,8 +113,9 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
     ["withdrawn_call", "closed"], ["withdrawn_block", "closed"], ["withdrawn_closed", "closed"],
     ["withdrawn_staff", "closed"], ["withdrawn_switch", "closed"]])(
     "shows a stored %s request to both as %s", async (status, shown) => {
-      const [a, b] = await people(2);
+      const [a, b, stranger] = await people(3);
       const id = await stored(a!, b!, { status });
+      expect((await one(id, stranger!)).statusCode).toBe(404);
       const [mine, theirs] = [await one(id, a!), await one(id, b!)];
       expect(TalkRequest.parse(mine.json())).toMatchObject({ id, status: shown, requester: a!.accountId });
       expect(theirs.json()).toEqual(mine.json());
@@ -130,15 +135,49 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
   });
 
   it("lists an accepted request for both only while its call runs, and reads it by id afterwards too", async () => {
-    const [a, b, c] = await people(3);
+    const [a, b, c, stranger] = await people(4);
     const ended = await seedPracticeCall(suite.pool, c!.accountId, a!.accountId,
       { state: "ended", endedAt: new Date(), endKind: "hangup" });
     const running = await seedPracticeCall(suite.pool, a!.accountId, b!.accountId);
+    for (const id of [ended.requestId, running.requestId]) expect((await one(id, stranger!)).statusCode).toBe(404);
     for (const user of [a!, b!]) {
       expect(await list(user)).toMatchObject([{ id: running.requestId, status: "accepted", callId: running.callId }]);
     }
     expect(await list(c!)).toEqual([]);
     expect((await one(ended.requestId, a!)).json()).toMatchObject({ status: "accepted", callId: ended.callId });
+  });
+
+  it("lists at most 200, oldest first: the accepted one stays, then the newest", async () => {
+    const [b, other] = await people(2);
+    const running = await seedPracticeCall(suite.pool, other!.accountId, b!.accountId);
+    await run(`INSERT INTO accounts (id, handle, declared_adult, terms_version, status)
+      SELECT 'acct_many' || lpad(n::text, 18, '0'), 'many' || n, true, '2026-12-16', 'active' FROM generate_series(1, 201) n`);
+    await run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, idempotency_key, created_at, expires_at)
+      SELECT 'treq_many' || lpad(n::text, 18, '0'), 'practice', 'acct_many' || lpad(n::text, 18, '0'), $1, 'en',
+        'practice_short', gen_random_uuid()::text, now() + n * interval '1 millisecond', now() + interval '1 minute'
+      FROM generate_series(1, 201) n`, b!.accountId);
+    const many = (n: number) => `treq_many${String(n).padStart(18, "0")}`;
+    const got = await ids(b!);
+    expect([got.length, got[0], got[1], got.at(-1)]).toEqual([200, running.requestId, many(3), many(201)]);
+  });
+
+  it("opens no list or request to a write or a row lock: all three reads work read-only", async () => {
+    const [a, b, c] = await people(3);
+    const id = await stored(a!, b!);
+    await seedPracticeCall(suite.pool, c!.accountId, b!.accountId);
+    const role = s.role("readonly");
+    role.pool.on("connect", (client) => { void client.query("SET default_transaction_read_only = on"); });
+    for (const url of ["/v1/talk-requests", `/v1/talk-requests/${id}`, "/v1/me/practice"]) {
+      for (const user of [a!, b!]) expect([url, (await s.send(role, "GET", url, user)).statusCode]).toEqual([url, 200]);
+    }
+    // The control: the same connections refuse a row lock.
+    await expect(role.pool.query("SELECT 1 FROM talk_requests FOR SHARE")).rejects.toThrow(/read-only/);
+  });
+
+  it("answers a badly formed id with 401 without a sign-in and 400 with one", async () => {
+    const [a] = await people(1);
+    const statuses = [await get("/v1/talk-requests/x"), await get("/v1/talk-requests/x", a)].map((reply) => reply.statusCode);
+    expect(statuses).toEqual([401, 400]);
   });
 
   // No sweep yet, or none since the time was over: only a stored end reads `closed`.
@@ -171,6 +210,9 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
     await bar(c!, "2000-01-01T00:00:00Z");
     expect(await state(c!)).toEqual({ state: "ready" });
     await enable(false);
+    // The switch of the other kind is not this one.
+    await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'open'");
     expect(await state(a!)).toEqual({ state: "practice_off" });
+    await run("UPDATE call_kind_switches SET enabled = false WHERE kind = 'open'");
   });
 });

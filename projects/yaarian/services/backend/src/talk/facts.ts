@@ -85,7 +85,7 @@ export const ownBarSql = (who: string) => `WITH t AS MATERIALIZED (SELECT clock_
   SELECT ${kindEnabledSql} AS "kindEnabled", ${restricted(who)} AS restricted,
     COALESCE((SELECT confirmed FROM (SELECT ${confirmedColumn} FROM accounts WHERE id = ${who}) AS a), false)
       AS "emailConfirmed" FROM t`;
-const inLiveCall =(who: string) => `EXISTS (SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND ${who} IN (caller, callee))`;
+const inLiveCall = (who: string) => `EXISTS (SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND ${who} IN (caller, callee))`;
 const open = "status = 'pending' AND expires_at > t.now";
 
 // $1 the asker, $2 the person asked, $3 the asker's token hash, $4 the language, $5 the prompt, $6 the key.

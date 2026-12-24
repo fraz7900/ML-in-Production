@@ -18,7 +18,7 @@ import { talkUpdated, talkView, type TalkRow } from "./view.js";
 const CREATE_PLACES = 3;
 const CREATE_BUDGET_MS = 2_000;
 
-type Refusal =Extract<Decision, { kind: "refuse" }>;
+type Refusal = Extract<Decision, { kind: "refuse" }>;
 const STATUS: Partial<Record<Refusal["code"], number>> = {
   unauthorized: 401, invalid_request: 400, day_limit: 429, person_limit: 429,
 };

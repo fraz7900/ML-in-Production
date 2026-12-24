@@ -115,4 +115,51 @@ describe.skipIf(skipDbTests)("T-041 S5h a stored block answers 204 (requires com
     });
     expect([await blocks(call.caller.accountId), await callState(call.id)]).toEqual([0, "accepted"]);
   });
+
+  // "Stored" is what the COMMIT said, not that it was tried (F-T-041-1961).
+  it.each([["raises", "RAISE 's5h'"], ["loses its connection", "PERFORM pg_terminate_backend(pg_backend_pid())"]])(
+    "does not answer 204 when the COMMIT itself %s: nothing is stored and the call goes on", async (_, act) => {
+      const call = await people.practiceCall();
+      lines.length = 0;
+      await suite.pool.query(`CREATE FUNCTION s5h_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN ${act}; RETURN NULL; END $$;
+        CREATE CONSTRAINT TRIGGER s5h_commit AFTER INSERT ON blocks DEFERRABLE INITIALLY DEFERRED
+          FOR EACH ROW EXECUTE FUNCTION s5h_commit()`);
+      try {
+        expect((await people.block(call.caller, call.callee)).statusCode).toBeGreaterThanOrEqual(500);
+      } finally {
+        await suite.pool.query("DROP TRIGGER s5h_commit ON blocks; DROP FUNCTION s5h_commit()");
+      }
+      expect([await blocks(call.caller.accountId), await callState(call.id), await cleanups(call.id)])
+        .toEqual([0, "accepted", []]);
+      expect(lines.join("")).not.toContain("block_room_close_failed");
+    });
+
+  it("does not answer 204 when the answer to the COMMIT is lost: the block stands, and the repeat is 204", async () => {
+    const call = await people.practiceCall();
+    const connect = suite.pool.connect.bind(suite.pool);
+    let lost = 0;
+    const spy = vi.spyOn(suite.pool, "connect").mockImplementation((async (callback?: Parameters<typeof connect>[0]) => {
+      if (callback) return connect(callback);
+      const client = await connect();
+      const { query, release } = client;
+      let inserted = false;
+      client.query = (async (...args: unknown[]) => {
+        const got = await (query as (...all: unknown[]) => Promise<unknown>).apply(client, args);
+        const text = typeof args[0] === "string" ? args[0] : (args[0] as { text: string }).text;
+        inserted ||= text.includes("INSERT INTO blocks");
+        if (text === "COMMIT" && inserted && lost++ === 0) throw Object.assign(new Error("gone"), { code: "08006" });
+        return got;
+      }) as typeof client.query;
+      client.release = (error) => { Object.assign(client, { query, release }); release.call(client, error); };
+      return client;
+    }) as typeof suite.pool.connect);
+    try {
+      expect((await people.block(call.caller, call.callee)).statusCode).toBeGreaterThanOrEqual(500);
+    } finally {
+      spy.mockRestore();
+    }
+    expect([lost, await blocks(call.caller.accountId), await callState(call.id), await cleanups(call.id)])
+      .toEqual([1, 1, "ended", [{ attempts: 0 }]]);
+    expect((await people.block(call.caller, call.callee)).statusCode).toBe(204);
+  });
 });
