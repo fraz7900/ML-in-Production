@@ -6170,3 +6170,11 @@ six are the recommended options"). The operator's message, quoted:
 - The reviewer tried the repair in a copy: both cases compare the expiry with the moment the wait began (COMMIT less the time the row was held) instead of with COMMIT; two lines, and one rule less. In the copy it catches every fault that the original test caught, and right code is green.
 - Options: (a, recommended) take these two lines, with a margin of 50 ms, then once more a fresh Opus and on Dec 26 a fresh Astra. (b) Take this one test back to its old form, which sees every fault but now and then fails on a busy computer.
 - Nothing waits for it at the moment: T-047 S3 to S5 are tests only, and the groups P1 and P2 do not hold them.
+
+## D-469 (2026-12-24, 11:56 EST): user, relayed by the operator session: answers to questions 13, 6 and 12: a, a, a
+
+- Channel: relayed by the operator's Claude session on claude2, which had shown the three questions with options a and b as written and had said that it would pick a for all three. The user's words, typed there on 2026-12-24: "go with recommendations". Understood as 13a, 6a, 12a, and only these.
+- **13a (D-468):** the server test of T-047 S5c gets the two tried lines (F-T-047-421), then a fresh Opus (F-T-047-441 to 460) and on Dec 26 a fresh Astra (461 to 480).
+- **6a (D-449):** practice requests that led to no call are kept for 30 days, then deleted (S6f). The privacy notice has to say so (operator's note; goes to the list of legal texts before the first outside tester).
+- **12a (D-467):** while somebody waits, the app says: "Waiting for {name}. They may not see this right now. You can cancel at any time."
+- Also decided by the orchestrator: revision 5 of the S6 design has its fresh check (Opus acab686e: PASS, 11 MINOR, F-T-041-1781 to 1791); 1784 to 1786 go into the contract S6-0, the others into the design as [R5b].

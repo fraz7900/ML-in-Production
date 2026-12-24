@@ -1,0 +1,29 @@
+schema suite_4oe39sonljjigmf81vkgc_pn (dropped by this name at the end; also by hand after a killed run)
+
+1 forty people ask one person at once, five times
+ok   five shown, the others held, nobody refused [["shown",5],["held",35]] first 26, middle 237, last 390 ms
+ok   five shown, the others held, nobody refused [["shown",5],["held",35]] first 11, middle 150, last 293 ms
+ok   five shown, the others held, nobody refused [["shown",5],["held",35]] first 9, middle 179, last 318 ms
+ok   five shown, the others held, nobody refused [["shown",5],["held",35]] first 8, middle 143, last 320 ms
+ok   five shown, the others held, nobody refused [["held",35],["shown",5]] first 17, middle 237, last 437 ms
+
+2 the same, while the old row of ONE of the askers is held for 3 s
+     4 innocent askers: [["503",3],["shown",1]] first 2004, middle 2005, last 2026 ms
+     the slow one: ["503",2007]  a pair beside them: ["shown",18]  a plain read on the same pool: 1 ms or word
+     20 innocent askers: [["shown",5],["503",4],["held",11]] first 2006, middle 2115, last 2213 ms
+     the slow one: ["503",2006]  a pair beside them: ["shown",2171]  a plain read on the same pool: 2157 ms or word
+
+3 A's old request is accepted while A's create to B waits for it
+ok   the call is made, and A, now in a call, gets conflict and no new request {"call":"call_9y-Vn6QLBrslnjH8x2Qsi3gB"} conflict after 20 ms, waited true, open for B 0
+
+4 A says yes to B on one phone while another phone of A asks B
+ok   the call is made, the create gets conflict {"call":"call_iiajVqrhTPSXIRQVT2g62dme"} conflict after 26 ms, waited true, open for B 0
+
+5 everything on one person, 40 rounds
+      [["B asks: conflict",19],["B asks: shown",21],["block: 204",40],["closing: 201",40],["create: conflict",17],["create: held",435],["create: shown",148],["yes: busy",6],["yes: call",40],["yes: conflict",102]]
+ok   no deadlock, nothing failed, nothing left open with the closed account [["57014",9]]
+
+6 a line: p1 asks p2, p2 asks p3, ... p5 asks p6, and p5's old row is held for 1.5 s
+ok   all are made, nobody waits longer than the one row [["shown",1514],["shown",1496],["shown",1477],["shown",1459],["shown",1441]]
+PostgreSQL's own refusals: [["57014",9]]
+ALL AS EXPECTED
