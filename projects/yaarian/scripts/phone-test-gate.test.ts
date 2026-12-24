@@ -482,6 +482,29 @@ describe("what is not surely this run's is left, and said (F-T-039-1341, 1344, 1
     assert.match(stop.said, /Unplug phone 2 for a moment/);
   });
 
+  it("1463: --stop asks a silent phone once, and no answer is not a closed app", async () => {
+    const r = rig((what) => (/pidof|force-stop/.test(what) ? { ...notRunning(), timedOut: true } : undefined));
+    leftBehind(r);
+    for (let i = 0; i < 2; i++) {
+      const sent = r.ops.length;
+      const stop = await stopLater(r);
+      assert.deepEqual(r.ops.slice(sent).filter((op) => op !== "devices" && !/force-stop|pidof/.test(op)), [], stop.said);
+      assert.match(stop.said, /it does not answer[\s\S]*Not everything is stopped/);
+    }
+    assert.equal(r.note().phones![0]!.appOpened, true);
+  });
+
+  it("a note that does not say what was made (an older version) leads to no act", async () => {
+    const r = rig();
+    const salt = "0".repeat(32);
+    const phones = [{ fingerprint: phoneFingerprint(salt, "FAKE_ONE"), appOpened: true, reversePorts: [{ phonePort: 8081, hostPort: 8081 }] }];
+    writeRunNote(r.path, { version: 1, startedAt: "before", phoneSalt: salt, phones });
+    r.ports.set("FAKE_ONE tcp:8081", "tcp:8081");
+    const stop = await stopLater(r);
+    assert.deepEqual(stop.acted, [], stop.said);
+    assert.match(stop.said, /close the app on phone 1 by hand[\s\S]*Unplug phone 1 for a moment/);
+  });
+
   it("1462: an app on a phone that is away is never counted as stopped", async () => {
     let devices = "FAKE_TWO\toffline\n";
     const r = rig((what) => (what === "devices" ? ok(devices) : undefined));
@@ -580,7 +603,7 @@ clearInterval(alive);
 describe("a closed terminal and SIGTERM tidy up like Ctrl-C (F-T-039-1322, 1342)", () => {
   for (const mode of ["run", "stop"] as const) {
     for (const signal of ["SIGHUP", "SIGTERM"] as const) {
-      it(`${signal} in ${mode}: the command to the phone comes back before the lock is free`, async () => {
+      it(`${signal} in ${mode}: the command to the phone comes back before the lock is free`, async (t) => {
         const dir = mkdtempSync(join(scratch, "sig-"));
         const from = (file: string) => JSON.stringify(new URL(file, import.meta.url).href);
         writeFileSync(join(dir, "child.mjs"), CHILD(from));
@@ -593,6 +616,7 @@ describe("a closed terminal and SIGTERM tidy up like Ctrl-C (F-T-039-1322, 1342)
           stdio: ["ignore", "pipe", "pipe"],
         });
         const exited = once(child, "exit");
+        t.after(() => void child.kill("SIGKILL"));
         let screen = "";
         child.stdout.on("data", (chunk: Buffer) => (screen += chunk.toString()));
         child.stderr.on("data", (chunk: Buffer) => (screen += chunk.toString()));
@@ -640,6 +664,8 @@ describe("what a person sees", () => {
     let cleaning = false;
     const r = rig((what) => {
       if (what === "measure") cleaning = true;
+      // Once nothing fails any more, the person has closed the app by hand: --stop does not close it again.
+      if (!cleaning && what.includes("pidof")) return notRunning();
       return cleaning && what.includes("force-stop") ? bad() : undefined;
     });
     assert.equal(await runPhoneCallTest(START, r.deps), 1);

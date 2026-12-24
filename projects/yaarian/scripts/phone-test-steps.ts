@@ -43,9 +43,37 @@ export interface PhoneStepContext {
   signal: AbortSignal;
 }
 
+/** What the clean-up says about each phone, and which phone it no longer asks. */
+function phoneCleanup(execAdb: ExecAdb, say: (line: string) => void) {
+  const announced = new Set<number>();
+  const given = new Set<number>();
+  /** Phones with a command that has not come back, or that ran out of its time. */
+  const silent = new Set<string>();
+  return {
+    exec: (async (adb, args) => {
+      const serial = args[1]!;
+      silent.add(serial);
+      const res = await execAdb(adb, args);
+      if (!res.timedOut) silent.delete(serial);
+      return res;
+    }) satisfies ExecAdb,
+    /** Before each thing on a phone; throws, so that the thing is a leftover, if the phone does not answer. */
+    begin(phone: PhoneInfo) {
+      if (announced.size === 0) say("Cleaning up the phones: closing the app, removing its port mappings. Unplugging a phone ends its part.");
+      if (!announced.has(phone.index)) say(`Cleaning up phone ${phone.index} ...`);
+      announced.add(phone.index);
+      if (!silent.has(phone.serial)) return;
+      if (!given.has(phone.index)) say(`Phone ${phone.index} does not answer, so the rest on it is by hand: close the app and unplug it for a moment.`);
+      given.add(phone.index);
+      throw new Error("the phone does not answer");
+    },
+  };
+}
+
 export function phoneSteps(context: PhoneStepContext): StepDef[] {
   const { adb, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup, signal } = context;
   const exec = untilCtrlC(deps.execAdb, signal);
+  const cleanup = phoneCleanup(deps.execAdb, say);
   return [
     {
       num: 5,
@@ -63,15 +91,22 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
             const hostPort = phonePort === 3000 ? Number(backendBase.port) : phonePort;
             let added = false;
             let uncertain = false;
+            const mark = (state: "made" | "removing") => {
+              record.reversePorts = record.reversePorts.map((port) => (port.phonePort === phonePort ? { ...port, state } : port));
+              return saveNote();
+            };
             const remove = () => innerCleanup.push(`Remove port ${phonePort} on phone ${phone.index}`, async (expired) => {
               if (added || uncertain) {
-                const mappings = await readReverseMappings(adb, phone.serial, deps.execAdb);
+                cleanup.begin(phone);
+                const mappings = await readReverseMappings(adb, phone.serial, cleanup.exec);
                 if (mappings === null) {
                   throw new Error(`Could not confirm port ${phonePort} on phone ${phone.index}.`);
                 }
                 // Only what still leads where this run sent it.
                 if (!expired() && hasReverseMapping(mappings, phonePort, hostPort)) {
-                  await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
+                  // Goes on when the note cannot be written: this run knows that the mapping is its own.
+                  mark("removing");
+                  await removeReverseMapping(adb, phone, phonePort, cleanup.exec);
                 }
               }
               if (expired()) return;
@@ -79,7 +114,7 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
               saveNote();
             }, PHONE_WAY_OUT, context.cleanupTimeoutMs);
             const before = record.reversePorts;
-            record.reversePorts = [...before, { phonePort, hostPort }];
+            record.reversePorts = [...before, { phonePort, hostPort, state: "planned" }];
             note.phones = [...phoneRecords.values()];
             if (!saveNote()) {
               record.reversePorts = before;
@@ -98,6 +133,7 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
               uncertain = true;
               return `could not map port ${phonePort} on phone ${phone.index}.`;
             }
+            if (!mark("made")) return NOTE_FAILED;
           }
           const health = await checkPhoneHealth(adb, phone, exec);
           if (health) return health;
@@ -121,19 +157,25 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
           // Before each act on the app. What this run never did, it never undoes.
           const before = () => {
             if (signal.aborted) return null;
-            const was = record.appOpened;
+            const was = { ...record };
             record.appOpened = true;
+            record.appState = "planned";
             note.phones = [...phoneRecords.values()];
             if (!saveNote()) {
-              record.appOpened = was;
+              record.appOpened = was.appOpened;
+              if (!was.appState) delete record.appState;
               return NOTE_FAILED;
             }
             if (!registered) {
               registered = true;
               innerCleanup.push(`Force-stop app on phone ${phone.index}`, async (expired) => {
-                await forceStopAppOnPhone(adb, phone, deps.execAdb);
+                cleanup.begin(phone);
+                record.appState = "closing";
+                saveNote();
+                await forceStopAppOnPhone(adb, phone, cleanup.exec);
                 if (expired()) return;
                 record.appOpened = false;
+                delete record.appState;
                 saveNote();
               }, PHONE_WAY_OUT, context.cleanupTimeoutMs);
             }
@@ -143,6 +185,9 @@ export function phoneSteps(context: PhoneStepContext): StepDef[] {
           if (!saveNote()) return NOTE_FAILED;
           const err = await prepareAppOnPhone(adb, phone, options.apkPath, exec, { before, say });
           if (err) return err;
+          if (signal.aborted) return null;
+          record.appState = "made";
+          if (!saveNote()) return NOTE_FAILED;
         }
         return null;
       },

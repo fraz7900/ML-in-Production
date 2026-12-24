@@ -72,6 +72,16 @@ function waitForAbort(signal: AbortSignal): Promise<"not_measured"> {
   return new Promise((resolve) => signal.addEventListener("abort", () => resolve("not_measured"), { once: true }));
 }
 
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+
+const ignore = () => {};
+/** Printing to a terminal that is gone fails later, as an event; unheard, it would end the program mid-way. */
+function outliveTheTerminal(): void {
+  for (const stream of [process.stdout, process.stderr]) {
+    if (!stream.listeners("error").includes(ignore)) stream.on("error", ignore);
+  }
+}
+
 export function createDefaultDeps(defaults: {
   notePath: string;
   expectedApkSha256: string;
@@ -108,9 +118,11 @@ export function createDefaultDeps(defaults: {
       try { process.kill(pid, sig); return true; } catch { return false; }
     },
     dropDatabase: dropIsolatedDatabase,
+    // Also a closed terminal window (SIGHUP) and a plain kill (SIGTERM): all of them mean "tidy up and end".
     onSigint: (handler) => {
-      process.on("SIGINT", handler);
-      return () => { process.off("SIGINT", handler); };
+      outliveTheTerminal();
+      for (const signal of STOP_SIGNALS) process.on(signal, handler);
+      return () => { for (const signal of STOP_SIGNALS) process.off(signal, handler); };
     },
     measureStep: (ctx) => waitForAbort(ctx.signal),
   };

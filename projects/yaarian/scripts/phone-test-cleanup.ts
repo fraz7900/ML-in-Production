@@ -4,9 +4,12 @@ import { dirname, join } from "node:path";
 
 import { Client } from "pg";
 
-import type { AdminDbClient } from "./e2e-backend.js";
+import { within, type AdminDbClient } from "./e2e-backend.js";
 
 export { sanitizeText } from "./phone-test-filter.js";
+
+/** How long the phone test waits for one operation of Postgres. */
+export const PHONE_DB_TIMEOUT_MS = 10_000;
 
 export const DB_NAME_RE = /^yaarian_e2e_[0-9a-f]{24}$/;
 export const DEFAULT_CLEANUP_TIMEOUT_MS = 15_000;
@@ -22,15 +25,22 @@ export interface UntrackedProcessRecord {
   pid: number;
 }
 
+/**
+ * "planned": written before the act. "made": written after the phone said yes. "removing" / "closing": written
+ * before the undoing. Only "made" is surely this run's and still there; anything else (or nothing, as in a
+ * note of an older version) is left to the person.
+ */
 export interface PhonePortRecord {
   phonePort: number;
   hostPort: number;
+  state?: "planned" | "made" | "removing";
 }
 
 export interface PhoneNoteRecord {
   fingerprint: string;
   reversePorts: PhonePortRecord[];
   appOpened: boolean;
+  appState?: "planned" | "made" | "closing";
 }
 
 export interface RunNote {
@@ -319,6 +329,7 @@ export async function dropIsolatedDatabase(
   database: string,
   createAdminClient: (connectionString: string) => AdminDbClient = (connectionString) =>
     new Client({ connectionString, connectionTimeoutMillis: 2_500 }),
+  timeoutMs: number = PHONE_DB_TIMEOUT_MS,
 ): Promise<void> {
   if (typeof database !== "string" || !DB_NAME_RE.test(database)) {
     throw new Error("Refusing to drop database with unexpected name.");
@@ -327,8 +338,9 @@ export async function dropIsolatedDatabase(
   admin.on?.("error", () => {});
   try {
     await admin.connect();
-    await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
+    await within(admin.query(`DROP DATABASE IF EXISTS "${database}"`), timeoutMs);
   } finally {
-    await admin.end();
+    // Closing over a query that hangs can hang too.
+    await within(admin.end(), timeoutMs);
   }
 }

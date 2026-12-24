@@ -286,7 +286,10 @@ describe("phone-call-test (T-039 S4.3b)", () => {
       assert.equal(stops.length, new Set(stops).size, `duplicate stop at step ${step}`);
       if (step === 1) { assert.deepEqual(hf.dockerCommands, []); assert.equal(existsSync(hf.notePath), false); }
       if (step >= 2) assert.equal(hf.dockerCommands.filter((c) => c.endsWith("stop")).length, 1);
-      if (step >= 4) assert.ok(stops.indexOf("metro:stop") < stops.indexOf("backend:stop"));
+      // The backend ends first, not after the phones (F-T-039-1463); then the phones, then Metro.
+      if (step >= 5) assert.ok(stops.indexOf("backend:stop") < stops.indexOf("metro:stop"));
+      // Failing at step 5 nothing was mapped yet.
+      if (step === 6) assert.ok(stops.indexOf("backend:stop") < stops.indexOf("adb:reverse:remove:tcp:3000"));
       if (step >= 5) assert.ok(stops.indexOf("adb:reverse:remove:tcp:3000") < stops.indexOf("metro:stop"));
 
       const hc = createHarness(`ctrlc-${step}`, { proof: "a", ctrlCAtStep: step, secondCtrlCDuringCleanup: true });

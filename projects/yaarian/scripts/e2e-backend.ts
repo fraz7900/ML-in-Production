@@ -55,7 +55,25 @@ export interface AdminDbClient {
   on?(event: "error", listener: (error: Error) => void): unknown;
 }
 
+/** Fails when `work` has no answer after `ms`; without `ms` it waits as long as it takes. */
+export function within<T>(work: Promise<T>, ms?: number): Promise<T> {
+  if (ms === undefined) return work;
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("no answer in time")), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+/** An error Postgres itself sent, with its code: the statement was not run. Not so when the connection went. */
+function refusalCode(error: unknown): string | null {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === "string" && /^(?=.*\d)[0-9A-Z]{5}$/.test(code) && !/^(08|57P)/.test(code) ? code : null;
+}
+
 export interface WithBackendOptions {
+  /** Limit for each operation on the admin connection; none unless given. */
+  dbTimeoutMs?: number;
   liveKitUrl?: string;
   warmupMinMessagesEach?: string;
   warmupMinAgeHours?: string;
@@ -113,11 +131,13 @@ export async function withBackend(
       await admin.connect().catch(() => { throw new Error(failed); });
       options.onDatabaseCreating?.();
       try {
-        await admin.query(`CREATE DATABASE "${namespace}"`);
+        await within(admin.query(`CREATE DATABASE "${namespace}"`), options.dbTimeoutMs);
         database = namespace;
-      } catch {
-        // The answer can be lost after the database was made.
-        throw new Error(`${failed}; it may exist: ${namespace}`);
+      } catch (error) {
+        const code = refusalCode(error);
+        if (code) throw new Error(`${failed}; Postgres refused (code ${code})`, { cause: error });
+        // The answer can be lost, or come late, after the database was made.
+        throw new Error(`${failed}; it may exist: ${namespace}`, { cause: error });
       }
       const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
       const env: NodeJS.ProcessEnv = {
@@ -185,12 +205,12 @@ export async function withBackend(
             freshAdmin.on?.("error", () => {});
             try {
               await freshAdmin.connect();
-              await freshAdmin.query(dropSql);
+              await within(freshAdmin.query(dropSql), options.dbTimeoutMs);
             } finally {
-              await freshAdmin.end();
+              await within(freshAdmin.end(), options.dbTimeoutMs);
             }
           } else {
-            await admin!.query(dropSql);
+            await within(admin!.query(dropSql), options.dbTimeoutMs);
           }
         } catch {
           dropError = new Error(`could not drop run-owned test database ${database}`);
@@ -198,7 +218,7 @@ export async function withBackend(
         }
       }
     } finally {
-      await admin?.end().catch(() => {});
+      if (admin) await within(admin.end(), options.dbTimeoutMs).catch(() => {});
     }
   }
   const cleanupErrors: unknown[] = [];
