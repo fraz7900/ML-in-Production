@@ -42,11 +42,12 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     if (me === other) throw new HttpError(400, "invalid_request");
     // Plain-read fast path: a repeated block takes no pair key and changes nothing (F-T-029-141).
     if (await snapshot(pool, (db) => checkBlock(db, me, other))) return reply.code(204).send();
-    const queued = await change(pool, async (db, deliver) => {
+    let stored = false;
+    await change(pool, async (db, deliver) => {
       await lockMembership(db, me, other);
       await checkBlock(db, me, other);
       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
-      if (!added) return [];
+      if (!added) return;
       await cancelRequests(db, deliver, delivery, me, other);
       const removed = await db.query<{ id: string }>(`
         UPDATE friendships SET removed_at = clock_timestamp()
@@ -71,11 +72,12 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
         await endLiveCall(db, deliver, services, call, now, { cause: "blocked", by: me, closeRoom: "now" });
       }
       deliver([me], (account) => delivery.event([account], { type: "block.applied", accountId: other }));
-      return calls.rows.map((call) => call.id);
+    }, { afterCommit: () => { stored = true; } }).catch((error: unknown) => {
+      // A stored block answers 204 whatever becomes of the room (D-472). The answer still waits for the first try to
+      // close it, which starts at the COMMIT; the recorded clean-up goes on by itself.
+      if (!stored) throw error;
+      services.warnBlockRoomClose?.();
     });
-    if (queued.length && await one(pool, "SELECT 1 FROM room_cleanup WHERE call_id = ANY($1)", [queued])) {
-      throw new HttpError(503, "internal");
-    }
     return reply.code(204).send();
   });
 
