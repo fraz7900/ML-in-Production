@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "74ecdbcadf3949a5d36c0c78c84dc8ad079f1d84",
+  "base": "7f0ca30109cc60598023e07bb49a3880471176ad",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "c2109e9d-5ee2-4bd9-b1bb-32cbb22e4a21"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T17:08:18.480411+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 74ecdbca (7f0ca301..74ecdbca): no open BLOCKER or MAJOR. All six points are fixed as they were reported (861 to 865 and 822): each reproduction of the earlier review that was red at 7f0ca301 is green now. Random orders: 1000 seeded scripts, 28000 steps, 7342 requests, 225 late answers, on the whole mounted app with the real ApiClient. No failed report vanished, none that had not arrived looked sent, and a report closed in the box stayed closed. At most one report was within its 30 s, no tap in the box sent two of a kind, and the form stayed open exactly when another choice had been made. At the end of 661 scripts the box was refused as often as it held reports of the person shown, and each of those reports was sent once (202 times with more than one). One script (seed 910) hit something else, older than this change: 905. Five MINOR, mostly neighbour cases: 901 (862 for a second call of the same person), 902 (864 for a Block), 903 (no test notices if Close in the box forgets every failure a screen says), 904 (865 between two people), 905 (after Close the box can send its Block a second time while the first is on its way). 901, 902, 904 and 905 behave the same at 7f0ca301. None of them loses a failed report or shows one as sent. Ran, one worker, single files: orders.test.ts of the earlier review (19 of 19 green), neighbours.test.ts (12 of 14 green; the two red ones are 902 and 904; N862 only prints and shows 901), blockTwice.test.ts (red, 905), random.test.ts (seeds 1 to 1000), the author's 15 T-033 S3 test files (236 green), 15 deliberate faults against the author's one-report and safety-notice tests (14 noticed; the other is 903, also unnoticed by all 15 files), and orders, neighbours and blockTwice on the three app files of 7f0ca301. Not verified: real speech and focus with VoiceOver or TalkBack, a real phone, full suite, typecheck, lint, check.sh, CI, and whether the PR text on GitHub equals the file read for 822.",
+    "findings": [
+      {
+        "id": "F-T-033-901",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 180,
+        "title": "The thanks for a report about one call closes the form over a new call of the same person",
+        "evidence": "[ordinary mistake] Neighbour of 862. Sam's call is declined, 'Harassment' is sent about it, and Sam rings again before the answer. The controls are kept (CallLayer uses the person as key) and the form stays open, now for the second call. The first report arrives: 'Thanks, we received your report.' and the form closes, although nothing was sent about the second call. What the form compares is the reason and the message, not the call. Same at 7f0ca301. The person never pressed Send for the second call, and the form opens again with the reason still chosen. Possible repair (not tried): put target.callId into the compared text too.",
+        "test": "data/t033-s3f-opus-r6/neighbours.test.ts -t \"N862\" (prints: form before the answer true, after false)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-902",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 217,
+        "title": "A failed Block closed in the box still comes back after Back if the panel says it too",
+        "evidence": "[ordinary mistake] Neighbour of 864, which was repaired for reports only. A Block in the chat fails, Back: the box has it. Chat again, Block again, it fails: the line and the box both say it. 'Close' in the box, then Back: the box is there again with the same Block. Same at 7f0ca301. It errs on the safe side: the person is told once too often. client-sync.md promises it only for a report, so no written rule is broken. Possible repair (not tried): drop every request that Close takes out of the box from what a screen says, except a Block that an ended call holds (gen).",
+        "test": "data/t033-s3f-opus-r6/neighbours.test.ts -t \"N864\" (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts",
+        "line": 98,
+        "title": "No test notices if Close in the box forgets every failure that a screen is saying",
+        "evidence": "[missing context] Deliberate fault: dismiss empties `said` instead of taking out the one report shown. All 236 T-033 S3 tests stay green. In the app the fault makes a failed report vanish: 'Harassment' failed and is in the box, 'Hate' failed and is on the panel's line; 'Close' in the box, Back, and 'Hate' is told nowhere. That is the harm this whole slice is about, and the new line in dismiss is the place where it could come back. The code is right today: my test for it is green, and red with the fault. The other 14 faults are noticed. A test with two different failures, Close in the box, Back, and the second one held is enough.",
+        "test": "data/t033-s3f-opus-r6/neighbours.test.ts -t \"864 Close of one report leaves another\" (green; red with MUT=closesAllSaid; '__tests__/t033-s3' green with it)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-904",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 257,
+        "title": "A report about one person that is refused every time stands in front of another person's",
+        "evidence": "[missing context] Neighbour of 865. Sam's report failed, then Kim's. 'Try again' sends Kim's; refused, it goes behind Kim's other reports only, so Kim stays in front and every further tap sends Kim's again. Sam's can be sent from the box only after 'Close' has given Kim's up. Same at 7f0ca301. Milder than 865: the box names the person, so one sees which one stands in front, 'and 1 more' stays, and nothing vanishes. client-sync.md says 'behind the person's others', so the document and the code agree. If wanted, a refused retry could also put the person behind the other people; that would change the name shown after a tap, so it is a choice and not a plain repair.",
+        "test": "data/t033-s3f-opus-r6/neighbours.test.ts -t \"N865\" (red; sent: Kim, Kim, Kim)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-905",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 218,
+        "title": "After Close the box forgets that its Block is on its way and can send it a second time",
+        "evidence": "[ordinary mistake] Found by seed 910. Sam's Block is in the box; 'Try again' sends it and it hangs; 'Close'; Block again in the chat, which fails; Back. The box is there with 'Try again' free, and a tap sends a second Block while the first is still on its way. Cause: `sending` lives on the person's entry, Close removes the entry, and keep makes a new one with sending false. Same at 7f0ca301. Both requests ask for the same Block of the same person, so I see no harm to the person; it is written down because a Block sent twice was asked about. A report cannot be sent twice this way: its place belongs to the session.",
+        "test": "data/t033-s3f-opus-r6/blockTwice.test.ts (red, also with MUT=base); random.test.ts with SEED=910 RUNS=1",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-861",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/SafetyNotices.tsx",
+        "line": 33,
+        "title": "In the box, a Block on its way holds up a failed report for up to 30 seconds",
+        "evidence": "[ordinary mistake] Both reproductions are green, red at 7f0ca301. Neighbours: the Block refused while the report hangs (only the Block goes again); four refused reports beside one hanging Block (no second Block, and after 30 s the Block can go again); Close while the Block hangs. In the random orders the button was never grey with something to send. The one time it was free with only a Block that was already on its way is 905. The faults sendingGreys, blockGreyByReport, neverGrey and blockTwice are noticed by the author's tests.",
+        "test": "data/t033-s3f-opus-r6/orders.test.ts -t \"F1\"; neighbours.test.ts -t \"861\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-862",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 184,
+        "title": "The thanks for the first report closes the form over a reason or message picked meanwhile",
+        "evidence": "[missing context] Fixed for another reason and another message, in the chat; for another reason also on a profile and on a declined call. Another reason and back to the one that was sent closes the form, a failure leaves it open, and the form left open then sends the new choice. The neighbour with a second call is 901. The faults closesAlways, closesNever, noReason and noMessage are noticed.",
+        "test": "data/t033-s3f-opus-r6/orders.test.ts -t \"F2\"; neighbours.test.ts -t \"862\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-863",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts",
+        "line": 88,
+        "title": "No test notices if the screens are not told that the place for a report is free again",
+        "evidence": "[missing context] The new test is red if nothing is published (silentPlace) and also if only the giving back is not published (silentFree).",
+        "test": "node data/t033-s3f-opus-r6/faults.cjs silentPlace silentFree",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-864",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 217,
+        "title": "A failed report closed in the box comes back after Back if the panel says it too",
+        "evidence": "[ordinary mistake] Fixed for reports. Neighbours: the same report sent again after Close and failed is told again; Close while the same report is on its way from the panel, then failed: told; Close of one report leaves another that the panel says. The same for a Block is 902, the missing test is 903.",
+        "test": "data/t033-s3f-opus-r6/orders.test.ts -t \"F4\"; neighbours.test.ts -t \"864\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-865",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 257,
+        "title": "A newest report that is refused every time stands in front of the older ones",
+        "evidence": "[missing context] Fixed for one person. Three reports, refused, lost or given up after 30 s, come to the front in turn and 'and 2 more' stays; a retry that is refused after Close comes back behind, and both can be reached. The faults staysFront, behindDropsOthers and behindDropsSelf are noticed. Between two people it is 904.",
+        "test": "data/t033-s3f-opus-r6/orders.test.ts -t \"F5\"; neighbours.test.ts -t \"865\"; random.test.ts (end of each script)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-822",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/T-033/pr-t033-s3f-body.md",
+        "line": 31,
+        "title": "The PR text still says 725 is about iOS only; Android has no announcement there either",
+        "evidence": "[missing context] Line 31 of the PR text now names iOS and Android and says why, and so does the comment in t033-s3f-front.test.ts. Read in the file in the main checkout, not on GitHub.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}
