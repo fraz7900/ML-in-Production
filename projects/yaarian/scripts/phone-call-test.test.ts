@@ -270,9 +270,21 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     const h = createHarness("no-note", { proof: "b" });
     const dir = dirname(h.notePath);
     const print = h.deps.print;
+    const notes: string[] = [];
+    let refused = false;
     h.deps.print = (line) => {
       print(line);
       if (line.startsWith("Step 6:")) chmodSync(dir, 0o500);
+      // The note can be written again: a later save must not say that log readers may be left (F-T-039-1844).
+      if (line.startsWith("Step 7: not begun")) {
+        chmodSync(dir, 0o700);
+        refused = true;
+      }
+    };
+    const exec = h.deps.execAdb;
+    h.deps.execAdb = async (adb, args, timeoutMs) => {
+      if (refused) notes.push(readFileSync(h.notePath, "utf8"));
+      return exec(adb, args, timeoutMs);
     };
     try {
       assert.equal(await runPhoneCallTest(h.options, h.deps), 1);
@@ -282,6 +294,8 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     assert.deepEqual(h.measured, []);
     assert.ok(h.output.some((line) => line.startsWith("Step 7: not begun")));
     assert.ok(!h.output.some((line) => line.startsWith("Ready.")));
+    assert.ok(notes.length > 0);
+    for (const note of notes) assert.doesNotMatch(note, /"recording"/);
   });
 
   it("refuses YAARIAN_E2E_BASE_URL, checks all phone states without leaving a note, and warns on APK SHA mismatch", async () => {

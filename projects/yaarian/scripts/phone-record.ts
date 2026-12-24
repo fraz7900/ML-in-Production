@@ -37,7 +37,7 @@ export interface Track {
   uid: number | undefined;
   readonly samples: ClockSample[];
   readonly lines: ReadLine[];
-  readonly seen: Set<string>;
+  readonly seen: Set<string | number>;
   invalid: number;
   readonly dumps: Dump[];
   readonly portsLost: number[];
@@ -97,8 +97,9 @@ export function takeLogLine(track: Track, text: string, arrived: number): boolea
   if (uid === undefined || (user !== String(uid) && user !== `u0_a${uid - 10_000}`)) return false;
   const line = parseHarnessLine(message);
   if (line === undefined) return false;
-  // The log is read again from its last line after a break. Of a rejected line only its stamp is kept.
-  const key = line === null ? stamp : `${stamp} ${message}`;
+  // The log is read again from its last line after a break. Of a rejected line only its stamp is kept. The keys are
+  // made of parsed values: a piece cut from the line would keep the whole of its text in memory.
+  const key = line === null ? Number(stamp) : JSON.stringify([Number(stamp), line]);
   if (track.seen.has(key)) return false;
   track.seen.add(key);
   if (line === null) track.invalid += 1;
