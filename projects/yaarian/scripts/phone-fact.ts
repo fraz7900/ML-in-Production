@@ -22,11 +22,13 @@ export interface PhoneEvidence {
 export interface Evidence {
   phones: readonly PhoneEvidence[];
   /** What the server says; null or absent: not asked or no clear answer. */
-  server: { mainEnded?: boolean | null; blockEnded?: boolean | null; newCallRefused?: boolean | null };
+  /** `missing`: the judged calls that the server, asked after their end, does not know. */
+  server: { mainEnded?: boolean | null; blockEnded?: boolean | null; newCallRefused?: boolean | null; missing?: ReadonlyArray<"main" | "block"> };
 }
 
 export interface Fact { verdict: Verdict; says: string }
-export interface RuleResult { rule: number; verdict: Verdict; sentence: string }
+/** `open`: what keeps the rule from PASS, one reason each. */
+export interface RuleResult { rule: number; verdict: Verdict; sentence: string; open: string[] }
 
 export const pass = (says: string): Fact => ({ verdict: "PASS", says });
 export const fail = (says: string): Fact => ({ verdict: "FAIL", says });
@@ -41,7 +43,8 @@ export function join(rule: number, facts: readonly Fact[]): RuleResult {
   const verdict = worst(facts.map((fact) => fact.verdict));
   const shown = facts.filter((fact) => verdict === "PASS" || fact.verdict !== "PASS").map((fact) => fact.says);
   const next = verdict === "FAIL" ? ". Send this result; do not repeat yet" : "";
-  return { rule, verdict, sentence: shown.join(". ") + next };
+  const open = facts.filter((fact) => fact.verdict !== "PASS").map((fact) => fact.says);
+  return { rule, verdict, sentence: shown.join(". ") + next, open };
 }
 
 /** Both proofs need two phones: a missing one leaves every fact that needs it unknown, in every rule. */
@@ -107,6 +110,16 @@ export function talkEnd(call: Call, tap: Span | undefined, own: Of<"tap"> | unde
 }
 
 const AFTER_TAP_MS = 5_000;
+const SILENT_BEFORE_TAP_MS = 7_000;
+
+/** How old the last reading was at the tap, when it is too old to show a connection that still lived. */
+export function silentBeforeTap(call: Call, tap: Span | undefined): number | undefined {
+  const at = talkEnd(call, tap, undefined);
+  if (!tap || !at) return undefined;
+  const last = call.readings.filter(({ place }) => place < call.ended!.place).at(-1);
+  const age = at.to - (last?.line.t ?? call.connected!.line.t);
+  return age > SILENT_BEFORE_TAP_MS ? age : undefined;
+}
 
 /**
  * The server closes the room when it ends a call, so the phone that did not tap may write "lost". Null: no such
@@ -118,6 +131,6 @@ export function closedByTap(call: Call, tap: Span | undefined, b: "end" | "block
   const { ended } = call;
   if (!tap || call.liveTap(b) || lost.length > 1 || !ended || lost[0] !== ended) return "FAIL";
   const since = sinceUntil(tap, ended.at);
-  if (since.from >= 0 && since.to <= AFTER_TAP_MS) return "PASS";
+  if (since.from >= 0 && since.to <= AFTER_TAP_MS) return silentBeforeTap(call, tap) === undefined ? "PASS" : "UNKNOWN";
   return since.to < 0 || since.from > AFTER_TAP_MS ? "FAIL" : "UNKNOWN";
 }

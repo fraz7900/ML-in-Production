@@ -73,17 +73,21 @@ export function evidenceOf(record: RecordFile): Evidence {
   const last = changes.at(-1);
   const readAfter = (time: number) => last !== undefined && lastRead !== undefined && lastRead.from * 1000 > time;
   const accepted = last?.calls.filter((call) => call.acceptedWall !== null) ?? [];
-  const ended = (which: "main" | "block") => {
-    const call = which === "main" ? accepted[0] : accepted.length > 1 ? accepted.at(-1) : undefined;
+  const judged = { main: accepted[0], block: accepted.length > 1 ? accepted.at(-1) : undefined };
+  const readAfterEnd = (which: "main" | "block") => {
     const times = phones.flatMap((phone) => callOf(phone.stream, phone.calls[which]).ended?.at.to ?? []);
-    if (!call || times.length === 0 || !readAfter(Math.max(...times))) return null;
-    return call.state !== "ringing" && call.state !== "accepted";
+    return times.length > 0 && readAfter(Math.max(...times));
   };
+  const ended = (which: "main" | "block") => {
+    const call = judged[which];
+    return call && readAfterEnd(which) ? call.state !== "ringing" && call.state !== "accepted" : null;
+  };
+  const missing = (["main", "block"] as const).filter((which) => readAfterEnd(which) && !judged[which]);
   const tap = firstTap({ phones, server: {} }, "block", "block");
   return {
     phones,
     // A new call was not tried: the server refuses one while a block stands, and that is what was read.
-    server: { mainEnded: ended("main"), blockEnded: ended("block"), newCallRefused: tap && readAfter(tap.to) ? last!.blockStands : null },
+    server: { mainEnded: ended("main"), blockEnded: ended("block"), newCallRefused: tap && readAfter(tap.to) ? last!.blockStands : null, missing },
   };
 }
 
@@ -131,7 +135,7 @@ function lookedUntil(phone: PhoneEvidence, c: number, tap: Tap | undefined, b: B
   const call = callOf(phone.stream, c);
   const name = `looked until  call ${c}, ${tap ? `to the ${named(b)} tap` : `no ${named(b)} tap seen`}:`;
   const { connected } = call;
-  if (!connected) return part([`${name} nothing: no connected call`], [`call ${c} (the one with ${named(b)}) is not in this phone's record`]);
+  if (!connected) return part([`${name} nothing: no connected call`]);
   const to = until(call, tap, b).to;
   const times = [connected.line.t, ...readingsUpTo(call, to).map((r) => r.t), to];
   const readings = beside(longest(times), LIMIT.window);
@@ -147,16 +151,21 @@ function lookedUntil(phone: PhoneEvidence, c: number, tap: Tap | undefined, b: B
   );
 }
 
-/** The longest time from `from` to `to` in which a count, that began at nothing, was not seen to rise. */
+/**
+ * The longest time from `from` to `to` in which a count, that began at nothing, was not seen to rise. A rise lies
+ * anywhere between the known reading before it and the one that shows it, so a stand is measured as the hint does.
+ */
 function counted(readings: readonly Reading[], field: "bytesUp" | "bytesDown" | "energy", from: number, to: number) {
   const known = readings.flatMap((r) => (r[field] === null ? [] : [{ t: r.t, value: r[field] }]));
-  const rises = known.filter((r, i) => r.value > (known[i - 1]?.value ?? 0)).map((r) => r.t);
+  const rises = known.flatMap((r, i) => (r.value > (known[i - 1]?.value ?? 0) ? [{ a: known[i - 1]?.t ?? from, b: r.t }] : []));
+  const [first, last] = [rises[0], rises.at(-1)];
   return {
     known,
     fell: count(known, (r) => r.value < (known[known.indexOf(r) - 1]?.value ?? 0)),
     unknown: readings.length - known.length,
-    stand: longest([from, ...rises, to]),
-    since: rises.length ? to - rises.at(-1)! : undefined,
+    stand: first ? widest([first.b - from, to - last!.a, ...rises.slice(1).map((rise, i) => rise.b - rises[i]!.a)]) : to - from,
+    /** When it last rose, before `to`: at least and at most. */
+    since: last && { least: to - last.b, most: to - last.a },
   };
 }
 
@@ -183,36 +192,29 @@ function talking(phone: PhoneEvidence, c: number, tap: Span | undefined): Part {
     const known = all.flatMap((r) => r[direction] ?? []);
     const others = known.filter((t) => t.proto !== "tcp" || t.port !== 17_881).map((t) => `${t.proto} ${t.port}`);
     const listed = [...new Set(others)].map((other) => `${other} x${count(others, (o) => o === other)}`).join(", ");
-    return {
-      says: `${direction}: ${known.length} of ${all.length} known, ${known.length - others.length} tcp 17881${listed ? `, other: ${listed}` : ""}`,
-      faults: [
-        others.length > 0 && `call ${c}: ${others.length} readings ${direction} were not tcp 17881: ${listed}`,
-        known.length < 48 && `call ${c}: only ${known.length} readings ${direction} know the transport (48 are needed)`,
-      ],
-    };
+    return `${direction}: ${known.length} of ${all.length} known, ${known.length - others.length} tcp 17881${listed ? `, other: ${listed}` : ""}`;
   };
-  const bytes = (field: "bytesUp" | "bytesDown", what: string) => {
+  const bytes = (field: "bytesUp" | "bytesDown") => {
     const { known, unknown, stand } = counted(all, field, start, to);
-    if (known.length < 2) return { says: `not known (${unknown} unknown)`, fault: `call ${c}: the ${what} are not known` };
-    const worst = beside(stand, LIMIT.window);
-    return { says: `${worst.says}${unknown ? ` (${unknown} unknown)` : ""}`, fault: !worst.kept && `call ${c}: the ${what} did not grow for ${worst.says}` };
+    if (known.length < 2) return `not known (${unknown} unknown)`;
+    return `${beside(stand, LIMIT.window).says}${unknown ? ` (${unknown} unknown)` : ""}`;
   };
-  const [up, down, sent, received] = [way("up"), way("down"), bytes("bytesUp", "sent bytes"), bytes("bytesDown", "received bytes")];
   const gap = beside(longest([start, ...all.map((r) => r.t), to]), LIMIT.window);
   const { known, unknown, since } = counted(all, "energy", start, to);
   const energy = known.length ? `from ${three(known[0]!.value)} to ${three(known.at(-1)!.value)}` : "never known";
-  const rose = since === undefined ? "never rose" : `last rose ${sec(since)} s before the end of the talking`;
-  const taps = call.taps("hear").map(({ line }) => `+${sec(line.t - start)} s`);
+  const between = since && `between ${sec(since.least)} and ${sec(since.most)} s before the end of the talking`;
+  const taps = call.taps("hear").map(({ line }) => {
+    const next = call.readings.find((r) => r.line.t >= line.t)?.line;
+    const then = next ? `energy then ${next.energy === null ? "not known" : three(next.energy)}` : "no reading after it";
+    return `+${sec(line.t - start)} s (${then})`;
+  });
   return part([
-    `2 transport  ${up.says}; ${down.says}`,
-    `3 sound      ${all.length} readings, largest gap between readings ${gap.says}; bytes without growth at most ${sent.says} up, ${received.says} down`,
-    `  energy     ${energy}, ${rose}, not known in ${unknown} readings; "I hear" taps: ${taps.join(", ") || "none"}`,
+    `2 transport  ${way("up")}; ${way("down")}`,
+    `3 sound      ${all.length} readings, largest gap between readings ${gap.says}; bytes without growth at most ${bytes("bytesUp")} up, ${bytes("bytesDown")} down`,
+    `  energy     ${energy}, ${between ? `last rose ${between}` : "never rose"}, not known in ${unknown} readings; "I hear" taps: ${taps.join(", ") || "none"}`,
   ], [
-    ...up.faults, ...down.faults, sent.fault, received.fault,
-    known.length === 0 ? `call ${c}: the sound energy was never known` : since === undefined
-      ? `call ${c}: the sound energy never rose` : since > LIMIT.stand
-        && `call ${c}: the sound energy last rose ${sec(since)} s before the end of the talking (rule 3 asks a rise in the last 60 s)`,
-    ...fallen(call, c, to),
+    // The hint asks for a rise in the last 60 s only; a long stand is for the readers.
+    !!since && since.most > LIMIT.stand && `call ${c}: the sound energy last rose ${between} (rule 3 asks a rise in the last 60 s)`,
   ]);
 }
 
@@ -224,41 +226,26 @@ function microphone(phone: PhoneEvidence, taps: Array<Tap | undefined>): Part {
     return { c: phone.calls[which], on: count(all, (r) => r.mic === true), off: count(all, (r) => r.mic === false), unknown: count(all, (r) => r.mic === null) };
   });
   const [long, short] = said as [(typeof said)[number], (typeof said)[number]];
-  const off = long.off + short.off;
-  const unknown = long.unknown + short.unknown;
   return part(
     [`  microphone ${said.map((s) => `call ${s.c}: said on in ${s.on}, off in ${s.off}, not known in ${s.unknown}`).join("; ")}`],
-    [
-      off > 0 && `the app said its microphone was OFF: in ${long.off} readings of call ${long.c}, ${short.off} of call ${short.c}`,
-      unknown > 0 && `the app did not know its microphone: in ${long.unknown} readings of call ${long.c}, ${short.unknown} of call ${short.c}`,
-      ...(said[1]!.c !== said[0]!.c ? fallen(callOf(phone.stream, short.c), short.c, until(callOf(phone.stream, short.c), taps[1], "block").to) : []),
-    ],
+    // The hint does not look at the counts of the call with Block.
+    short.c !== long.c ? fallen(callOf(phone.stream, short.c), short.c, until(callOf(phone.stream, short.c), taps[1], "block").to) : [],
   );
 }
 
 /** Rule 4: the dumps certainly inside the talking, from 3 s after "connected" to the End tap or the end. */
-function duringCall(phone: PhoneEvidence, c: number, tap: Span | undefined, saysMode: boolean): Part {
+function duringCall(phone: PhoneEvidence, c: number, tap: Span | undefined): Part {
   const { connected, ended } = callOf(phone.stream, c);
-  const cannot = (why: string) => part([`4 dumps      nothing: ${why}`], [`call ${c}: the dumps during it cannot be judged, ${why}`]);
+  const cannot = (why: string) => part([`4 dumps      nothing: ${why}`]);
   if (!connected || !ended) return cannot("the start or the end of the call is not known");
   if (!placed(connected.at) || !placed(ended.at)) return cannot("the time of the start or the end of the call is not known");
   const from = connected.at.to + 3_000;
   const to = Math.min(tap?.from ?? Infinity, ended.at.from);
   const inside = phone.dumps.filter((d) => d.from >= from && d.to <= to);
-  const off = count(inside, (d) => d.audio.recording === "no");
-  const speaker = count(inside, (d) => d.audio.speakerOff === "no");
-  const other = count(inside, (d) => d.audio.mode === "normal" || d.audio.mode === "other");
-  const unread = count(inside, (d) => d.audio.recording === "unknown" || (saysMode && (d.audio.mode === "unknown" || d.audio.speakerOff === "unknown")));
   return part(
-    [`4 dumps      ${inside.length} dumps, at most ${sec(withoutLook(inside, from, to))} s without a look; recording no: ${off}`
-    + `; not communication mode: ${count(inside, (d) => d.audio.mode !== "communication")}; speaker on: ${speaker}`
+    [`4 dumps      ${inside.length} dumps, at most ${sec(withoutLook(inside, from, to))} s without a look; recording no: ${count(inside, (d) => d.audio.recording === "no")}`
+    + `; not communication mode: ${count(inside, (d) => d.audio.mode !== "communication")}; speaker on: ${count(inside, (d) => d.audio.speakerOff === "no")}`
     + `; not understood: ${count(inside, (d) => notRead(d) || d.audio.speakerOff === "unknown")}`],
-    [
-      off > 0 && `call ${c}: ${off} dumps show no recording`,
-      other > 0 && `call ${c}: ${other} dumps show another sound mode than communication`,
-      speaker > 0 && `call ${c}: ${speaker} dumps show the speaker on`,
-      unread > 0 && `call ${c}: ${unread} dumps were not understood`,
-    ],
   );
 }
 
@@ -267,31 +254,29 @@ function ending(phone: PhoneEvidence, c: number, tap: Tap | undefined, rule: num
   const call = callOf(phone.stream, c);
   const button = named(b);
   const row = `${rule} ${button.padEnd(11)}`;
-  if (!tap) return part([`${row}no ${button} tap was seen while a call was connected`], [`no ${button} tap was seen while a call was connected`]);
+  if (!tap) return part([`${row}no ${button} tap was seen while a call was connected`]);
   const own = call.liveTap(b);
   const { ended } = call;
   const known = own ? true : placed(tap) && ended !== undefined && placed(ended.at);
-  const after = ended && known ? beside(own ? ended.line.t - own.line.t : ended.at.to - tap.from, LIMIT.release) : undefined;
+  // The latest it can have ended: below nothing, it had ended before the tap for certain.
+  const late = ended && known ? (own ? ended.line.t - own.line.t : ended.at.to - tap.from) : undefined;
   const took = !ended ? "this phone did not say that it ended"
-    : after ? `this phone ended ${after.says} after it` : "this phone ended, how long after it is not known";
+    : late === undefined ? "this phone ended, how long after it is not known"
+    : late < 0 ? `this phone ended ${sec(-late)} s BEFORE it` : `this phone ended ${beside(late, LIMIT.release).says} after it`;
   // What the hint cannot see: a connection or a microphone that was already dead at the tap.
   const [x, y] = readingsUpTo(call, own?.line.t ?? ended?.line.t ?? 0).slice(-2);
   const why = ended?.line.why;
   // "lost" is how the other phone's closed room may look: just after the tap, with bytes that still rose until then.
   const rose = (field: "bytesUp" | "bytesDown") => x !== undefined && y !== undefined && (y[field] ?? 0) > (x[field] ?? Infinity);
-  const ordinary = why === "local" || why === "remote" || (why === "lost" && closedByTap(call, tap, b) === "PASS" && rose("bytesUp") && rose("bytesDown"));
-  const faults = [
-    !ended && `call ${c}: this phone did not say that it ended`,
-    after && !after.kept && `call ${c} ended ${after.says} after the ${button} tap`,
-    !!why && !ordinary && `call ${c} ended as "${why}"`,
-  ];
+  const stood = why === "lost" && closedByTap(call, tap, b) === "PASS" && !(rose("bytesUp") && rose("bytesDown"));
+  const faults = [stood && `call ${c} ended as "lost", and the bytes did not rise in the last readings before the ${button} tap`];
   const grown = (p: number | null | undefined, q: number | null | undefined) =>
     (p === null || p === undefined || q === null || q === undefined ? "not known" : `${q > p ? "rose" : "did not rise"}, ${three(p)} to ${three(q)}`);
   const readings = `  last readings before the ${button} tap: ${x && y
     ? `sent bytes ${grown(x.bytesUp, y.bytesUp)}; received bytes ${grown(x.bytesDown, y.bytesDown)}; sound energy ${grown(x.energy, y.energy)}`
     : "fewer than two"}`;
   const tapped = `${row}${button} tapped at ${placed(tap) ? sec(tap.from) : "a time not known"} on phone ${tap.phone}; ${took}; `;
-  if (!placed(tap)) return part([`${tapped}the dumps around it cannot be placed`, readings], [...faults, `call ${c}: the dumps around the ${button} tap cannot be placed`]);
+  if (!placed(tap)) return part([`${tapped}the dumps around it cannot be placed`, readings], faults);
   // Android 10 and 11 name no sound mode, so there the microphone alone says it.
   const isOff = ({ audio }: Dump) => audio.recording === "no" && (audio.mode === "normal" || (!saysMode && audio.mode === "unknown"));
   const isOn = ({ audio }: Dump) => audio.recording === "yes" || audio.mode === "communication";
@@ -299,23 +284,13 @@ function ending(phone: PhoneEvidence, c: number, tap: Tap | undefined, rule: num
   const seen = phone.dumps.filter((d) => d.from >= tap.to && d.from < tap.from + 10_000);
   const first = seen.find(isOff);
   const off = first && beside(first.to - tap.from, LIMIT.release);
-  const wrong = seen.find((d) => isOn(d) && (d.from >= tap.to + LIMIT.release || (first !== undefined && d.from >= first.to)));
   const unseen = beside(withoutLook(seen, tap.to, tap.from + 10_000), LIMIT.unseen);
-  const unread = count(seen, (d) => d.audio.recording === "unknown" || (saysMode && d.audio.mode === "unknown"));
   return part([
     `${tapped}last dumps before: ${before.map((d) => d.audio.recording).join(" ") || "none"}`
     + `; first off ${off ? `${off.says} after` : "not seen"}; on 5 to 10 s after: ${count(seen, (d) => isOn(d) && d.from >= tap.to + LIMIT.release)}`
     + `; ${seen.length} dumps in the 10 s after, longest without a look ${unseen.says}, not understood ${count(seen, notRead)}`,
     readings,
-  ], [
-    ...faults,
-    before.at(-1)?.audio.recording !== "yes" && `call ${c}: the microphone was not seen on just before the ${button} tap`,
-    !off ? `call ${c}: the microphone was not seen off after the ${button} tap`
-      : !off.kept && `call ${c}: the microphone was first seen off ${off.says} after the ${button} tap`,
-    wrong && `call ${c}: microphone or call mode ${first && wrong.from >= first.to ? "ON AGAIN" : "still on"} ${sec(wrong.from - tap.from)} s after the ${button} tap`,
-    !unseen.kept && `call ${c}: nobody looked for ${unseen.says} in the 10 s after the ${button} tap`,
-    unread > 0 && `call ${c}: ${unread} dumps after the ${button} tap were not understood`,
-  ]);
+  ], [...faults, !unseen.kept && `call ${c}: nobody looked for ${unseen.says} in the 10 s after the ${button} tap`]);
 }
 
 /** Rule 7, about the microphone only: dumps 10 to 15 s after the call. */
@@ -323,23 +298,13 @@ function afterCalls(phone: PhoneEvidence): Part {
   const one = (which: "main" | "block") => {
     const c = phone.calls[which];
     const { ended } = callOf(phone.stream, c);
-    const cannot = (why: string) => ({ says: `call ${c}: ${why}`, faults: [`call ${c}: the microphone after it cannot be judged, ${why}`] });
-    if (!ended) return cannot("its end is not known");
-    if (!placed(ended.at)) return cannot("the time of its end is not known");
+    if (!ended) return `call ${c}: its end is not known`;
+    if (!placed(ended.at)) return `call ${c}: the time of its end is not known`;
     const late = phone.dumps.filter((d) => d.from >= ended.at.to + 10_000 && d.from < ended.at.from + 15_000);
     const on = count(late, (d) => d.audio.recording === "yes");
-    const unread = count(late, (d) => d.audio.recording === "unknown");
-    return {
-      says: `call ${c}: ${late.length} dumps, microphone on in ${on}, not understood ${unread}`,
-      faults: [
-        late.length === 0 && `call ${c}: no dump 10 to 15 s after it`,
-        on > 0 && `call ${c}: the microphone was ON in ${on} dumps 10 to 15 s after it`,
-        unread > 0 && `call ${c}: ${unread} dumps 10 to 15 s after it were not understood`,
-      ],
-    };
+    return `call ${c}: ${late.length} dumps, microphone on in ${on}, not understood ${count(late, (d) => d.audio.recording === "unknown")}`;
   };
-  const [long, short] = [one("main"), one("block")];
-  return part([`7 after      10 to 15 s after: ${long.says}; ${short.says}`], [...long.faults, ...short.faults]);
+  return part([`7 after      10 to 15 s after: ${one("main")}; ${one("block")}`]);
 }
 
 /** "The app wrote nothing" and "nobody looked" are two things. */
@@ -355,14 +320,10 @@ function reading({ log, lines }: Phone): Part {
 }
 
 function clock({ clock: { drifted }, lines, widestLine }: Phone): Part {
-  const unplaced = count(lines, (line) => !line.at);
   return part(
     [`  clock      of the phone drifted: ${drifted ? "YES" : "no"}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; `
-    + `lines without a known time ${unplaced}`],
-    [
-      widestLine !== null && widestLine > 1.5 && `lines are placed only to ${widestLine} s`,
-      unplaced > 0 && `${unplaced} lines have no known time`,
-    ],
+    + `lines without a known time ${count(lines, (line) => !line.at)}`],
+    [widestLine !== null && widestLine > 1.5 && `lines are placed only to ${widestLine} s`],
   );
 }
 
@@ -379,8 +340,6 @@ function recordRow({ stream, calls }: PhoneEvidence): Part {
     [`0 record     lines ${stream.lines.length}, invalid ${stream.invalid}, lines lost ${lost} (call ${calls.main}: ${long}, call ${calls.block}: ${short}, outside them: ${lost - long - short})`
     + `${stream.restarted ? "; THE APP WAS STARTED ANEW, only the lines before are here" : ""}${stream.disordered ? "; LINES OUT OF ORDER, only those before are here" : ""}`],
     [
-      stream.restarted && "THE APP WAS STARTED ANEW: what it did after that is not in the record",
-      stream.disordered && "LINES OUT OF ORDER: what came after is not in the record",
       long > LIMIT.lost && `${long} lines of call ${calls.main} were lost (at most 3)`,
       short > LIMIT.lost && `${short} lines of call ${calls.block} were lost (at most 3)`,
     ],
@@ -389,8 +348,9 @@ function recordRow({ stream, calls }: PhoneEvidence): Part {
 
 const tapOf = (evidence: Evidence, which: "main" | "block", b: Button): Tap | undefined => {
   const tap = firstTap(evidence, which, b);
-  const by = evidence.phones.findIndex((of) => callOf(of.stream, of.calls[which]).liveTap(b));
-  return tap && { ...tap, phone: by + 1 };
+  // The phone that tapped FIRST.
+  const times = evidence.phones.map((of) => callOf(of.stream, of.calls[which]).liveTap(b)?.at.from ?? Infinity);
+  return tap && { ...tap, phone: times.indexOf(Math.min(...times)) + 1 };
 };
 
 /** How long each phone was connected in the long call until the End tap, at the least. Undefined: not known. */
@@ -415,10 +375,7 @@ function calls(evidence: Evidence, phone: PhoneEvidence): Part {
   });
   const lasted = toEndTap(evidence, phone);
   const long = lasted === undefined ? undefined : beside(lasted, LIMIT.long, true);
-  return part(
-    [`1 calls      ${each.join("; ") || "no call was seen connected"}`, `  long call  connected until the End tap: ${long?.says ?? "not known"}`],
-    [!long ? "how long the long call was connected until the End tap is not known" : !long.kept && `the long call was connected only ${long.says} until the End tap`],
-  );
+  return part([`1 calls      ${each.join("; ") || "no call was seen connected"}`, `  long call  connected until the End tap: ${long?.says ?? "not known"}`]);
 }
 
 function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[] {
@@ -439,7 +396,7 @@ function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[]
     calls(evidence, phone),
     talking(phone, main, end),
     microphone(phone, [end, blocked]),
-    duringCall(phone, main, end, saysMode),
+    duringCall(phone, main, end),
     ending(phone, main, end, 5, "end", saysMode),
     ending(phone, block, blocked, 6, "block", saysMode),
     afterCalls(phone),
@@ -456,26 +413,15 @@ function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[]
   ];
 }
 
-/** What needs both phones: one was connected 300 s until the End tap, and one says "local", the other "remote". */
+/** What needs both phones: one was connected 300 s until the End tap. */
 function bothPhones(evidence: Evidence): string[] {
   const times = evidence.phones.flatMap((phone) => toEndTap(evidence, phone) ?? []);
   const longer = times.length ? beside(Math.max(...times), LIMIT.longest, true) : undefined;
-  const words = (["main", "block"] as const).flatMap((which) => {
-    const said = evidence.phones.map((phone) => callOf(phone.stream, phone.calls[which]).ended?.line.why ?? "nothing");
-    if ((said.includes("local") && said.includes("remote")) || said.includes("lost")) return [];
-    return [`!! the ${which === "main" ? "long call" : "call with Block"} ended as "${said.join('" and "')}": one phone must say "local", the other "remote"`];
-  });
-  return [
-    `Both phones: the longer time connected until the End tap: ${longer?.says ?? "not known"}`,
-    ...(longer?.kept ? [] : [`!! neither phone was seen connected for 300 s until the End tap${longer ? `: the longer one ${longer.says}` : ""}`]),
-    ...words,
-  ];
+  return [`Both phones: the longer time connected until the End tap: ${longer?.says ?? "not known"}`];
 }
 
-function serverTable({ asked, reason, changes, lastRead }: RecordFile["server"], evidence: Evidence): string[] {
-  if (asked !== "yes") {
-    return [`Server: not asked (${reason ?? "no reason given"})`, "!! the database was not asked: nothing is known of how the calls ended, or of a block"];
-  }
+function serverTable({ asked, reason, changes, lastRead }: RecordFile["server"]): string[] {
+  if (asked !== "yes") return [`Server: not asked (${reason ?? "no reason given"})`];
   const last = changes.at(-1);
   // What the first look found may have been so for any time before it.
   const since = (test: (change: (typeof changes)[number]) => boolean) => {
@@ -487,16 +433,23 @@ function serverTable({ asked, reason, changes, lastRead }: RecordFile["server"],
   const calls = (last?.calls ?? []).map((call) => `call ${call.call} ${call.state}, `
     + `accepted ${call.acceptedWall === null ? "never" : `at ${call.acceptedWall.toFixed(1)} by the computer's wall clock`}, `
     + `${call.state} ${since((change) => change.calls.some((c) => c.call === call.call && c.state === call.state))}`);
-  const tap = tapOf(evidence, "block", "block") ?? tapOf(evidence, "main", "end");
-  const late = lastRead !== undefined && tap !== undefined && lastRead.from * 1000 > tap.to;
-  const open = last?.calls.filter((call) => call.state === "ringing" || call.state === "accepted") ?? [];
   return [
     `Server: ${calls.join("; ") || "no call"}; ${last?.blockStands ? `a block stands, ${since((change) => change.blockStands)}` : "no block stands"}; `
     + `last read ${lastRead ? `at ${lastRead.from.toFixed(1)}` : "never"}`,
-    ...(late ? [] : ["!! the database was not read after the Block tap: what it says of the calls and the block is from before it"]),
-    ...(late && !last?.blockStands ? ["!! no block stands between the two accounts"] : []),
-    ...(late ? open.map((call) => `!! call ${call.call} is still "${call.state}" at the database`) : []),
   ];
+}
+
+const RULES = ["record", "long call", "transport", "sound", "during the call", "End", "Block", "after"];
+
+/** A line of a call without a time: no rule's time can be counted then. A line outside a call does no harm. */
+const unplacedInCalls = (evidence: Evidence) =>
+  count(evidence.phones.flatMap((phone) => phone.stream.lines), ({ at, line }) => line.c !== null && !placed(at));
+
+/** The marks come from the hint's rules (D-459): a line for everything a rule does not let pass, in the page's order. */
+function ruleMarks(evidence: Evidence): string[] {
+  const unplaced = unplacedInCalls(evidence);
+  if (unplaced) return [`!! no rule is judged: the time of ${unplaced} lines of a call on the computer's clock is not known`];
+  return phoneVerdict(evidence).rules.flatMap(({ rule, open }) => open.map((says) => `!! rule ${rule} (${RULES[rule]}): ${says.split("; next time ")[0]}`));
 }
 
 /** `--show <file>`: the table and the hint of a record that was written before. */
@@ -521,17 +474,17 @@ export function showRecord(text: string): string[] {
   const evidence = evidenceOf(record);
   const table = [
     `Record of ${record.start}, program ${record.commit}, proof ${record.proof}, ${record.end}. Times are seconds since its start.`,
+    ...ruleMarks(evidence),
     'First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.',
     ...record.phones.flatMap((_, i) => phoneTable(record, evidence, i)),
     ...bothPhones(evidence),
-    ...serverTable(record.server, evidence),
+    ...serverTable(record.server),
   ];
   return [...table, "", ...hintLines(evidence)];
 }
 
 function hintLines(evidence: Evidence): string[] {
-  // A line outside a call (before the first one) may be without a time; no rule's time hangs on it.
-  const unplaced = count(evidence.phones.flatMap((phone) => phone.stream.lines), ({ at, line }) => line.c !== null && !placed(at));
+  const unplaced = unplacedInCalls(evidence);
   // The hint counts in times on the computer's clock; with a time that may be any, its numbers would be nonsense.
   if (unplaced) return [`The program gives no hint: the time of ${unplaced} lines of a call on the computer's clock is not known. Judge by the table.`];
   const hint = phoneVerdict(evidence);

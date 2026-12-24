@@ -6,7 +6,7 @@
  * and how far apart, not what was so at every moment.
  */
 import {
-  atMost, callOf, closedByTap, eachPhone, fail, firstTap, join, mayLie, moment, pass, sinceUntil, surelyLies, unknown, worst,
+  atMost, callOf, closedByTap, eachPhone, fail, firstTap, join, mayLie, moment, pass, silentBeforeTap, sinceUntil, surelyLies, unknown, worst,
   type Call, type Dump, type Evidence, type Fact, type PhoneEvidence, type RuleResult, type Span, type Verdict,
 } from "./phone-fact.js";
 import { callRules } from "./phone-rules-call.js";
@@ -74,6 +74,8 @@ function whoEnded(evidence: Evidence, which: Which, b: "end" | "block"): Fact {
   const calls = evidence.phones.map((phone) => callOf(phone.stream, phone.calls[which]));
   const again = `tap ${b === "end" ? "End" : "Block"} once, on one phone, while both show the call`;
   const closed = calls.map((call) => closedByTap(call, tap, b));
+  const silent = calls.flatMap((call, i) => (closed[i] === "UNKNOWN" ? silentBeforeTap(call, tap) ?? [] : []))[0];
+  if (silent !== undefined) return unknown(`"lost" after the tap, and the last reading was ${seconds(silent)} s before it`, again);
   if (calls.some((call, i) => !unbroken(call) || (closed[i] !== null && closed[i] !== "PASS"))) return unknown("the lines of the call do not show one unbroken call", again);
   const tappers = calls.filter((call) => call.liveTap(b)).length;
   const words = calls.map((call) => call.ended?.line.why);
@@ -99,7 +101,9 @@ function released(phone: PhoneEvidence, which: Which, tap: Span, button: string)
   const own = call.liveTap(button === "End" ? "end" : "block");
   const took = call.ended && (own ? { from: call.ended.line.t - own.line.t, to: call.ended.line.t - own.line.t } : sinceUntil(tap, call.ended.at));
   const inTime = took ? atMost(took, RELEASE_MS) : "UNKNOWN";
-  const ended = inTime === "PASS" ? pass("the call ended in time")
+  const ended = took && took.to < 0 ? fail(`call ${c} had ended ${seconds(-took.to)} s BEFORE the ${button} tap`)
+    : took && took.from < 0 ? unknown(`it is not clear that call ${c} ended after the ${button} tap`, again)
+    : inTime === "PASS" ? pass("the call ended in time")
     : inTime === "FAIL" ? fail(`the call ended ${seconds(took!.from)} s after the tap`)
     : unknown(`it is not clear that call ${c} ended within 5 s of the tap`, again);
 
@@ -114,7 +118,8 @@ function released(phone: PhoneEvidence, which: Which, tap: Span, button: string)
   const rest = first ? after.filter((d) => d.from >= first.from) : [];
   const clear = seen.filter((d) => d.to >= tap.to && d.from < until && !unread(d));
   const apart = hole(clear, tap.to, until);
-  const microphone = !inLimit ? unknown(`no clear sign within 5 s of the ${button} tap that the microphone was released`, again)
+  const microphone = after.some((d) => d.audio.mode === "other") ? unknown(`another sound mode was seen after the ${button} tap`, again)
+    : !inLimit ?unknown(`no clear sign within 5 s of the ${button} tap that the microphone was released`, again)
     : next < until ? unknown("the next call began before 10 s were over", "wait 15 s before you call again")
     : !rest.every(off) || apart > RELEASE_HOLE_MS ? unknown("not every dump up to 10 s after the tap shows it off", again)
     : pass(`released ${seconds(first.to - tap.from)} s after the ${button} tap, off in ${rest.length} dumps at most ${seconds(apart)} s apart`);
@@ -150,6 +155,9 @@ function server(answer: boolean | null | undefined, yes: string, no: string): Fa
   return unknown(`the server was not heard on whether ${yes}`, "keep the server running until the verdict is shown");
 }
 
+const notKnown = (said: Evidence["server"], which: Which, call: string): Fact[] => (said.missing?.includes(which)
+  ? [unknown(`the server does not know the ${call}`, "keep the server running for both calls")] : []);
+
 /** The result is a HINT (D-450): the readers judge the run. */
 export function phoneVerdict(evidence: Evidence): { verdict: Verdict; note: string; rules: RuleResult[] } {
   const tap = firstTap(evidence, "main", "end");
@@ -157,8 +165,9 @@ export function phoneVerdict(evidence: Evidence): { verdict: Verdict; note: stri
   const rules = [
     ...callRules(evidence),
     join(4, eachPhone(evidence, (phone) => [duringCall(phone, tap)])),
-    join(5, [...afterTap(evidence, "main", "end"), server(said.mainEnded, "the server ended the call", "the server still had the call after End")]),
-    join(6, [...afterTap(evidence, "block", "block"),
+    join(5, [...afterTap(evidence, "main", "end"), ...notKnown(said, "main", "long call"),
+      server(said.mainEnded, "the server ended the call", "the server still had the call after End")]),
+    join(6, [...afterTap(evidence, "block", "block"), ...notKnown(said, "block", "call with Block"),
       server(said.blockEnded, "the server ended the blocked call", "the server still had the call after Block"),
       server(said.newCallRefused, "the server refused a new call", "after Block the server still allowed a new call")]),
     join(7, eachPhone(evidence, (phone) => [staysOff(phone, "main"), staysOff(phone, "block")])),

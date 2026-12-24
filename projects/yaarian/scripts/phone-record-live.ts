@@ -4,6 +4,8 @@ import type { Track } from "./phone-record.js";
 const STATUS_EVERY_MS = 30_000;
 /** After the call with Block the record holds enough (15 s after each end). */
 const AFTER_END_MS = 15_000;
+/** "Not complete" waits longer: the other phone may say "ended" a moment after this one says "blocked" (F-T-039-1828). */
+const WARN_AFTER_BLOCK_MS = 20_000;
 const FAILED_DUMPS_MEAN_GONE = 3;
 
 /** Gives, each time it is asked, the sentences that are new. */
@@ -62,7 +64,7 @@ export function liveLines(start: number): (tracks: readonly Track[], now: number
     if (blocked.length === 0) return [];
     const missing = tracks.filter((track) => !whole(track, now)).map((track) => track.phone.index);
     if (missing.length === 0) return once("complete", "The recording is complete. Press Ctrl-C.");
-    if (Math.max(...blocked) < AFTER_END_MS) return [];
+    if (Math.max(...blocked) < WARN_AFTER_BLOCK_MS) return [];
     return once("missing", `Not complete: the second call of phone ${missing.join(" and ")} is not all in the record. Do not press Ctrl-C yet; look at its cable.`);
   };
 

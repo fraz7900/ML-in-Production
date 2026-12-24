@@ -1,6 +1,6 @@
 # Judging a measured two-phone call (for the two readers)
 
-**Whatever a rule forbids, or was not seen, has a line that begins with "!!": a good run should have none.** First look at those lines and at the line "looked until" of each phone: a good value that was last seen long before the tap says nothing about the end. A "!!" line is not FAIL by itself, but no rule it touches is passed until you can say why.
+**Lines that begin with "!!" say what to look at: a good run has none, except on Android 10 and 11.** Those under the first line, with a rule's number, are what the program's hint does not pass; those further down it cannot see. First look at those lines and at the line "looked until" of each phone: a good value that was last seen long before the tap says nothing about the end. A "!!" line is not FAIL by itself, but no rule it touches is passed until you can say why.
 
 **A run whose first line says DOES NOT COUNT is repeated; do not judge it.** Not noticed: a phone's clock that is set and set back between two answers, or set after the last answer that the phone gave (its cable was out).
 
@@ -24,7 +24,7 @@ The long call is the first one connected, the call with Block the last.
 | 7 after | The microphone is still off 10 s after each call. | 7 |
 
 **Two things the hint cannot see**
-1. "lost" just after the End or Block tap is ordinary only if the "last readings before the tap" still rose. If bytes and sound had stopped, the connection was dead earlier: the call was not good. The sound energy also stands while the other side is silent: a "!!" line says how long.
+1. "lost" just after the End or Block tap is ordinary only if the last reading is at most 7 s old at the tap and the "last readings before the tap" still rose. If bytes and sound had stopped, the connection was dead earlier: the call was not good. A connection that died in the last 7 s before the tap cannot be seen. The sound energy also stands while the other side is silent: a "!!" line says how long.
 2. A microphone that went off in the last 2 or 3 s before End may go unseen: check "last dumps before" in row 5, and the dumps in the file.
 
 **Also know**

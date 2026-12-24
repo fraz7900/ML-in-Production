@@ -72,7 +72,9 @@ describe("what the person sees during the recording", () => {
     one.phase(100_000, "ended", 2);
     one.phase(100_200, "blocked", 2);
     assert.deepEqual(at(114_000), []);
-    assert.match(at(116_000).join(), /^Not complete: the second call of phone 2 is not all in the record/);
+    // Not yet 20 s after "blocked" (F-T-039-1828).
+    assert.deepEqual(at(120_000), []);
+    assert.match(at(120_300).join(), /^Not complete: the second call of phone 2 is not all in the record/);
     two.phase(80_000, "connected", 2);
     two.phase(100_000, "ended", 2);
     assert.deepEqual(at(150_000), ["The recording is complete. Press Ctrl-C."]);

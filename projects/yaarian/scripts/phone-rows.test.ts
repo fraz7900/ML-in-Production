@@ -124,7 +124,7 @@ const ROWS: Row[] = [
   { what: "an End tap after ended, same millisecond (1307)", change: (_, one) => { drop(one, (l) => l.b === "end"); one.lines.push({ t: 316_000, k: "tap", b: "end", c: 1 }); }, expect: { 5: "UNKNOWN" } },
   { what: "both phones tap End (1286)", change: (_, __, two) => two.lines.push({ t: 315_100, k: "tap", b: "end", c: 1 }), expect: { 5: "UNKNOWN" } },
   { what: "the one that tapped says remote (1286)", change: ended(0, { why: "remote" }), expect: { 5: "UNKNOWN" } },
-  { what: "over on the other phone before the tap", change: (w) => { ended(1, { t: 308_000 })(w); dumpsIn(w.phones[1]!, 308_000, 320_000, OFF); }, expect: { 5: "UNKNOWN" } },
+  { what: "over on the other phone before the tap", change: (w) => { ended(1, { t: 308_000 })(w); dumpsIn(w.phones[1]!, 308_000, 320_000, OFF); }, expect: { 5: "FAIL" } }, // F-T-039-1824
   { what: "Block on a microphone long off (1281)", change: both((p) => dumpsIn(p, 404_000, 440_000, OFF)), expect: { 6: "UNKNOWN" } },
   { what: "the second call lost before Block", change: both((p) => { Object.assign(find(p, "ended", 2), { t: 410_000, why: "lost" }); dumpsIn(p, 410_000, 431_000, OFF); }), expect: { 6: "UNKNOWN" } },
   { what: "ringing after connected in the second call", change: add(410_000, { p: "ringing" }, 2), expect: { 6: "UNKNOWN" } },

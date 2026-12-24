@@ -1,6 +1,6 @@
 /** Rules 0 to 3 of the harness design, section 4: the record, and the long call while people talk. */
 import {
-  atLeast, callOf, closedByTap, eachPhone, fail, firstTap, join, mayLie, moment, pass, surelyLies, talkEnd, unknown,
+  atLeast, callOf, closedByTap, eachPhone, fail, firstTap, join, mayLie, moment, pass, silentBeforeTap, surelyLies, talkEnd, unknown,
   type Call, type Evidence, type Fact, type Of, type PhoneEvidence, type RuleResult, type Span,
 } from "./phone-fact.js";
 
@@ -36,6 +36,11 @@ function record({ stream, calls }: PhoneEvidence): Fact[] {
     const stopped = stream.lines.slice(first, last).some(({ line }) => line.k === "phase" && line.p === "stopped");
     if (stopped) facts.push(unknown(`the screen stopped during call ${c}`, "run again, and report it if it repeats"));
   }
+  const connected = new Set(stream.lines.flatMap(({ line }) => (line.k === "phase" && line.p === "connected" ? [line.c] : [])));
+  if (connected.size > 2) facts.push(fail(`there were ${connected.size} connected calls, not two`));
+  const lostBetween = stream.lines.some(({ line }) =>
+    line.k === "phase" && line.why === "lost" && line.c !== null && line.c > calls.main && line.c < calls.block);
+  if (lostBetween) facts.push(fail("a call between the two was lost"));
   const main = callOf(stream, calls.main);
   const block = callOf(stream, calls.block);
   const inOrder = calls.main < calls.block && main.ended && block.connected && block.connected.place > main.ended.place;
@@ -66,7 +71,9 @@ function lasted(evidence: Evidence): Fact[] {
     if (connected && connects.some(({ place }) => place > connected.place)) return [fail("the call was connected a second time")];
     const closed = closedByTap(call, tap, "end");
     if (closed === "FAIL") return [fail("the connection was lost")];
-    if (closed === "UNKNOWN") return [unknown('the connection was "lost" at about the End tap', AGAIN)];
+    const silent = silentBeforeTap(call, tap);
+    const age = silent === undefined ? "" : `, and the last reading was ${(silent / 1000).toFixed(1)} s before it`;
+    if (closed === "UNKNOWN") return [unknown(`the connection was "lost" at about the End tap${age}`, AGAIN)];
     const end = talkEnd(call, tap, call.liveTap("end"));
     if (!connected || !ended || !end) return [unknown("the start or the end of the call is missing", AGAIN)];
     if (phases.some(({ line }, i) => i > 0 && line.p === phases[i - 1]!.line.p)) return [unknown("the lines of the call are out of order", AGAIN)];
