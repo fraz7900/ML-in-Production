@@ -6183,3 +6183,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - The user's words, typed to the operator's session on 2026-12-24: "change decision of 6 to b". **6b: practice requests that led to no call are kept for 24 hours, not 30 days.** This replaces the 6a in D-469 and the note about 30 days in the privacy notice. 13a and 12a stand.
 - Nothing had been built for 6a. S6f: `TALK_REQUEST_RETENTION_HOURS` = 24, never less, because the limits "per day" and the key of a create count on 24 hours. The contract's sentence "at least 24 hours" fits both answers. Consequence, said to the user before: a complaint about pestering can no longer be checked after a day; a report that a person sends is kept as before (30 days, or longer when preserved).
+
+## D-471 (2026-12-24, 11:59 EST): orchestrator (spec owner): S6 design [R5b], its slices, and the reviews for them
+
+- The designer took in F-T-041-1781 to 1791. Accepted: instead of my counter with an immediate 503 the server's own `Admission(3)`, as registration uses it: at most 3 creates wait at once, the whole create has 2 seconds, a fourth waits for a place without holding a connection. Test 7c (S6a1c).
+- Slices after the contract S6-0 (14, each planned at most about 350 lines): S6a0, S6a1a, S6a1b, S6a1c, S6a2, S6b1, S6b2, S6c1, S6c2, S6d1, S6d2, S6e1, S6e2, S6f. S6f waits no longer (6b: 24 hours).
+- Reviews: every slice gets a fresh Opus; the Astra reviews are joined, one for two or three slices that belong together (S6-0 with S6a0; S6a1a to c; S6a2 with S6b1; and so on), each head with its own record. No rule is waived: every slice has both reviews before it goes into a group.
+- PENDING, question 14, not urgent (the screens): what does the app say when a request could not be sent although the phone has a connection? The app has already tried twice; "Try again" stands below. a (recommended): "We couldn't send your request just now. Please try again." b: "Something went wrong on our side. Please try again in a moment."

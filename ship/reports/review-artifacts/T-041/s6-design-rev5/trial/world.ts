@@ -32,6 +32,9 @@ export async function openWorld() {
   const suite = await isolatedDatabase();
   console.log("schema", suite.redisPrefix, "(dropped by this name at the end; also by hand after a killed run)");
   const pool: Pool = createAppPool(suite.config.DATABASE_URL, SERVER_CONNECTIONS);
+  // Before the first query, or the first connection is not in the list (F-T-041-1790).
+  const connections = new Set<number>();
+  pool.on("connect", (client: PoolClient) => { connections.add((client as unknown as { processID: number }).processID); });
   // Every refusal of PostgreSQL itself, whoever ran the statement.
   const codes = new Map<string, number>();
   pool.on("connect", (client: PoolClient) => {
@@ -74,10 +77,9 @@ export async function openWorld() {
     }
     return false;
   };
-  const connections = new Set<number>();
-  pool.on("connect", (client: PoolClient) => { connections.add((client as unknown as { processID: number }).processID); });
   const pids = async () => [...connections];
   await Promise.all(Array.from({ length: SERVER_CONNECTIONS }, () => pool.query("SELECT pg_sleep(0.05)")));
+  if (connections.size !== pool.totalCount) throw new Error(`${connections.size} connections noted, ${pool.totalCount} in the pool`);
   const calls = callPeople(app, pool);
   return { suite, pool, look: suite.pool, app, services, codes, people, seed, untilSomebodyWaits, calls,
     async close() { await app.close(); await pool.end(); await suite.close(); } };

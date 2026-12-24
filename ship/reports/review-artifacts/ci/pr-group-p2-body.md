@@ -2,7 +2,7 @@
 
 Nothing you can start yet: calls and practice calls are still switched off, so this group prepares how a call ends.
 
-When friend calls are switched on, a block during a call will end it so that the other person sees an ordinary hang-up, cancel or decline. A suspension, a ban or a restriction will end a live call within a few seconds, in the same way. A refused room token or "Accept" will no longer say whether a block or something else was the reason. The call screen keeps the friend's name when the friendship ends during the call.
+When friend calls are switched on, a block during a call will end it so that the other person sees an ordinary hang-up, cancel or decline. A suspension, a ban or a restriction will end a live call within a few seconds as a rule (longer while another request or a repair holds the call), in the same way. A refused room token or "Accept" will no longer say whether a block or something else was the reason. The call screen keeps the friend's name when the friendship ends during the call.
 
 This group is stacked on the first group and goes in after it.
 
@@ -14,7 +14,7 @@ This group is stacked on the first group and goes in after it.
 | T-041 S5b | `c0be3fae` | A room token and "Accept" say no more than an ordinary end; a waiting token request does not wait for the clean-up of an ended call |
 | T-041 S5c1 | `9750a987` | A loop every 3 seconds ends each call that may no longer go on |
 | T-041 S5d | `28ba52a5` | App: the call screen stays mounted between chat and tabs and keeps the friend's name |
-| T-041 S5c2 | `ffc40030` | A block skips a held call row, and a room repair or clean-up of a live call lets go after about 4 seconds |
+| T-041 S5c2 | `ffc40030` | A block skips a held call row, and a room repair or clean-up of a live call starts no new request later than about 4 seconds after it took the call (so the call is free again after about 6 seconds) |
 
 ## Merge conflicts
 
@@ -35,9 +35,9 @@ None. No new migration, no package or lockfile change and no new setting. In `pa
 To be looked at before calls are switched on:
 
 - A block does not wait for the repair of a call's room and is then stored at once. It does wait when another request for the call already waits for its row: about 6 seconds, and longer to be answered.
-- F-T-041-1364: behind the clean-up of an earlier call of the same two people, a block can be held up for up to about 10 seconds.
+- F-T-041-1364: behind the clean-up of an earlier call of the same two people, a block can be held up for up to about 10 seconds. (Measured before S5b was joined; S5b removes one way into this, others remain.)
 - A block that is stored while the room of the ended call is not yet closed still answers 503, and the app says "Couldn't block this person" although the block is stored. This is older than this group.
-- A room repair needs up to five answers from LiveKit in a row. With answers slower than about 1.2 seconds it does not finish and starts again; the room token stays unavailable, an alert is raised, and the call has to be ended by hand, because the 30-second loop is off. A database reply more than 0.5 seconds late is not covered by the 4-second rule.
+- A room repair needs up to five answers from LiveKit in a row. With answers slower than about 1.2 seconds it does not finish and starts again; the room token stays unavailable, an alert is raised, and the call has to be ended by hand or by its own time limit, because the 30-second loop is off. A database reply more than 0.5 seconds late is not covered by the 4-second rule.
 - F-T-041-1661: if the signing of a request fails after a removal that ran out of time, the clean-up counts one attempt too many, so an alert can come a little earlier.
 
 Other limits:
@@ -50,7 +50,7 @@ The known limit of the 30-second loop named in the first group (F-T-041-1081) is
 
 ## How to go back
 
-Revert the commit this pull request puts on `main`, in a new pull request. There is no database step. Calls that were ended stay ended. Running the earlier server on data written by this one was not tried for this group.
+Revert the commit this pull request puts on `main`, in a new pull request. There is no database step. Calls that were ended stay ended. Do it while no test call is running: a call that a block has left to the new loop would lose the worker that ends it. Once a later group is on `main`, a plain revert will probably conflict; then that group goes back first. Running the earlier server on data written by this one was not tried for this group.
 
 ## Checked locally
 

@@ -94,6 +94,8 @@ Line numbers are those of `f96cd1d4`. **[new]** = not in revision 4; the rest yo
 Number 4 only gets its reference to D-449. All others stay word for word.
 
 ## 3. Slices
+**Out of date since [R5b]:** the slices are cut anew, the table in section 13 of the design counts. Section 14 there has a third question to the user. Contract items 2, 4 and 10 follow F-T-041-1784 to 1786, in the orchestrator's words.
+
 | Slice | Change |
 |---|---|
 | **S6a0, new**, before S6a1 (about 180 lines) | Migration 031, `lockTalkKeys` in `db.ts` with its entry and its rule in the scan, the five words in `http.ts` and `logging.ts`. It takes this out of S6a1, which would otherwise pass 400 lines by far |
