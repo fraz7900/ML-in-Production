@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "0efef14e11337a2eabac103928d1b3a7445622bb",
+  "base": "39b974ee65f865f8ac976af50b0a11ff62d6ace3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "3af934de-0ea9-4bcf-b9f4-bf2f6aaf2570"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T17:46:57.417371+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: 0 BLOCKER, 0 MAJOR, 5 new MINOR (F-T-041-1881 to 1885); F-T-041-1801 to 1806 are fixed. Fresh second review of S6a0 (39b974ee..0efef14e) and of the contract repairs (c9ad4b80..39b974ee). (1) Migration 031 is word for word the prototype and section 7 of the design. Checked at 030: it locks no table but talk_requests, every constraint, trigger and foreign key of 026 is the same except the status list, a failure (one asker with two pending rows, only possible by hand) leaves nothing behind and a later run goes through, and the block of the older server ends shown and held rows on the newer schema. Beside a running older server the migration waits for whoever uses talk_requests, and a block that comes meanwhile waits behind it; besides the block, only practice calls (switched off) read the table. (2) The talk key met none of the other keys of the server in the database (pair in both modes, call, notice, account, replacement, migration, send fence); 240 pairs of keys in a circle ran without a deadlock; the order holds whichever person is named first. The place in the order fits block, closing, ring sweep, join check and clean-up as they are today. The scan reports nothing in the real code and nothing on the create of section 8 written as a real route. The named doubt is therefore no problem for S6a1b as designed: sign-in, rate limit and the first snapshot write nothing; a false alarm would come only if a route wrote in an own transaction before. But the scan does not see a second kind of key taken BEHIND the talk keys (1881) nor SQL kept in a constant (1882). (3) Each word stands in a written line with nothing about a person; talk_insert_met_row does not reach the client, and the type does not allow it as a reply. (4) Both older tests were changed rightly: the old rows broke the new rule, what they check is unchanged. (5) All six repairs are true for the server of today. (6) 35 deliberate faults (19 code and scan, 10 migration, 6 contract): 26 noticed, 9 not (7 in the scan, 2 in the migration: 1883). RAN: 473 tests in 20 files (all lock scans, migration, schema, log words, calls-end), 376 shared tests, typecheck of the backend, eslint on the changed source files, own tests. NOT verified: the full backend suite, the app suite, scripts/check.sh, test:e2e, a real older server process beside the migration (its statements were used instead), and S6 code that does not exist yet.",
+    "findings": [
+      {
+        "id": "F-T-041-1881",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 652,
+        "title": "S0-13 looks only at what comes before the talk keys: another pair or account key taken behind them is not reported, nor pair keys of other people",
+        "evidence": "[ordinary mistake] The proof that creates cannot block each other for good rests on 'nobody who holds a talk key waits for a key of another kind' (design section 9, 'No circle', point 1). The scan does not hold this sentence. Added to the real sources, each of these gives no report: lockPairKeys(a, b), lockTalkKeys(a, b), then lockPairKeys(a, c), or lockMembership(a, c), or lockAccountForStatus(a), or lockCall(...). The rule only asks whether the name of the key function stands somewhere before. For the same reason lockPairKeys for A and C, or for A alone, passes in front of lockTalkKeys(A, B); then B's closing is not kept out. Real effect shown in the database: with lockMembership(a, c) behind the talk keys, beside an ordinary create of A and C, Postgres ends one side with 40P01 while the scan reports nothing (zz-order.test.ts). MINOR: nothing takes the keys yet, the create as designed is right, and test 6c of S6a1b runs the real function.",
+        "test": "data/t041-s6a0-opus-r1/zz-order.test.ts and scan-probes.ts (first six 'wrong' forms). Repair, best before S6a1b: report every call behind the talk keys that reaches lockPairKeys, lockMembership, lockAccountForStatus, lockCallKey or lockNoticeKey, and compare the two names of lockPairKeys with those of lockTalkKeys, as bothIds of S0-11 does.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1882",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 636,
+        "title": "S0-13 does not see a row lock or write whose SQL stands in a constant of the file, nor the key shape in shared mode with lock_seq from the table",
+        "evidence": "[ordinary mistake] (a) const ROWS = \"SELECT id FROM talk_requests FOR UPDATE\" above the function and db.query(ROWS) between the pair keys and the talk keys: no report. This way of writing is in use (MUST_END in calls/must-end.ts), and the designer's prototype keeps its UPDATE talk_requests in such a constant (EXPIRE in requests.ts), so the next slice may well do the same. (b) pg_advisory_xact_lock_shared(lock_seq, 0) FROM accounts ... in talk/: no report from any rule, because ZERO_SECOND wants a $n; the exclusive form is reported by the T-048 rule. The same for the shared form in a constant before the first function. (c) Also unseen: LOCK TABLE and MERGE before the keys, the keys taken in a loop, and in a deliver() callback without pair keys. Other rules of this file name what they do not see (S5d-2, S0-12, T-048); S0-13 names nothing.",
+        "test": "data/t041-s6a0-opus-r1/scan-probes.ts. Repair: resolve a constant of the same file that is passed to query() or one(), allow lock_seq as first int in ZERO_SECOND and test it on the whole file; name the rest in the comment.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1883",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.talk.test.ts",
+        "line": 31,
+        "title": "Seven parts of the new scan code and the sentence 'no other table is locked' are held by no test",
+        "evidence": "[ordinary mistake] The brief wants a deliberate fault for each rule to turn a test red, and the PR text says '23 deliberate faults, one per rule, each turned a test red'. These faults leave all 420 tests of the lock-sites files green: TALK_KEY taken out of S0-7 (a notice job may take the talk keys); taken out of keyTakers (call reads, the terminal path and the report route may take them); callees before the keys not followed; the call key reached through a callee not followed; aliases not followed; INSERT INTO and DELETE FROM not seen as writes; only one of several advisory calls of the helper judged. In the migration: a second LOCK TABLE calls behind the first one leaves the 20 tests of the two migration files green, although comment and PR text say that no other table is locked (it is true today, I checked pg_locks). A status check added as NOT VALID also passes; that one is harmless, because new rows are still checked.",
+        "test": "data/t041-s6a0-opus-r1/mutants.mjs (groups code, mig2) and mutants2.mjs (scanA, scanB); both work on a copy of the backend in m/, which I deleted again. Repair: one case each in lock-sites.talk.test.ts (a notice job and lockTerminalCall with lockTalkKeys; a row lock, and lockCallKey, inside a called function; an alias import; INSERT and DELETE before the keys; a helper with a second, shared call), and the tables locked by 031 read from pg_locks, as in zz-migration.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1884",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 66,
+        "title": "S0-13 reports some right code: a trailing comma, people[0], and two creates in transactions of their own",
+        "evidence": "[ordinary mistake] lockTalkKeys(db, a, b,) over several lines, lockTalkKeys(db, people[0], people[1]) and lockTalkKeys(db, a!, b!) are reported as 'for two different people', which is not what is wrong with them. A function that writes in an earlier, committed transaction is reported as 'after a row lock or a write', and one that runs two creates one after the other as 'taken twice': this is the doubt the author named. It does not hurt the next slices as designed: the create of section 8, written as a real route with viewer, rate.check, the first snapshot, Admission, change() and the event, is reported nowhere. All of these alarms are loud and safe; the danger is only that somebody loosens the rule to silence one. No false alarm in the real code of today.",
+        "test": "data/t041-s6a0-opus-r1/scan-probes.ts, part 'RIGHT forms'. Repair: allow a trailing comma in TALK_CALL_ARGS, and one sentence in the comment: put an earlier transaction that writes into the caller, not into this function.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1885",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/logging.ts",
+        "line": 19,
+        "title": "The comment 'The last one is the loop of calls/must-end.ts' now points at talk_sweep_failed",
+        "evidence": "[ordinary mistake] Two words were added behind call_must_end_failed in NoticeCode, and the comment above still says 'the last one'. Read literally it now describes talk_sweep_failed, which is a sweep of each second and not the 3-second loop.",
+        "test": "Wording: '`call_must_end_failed` is the loop of calls/must-end.ts, ...'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1801",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 194,
+        "title": "blockedEitherWay left out that an old block does not count between two people who are connected",
+        "evidence": "[missing context] Closed: the comment names friends and a pending friend request that both see. That is lineBlockedSql with connectedSql(..., \"seen\") in db.ts, which the profile route uses too.",
+        "test": "Read against db.ts:274-292 and profiles.ts:17-19. The behaviour is tested in S6a1a.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1802",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 404,
+        "title": "The sentence about the last lock wait: too wide for a friend's call, too narrow for a practice call",
+        "evidence": "[ordinary mistake] Closed: for a friend's call only the ring's event and its VoIP push are named, which is what deliverRing does; for a practice call the two people, the recipient's sign-in, the switch, other calls and the roll-back are named, as in step 6 of the design.",
+        "test": "Read against calls/routes.ts:335-389 and design section 9.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1803",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 85,
+        "title": "PracticeOwnState promised more than its three words can say",
+        "evidence": "[ordinary mistake] Closed: the comment says what `ready` means and that a missing profile, receiving switched off, quiet hours, a live call and the daily limits are not in it.",
+        "test": "Read against design section 5. Test 4 of S6a2.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1804",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 225,
+        "title": "The place of not_reachable among the reasons was held by no test",
+        "evidence": "[ordinary mistake] Closed: five faults (after busy and before the pair, each for request and accept; before not_recipient at accept) turn the new test red.",
+        "test": "data/t041-s6a0-opus-r1/mutants.mjs shared and mutants2.mjs request.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1805",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.test.ts",
+        "line": 94,
+        "title": "A fourth own state passed all tests",
+        "evidence": "[ordinary mistake] Closed: the full list is compared; `barred` added turns the test red.",
+        "test": "data/t041-s6a0-opus-r1/mutants.mjs shared, last fault.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1806",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 180,
+        "title": "Two sentences elsewhere were out of date: 'kept apart only by', and the critical paths in PROJECT.md",
+        "evidence": "[ordinary mistake] Closed: otherReachable is named, and PROJECT.md lists talk like ship/critical_paths.txt:18. Because PROJECT.md is changed, the human merges the PR that holds this commit (protected main, point 4).",
+        "test": "Read.",
+        "decision": null
+      }
+    ]
+  }
+}
