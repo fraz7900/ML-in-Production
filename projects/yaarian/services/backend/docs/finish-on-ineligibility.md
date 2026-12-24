@@ -342,9 +342,9 @@ response resolves (only the request's own post-commit can have run `close()`). N
   deadline, run `expireRingingCalls`: it skips the row; release: the helper expires it (step 2), one `call.expired`,
   one missed-call push, no decline or cancel. (2) Pause the worker after its UPDATE, before commit; start the
   withdrawal; release the worker: the consent delete commits, one expiry, one `room_cleanup` row, no decline or cancel.
-- A3 Admin route `suspended` and separately `banned`, B in an accepted call with A and rung by C: both calls end with
-  `ended`; A's and C's sessions get `call.ended`; B's sockets close without it (§4); A's and C's tokens →
-  `not_accepted`. Reactivation (`active`) ends nothing.
+- A3 Admin route `suspended` and separately `banned`, B in an accepted call with A and rung by C: both calls end as
+  B's act (D-379), the call with A `ended` and C's ring `declined`; A gets `call.ended`, C `call.declined`; B's sockets
+  close without them (§4); A's and C's tokens → `not_accepted`. Reactivation (`active`) ends nothing.
 - A3b The shipped entry point (the admin route on its listener, with the bearer token), maintenance and scan off, N = 6
   (B in five accepted calls and rung by a sixth friend): all six calls are `ended` and all six rooms, the last
   included, are in `roomsDeleted` when it returns 204; no scan pass ran. With the test `Media` delaying `close()` by
@@ -355,8 +355,9 @@ response resolves (only the request's own post-commit can have run `close()`). N
   fail startup, a token under 32 characters fails config; two Authorization headers (checked on `rawHeaders`) → 401;
   each 204 writes one audit row; a 401 writes one log line with the admin route and a fixed code (F-T-025-104).
 - A3c Same commit: a hook throws after the call update inside `setAccountStatus`: status still `active`, calls live.
-- A4 Scan (one pass driven directly): each SQL edit (status, consent delete, `removed_at`, `blocks` insert,
-  `declared_adult = false`) ends the call with `ended`; an eligible call in the same pass is untouched.
+- A4 Scan (one pass driven directly): each SQL edit (status, `blocks` insert, `declared_adult = false`) ends the call
+  as the act of the person concerned: an accepted call `ended`, a ring `declined` or `cancelled`. A consent delete or
+  `removed_at` alone ends nothing (D-147); an eligible call in the same pass is untouched.
 - A4b Scan bound: scan and maintenance on; the test `Media` makes `close()` and `probe()` sleep 2 s per call; five due
   `room_cleanup` rows exist. `UPDATE accounts SET status = 'suspended'` on a participant: the call is `ended` and
   `call.ended` delivered within 1.5 s. A second case holds one call's lock (a token mint with a 2 s probe) and makes a
