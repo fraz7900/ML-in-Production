@@ -144,7 +144,8 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
 
   it("a block leaves the pair's closed talk request and both people's requests with third people as they were", async () => {
     const [a, b, c, d] = [await people.person(), await people.person(), await people.person(), await people.person()];
-    const others = [await talkRequest(a, c), await talkRequest(d, a), await talkRequest(b, c), await talkRequest(d, b),
+    const e = await people.person(); // A person has one open request at a time (migration 031).
+    const others = [await talkRequest(a, c), await talkRequest(d, a), await talkRequest(b, c), await talkRequest(e, b),
       await talkRequest(b, a, 1, "declined")];
     const before = await stored(others);
     expect((await people.block(a, b)).statusCode).toBe(204);
