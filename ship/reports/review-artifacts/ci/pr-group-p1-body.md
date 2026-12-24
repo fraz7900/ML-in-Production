@@ -2,7 +2,7 @@
 
 Nothing visible yet: starting and accepting calls are still switched off in the app. Practice calls are also off in the database and nothing creates a request, so this group only lays their groundwork.
 
-When friend calls are switched on later, they will differ in small ways: the call screen says when the other person is not in the call, and a refused room token reads "The call ended." instead of a connection error. Each person can have only one live call, so ringing a friend who is already in one is refused in the same way as a friend who has turned calls off.
+When friend calls are switched on later, they will differ in small ways: the call screen says when the other person is not in the call, and a room token refused with 403 reads "The call ended." instead of a connection error. Each person can have only one live call, so ringing a friend who is already in one is refused in the same way as a friend who has turned calls off.
 
 ## Slices
 
@@ -18,7 +18,7 @@ When friend calls are switched on later, they will differ in small ways: the cal
 | T-041 S4b | `b006ea5a` | Room token and join check decide by the kind of the call |
 | T-041 S4b2 | `b2f60d12` | Tests: account times stay out of profile and discovery replies |
 | T-041 S4e | `5c6cf724` | App: says when the other person is not in the call |
-| T-041 S4c | `ec2fb1fe` | Attendance record for practice calls; one log line per refused join |
+| T-041 S4c | `ec2fb1fe` | Attendance record for practice calls; one log line per refused join of a practice call |
 | T-041 S4d | `19377682` | Loop that ends a call with fewer than two people for 30 s |
 | T-041 S4d | `caa0299e` | The loop stops first on close and asks nothing at start |
 

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8f278eb645e73d82f56fdef559b2f622413802f2",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3431111b-e997-471b-9534-7467f2ce771a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts",
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/occupancy.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-24T04:56:32.321080+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for the join at 8f278eb645e73d82f56fdef559b2f622413802f2. Three MINOR points in the draft PR body. No gating code findings. I would let the user merge after the PR names the D-431 limit, both group reviews pass and GitHub checks are green. All 13 second parents match in order from 50b8f35e. I matched all 26 exact-commit records, including both PASS records for aa65f224 and the standing Astra FAIL for 19377682 settled by D-431. The six test-file differences from 2e68b772 match omitting T-047 S3. My local remerge log could not create a temporary object directory. I checked the user-supplied group-p1-remerge.txt against local first-parent history and combined diffs. Only 583939e2 has a resolution, C1 in logging.ts. Both warning sets and methods occur once, and shared CallRefusalReason includes CallIneligibleReason. Startup, close order, shared occupancy state, join and attendance hooks, ring expiry and contract use fit together. The optional occupancy loop can use one more maintenance connection beyond the four consumers counted in app.ts:53-54, plus join checks and sweep. D-422 tracks the pool comment and measurement. No load test here. Single-file Vitest with one worker passed occupancy-start 13, attendance 25 and one-live-call 21. In an isolated test schema at 025 I created three ringing friend calls with one overlap, applied 026–028 and saw two rings, one expiry and one cleanup. The 50b8f35e app with maintenance enabled, webhook and sweep off and stub media listened locally, returned health 200, 409 conflict on overlap and 201 on a new friend ring. The PR can now update line 39 to report this limited rollback check. I did not retest full suites, CI, phones, real media or rollback with live audio.",
+    "findings": [
+      {
+        "id": "F-T-041-1701",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p1-body.md",
+        "line": 23,
+        "title": "The group text omits the occupancy limit required by D-431",
+        "evidence": "[missing context] D-431 ANSWERED explicitly requires the group text to name the accepted limit. The build brief omitted this instruction. Lines 20–23 describe 30 seconds and the default-off switch. If the first check occurs during room creation and someone visits briefly and returns, an empty call can last about 60 seconds instead of 33. State this and keep CALL_OCCUPANCY_ENABLED off outside tests until the reviewed S5c3 repair is present. This concerns disclosure only. The underlying case is already settled.",
+        "test": "Compare ship/decisions.md lines 5949–5954 and T-041.60.json / T-041.67.json with draft lines 20–23.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p1-body.md",
+        "line": 3,
+        "title": "The user summary implies that the new friend-call messages are visible today",
+        "evidence": "[ordinary mistake] The build brief calls for no visible change. The shipped app still disables Start, Accept and native capture, so users cannot reach the described active call screen or token acquisition through those controls. Describe the messages as prepared for when calling is enabled. Limit the token wording to HTTP 403. For example, 429 follows a separate rate-limit path.",
+        "test": "Read apps/mobile/src/calls/rollout.ts:5,11, captureConfig.ts:9, callRuntime.ts:49–54 and tokenProvider.ts:37–45 under projects/yaarian.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-group-p1-body.md",
+        "line": 19,
+        "title": "The log description should specify refused practice joins",
+        "evidence": "[ordinary mistake] The S4c row says one log line per refused join. On this head only refused practice joins take the join_refused logging path. A denied friend join returns denied without a refusal reason, so operators should not expect this line for the call kind currently in use.",
+        "test": "Trace services/backend/src/rooms/join-check.ts:110,157,256 under projects/yaarian. The attendance test file passed 25 tests.",
+        "decision": null
+      }
+    ]
+  }
+}

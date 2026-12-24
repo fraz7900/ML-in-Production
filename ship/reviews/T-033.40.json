@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "33d37c8c383dee0ab0fdabce7d43cf6660239c73",
+  "base": "988083c7225eab6d64876d8eb37505e2c68d97b4",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bf5b7338-2e9b-4648-9983-ddb46393cb0c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:56:16.180742+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 33d37c8c against 988083c7. Two new MAJOR findings, 801 and 802. The original 721, 722, 723 and 725 cases are fixed. 724 remains as disclosed. No false success observed. Single-file Jest runs in band included front (11 passed), two-lines (20 passed), the original 721, flows (21 passed), targeted live and two-people, and mounted edges and more probes. Removing coverage, queueing and the report guard separately failed 2, 3 and 1 front tests respectively (cover.cjs, queue.cjs, guard.cjs). Scratch is data/t033-s3f-astra-r2/. Run from projects/yaarian/apps/mobile with ../../node_modules/.bin/jest --runInBand --config ../../../../data/t033-s3f-astra-r2/jest.cjs and the indicated file/filter. prior.cjs substitutes the four edited production files from 988083c7. The report form is inline. No additional full-screen overlay found. Background chat speech and tab buttons outside Android's hidden subtree also reproduced on the prior head, outside this delta. No device, actual VoiceOver or TalkBack output, native speech ordering or focus traversal, exhaustive timing combinations, full suite, lint, typecheck or CI verified.",
+    "findings": [
+      {
+        "id": "F-T-033-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 109,
+        "title": "Covered chat success no longer speaks over Kim’s failed block",
+        "evidence": "[ordinary mistake] The original mounted case announces only the warning and closes Sam’s chat. A covered failure stays written and silent after expiry, including with the inline report form open. A subsequent foreground failure speaks. A dismissed call report did not speak over chat.",
+        "test": "F-T-033-721.test.ts, edges.test.ts -t 'covered failure|dismissed call', more.test.ts -t 'profile|inline'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 111,
+        "title": "The confirmation queues behind the block warning",
+        "evidence": "[ordinary mistake] The original warning then thanks sequence requests queue:true for thanks. The front tests also cover the reverse order and two warnings. The installed iOS implementation supports queueing. Actual interruption was not measured.",
+        "test": "flows.test.ts -t 'two announcements', t033-s3f-front.test.ts -t 722",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-723",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 145,
+        "title": "Older success preserves a newer message’s failure",
+        "evidence": "[ordinary mistake] Both batched replies and separate renders kept the failure. The form remained open with no thanks in the separate-render probe. Back and retry sent the failed message’s request.",
+        "test": "flows.test.ts -t 'old success', more.test.ts -t 'newer message'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-724",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 83,
+        "title": "Retry after delayed block.applied can show uncertainty again",
+        "evidence": "[ordinary mistake] The original test still fails exactly as disclosed. A lost reply, delayed confirmation, then a lost retry in the still-open chat restores the uncertainty line. The brief allowed this to stay.",
+        "test": "two-people.test.ts -t 'confirmed block'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-725",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 107,
+        "title": "Visible call announces the first failure and each retry once",
+        "evidence": "[ordinary mistake] The first failure and two retries each produced one manual announcement on both simulated platforms. The old Android live-region-only assertion remains red by design. The mounted probe verifies the replacement API and absence of duplicate live speech. See 801 and 802 for separate visibility defects.",
+        "test": "flows.test.ts -t 'first block failure', live.test.ts -t 'Android first', edges.test.ts -t 'retry once'",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 77,
+        "title": "A dismissed call repeats an unnamed block warning over another person’s call",
+        "evidence": "[ordinary mistake] Fix brief points 1 and 4 require only the place showing the failure to speak. Block Sam on a call, close it while pending, then block Kim on another call. Fail Kim first and Sam second. Kim’s warning is announced twice in generic terms although Sam’s late failure belongs to the named box. The dismissed panel checks whether any call has a failure and any overlay is visible. Bind the announcement to the issuing ended generation and request. The extra announcement is absent at 988083c7.",
+        "test": "edges.test.ts -t 'old failure' with jest.cjs (red) and prior.cjs (green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-802",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 108,
+        "title": "Call block failure requests speech even with no app screen in front",
+        "evidence": "[ordinary mistake] Fix brief points 1 and 4 require the visible place to announce. Start Block on a ring, unmount SignedInApp keeping the session, then fail the request. The new manual path calls the announcement API while no screen is mounted. Remount shows the line without replay. Sending AppState background before failure and active afterward also produces one background request and no replay. Both call cases were silent at 988083c7. Controller overlay state alone cannot establish that a mounted foreground call is showing the warning. Native playback was not measured.",
+        "test": "more.test.ts -t 'unmounted call' and edges.test.ts -t 'background call' with jest.cjs (red) and prior.cjs (green)",
+        "decision": null
+      }
+    ]
+  }
+}
