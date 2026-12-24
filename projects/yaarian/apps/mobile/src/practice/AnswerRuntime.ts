@@ -126,8 +126,8 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   const shown = createShown(view(state, names));
   function publish(): void {
     if (done) return;
-    const drawn = card(state);
-    if (drawn !== null) names.want(drawn.request);
+    // Read when a request arrives, not when its card is drawn: the end of a call must not set off a profile read.
+    for (const { request } of Object.values(state.known)) names.want(request);
     shown.publish(view(state, names));
   }
   const inbox = createInbox<Unstamped<AnswerInput>>(

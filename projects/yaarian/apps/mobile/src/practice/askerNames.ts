@@ -1,6 +1,6 @@
 /**
- * The asker's name on a card (T-041 S7 P6b2): read once from the profile when the card comes, 1.5 s at most, and then it
- * stays as it is for that request. Nothing is read at an end.
+ * The asker's name on a card (T-041 S7 P6b2): read once from the profile when the request comes, 1.5 s at most, and then
+ * it stays as it is for that request. Nothing is read at an end.
  */
 import type { AccountId, TalkRequest } from "@yaarian/shared";
 

@@ -55,6 +55,16 @@ describe("the name on a card", () => {
     expect([t.runtime.snapshot().name, t.profiles.length]).toEqual(["chai_lover", 1]);
   });
 
+  it("reads the name of a request that comes during a call at once, and nothing when the call ends", async () => {
+    const t = world();
+    t.runtime.callSlot("talking");
+    await t.publish(CARD);
+    expect(t.profiles).toHaveLength(1);
+    await t.answer("chai_lover");
+    t.runtime.callSlot("free");
+    expect([t.seen(), t.profiles.length]).toEqual([[CARD.id, "chai_lover"], 1]);
+  });
+
   it("after 1.5 s says Someone and keeps to it", async () => {
     const t = world();
     await t.publish(CARD);
