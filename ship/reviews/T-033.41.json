@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "33d37c8c383dee0ab0fdabce7d43cf6660239c73",
+  "base": "988083c7225eab6d64876d8eb37505e2c68d97b4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "affa9ab8-b7db-45c7-a1e7-7849151b6d92"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:57:18.502510+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 33d37c8c against 988083c7, because of one new MAJOR regression (F-T-033-781). 721, 722, 723 and 725 are fixed in the cases they name; 724 stays open and the PR text describes it truthfully. 781: on a call's screen the panel no longer uses the ordinary rule for speaking. If Block is pressed on an ended call (or as a retry) and the same person rings again before the answer, the failure is written on the screen in front of the person but nothing says it on iOS. 988083c7 said it. Three MINOR besides: 782 (a failure said a second time in another person's call), 783 (a newer report that arrived gets no thanks if an older one failed, and the obvious next press then drops the older one), 784 (pre-existing: tab bar reachable under a call on Android). No false 'Blocked.' or 'Report sent.' was found, written or spoken. Ran, one worker each: my probes on the whole mounted app with a real renderer (11 tests, on both commits), the 781 reproduction (5 tests, on both commits and with a trial repair), the Astra reproductions F-T-033-721, flows, live and two-people (25 of 27 green; the two red ones are 724, left open, and 'Android first', which asks for a live region where the app now announces by hand), t033-s3f-front and t033-s3f-two-lines (31 green), and eight deliberate faults, each of which turns t033-s3f-front red. Not verified: real speech, order and interruption with VoiceOver or TalkBack; an answer that arrives while the app is in the background (no code looks at the app's state before it announces, before or after this change, so such an announcement may be lost and is not repeated; the line stays written); full suite, typecheck, lint and CI.",
+    "findings": [
+      {
+        "id": "F-T-033-781",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 107,
+        "title": "iOS: nobody says a call's failed Block aloud if the same person rings again before the answer",
+        "evidence": "[ordinary mistake] Breaks point 4 of s3f-fix2-brief.md (announced once, by the place that shows it) and the PR text for 725 ('announced once for each try') and 561 (on iOS a changed text is announced while the screen still shows that person). Steps: Sam rings, Decline, Block on the ended call, Sam rings again, the block fails. The panel stays mounted for Sam (key = peerId) and writes 'We don't know if this person is blocked. Please try again.' on the call in front, but no announcement is made. The same happens when Block is pressed again after a first failure (781b). Cause: for a failed Block on a call `aloud` is only shownOnCall(), which is false here, because the call that issued the Block was replaced and failedOnCall gave the failure to the box; the rule used before (iOS, not covered, person still shown) is no longer asked. The box has no iOS announcement (known). At 988083c7 both cases were announced. On Android the box's live region still carries it. What limits the harm: the failure is written twice on the screen, nothing claims success, and calls are off for users today. Possible repair, tried as a transform: shownOnCall() || the ordinary iOS rule; both reproductions turn green. One existing test then goes red ('a failure that comes after the person has closed the call'), because the hook shim never unmounts the panel; with the real renderer that case stays silent (probe I).",
+        "test": "data/t033-s3f-opus-r3/F-T-033-781.test.ts -t \"781\" with data/t033-s3f-opus-r3/jest.cjs, run from projects/yaarian/apps/mobile: ../../node_modules/.bin/jest --runInBand --config <full path>/jest.cjs F-T-033-781 (red); COPY=old (988083c7) green; MUT=repair781 green for 781 and 781b",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-782",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 77,
+        "title": "A late failed Block of one person is announced in another person's call",
+        "evidence": "[ordinary mistake] shownOnCall asks whether the ended call says any failed Block, not whether it says this one. Block Sam while Sam's call rings, Kim rings, Block Kim. Kim's block fails and is announced. Then Sam's fails: his failure goes to the box, yet the same sentence ('this person') is announced again while Kim's screen is in front. Applies to both platforms, since this announcement is made by hand on both. Nothing false is said, because Kim's block did fail too. At 988083c7 there was no announcement for Sam here. Comparing the held request (its account or generation) with the one that failed would close it.",
+        "test": "data/t033-s3f-opus-r3/F-T-033-781.test.ts -t \"782\" with jest.cjs (red); COPY=old green",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-783",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 146,
+        "title": "A newer report's success is not told if an older one failed, and sending again then drops the older one",
+        "evidence": "[ordinary mistake] The guard for 723 also works the other way round. Report Harassment, then Someone under 18; the first fails, then the second arrives. The person sees and hears only 'Can't reach Yaarian', with the form open on 'Someone under 18'. The line does not say which report it means. Pressing Send report again sends the one that had arrived a second time, and started() then counts the older failure as read (same screen, same message, rule 642), so after Back no box mentions that Harassment never arrived. At 988083c7 the second report was thanked and the form closed. Going Back without another press still shows the box (783b, green). The PR text names the rule but not this effect. Asking the guard only for a failure of a later attempt would keep 723 fixed.",
+        "test": "data/t033-s3f-opus-r3/F-T-033-781.test.ts -t \"783\" (red; COPY=old green) and data/t033-s3f-opus-r3/probe.test.ts -t \"E the older\" (red), with jest.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-784",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 188,
+        "title": "The tab bar under a call is still not hidden from Android's screen reader",
+        "evidence": "[missing context] Underneath wraps the chat and the content of the tabs, but not the row of tab buttons, the storage banner or the update notice. While a call's screen is up, Friends, Find friends, Requests and Settings are not below any view that hides its descendants, so TalkBack may find buttons that cannot be seen (read from the element tree, not measured on a device). On iOS accessibilityViewIsModal covers this. It was the same at 988083c7, where nothing was hidden. None of these texts is a block or report line. docs/client-sync.md now says that what lies under the call is silent and hidden, which is not true for this row.",
+        "test": "data/t033-s3f-opus-r3/probe.test.ts -t \"D under\" with jest.cjs (red on both commits)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 109,
+        "title": "A hidden chat announces “Blocked.” over another person's failed block on iOS",
+        "evidence": "[ordinary mistake] The Astra reproduction is green. With the whole app mounted: a chat under Kim's call is silent for a failure and for a success; its line stays written, is hidden while covered, is reachable after Close and is not announced then; Back hands it to the box. When the call is closed first, the chat speaks. A success under a call still closes the chat. A failure that arrives under a call is therefore never announced for the chat; the brief asked for that and the PR text says so. The deliberate faults coveredIgnored, neverUnder and notHidden turn the author's tests red.",
+        "test": "data/t033-s3f-opus-r3/F-T-033-721.test.ts; probe.test.ts -t \"F chat\", -t \"G the\", -t \"H a\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 111,
+        "title": "An immediately following iOS confirmation can interrupt the block warning",
+        "evidence": "[ordinary mistake] The thanks is now sent with queue: true and the warning without it, in the chat and on a call. The installed React Native passes the queue option on to iOS (RCTAccessibilityManager.mm lines 323 to 332). The deliberate fault noQueue turns three tests red. Real VoiceOver speech was not measured. Two warnings from different controls are named as known in the PR text.",
+        "test": "data/t033-s3f-opus-r3/flows.test.ts -t \"two announcements\"; probe.test.ts -t \"I report\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-723",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 146,
+        "title": "An older message's real success replaces the newer message's failure until Back",
+        "evidence": "[ordinary mistake] The newer failure keeps its line, the form stays open, and the box offers the right report after Back. The deliberate fault noUnsentGuard turns the author's test red. The opposite order is F-T-033-783.",
+        "test": "data/t033-s3f-opus-r3/flows.test.ts -t \"old success\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-724",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 83,
+        "title": "Retrying after a delayed block.applied can restore uncertainty for a confirmed block",
+        "evidence": "[ordinary mistake] Left as it was, which the fix brief allowed. The reproduction still shows it, and the PR text describes it correctly under 'Known and open'.",
+        "test": "data/t033-s3f-opus-r3/two-people.test.ts -t \"confirmed block\" (red, as expected)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-725",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 107,
+        "title": "The first failed Block on a call has no automatic announcement",
+        "evidence": "[ordinary mistake] The first failure and the retry are each announced once, on iOS and Android, while the ended call stays in front; no Android live region carries the same words. After Close nothing is announced and the box shows it. The Astra test 'Android first' stays red only because it asks for a live region, where the app now announces by hand. The deliberate faults noCallSpeech, alwaysLive and ignoreClosed turn the author's tests red. If the same person rings again before the answer, see F-T-033-781.",
+        "test": "data/t033-s3f-opus-r3/flows.test.ts -t \"first block failure\"; probe.test.ts -t \"J Android\", -t \"I report\"",
+        "decision": null
+      }
+    ]
+  }
+}
