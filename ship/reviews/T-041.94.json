@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "80054b21600e8f5947a3bfc05ccef7d6eb72905a",
+  "base": "4326f222a1371451898865cffc9e35c403e5b5e4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "cdbc6d2f-4d3d-494d-b7aa-1fbbe7a2a1fb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-24T18:36:42.131822+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "(1) T-041 S5h, server, 4326f222..80054b21: PASS. (2) Touch of S5e, app, c0e7318c..9338b127: PASS. No BLOCKER, no MAJOR; 3 new MINOR (1961 to 1963), all on S5h; 1941 to 1944 are closed. S5h: 204 was never sent for a block that is not stored (COMMIT refused, connection lost at the COMMIT, pair key held for 12 s: each 500, nothing stored, the call goes on). A COMMIT whose answer is lost gives 500 although the block stands; the repeat gives 204 and the next pass closes the room. The room is tried once, right after the COMMIT, as before, and the clean-up is recorded in the same transaction. The code of the clean-up, its retries and its alert are unchanged, and nothing had depended on the old 503 to close a room, because a repeated block never touched the clean-up. The blocked person got the same events and the same read of the call whether the room closes, does not close, or the first try throws, and the same as after a hang-up. The blocker's answer says less than before. The new log line holds no id and comes at most once a minute.",
+    "findings": [
+      {
+        "id": "F-T-041-1961",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/t041-s5h-block-answer.test.ts",
+        "line": 110,
+        "title": "No test fails when a block that is refused at the COMMIT itself is answered 204",
+        "evidence": "[ordinary mistake] The rule of the slice is that 204 is sent only once the block is stored. safety/routes.ts:75 does it rightly, by setting `stored` in afterCommit. The only test of a block that is not stored makes the INSERT into room_cleanup fail, which is long before the COMMIT. Fault: set `stored` in beforeCommit instead. A COMMIT that is refused or loses its connection then answers 204 with no block, which is the one wrong answer this slice must never give. All 6 tests of the new file stay green, and so do the 157 tests that ran in the older files tried: the block, cleanup and provision tests of backend.test, calls-end, calls-end-twin, calls-end-races, calls-held-row, line-block, the three pair-lock files and lost-connection. The full backend suite was not run with the fault. My cases turn red under it and can be taken over: a deferred constraint trigger on blocks that raises, one that ends the connection, and a lost answer to the COMMIT. The code is right, so MINOR.",
+        "test": "data/t041-s5h-opus-r1/s5h.case.ts: 'the COMMIT itself raises', 'the COMMIT itself loses its connection', 'the answer to a COMMIT is lost' (green at 80054b21, red with S5H_FAULT=storedBeforeCommit). Survivor runs: faults.sh, survivor.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1962",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/logging.ts",
+        "line": 18,
+        "title": "Two sentences point at the wrong thing after the change",
+        "evidence": "[ordinary mistake] (a) The comment over NoticeCode says 'The last one is the loop of calls/must-end.ts, which would otherwise log every 3 s'. The last one is now block_room_close_failed; the comment means call_must_end_failed. Name the code instead of its place. (b) README.md:102: the new sentences stand before 'It emits one fixed-code `room_cleanup_stuck` warning per cleanup', so 'It' now follows 'a 204 for a block does not say that the room is gone' and no longer points at the backend. Write 'The backend emits'.",
+        "test": "none (text)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1963",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 102,
+        "title": "A room that stays open after a block now leaves no log line until room_cleanup_stuck, and the new code's name suggests otherwise",
+        "evidence": "[ordinary mistake] Until now every block whose room was not closed at once left the request line of /v1/blocks with status 503 and error internal. Now, when LiveKit refuses or is silent, the line says 204 and nothing else is logged until room_cleanup_stuck (5 attempts or 60 s by default). block_room_close_failed is logged only when the try itself throws, for example because the database is away; an operator who reads the name will take its absence to mean that the rooms were closed. When it does throw, several failures within a minute give one line, where each gave a 500 before. No alert is lost: room_cleanup_stuck is unchanged, and the PR text names the lost `internal`. The README does say 'if that attempt itself fails (for example the database)'. One more README sentence is enough: a room that LiveKit does not close gives no line of its own; room_cleanup_stuck tells of it.",
+        "test": "data/t041-s5h-opus-r1/s5h.case.ts: 'both block each other at once while the room cannot be closed' (two 204 lines, no warning) and 'the database is away from the COMMIT on' (three failures, one line)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 35,
+        "title": "In the shipped app a refused Block (400, 404, 429) on chat and profile still says 'We don't know...'",
+        "evidence": "[ordinary mistake] Closed by the text, as D-473 decided. client-sync.md and the table of the PR now say that every Block of the signed-in app goes through the controller and that a refusal keeps its own words only where a panel sends the request itself. That is what ReportPanel.tsx does at 9338b127.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 115,
+        "title": "On an ended call iOS spoke 'Blocked.' after a late proof",
+        "evidence": "[ordinary mistake] Closed. With the real CallLayer and the real controller: Block fails, fails again on the ended call, then block.applied arrives. Nothing is written or spoken, and the doubt and the Block are gone. In a chat that blocks through the controller, as in the app, the doubt becomes 'Blocked.', written and spoken once. The author's test turns red when the call speaks again.",
+        "test": "data/t041-s5h-opus-r1/late.app.ts (2 cases, green); faults callSpeaks, chatSilent, doubtStays (red in the author's file), controllerSilent (red only in late.app.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s5e-block.test.ts",
+        "line": 134,
+        "title": "Two rules of the new lines had no test",
+        "evidence": "[ordinary mistake] Closed. Both faults that used to survive now turn one of the author's tests red: a late report that says 'Blocked.', and a closed runtime that keeps the name.",
+        "test": "data/t041-s5h-opus-r1/app.sh: faults reportSaysBlocked, keptOnClose",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1944",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 93,
+        "title": "The comment at the call layer said that its key is what keeps the name",
+        "evidence": "[ordinary mistake] Closed. The comment now says that the key keeps the open form and its lines, and the missing space in t033-s3f-front.test.ts is there.",
+        "test": "none (text)",
+        "decision": null
+      }
+    ]
+  }
+}
