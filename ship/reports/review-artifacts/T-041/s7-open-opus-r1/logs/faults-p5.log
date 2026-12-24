@@ -1,0 +1,2337 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL p5-rejoin-beside-busy __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 95 at 5891: a join beside another call",
+    +   "seed 95 at 6891: a join beside another call",
+    +   "seed 279 at 22965: a join beside another call",
+    +   "seed 279 at 23965: a join beside another call",
+    +   "seed 279 at 24965: a join beside another call",
+    +   "seed 279 at 25965: a join beside another call",
+    +   "seed 279 at 26965: a join beside another call",
+    +   "seed 354 at 5305: a join beside another call",
+    +   "seed 521 at 19001: a join beside another call",
+    +   "seed 521 at 20001: a join beside another call",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-pause-ignored __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 6 at 62872: join after join without the clock",
+    +   "seed 12 at 6160: join after join without the clock",
+    +   "seed 20 at 14457: join after join without the clock",
+    +   "seed 20 at 52631: join after join without the clock",
+    +   "seed 40 at 12934: join after join without the clock",
+    +   "seed 40 at 45491: join after join without the clock",
+    +   "seed 44 at 9760: join after join without the clock",
+    +   "seed 60 at 7453: join after join without the clock",
+    +   "seed 68 at 14036: join after join without the clock",
+    +   "seed 76 at 33786: join after join without the clock",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-silent-ignored __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 36 at 15054: a text after my own End",
+    +   "seed 61 at 3471: a text after my own End",
+    +   "seed 69 at 59374: a text after my own End",
+    +   "seed 80 at 6548: a text after my own End",
+    +   "seed 92 at 42255: a text after my own End",
+    +   "seed 98 at 20836: a text after my own End",
+    +   "seed 148 at 19017: a text after my own End",
+    +   "seed 150 at 17959: a text after my own End",
+    +   "seed 163 at 22778: a text after my own End",
+    +   "seed 166 at 4478: a text after my own End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-silent-gives-end __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 36 at 15054: an end after the controller said over",
+    +   "seed 61 at 3471: an end after the controller said over",
+    +   "seed 69 at 59374: an end after the controller said over",
+    +   "seed 69 at 60603: an end after the controller said over",
+    +   "seed 80 at 6548: an end after the controller said over",
+    +   "seed 92 at 42255: an end after the controller said over",
+    +   "seed 98 at 20836: an end after the controller said over",
+    +   "seed 98 at 22052: an end after the controller said over",
+    +   "seed 98 at 22373: an end after the controller said over",
+    +   "seed 148 at 19017: an end after the controller said over",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-block-sends-end __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   "seed 218 at 9430: an end after the controller said over",
+    +   "seed 218 at 10787: an end after the controller said over",
+    +   "seed 218 at 12997: an end after the controller said over",
+    +   "seed 446 at 11415: an end after the controller said over",
+    +   "seed 446 at 13027: an end after the controller said over",
+    +   "seed 446 at 13647: an end after the controller said over",
+    +   "seed 731 at 9531: an end after the controller said over",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-cancel-no-end __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 1 at 10750: gave up the join on cancel without End",
+    +   "seed 3 at 11874: gave up the join on cancel without End",
+    +   "seed 13 at 3322: gave up the join on cancel without End",
+    +   "seed 26 at 8140: gave up the join on cancel without End",
+    +   "seed 30 at 16381: gave up the join on cancel without End",
+    +   "seed 50 at 8211: gave up the join on cancel without End",
+    +   "seed 82 at 15666: gave up the join on cancel without End",
+    +   "seed 85 at 14127: gave up the join on cancel without End",
+    +   "seed 87 at 35845: gave up the join on cancel without End",
+    +   "seed 91 at 5183: gave up the join on cancel without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-left-yes-comes-back __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 1 at 31702: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 7152: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 8314: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 11775: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 13017: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 3090: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 4225: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 6205: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 7257: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 9633: a yes without a tap, or after it was taken back",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-block-not-checked __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 14 at 6753: a card of a blocked person",
+    +   "seed 21 at 7087: a card of a blocked person",
+    +   "seed 159 at 14079: a card of a blocked person",
+    +   "seed 230 at 2104: a card of a blocked person",
+    +   "seed 288 at 52288: a card of a blocked person",
+    +   "seed 393 at 20891: a card of a blocked person",
+    +   "seed 538 at 7514: a card of a blocked person",
+    +   "seed 587 at 4617: a card of a blocked person",
+    +   "seed 587 at 4871: a card of a blocked person",
+    +   "seed 611 at 4639: a card of a blocked person",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-block-cards-stay __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 7 at 2007: a card of a blocked person",
+    +   "seed 7 at 3406: a card of a blocked person",
+    +   "seed 10 at 8075: a card of a blocked person",
+    +   "seed 50 at 11203: a card of a blocked person",
+    +   "seed 52 at 2305: a card of a blocked person",
+    +   "seed 61 at 42627: a card of a blocked person",
+    +   "seed 84 at 15230: a card of a blocked person",
+    +   "seed 89 at 15666: a card of a blocked person",
+    +   "seed 89 at 16214: a card of a blocked person",
+    +   "seed 89 at 16341: a card of a blocked person",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-pause-after-over __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits 10 s once: a refusal after them ends the call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 6
+
+    @@ -1,8 +1,14 @@
+      Array [
+        Array [
+          Object {
+    +       "delayMs": 1000,
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "timer": "rejoin",
+    +       "type": "setTimer",
+    +     },
+    +     Object {
+            "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+            "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+            "type": "end",
+          },
+        ],
+
+      169 |     expect(out.effects).toEqual([]);
+      170 |     const step = run(out, { type: "joinRefused", requestId: A, now: 4 });
+    > 171 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      172 |   });
+      173 |
+      174 |   it("says so, and sends no end, when the call was over before it connected", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:171:40)
+
+FAIL p5-pause-5s __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+        Object {
+    -     "delayMs": 1000,
+    +     "delayMs": 5000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "rejoin",
+          "type": "setTimer",
+        },
+      ]
+
+      157 |   it("tries again when the join was refused; a slot that turns busy with a join out changes nothing", () => {
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+    > 159 |     expect(refused.effects).toEqual([wait("slot", 10_000), wait("rejoin", 1_000)]);
+          |                             ^
+      160 |     expect(run(refused, slot("free")).effects).toEqual([]);
+      161 |     expect(run(refused, tick("rejoin")).effects).toEqual(join);
+      162 |     const busy = run(tapped(), accepted(), slot("talking"));
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:159:29)
+
+FAIL p5-pause-ignored __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+      159 |     expect(refused.effects).toEqual([wait("slot", 10_000), wait("rejoin", 1_000)]);
+    > 160 |     expect(run(refused, slot("free")).effects).toEqual([]);
+          |                                                ^
+      161 |     expect(run(refused, tick("rejoin")).effects).toEqual(join);
+      162 |     const busy = run(tapped(), accepted(), slot("talking"));
+      163 |     expect(busy.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:160:48)
+
+FAIL p5-always-silent __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › says so, and sends no end, when the call was over before it connected
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+    -   "setup_failed",
+    +   null,
+        Object {},
+      ]
+
+      175 |     for (const before of [[accepted()], [slot("talking"), accepted()]]) {
+      176 |       const step = run(tapped(), ...before, { type: "joinOver", requestId: A, silent: false, now: 4 });
+    > 177 |       expect([step.effects, told(step), step.state.yes.leaving]).toEqual([[], "setup_failed", {}]);
+          |                                                                  ^
+      178 |     }
+      179 |   });
+      180 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:177:66)
+
+FAIL p5-cancel-no-end __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: cancel after yes › ends a call taken here and not yet joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      80 |
+      81 |   it("ends a call taken here and not yet joined", () => {
+    > 82 |     expect(run(tapped(), accepted(), cancel).effects).toEqual([end]);
+         |                                                       ^
+      83 |   });
+      84 |
+      85 |   it("reads request and call after 409 on the decline, and ends only what this session accepted", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:82:55)
+
+  ● rule 4: the clean-up gives up after three tries › end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "delayMs": 1000,
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "timer": "leave",
+    -     "type": "setTimer",
+    -   },
+    - ]
+    + Array []
+
+      105 |     const of = stage === "readRequest" ? "readAfter" : stage;
+      106 |     const one = run(at, failed(of));
+    > 107 |     expect(one.effects).toEqual([wait(1_000)]);
+          |                         ^
+      108 |     const two = run(one, tick("leave"));
+      109 |     expect(two.effects).toEqual(at.effects);
+      110 |     expect(run(two, tick("leave")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerLeave.test.ts:107:25)
+
+FAIL p5-block-sends-end __tests__/practiceAnswerLeave.test.ts
+  ● rule 6: a block of the asker while a yes runs › walks away without a text: no join, and the call that turns out mine is ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "end",
+    +   },
+    + ]
+
+      150 |     expect(run(step, accepted()).effects).toEqual([end]);
+      151 |     // With the join out, the call controller hears of the block and sends the "End".
+    > 152 |     expect(run(tapped(), accepted(), block(FRIEND)).effects).toEqual([]);
+          |                                                              ^
+      153 |   });
+      154 |
+      155 |   it("leaves a yes to somebody else alone", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:152:62)
+
+FAIL p5-left-yes-comes-back __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: cancel after yes › closes at once, shows the next card, and never brings this one back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+        null,
+    -   "treq_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "treq_AAAAAAAAAAAAAAAAAAAAAA",
+      ]
+
+      47 |   it("closes at once, shows the next card, and never brings this one back", () => {
+      48 |     const step = run(tapped(), cancel);
+    > 49 |     expect([step.effects, step.state.yes.answering, card(step.state)?.request.id]).toEqual([[], null, B]);
+         |                                                                                    ^
+      50 |     const listed = run(step, { type: "list", requests: [request(A)], startedAt: 9, now: 10 });
+      51 |     expect(card(listed.state)).toBeNull();
+      52 |     expect(run(step, { type: "yes", requestId: B, now: 3 }).effects[0]).toEqual({ type: "accept", requestId: B });
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:49:84)
+
+FAIL p5-left-yes-comes-back __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › sends every waiting clean-up when online again
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA", "type": "decline"}]
+
+      100 |       { type: "cancel", requestId: B, now: 5 }, failed("accept", "no_answer", B), failed("decline", "no_answer", B),
+      101 |       { type: "online", now: 8 });
+    > 102 |     expect(two.effects.filter((effect) => effect.type === "decline")).toHaveLength(2);
+          |                                                                       ^
+      103 |   });
+      104 |
+      105 |   it("goes on declining after a late reply about another phone's call", () => {
+
+      at Object.toHaveLength (__tests__/practiceAnswerHolds.test.ts:102:71)
+
+FAIL p5-block-not-checked __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2203: the cards › remembers a first block after a second one
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "treq_AAAAAAAAAAAAAAAAAAAAAA", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}}
+
+      42 |   it("remembers a first block after a second one", () => {
+      43 |     const step = run(idle(), block(FRIEND), block(OTHER), event(request(A)));
+    > 44 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      45 |   });
+      46 |
+      47 |   it("keeps the time of an event when an older list also has the request", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerHolds.test.ts:44:30)
+
+FAIL p5-block-not-checked __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › removes every card of that person at once and leaves the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "more": 0,
+    +   "more": 1,
+        "request": Object {
+          "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+        },
+      }
+
+       96 |     const blocked = next(state, block).state;
+       97 |     expect(card(blocked)).toMatchObject({ request: { id: C }, more: 0 });
+    >  98 |     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
+          |                                                                 ^
+       99 |   });
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:98:65)
+
+  ● rule 6: a block › remembers the block for the run: nothing of theirs becomes a card, however late
+
+    expect(received).toBeNull()
+
+    Received: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+    > 102 |     expect(shown(after(block, list(19, request(A, 1))))).toBeNull();
+          |                                                          ^
+      103 |     expect(shown(after(block, list(19, request(C, 3, { requester: OTHER }))))).toBe(C);
+      104 |     expect(shown(after(block, list(21, request(A, 1))))).toBeNull();
+      105 |     expect(shown(after(block, event(request(A, 1), 30)))).toBeNull();
+
+      at Object.toBeNull (__tests__/practiceAnswerCards.test.ts:102:58)
+
+FAIL p5-block-cards-stay __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › removes every card of that person at once and leaves the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "more": 0,
+    +   "more": 2,
+        "request": Object {
+    -     "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "id": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+        },
+      }
+
+       95 |     const state = after(event(request(A, 1), 10), event(request(B, 2), 11), event(request(C, 3, { requester: OTHER }), 12));
+       96 |     const blocked = next(state, block).state;
+    >  97 |     expect(card(blocked)).toMatchObject({ request: { id: C }, more: 0 });
+          |                           ^
+       98 |     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
+       99 |   });
+      100 |
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:97:27)
+
+FAIL p5-settle-keeps-read __tests__/practiceAnswerOpen.test.ts
+  ● 2298: the read after a 409 has nothing left to find out › says so at once and asks for no read when the final word came first
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Array [
+        "no_longer_open",
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "A",
+    +       "type": "readOne",
+    +     },
+    +   ],
+        Object {},
+      ]
+
+      60 |   it("says so at once and asks for no read when the final word came first", () => {
+      61 |     const step = run(tapped(), over, conflict);
+    > 62 |     expect([text(step), step.effects, step.state.yes.leaving]).toEqual(["no_longer_open", [], {}]);
+         |                                                                ^
+      63 |   });
+      64 |
+      65 |   it("counts a list that no longer has the request", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:62:64)
+
+FAIL p5-settle-reading-only-events __tests__/practiceAnswerOpen.test.ts
+  ● 2298: the read after a 409 has nothing left to find out › counts a list that no longer has the request
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no_longer_open"
+    Received: null
+
+      65 |   it("counts a list that no longer has the request", () => {
+      66 |     const step = run(tapped(), conflict, { type: "list", requests: [], startedAt: 110, now: 120 });
+    > 67 |     expect(text(step)).toBe("no_longer_open");
+         |                        ^
+      68 |   });
+      69 | });
+      70 |
+
+      at Object.toBe (__tests__/practiceAnswerOpen.test.ts:67:24)
+
+FAIL p5-pause-ignored __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › does not join on a free slot, only after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "requestId": "A",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "A",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      43 |   it("does not join on a free slot, only after the pause", () => {
+      44 |     const refused = run(tapped(), accepted, refusal);
+    > 45 |     expect(run(refused, free).effects).toEqual([]);
+         |                                        ^
+      46 |     expect(types(run(refused, free, tick("rejoin")))).toEqual(["join", "setTimer"]);
+      47 |   });
+      48 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:45:40)
+
+FAIL p5-rejoin-beside-busy __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › waits on for the slot when it is taken after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "requestId": "A",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "A",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      49 |   it("waits on for the slot when it is taken after the pause", () => {
+      50 |     const busy = run(tapped(), accepted, refusal, talking, tick("rejoin"));
+    > 51 |     expect(busy.effects).toEqual([]);
+         |                          ^
+      52 |     expect(types(run(busy, free))).toEqual(["join", "setTimer"]);
+      53 |   });
+      54 | });
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:51:26)
+
+FAIL p5-silent-ignored __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › is silent when the controller says so
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+      Array [
+    -   null,
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "joinSent": true,
+    +     "paused": false,
+    +     "pauses": 0,
+    +     "posting": false,
+    +     "repeated": false,
+    +     "requestId": "A",
+    +     "slotWait": "none",
+    +     "step": "said",
+    +     "text": "setup_failed",
+    +   },
+        Array [],
+        Object {},
+      ]
+
+      30 |   it("is silent when the controller says so", () => {
+      31 |     const step = run(tapped(), accepted, { type: "joinOver", requestId: "A", silent: true, now: 200 });
+    > 32 |     expect([step.state.yes.answering, step.effects, step.state.yes.leaving]).toEqual([null, [], {}]);
+         |                                                                              ^
+      33 |   });
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:32:78)
+
+FAIL p5-pause-stays __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › waits on for the slot when it is taken after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "join",
+    -   "setTimer",
+    - ]
+    + Array []
+
+      50 |     const busy = run(tapped(), accepted, refusal, talking, tick("rejoin"));
+      51 |     expect(busy.effects).toEqual([]);
+    > 52 |     expect(types(run(busy, free))).toEqual(["join", "setTimer"]);
+         |                                    ^
+      53 |   });
+      54 | });
+      55 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:52:36)
+
+FAIL p5-cancel-no-end __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › sends the End itself when no join is out, also for a block, and on Cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_1",
+    -     "requestId": "A",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      36 |     expect(run(tapped(), talking, accepted, block).effects).toEqual([end]);
+      37 |     expect(run(tapped(), accepted, refusal, block).effects).toEqual([end]);
+    > 38 |     expect(run(tapped(), accepted, cancel).effects).toEqual([end]);
+         |                                                     ^
+      39 |   });
+      40 | });
+      41 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:38:53)
+
+FAIL p5-silent-gives-end __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › is silent when the controller says so
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 15
+
+      Array [
+        null,
+    -   Array [],
+    -   Object {},
+    +   Array [
+    +     Object {
+    +       "callId": "call_1",
+    +       "requestId": "A",
+    +       "type": "end",
+    +     },
+    +   ],
+    +   Object {
+    +     "A": Object {
+    +       "busy": true,
+    +       "callId": "call_1",
+    +       "step": "end",
+    +       "tries": 1,
+    +     },
+    +   },
+      ]
+
+      30 |   it("is silent when the controller says so", () => {
+      31 |     const step = run(tapped(), accepted, { type: "joinOver", requestId: "A", silent: true, now: 200 });
+    > 32 |     expect([step.state.yes.answering, step.effects, step.state.yes.leaving]).toEqual([null, [], {}]);
+         |                                                                              ^
+      33 |   });
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:32:78)
+
+FAIL p5-block-pause-no-end __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › sends the End itself when no join is out, also for a block, and on Cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_1",
+    -     "requestId": "A",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+    > 36 |     expect(run(tapped(), talking, accepted, block).effects).toEqual([end]);
+         |                                                             ^
+      37 |     expect(run(tapped(), accepted, refusal, block).effects).toEqual([end]);
+      38 |     expect(run(tapped(), accepted, cancel).effects).toEqual([end]);
+      39 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:36:61)
+
+FAIL p5-blocked-final-word-lost __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › keeps a request that ended meanwhile gone
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      83 |   it("keeps a request that ended meanwhile gone", () => {
+      84 |     const step = run(asked(), block, { type: "event", request: request({ status: "cancelled" }), now: 250 }, failed, list);
+    > 85 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      86 |   });
+      87 | });
+      88 |
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:85:30)
+
+FAIL p5-block-not-checked __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      75 |   it("counts until the answer, then their cards come back with the next list", () => {
+      76 |     const held = run(asked(), block, list);
+    > 77 |     expect(card(held.state)).toBeNull();
+         |                              ^
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:77:30)
+
+FAIL p5-block-failed-no-list __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "type": "readList",
+    -   },
+    - ]
+    + Array []
+
+      77 |     expect(card(held.state)).toBeNull();
+      78 |     const step = run(held, failed);
+    > 79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+         |                          ^
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+      81 |   });
+      82 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:79:26)
+
+FAIL p5-block-cards-stay __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      75 |   it("counts until the answer, then their cards come back with the next list", () => {
+      76 |     const held = run(asked(), block, list);
+    > 77 |     expect(card(held.state)).toBeNull();
+         |                              ^
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:77:30)
+
+FAIL p5-block-dismisses __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "A"
+    Received: undefined
+
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+    > 80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+         |                                                     ^
+      81 |   });
+      82 |
+      83 |   it("keeps a request that ended meanwhile gone", () => {
+
+      at Object.toBe (__tests__/practiceAnswerOpen.test.ts:80:53)
+
+FAIL p5-block-not-checked __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2202: a request that was on its way when I blocked the person › is no card
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      72 |   it("is no card", () => {
+      73 |     const step = run(start(), { type: "blocked", accountId: FRIEND, now: 20 }, { type: "event", request: request("A", 1), now: 60 });
+    > 74 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      75 |   });
+      76 | });
+      77 |
+
+      at Object.toBeNull (__tests__/practiceAnswerReview.test.ts:74:30)
+
+FAIL p5-pause-ignored __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2297: a join that is refused every time while the slot is free › does not go round without the clock moving
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1000
+    Received:   1000
+
+      38 |       step = run(step, { type: "joinRefused", requestId: "A", now: 100 }, { type: "callSlot", slot: "free", now: 100 });
+      39 |     }
+    > 40 |     expect(rounds).toBeLessThan(1000);
+         |                    ^
+      41 |   });
+      42 | });
+      43 |
+
+      at Object.toBeLessThan (__tests__/practiceAnswerReview2.test.ts:40:20)
+
+FAIL p5-silent-ignored __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2296: a block of the asker while the join is out › shows no text when the controller's word comes first
+
+    expect(received).toBeNull()
+
+    Received: "setup_failed"
+
+      22 |   it("shows no text when the controller's word comes first", () => {
+      23 |     const over = { type: "joinOver", requestId: "A", silent: true, now: 200 } as AnswerInput;
+    > 24 |     expect(text(run(tapped(), accepted, over, blocked))).toBeNull();
+         |                                                          ^
+      25 |   });
+      26 |
+      27 |   it("sends no End, which is the controller's to send", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerReview2.test.ts:24:58)
+
+FAIL p5-block-sends-end __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2296: a block of the asker while the join is out › sends no End, which is the controller's to send
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "requestId": "A",
+    +     "type": "end",
+    +   },
+    + ]
+
+      26 |
+      27 |   it("sends no End, which is the controller's to send", () => {
+    > 28 |     expect(run(tapped(), accepted, blocked).effects.filter((effect) => effect.type === "end")).toEqual([]);
+         |                                                                                                ^
+      29 |   });
+      30 | });
+      31 |
+
+      at Object.toEqual (__tests__/practiceAnswerReview2.test.ts:28:96)
+
+
+Summary of all failing tests
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 95 at 5891: a join beside another call",
+    +   "seed 95 at 6891: a join beside another call",
+    +   "seed 279 at 22965: a join beside another call",
+    +   "seed 279 at 23965: a join beside another call",
+    +   "seed 279 at 24965: a join beside another call",
+    +   "seed 279 at 25965: a join beside another call",
+    +   "seed 279 at 26965: a join beside another call",
+    +   "seed 354 at 5305: a join beside another call",
+    +   "seed 521 at 19001: a join beside another call",
+    +   "seed 521 at 20001: a join beside another call",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 6 at 62872: join after join without the clock",
+    +   "seed 12 at 6160: join after join without the clock",
+    +   "seed 20 at 14457: join after join without the clock",
+    +   "seed 20 at 52631: join after join without the clock",
+    +   "seed 40 at 12934: join after join without the clock",
+    +   "seed 40 at 45491: join after join without the clock",
+    +   "seed 44 at 9760: join after join without the clock",
+    +   "seed 60 at 7453: join after join without the clock",
+    +   "seed 68 at 14036: join after join without the clock",
+    +   "seed 76 at 33786: join after join without the clock",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 36 at 15054: a text after my own End",
+    +   "seed 61 at 3471: a text after my own End",
+    +   "seed 69 at 59374: a text after my own End",
+    +   "seed 80 at 6548: a text after my own End",
+    +   "seed 92 at 42255: a text after my own End",
+    +   "seed 98 at 20836: a text after my own End",
+    +   "seed 148 at 19017: a text after my own End",
+    +   "seed 150 at 17959: a text after my own End",
+    +   "seed 163 at 22778: a text after my own End",
+    +   "seed 166 at 4478: a text after my own End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 36 at 15054: an end after the controller said over",
+    +   "seed 61 at 3471: an end after the controller said over",
+    +   "seed 69 at 59374: an end after the controller said over",
+    +   "seed 69 at 60603: an end after the controller said over",
+    +   "seed 80 at 6548: an end after the controller said over",
+    +   "seed 92 at 42255: an end after the controller said over",
+    +   "seed 98 at 20836: an end after the controller said over",
+    +   "seed 98 at 22052: an end after the controller said over",
+    +   "seed 98 at 22373: an end after the controller said over",
+    +   "seed 148 at 19017: an end after the controller said over",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   "seed 218 at 9430: an end after the controller said over",
+    +   "seed 218 at 10787: an end after the controller said over",
+    +   "seed 218 at 12997: an end after the controller said over",
+    +   "seed 446 at 11415: an end after the controller said over",
+    +   "seed 446 at 13027: an end after the controller said over",
+    +   "seed 446 at 13647: an end after the controller said over",
+    +   "seed 731 at 9531: an end after the controller said over",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 1 at 10750: gave up the join on cancel without End",
+    +   "seed 3 at 11874: gave up the join on cancel without End",
+    +   "seed 13 at 3322: gave up the join on cancel without End",
+    +   "seed 26 at 8140: gave up the join on cancel without End",
+    +   "seed 30 at 16381: gave up the join on cancel without End",
+    +   "seed 50 at 8211: gave up the join on cancel without End",
+    +   "seed 82 at 15666: gave up the join on cancel without End",
+    +   "seed 85 at 14127: gave up the join on cancel without End",
+    +   "seed 87 at 35845: gave up the join on cancel without End",
+    +   "seed 91 at 5183: gave up the join on cancel without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 1 at 31702: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 7152: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 8314: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 11775: a yes without a tap, or after it was taken back",
+    +   "seed 5 at 13017: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 3090: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 4225: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 6205: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 7257: a yes without a tap, or after it was taken back",
+    +   "seed 6 at 9633: a yes without a tap, or after it was taken back",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 14 at 6753: a card of a blocked person",
+    +   "seed 21 at 7087: a card of a blocked person",
+    +   "seed 159 at 14079: a card of a blocked person",
+    +   "seed 230 at 2104: a card of a blocked person",
+    +   "seed 288 at 52288: a card of a blocked person",
+    +   "seed 393 at 20891: a card of a blocked person",
+    +   "seed 538 at 7514: a card of a blocked person",
+    +   "seed 587 at 4617: a card of a blocked person",
+    +   "seed 587 at 4871: a card of a blocked person",
+    +   "seed 611 at 4639: a card of a blocked person",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "seed 7 at 2007: a card of a blocked person",
+    +   "seed 7 at 3406: a card of a blocked person",
+    +   "seed 10 at 8075: a card of a blocked person",
+    +   "seed 50 at 11203: a card of a blocked person",
+    +   "seed 52 at 2305: a card of a blocked person",
+    +   "seed 61 at 42627: a card of a blocked person",
+    +   "seed 84 at 15230: a card of a blocked person",
+    +   "seed 89 at 15666: a card of a blocked person",
+    +   "seed 89 at 16214: a card of a blocked person",
+    +   "seed 89 at 16341: a card of a blocked person",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits 10 s once: a refusal after them ends the call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 6
+
+    @@ -1,8 +1,14 @@
+      Array [
+        Array [
+          Object {
+    +       "delayMs": 1000,
+    +       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "timer": "rejoin",
+    +       "type": "setTimer",
+    +     },
+    +     Object {
+            "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+            "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+            "type": "end",
+          },
+        ],
+
+      169 |     expect(out.effects).toEqual([]);
+      170 |     const step = run(out, { type: "joinRefused", requestId: A, now: 4 });
+    > 171 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      172 |   });
+      173 |
+      174 |   it("says so, and sends no end, when the call was over before it connected", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:171:40)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -4,11 +4,11 @@
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+        Object {
+    -     "delayMs": 1000,
+    +     "delayMs": 5000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "rejoin",
+          "type": "setTimer",
+        },
+      ]
+
+      157 |   it("tries again when the join was refused; a slot that turns busy with a join out changes nothing", () => {
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+    > 159 |     expect(refused.effects).toEqual([wait("slot", 10_000), wait("rejoin", 1_000)]);
+          |                             ^
+      160 |     expect(run(refused, slot("free")).effects).toEqual([]);
+      161 |     expect(run(refused, tick("rejoin")).effects).toEqual(join);
+      162 |     const busy = run(tapped(), accepted(), slot("talking"));
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:159:29)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused; a slot that turns busy with a join out changes nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      158 |     const refused = run(tapped(), accepted(), { type: "joinRefused", requestId: A, now: 4 });
+      159 |     expect(refused.effects).toEqual([wait("slot", 10_000), wait("rejoin", 1_000)]);
+    > 160 |     expect(run(refused, slot("free")).effects).toEqual([]);
+          |                                                ^
+      161 |     expect(run(refused, tick("rejoin")).effects).toEqual(join);
+      162 |     const busy = run(tapped(), accepted(), slot("talking"));
+      163 |     expect(busy.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:160:48)
+
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › says so, and sends no end, when the call was over before it connected
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+    -   "setup_failed",
+    +   null,
+        Object {},
+      ]
+
+      175 |     for (const before of [[accepted()], [slot("talking"), accepted()]]) {
+      176 |       const step = run(tapped(), ...before, { type: "joinOver", requestId: A, silent: false, now: 4 });
+    > 177 |       expect([step.effects, told(step), step.state.yes.leaving]).toEqual([[], "setup_failed", {}]);
+          |                                                                  ^
+      178 |     }
+      179 |   });
+      180 |
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:177:66)
+
+FAIL __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: cancel after yes › ends a call taken here and not yet joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      80 |
+      81 |   it("ends a call taken here and not yet joined", () => {
+    > 82 |     expect(run(tapped(), accepted(), cancel).effects).toEqual([end]);
+         |                                                       ^
+      83 |   });
+      84 |
+      85 |   it("reads request and call after 409 on the decline, and ends only what this session accepted", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:82:55)
+
+  ● rule 4: the clean-up gives up after three tries › end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "delayMs": 1000,
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "timer": "leave",
+    -     "type": "setTimer",
+    -   },
+    - ]
+    + Array []
+
+      105 |     const of = stage === "readRequest" ? "readAfter" : stage;
+      106 |     const one = run(at, failed(of));
+    > 107 |     expect(one.effects).toEqual([wait(1_000)]);
+          |                         ^
+      108 |     const two = run(one, tick("leave"));
+      109 |     expect(two.effects).toEqual(at.effects);
+      110 |     expect(run(two, tick("leave")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerLeave.test.ts:107:25)
+
+FAIL __tests__/practiceAnswerLeave.test.ts
+  ● rule 6: a block of the asker while a yes runs › walks away without a text: no join, and the call that turns out mine is ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "end",
+    +   },
+    + ]
+
+      150 |     expect(run(step, accepted()).effects).toEqual([end]);
+      151 |     // With the join out, the call controller hears of the block and sends the "End".
+    > 152 |     expect(run(tapped(), accepted(), block(FRIEND)).effects).toEqual([]);
+          |                                                              ^
+      153 |   });
+      154 |
+      155 |   it("leaves a yes to somebody else alone", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:152:62)
+
+FAIL __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: cancel after yes › closes at once, shows the next card, and never brings this one back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+        null,
+    -   "treq_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "treq_AAAAAAAAAAAAAAAAAAAAAA",
+      ]
+
+      47 |   it("closes at once, shows the next card, and never brings this one back", () => {
+      48 |     const step = run(tapped(), cancel);
+    > 49 |     expect([step.effects, step.state.yes.answering, card(step.state)?.request.id]).toEqual([[], null, B]);
+         |                                                                                    ^
+      50 |     const listed = run(step, { type: "list", requests: [request(A)], startedAt: 9, now: 10 });
+      51 |     expect(card(listed.state)).toBeNull();
+      52 |     expect(run(step, { type: "yes", requestId: B, now: 3 }).effects[0]).toEqual({ type: "accept", requestId: B });
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:49:84)
+
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › sends every waiting clean-up when online again
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA", "type": "decline"}]
+
+      100 |       { type: "cancel", requestId: B, now: 5 }, failed("accept", "no_answer", B), failed("decline", "no_answer", B),
+      101 |       { type: "online", now: 8 });
+    > 102 |     expect(two.effects.filter((effect) => effect.type === "decline")).toHaveLength(2);
+          |                                                                       ^
+      103 |   });
+      104 |
+      105 |   it("goes on declining after a late reply about another phone's call", () => {
+
+      at Object.toHaveLength (__tests__/practiceAnswerHolds.test.ts:102:71)
+
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2203: the cards › remembers a first block after a second one
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "treq_AAAAAAAAAAAAAAAAAAAAAA", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}}
+
+      42 |   it("remembers a first block after a second one", () => {
+      43 |     const step = run(idle(), block(FRIEND), block(OTHER), event(request(A)));
+    > 44 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      45 |   });
+      46 |
+      47 |   it("keeps the time of an event when an older list also has the request", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerHolds.test.ts:44:30)
+
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › removes every card of that person at once and leaves the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "more": 0,
+    +   "more": 1,
+        "request": Object {
+          "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+        },
+      }
+
+       96 |     const blocked = next(state, block).state;
+       97 |     expect(card(blocked)).toMatchObject({ request: { id: C }, more: 0 });
+    >  98 |     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
+          |                                                                 ^
+       99 |   });
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:98:65)
+
+  ● rule 6: a block › remembers the block for the run: nothing of theirs becomes a card, however late
+
+    expect(received).toBeNull()
+
+    Received: "treq_AAAAAAAAAAAAAAAAAAAAAA"
+
+      100 |
+      101 |   it("remembers the block for the run: nothing of theirs becomes a card, however late", () => {
+    > 102 |     expect(shown(after(block, list(19, request(A, 1))))).toBeNull();
+          |                                                          ^
+      103 |     expect(shown(after(block, list(19, request(C, 3, { requester: OTHER }))))).toBe(C);
+      104 |     expect(shown(after(block, list(21, request(A, 1))))).toBeNull();
+      105 |     expect(shown(after(block, event(request(A, 1), 30)))).toBeNull();
+
+      at Object.toBeNull (__tests__/practiceAnswerCards.test.ts:102:58)
+
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 6: a block › removes every card of that person at once and leaves the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "more": 0,
+    +   "more": 2,
+        "request": Object {
+    -     "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "id": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+        },
+      }
+
+       95 |     const state = after(event(request(A, 1), 10), event(request(B, 2), 11), event(request(C, 3, { requester: OTHER }), 12));
+       96 |     const blocked = next(state, block).state;
+    >  97 |     expect(card(blocked)).toMatchObject({ request: { id: C }, more: 0 });
+          |                           ^
+       98 |     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
+       99 |   });
+      100 |
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:97:27)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2298: the read after a 409 has nothing left to find out › says so at once and asks for no read when the final word came first
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      Array [
+        "no_longer_open",
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "requestId": "A",
+    +       "type": "readOne",
+    +     },
+    +   ],
+        Object {},
+      ]
+
+      60 |   it("says so at once and asks for no read when the final word came first", () => {
+      61 |     const step = run(tapped(), over, conflict);
+    > 62 |     expect([text(step), step.effects, step.state.yes.leaving]).toEqual(["no_longer_open", [], {}]);
+         |                                                                ^
+      63 |   });
+      64 |
+      65 |   it("counts a list that no longer has the request", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:62:64)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2298: the read after a 409 has nothing left to find out › counts a list that no longer has the request
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no_longer_open"
+    Received: null
+
+      65 |   it("counts a list that no longer has the request", () => {
+      66 |     const step = run(tapped(), conflict, { type: "list", requests: [], startedAt: 110, now: 120 });
+    > 67 |     expect(text(step)).toBe("no_longer_open");
+         |                        ^
+      68 |   });
+      69 | });
+      70 |
+
+      at Object.toBe (__tests__/practiceAnswerOpen.test.ts:67:24)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › does not join on a free slot, only after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "requestId": "A",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "A",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      43 |   it("does not join on a free slot, only after the pause", () => {
+      44 |     const refused = run(tapped(), accepted, refusal);
+    > 45 |     expect(run(refused, free).effects).toEqual([]);
+         |                                        ^
+      46 |     expect(types(run(refused, free, tick("rejoin")))).toEqual(["join", "setTimer"]);
+      47 |   });
+      48 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:45:40)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › waits on for the slot when it is taken after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "requestId": "A",
+    +     "type": "join",
+    +   },
+    +   Object {
+    +     "delayMs": 25000,
+    +     "requestId": "A",
+    +     "timer": "net",
+    +     "type": "setTimer",
+    +   },
+    + ]
+
+      49 |   it("waits on for the slot when it is taken after the pause", () => {
+      50 |     const busy = run(tapped(), accepted, refusal, talking, tick("rejoin"));
+    > 51 |     expect(busy.effects).toEqual([]);
+         |                          ^
+      52 |     expect(types(run(busy, free))).toEqual(["join", "setTimer"]);
+      53 |   });
+      54 | });
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:51:26)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › is silent when the controller says so
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+      Array [
+    -   null,
+    +   Object {
+    +     "callId": "call_1",
+    +     "from": "acct_friend",
+    +     "joinSent": true,
+    +     "paused": false,
+    +     "pauses": 0,
+    +     "posting": false,
+    +     "repeated": false,
+    +     "requestId": "A",
+    +     "slotWait": "none",
+    +     "step": "said",
+    +     "text": "setup_failed",
+    +   },
+        Array [],
+        Object {},
+      ]
+
+      30 |   it("is silent when the controller says so", () => {
+      31 |     const step = run(tapped(), accepted, { type: "joinOver", requestId: "A", silent: true, now: 200 });
+    > 32 |     expect([step.state.yes.answering, step.effects, step.state.yes.leaving]).toEqual([null, [], {}]);
+         |                                                                              ^
+      33 |   });
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:32:78)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2297: a refused join waits 1 s › waits on for the slot when it is taken after the pause
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "join",
+    -   "setTimer",
+    - ]
+    + Array []
+
+      50 |     const busy = run(tapped(), accepted, refusal, talking, tick("rejoin"));
+      51 |     expect(busy.effects).toEqual([]);
+    > 52 |     expect(types(run(busy, free))).toEqual(["join", "setTimer"]);
+         |                                    ^
+      53 |   });
+      54 | });
+      55 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:52:36)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › sends the End itself when no join is out, also for a block, and on Cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_1",
+    -     "requestId": "A",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      36 |     expect(run(tapped(), talking, accepted, block).effects).toEqual([end]);
+      37 |     expect(run(tapped(), accepted, refusal, block).effects).toEqual([end]);
+    > 38 |     expect(run(tapped(), accepted, cancel).effects).toEqual([end]);
+         |                                                     ^
+      39 |   });
+      40 | });
+      41 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:38:53)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › is silent when the controller says so
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 15
+
+      Array [
+        null,
+    -   Array [],
+    -   Object {},
+    +   Array [
+    +     Object {
+    +       "callId": "call_1",
+    +       "requestId": "A",
+    +       "type": "end",
+    +     },
+    +   ],
+    +   Object {
+    +     "A": Object {
+    +       "busy": true,
+    +       "callId": "call_1",
+    +       "step": "end",
+    +       "tries": 1,
+    +     },
+    +   },
+      ]
+
+      30 |   it("is silent when the controller says so", () => {
+      31 |     const step = run(tapped(), accepted, { type: "joinOver", requestId: "A", silent: true, now: 200 });
+    > 32 |     expect([step.state.yes.answering, step.effects, step.state.yes.leaving]).toEqual([null, [], {}]);
+         |                                                                              ^
+      33 |   });
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:32:78)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2296: no text and no second End when I ended it myself › sends the End itself when no join is out, also for a block, and on Cancel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_1",
+    -     "requestId": "A",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      34 |
+      35 |   it("sends the End itself when no join is out, also for a block, and on Cancel", () => {
+    > 36 |     expect(run(tapped(), talking, accepted, block).effects).toEqual([end]);
+         |                                                             ^
+      37 |     expect(run(tapped(), accepted, refusal, block).effects).toEqual([end]);
+      38 |     expect(run(tapped(), accepted, cancel).effects).toEqual([end]);
+      39 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:36:61)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › keeps a request that ended meanwhile gone
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      83 |   it("keeps a request that ended meanwhile gone", () => {
+      84 |     const step = run(asked(), block, { type: "event", request: request({ status: "cancelled" }), now: 250 }, failed, list);
+    > 85 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      86 |   });
+      87 | });
+      88 |
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:85:30)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      75 |   it("counts until the answer, then their cards come back with the next list", () => {
+      76 |     const held = run(asked(), block, list);
+    > 77 |     expect(card(held.state)).toBeNull();
+         |                              ^
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:77:30)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "type": "readList",
+    -   },
+    - ]
+    + Array []
+
+      77 |     expect(card(held.state)).toBeNull();
+      78 |     const step = run(held, failed);
+    > 79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+         |                          ^
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+      81 |   });
+      82 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:79:26)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      75 |   it("counts until the answer, then their cards come back with the next list", () => {
+      76 |     const held = run(asked(), block, list);
+    > 77 |     expect(card(held.state)).toBeNull();
+         |                              ^
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+      80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+
+      at Object.toBeNull (__tests__/practiceAnswerOpen.test.ts:77:30)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2299: a block that the server refuses › counts until the answer, then their cards come back with the next list
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "A"
+    Received: undefined
+
+      78 |     const step = run(held, failed);
+      79 |     expect(step.effects).toEqual([{ type: "readList" }]);
+    > 80 |     expect(card(run(step, list).state)?.request.id).toBe("A");
+         |                                                     ^
+      81 |   });
+      82 |
+      83 |   it("keeps a request that ended meanwhile gone", () => {
+
+      at Object.toBe (__tests__/practiceAnswerOpen.test.ts:80:53)
+
+FAIL __tests__/practiceAnswerReview.test.ts
+  ● F-T-041-2202: a request that was on its way when I blocked the person › is no card
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      72 |   it("is no card", () => {
+      73 |     const step = run(start(), { type: "blocked", accountId: FRIEND, now: 20 }, { type: "event", request: request("A", 1), now: 60 });
+    > 74 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      75 |   });
+      76 | });
+      77 |
+
+      at Object.toBeNull (__tests__/practiceAnswerReview.test.ts:74:30)
+
+FAIL __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2297: a join that is refused every time while the slot is free › does not go round without the clock moving
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1000
+    Received:   1000
+
+      38 |       step = run(step, { type: "joinRefused", requestId: "A", now: 100 }, { type: "callSlot", slot: "free", now: 100 });
+      39 |     }
+    > 40 |     expect(rounds).toBeLessThan(1000);
+         |                    ^
+      41 |   });
+      42 | });
+      43 |
+
+      at Object.toBeLessThan (__tests__/practiceAnswerReview2.test.ts:40:20)
+
+FAIL __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2296: a block of the asker while the join is out › shows no text when the controller's word comes first
+
+    expect(received).toBeNull()
+
+    Received: "setup_failed"
+
+      22 |   it("shows no text when the controller's word comes first", () => {
+      23 |     const over = { type: "joinOver", requestId: "A", silent: true, now: 200 } as AnswerInput;
+    > 24 |     expect(text(run(tapped(), accepted, over, blocked))).toBeNull();
+         |                                                          ^
+      25 |   });
+      26 |
+      27 |   it("sends no End, which is the controller's to send", () => {
+
+      at Object.toBeNull (__tests__/practiceAnswerReview2.test.ts:24:58)
+
+FAIL __tests__/practiceAnswerReview2.test.ts
+  ● F-T-041-2296: a block of the asker while the join is out › sends no End, which is the controller's to send
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_1",
+    +     "requestId": "A",
+    +     "type": "end",
+    +   },
+    + ]
+
+      26 |
+      27 |   it("sends no End, which is the controller's to send", () => {
+    > 28 |     expect(run(tapped(), accepted, blocked).effects.filter((effect) => effect.type === "end")).toEqual([]);
+         |                                                                                                ^
+      29 |   });
+      30 | });
+      31 |
+
+      at Object.toEqual (__tests__/practiceAnswerReview2.test.ts:28:96)
+
+
+Test Suites: 38 failed, 162 passed, 200 total
+Tests:       40 failed, 2385 passed, 2425 total
+Snapshots:   0 total
+Time:        12.432 s
+Ran all test suites in 25 projects.

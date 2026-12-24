@@ -1,0 +1,369 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL p3-old-list-not-remembered __tests__/askFixes.test.ts
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "cancelRequest",
+    +   },
+    + ]
+
+      11 |
+      12 |   it("cancel: the other phone's request is not cancelled", () => {
+    > 13 |     expect(of(run([...met, cancel, listed(req())]).all, "cancelRequest")).toEqual([]);
+         |                                                                           ^
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+      16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:13:75)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › end: the other phone's running call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+    > 16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                   ^
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+      19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:16:67)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › join: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+    > 19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                             ^
+      20 |   });
+      21 |   it("one End: a call this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:19:77)
+
+FAIL p3-old-over-any-request __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL p3-old-late-join-unsent __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › the late join timer of an earlier join does not end the call of the next request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_VVVVVVVVVVVVVVVVVVVVVV",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      71 |     const nextYes = req({ id: next.id, status: "accepted", callId: `call_${"V".repeat(22)}` });
+      72 |     const done = run([...joining, over(), again(2), replied(next), slot("ringing"), event(nextYes), timer("join", 25)]);
+    > 73 |     expect(of(done.all, "endCall")).toEqual([]);
+         |                                     ^
+      74 |     expect(done.state.phase).toBe("joining");
+      75 |   });
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:73:37)
+
+FAIL p3-old-before-not-asked-in-over __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL p3-old-list-not-remembered __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Object {}
+    + Object {
+    +   "a cancel of the other phone's request": 262,
+    + }
+
+       6 |   const happened = new Map<string, number>();
+       7 |   for (let seed = 1; seed <= 400; seed += 1) simulate(seed, broken, happened);
+    >  8 |   expect(Object.fromEntries(broken)).toEqual({});
+         |                                      ^
+       9 |   // The runs must reach what the promises are about.
+      10 |   expect([...happened.keys()].sort()).toEqual(["End", "join", "notSent"]);
+      11 | });
+
+      at Object.toEqual (__tests__/askSim.test.ts:8:38)
+
+
+Summary of all failing tests
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › cancel: the other phone's request is not cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "cancelRequest",
+    +   },
+    + ]
+
+      11 |
+      12 |   it("cancel: the other phone's request is not cancelled", () => {
+    > 13 |     expect(of(run([...met, cancel, listed(req())]).all, "cancelRequest")).toEqual([]);
+         |                                                                           ^
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+      16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:13:75)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › end: the other phone's running call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+    > 16 |     expect(of(run([...met, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                   ^
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+      19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:16:67)
+
+  ● F-T-041-2161: an id this run has met before the tap is never this tap's › join: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+    > 19 |     expect(of(run([...met, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                             ^
+      20 |   });
+      21 |   it("one End: a call this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:19:77)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › the late join timer of an earlier join does not end the call of the next request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_VVVVVVVVVVVVVVVVVVVVVV",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      71 |     const nextYes = req({ id: next.id, status: "accepted", callId: `call_${"V".repeat(22)}` });
+      72 |     const done = run([...joining, over(), again(2), replied(next), slot("ringing"), event(nextYes), timer("join", 25)]);
+    > 73 |     expect(of(done.all, "endCall")).toEqual([]);
+         |                                     ^
+      74 |     expect(done.state.phase).toBe("joining");
+      75 |   });
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:73:37)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Object {}
+    + Object {
+    +   "a cancel of the other phone's request": 262,
+    + }
+
+       6 |   const happened = new Map<string, number>();
+       7 |   for (let seed = 1; seed <= 400; seed += 1) simulate(seed, broken, happened);
+    >  8 |   expect(Object.fromEntries(broken)).toEqual({});
+         |                                      ^
+       9 |   // The runs must reach what the promises are about.
+      10 |   expect([...happened.keys()].sort()).toEqual(["End", "join", "notSent"]);
+      11 | });
+
+      at Object.toEqual (__tests__/askSim.test.ts:8:38)
+
+
+Test Suites: 5 failed, 23 passed, 28 total
+Tests:       7 failed, 481 passed, 488 total
+Snapshots:   0 total
+Time:        3.491 s
+Ran all test suites in 4 projects.

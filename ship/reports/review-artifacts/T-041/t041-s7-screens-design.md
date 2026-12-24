@@ -320,3 +320,5 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 3. The asker's lists also go to the asked person's machine, not the other way round.
 4. `requestsOn` is read as soon as the contract of S6e1 is merged into the app.
 5. While a yes is on its way or connecting, the asked side reports `talking` to the asker's side; if the yes fails and my own request still lives, its waiting goes on.
+6. **`blockPeer` tells three things apart** (F-T-041-2336): stored, clearly refused (4xx), unknown (no answer or 5xx). Only "clearly refused" may become `blockFailed`. Built with P6b.
+7. The promise of `takeBackPractice` only says "it is over". Whether the "End" worked is not needed: the controller sends one, and the server's 30 seconds do the rest. The list for P6 is corrected.

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "9c24f7f6517f1fc9c604eed792f0b8761b6b5b01",
+  "base": "97c179c453209776c0211509e0defc1eeb663269",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "e331659e-0bbc-49ba-82e3-19ddb497acd4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T23:30:04.544499+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5e (97c179c4..9c24f7f6), read and run at 9c24f7f6. The seven old points (2296 to 2302) are fixed. No BLOCKER, no MAJOR, 2 new MINOR (F-T-041-2336 and 2337). 42,000 random runs (round 2's driver carried over, with silent words, blocks by this and by another phone, in both orders with the call controller, and 6 of 10 own blocks refused after up to 9 s; about 45,800 refused blocks): never a card of somebody who is really blocked, never a card of a yes walked away from, never a text after a block or after the own End, never an End after the controller's word, at most 10 joins of one call (44 before). After a refusal the open requests came back. In 3 runs a next card of the same person stood between the silent `joinOver` and the `blocked` that followed in the same moment: P6 must give `blocked` with the tap, not only with the server's event. 27 single faults (24 mine, 3 of round 2): 22 noticed, 5 not. The three rules changed in existing tests are named in the text and right (plan, section 10). Tests of calls, practice and safety (42 suites, 724 tests), typecheck and lint pass. Not verified: P6 does not exist, so the list for it is only read against P2d; no full app run, no server, no phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2296",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 243,
+        "title": "joinOver does not say why: a text appears after a block or the person's own `End call`",
+        "evidence": "[missing context] `silent` closes without text and without End. With a join out a block sends no `end` from here, and P2d's controller does send one if the server refuses the block; while waiting for the slot the machine still sends it. Both orders of `blocked` and `joinOver` were run.",
+        "test": "data/t041-s7-open-opus-r1/p5/round2.probe.test.ts and driver.mts (green); faults p5-silent-ignored, p5-always-silent, p5-silent-gives-end, p5-block-sends-end, p5-block-pause-no-end, p5-cancel-no-end (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2297",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerYes.ts",
+        "line": 191,
+        "title": "A join refused while the slot is free is sent again with no pause",
+        "evidence": "[missing context] Every refusal inside the 10 s waits 1 s by the timer `rejoin`; a free slot in between joins nothing. Cancel, a block and the end of the 10 s inside the pause give one End, and the late timer then does nothing.",
+        "test": "data/t041-s7-open-opus-r1/p5/own.probe.test.ts, `a refused join` (green); driver.mts mode 2, maxJoins 10; faults p5-pause-ignored, p5-pause-stays, p5-pause-5s, p5-rejoin-beside-busy, p5-pause-after-over (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2298",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 142,
+        "title": "The final word is known, but the screen waits for the read",
+        "evidence": "[ordinary mistake] After a 409 a final word or a newer list without the request tells `no longer open` at once, before or during the read, and no read is asked for in vain.",
+        "test": "round2.probe.test.ts (green); faults p5-settle-reading-only-events, p5-settle-keeps-read (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2299",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 205,
+        "title": "A Block that the server refused is remembered like one that worked",
+        "evidence": "[ordinary mistake] `blockFailed` takes the person off the list and asks for a new list; their open requests come back, the yes walked away from does not, and a late yes reply still gives an End. What P6 needs in order to give this input is 2336.",
+        "test": "data/t041-s7-open-opus-r1/p5/own.probe.test.ts, `a refused block` (6 green; the one marked OPEN is in 2336); driver.mts; faults p5-block-dismisses, p5-block-failed-no-list, p5-left-yes-comes-back, p5-blocked-final-word-lost (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2300",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 10,
+        "title": "P6 could not be built from the list alone: five points are missing",
+        "evidence": "[missing context] All five are there (points 4, 5, 9, 10, 11). Two of them can be sharper now that P2d exists: 2336.",
+        "test": "Read, against CallController.ts at c5b50ff5.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerOpen.test.ts",
+        "line": 89,
+        "title": "A failure of the front's read may use up a try of the clean-up, and no test sees it",
+        "evidence": "[ordinary mistake] Round 2's fault turns practiceAnswerOpen.test.ts red now.",
+        "test": "Fault p5-old-front-read-failure (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerRandom.test.ts",
+        "line": 221,
+        "title": "The random runs check that no wrong End goes out, but not that a needed one does",
+        "evidence": "[ordinary mistake] Both faults of round 2 (the net without an End, a late accept forgotten) turn the random test itself red now.",
+        "test": "Faults p5-old-net-without-end and p5-old-late-accept-forgotten (red in practiceAnswerRandom and one fixed test each).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2336",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 31,
+        "title": "Two things the list for P6 asks for cannot be had from the call controller as P2d leaves it",
+        "evidence": "[missing context] By reading, against c5b50ff5. (a) Point 12: a block refused for good (4xx) is told, others not. Every Block in the app goes through CallController.blockPeer, which answers only `ok` or `failed`; a 4xx, a 5xx and no network look the same. If P6 takes each `failed`, a card can come back for somebody whose block did reach the server and lost its answer, until the server's word comes; if it takes none, 2299 is back. In the same way one `blockFailed` lifts every block of that person, also a second one that is still under way or one made on another phone; `unless the person is blocked anyway` leaves that to P6, which can only know it by keeping `block.applied` itself. (b) Points 1 and 5: `end` must be answered with `ended` or `failed`, and after `failed` the machine sends it again, three tries in all. For a join that is out the End is sent by takeBackPractice, whose promise settles after success, failure and 10 s alike, and also at once, with NO End sent, when the controller holds no such join. P6 can then not say `failed`, and must know itself whether a join is held (P4's askJoiner does: `attempt.held`). Also the text's limit `whether it then keeps the call is P6's choice` is out of date: P2d has given the join up and sends the End after the refusal; and `built in P4` is P2d's takeBackPractice. MINOR: nothing uses the machine yet, the server ends an unjoined call after 30 s, and it closes the requests of a person who is blocked.",
+        "test": "data/t041-s7-open-opus-r1/p5/own.probe.test.ts, `two blocks of one person under way` (red, marked OPEN); CallController.ts 266 to 319 at c5b50ff5. Fix: lines in the list and in P6's brief: which answer of a Block counts as refused and where it comes from; `end` with a join held goes through takeBackPractice and its settling is `ended`; without one P6 sends its own.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2337",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerOpen.test.ts",
+        "line": 71,
+        "title": "Four faults in what P5e added leave all tests green; the weightiest: one refused block lifts the blocks of everybody",
+        "evidence": "[ordinary mistake] The code is right in all of them. (1) `blockFailed` empties the whole list of blocked people: cards of somebody who IS blocked can come back, which is what the input must never do. The random runs do not see it, because their server closes the requests of a blocked person at once and never sends a late word. (2) A final word already counts while the accept is on its way: the event `accepted` of my own yes, when it is faster than the reply, says `no longer open`, and the call is neither joined nor ended. (3) After two blocks of one person only one is lifted. (4) `settle` drops all effects, not only the read. A fifth green one (a late `rejoin` with a join out) cannot be reached.",
+        "test": "data/t041-s7-open-opus-r1/faults.cjs: p5-block-failed-forgets-all, p5-settle-while-sending, p5-block-failed-one-only, p5-settle-drops-all (ALL GREEN; logs/faults-p5.log). Fix: `leaves another blocked person blocked` from own.probe.test.ts, and one test with yes, the event `accepted`, then the reply: a join goes out.",
+        "decision": null
+      }
+    ]
+  }
+}

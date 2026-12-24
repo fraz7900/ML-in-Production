@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "c5b50ff5f3d0c44a89b487d099eef94b29a85cb1",
+  "base": "a6dbe3f0f8f22b323c2ae11e9a6fe2b8cf3e4e1e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "e331659e-0bbc-49ba-82e3-19ddb497acd4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T23:30:04.412262+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P2d (a6dbe3f0..c5b50ff5), read and run at c5b50ff5. The five old points (2271, 2283 to 2286) are fixed. No BLOCKER, no MAJOR, 1 new MINOR (F-T-041-2316, tests only). Friends' calls: friendCompare of round 1 against a6dbe3f0, 4,000 random runs with 10,787 requests, no difference. 3,000 random orders of a practice join with take-back, block (accepted and refused), hang-up, sign-out and server ends: always exactly one word, never more than one End, microphone, room and sound quiet afterwards, no call screen without `connected`, every take-back promise settled. 1,500 runs with real timers: none still joining after the limit. The rule changed in safetyOutbox.ts leaves friends' calls as they were: after a friend's block the phase is always `ended` with the same call, so the failure still shows on that screen. Tests of calls, practice and safety (77 suites, 1,568 tests), typecheck and lint pass. 24 single faults (16 mine, 8 of round 1): 19 noticed, 5 not. Not verified: a phone, a server, the 20 s against measured joins, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-041-2271",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 166,
+        "title": "Five promises of joinPractice have no test",
+        "evidence": "[ordinary mistake] The tests were taken over. The five faults of round 1 (p-read-accepted-ends, p-after-destroy, p-without-adapter, p-no-deadline-check-first, n-logs-the-name) each turn practiceJoin.test.ts red now.",
+        "test": "data/t041-s7-open-opus-r1: node run-faults.cjs p2 p2-old-p-read-accepted-ends,... ; logs/faults-p2-p2-old-p-read-accepted-ends.log.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2283",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 288,
+        "title": "The 20 s limit is lost if the clock says less when its timer fires",
+        "evidence": "[ordinary mistake] The timer of a practice slot now gives the join up whatever the clock says. Tried with a clock 1 ms and 5 s behind: one End, `over`, no screen. With real timers 0 of 1,500 runs were still joining. The fault that asks the clock again is noticed.",
+        "test": "data/t041-s7-open-opus-r1/p2: practice.probe.test.ts and realTimer.probe.test.ts (green); fault p2-due-asks-the-clock (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2284",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 306,
+        "title": "A failure inside beginCapture says `over` but leaves an ended screen",
+        "evidence": "[ordinary mistake] The decision is now `connected was not told yet` (unjoinedPractice), not the phase. A refused handover gives End, over(false) and an empty slot.",
+        "test": "data/t041-s7-open-opus-r1/p2/practice.probe.test.ts (green); faults p2-screen-kept-in-active and p2-connected-dropped (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2285",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 274,
+        "title": "Three faults leave all tests green",
+        "evidence": "[ordinary mistake] p-limit-from-the-call, p-ended-word-blocked and n-logs-the-word each turn practiceJoin.test.ts red now.",
+        "test": "As for 2271.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2286",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceJoin.test.ts",
+        "line": 225,
+        "title": "The text says that sign-out sends no End; a real sign-out sends one",
+        "evidence": "[missing context] The text now has a table of the ways of signing out, and the test rows are named after them. What it says is what my probes print: a normal sign-out sends the End and says over(true); a 401 sends none and says over(false).",
+        "test": "data/t041-s7-open-opus-r1/p2/practice.probe.test.ts and takeBack.probe.test.ts (green); the text's section `Sign-out, as it is`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2316",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 315,
+        "title": "No test holds that the End after a refused Block is for an unjoined practice call only",
+        "evidence": "[ordinary mistake] The code is right. But if the condition falls away and a refused Block also sends an End in a FRIEND's call, or in a practice call that has connected, all tests of calls, practice and safety stay green; so does an End after a Block that worked. Only friendCompare, which is not in the repo, notices the friend's case. That is the one place where this slice could change friends' calls. Two more green faults do no harm (the 10 s timer of the take-back left running; the limit timer of an earlier slot, hardly reachable).",
+        "test": "data/t041-s7-open-opus-r1/faults.cjs: p2-refused-block-ends-friend-call, p2-refused-block-ends-joined-call, p2-block-ok-sends-end (ALL GREEN; logs/faults-p2.log). Fix: three short tests: a refused Block in a friend's active call, a refused Block in a connected practice call, and a Block that worked while joining, each with no `end` sent.",
+        "decision": null
+      }
+    ]
+  }
+}

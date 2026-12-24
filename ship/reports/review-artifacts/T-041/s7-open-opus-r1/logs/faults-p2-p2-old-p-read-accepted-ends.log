@@ -1,0 +1,1506 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL p2-old-p-no-deadline-check-first __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › a ring whose time is over, its timer late, does not hold the slot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      471 |     t.controller.handleEvent(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
+      472 |     t.clock.skip(60_000);
+    > 473 |     expect(t.join()).toBe(true);
+          |                      ^
+      474 |   });
+      475 |
+      476 |   it("logs nothing, from the join to its end", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:473:22)
+
+FAIL p2-old-n-logs-the-name __tests__/practiceJoin.test.ts
+  ● Console
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+    console.info
+      join null call_DDDDDDDDDDDDDDDDDDDDDD
+
+      at CallController.info [as joinPractice] (src/calls/CallController.ts:226:13)
+
+  ● what a join leaves alone › logs nothing, from the join to its end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "join",
+    +     "sam",
+    +     "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   ],
+    + ]
+
+      479 |     t.join({ peerName: "sam" });
+      480 |     await resolveRoom(t, t.media.handle(down));
+    > 481 |     expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
+          |                                                    ^
+      482 |     spies.forEach((spy) => spy.mockRestore());
+      483 |   });
+      484 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:481:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL p2-old-p-ended-word-blocked __tests__/practiceJoin.test.ts
+  ● which call is joined › a call read as ended: false, the word, no slot
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+    -     false,
+    +     true,
+        ],
+      ]
+
+      82 |     const t = world();
+      83 |     expect(t.join({ call: { ...CALL, state: "ended" } })).toBe(false);
+    > 84 |     expect(t.over.mock.calls).toEqual([[false]]);
+         |                               ^
+      85 |     expect(t.phase()).toBe("idle");
+      86 |   });
+      87 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:84:31)
+
+FAIL p2-old-n-logs-the-word __tests__/practiceJoin.test.ts
+  ● Console
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as handleEvent] (src/calls/CallController.ts:333:43)
+      at Object.handleEvent (__tests__/practiceJoin.test.ts:102:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as onJoinFailed] (src/calls/CallController.ts:584:70)
+      at onJoinFailed (src/calls/CallController.ts:502:32)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as handleEvent] (src/calls/CallController.ts:333:43)
+      at Object.handleEvent (__tests__/practiceJoin.test.ts:152:18)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as applyPracticeRead] (src/calls/CallController.ts:457:43)
+      at Object.applyPracticeRead [as apply] (src/calls/CallController.ts:727:61)
+      at CallReads.apply [as settle] (src/calls/callReads.ts:99:59)
+      at settle (src/calls/callReads.ts:83:22)
+
+    console.warn
+      over mismatch call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as applyPracticeRead] (src/calls/CallController.ts:456:64)
+      at Object.applyPracticeRead [as apply] (src/calls/CallController.ts:727:61)
+      at CallReads.apply [as settle] (src/calls/callReads.ts:99:59)
+      at settle (src/calls/callReads.ts:83:22)
+
+    console.warn
+      over blocked call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as handleEvent] (src/calls/CallController.ts:328:87)
+      at Object.handleEvent (__tests__/practiceJoin.test.ts:181:18)
+
+    console.warn
+      over blocked call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire (src/calls/CallController.ts:308:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at CallController.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at CallController.apply [as blockPeer] (src/calls/CallController.ts:306:18)
+      at Object.blockPeer (__tests__/practiceJoin.test.ts:189:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as onJoinFailed] (src/calls/CallController.ts:584:70)
+      at onJoinFailed (src/calls/CallController.ts:502:32)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoinFailed] (src/calls/CallController.ts:585:10)
+      at onJoinFailed (src/calls/CallController.ts:502:32)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoinFailed] (src/calls/CallController.ts:585:10)
+      at onJoinFailed (src/calls/CallController.ts:502:32)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoinFailed] (src/calls/CallController.ts:585:10)
+      at onJoinFailed (src/calls/CallController.ts:502:32)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoined] (src/calls/CallController.ts:516:12)
+      at onJoined (src/calls/CallController.ts:501:22)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onMediaChange] (src/calls/CallController.ts:539:60)
+      at onMediaChange (src/calls/CallController.ts:524:50)
+      at FakeHandle.listener [as change] (test-support/callFakes.ts:154:44)
+      at FakeHandle.change [as beginCapture] (__tests__/practiceJoin.test.ts:221:42)
+      at Object.beginCapture (test-support/callFakes.ts:185:32)
+      at CallController.beginCapture [as onJoined] (src/calls/CallController.ts:529:12)
+      at onJoined (src/calls/CallController.ts:501:22)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoined] (src/calls/CallController.ts:525:52)
+      at onJoined (src/calls/CallController.ts:501:22)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as handleEvent] (src/calls/CallController.ts:333:43)
+      at handleEvent (__tests__/practiceJoin.test.ts:229:48)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as applyPracticeRead] (src/calls/CallController.ts:457:43)
+      at Object.applyPracticeRead [as apply] (src/calls/CallController.ts:727:61)
+      at CallReads.apply [as settle] (src/calls/callReads.ts:99:59)
+      at settle (src/calls/callReads.ts:83:22)
+
+    console.warn
+      over mismatch call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as applyPracticeRead] (src/calls/CallController.ts:456:64)
+      at Object.applyPracticeRead [as apply] (src/calls/CallController.ts:727:61)
+      at CallReads.apply [as settle] (src/calls/callReads.ts:99:59)
+      at settle (src/calls/callReads.ts:83:22)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire (src/calls/CallController.ts:257:10)
+      at hangUp (__tests__/practiceJoin.test.ts:232:48)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as takeBackPractice] (src/calls/CallController.ts:270:10)
+      at takeBackPractice (__tests__/practiceJoin.test.ts:233:57)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over blocked call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire (src/calls/CallController.ts:308:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at CallController.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at CallController.apply [as blockPeer] (src/calls/CallController.ts:306:18)
+      at blockPeer (__tests__/practiceJoin.test.ts:234:59)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over blocked call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as handleEvent] (src/calls/CallController.ts:328:87)
+      at handleEvent (__tests__/practiceJoin.test.ts:235:52)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as destroy] (src/calls/CallController.ts:357:10)
+      at destroy (__tests__/practiceJoin.test.ts:236:35)
+      at way (__tests__/practiceJoin.test.ts:242:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:252:4)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as handleEvent] (src/calls/CallController.ts:333:43)
+      at handleEvent (__tests__/practiceJoin.test.ts:255:55)
+      at later (__tests__/practiceJoin.test.ts:261:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as destroy] (src/calls/CallController.ts:357:10)
+      at destroy (__tests__/practiceJoin.test.ts:256:45)
+      at later (__tests__/practiceJoin.test.ts:261:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onJoined] (src/calls/CallController.ts:516:12)
+      at onJoined (src/calls/CallController.ts:501:22)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as giveUpJoin] (src/calls/CallController.ts:294:10)
+      at CallController.giveUpJoin [as checkDeadlines] (src/calls/CallController.ts:288:38)
+      at CallController.checkDeadlines [as onJoined] (src/calls/CallController.ts:512:10)
+      at onJoined (src/calls/CallController.ts:501:22)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as destroy] (src/calls/CallController.ts:357:10)
+      at Object.destroy (__tests__/practiceJoin.test.ts:298:18)
+
+    console.warn
+      over ended call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as endedByServer] (src/calls/CallController.ts:462:10)
+      at CallController.endedByServer [as handleEvent] (src/calls/CallController.ts:333:43)
+      at handleEvent (__tests__/practiceJoin.test.ts:310:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over blocked call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as handleEvent] (src/calls/CallController.ts:328:87)
+      at handleEvent (__tests__/practiceJoin.test.ts:310:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as onMediaChange] (src/calls/CallController.ts:539:60)
+      at onMediaChange (src/calls/CallController.ts:524:50)
+      at FakeHandle.listener [as change] (test-support/callFakes.ts:154:44)
+      at Object.change (__tests__/practiceJoin.test.ts:321:12)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire (src/calls/CallController.ts:257:10)
+      at Object.hangUp (src/calls/callRuntime.ts:115:20)
+      at Object.finish (__tests__/practiceJoin.test.ts:341:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire (src/calls/CallController.ts:257:10)
+      at Object.hangUp (__tests__/practiceJoin.test.ts:355:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as giveUpJoin] (src/calls/CallController.ts:294:10)
+      at Object.giveUpJoin [as run] (src/calls/CallController.ts:649:61)
+      at run (test-support/callFakes.ts:38:11)
+      at FakeClock._loop [as advance] (test-support/callFakes.ts:33:5)
+      at advance (test-support/callFakes.ts:252:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (test-support/callFakes.ts:250:29)
+      at __tests__/practiceJoin.test.ts:375:17
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as giveUpJoin] (src/calls/CallController.ts:294:10)
+      at Object.giveUpJoin [as run] (src/calls/CallController.ts:649:61)
+      at run (test-support/callFakes.ts:38:11)
+      at FakeClock._loop [as advance] (test-support/callFakes.ts:33:5)
+      at advance (test-support/callFakes.ts:252:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (test-support/callFakes.ts:250:29)
+      at __tests__/practiceJoin.test.ts:375:17
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over connection_error call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as failLocally] (src/calls/CallController.ts:590:10)
+      at CallController.failLocally [as giveUpJoin] (src/calls/CallController.ts:294:10)
+      at Object.giveUpJoin [as run] (src/calls/CallController.ts:649:61)
+      at run (test-support/callFakes.ts:38:11)
+      at FakeClock._loop [as advance] (test-support/callFakes.ts:33:5)
+      at advance (test-support/callFakes.ts:252:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (test-support/callFakes.ts:250:29)
+      at __tests__/practiceJoin.test.ts:375:17
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as takeBackPractice] (src/calls/CallController.ts:270:10)
+      at takeBackPractice (__tests__/practiceJoin.test.ts:402:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:410:4)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as takeBackPractice] (src/calls/CallController.ts:270:10)
+      at takeBackPractice (__tests__/practiceJoin.test.ts:402:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:410:4)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as takeBackPractice] (src/calls/CallController.ts:270:10)
+      at takeBackPractice (__tests__/practiceJoin.test.ts:402:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/practiceJoin.test.ts:410:4)
+
+    console.warn
+      over hangup call_DDDDDDDDDDDDDDDDDDDDDD
+
+      625 |     slot.reads?.close();
+      626 |     this.emit();
+    > 627 |     send(); // the End goes out before the word
+          |                                         ^
+      628 |     slot.practice?.over(reason === "blocked" || reason === "hangup"); // every teardown ends here; ignored once `connected` was told
+      629 |   }
+      630 |
+
+      at CallController.warn [as retire] (src/calls/CallController.ts:627:41)
+      at CallController.retire [as takeBackPractice] (src/calls/CallController.ts:270:10)
+      at Object.takeBackPractice (__tests__/practiceJoin.test.ts:429:23)
+
+  ● what a join leaves alone › logs nothing, from the join to its end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "over",
+    +     "connection_error",
+    +     "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   ],
+    + ]
+
+      479 |     t.join({ peerName: "sam" });
+      480 |     await resolveRoom(t, t.media.handle(down));
+    > 481 |     expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
+          |                                                    ^
+      482 |     spies.forEach((spy) => spy.mockRestore());
+      483 |   });
+      484 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:481:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL p2-old-p-without-adapter __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › without the practice adapter: false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      463 |       media: new FakeMedia([]), acceptEnabled: true, blockPeer: () => Promise.resolve(),
+      464 |     });
+    > 465 |     expect(controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: jest.fn() })).toBe(false);
+          |                                                                                                                                  ^
+      466 |     expect(controller.snapshot().phase).toBe("idle");
+      467 |   });
+      468 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:465:130)
+
+FAIL p2-old-p-limit-from-the-call __tests__/practiceJoin.test.ts
+  ● the limit does not hang on the phone's clock › set forward an hour before the join: given up after 20 s all the same
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      372 |     if (ms < 0) t.skew.ms = ms;
+      373 |     await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    > 374 |     expect(t.phase()).toBe("joining");
+          |                       ^
+      375 |     await elapse(t.clock, 1);
+      376 |     expect([t.phase(), t.ends.length]).toEqual(["idle", 1]);
+      377 |     expect(t.over.mock.calls).toEqual([[false]]);
+
+      at toBe (__tests__/practiceJoin.test.ts:374:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the limit does not hang on the phone's clock › is counted from the join, not from the time the call was made
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      382 |     t.join({ call: { ...CALL, createdAt: "2020-01-01T00:00:00.000Z", endsAt: "2020-01-01T00:30:00.000Z" } });
+      383 |     await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    > 384 |     expect(t.phase()).toBe("joining");
+          |                       ^
+      385 |   });
+      386 | });
+      387 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:384:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL p2-old-p-after-destroy __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › after sign-out: false, no word
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      453 |     const t = world();
+      454 |     t.controller.destroy();
+    > 455 |     expect(t.join()).toBe(false);
+          |                      ^
+      456 |     expect(t.over).not.toHaveBeenCalled();
+      457 |   });
+      458 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:455:22)
+
+FAIL p2-old-p-read-accepted-ends __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › a read that says accepted changes nothing, while joining and after
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      445 |       t.reads[read]!.resolve(view());
+      446 |       await settle();
+    > 447 |       expect(t.phase()).toBe(before);
+          |                         ^
+      448 |     }
+      449 |     expect([t.phase(), t.ends.length]).toEqual(["active", 0]);
+      450 |   });
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:447:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › a ring whose time is over, its timer late, does not hold the slot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      471 |     t.controller.handleEvent(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
+      472 |     t.clock.skip(60_000);
+    > 473 |     expect(t.join()).toBe(true);
+          |                      ^
+      474 |   });
+      475 |
+      476 |   it("logs nothing, from the join to its end", async () => {
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:473:22)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › logs nothing, from the join to its end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "join",
+    +     "sam",
+    +     "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   ],
+    + ]
+
+      479 |     t.join({ peerName: "sam" });
+      480 |     await resolveRoom(t, t.media.handle(down));
+    > 481 |     expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
+          |                                                    ^
+      482 |     spies.forEach((spy) => spy.mockRestore());
+      483 |   });
+      484 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:481:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● which call is joined › a call read as ended: false, the word, no slot
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+    -     false,
+    +     true,
+        ],
+      ]
+
+      82 |     const t = world();
+      83 |     expect(t.join({ call: { ...CALL, state: "ended" } })).toBe(false);
+    > 84 |     expect(t.over.mock.calls).toEqual([[false]]);
+         |                               ^
+      85 |     expect(t.phase()).toBe("idle");
+      86 |   });
+      87 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:84:31)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › logs nothing, from the join to its end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "over",
+    +     "connection_error",
+    +     "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +   ],
+    + ]
+
+      479 |     t.join({ peerName: "sam" });
+      480 |     await resolveRoom(t, t.media.handle(down));
+    > 481 |     expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
+          |                                                    ^
+      482 |     spies.forEach((spy) => spy.mockRestore());
+      483 |   });
+      484 | });
+
+      at Object.toEqual (__tests__/practiceJoin.test.ts:481:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › without the practice adapter: false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      463 |       media: new FakeMedia([]), acceptEnabled: true, blockPeer: () => Promise.resolve(),
+      464 |     });
+    > 465 |     expect(controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: jest.fn() })).toBe(false);
+          |                                                                                                                                  ^
+      466 |     expect(controller.snapshot().phase).toBe("idle");
+      467 |   });
+      468 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:465:130)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● the limit does not hang on the phone's clock › set forward an hour before the join: given up after 20 s all the same
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      372 |     if (ms < 0) t.skew.ms = ms;
+      373 |     await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    > 374 |     expect(t.phase()).toBe("joining");
+          |                       ^
+      375 |     await elapse(t.clock, 1);
+      376 |     expect([t.phase(), t.ends.length]).toEqual(["idle", 1]);
+      377 |     expect(t.over.mock.calls).toEqual([[false]]);
+
+      at toBe (__tests__/practiceJoin.test.ts:374:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the limit does not hang on the phone's clock › is counted from the join, not from the time the call was made
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      382 |     t.join({ call: { ...CALL, createdAt: "2020-01-01T00:00:00.000Z", endsAt: "2020-01-01T00:30:00.000Z" } });
+      383 |     await elapse(t.clock, PRACTICE_JOIN_LIMIT_MS - 1);
+    > 384 |     expect(t.phase()).toBe("joining");
+          |                       ^
+      385 |   });
+      386 | });
+      387 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:384:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › after sign-out: false, no word
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      453 |     const t = world();
+      454 |     t.controller.destroy();
+    > 455 |     expect(t.join()).toBe(false);
+          |                      ^
+      456 |     expect(t.over).not.toHaveBeenCalled();
+      457 |   });
+      458 |
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:455:22)
+
+FAIL __tests__/practiceJoin.test.ts
+  ● what a join leaves alone › a read that says accepted changes nothing, while joining and after
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "idle"
+
+      445 |       t.reads[read]!.resolve(view());
+      446 |       await settle();
+    > 447 |       expect(t.phase()).toBe(before);
+          |                         ^
+      448 |     }
+      449 |     expect([t.phase(), t.ends.length]).toEqual(["active", 0]);
+      450 |   });
+
+      at Object.toBe (__tests__/practiceJoin.test.ts:447:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 8 failed, 152 passed, 160 total
+Tests:       9 failed, 2751 passed, 2760 total
+Snapshots:   0 total
+Time:        9.903 s
+Ran all test suites in 8 projects.

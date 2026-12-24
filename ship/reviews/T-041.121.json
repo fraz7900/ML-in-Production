@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "6f08f336d28e75f39312b73c79acf0ee47c5b551",
+  "base": "e05d02ace407cc1021762a93b767681d2bdc51ba",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "e331659e-0bbc-49ba-82e3-19ddb497acd4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T23:30:04.479252+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P3f (e05d02ac..6f08f336), read and run at 6f08f336. The five old points (2251 to 2255) are closed: 2251 as far as the text says, with the 503 accepted. No BLOCKER, no MAJOR, 3 new MINOR (F-T-041-2326 to 2328, the last pre-existing). 70,000 random runs (round 2's simulation carried over, with a 503 after the COMMIT added; also with a jumping clock): never a run without an end, never two joins, never two Ends by the machine, never more than 6 creates in 60 s, and never a cancel, End or join for the other phone's request when every POST was refused by 409, 429 or 4xx. 33 single faults (29 mine, 4 of round 2): 27 noticed, 6 not, one of them without effect. The tests changed on purpose are those named in the text, and right. Tests of calls, practice, ask and safety (40 suites, 726 tests), typecheck and lint pass. Not verified: the full app run, the server, a phone; that the server looks for the key before it answers 409 is read, not run.",
+    "findings": [
+      {
+        "id": "F-T-041-2251",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 185,
+        "title": "After 'not sent' or a 429, 'Try again' and 'Close' take the other phone's request for this phone's own",
+        "evidence": "[missing context] Fixed for every POST that was clearly refused (409, 429, 4xx): `before` is taken anew and nothing of a list is adopted, at Try again, Close and Cancel. After a 503 it stays possible, as the orchestrator accepted; how far that goes is 2326.",
+        "test": "data/t041-s7-open-opus-r1/p3/own.probe.test.ts, `only %s: never, whichever way back` (green); the two 429 probes G of round 2 (green), the two 503 ones red on purpose; faults p3-list-ignores-unclear, p3-before-only-first, p3-before-always-new, p3-503-is-clear (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2252",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 252,
+        "title": "After `joinOver` a quick new tap goes out while the call controller's End has no answer yet",
+        "evidence": "[missing context] In the brief's way: the POST still goes out, and a 409 within 10 s after `joinOver` is repeated once after 2 s before any text. The untrue text beside an open End came in 2 of 70,000 runs (an End slower than the repeat); before, 374 of 60,000 runs sent a POST beside such an End.",
+        "test": "sim3.ts 200001 30000 literal and 500001 20000 literal jump (seeds 210770, 505922); faults p3-conflict-repeated-for-ever, p3-just-over-never-ends, p3-conflict-always-repeated (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2253",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/askLeaving.ts",
+        "line": 80,
+        "title": "Two late answers are counted for the wrong request to the server",
+        "evidence": "[ordinary mistake] Each read carries a number and only the last one's answer counts. No run got stuck because an answer was dropped. Both probes J are green, once they answer the first question by its number (`asked: 1`).",
+        "test": "data/t041-s7-open-opus-r1/p3/round2.probe.test.ts, J (green); faults p3-asked-not-checked, p3-cancel-takes-no-number, p3-cancel-always-takes-a-number (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2254",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 11,
+        "title": "The list for P4 leaves four points open around the join and the End",
+        "evidence": "[missing context] All four are in the list now (points 1, 4, 5 and 6). One wording to know: point 6 says `without another \"End\" from the controller`; in fact takeBackPractice sends the one End itself, so for a join the controller holds the runtime must not send its own. P4b/P4c (84e4263d, askJoiner.ts `stop`) do exactly that.",
+        "test": "Read, against CallController.ts at c5b50ff5 and askJoiner.ts at 84e4263d.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2255",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/askRound2.test.ts",
+        "line": 1,
+        "title": "6 of 36 faults in what P3d added leave all tests green",
+        "evidence": "[ordinary mistake] Five of the six turn askRound2.test.ts red now (late join timer; two for `any final word`; woken twice; the offline tap). The sixth has no counterpart any more: the check was dead code and is gone.",
+        "test": "data/t041-s7-open-opus-r1: faults p3-old-late-join-unsent, p3-old-over-any-request, p3-old-before-not-asked-in-over, p3-woken-not-used-up, p3-offline-kept-on-tap (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2326",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 232,
+        "title": "One 503 is enough to take the other phone's request for this phone's own, not two; and a 409 after it does not clear the doubt",
+        "evidence": "[missing context] The text says `after two 503`. In fact one 503 marks the key as unclear for good. Then, with the other phone making the same three choices: (a) 503, Cancel in the 2 s pause: the other phone's call is ended; (b) 503, then 429: the list is read and the other phone's call is joined; (c) 503, then 409, then Cancel within the repeat of 2252: its call is ended. In (c) the app could know better: the server looks for the key first, so a 409 to the same key proves that nothing was stored. An `unreadable` reply is a further way beside the two the text names; it is rightly unclear. MINOR: the same kind of case as the accepted one (two phones, the same three choices, a failing server), and (a) and (b) cannot be told from a hidden success. In 70,000 runs after 503s without a lost reply: 119, against about 3,300 after a lost reply; the second phone copies the choices on purpose there.",
+        "test": "data/t041-s7-open-opus-r1/p3/own.probe.test.ts, the three OPEN cases (they print readList,endCall / join / readList,endCall); sim3.ts 212141 1 literal trace. Fix: the sentence in the text and in the accepted limit; and, if wanted, set `unclear` back at a 409.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2327",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askRound2.test.ts",
+        "line": 1,
+        "title": "Five faults in what P3f added leave all tests green; the weightiest: a new key after 'Try again' keeps the old key's doubt",
+        "evidence": "[ordinary mistake] The code is right in all of them. (1) `unclear` not set back for the new key: 2251 returns through 'Try again' after a lost reply. (2) The ids named by an answer that comes too late are not remembered, against the comment at `route`: such a request can later be taken for this tap's. (3) A final word counts for 'not sent' though every POST was refused. (4) A silent `joinOver` does not start the 10 s of 2252; after the person's own End call that is the usual way to a quick new tap. (5) `joined` starts them. A sixth green one (p3-leave-create-stays-clear) changes nothing.",
+        "test": "data/t041-s7-open-opus-r1/faults.cjs: p3-new-key-keeps-unclear, p3-asked-ids-forgotten, p3-over-without-unclear, p3-silent-not-just-over, p3-joined-is-just-over (ALL GREEN; logs/faults-p3.log). Fix: one test each for the first, second and fourth.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2328",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 244,
+        "title": "After two 503 the app says 'We couldn't send your request' without looking, though a 503 now counts as unclear",
+        "evidence": "[missing context] Unchanged by this slice, but no longer in step with it: `unclear` treats a 503 as a possible success, while the same line asks the list only after a lost reply (`lost > 0`). If the first 503 came after the COMMIT and the second one is a real one, the request is open and the asker reads that it was not sent; the other person sees a card and may say yes. 'Try again' and 'Close' both put it right, because they use the same key or read the list. 100 of 70,000 runs, in a model where 3 of 100 creates hide a success behind a 503.",
+        "test": "data/t041-s7-open-opus-r1/p3/sim3.ts 200587 1 literal trace (at 141.41). Fix: `attempt.unclear` in place of `attempt.lost > 0` (then the first 503 already leads to the list, and one read more is made); or write it down as accepted. Not tried.",
+        "decision": null
+      }
+    ]
+  }
+}

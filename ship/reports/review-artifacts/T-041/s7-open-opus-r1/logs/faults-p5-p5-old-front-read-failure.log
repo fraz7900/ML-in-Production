@@ -1,0 +1,327 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL p5-old-net-without-end __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › gives up 25 s after a join that brought neither word, and ends the call once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+      Array [
+    -   Array [
+    -     Object {
+    -       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "type": "end",
+    -     },
+    -   ],
+    +   Array [],
+        "setup_failed",
+      ]
+
+      182 |     const net: AnswerInput = { type: "timer", timer: "net", requestId: A, now: 30 };
+      183 |     const step = run(tapped(), accepted(), net);
+    > 184 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      185 |     expect(run(step, net).effects).toEqual([]);
+      186 |     expect(run(tapped(), accepted(), { type: "joined", requestId: A, now: 5 }, net).effects).toEqual([]);
+      187 |     expect(run(waiting(), net).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:184:40)
+
+FAIL p5-old-late-accept-forgotten __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › ends a call that a late accept shows to be mine, also while it reads
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      87 |
+      88 |   it("ends a call that a late accept shows to be mine, also while it reads", () => {
+    > 89 |     expect(run(reading(), accepted()).effects).toEqual(end);
+         |                                                ^
+      90 |     const call = run(reading(), { type: "readAfter", request: request(A, { status: "accepted", callId: CALL_ID }), now: 6 });
+      91 |     expect(run(call, accepted()).effects).toEqual(end);
+      92 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:89:48)
+
+FAIL p5-old-late-accept-forgotten __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "seed 94 at 15097: a late yes reply without End",
+    +   "seed 471 at 31520: a late yes reply without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-old-net-without-end __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "seed 12 at 45545: gave up the join on timer without End",
+    +   "seed 64 at 53005: gave up the join on timer without End",
+    +   "seed 244 at 32158: gave up the join on timer without End",
+    +   "seed 284 at 40619: gave up the join on timer without End",
+    +   "seed 512 at 81586: gave up the join on timer without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL p5-old-front-read-failure __tests__/practiceAnswerOpen.test.ts
+  ● 2301: during the read of the clean-up › is not moved by a failed read of the yes in front
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+    @@ -1,10 +1,17 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "delayMs": 1000,
+    +       "requestId": "A",
+    +       "timer": "leave",
+    +       "type": "setTimer",
+    +     },
+    +   ],
+        Object {
+          "A": Object {
+    -       "busy": true,
+    +       "busy": false,
+            "callId": null,
+            "step": "readRequest",
+            "tries": 1,
+          },
+        },
+
+      93 |     expect(types(leaving)).toEqual(["readAfter"]);
+      94 |     const step = run(leaving, { type: "failed", of: "read", requestId: "A", failure: { kind: "no_answer" }, now: 1_400 });
+    > 95 |     expect([step.effects, step.state.yes.leaving]).toEqual([[], leaving.state.yes.leaving]);
+         |                                                    ^
+      96 |   });
+      97 | });
+      98 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:95:52)
+
+
+Summary of all failing tests
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › gives up 25 s after a join that brought neither word, and ends the call once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+      Array [
+    -   Array [
+    -     Object {
+    -       "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -       "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -       "type": "end",
+    -     },
+    -   ],
+    +   Array [],
+        "setup_failed",
+      ]
+
+      182 |     const net: AnswerInput = { type: "timer", timer: "net", requestId: A, now: 30 };
+      183 |     const step = run(tapped(), accepted(), net);
+    > 184 |     expect([step.effects, told(step)]).toEqual([[{ type: "end", requestId: A, callId: CALL_ID }], "setup_failed"]);
+          |                                        ^
+      185 |     expect(run(step, net).effects).toEqual([]);
+      186 |     expect(run(tapped(), accepted(), { type: "joined", requestId: A, now: 5 }, net).effects).toEqual([]);
+      187 |     expect(run(waiting(), net).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:184:40)
+
+FAIL __tests__/practiceAnswerHolds.test.ts
+  ● F-T-041-2223: the clean-up › ends a call that a late accept shows to be mine, also while it reads
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    -   },
+    - ]
+    + Array []
+
+      87 |
+      88 |   it("ends a call that a late accept shows to be mine, also while it reads", () => {
+    > 89 |     expect(run(reading(), accepted()).effects).toEqual(end);
+         |                                                ^
+      90 |     const call = run(reading(), { type: "readAfter", request: request(A, { status: "accepted", callId: CALL_ID }), now: 6 });
+      91 |     expect(run(call, accepted()).effects).toEqual(end);
+      92 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerHolds.test.ts:89:48)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "seed 94 at 15097: a late yes reply without End",
+    +   "seed 471 at 31520: a late yes reply without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerRandom.test.ts
+  ● the asked person's machine in 800 random runs › never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "seed 12 at 45545: gave up the join on timer without End",
+    +   "seed 64 at 53005: gave up the join on timer without End",
+    +   "seed 244 at 32158: gave up the join on timer without End",
+    +   "seed 284 at 40619: gave up the join on timer without End",
+    +   "seed 512 at 81586: gave up the join on timer without End",
+    + ]
+
+      319 |
+      320 |   it("never says yes untapped, joins twice, ends a wrong call, hangs, or lets the asker wait without a bound", () => {
+    > 321 |     expect(all.flatMap((run) => run.problems).slice(0, 10)).toEqual([]);
+          |                                                             ^
+      322 |   });
+      323 |
+      324 |   it("did meet what it is about", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerRandom.test.ts:321:61)
+
+FAIL __tests__/practiceAnswerOpen.test.ts
+  ● 2301: during the read of the clean-up › is not moved by a failed read of the yes in front
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+    @@ -1,10 +1,17 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "delayMs": 1000,
+    +       "requestId": "A",
+    +       "timer": "leave",
+    +       "type": "setTimer",
+    +     },
+    +   ],
+        Object {
+          "A": Object {
+    -       "busy": true,
+    +       "busy": false,
+            "callId": null,
+            "step": "readRequest",
+            "tries": 1,
+          },
+        },
+
+      93 |     expect(types(leaving)).toEqual(["readAfter"]);
+      94 |     const step = run(leaving, { type: "failed", of: "read", requestId: "A", failure: { kind: "no_answer" }, now: 1_400 });
+    > 95 |     expect([step.effects, step.state.yes.leaving]).toEqual([[], leaving.state.yes.leaving]);
+         |                                                    ^
+      96 |   });
+      97 | });
+      98 |
+
+      at Object.toEqual (__tests__/practiceAnswerOpen.test.ts:95:52)
+
+
+Test Suites: 5 failed, 19 passed, 24 total
+Tests:       5 failed, 286 passed, 291 total
+Snapshots:   0 total
+Time:        2.802 s
+Ran all test suites in 3 projects.

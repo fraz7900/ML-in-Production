@@ -1,0 +1,1961 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL p3-leave-429-settles __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › leaving, POST lost once and then 429: the list is read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+       98 |   });
+       99 |   it("leaving, POST lost once and then 429: the list is read", () => {
+    > 100 |     expect(of(run([...lost, cancel, failed("create", "rate_limited")]).all, "readList")).toHaveLength(1);
+          |                                                                                          ^
+      101 |   });
+      102 |   it("a 429 to the first POST is still the refusal", () => {
+      103 |     expect(run([ask, failed("create", "rate_limited")]).state).toMatchObject({ phase: "refused", refusal: "rate_limited" });
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:100:90)
+
+FAIL p3-leave-never-looks __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"asked": 1, "type": "readList"}]
+
+      91 |   it("a 429 leads to the list, and Close looks there", () => {
+      92 |     // F-T-041-2253: the list asked before "Close" no longer answers, so "Close" asks its own.
+    > 93 |     expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(2);
+         |                                                                                          ^
+      94 |   });
+      95 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      96 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:93:90)
+
+FAIL p3-always-silent __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+      51 |     const over = run([{ type: "joinOver", callId: CALL, silent: false }], joining.state);
+    > 52 |     expect(over.state.phase).toBe("noCall");
+         |                              ^
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+      54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+      55 |   });
+
+      at Object.toBe (__tests__/askFixes.test.ts:52:30)
+
+FAIL p3-late-join-timer __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      45 |     expect(over.effects).toEqual([{ type: "endCall", callId: CALL }]);
+      46 |     const later = run([timer("join", 26), { type: "ended", callId: CALL }, again(KEY2, 27)], over.state);
+    > 47 |     expect(of(later.all, "endCall")).toEqual([]);
+         |                                      ^
+      48 |     expect(of(later.all, "post")).toHaveLength(1);
+      49 |   });
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+
+      at Object.toEqual (__tests__/askFixes.test.ts:47:38)
+
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      52 |     expect(over.state.phase).toBe("noCall");
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+    > 54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+         |                                                                     ^
+      55 |   });
+      56 |   it("F-T-041-2152: one join for each request", () => {
+      57 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:54:69)
+
+FAIL p3-before-always-new __tests__/askFixes.test.ts
+  ● 2161: the tap's own request, heard before a second POST, stays this tap's
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "notSent"
+
+      31 | it("2161: the tap's own request, heard before a second POST, stays this tap's", () => {
+      32 |   const done = run([ask, failedCreate("no_answer"), event(req()), timer("retry", 2), failedCreate("no_answer", 60), listed(req())]);
+    > 33 |   expect(done.state.phase).toBe("waiting");
+         |                            ^
+      34 | });
+      35 |
+      36 | describe("F-T-041-2151: a join that ends neither connected nor with a 403", () => {
+
+      at Object.toBe (__tests__/askFixes.test.ts:33:28)
+
+FAIL p3-unclear-forgotten __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      91 |   it("a 429 leads to the list, and Close looks there", () => {
+      92 |     // F-T-041-2253: the list asked before "Close" no longer answers, so "Close" asks its own.
+    > 93 |     expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(2);
+         |                                                                                          ^
+      94 |   });
+      95 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      96 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:93:90)
+
+FAIL p3-leave-429-looks __tests__/askLeaving.test.ts
+  ● rule 9: leaving › a refusal of the POST leaves nothing to cancel, and a tap never sent leaves nothing at all
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 4
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"delayMs": 60000, "timer": "quota0", "type": "setTimer"}, {"delayMs": 60000, "timer": "keyOld", "type": "setTimer"}, {"asked": 2, "type": "readList"}]
+
+      72 |   it("a refusal of the POST leaves nothing to cancel, and a tap never sent leaves nothing at all", () => {
+      73 |     // The POST, its key's timer and, since F-T-041-2144, its quota timer.
+    > 74 |     expect(run([ask, cancel, failed("create", "rate_limited"), online]).all).toHaveLength(3);
+         |                                                                              ^
+      75 |   });
+      76 |
+      77 |   it("a new tap waits until the old request is settled, then posts with its own key", () => {
+
+      at Object.toHaveLength (__tests__/askLeaving.test.ts:74:78)
+
+FAIL p3-leave-never-looks __tests__/askLeaving.test.ts
+  ● rule 9: leaving › repeats that list read with the same pauses, and gives up after 120 s
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   1,
+    -   2,
+    - ]
+    + Array []
+
+      63 |     const lost = failed("list", "no_answer");
+      64 |     const reading = run([ask, failed("create", "no_answer"), cancel, lost, timer("leave", 1), lost]);
+    > 65 |     expect(delays(reading.all, "leave")).toEqual([1, 2]);
+         |                                          ^
+      66 |     expect(run([timer("leave", 119)], reading.state).effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+      67 |     const over = run([timer("leave", 120)], reading.state);
+      68 |     expect(over.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/askLeaving.test.ts:65:42)
+
+FAIL p3-conflict-always-repeated __tests__/askLeaving.test.ts
+  ● rule 10: a request this run did not send › is shown as already open; Close sends nothing
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "phase": "refused",
+    -   "refusal": "open_request",
+    +   "phase": "sending",
+    +   "refusal": null,
+      }
+
+      93 |
+      94 |   it("is shown as already open; Close sends nothing", () => {
+    > 95 |     expect(conflicted.state).toMatchObject({ phase: "refused", refusal: "open_request" });
+         |                              ^
+      96 |     expect(run([cancel, online], conflicted.state).all).toEqual([]);
+      97 |   });
+      98 |
+
+      at Object.toMatchObject (__tests__/askLeaving.test.ts:95:30)
+
+  ● rule 10: a request this run did not send › is cancelled by 'Cancel it', and not ended if it turns out accepted
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    -     "type": "cancelRequest",
+    -   },
+    - ]
+    + Array []
+
+       99 |   it("is cancelled by 'Cancel it', and not ended if it turns out accepted", () => {
+      100 |     const left = run([{ type: "cancelOpen" }], conflicted.state);
+    > 101 |     expect(left.effects).toEqual([{ type: "cancelRequest", requestId: req().id }]);
+          |                          ^
+      102 |     const done = run([failed("cancel", "conflict"), { type: "reply", of: "read", request: yes }], left.state);
+      103 |     expect(of(done.all, "endCall")).toHaveLength(0);
+      104 |   });
+
+      at Object.toEqual (__tests__/askLeaving.test.ts:101:26)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds their request to me: their card, nothing here
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds my own open request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds an accepted one
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+FAIL p3-leave-never-looks __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+    > 86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+         |                                                                                                                 ^
+      87 |     expect(count([ask, cancel, online], "readList")).toBe(0);
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:86:113)
+
+FAIL p3-conflict-always-repeated __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › does not take a third person's request for the crossing one
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "phase": "refused",
+    -   "refusal": "conflict",
+    +   "phase": "sending",
+    +   "refusal": null,
+      }
+
+      100 |   it("does not take a third person's request for the crossing one", () => {
+      101 |     const third = req({ requester: `acct_${"U".repeat(22)}`, recipient: waiting.me, id: OTHER });
+    > 102 |     expect(run([ask, failed("create", "conflict"), listed(third)]).state).toMatchObject({ phase: "refused", refusal: "conflict" });
+          |                                                                           ^
+      103 |   });
+      104 | });
+      105 |
+
+      at Object.toMatchObject (__tests__/askHolds.test.ts:102:75)
+
+FAIL p3-503-is-clear __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+    > 86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+         |                                                                                                                 ^
+      87 |     expect(count([ask, cancel, online], "readList")).toBe(0);
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:86:113)
+
+FAIL p3-always-silent __tests__/askWaiting.test.ts
+  ● rule 8: a yes counts, and is joined once › a refused join is the usual ending, and a second yes does not join again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      77 |   it("a refused join is the usual ending, and a second yes does not join again", () => {
+      78 |     const done = run([event(yes), { type: "joinOver", callId: CALL, silent: false }, event(yes)], waiting);
+    > 79 |     expect(done.state.phase).toBe("noCall");
+         |                              ^
+      80 |     expect(of(done.all, "join")).toHaveLength(1);
+      81 |   });
+      82 |
+
+      at Object.toBe (__tests__/askWaiting.test.ts:79:30)
+
+FAIL p3-503-is-clear __tests__/askMachine.test.ts
+  ● rule 2: 503 › try again with an old key reads the list first, then posts the new key
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "sending"
+
+      49 |     expect(tried.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+      50 |     expect(of(run([listed()], tried.state).effects, "post")[0]!.body.idempotencyKey).toBe(KEY2);
+    > 51 |     expect(run([listed(req())], tried.state).state.phase).toBe("waiting");
+         |                                                           ^
+      52 |   });
+      53 | });
+      54 |
+
+      at Object.toBe (__tests__/askMachine.test.ts:51:59)
+
+FAIL p3-leave-looks-always __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › leaves nothing to look for at Cancel: every POST was refused
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "asked": 2,
+    +     "type": "readList",
+    +   },
+    + ]
+
+      35 |   });
+      36 |   it("leaves nothing to look for at Cancel: every POST was refused", () => {
+    > 37 |     expect(run([cancel], tapped.state).effects).toEqual([]);
+         |                                                 ^
+      38 |   });
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:37:49)
+
+FAIL p3-offline-kept-on-tap __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › an ordinary tap does not keep 'No connection' from an earlier one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      87 |   it("an ordinary tap does not keep 'No connection' from an earlier one", () => {
+      88 |     const done = run([ask, replied(req()), timer("read", 5), failed("read", "no_answer"), event(req({ status: "closed" })), again(6)]);
+    > 89 |     expect(done.state.offline).toBe(false);
+         |                                ^
+      90 |   });
+      91 | });
+      92 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:89:32)
+
+FAIL p3-over-any-final __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL p3-woken-not-used-up __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › one online is used once: with the network still away, a pause follows
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "asked": 3,
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "readOne",
+    +   },
+    + ]
+
+      82 |     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given, failed("read", "no_answer")];
+      83 |     const second = run([...hung, failed("read", "no_answer")]);
+    > 84 |     expect(of(second.effects, "readOne")).toEqual([]);
+         |                                           ^
+      85 |     expect(of(second.effects, "setTimer")).toHaveLength(1);
+      86 |   });
+      87 |   it("an ordinary tap does not keep 'No connection' from an earlier one", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:84:43)
+
+FAIL p3-always-silent __tests__/askRound2.test.ts
+  ● joinOver carries silent › shows no text after a block or the person's own End
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      60 |   it("shows no text after a block or the person's own End", () => {
+      61 |     expect(run([...joining, over(true)]).state.phase).toBe("none");
+    > 62 |     expect(run([...joining, over(false)]).state.phase).toBe("noCall");
+         |                                                        ^
+      63 |   });
+      64 | });
+      65 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:62:56)
+
+FAIL p3-late-join-timer __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › the late join timer of an earlier join does not end the call of the next request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_VVVVVVVVVVVVVVVVVVVVVV",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      71 |     const nextYes = req({ id: next.id, status: "accepted", callId: `call_${"V".repeat(22)}` });
+      72 |     const done = run([...joining, over(), again(2), replied(next), slot("ringing"), event(nextYes), timer("join", 25)]);
+    > 73 |     expect(of(done.all, "endCall")).toEqual([]);
+         |                                     ^
+      74 |     expect(done.state.phase).toBe("joining");
+      75 |   });
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:73:37)
+
+FAIL p3-silent-ignored __tests__/askRound2.test.ts
+  ● joinOver carries silent › shows no text after a block or the person's own End
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "noCall"
+
+      59 | describe("joinOver carries silent", () => {
+      60 |   it("shows no text after a block or the person's own End", () => {
+    > 61 |     expect(run([...joining, over(true)]).state.phase).toBe("none");
+         |                                                       ^
+      62 |     expect(run([...joining, over(false)]).state.phase).toBe("noCall");
+      63 |   });
+      64 | });
+
+      at Object.toBe (__tests__/askRound2.test.ts:61:55)
+
+FAIL p3-conflict-always-repeated __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is not repeated once the 10 s are over
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+    > 41 |     expect(of(done.effects, "readList")).toHaveLength(1);
+         |                                          ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:41:42)
+
+FAIL p3-cancel-takes-no-number __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a read from before Cancel does not send a second cancel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}, {"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}]
+
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+      54 |     const done = run([ask, replied(req()), timer("read", 5), cancel, stale, timer("leave", 6)]);
+    > 55 |     expect(of(done.all, "cancelRequest")).toHaveLength(1);
+         |                                           ^
+      56 |   });
+      57 | });
+      58 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:55:43)
+
+FAIL p3-just-over-never-ends __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is not repeated once the 10 s are over
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+    > 41 |     expect(of(done.effects, "readList")).toHaveLength(1);
+         |                                          ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:41:42)
+
+FAIL p3-conflict-repeated-for-ever __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is met by the same POST again after 2 s, before any text
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      32 |     const second = run([timer("retry", 2)], tapped.state);
+      33 |     expect(of(second.all, "post")[0]?.body.idempotencyKey).toBe(KEY2);
+    > 34 |     expect(of(run([failed("create", "conflict")], second.state).effects, "readList")).toHaveLength(1);
+         |                                                                                       ^
+      35 |   });
+      36 |   it("leaves nothing to look for at Cancel: every POST was refused", () => {
+      37 |     expect(run([cancel], tapped.state).effects).toEqual([]);
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:34:87)
+
+FAIL p3-asked-not-checked __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a list from before the tap does not decide about the new tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      48 |     const own = req({ id: `treq_${"V".repeat(22)}` });
+      49 |     const done = run([ask, failed("create", "conflict"), cancel, again(1), failedCreate("unreadable", 2), stale, listed(own)]);
+    > 50 |     expect(done.state.phase).toBe("waiting");
+         |                              ^
+      51 |   });
+      52 |   it("a read from before Cancel does not send a second cancel", () => {
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+
+      at Object.toBe (__tests__/askRound2.test.ts:50:30)
+
+  ● F-T-041-2253: a question from before answers nothing that comes after › a read from before Cancel does not send a second cancel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}, {"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}]
+
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+      54 |     const done = run([ask, replied(req()), timer("read", 5), cancel, stale, timer("leave", 6)]);
+    > 55 |     expect(of(done.all, "cancelRequest")).toHaveLength(1);
+         |                                           ^
+      56 |   });
+      57 | });
+      58 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:55:43)
+
+FAIL p3-before-only-first __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › Try again at once, that POST lost, Cancel: no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      16 |   });
+      17 |   it("Try again at once, that POST lost, Cancel: no End", () => {
+    > 18 |     expect(of(run([...refused, retry(5), failedCreate("no_answer"), cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                                                            ^
+      19 |   });
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:18:108)
+
+FAIL p3-list-ignores-unclear __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › Try again after 60 s does not join it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      13 |
+      14 |   it("Try again after 60 s does not join it", () => {
+    > 15 |     expect(of(run([...refused, retry(61), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                       ^
+      16 |   });
+      17 |   it("Try again at once, that POST lost, Cancel: no End", () => {
+      18 |     expect(of(run([...refused, retry(5), failedCreate("no_answer"), cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:15:71)
+
+FAIL p3-429-refused-after-unclear __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL p3-unreadable-is-clear __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a list from before the tap does not decide about the new tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      48 |     const own = req({ id: `treq_${"V".repeat(22)}` });
+      49 |     const done = run([ask, failed("create", "conflict"), cancel, again(1), failedCreate("unreadable", 2), stale, listed(own)]);
+    > 50 |     expect(done.state.phase).toBe("waiting");
+         |                              ^
+      51 |   });
+      52 |   it("a read from before Cancel does not send a second cancel", () => {
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+
+      at Object.toBe (__tests__/askRound2.test.ts:50:30)
+
+FAIL p3-unclear-forgotten __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL p3-503-is-clear __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL p3-cancel-always-takes-a-number __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Object {}
+    + Object {
+    +   "no end: sending": 14,
+    +   "no end: still leaving": 14,
+    + }
+
+       6 |   const happened = new Map<string, number>();
+       7 |   for (let seed = 1; seed <= 400; seed += 1) simulate(seed, broken, happened);
+    >  8 |   expect(Object.fromEntries(broken)).toEqual({});
+         |                                      ^
+       9 |   // The runs must reach what the promises are about.
+      10 |   expect([...happened.keys()].sort()).toEqual(["End", "join", "notSent"]);
+      11 | });
+
+      at Object.toEqual (__tests__/askSim.test.ts:8:38)
+
+
+Summary of all failing tests
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › leaving, POST lost once and then 429: the list is read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+       98 |   });
+       99 |   it("leaving, POST lost once and then 429: the list is read", () => {
+    > 100 |     expect(of(run([...lost, cancel, failed("create", "rate_limited")]).all, "readList")).toHaveLength(1);
+          |                                                                                          ^
+      101 |   });
+      102 |   it("a 429 to the first POST is still the refusal", () => {
+      103 |     expect(run([ask, failed("create", "rate_limited")]).state).toMatchObject({ phase: "refused", refusal: "rate_limited" });
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:100:90)
+
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"asked": 1, "type": "readList"}]
+
+      91 |   it("a 429 leads to the list, and Close looks there", () => {
+      92 |     // F-T-041-2253: the list asked before "Close" no longer answers, so "Close" asks its own.
+    > 93 |     expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(2);
+         |                                                                                          ^
+      94 |   });
+      95 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      96 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:93:90)
+
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+      51 |     const over = run([{ type: "joinOver", callId: CALL, silent: false }], joining.state);
+    > 52 |     expect(over.state.phase).toBe("noCall");
+         |                              ^
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+      54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+      55 |   });
+
+      at Object.toBe (__tests__/askFixes.test.ts:52:30)
+
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › ends at that timer: the usual ending, one End, and a new tap works
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      45 |     expect(over.effects).toEqual([{ type: "endCall", callId: CALL }]);
+      46 |     const later = run([timer("join", 26), { type: "ended", callId: CALL }, again(KEY2, 27)], over.state);
+    > 47 |     expect(of(later.all, "endCall")).toEqual([]);
+         |                                      ^
+      48 |     expect(of(later.all, "post")).toHaveLength(1);
+      49 |   });
+      50 |   it("is over with joinOver, for whatever reason, and the machine sends no End: the call controller has", () => {
+
+      at Object.toEqual (__tests__/askFixes.test.ts:47:38)
+
+  ● F-T-041-2151: a join that ends neither connected nor with a 403 › is over with joinOver, for whatever reason, and the machine sends no End: the call controller has
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      52 |     expect(over.state.phase).toBe("noCall");
+      53 |     expect(of(over.all, "endCall")).toEqual([]);
+    > 54 |     expect(of(run([timer("join", 25)], over.state).all, "endCall")).toEqual([]);
+         |                                                                     ^
+      55 |   });
+      56 |   it("F-T-041-2152: one join for each request", () => {
+      57 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toEqual (__tests__/askFixes.test.ts:54:69)
+
+FAIL __tests__/askFixes.test.ts
+  ● 2161: the tap's own request, heard before a second POST, stays this tap's
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "notSent"
+
+      31 | it("2161: the tap's own request, heard before a second POST, stays this tap's", () => {
+      32 |   const done = run([ask, failedCreate("no_answer"), event(req()), timer("retry", 2), failedCreate("no_answer", 60), listed(req())]);
+    > 33 |   expect(done.state.phase).toBe("waiting");
+         |                            ^
+      34 | });
+      35 |
+      36 | describe("F-T-041-2151: a join that ends neither connected nor with a 403", () => {
+
+      at Object.toBe (__tests__/askFixes.test.ts:33:28)
+
+FAIL __tests__/askFixes.test.ts
+  ● F-T-041-2141 and 2142: after a POST without an answer › a 429 leads to the list, and Close looks there
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      91 |   it("a 429 leads to the list, and Close looks there", () => {
+      92 |     // F-T-041-2253: the list asked before "Close" no longer answers, so "Close" asks its own.
+    > 93 |     expect(of(run([...lost, failed("create", "rate_limited"), cancel]).all, "readList")).toHaveLength(2);
+         |                                                                                          ^
+      94 |   });
+      95 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      96 |     const done = run([...lost, failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (__tests__/askFixes.test.ts:93:90)
+
+FAIL __tests__/askLeaving.test.ts
+  ● rule 9: leaving › a refusal of the POST leaves nothing to cancel, and a tap never sent leaves nothing at all
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 4
+    Received array:  [{"body": {"idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10", "kind": "practice", "language": "ur", "promptId": "practice_short", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, "type": "post"}, {"delayMs": 60000, "timer": "quota0", "type": "setTimer"}, {"delayMs": 60000, "timer": "keyOld", "type": "setTimer"}, {"asked": 2, "type": "readList"}]
+
+      72 |   it("a refusal of the POST leaves nothing to cancel, and a tap never sent leaves nothing at all", () => {
+      73 |     // The POST, its key's timer and, since F-T-041-2144, its quota timer.
+    > 74 |     expect(run([ask, cancel, failed("create", "rate_limited"), online]).all).toHaveLength(3);
+         |                                                                              ^
+      75 |   });
+      76 |
+      77 |   it("a new tap waits until the old request is settled, then posts with its own key", () => {
+
+      at Object.toHaveLength (__tests__/askLeaving.test.ts:74:78)
+
+FAIL __tests__/askLeaving.test.ts
+  ● rule 9: leaving › repeats that list read with the same pauses, and gives up after 120 s
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   1,
+    -   2,
+    - ]
+    + Array []
+
+      63 |     const lost = failed("list", "no_answer");
+      64 |     const reading = run([ask, failed("create", "no_answer"), cancel, lost, timer("leave", 1), lost]);
+    > 65 |     expect(delays(reading.all, "leave")).toEqual([1, 2]);
+         |                                          ^
+      66 |     expect(run([timer("leave", 119)], reading.state).effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+      67 |     const over = run([timer("leave", 120)], reading.state);
+      68 |     expect(over.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/askLeaving.test.ts:65:42)
+
+FAIL __tests__/askLeaving.test.ts
+  ● rule 10: a request this run did not send › is shown as already open; Close sends nothing
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "phase": "refused",
+    -   "refusal": "open_request",
+    +   "phase": "sending",
+    +   "refusal": null,
+      }
+
+      93 |
+      94 |   it("is shown as already open; Close sends nothing", () => {
+    > 95 |     expect(conflicted.state).toMatchObject({ phase: "refused", refusal: "open_request" });
+         |                              ^
+      96 |     expect(run([cancel, online], conflicted.state).all).toEqual([]);
+      97 |   });
+      98 |
+
+      at Object.toMatchObject (__tests__/askLeaving.test.ts:95:30)
+
+  ● rule 10: a request this run did not send › is cancelled by 'Cancel it', and not ended if it turns out accepted
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    -     "type": "cancelRequest",
+    -   },
+    - ]
+    + Array []
+
+       99 |   it("is cancelled by 'Cancel it', and not ended if it turns out accepted", () => {
+      100 |     const left = run([{ type: "cancelOpen" }], conflicted.state);
+    > 101 |     expect(left.effects).toEqual([{ type: "cancelRequest", requestId: req().id }]);
+          |                          ^
+      102 |     const done = run([failed("cancel", "conflict"), { type: "reply", of: "read", request: yes }], left.state);
+      103 |     expect(of(done.all, "endCall")).toHaveLength(0);
+      104 |   });
+
+      at Object.toEqual (__tests__/askLeaving.test.ts:101:26)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds their request to me: their card, nothing here
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds my own open request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds an accepted one
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+  ● rule 11: a 409 conflict on a create › reads the list and finds nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Array [
+        Object {
+    -     "asked": Any<Number>,
+    -     "type": "readList",
+    +     "delayMs": 2000,
+    +     "timer": "retry",
+    +     "type": "setTimer",
+        },
+      ]
+
+      115 |     ["nothing", [], "refused", "conflict"],
+      116 |   ])("reads the list and finds %s", (_name, found, phase, refusal) => {
+    > 117 |     expect(reading.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+          |                             ^
+      118 |     const done = run([listed(...found)], reading.state);
+      119 |     expect(done.state).toMatchObject({ phase, refusal });
+      120 |     expect(of(done.all, "join")).toHaveLength(0);
+
+      at toEqual (__tests__/askLeaving.test.ts:117:29)
+
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+    > 86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+         |                                                                                                                 ^
+      87 |     expect(count([ask, cancel, online], "readList")).toBe(0);
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:86:113)
+
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › does not take a third person's request for the crossing one
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "phase": "refused",
+    -   "refusal": "conflict",
+    +   "phase": "sending",
+    +   "refusal": null,
+      }
+
+      100 |   it("does not take a third person's request for the crossing one", () => {
+      101 |     const third = req({ requester: `acct_${"U".repeat(22)}`, recipient: waiting.me, id: OTHER });
+    > 102 |     expect(run([ask, failed("create", "conflict"), listed(third)]).state).toMatchObject({ phase: "refused", refusal: "conflict" });
+          |                                                                           ^
+      103 |   });
+      104 | });
+      105 |
+
+      at Object.toMatchObject (__tests__/askHolds.test.ts:102:75)
+
+FAIL __tests__/askHolds.test.ts
+  ● leaving and conflicts (2165) › looks at the list at 'Close' of 'not sent', and not while the POST is under way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      84 |   });
+      85 |   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
+    > 86 |     expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+         |                                                                                                                 ^
+      87 |     expect(count([ask, cancel, online], "readList")).toBe(0);
+      88 |   });
+      89 |   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {
+
+      at Object.toBe (__tests__/askHolds.test.ts:86:113)
+
+FAIL __tests__/askWaiting.test.ts
+  ● rule 8: a yes counts, and is joined once › a refused join is the usual ending, and a second yes does not join again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      77 |   it("a refused join is the usual ending, and a second yes does not join again", () => {
+      78 |     const done = run([event(yes), { type: "joinOver", callId: CALL, silent: false }, event(yes)], waiting);
+    > 79 |     expect(done.state.phase).toBe("noCall");
+         |                              ^
+      80 |     expect(of(done.all, "join")).toHaveLength(1);
+      81 |   });
+      82 |
+
+      at Object.toBe (__tests__/askWaiting.test.ts:79:30)
+
+FAIL __tests__/askMachine.test.ts
+  ● rule 2: 503 › try again with an old key reads the list first, then posts the new key
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "sending"
+
+      49 |     expect(tried.effects).toEqual([{ type: "readList", asked: expect.any(Number) }]);
+      50 |     expect(of(run([listed()], tried.state).effects, "post")[0]!.body.idempotencyKey).toBe(KEY2);
+    > 51 |     expect(run([listed(req())], tried.state).state.phase).toBe("waiting");
+         |                                                           ^
+      52 |   });
+      53 | });
+      54 |
+
+      at Object.toBe (__tests__/askMachine.test.ts:51:59)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › leaves nothing to look for at Cancel: every POST was refused
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "asked": 2,
+    +     "type": "readList",
+    +   },
+    + ]
+
+      35 |   });
+      36 |   it("leaves nothing to look for at Cancel: every POST was refused", () => {
+    > 37 |     expect(run([cancel], tapped.state).effects).toEqual([]);
+         |                                                 ^
+      38 |   });
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:37:49)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › an ordinary tap does not keep 'No connection' from an earlier one
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      87 |   it("an ordinary tap does not keep 'No connection' from an earlier one", () => {
+      88 |     const done = run([ask, replied(req()), timer("read", 5), failed("read", "no_answer"), event(req({ status: "closed" })), again(6)]);
+    > 89 |     expect(done.state.offline).toBe(false);
+         |                                ^
+      90 |   });
+      91 | });
+      92 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:89:32)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › only a final word of a request this tap can have made turns 'not sent' into the usual ending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "notSent"
+    Received: "noCall"
+
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+      77 |     const lost = [failedCreate("no_answer"), timer("keyOld", 60), listed()];
+    > 78 |     expect(run([event(req({ status: "closed" })), ask, ...lost]).state.phase).toBe("notSent");
+         |                                                                               ^
+      79 |     expect(run([ask, event(other), ...lost]).state.phase).toBe("notSent");
+      80 |   });
+      81 |   it("one online is used once: with the network still away, a pause follows", () => {
+
+      at Object.toBe (__tests__/askRound2.test.ts:78:79)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › one online is used once: with the network still away, a pause follows
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "asked": 3,
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "readOne",
+    +   },
+    + ]
+
+      82 |     const hung = [ask, replied(req()), timer("read", 5), { type: "online", at: 8 } as Given, failed("read", "no_answer")];
+      83 |     const second = run([...hung, failed("read", "no_answer")]);
+    > 84 |     expect(of(second.effects, "readOne")).toEqual([]);
+         |                                           ^
+      85 |     expect(of(second.effects, "setTimer")).toHaveLength(1);
+      86 |   });
+      87 |   it("an ordinary tap does not keep 'No connection' from an earlier one", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:84:43)
+
+FAIL __tests__/askRound2.test.ts
+  ● joinOver carries silent › shows no text after a block or the person's own End
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "none"
+
+      60 |   it("shows no text after a block or the person's own End", () => {
+      61 |     expect(run([...joining, over(true)]).state.phase).toBe("none");
+    > 62 |     expect(run([...joining, over(false)]).state.phase).toBe("noCall");
+         |                                                        ^
+      63 |   });
+      64 | });
+      65 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:62:56)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2255: the six faults › the late join timer of an earlier join does not end the call of the next request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_VVVVVVVVVVVVVVVVVVVVVV",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      71 |     const nextYes = req({ id: next.id, status: "accepted", callId: `call_${"V".repeat(22)}` });
+      72 |     const done = run([...joining, over(), again(2), replied(next), slot("ringing"), event(nextYes), timer("join", 25)]);
+    > 73 |     expect(of(done.all, "endCall")).toEqual([]);
+         |                                     ^
+      74 |     expect(done.state.phase).toBe("joining");
+      75 |   });
+      76 |   it("only a final word of a request this tap can have made turns 'not sent' into the usual ending", () => {
+
+      at Object.toEqual (__tests__/askRound2.test.ts:73:37)
+
+FAIL __tests__/askRound2.test.ts
+  ● joinOver carries silent › shows no text after a block or the person's own End
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "noCall"
+
+      59 | describe("joinOver carries silent", () => {
+      60 |   it("shows no text after a block or the person's own End", () => {
+    > 61 |     expect(run([...joining, over(true)]).state.phase).toBe("none");
+         |                                                       ^
+      62 |     expect(run([...joining, over(false)]).state.phase).toBe("noCall");
+      63 |   });
+      64 | });
+
+      at Object.toBe (__tests__/askRound2.test.ts:61:55)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is not repeated once the 10 s are over
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+    > 41 |     expect(of(done.effects, "readList")).toHaveLength(1);
+         |                                          ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:41:42)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a read from before Cancel does not send a second cancel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}, {"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}]
+
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+      54 |     const done = run([ask, replied(req()), timer("read", 5), cancel, stale, timer("leave", 6)]);
+    > 55 |     expect(of(done.all, "cancelRequest")).toHaveLength(1);
+         |                                           ^
+      56 |   });
+      57 | });
+      58 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:55:43)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is not repeated once the 10 s are over
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      39 |   it("is not repeated once the 10 s are over", () => {
+      40 |     const done = run([...joining, over(), timer("over", 10), again(11), failed("create", "conflict")]);
+    > 41 |     expect(of(done.effects, "readList")).toHaveLength(1);
+         |                                          ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:41:42)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2252: a 409 soon after joinOver › is met by the same POST again after 2 s, before any text
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      32 |     const second = run([timer("retry", 2)], tapped.state);
+      33 |     expect(of(second.all, "post")[0]?.body.idempotencyKey).toBe(KEY2);
+    > 34 |     expect(of(run([failed("create", "conflict")], second.state).effects, "readList")).toHaveLength(1);
+         |                                                                                       ^
+      35 |   });
+      36 |   it("leaves nothing to look for at Cancel: every POST was refused", () => {
+      37 |     expect(run([cancel], tapped.state).effects).toEqual([]);
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:34:87)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a list from before the tap does not decide about the new tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      48 |     const own = req({ id: `treq_${"V".repeat(22)}` });
+      49 |     const done = run([ask, failed("create", "conflict"), cancel, again(1), failedCreate("unreadable", 2), stale, listed(own)]);
+    > 50 |     expect(done.state.phase).toBe("waiting");
+         |                              ^
+      51 |   });
+      52 |   it("a read from before Cancel does not send a second cancel", () => {
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+
+      at Object.toBe (__tests__/askRound2.test.ts:50:30)
+
+  ● F-T-041-2253: a question from before answers nothing that comes after › a read from before Cancel does not send a second cancel
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}, {"requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT", "type": "cancelRequest"}]
+
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+      54 |     const done = run([ask, replied(req()), timer("read", 5), cancel, stale, timer("leave", 6)]);
+    > 55 |     expect(of(done.all, "cancelRequest")).toHaveLength(1);
+         |                                           ^
+      56 |   });
+      57 | });
+      58 |
+
+      at Object.toHaveLength (__tests__/askRound2.test.ts:55:43)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › Try again at once, that POST lost, Cancel: no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      16 |   });
+      17 |   it("Try again at once, that POST lost, Cancel: no End", () => {
+    > 18 |     expect(of(run([...refused, retry(5), failedCreate("no_answer"), cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                                                            ^
+      19 |   });
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:18:108)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › Try again after 60 s does not join it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      13 |
+      14 |   it("Try again after 60 s does not join it", () => {
+    > 15 |     expect(of(run([...refused, retry(61), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                       ^
+      16 |   });
+      17 |   it("Try again at once, that POST lost, Cancel: no End", () => {
+      18 |     expect(of(run([...refused, retry(5), failedCreate("no_answer"), cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (__tests__/askRound2.test.ts:15:71)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2253: a question from before answers nothing that comes after › a list from before the tap does not decide about the new tap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "waiting"
+    Received: "noCall"
+
+      48 |     const own = req({ id: `treq_${"V".repeat(22)}` });
+      49 |     const done = run([ask, failed("create", "conflict"), cancel, again(1), failedCreate("unreadable", 2), stale, listed(own)]);
+    > 50 |     expect(done.state.phase).toBe("waiting");
+         |                              ^
+      51 |   });
+      52 |   it("a read from before Cancel does not send a second cancel", () => {
+      53 |     const stale = { ...read(req()), asked: 1 } as Given;
+
+      at Object.toBe (__tests__/askRound2.test.ts:50:30)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL __tests__/askRound2.test.ts
+  ● F-T-041-2251: with every POST clearly refused, nothing in the list is this tap's › after a 503, a 429 is not believed about the first POST: the list is read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unsure"
+    Received: "refused"
+
+      20 |   it("after a 503, a 429 is not believed about the first POST: the list is read", () => {
+      21 |     const done = run([ask, failedCreate("server"), timer("retry", 2), failed("create", "rate_limited")]);
+    > 22 |     expect(done.state.phase).toBe("unsure");
+         |                              ^
+      23 |   });
+      24 | });
+      25 |
+
+      at Object.toBe (__tests__/askRound2.test.ts:22:30)
+
+FAIL __tests__/askSim.test.ts
+  ● keeps its promises in 400 runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Object {}
+    + Object {
+    +   "no end: sending": 14,
+    +   "no end: still leaving": 14,
+    + }
+
+       6 |   const happened = new Map<string, number>();
+       7 |   for (let seed = 1; seed <= 400; seed += 1) simulate(seed, broken, happened);
+    >  8 |   expect(Object.fromEntries(broken)).toEqual({});
+         |                                      ^
+       9 |   // The runs must reach what the promises are about.
+      10 |   expect([...happened.keys()].sort()).toEqual(["End", "join", "notSent"]);
+      11 | });
+
+      at Object.toEqual (__tests__/askSim.test.ts:8:38)
+
+
+Test Suites: 33 failed, 177 passed, 210 total
+Tests:       40 failed, 3620 passed, 3660 total
+Snapshots:   0 total
+Time:        11.789 s
+Ran all test suites in 30 projects.
