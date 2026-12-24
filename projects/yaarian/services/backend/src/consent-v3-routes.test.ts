@@ -15,7 +15,7 @@ import * as database from "./db.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { openReceipt } from "./consent/receipts.js";
 import { lockCallKey, lockPairKeys, transact } from "./db.js";
-import { judgedRounds } from "./judged-rounds.js";
+import { judgedRounds, watchStandstill } from "./judged-rounds.js";
 import { holdWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -320,8 +320,8 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
   });
 
-  // Judged against the moment the lock is let go, not against a short time: ingress comes before the wait, so before
-  // that moment; an expiry sealed after the wait comes after it, however slow the computer is.
+  // Judged against the moment COMMIT is sent, not against a short time: ingress comes before the wait, so before that
+  // moment; an expiry sealed after the wait comes no earlier than it, however late the reply to COMMIT is.
   it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", () =>
     judgedRounds(async () => {
       const f = await friends();
@@ -331,18 +331,25 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         await ownerRow(f)(holder);
         const before = Date.now();
         let settled = false;
+        const stood = watchStandstill();
         const running = put(f, f.a, randomUUID()).finally(() => { settled = true; });
         const held = await holdWait(holder, 100, () => !settled, before);
         const response = await running;
+        const stoodMs = stood();
         const heldMs = held.letGo - before;
         const expiresAt = () => openReceipt(reply(response).offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
         return {
-          // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503.
-          late: heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms` : undefined,
+          // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503, and so may a
+          // process that stood still over 0.5 s of the request's 2 s. A wait that was not seen is excused only by looks
+          // far enough apart to have missed that 1 s: otherwise the server never waited.
+          late: !held.seen
+            ? (held.gapMs > 900 ? `${held.gapMs} ms without a look for the wait on the owner row` : undefined)
+            : heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms`
+            : stoodMs > 500 ? `the test process stood still ${stoodMs} ms` : undefined,
           never: () => {
             if (response.statusCode !== 200) return;
             expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
-            if (held.seen) expect(expiresAt()).toBeLessThan(held.letGo + 60_000);
+            if (held.seen) expect(expiresAt()).toBeLessThan(held.commitAsked + 60_000);
           },
           inTime: () => {
             expect(held.seen, "no lock wait seen on the owner row").toBe(true);

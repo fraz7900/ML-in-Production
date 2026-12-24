@@ -28,6 +28,8 @@ export interface Hold {
   /** The earliest the wait can have begun: when the look that found it was asked, less the age that look gave. */
   began: number;
   letGo: number;
+  /** Just before COMMIT was sent: nothing that waited for the lock went on before this, however late the reply. */
+  commitAsked: number;
   /** The longest time between two looks: a wait shorter than this can have been missed. */
   gapMs: number;
 }
@@ -43,8 +45,9 @@ export async function holdWait(connection: PoolClient, holdMs: number, going: ()
     return going();
   });
   if (waited !== undefined) await delay(Math.max(0, holdMs - waited));
+  const commitAsked = Date.now();
   await connection.query("COMMIT");
-  return { seen: waited !== undefined, began: asked - (waited ?? 0), letGo: Date.now(), gapMs };
+  return { seen: waited !== undefined, began: asked - (waited ?? 0), commitAsked, letGo: Date.now(), gapMs };
 }
 
 // A child's barrier has 5 s for all its waits. A look gap of 5 - 1 = 4 s can have skipped the first wait.
