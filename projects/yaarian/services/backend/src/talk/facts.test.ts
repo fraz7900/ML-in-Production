@@ -232,6 +232,73 @@ describe.skipIf(skipDbTests)("the facts in the database (requires compose)", { t
     expect(await answer(a, b)).toEqual({ kind: "shown" });
   });
 
+  // F-T-041-1901 to 1903: the reviewer's cases for what no test held.
+  it("counts a bar with an end until then, and only for its kind", async () => {
+    const [a, b, c, d] = [await person(), await person(), await person(), await person()];
+    const hour = 3_600_000;
+    await bar(b, new Date(Date.now() - hour).toISOString());
+    await bar(c, new Date(Date.now() + hour).toISOString());
+    await run("INSERT INTO call_kind_restrictions (account_id, kind) VALUES ($1, 'open')", d.id);
+    expect([await answer(a, b), await answer(a, c), await answer(a, d)])
+      .toEqual([{ kind: "shown" }, { kind: "held" }, { kind: "shown" }]);
+  });
+
+  it("does not count held, overdue or ended requests among the five open ones", async () => {
+    const b = await person();
+    for (let i = 0; i < 4; i += 1) await request(await person(), b);
+    for (const over of [{ held: true }, { age: "2 minutes" }, { status: "cancelled" }]) {
+      await request(await person(), b, over);
+      expect(await answer(await person(), b), JSON.stringify(over)).toEqual({ kind: "shown" });
+    }
+    await request(await person(), b);
+    expect(await answer(await person(), b)).toEqual({ kind: "held" });
+  });
+
+  it.each(["withdrawn_call", "withdrawn_block", "withdrawn_closed", "withdrawn_staff", "withdrawn_switch"])(
+    "counts a request that ended as %s", async (status) => {
+      const [a, b] = [await person(), await person()];
+      await request(a, b, { status });
+      await request(a, b, { status });
+      expect(await answer(a, b)).toMatchObject({ code: "person_limit" });
+    });
+
+  it("is not held up by the other person's overdue request", async () => {
+    const [a, b] = [await person(), await person()];
+    await request(b, a, { age: "2 minutes" });
+    expect(await answer(a, b)).toEqual({ kind: "shown" });
+  });
+
+  it("refuses a sign-in that has run out, and one of an account that is not active", async () => {
+    const [a, b, c] = [await person(), await person(), await person()];
+    await run("UPDATE sessions SET expires_at = now() - interval '1 second' WHERE account_id = $1", a.id);
+    await set(c, "status = 'suspended'");
+    const unauthorized = { kind: "refuse", code: "unauthorized" };
+    expect([await answer(a, b), await answer(c, b)]).toEqual([unauthorized, unauthorized]);
+  });
+
+  it.each([
+    ["a block", "blocked", (a: Person, b: Person) => block(b, a)],
+    ["a block of the old account", "blocked", async (a: Person, b: Person) => block(b, await replaced(a))],
+    ["a suspended person", "suspended", (_: Person, b: Person) => set(b, "status = 'suspended'")],
+    ["a person who is no adult", "not_adult", (_: Person, b: Person) => set(b, "declared_adult = false")],
+    ["an asker who is no adult", "not_adult", (a: Person) => set(a, "declared_adult = false")],
+  ] as const)("logs the real reason for %s", async (_, logCode, arrange) => {
+    const [a, b] = [await person(), await person()];
+    await arrange(a, b);
+    expect(await answer(a, b)).toMatchObject({ logCode });
+  });
+
+  it("reads quiet hours by the minute", async () => {
+    const [a, b] = [await person(), await person()];
+    await set(b, `quiet_hours = '{"startUtcMinute":600,"endUtcMinute":615}'`);
+    const at = async (time: string) => {
+      const sql = FACTS_SQL.replace("clock_timestamp()", `'${time}'::timestamptz`);
+      const row = await one(suite.pool, sql, [a.id, b.id, a.tokenHash, "en", "practice_short", randomUUID()]);
+      return toFacts(row, LIMITS).pair.calleeInQuietHours;
+    };
+    expect([await at("2026-12-24 10:14:59+00"), await at("2026-12-24 10:30:00+00")]).toEqual([true, false]);
+  });
+
   it("notices a fact that the statement leaves out", async () => {
     const [a, b] = [await person(), await person()];
     const ask = askOf(a, b);
