@@ -15,6 +15,13 @@ On b1 (`ae022e08`), branch `agent/T-039-s4-4d2-b2-v2`. `scripts/**`, one line of
 
 **Not tried:** the messages have not been seen with real phones.
 
-Checks: 313 of 313 script tests, type check and lint clean, jest phone files 28 of 28, `bash scripts/check.sh` 83 passed and 1 skipped.
+Checks: 313 of 313 script tests, type check and lint clean, jest phone files 28 of 28, `bash scripts/check.sh` 83 passed and 1 skipped. (`5a2fca1d`, with the recorder's last pass merged in: 316 and 28.)
+
+### Changed by fix pass 1 of part b (`agent/T-039-s4-4d2-b-fix1-v2`, second commit), after a reader review
+- 1665: "complete" is said only when BOTH phones' second call has begun and ended and 15 s have passed. Otherwise, 15 s after Block, the person is told once whose second call is missing and not to press Ctrl-C.
+- 1673: after an unknown energy the same value is not new sound; the 30 s line names a phone with no call seen.
+- The page: says at the top that whatever is forbidden or unseen begins with "!!" and a good run should have none, then "looked until"; rule 1 to the End tap; the three missing limits (dump at most 5 s before the tap, no 4 s without a look after it, 15.5 s for the 15 s) and 48 readings also in a longer call (1670); what a missing line number means, and the words of the table (1671). About 800 words, was about 740.
+
+Checks at the head of the fix: 338 of 338 script tests (the LiveKit process test F-T-039-886 failed once in an earlier full run under load; 5 of 5 alone), type check and lint clean, jest phone files 28 of 28, `bash scripts/check.sh` 83 passed and 1 skipped. Over the brief's 390 lines, told when it passed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
