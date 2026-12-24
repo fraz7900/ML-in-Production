@@ -322,8 +322,13 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
 
   // Judged against the moment COMMIT is sent, not against a short time: ingress comes before the wait, so before that
   // moment; an expiry sealed after the wait comes no earlier than it, however late the reply to COMMIT is.
-  it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", () =>
-    judgedRounds(async () => {
+  it.concurrent.each([
+    // The expiry limit is COMMIT plus 60 s, so only an early COMMIT sees an expiry a few hundred ms too late.
+    { hold: "short hold", holdMs: 100, judgesExpiry: true },
+    // A consent lock wait may take 1 s: a server that gives it much less answers 503.
+    { hold: "long hold", holdMs: 700, judgesExpiry: false },
+  ])("$hold: seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)",
+    ({ holdMs, judgesExpiry }) => judgedRounds(async () => {
       const f = await friends();
       const holder = await suite.pool.connect();
       try {
@@ -333,8 +338,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         let settled = false;
         const stood = watchStandstill();
         const running = put(f, f.a, randomUUID()).finally(() => { settled = true; });
-        // 700 ms of the 1 s a consent lock wait may take: a server that gives it less answers 503.
-        const held = await holdWait(holder, 700, () => !settled, before);
+        const held = await holdWait(holder, holdMs, () => !settled, before);
         const response = await running;
         const stoodMs = stood();
         const heldMs = held.letGo - before;
@@ -342,19 +346,19 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         const expiresAt = () => openReceipt(reply(response).offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
         return {
           // The consent budget gives a lock wait 1 s; a lock let go later than that into the wait rightly answers 503,
-          // and so may one let go 1.4 s after the request, or a process that stood still over 0.5 s: the request has
-          // 2 s in all. A wait that was not seen is excused only by looks
+          // and so may a process that stood still over 0.5 s, or a release and a standstill that together reach 1.4 s:
+          // the request has 2 s in all. A wait that was not seen is excused only by looks
           // far enough apart to have missed that 1 s, or by a 503: the request's 2 s ran out before it reached the row.
           late: !held.seen
             ? (held.gapMs > 900 ? `${held.gapMs} ms without a look for the wait on the owner row`
               : response.statusCode === 503 ? "the request gave up (503) before a wait on the owner row was seen" : undefined)
-            : waitedMs >= 1_000 ? `the owner row was let go ${waitedMs} ms into the wait`
-            : heldMs >= 1_400 ? `the owner row was let go ${heldMs} ms after the request`
+            : waitedMs >= 1_000 ? `the owner row was let go ${Math.round(waitedMs)} ms into the wait`
+            : heldMs + stoodMs >= 1_400 ? `let go ${heldMs} ms after the request, and stood still ${stoodMs} ms`
             : stoodMs > 500 ? `the test process stood still ${stoodMs} ms` : undefined,
           never: () => {
             // Lateness can turn a right reply into 503, never into anything else.
             expect([200, 503]).toContain(response.statusCode);
-            if (response.statusCode !== 200) return;
+            if (response.statusCode !== 200 || !judgesExpiry) return;
             expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
             if (held.seen) expect(expiresAt()).toBeLessThan(held.commitAsked + 60_000);
           },
