@@ -21,7 +21,7 @@ The long call is the first one connected, the call with Block the last.
 | 4 during the call | Every dump from 3 s after "connected" to the End tap: recording, communication mode, speaker off, with no 5 s without a look. | 4 |
 | 5 End | A dump at most 5 s before the tap shows recording; both phones end within 5 s of it; microphone and call mode are off within 5 s and stay off for 10 s, with no 4 s without a look; one phone says "local", the other "remote"; the server ended the call. | 5, Server |
 | 6 Block | The same for the second call with Block: it ended after the Block tap, and a block stands between the two accounts. | 6, Server |
-| 7 after | The microphone is off outside the two calls: before the first, from 5 s after the long call to the next, and after the call with Block (at least 10 s seen after each). | 7, outside calls |
+| 7 after | The microphone is on only from the "connecting" line of a call to 5 s after its "ended": at every other look it is off, also while a call rings or after a ring that nobody answered (at least 10 s seen after each of the two calls). | 7, outside calls |
 
 **Two things the hint cannot see**
 1. "lost" just after the End or Block tap is ordinary only if the last reading is at most 7 s old at the tap and the "last readings before the tap" still rose. If bytes and sound had stopped, the connection was dead earlier: the call was not good. A connection that died in the last 7 s before the tap cannot be seen (up to 15 s where the call ended as "local" or "remote"). The sound energy also stands while the other side is silent: only a stand at the end of the talking gets a "!!" line; one in the middle is not marked.

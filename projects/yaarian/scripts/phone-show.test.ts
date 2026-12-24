@@ -165,8 +165,9 @@ const endTapAt = (at: number) => changed(({ phones }) => {
   find(phones[0]!, "end").t = at;
 }, "without jitter");
 /** A healthy run's record, changed as no world can be. */
-const edited = (change: (record: { phones: Array<{ widestLine: number; portsLost: number[]; log: { readers: unknown[] } }> }) => void) => {
-  const record = JSON.parse(recordOf(good(7)));
+type Editable = { widestLine: number; portsLost: number[]; log: { readers: unknown[] }; lines: Array<{ line: { c: number; p?: string } }> };
+const edited = (change: (record: { phones: Editable[] }) => void, world = good(7)) => {
+  const record = JSON.parse(recordOf(world));
   change(record);
   return JSON.stringify(record);
 };
@@ -175,7 +176,48 @@ const deadThenLost = (from: number) => changed(({ phones }) => {
   drop(phones[1]!, (l) => l.k === "reading" && l.c === 1 && l.t > from);
   find(phones[1]!, "ended").why = "lost";
 }, 16);
+/** A ring at `at` that nobody answers takes the number `c`; phone 2's microphone is on in `micOn`. */
+const missedRing = (at: number, c: 1 | 2, micOn?: [number, number]) => changed(({ phones }) => {
+  for (const [i, p] of phones.entries()) {
+    for (const l of p.lines) if (l.c >= c) l.c += 1;
+    p.lines.push({ t: at, k: "phase", p: i ? "ringing" : "calling", c, why: null }, { t: at + 2_000, k: "phase", p: "ended", c, why: "missed" });
+    p.calls = c === 1 ? { main: 2, block: 3 } : { main: 1, block: 3 };
+  }
+  if (micOn) dumpsIn(phones[1]!, ...micOn, { recording: "yes" });
+});
+/** The call with Block lasts 8 s, so it has one reading. */
+const shortBlock = () => changed(({ phones }) => {
+  for (const p of phones) {
+    drop(p, (l) => l.k === "reading" && l.c === 2 && l.t > 408_000);
+    for (const l of p.lines) if (l.c === 2 && l.t >= 430_000) l.t -= 22_000;
+    dumpsIn(p, 409_000, 450_000, OFF);
+  }
+});
+/** The server accepted the long call this long before "connected", which is at 10 s without jitter. */
+const acceptedBefore = (ms: number) => recordOf(good(), { reads: [[445_000, [[9_000 - ms, "ended"], [399_000, "ended"]]]] });
 const CASES: Array<[string, () => string, RegExp | null]> = [
+  // The fourth reader's records, a to o (F-T-039-1901 to 1906); a is "a good run", m the call lost before the long one.
+  ["b: on after an unanswered first ring", () => recordOf(missedRing(2_000, 1, [4_500, 8_500])), /rule 7 .*phone 2: microphone on outside/],
+  ["c: on after an unanswered ring between the calls", () => recordOf(missedRing(350_000, 2, [354_000, 390_000])), /rule 7 .*phone 2: microphone on outside/],
+  ["d: on while the long call rings", () => recordOf(changed(({ phones }) => {
+    find(phones[1]!, "ringing").t = 2_000;
+    dumpsIn(phones[1]!, 2_500, 8_000, { recording: "yes" });
+  })), /rule 7 .*phone 2: microphone on outside/],
+  ["e: an unanswered ring between the calls, microphone off", () => recordOf(missedRing(350_000, 2)), null],
+  ["f: the lines before \"connected\" lost", () => edited((r) => {
+    r.phones[1]!.lines = r.phones[1]!.lines.filter(({ line }) => !(line.c === 1 && (line.p === "ringing" || line.p === "connecting")));
+  }, good()), /rule 7 .*phone 2: it is not clear that the microphone was on only during the calls/],
+  ["g: Block after 8 s", () => recordOf(shortBlock()), null],
+  ["h: the last reading before End without values", () => recordOf(changed(({ phones }) => {
+    Object.assign(readings(phones[0]!).at(-1)!, { bytesUp: null, bytesDown: null, energy: null, up: null, down: null });
+  })), null],
+  ["i: dumps outside the calls not understood", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 332_000, 390_000, { recording: "unknown" }))), null],
+  ["j: nobody looked outside the calls", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 332_000, 390_000, null))), null],
+  ["k: accepted 31 s before \"connected\"", () => acceptedBefore(31_000), /the server does not know the long call/],
+  ["k: accepted 29 s before \"connected\"", () => acceptedBefore(29_000), null],
+  ["l: the server's clock 20 s ahead", () => recordOf(good(7), { reads: [[445_000, [[29_000, "ended"], [419_000, "ended"]]]] }), null],
+  ["n: an unanswered ring 17 s after End, microphone off", () => recordOf(missedRing(333_000, 2)), null],
+  ["o: on after an unanswered ring 17 s after End", () => recordOf(missedRing(333_000, 2, [336_000, 390_000])), /rule 7 .*phone 2: microphone on outside/],
   ["a good run", () => recordOf(good(7)), null],
   ["a good run with small energies", () => recordOf(changed(({ phones }) => {
     for (const p of phones) for (const c of [1, 2]) for (const r of readings(p, c)) r.energy = Number(((r.s as number) * 0.00264).toFixed(4));
@@ -372,6 +414,10 @@ describe("a bad call cannot look good", () => {
     const lost = made("a call accepted and lost before the long one, which the server never ended");
     assert.match(row(lost, 1, "1 "), /call 1: never "connected", "ended" as "lost"/);
     assert.match(row(made("the microphone on by itself, 18 s after End"), 2, "outside calls"), /\d+ looks, microphone on in [1-9]/);
+    // What was not understood, and how long nobody looked (F-T-039-1905).
+    assert.match(row(made("i: dumps outside the calls not understood"), 1, "outside calls"), /not understood [1-9]\d*, longest without a look \d\.\d s/);
+    assert.match(row(made("j: nobody looked outside the calls"), 1, "outside calls"), /not understood 0, longest without a look 5\d\.\d s/);
+    for (const name of ["g: Block after 8 s", "h: the last reading before End without values"]) assert.doesNotMatch(made(name), /!! .*did not rise/);
   });
 
   it("writes an end before the tap as before it, and names the phone that tapped first", () => {

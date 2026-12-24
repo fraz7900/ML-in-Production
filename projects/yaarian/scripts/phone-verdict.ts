@@ -141,35 +141,45 @@ function inModeTerms(phone: PhoneEvidence, facts: (phone: PhoneEvidence) => Fact
   return [...facts({ ...phone, dumps }), unknown("this Android does not name the sound mode", "use a phone with Android 12 or later")];
 }
 
+/** For each call, the time in which its microphone may be on: from "connecting" to 5 s after "ended" (D-461). */
+function micTimes({ stream: { lines, gaps }, stream, calls }: PhoneEvidence): Array<{ c: number; from: Span; to: Span }> {
+  const numbers = [...new Set(lines.flatMap(({ line }) => (line.c === null ? [] : [line.c])))];
+  const open = numbers.flatMap((c) => {
+    const { phases, ended } = callOf(stream, c);
+    // A ring that nobody answers has no such line: the microphone stays off all through it.
+    const first = phases.find(({ line }) => line.p === "connecting" || line.p === "connected");
+    if (!first) return [];
+    // Lines lost just before "connected" may have held "connecting": since the line before them it is not known.
+    const lost = first.line.p === "connected"
+      && (gaps.some(({ before }) => before === first.place) || (first.place === 0 && first.line.n > 1));
+    const from = lost ? { from: lines[first.place - 1]?.at.from ?? -Infinity, to: first.at.to } : first.at;
+    // Without "ended" it is not known how long it may be on.
+    const to = ended ? { from: ended.at.from + RELEASE_MS, to: ended.at.to + RELEASE_MS } : { from: from.to, to: Infinity };
+    return [{ c, from, to }];
+  });
+  // Without the lines of the call with Block, what is on after the long call may be that call's: not known.
+  const long = open.find((time) => time.c === calls.main);
+  if (!long || open.some((time) => time.c === calls.block)) return open;
+  return [...open, { c: calls.block, from: long.to, to: { from: long.to.to, to: Infinity } }];
+}
+
 /**
- * The looks that lie for certain outside the calls: before the first, from 5 s after the long call to the next, and
- * from 5 s after the call with Block. With the microphone on in any of them, rule 7 fails (D-460).
+ * The looks that lie for certain outside every call's time (with the microphone on in one, rule 7 fails), and how
+ * many more may lie outside with it on. A look across a "connecting" line is that call's own.
  */
-export function outsideCalls(phone: PhoneEvidence): { looks: number; on: number; perhaps: number } {
-  const phases = phone.stream.lines.filter(({ line }) => line.k === "phase" && line.c !== null);
-  const released = (c: number) => {
-    const at = callOf(phone.stream, c).ended?.at;
-    return at ? { from: at.from + RELEASE_MS, to: at.to + RELEASE_MS } : moment(Infinity);
-  };
-  // Without a second call that was connected, where it lies is not known, and its microphone is no fault.
-  const second = callOf(phone.stream, phone.calls.block).connected;
-  const stretches = [
-    { from: moment(-Infinity), to: phases[0]?.at.from ?? -Infinity },
-    { from: released(phone.calls.main), to: second ? nextCall(phone, phone.calls.main) : -Infinity },
-    { from: released(phone.calls.block), to: nextCall(phone, phone.calls.block) },
-  ];
-  // A look across the start of a call is that call's own.
-  const within = (edge: (from: Span) => (d: Dump) => boolean) =>
-    phone.dumps.filter((d) => stretches.some(({ from, to }) => d.to <= to && edge(from)(d)));
-  const sure = within((from) => (d) => d.from >= from.to);
-  const on = (dumps: readonly Dump[]) => dumps.filter((d) => d.audio.recording === "yes").length;
-  return { looks: sure.length, on: on(sure), perhaps: on(within((from) => (d) => d.to >= from.from)) - on(sure) };
+export function outsideCalls(phone: PhoneEvidence) {
+  const open = micTimes(phone);
+  const sure = phone.dumps.filter((d) => open.every(({ from, to }) => d.to <= from.from || d.from >= to.to));
+  const maybe = phone.dumps.filter((d) => open.every(({ from, to }) => d.to <= from.to || d.to >= to.from));
+  const count = (dumps: readonly Dump[], recording: "yes" | "unknown") => dumps.filter((d) => d.audio.recording === recording).length;
+  const on = count(sure, "yes");
+  return { open, looks: sure.length, on, perhaps: count(maybe, "yes") - on, notRead: count(sure, "unknown") };
 }
 
 function onOutside(phone: PhoneEvidence): Fact[] {
   const { looks, on, perhaps } = outsideCalls(phone);
   if (on) return [fail(`microphone on outside the calls, in ${on} of ${looks} looks`)];
-  return perhaps ? [unknown("it is not clear that the microphone was off from 5 s after each call", "wait 15 s after each call")] : [];
+  return perhaps ? [unknown("it is not clear that the microphone was on only during the calls", "wait 15 s after each call")] : [];
 }
 
 function afterTap(evidence: Evidence, which: Which, b: "end" | "block"): Fact[] {

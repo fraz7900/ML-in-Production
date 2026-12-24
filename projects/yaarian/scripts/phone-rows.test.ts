@@ -28,6 +28,11 @@ const endAt = (s: number) => both((p) => {
 /** A phase or tap line added to one phone. */
 const add = (t: number, more: object, c = 1) => (_: World, one: Phone) => void one.lines.push({ t, k: "phase", c, why: null, ...more });
 const dumps = (phone: 0 | 1, from: number, to: number, audio: Parameters<typeof dumpsIn>[3]) => (w: World) => dumpsIn(w.phones[phone]!, from, to, audio);
+/** The second call rings and is accepted at `at` instead, so its microphone is on from then. */
+const callAgain = (at: number) => (p: Phone) => {
+  for (const l of p.lines) if (l.c === 2 && (l.p === "calling" || l.p === "ringing" || l.p === "connecting")) l.t = at;
+  dumpsIn(p, at, 400_000, ON);
+};
 const ended = (phone: 0 | 1, over: object, c = 1) => (w: World) => void Object.assign(find(w.phones[phone]!, "ended", c), over);
 
 const ROWS: Row[] = [
@@ -131,8 +136,8 @@ const ROWS: Row[] = [
   { what: "ringing after connected in the second call", change: add(410_000, { p: "ringing" }, 2), expect: { 6: "UNKNOWN" } },
   { what: "an early Block tap, before the call, is ignored", change: add(390_000, { k: "tap", b: "block", why: undefined }, 2), expect: {} },
   { what: "the second call never connected", change: (_, __, two) => drop(two, (l) => l.p === "connected" && l.c === 2), expect: { 0: "UNKNOWN", 6: "UNKNOWN" } },
-  { what: "call again 9 s after End (1289)", change: (w) => w.phones.forEach((p) => { p.lines.push({ t: 324_000, k: "phase", p: "calling", c: 2, why: null }); dumpsIn(p, 324_000, 400_000, ON); }), expect: { 0: "PASS", 5: "UNKNOWN", 7: "UNKNOWN" } },
-  { what: "the next call 12 s after End is not the microphone left on", change: (w) => w.phones.forEach((p) => { p.lines.push({ t: 328_000, k: "phase", p: "calling", c: 2, why: null }); dumpsIn(p, 328_000, 400_000, ON); }), expect: {} },
+  { what: "call again 9 s after End (1289)", change: both(callAgain(324_000)), expect: { 0: "PASS", 5: "UNKNOWN", 7: "UNKNOWN" } },
+  { what: "the next call 12 s after End is not the microphone left on", change: both(callAgain(328_000)), expect: {} },
   { what: "the microphone on 10 s after", change: dumps(1, 326_500, 329_000, { recording: "yes" }), expect: { 5: "PASS", 7: "FAIL" } },
   { what: "no dump 10 s after Block", change: dumps(0, 440_000, 450_000, null), expect: { 7: "UNKNOWN" } },
   { what: "a dump 10 s after not understood", change: dumps(0, 325_000, 333_000, { recording: "unknown" }), expect: { 7: "UNKNOWN" } },

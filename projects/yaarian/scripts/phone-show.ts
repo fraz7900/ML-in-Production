@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
-import { callOf, firstTap, moment, talkEnd, type Call, type Dump, type Evidence, type PhoneEvidence, type Span } from "./phone-fact.js";
+import { callOf, closedByTap, firstTap, moment, talkEnd, type Call, type Dump, type Evidence, type PhoneEvidence, type Span } from "./phone-fact.js";
 import { readPhoneStream } from "./phone-line.js";
 import { FIRST_API_THAT_SAYS } from "./phone-record.js";
 import { outsideCalls, phoneVerdict } from "./phone-verdict.js";
@@ -283,9 +283,12 @@ function ending(phone: PhoneEvidence, c: number, tap: Tap | undefined, rule: num
     : late < 0 ? `this phone ended ${sec(-late)} s BEFORE it` : `this phone ended ${beside(late, LIMIT.release).says} after it`;
   // What the hint cannot see: a connection or a microphone that was already dead at the tap.
   const [x, y] = readingsUpTo(call, own?.line.t ?? ended?.line.t ?? 0).slice(-2);
-  // Whatever word the call ended with: the sound may die and the person tap a little later.
-  const rose = (field: "bytesUp" | "bytesDown") => x !== undefined && y !== undefined && (y[field] ?? 0) > (x[field] ?? Infinity);
-  const stood = ended !== undefined && !(rose("bytesUp") && rose("bytesDown"));
+  // Whatever word the call ended with: the sound may die and the person tap a little later. With two readings that
+  // are not both known, only a call that wrote "lost" at the tap is marked.
+  const bothKnown = (["bytesUp", "bytesDown"] as const).every((field) => x?.[field] != null && y?.[field] != null);
+  const rose = bothKnown && y!.bytesUp! > x!.bytesUp! && y!.bytesDown! > x!.bytesDown!;
+  const lostAtTap = ended?.line.why === "lost" && closedByTap(call, tap, b) === "PASS";
+  const stood = ended !== undefined && (bothKnown ? !rose : lostAtTap);
   const faults = [stood && `call ${c}: the bytes did not rise in the last readings before the ${button} tap (the call ended as "${ended.line.why}")`];
   const grown = (p: number | null | undefined, q: number | null | undefined) =>
     (p === null || p === undefined || q === null || q === undefined ? "not known" : `${q > p ? "rose" : "did not rise"}, ${three(p)} to ${three(q)}`);
@@ -321,10 +324,17 @@ function afterCalls(phone: PhoneEvidence): Part {
     const on = count(late, (d) => d.audio.recording === "yes");
     return `call ${c}: ${late.length} dumps, microphone on in ${on}, not understood ${count(late, (d) => d.audio.recording === "unknown")}`;
   };
-  const { looks, on } = outsideCalls(phone);
+  const { open, looks, on, notRead: unread } = outsideCalls(phone);
+  // Between the calls' times, from the first look to the last.
+  let at = phone.dumps[0]?.from ?? 0;
+  const stretches: number[] = [];
+  for (const { from, to } of [...open, { from: moment(phone.dumps.at(-1)?.to ?? 0), to: moment(Infinity) }].toSorted((a, b) => a.from.from - b.from.from)) {
+    if (from.from > at) stretches.push(withoutLook(phone.dumps, at, from.from));
+    at = Math.max(at, to.to);
+  }
   return part([
     `7 after      10 to 15 s after: ${one("main")}; ${one("block")}`,
-    `  outside calls ${looks} looks, microphone on in ${on}`,
+    `  outside calls (before "connecting", or 5 s past "ended") ${looks} looks, microphone on in ${on}, not understood ${unread}, longest without a look ${sec(widest(stretches))} s`,
   ]);
 }
 
