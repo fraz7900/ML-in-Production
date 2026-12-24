@@ -262,3 +262,9 @@ Only one rule of P4 depends on it; P1 to P3 do not wait. Everything else in this
 - **Read:** the files named above, the contract, the create and accept rules of the server, the texts and tests named. **Tried:** only the two merges, without writing a branch.
 - A call that ends at its time gives `call.ended` with the reason `ended` (`calls/end.ts:30`), the same word as other ends by the server; hence the second condition in section 4.
 - **Not checked:** the accept beside others in the server's branch as far as it goes (I read its rules, not its tests), and the end-to-end script (S6d2), which did not exist yet.
+
+## 10. Decisions during the build (orchestrator, 2026-12-24, from the questions of P3's builder)
+1. **`unreadable` (a success that could not be read), then nothing in the list:** the usual ending, "No practice call this time. {name} may be busy.", never "not sent". Rule 4 stays for a lost connection.
+2. **The call slot has three values: `free`, `ringing`, `talking`.** A request closed during `talking` ends silently. Closed during `ringing`: the ending shows once the ring was declined or ran out; if A accepted the ring, silent. A yes waits in both for up to 10 s.
+3. **An accepted request found in the list while no id is known** counts as this phone's only if requester, person, language and sentence match, this run had not seen its id before the tap, and only one fits. Rest of the risk: A's other phone with the same three choices while this phone's reply was lost. Accepted.
+4. Reading the list after leaving without an id repeats like the cancel and gives up after 120 s. One join for each request.
