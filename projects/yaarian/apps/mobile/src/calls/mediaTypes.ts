@@ -36,6 +36,9 @@ export interface MediaRoom extends ConnectableRoom {
   readonly connected: boolean;
   disconnect(): Promise<void> | void;
   onDisconnected(listener: () => void): () => void;
+  /** Somebody else is in the room now, those who were there before we connected included. */
+  readonly hasPeer: boolean;
+  onPeerChange(listener: () => void): () => void;
   publishAudio(track: CaptureTrack): Promise<RoomPublication>;
   unpublish(publication: RoomPublication): Promise<void>;
 }

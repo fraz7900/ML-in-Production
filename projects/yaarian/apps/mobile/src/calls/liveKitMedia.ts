@@ -70,6 +70,7 @@ class RoomSession implements LiveKitJoin {
     private lease: AudioLease,
   ) {
     this.detach.push(room.onDisconnected(() => this.onRoomDisconnected()));
+    this.detach.push(room.onPeerChange(() => this.notify()));
   }
 
   markEntered(): void {
@@ -84,9 +85,11 @@ class RoomSession implements LiveKitJoin {
     const track = this.track;
     const publication = this.publication;
     const roomConnected = !this.released && !this.disconnected && !this.failed && this.room.connected;
-    if (publication === null || track === null) return { roomConnected, publication: null };
+    const peerPresent = this.room.hasPeer;
+    if (publication === null || track === null) return { roomConnected, peerPresent, publication: null };
     return {
       roomConnected,
+      peerPresent,
       publication: {
         present: true,
         audio: publication.kind === "audio",

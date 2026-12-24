@@ -24,7 +24,7 @@ import {
 } from "../test-support/callFakes";
 
 const DISCONNECTED: MediaState = { ...CONNECTED_STATE, roomConnected: false };
-const PENDING_PUBLICATION: MediaState = { roomConnected: true, publication: null };
+const PENDING_PUBLICATION: MediaState = { roomConnected: true, peerPresent: true, publication: null };
 const http = (status: number, code: RoomTokenError["code"] = "internal", retryAfterSeconds: number | null = null) =>
   new RoomTokenError("http", status, code, retryAfterSeconds);
 

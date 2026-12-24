@@ -4,7 +4,7 @@ test("724 disconnected handoff cleanup cannot retire a replacement ring", async 
   const h = makeHarness();
   await ringingOutgoing(h);
   h.controller.handleEvent(callEvent("call.accepted"));
-  const failed = h.media.handle({ roomConnected: false, publication: null });
+  const failed = h.media.handle({ roomConnected: false, peerPresent: true, publication: null });
   const release = failed.release;
   failed.release = () => {
     release();
