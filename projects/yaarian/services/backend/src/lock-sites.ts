@@ -716,8 +716,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
     }
   }
-  // S0-12 (T-041 S3a/S3b, D-292): over calls/, rooms/, safety/, consent/:
-  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
+  // S0-12 (T-041 S3a/S3b, D-292, S6c1): over calls/, rooms/, safety/, consent/, talk/:
+  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS and, for an accepted request, in calls/practice-start.ts
+  // startPracticeCall; always with ON CONFLICT DO NOTHING.
   // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
   // Every such UPDATE of a statement is judged by what follows it, up to the next one or the bracket that closes the CTE around
   // it, whichever comes first.
@@ -726,7 +727,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // as another escape (`\x09`, `\u0009`), the words `UPDATE calls SET` inside an SQL value, which end the statement there, and
   // an E-string with an escaped apostrophe (`E'it\\'s)'`), whose bracket counts as SQL (F-T-041-1721).
   if (!legacyFixture) {
-    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
+    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent|talk)\//.test(segment.file));
+    const mayInsert = new Set(["calls/routes.ts POST /V1/CALLS", "calls/practice-start.ts startPracticeCall"]);
     const hasStatePredicate = (text: string) => {
       const where = text.split(/\bRETURNING\b/i)[0]!.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
       return where.length > 0 && /\bstate\b/i.test(where) && !/\bstate\s*<>\s*'ringing'\s+OR\b/i.test(where);
@@ -735,7 +737,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const segment of scope) {
       for (const { text: norm } of sqlStatements(stripComments(segment.text), stripSqlComments)) {
         if (/\bINSERT\s+INTO\s+(?:\w+\.)?calls\b/i.test(norm)) {
-          if (segment.file !== "calls/routes.ts" || segment.name !== "POST /V1/CALLS") {
+          if (!mayInsert.has(`${segment.file} ${segment.name}`)) {
             out.push(violation("S0-12a INSERT INTO calls outside POST /V1/CALLS", segment, norm.slice(0, 100)));
           } else if (!/\bON\s+CONFLICT\s+DO\s+NOTHING\b/i.test(norm)) {
             out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));

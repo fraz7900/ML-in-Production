@@ -6,10 +6,12 @@ import type { PoolClient } from "pg";
 import { Admission, requestSignal } from "../admission.js";
 import { deadlineAfter, remainingMs } from "../auth/deadline.js";
 import { requestSession } from "../auth/routes.js";
+import { callReply } from "../calls/routes.js";
 import { lockPairKeys, lockTalkKeys, one, snapshot, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
+import { acceptRequest } from "./accept.js";
 import { endTalkRequest } from "./end.js";
 import { decide, readFacts, type Ask, type Decision } from "./facts.js";
 import { talkUpdated, talkView, type TalkRow } from "./view.js";
@@ -18,9 +20,6 @@ import { talkUpdated, talkView, type TalkRow } from "./view.js";
 // wait without one, and for each the whole, from the wait for a place to the COMMIT, has this much time.
 const CREATE_PLACES = 3;
 const CREATE_BUDGET_MS = 2_000;
-
-// `accept` is not an action yet (S6c1): like any unknown word it is a 400, before anything about a request is read.
-const EndAction = TalkRequestAction.extend({ action: TalkRequestAction.shape.action.extract(["decline", "cancel"]) });
 
 type Refusal = Extract<Decision, { kind: "refuse" }>;
 const STATUS: Partial<Record<Refusal["code"], number>> = {
@@ -95,13 +94,16 @@ export function registerTalk(app: FastifyInstance, services: Services): void {
     return reply.code(result.status).send(result.request);
   });
 
-  app.post("/v1/talk-requests/:id/actions", noStore, async (http) => {
+  app.post("/v1/talk-requests/:id/actions", noStore, async (http, reply) => {
     const session = await requestSession(pool, http);
     const id = param(http, "id", TalkRequestId);
-    const body = parse(EndAction, http.body);
-    requireSame(body.requestId, id);
+    const { requestId, action } = parse(TalkRequestAction, http.body);
+    requireSame(requestId, id);
     await rate.check("talkActions", session.accountId);
+    if (action === "accept") {
+      return callReply(pool, http, reply, session, await acceptRequest(services, id, session));
+    }
     return change(pool, (db, deliver) => endTalkRequest(db, deliver, services,
-      { id, action: body.action, me: session.accountId, tokenHash: session.tokenHash }));
+      { id, action, me: session.accountId, tokenHash: session.tokenHash }));
   });
 }

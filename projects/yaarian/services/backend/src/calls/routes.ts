@@ -80,7 +80,7 @@ export function callView(row: CallRow, language?: TalkCallView["language"]): Cal
 }
 
 /** A REST call reply for one authenticated requester: `Call`, `CallView` (`Call-View: 2`), or `TalkCallView`. */
-async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
+export async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
   reply.header("cache-control", "private, no-store").header("vary", CALL_VIEW_HEADER);
   if (row.kind === "friend") return withMarker(callView(row), row, session, wantsCallView(request));
   if (row.kind !== "practice") throw new HttpError(404, "not_found");
@@ -291,7 +291,7 @@ export async function sendRoomProvisioning(services: Services, call: CallRow, at
   });
 }
 
-async function prepareRoom(services: Services, id: string): Promise<CallRow> {
+export async function prepareRoom(services: Services, id: string): Promise<CallRow> {
   const reservation = await change(services.pool, async (db, deliver) => {
     const { call, now } = await lockCall(db, id);
     const fresh = await expireCall(db, services, deliver, call, now);
