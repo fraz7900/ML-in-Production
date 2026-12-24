@@ -90,7 +90,8 @@ describe("talk contracts", () => {
       expect(PracticeOwnState.parse({ state })).toEqual({ state });
       expect(PracticeOwnState.safeParse({ state, since: at(0) }).success).toBe(false);
     }
-    expect(PracticeOwnState.safeParse({ state: "restricted" }).success).toBe(false);
+    // A fourth word could tell a barred person more than `practice_off` does (D-407).
+    expect(PracticeOwnState.shape.state.options).toEqual(["ready", "practice_off", "email_not_confirmed"]);
     expect(PracticeOwnState.safeParse({}).success).toBe(false);
   });
 
@@ -219,6 +220,19 @@ describe("callEligibility", () => {
     }
     expect(() => callEligibility({ kind: "practice", stage, facts: { ...good, areFriends: true } })).toThrow();
     expect(() => callEligibility({ kind: "practice", stage, facts: undefined })).toThrow();
+  });
+
+  it.each(["request", "accept"])("practice %s: when everything is wrong, the reasons come in the order of the list", (stage) => {
+    const { good, reasons } = practice[stage]!;
+    const order = [
+      "actorIsRecipient", "requestPending", "requestExpired", "requestBindingValid", ...Object.keys(pair), "otherReachable",
+      "languageShared", "withinLimits", "eitherInLiveCall",
+    ].filter((fact) => fact in good);
+    expect([...order].sort()).toEqual(Object.keys(good).sort());
+    for (const [index, fact] of order.entries()) {
+      const facts = Object.fromEntries(Object.entries(good).map(([name, value]) => [name, order.indexOf(name) < index ? value : !value]));
+      expect([fact, callEligibility({ kind: "practice", stage, facts })]).toEqual([fact, { eligible: false, reason: reasons[fact] }]);
+    }
   });
 
   it("names who is asking before it names anything about the pair", () => {

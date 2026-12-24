@@ -82,9 +82,9 @@ export const TalkRefusalCode = z.enum(["not_available", "email_not_confirmed", "
 export type TalkRefusalCode = z.infer<typeof TalkRefusalCode>;
 
 /**
- * `GET /v1/me/practice`: whether anything about ME stands against asking and being asked; the first reason that holds. It says
- * nothing about other people. A person without a saved profile also reads `ready`: the app leads through the profile first,
- * and asking without one is a 400.
+ * `GET /v1/me/practice`: whether practice calls are open to me: not switched off, not barred, my email confirmed; else the first
+ * of these reasons. `ready` does not say that somebody can reach me now: a missing profile (asking is then a 400), receiving
+ * switched off, quiet hours, a live call and the daily limits are not in it. It says nothing about other people.
  */
 export const PracticeOwnState = z.strictObject({ state: z.enum(["ready", "practice_off", "email_not_confirmed"]) });
 export type PracticeOwnState = z.infer<typeof PracticeOwnState>;
@@ -177,16 +177,18 @@ export function talkRequestBindsCall(request: BoundRequest, call: BoundCall): bo
  * call) by itself first, and never turns these reasons into a reply. The same goes for `eitherInLiveCall` below: a busy
  * partner stays hidden.
  *
- * Facts are plain records with their own fields. Two people are kept apart only by a block, a restriction, or the limit on
- * requests to one person (`withinLimits`). There is no other exclusion of a pair yet; one that is added later (say "not this
- * person again") gets its own fact here, and strict facts then make every caller supply it.
+ * Facts are plain records with their own fields. Two people are kept apart only by a block, a restriction, the limit on
+ * requests to one person (`withinLimits`), or because one cannot see the other's profile (`otherReachable`). There is no
+ * other exclusion of a pair yet; one that is added later (say "not this person again") gets its own fact here, and strict
+ * facts then make every caller supply it.
  */
 const practicePairFacts = {
   /** The server's switch for this kind of call. */
   kindEnabled: z.boolean(),
   /**
    * Either account has blocked the other. At the request stage also: the recipient has blocked a closed account of the
-   * requester's line (T-048). Not at accept and later.
+   * requester's line (T-048), but not when the two are friends or both see a pending friend request: there an old block
+   * does not count today either, and the profile stays visible. Not at accept and later.
    */
   blockedEitherWay: z.boolean(),
   /** Either account's status is anything but active. */
@@ -399,9 +401,10 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
  * the database that this version does not know is refused, never treated as a friend call. Wrong or missing facts throw.
  *
  * It decides on facts only. The server's own duties (PROJECT.md, D-250):
- * - read all facts in one statement, after its last lock wait; the one exception is the INSERT of a call, which can still wait:
- *   for a practice call the server then reads the facts about the two people once more before it commits (a friend's call is
- *   checked again before each event and push, see `friendDecision`);
+ * - read all facts in one statement, after its last lock wait; the one exception is the INSERT of a call, which can still wait.
+ *   For a practice call the server then reads once more what may have changed meanwhile (the two people, the recipient's
+ *   sign-in, the switch, other calls) and rolls everything back if one of them no longer holds. A friend's call is checked
+ *   again before the ring's event and its VoIP push (see `friendDecision`);
  * - END a live call on a block, a suspension, a closed account, a missing adult declaration, a restriction, switching the
  *   kind off, its `endsAt`, and when its kind is one this version does not know. Refusing the next token or join is not
  *   enough, because LiveKit keeps connected people connected (D-004). An email that is no longer confirmed refuses the next
