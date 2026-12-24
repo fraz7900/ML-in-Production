@@ -6111,3 +6111,4 @@ six are the recommended options"). The operator's message, quoted:
 - ONE narrow pass by the author 9767cce4 (brief T-039/s4-4d2-table-fix2-brief.md): the marks of the table come from the hint's rules instead of a second search; the hint gets stricter in the cases where it was too kind (1823, 1824, 1825, 1826, 1829). That changes how the hint and the table read a run, not the rules of D-450 themselves. The hint stays only a hint: the two readers judge.
 - New for a good run: End is tapped on ONE phone only, and there are exactly two connected calls. The guide for the measured test says so.
 - Then a fresh Opus (F-T-039-1881 to 1900) and a fresh Astra (1681 to 1700) as readers. An open MAJOR after that goes to the user.
+- Correction of the time: D-459 was written at 03:08 EST, not 03:25.
