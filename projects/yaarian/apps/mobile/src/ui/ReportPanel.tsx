@@ -29,13 +29,14 @@ export interface SafetyTarget {
   callId?: CallId;
 }
 
-/** One line of the panel; `failed` is the request whose failure it says. */
+/** One line of the panel; `failed` is the request whose failure it says, `attempt` which report that was (0 else). */
 interface Line {
   text: string | null;
   failed: string | null;
+  attempt: number;
 }
 type Lines = Readonly<Record<SafetyRequest["kind"], Line>>;
-const NO_LINE: Line = { text: null, failed: null };
+const NO_LINE: Line = { text: null, failed: null, attempt: 0 };
 const NO_LINES: Lines = { block: NO_LINE, report: NO_LINE };
 
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
@@ -63,7 +64,6 @@ export function SafetyPanel({
   name = null,
   outbox = null,
   blockFailureSeen,
-  shownOnCall,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -80,8 +80,6 @@ export function SafetyPanel({
   outbox?: SafetyOutbox | null;
   /** Given where the caller itself decides whether a failed Block is seen (a call, whose screen changes as it stops). */
   blockFailureSeen?: () => boolean;
-  /** On a call: whether the ended call is saying the failed Block now. */
-  shownOnCall?: () => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -98,15 +96,14 @@ export function SafetyPanel({
   };
   /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
   const covered = useContext(CoveredContext);
-  const say = (request: SafetyRequest, text: string, failure = false) => {
-    const changed = latest.current[request.kind].text !== text;
-    put(request.kind, { text, failed: failure ? keyOf(request) : null });
-    // Only the place in front speaks (F-T-033-721). A failed Block on a call took its panel away: the ended call shows
-    // it, and it is announced by hand on both platforms (725).
-    const aloud =
-      failure && request.kind === "block" && shownOnCall !== undefined
-        ? shownOnCall()
-        : Platform.OS === "ios" && !covered() && shownFor(personOf(request));
+  const say = (request: SafetyRequest, text: string, failure = false, attempt = 0) => {
+    const held = latest.current[request.kind];
+    const changed = held.text !== text;
+    // The line stays with the latest attempt that failed, whichever answer came last (F-T-033-783).
+    const failed = failure ? { failed: keyOf(request), attempt } : { failed: null, attempt: 0 };
+    put(request.kind, failure && held.attempt > attempt ? { ...held, text } : { text, ...failed });
+    // Only the place in front speaks (F-T-033-721).
+    const aloud = Platform.OS === "ios" && !covered() && shownFor(personOf(request));
     // A warning interrupts, except another warning; anything else waits its turn (722).
     const queue = !failure || latest.current[request.kind === "block" ? "report" : "block"].failed !== null;
     if (changed && aloud) AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue });
@@ -138,12 +135,13 @@ export function SafetyPanel({
    * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
    * now is told; a call (`blockFailureSeen`) has nothing to leave.
    */
-  const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
+  const succeeded = (request: SafetyRequest, attempt: number, done: string, after?: () => void) => {
     const seen = shownFor(personOf(request));
     outbox?.sent(request, !seen && blockFailureSeen === undefined);
-    // Another report's failure keeps its line, and the form stays: that one is still unsent (F-T-033-723).
-    const unsent = latest.current[request.kind].failed;
-    if (unsent !== null && unsent !== keyOf(request)) return;
+    // A later report's failure keeps its line, and the form stays: that one is still unsent (F-T-033-723). An earlier
+    // one does not; the outbox still holds it and tells it when this screen goes away (783).
+    const unsent = latest.current[request.kind];
+    if (unsent.failed !== null && unsent.failed !== keyOf(request) && unsent.attempt > attempt) return;
     say(request, done);
     if (seen) after?.();
   };
@@ -174,12 +172,12 @@ export function SafetyPanel({
         return;
       }
       if (!accepted) {
-        say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
+        say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true, attempt);
         unread(request, since);
         return;
       }
     }
-    succeeded(request, done, after);
+    succeeded(request, attempt, done, after);
   };
 
   const blockThroughController = async (block: BlockPeer) => {
@@ -192,7 +190,7 @@ export function SafetyPanel({
       unread(request, since);
       return;
     }
-    succeeded(request, "Blocked.", onBlocked);
+    succeeded(request, 0, "Blocked.", onBlocked);
   };
 
   const submitReport = () => {
@@ -240,8 +238,7 @@ export function SafetyPanel({
           <Button label="Send report" disabled={category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
-      {/* A call's failed Block is announced by hand: a live region would have Android read it twice (725). */}
-      <Notice text={lines.block.text} live={shownOnCall === undefined || lines.block.failed === null} />
+      <Notice text={lines.block.text} live />
       <Notice text={lines.report.text} live />
     </View>
   );

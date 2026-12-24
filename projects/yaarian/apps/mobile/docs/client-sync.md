@@ -29,9 +29,10 @@ is held by the scope: the ended call says it, also after the screen is built aga
 call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
 taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
 
-Only the place in front speaks to a screen reader (F-T-033-721): while the call's screen is up, what lies under it
-(`ui/Underneath.tsx`) is silent and hidden, and what it wrote meanwhile is not announced later. Anything new that can lie
-over a screen needs the same.
+Only the place in front speaks to a screen reader (F-T-033-721): while the call's screen is up, the open chat or the
+content of the tabs under it (`ui/Underneath.tsx`) is silent and hidden, and what it wrote meanwhile is not announced
+later. The row of tabs, the storage warning and the update notice are not wrapped, so Android's screen reader may still
+find them (F-T-033-784). Anything new that can lie over a screen needs the same.
 
 `ApiClient.block` and `ApiClient.report`, and no other request, are waited for `SAFETY_ANSWER_LIMIT_MS` (30 s); then
 they fail like a lost connection, the request runs on, and a later success is told through `ApiClient.lateSuccess`

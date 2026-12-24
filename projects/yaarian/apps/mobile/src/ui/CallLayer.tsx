@@ -7,7 +7,7 @@ import { watchForeground, type AppStateLike } from "../calls/refreshTriggers";
 import { createSnapshotStore } from "../calls/snapshotStore";
 import type { ApiClient } from "../api/client";
 import type { SessionScope } from "../sync/sessionScope";
-import { callOverlayModel, overlayShown, runCallAction } from "../viewmodel/callUi";
+import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
 import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
@@ -74,7 +74,6 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         name={peerHandle}
         outbox={outbox}
         blockFailureSeen={alwaysSeen}
-        shownOnCall={() => (outbox?.getSaidOnCall() ?? null) !== null && overlayShown(runtime.controller.snapshot())}
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
