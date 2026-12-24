@@ -8,7 +8,7 @@ import { createSnapshotStore } from "../calls/snapshotStore";
 import type { ApiClient } from "../api/client";
 import type { SessionScope } from "../sync/sessionScope";
 import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
-import { UNKNOWN_FRIEND } from "../viewmodel/peerLabel";
+import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
 import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
@@ -43,7 +43,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
 
   /** F-T-041-822, 1041: the runtime keeps the handle until the call screen closes, also for a screen built anew. */
   const peerHandle = runtime.peerName(snapshot, friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle);
-  const peerLabel = peerHandle ?? UNKNOWN_FRIEND;
+  const peerLabel = peerHandle ?? (snapshot.practice === undefined ? UNKNOWN_FRIEND : UNKNOWN_PERSON);
   const blockFailed = saidOnCall !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
   const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
   if (model === null) return notices;

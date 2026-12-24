@@ -36,8 +36,30 @@ export interface CallControllerDeps {
 export interface PracticeJoin {
   call: PracticeCallView["call"];
   request: { id: string; requester: string; recipient: string };
-  /** Told at most once: the call is over and this phone never joined it. No call screen says anything then. */
-  onOver: () => void;
+  /** The name to show for the other person; null if none could be read. */
+  peerName: string | null;
+  /**
+   * After `joinPractice` returned true, exactly one of these two is called, once (also before it returns): the room is
+   * connected, or this join is finished and never was. After `onOver` the caller sends no End: any owed one was sent.
+   * `blocked` means a block ended it, and the caller shows no text of its own.
+   */
+  onConnected: () => void;
+  onOver: (blocked: boolean) => void;
+}
+
+/** A practice slot's facts, and the one word of its join: whichever of the two comes first. */
+function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin) {
+  let told = false;
+  const once = (say: () => void): void => {
+    if (told) return;
+    told = true;
+    say();
+  };
+  return {
+    facts: { createdAt: call.createdAt, endsAt: call.endsAt, peerName },
+    connected: () => once(onConnected),
+    over: (blocked: boolean) => once(() => onOver(blocked)),
+  };
 }
 
 /**
@@ -68,7 +90,7 @@ interface Slot extends CallIdentity {
   intent: AcceptIntent | null;
   reads: CallReads | CallReads<PracticeCallView> | null;
   /** Null for a friend call. */
-  practice: Pick<PracticeJoin, "onOver"> | null;
+  practice: ReturnType<typeof practiceSlot> | null;
   early: EarlyEvents | null;
   /** F-T-015-702: set when the early-event buffer overflowed: no join until a fresh GET after binding was applied. */
   verifyPending: boolean;
@@ -132,6 +154,7 @@ export class CallController {
       peerId: slot.peerId,
       friendshipId: slot.friendshipId,
       endedReason: slot.endedReason,
+      ...(slot.practice === null ? {} : { practice: slot.practice.facts }),
       overlay: !(slot.phase === "ended" && slot.endedReason === "expired"),
       ringExpiresAtMs: slot.phase === "outgoingStarting" ? null : slot.deadlineMs,
       connected: slot.phase === "active" && this.mediaConnected(slot.media),
@@ -189,13 +212,14 @@ export class CallController {
    * Joins an accepted practice call: a slot directly in `joining`. False: no slot was made (another call holds it, the
    * call is not the request's, or it is over, which `onOver` is told) and no ring was declined.
    */
-  joinPractice({ call, request, onOver }: PracticeJoin): boolean {
+  joinPractice(join: PracticeJoin): boolean {
+    const { call, request } = join;
     const { selfId } = this.deps;
     const identity = { callId: call.id, callerId: request.requester, calleeId: request.recipient, friendshipId: null, requestId: request.id };
     const mine = request.requester === selfId || request.recipient === selfId;
     if (this.destroyed || this.deps.practiceApi === undefined || !mine || !matchesPracticeIdentity(call, identity)) return false;
     if (call.state === "ended") {
-      onOver();
+      join.onOver(false);
       return false;
     }
     this.checkDeadlines();
@@ -204,7 +228,7 @@ export class CallController {
     if (this.slot !== null) return false; // a subscriber took it meanwhile
     const role: CallRole = request.requester === selfId ? "caller" : "callee";
     const peerId = role === "caller" ? request.recipient : request.requester;
-    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs: null, ringEndMs: null, practice: { onOver } });
+    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs: null, ringEndMs: null, practice: practiceSlot(join) });
     const joining = this.move({}, base);
     if (joining !== null) this.connect(joining);
     return true;
@@ -218,9 +242,9 @@ export class CallController {
     const { phase } = slot;
     if (phase === "outgoingStarting") return this.retire("cancelled");
     const action = phase === "outgoingRinging" ? (slot.acceptedObserved ? "end" : "cancel") : phase === "incomingRinging" || phase === "accepting" ? "decline" : "end";
-    this.retire(action === "cancel" ? "cancelled" : action === "decline" ? "declined" : "hangup");
     const correctable = action === "cancel" || (action === "decline" && slot.intent !== null);
-    this.dispatchAction(slot.callId, action, correctable ? slot : undefined, slot.practice !== null);
+    const send = (): void => this.dispatchAction(slot.callId, action, correctable ? slot : undefined, slot.practice !== null);
+    this.retire(action === "cancel" ? "cancelled" : action === "decline" ? "declined" : "hangup", false, send);
   }
 
   dismiss(gen: number): void {
@@ -395,7 +419,6 @@ export class CallController {
   private endedByServer(slot: Slot, reason: EndedReason): void {
     if (!unjoinedPractice(slot)) return this.retire(this.remoteEndReason(slot, reason));
     this.retire(reason, true);
-    slot.practice?.onOver();
   }
 
   private acceptedWhileAccepting(slot: Slot, view: CallView): void {
@@ -457,7 +480,7 @@ export class CallController {
     const active = this.move({ phase: "active" });
     if (active === null) return;
     this.detachMedia = join.subscribe(() => this.onMediaChange(active));
-    if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
+    if (!this.safeState(join)?.roomConnected) this.failLocally(joining, "connection_error"); // a disconnect during the handoff
     else if (this.isCurrent(active) && this.readPeer()) this.emit(); // they came or went during the handoff
     if (!this.isCurrent(active)) return;
     try {
@@ -465,6 +488,7 @@ export class CallController {
     } catch {
       // The media adapter owns its own failure handling; it reports a failed capture as a disconnect.
     }
+    joining.practice?.connected(); // last, so that a caller that ends the call here finds it whole
   }
 
   /** The room, publication, mute or track state changed: a disconnect retires the call, anything else refreshes `connected`. */
@@ -520,8 +544,8 @@ export class CallController {
   }
 
   private failLocally(slot: Slot, reason: EndedReason): void {
-    this.retire(reason);
-    this.dispatchAction(slot.callId, "end", undefined, slot.practice !== null);
+    const end = (): void => this.dispatchAction(slot.callId, "end", undefined, slot.practice !== null);
+    this.retire(reason, unjoinedPractice(slot), end);
   }
 
   private safeState(media: MediaJoin | null) {
@@ -541,7 +565,7 @@ export class CallController {
    * Synchronous local teardown. The slot is invalidated (`gen` bumped, ended slot installed, dispatch refused to stale
    * callers) BEFORE anything that can call back: timers, the abort signal, the media release and subscribers.
    */
-  private retire(reason: EndedReason, drop = false): void {
+  private retire(reason: EndedReason, drop = false, send: () => void = noop): void {
     const slot = this.slot;
     if (!isLive(slot)) return;
     if (slot.callId !== null && slot.ringEndMs !== null) this.remember(this.retired, slot.callId, slot.ringEndMs);
@@ -557,6 +581,8 @@ export class CallController {
     slot.abort.abort();
     slot.reads?.close();
     this.emit();
+    send(); // the End goes out before the word
+    slot.practice?.over(reason === "blocked"); // every teardown ends here; ignored once `connected` was told
   }
 
   /**

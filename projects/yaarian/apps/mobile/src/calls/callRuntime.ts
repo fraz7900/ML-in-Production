@@ -88,7 +88,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   let closed = false;
   let keptPeer: PeerLabel | null = null;
   const keepPeer = (snapshot: CallSnapshot, found?: string): void => {
-    keptPeer = nextPeerLabel(keptPeer, snapshot.peerId, found, overlayShown(snapshot));
+    keptPeer = nextPeerLabel(keptPeer, snapshot.peerId, found ?? snapshot.practice?.peerName ?? undefined, overlayShown(snapshot));
   };
   const unwatchPeer = controller.subscribe((snapshot) => keepPeer(snapshot)); // the call ends while no screen draws it
 

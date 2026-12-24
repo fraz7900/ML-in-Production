@@ -36,7 +36,9 @@ function world() {
     blockPeer: () => Promise.reject(new Error("no answer")),
   });
   const over = jest.fn();
-  const join = (changes: Partial<PracticeJoin> = {}) => controller.joinPractice({ call: CALL, request: REQUEST, onOver: over, ...changes });
+  const connected = jest.fn();
+  const join = (changes: Partial<PracticeJoin> = {}) =>
+    controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: connected, onOver: over, ...changes });
   /** The media adapter's part: ask for the token, fail the join with what the provider fails with. */
   const askToken = () => {
     const current = media.joins.at(-1)!;
@@ -48,7 +50,7 @@ function world() {
     await settle();
   };
   const phase = () => controller.snapshot().phase;
-  return { clock, api, media, controller, reads, ends, over, join, askToken, active, phase };
+  return { clock, api, media, controller, reads, ends, over, connected, join, askToken, active, phase };
 }
 
 describe("which call is joined", () => {
@@ -170,12 +172,12 @@ describe("the call ends before this phone joined", () => {
     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "mismatch" });
   });
 
-  it("a block from elsewhere closes it with no screen and no word", () => {
+  it("a block from elsewhere closes it with no screen", () => {
     const t = world();
     t.join();
     t.controller.handleEvent(blockEvent(FRIEND));
     expect(t.phase()).toBe("idle");
-    expect(t.over).not.toHaveBeenCalled();
+    expect(t.over).toHaveBeenCalledWith(true);
   });
 
   it("Block pressed on the Connecting screen leaves the screen, so that a failure is said", async () => {
@@ -183,6 +185,88 @@ describe("the call ends before this phone joined", () => {
     t.join();
     await expect(t.controller.blockPeer(FRIEND)).resolves.toBe("failed");
     expect(t.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked", overlay: true });
+  });
+});
+
+type World = ReturnType<typeof world>;
+const down = { ...CONNECTED_STATE, roomConnected: false };
+const failToken = async (t: World, status: number) => {
+  t.askToken();
+  for (const wait of [1000, 2000, 4000, 0]) {
+    t.api.tokenRequests.at(-1)!.reject(new RoomTokenError(status === 0 ? "network" : "http", status, "internal", null));
+    await settle();
+    await elapse(t.clock, wait);
+  }
+};
+const resolveRoom = async (t: World, handle = t.media.handle(CONNECTED_STATE)) => {
+  t.media.joins[0]!.resolve(handle);
+  await settle();
+};
+
+describe("one word for each join that was taken: connected, or over", () => {
+  /** How it comes about, the Ends the controller sends, whether it was a block, and whether a call screen stays. */
+  const ways: [string, (t: World) => unknown, number, boolean, string][] = [
+    ["the token is refused", (t) => (t.askToken(), t.api.tokenRequests[0]!.reject(notAccepted())), 0, false, "idle"],
+    ["503 four times", (t) => failToken(t, 503), 1, false, "idle"],
+    ["no network", (t) => failToken(t, 0), 1, false, "idle"],
+    ["the room cannot be joined", (t) => t.media.joins[0]!.reject(new Error("native")), 1, false, "idle"],
+    ["the room is not connected", (t) => resolveRoom(t, t.media.handle(down)), 1, false, "idle"],
+    ["the room is lost at the handoff", (t) => {
+      const handle = t.media.handle(CONNECTED_STATE);
+      t.controller.subscribe((shown) => (shown.phase === "active" ? handle.setSilently(down) : undefined));
+      return resolveRoom(t, handle);
+    }, 1, false, "idle"],
+    ["the server ends it", (t) => t.controller.handleEvent(endedEvent()), 0, false, "idle"],
+    ["a read says ended", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, state: "ended" }))), 0, false, "idle"],
+    ["a read shows another request's call", (t) => (t.controller.refresh(), t.reads[0]!.resolve(view({ ...CALL, requestId: "other" as never }))), 0, false, "ended"],
+    ["End call is tapped", (t) => t.controller.hangUp(t.controller.snapshot().gen, CALL_ID), 1, false, "ended"],
+    ["Block is pressed", (t) => t.controller.blockPeer(FRIEND), 0, true, "ended"],
+    ["a block from elsewhere", (t) => t.controller.handleEvent(blockEvent(FRIEND)), 0, true, "idle"],
+    ["sign-out", (t) => t.controller.destroy(), 0, false, "idle"],
+  ];
+
+  it.each(ways)("%s: over, once", async (_name, way, ends, blocked, phase) => {
+    const t = world();
+    t.join();
+    await way(t);
+    await settle();
+    expect(t.over.mock.calls).toEqual([[blocked]]);
+    expect(t.ends).toHaveLength(ends);
+    expect(t.phase()).toBe(phase);
+    t.controller.handleEvent(endedEvent());
+    t.controller.handleEvent(blockEvent(FRIEND));
+    t.controller.destroy();
+    expect(t.over).toHaveBeenCalledTimes(1);
+    expect(t.connected).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the server ends it", (t: World) => t.controller.handleEvent(endedEvent())],
+    ["sign-out", (t: World) => t.controller.destroy()],
+  ])("connected, once, and %s later adds no second word", async (_name, later) => {
+    const t = world();
+    await t.active();
+    expect(t.connected).toHaveBeenCalledTimes(1);
+    later(t);
+    expect(t.connected).toHaveBeenCalledTimes(1);
+    expect(t.over).not.toHaveBeenCalled();
+  });
+
+  it("the End is already sent when over is heard", async () => {
+    const t = world();
+    let sent = -1;
+    t.join({ onOver: () => (sent = t.ends.length) });
+    await resolveRoom(t, t.media.handle(down));
+    expect(sent).toBe(1);
+  });
+
+  it("a slot that was not taken says nothing", () => {
+    const t = world();
+    t.join();
+    const over = jest.fn();
+    expect(t.join({ onOver: over })).toBe(false);
+    t.controller.destroy();
+    expect(over).not.toHaveBeenCalled();
   });
 });
 
@@ -221,7 +305,7 @@ describe("after joining, as for a friend call", () => {
     const clock = new FakeClock();
     const native = createUnavailableNative({ guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, createRoom: () => ({}) as never });
     const runtime = callRuntimeFor(scope, { selfId: ME, environment: "test", native, now: clock.now, setTimer: clock.setTimer })!;
-    expect(runtime.controller.joinPractice({ call: CALL, request: REQUEST, onOver: jest.fn() })).toBe(true);
+    expect(runtime.controller.joinPractice({ call: CALL, request: REQUEST, peerName: null, onConnected: jest.fn(), onOver: jest.fn() })).toBe(true);
     let done = false;
     void runtime.finish().then(() => (done = true));
     await settle();
