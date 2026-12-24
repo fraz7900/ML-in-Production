@@ -307,7 +307,7 @@ commit + (⌈i/k⌉ − 1) × `T_close` + W and its removal done by commit + ⌈
 is the wait for slots held by scan cleanups (0 when no SQL edit is being swept). The last room is i = N.
 - Healthy LiveKit, which the §6 5 s bound assumes: the last room is removed by commit + 5 s while ⌈N/k⌉ × `T_close`
   + W ≤ 5 s. With local LiveKit (`T_close` well under 1 s) that covers any realistic N; with the B2 injected delay of
-  600 ms per RPC round (`T_close` = 1.8 s, W = 0) it covers N ≤ 8. Tests state N (A3b: 6; A4e: 6; B2: 5, so the
+  600 ms per RPC round (`T_close` = 1.8 s, W = 0) it covers N ≤ 8. Tests state N (A3b: 1; A4e: 6; B2: 5, so the
   last room is in the second wave).
 - Outage: the 204 returns after (⌈N/k⌉ + 1) × 8 s at most; the README's `curl` uses `--max-time 60` (N ≤ 24) and a
   timeout changes nothing (the commit stands; the rows are retried).
@@ -319,6 +319,9 @@ friend's app leaves on `call.ended` or on its next `GET /v1/calls/:id` re-read (
 and no re-read happens, the friend keeps hearing a suspended account until LiveKit recovers.
 
 ## 6. Acceptance tests
+
+A person has at most one live call (migration 027), which is newer than this list. A3, A3b and A4c are restated for it.
+A set-up elsewhere in this document that puts one person into several live calls (A4e, A7, B2) cannot be stored as written.
 
 Bounds: "at once" means the end is in the **same commit** as the transition (bound 0, proven by A1c and A3c), the
 end event reaches every still-authorised connected test session ≤ 1 s after the response (both participants', except
@@ -342,14 +345,14 @@ response resolves (only the request's own post-commit can have run `close()`). N
   deadline, run `expireRingingCalls`: it skips the row; release: the helper expires it (step 2), one `call.expired`,
   one missed-call push, no decline or cancel. (2) Pause the worker after its UPDATE, before commit; start the
   withdrawal; release the worker: the consent delete commits, one expiry, one `room_cleanup` row, no decline or cancel.
-- A3 Admin route `suspended` and separately `banned`, B in an accepted call with A and rung by C: both calls end as
-  B's act (D-379), the call with A `ended` and C's ring `declined`; A gets `call.ended`, C `call.declined`; B's sockets
-  close without them (§4); A's and C's tokens → `not_accepted`. Reactivation (`active`) ends nothing.
-- A3b The shipped entry point (the admin route on its listener, with the bearer token), maintenance and scan off, N = 6
-  (B in five accepted calls and rung by a sixth friend): all six calls are `ended` and all six rooms, the last
-  included, are in `roomsDeleted` when it returns 204; no scan pass ran. With the test `Media` delaying `close()` by
-  1.8 s per call, the 204 arrives within ⌈6/4⌉ × 1.8 s + 1 s = 4.6 s (serial cleanup would need 10.8 s). Wrong,
-  missing or duplicated Authorization → 401, no change; unknown account → 404.
+- A3 Admin route `suspended` and separately `banned`, in two set-ups: B in an accepted call with A, and B rung by C.
+  The call ends as B's act (D-379): with A `ended`, and A gets `call.ended`; C's ring `declined`, and C gets
+  `call.declined`. B's sockets close without them (§4); the other person's token → `not_accepted`. Reactivation
+  (`active`) ends nothing.
+- A3b The shipped entry point (the admin route on its listener, with the bearer token), maintenance and scan off, B in
+  one accepted call: it is `ended` and its room is in `roomsDeleted` when the route returns 204; no scan pass ran. With
+  the test `Media` delaying `close()` by 1.8 s, the 204 arrives within 1.8 s + 1 s = 2.8 s. Wrong, missing or duplicated
+  Authorization → 401, no change; unknown account → 404.
 - A3d Admin trust boundary (T-025.3b, F-T-025-103; §1.4 list): the public app answers 404 to
   `POST /internal/admin/account-status` even with a valid token; staging and production without the admin config
   fail startup, a token under 32 characters fails config; two Authorization headers (checked on `rawHeaders`) → 401;
@@ -364,10 +367,10 @@ response resolves (only the request's own post-commit can have run `close()`). N
   second, ineligible call that shares **no** account with the held one, placed after it in scan order: the other call
   ends within one interval + one lock timeout + 0.5 s (2.5 s), the held one within one interval + 0.5 s of the release
   (F-T-025-101: the earlier 1.5 s depended on an unstated order).
-- A4c Shared-account holder (F-T-025-101): B in accepted calls A-B and B-C; a hook holds `lockCall(B-C)` for 2 s,
-  releases and retakes it at once, three times; insert a block of A against B by SQL (a consent delete alone ends
-  nothing, A4): A-B ends within one interval + 0.5 s of the last release (the bound depends on the holder pattern, §1.2),
-  and mint on A-B is refused throughout.
+- A4c Shared-account holder (F-T-025-101): B in an accepted call with A, and an ended call B-C; a hook holds
+  `lockCall(B-C)` for 2 s, releases and retakes it at once, three times; insert a block of A against B by SQL (a consent
+  delete alone ends nothing, A4): A-B ends within one interval + 0.5 s of the last release, and mint on A-B is refused
+  throughout. (`lockCall` takes the account keys shared, so this holder no longer delays A-B.)
 - A4d Rotation: 30 ineligible calls; a hook makes the first 25 in scan order throw on every pass: calls 26–30 end
   within two ticks.
 - A4e Bounded cleanup (F-T-025-202, T-025.1): the helper with an account scope over N = 6 live calls, test `Media`

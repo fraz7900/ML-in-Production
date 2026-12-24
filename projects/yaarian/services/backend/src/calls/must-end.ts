@@ -69,7 +69,9 @@ export function mustEndPasses(services: Services, stop: AbortSignal): () => Prom
   };
 }
 
-// Its own timer, never two passes at once, and no pass at startup.
+// Its own timer, never two passes at once, and no pass at startup. A database that stops answering in the middle of a
+// page keeps the pass going for the rest of it: each call left waits 2.5 s for a connection (POOL_CHECKOUT_TIMEOUT_MS),
+// and onFailure hears of it only when the pass ends (F-T-041-1382).
 export function startMustEnd(services: Services, onFailure: () => void): { close(): Promise<void> } {
   const closing = new AbortController();
   const pass = mustEndPasses(services, closing.signal);

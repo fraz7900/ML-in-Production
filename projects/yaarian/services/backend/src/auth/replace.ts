@@ -133,8 +133,8 @@ async function replaceAccount(tx: Attempt, input: Registration, old: Living): Pr
 }
 
 // The closed account's one live call ends as by its own hang-up, cancel or decline (D-364 (a)). No pair key: its account
-// key is held exclusive, and a pair's act on the call holds it shared. A writer that holds the row without a key (a room
-// repair, the ring sweep) is not waited for: the must-end loop ends that call.
+// key is held exclusive, and a pair's act on the call holds it shared. A writer that holds the row without a key is not
+// waited for: after a room repair the must-end loop ends the call, and the ring sweep ends it itself, as expired.
 async function endCallOf({ db, deliver, services }: Attempt, accountId: string): Promise<void> {
   const call = await one<CallRow>(db, `
     SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1) FOR UPDATE SKIP LOCKED
