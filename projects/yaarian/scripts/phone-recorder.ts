@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { readAudioDump } from "./phone-audio-dump.js";
 import { clockSample, narrowest } from "./phone-record-time.js";
 import {
-  FIRST_API_THAT_SAYS, appUid, newTrack, recordText, takeDump, takeLogLine, takeServerRead,
+  FIRST_API_THAT_SAYS, appUid, newTrack, recordText, takeDump, takeLogLine, takeServerRead, whyNotRead,
   type Reader, type Server, type Track,
 } from "./phone-record.js";
 import { APP_PACKAGE, PHONE_PORTS, hasReverseMapping, readReverseMappings, type ExecAdb, type PhoneInfo } from "./phone-test-phones.js";
@@ -52,6 +52,11 @@ const SAMPLE_EVERY_MS = 10_000;
 const SERVER_EVERY_MS = 2_000;
 const WRITE_EVERY_MS = 2_000;
 const CLOSE_LIMIT_MS = 2_000;
+/** A look at a phone that takes this long is of no use; its process is ended. */
+const LOOK_LIMIT_MS = 5_000;
+/** The looks at the clocks after Ctrl-C have this long in all; after the second figure the person is told. */
+const LAST_LOOK_MS = 5_000;
+const LAST_LOOK_SLOW_MS = 2_000;
 /** The person is told when no line of the app has come this long after it was opened, at the earliest after 5 s. */
 const SILENT_MS = 20_000;
 const SILENT_AT_LEAST_MS = 5_000;
@@ -73,7 +78,8 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const tracks = context.phones.map(newTrack);
   const server: Server = { reason: context.database ? "not read yet" : "the run's database is not known", lastRead: null, changes: [] };
   const adbArgs = (track: Track, ...args: string[]) => ["-s", track.phone.serial, ...args];
-  const run = (track: Track, ...args: string[]) => context.execAdb(adb, adbArgs(track, ...args));
+  const look: ExecAdb = (command, args, limitMs = LOOK_LIMIT_MS) => context.execAdb(command, args, limitMs);
+  const run = (track: Track, ...args: string[]) => look(adb, adbArgs(track, ...args));
   const pause = (ms: number) => deps.sleep(ms, signal);
 
   let failure: string | undefined;
@@ -90,15 +96,15 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
     }
   };
 
-  /** Of some answers the one with the smallest error. `last`: once more after Ctrl-C, when every line is read. */
-  const sampleClock = async (track: Track, tries: number, last = false) => {
+  /** Of some answers the one with the smallest error. `until`: once more after Ctrl-C, over by then. */
+  const sampleClock = async (track: Track, tries: number, until?: number) => {
     const got = [];
-    for (let i = 0; i < tries && (last || !signal.aborted); i++) {
+    for (let i = 0; i < tries && (until === undefined ? !signal.aborted : deps.now() < until); i++) {
       const sent = deps.now();
-      const res = await run(track, "shell", "date", "+%s.%N");
+      const res = await look(adb, adbArgs(track, "shell", "date", "+%s.%N"), until === undefined ? LOOK_LIMIT_MS : until - sent);
       const sample = res.ok ? clockSample(res.stdout, sent, deps.now()) : null;
       if (sample) got.push(sample);
-      else if (last) break;
+      else if (until !== undefined) break;
     }
     const best = narrowest(got);
     if (best) track.samples.push(best);
@@ -108,7 +114,7 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const missing = new Set<Track>();
   const checkPorts = async (track: Track) => {
     if (signal.aborted) return;
-    const mappings = await readReverseMappings(adb, track.phone.serial, context.execAdb);
+    const mappings = await readReverseMappings(adb, track.phone.serial, look);
     if (!mappings || signal.aborted) return;
     const all = PHONE_PORTS.every((port) => hasReverseMapping(mappings, port, port === 3000 ? Number(context.backendBase.port) : port));
     if (all) {
@@ -139,9 +145,11 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   const silent = async (track: Track) => {
     const due = (context.launched.get(track.phone.serial) ?? start) + SILENT_MS;
     await pause(Math.max(due - deps.now(), SILENT_AT_LEAST_MS));
-    if (!signal.aborted && track.lines.length === 0) {
-      say(`Phone ${track.phone.index}: no line of the app has come 20 s after it was opened. Tap Start on it; if you have, press Ctrl-C and start again.`);
-    }
+    if (signal.aborted || track.lines.length > 0) return;
+    const why = track.readers.length ? undefined : (whyNotRead(track) ?? "the phone does not answer");
+    say(why
+      ? `Phone ${track.phone.index}: nothing of its app is recorded yet, because ${why}. It is tried again; if this stays, press Ctrl-C and report it.`
+      : `Phone ${track.phone.index}: no line of the app has come 20 s after it was opened. Tap Start on it; if you have, press Ctrl-C and start again.`);
   };
 
   const present = async (track: Track) => (await run(track, "get-state")).ok;
@@ -254,7 +262,13 @@ export async function recordCall(context: RecordContext, deps: RecordDeps): Prom
   }
   context.signal.removeEventListener("abort", pressed);
   // Every line is read now: one more answer of each clock, so that the last lines have one after them.
-  await Promise.allSettled(tracks.map((track) => sampleClock(track, 3, true)));
+  const until = deps.now() + LAST_LOOK_MS;
+  const asked = new AbortController();
+  void deps.sleep(LAST_LOOK_SLOW_MS, asked.signal).then(() => {
+    if (!asked.signal.aborted) say("Still asking the phones for their time; a few seconds more ...");
+  });
+  await Promise.allSettled(tracks.map((track) => sampleClock(track, 3, until)));
+  asked.abort();
   write(end);
   say(failure
     ? `The record is NOT complete: its last write failed (${failure}). The file data/phone-runs/${name} is older, if it is there, and says "not finished".`

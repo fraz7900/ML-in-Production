@@ -51,7 +51,7 @@ describe("the processes of the recording", () => {
     const { execAdb } = defaults();
     const looks = [["shell", "dumpsys", "audio"], ["shell", "date", "+%s.%N"], ["get-state"], ["reverse", "--list"],
       ["shell", "pm", "list", "packages", "-U", "com.anonymous.yaarian"]];
-    const answers = await Promise.all(looks.map((look) => execAdb(adb, ["-s", "x", ...look])));
+    const answers = await Promise.all(looks.map((look) => execAdb(adb, ["-s", "x", ...look], 5_000)));
     assert.ok(answers.every((answer) => answer.timedOut));
   });
 

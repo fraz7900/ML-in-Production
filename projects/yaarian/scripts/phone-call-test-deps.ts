@@ -69,9 +69,6 @@ async function computeFileSha256(path: string): Promise<string> {
   return hash.digest("hex");
 }
 
-/** A look at the phone's sound state or clock that takes this long is of no use; its process is ended. */
-const LOOK_TIMEOUT_MS = 5_000;
-
 export function createDefaultDeps(defaults: {
   notePath: string;
   expectedApkSha256: string;
@@ -89,12 +86,9 @@ export function createDefaultDeps(defaults: {
     expectedApkSha256: defaults.expectedApkSha256,
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
-    execAdb: (adb, args) => {
-      const look = args[3] === "dumpsys" || args[4] === "+%s.%N" || args[2] === "get-state"
-        || (args[2] === "reverse" && args[3] === "--list") || (args[3] === "pm" && args.includes("-U"));
-      const limit = look ? Math.min(LOOK_TIMEOUT_MS, defaults.adbCallTimeoutMs) : defaults.adbCallTimeoutMs;
-      return defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : limit);
-    },
+    // Only the install gets the longer limit; a shorter one is for the caller to ask.
+    execAdb: (adb, args, limitMs = defaults.adbCallTimeoutMs) =>
+      defaultExecAdb(adb, args, args[2] === "install" ? ADB_INSTALL_TIMEOUT_MS : Math.min(limitMs, defaults.adbCallTimeoutMs)),
     execLiveKit: (cmd, signal, owner, onNotice) => execLiveKitScript(cmd, signal, undefined, undefined, owner, onNotice),
     checkPort: isPortInUse,
     runWithBackend: withBackend,

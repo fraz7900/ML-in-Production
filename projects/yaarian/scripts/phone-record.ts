@@ -66,6 +66,10 @@ export interface Recording {
 export const newTrack = (phone: PhoneInfo): Track =>
   ({ phone, uid: undefined, samples: [], lines: [], seen: new Set(), invalid: 0, dumps: [], portsLost: [], readers: [] });
 
+/** Why a phone's log cannot be read at all, as far as is known. */
+export const whyNotRead = ({ uid, samples }: Track) => uid === undefined ? "the app's user id on the phone is not known"
+  : samples.length === 0 ? "the phone's clock could not be read" : undefined;
+
 /** From the answer of `pm list packages -U`. */
 export const appUid = (listed: string) => {
   const uid = new RegExp(`^package:${APP_PACKAGE.replaceAll(".", "\\.")} uid:(\\d+)`, "m").exec(listed)?.[1];
@@ -128,8 +132,7 @@ export function recordText({ startWall, start, commit, proof, tracks, server, no
     const at = lineSpans(lines, samples);
     const widths = at.flatMap((of) => (of ? [of.to - of.from] : []));
     const jumps = clockJumps(samples);
-    const notRead = track.uid === undefined ? "the app's user id on the phone is not known"
-      : samples.length === 0 ? "the phone's clock could not be read" : undefined;
+    const notRead = whyNotRead(track);
     const { androidVersion, apiLevel } = track.phone;
     return {
       phone: track.phone.index,
