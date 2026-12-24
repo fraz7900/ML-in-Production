@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "3b388d4aba4aaf7a7aee46cf210090a86c4637a5",
+  "base": "cbd719b5a398b24288645986e5cafd0f2819d0f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "e29b2370-91b8-4dc5-8343-4590d207ddca"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T08:20:48.886707+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: no BLOCKER or MAJOR. Head 3b388d4a, object cbd719b5..3b388d4a. F-T-047-182, 301, 302 and 303 are fixed. Three new MINOR findings (341 regression, 342 new, 343 pre-existing). Judge 2: a right server's limit cannot be one millisecond above what is left. Server and test read the same Date.now() in the same process and all values are whole numbers: the server subtracts the difference of two cut readings that lie at or outside the test's two readings, so its difference is never smaller; Math.ceil changes nothing on whole numbers. Measured: 1,500 quick rounds, 3,600 limits, none above, 1,244 exactly equal; the helper itself, 400 more rounds with two checkouts and eight limits each, never red. The one theoretical exception is the computer's clock being set back between checkout and limit (not tried). Judge 3: all three users of the limit check make a new recording pool for each server call; join-removal makes one per round and reads only the SQL. A pool used again would make the check too strict (red), not blind. Judge 4: a server that itself blocks the process over 0.5 s in each round ends red after three rounds, never green, but the message blames the computer; the expiry is still checked in late rounds. Judge 5: consent-era and join-removal are red all the same (judgedRounds always throws after three late rounds; read here, measured by the S5 review, and c does not change either test or judgedRounds), so it is a text matter for the backlog. Run at the real head: the five test files that use the helpers, green (78 tests); backend typecheck; lint of the three changed files. Three or four single-worker lanes ran side by side. Not run: load rounds, full suite, scripts/check.sh, CI.",
+    "findings": [
+      {
+        "id": "F-T-047-341",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 346,
+        "title": "The offer-expiry test is red on correct code when the request's database connection comes about 2 s late; the parent repeated that round",
+        "evidence": "[ordinary mistake] The repair of 301 assumes that a wait which was not seen, with looks close together, means 'the server never waited'. A right server also never waits when its 2 s run out before it reaches the owner row: it answers 503, the looks were 42 ms apart, so the round counts as in time and fails at once with 'no lock wait seen on the owner row'. Measured with the checkout of the PUT's transaction delayed in the first round only: 1,500 and 1,900 ms repeated and green; 1,970 and 2,100 ms RED. The parent's test (cbd719b5) with 1,970 and 2,100 ms: repeated and green. test-db.ts line 14 itself says that a busy computer can take over 2.5 s to connect. MINOR, like 303 and 223: it needs about 1.95 s lost before the lock at one spot, I put the delay in on purpose, and neither the author's ten load rounds nor my runs showed it by themselves. Repair tried (one line): when the wait was not seen, a 503 is also late, with its own words ('the request gave up (503) before a wait on the owner row was seen'). Then 1,970 and 2,100 ms are repeated and green, the 500 before the lock (301) is still red in round 1, and the late-sealed expiry is still red, also after a late first round. A server that always answers 503 without waiting should still end red after three rounds, with that reason in the message (read, not run).",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m offer D=conn:2100 -- m oldoffer D=conn:2100 -- m offer D=conn:1970 -- m oldoffer D=conn:1970 -- m fixoffer D=conn:2100 -- m fixoffer F=put500 -- m fixoffer F=sealLate D=conn:2100",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 38,
+        "title": "Time lost after the checkout is not counted: a reply to BEGIN 1.1 s late still hides the extra second",
+        "evidence": "[missing context] The neighbour of 182. The time is noted when the checkout comes back; the server sends BEGIN before it computes the limit. With the reply to BEGIN 1.1 s late, 1421 is GREEN for the server that allows one second too much (1,890 ms set, about 890 left, 1,992 allowed by the test). Without that delay the same fault is always red. MINOR and not 'not-fixed': the brief asked for exactly this moment, the comment says so honestly, and the check is stricter than before c everywhere. Repair tried: note the time at every reply, and judge each limit by the last reply before it was sent. That is still a lower bound, because the server computes the limit after that reply. The late BEGIN with the fault is then red (1,894 against 894), right servers stay green (late BEGIN, late checkout, retry, late second checkout, 400 quick rounds). Known limit of both forms: a barrier that starts a fresh budget at its second checkout is noticed only by the few milliseconds the first read took. In 400 quick rounds with no delay it was red 267 times with this head and 313 with the repair. The old check compared with the whole budget and could not see it at all, so c is a gain there.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m 1421 F=extraFirst D=begin:1100 -- m fix1421 F=extraFirst D=begin:1100 -- m fix1421 D=begin:1100 -- m compare -- m compare F=barrierFresh",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-343",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 131,
+        "title": "1421 is red on correct code when the checkout takes longer than its 2 s budget",
+        "evidence": "[ordinary mistake] A right server then sets no limit at all and answers EraBarrierBlocked, which is right; the test says 'no lock limit seen'. Measured with a checkout of 2,100 ms: red at this head and at the parent alike. By the same sum the reset test (budget 1.5 s) fails from a checkout of about 1.5 s (read, not run). Not caused by c; for the backlog.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m 1421 D=co1:2100 -- m old1421 D=co1:2100",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-182",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 61,
+        "title": "1421 accepts the extra second when pool checkout takes 1.1 s",
+        "evidence": "[ordinary mistake] The reviewer's pair: checkout 1.1 s late with the extra second is red (1,889 against 890), the right server is green (890 against 891); without the delay the fault is red (2,990 against 1,991). The parent's check with the same late checkout and fault is green, so the control holds. Neighbours: a retry inside the server with one deadline is green, with a fresh deadline red (2,000 against 894); a slow first and a fast second checkout is green, and red when the second starts a fresh budget (1,499 against 896); a slow second checkout is green. What is left is 342.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m 1421 F=extraFirst D=co1:1100 -- m 1421 D=co1:1100 -- m old1421 F=extraFirst D=co1:1100 -- m 1421 F=retry D=co1:1100 -- m 1421 F=retryFresh D=co1:1100 -- m reset F=barrierFresh D=co1:600 -- m reset D=co2:600",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 346,
+        "title": "A server that never waits for the lock is reported as 'this computer was too slow'",
+        "evidence": "[ordinary mistake] Fixed for the offer test, which is what the brief asked: a 500 before the lock is red in round 1 with 'no lock wait seen on the owner row'; a look 1.2 s late on correct code is still repeated and green. The same message in consent-era and join-removal is left open by the author and named in the text; both tests are red all the same, so it is a text matter for the backlog. The repair goes a little too far: see 341.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m offer F=put500 -- m offer D=look:1200",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 352,
+        "title": "The offer-expiry test notices its old fault by a few milliseconds, and a late reply to COMMIT turns the fault green",
+        "evidence": "[ordinary mistake] With the reply to COMMIT 100 ms late both forms of the fault are red and correct code is green; the parent's test is green on the fault. The margin over the fault is still only some 11 to 29 ms, but it can no longer go below zero: the server goes on only after COMMIT was sent, and an equal time is red too. On the right side there are at least about 100 ms of room.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m offer F=sealLate D=ack:100 -- m offer F=sealAfterWait D=ack:100 -- m offer D=ack:100 -- m oldoffer F=sealLate D=ack:100",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 348,
+        "title": "Offer expiry is red on correct code when the test process stands still about 1.9 s after the lock is let go",
+        "evidence": "[ordinary mistake] A standstill of 1.95 s after the release is repeated ('stood still 1916 ms') and green; with the late-sealed expiry the second round is red. A server that itself blocks the process 0.66 s in every round is red after three rounds, never green.",
+        "test": "In data/t047-s5c-opus-r1: bash run.sh m offer D=after:1950 -- m offer F=sealLate D=after:1950 -- m offer F=spin",
+        "decision": null
+      }
+    ]
+  }
+}

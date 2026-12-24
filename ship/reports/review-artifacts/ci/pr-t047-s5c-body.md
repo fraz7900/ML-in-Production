@@ -30,7 +30,10 @@ The same "too slow" message for a server that never waits can still come from `c
 
 ## Checks
 Typecheck, lint and `bash scripts/check.sh` pass. The five backend test files that use the changed helpers pass one at
-a time (78 tests). Not run: the full backend suite, CI.
+a time (78 tests).
+
+Full backend suite, once, on `3b388d4a` (`--maxWorkers=3 --testTimeout=15000 --hookTimeout=15000`): 139 test files
+passed, 1 skipped (140); 1519 tests passed, 10 skipped (1529); none failed; 384 s. Not run: e2e (only tests changed), CI.
 
 ## Runs under load
 Ten rounds: `consent-v3-routes` whole (17 tests) and the three tests with the limit check (`pr139-r2` 1161, `pr139-r3`
