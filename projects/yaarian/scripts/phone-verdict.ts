@@ -126,11 +126,57 @@ function released(phone: PhoneEvidence, which: Which, tap: Span, button: string)
   return [wasOn, ended, microphone];
 }
 
+/**
+ * Android 10 and 11 name no sound mode. So that this hides no other reason, the microphone stands for the mode
+ * there, and the missing mode is a reason of its own: rules 4 to 6 never pass on such a phone.
+ */
+function inModeTerms(phone: PhoneEvidence, facts: (phone: PhoneEvidence) => Fact[]): Fact[] {
+  if (phone.saysMode !== false) return facts(phone);
+  const modes = { yes: "communication", no: "normal", unknown: "unknown" } as const;
+  const dumps = phone.dumps.map((d) => {
+    if (d.audio.mode !== "unknown") return d;
+    const speakerOff = d.audio.speakerOff === "no" || d.audio.recording === "unknown" ? d.audio.speakerOff : "yes";
+    return { ...d, audio: { ...d.audio, mode: modes[d.audio.recording], speakerOff } };
+  });
+  return [...facts({ ...phone, dumps }), unknown("this Android does not name the sound mode", "use a phone with Android 12 or later")];
+}
+
+/**
+ * The looks that lie for certain outside the calls: before the first, from 5 s after the long call to the next, and
+ * from 5 s after the call with Block. With the microphone on in any of them, rule 7 fails (D-460).
+ */
+export function outsideCalls(phone: PhoneEvidence): { looks: number; on: number; perhaps: number } {
+  const phases = phone.stream.lines.filter(({ line }) => line.k === "phase" && line.c !== null);
+  const released = (c: number) => {
+    const at = callOf(phone.stream, c).ended?.at;
+    return at ? { from: at.from + RELEASE_MS, to: at.to + RELEASE_MS } : moment(Infinity);
+  };
+  // Without a second call that was connected, where it lies is not known, and its microphone is no fault.
+  const second = callOf(phone.stream, phone.calls.block).connected;
+  const stretches = [
+    { from: moment(-Infinity), to: phases[0]?.at.from ?? -Infinity },
+    { from: released(phone.calls.main), to: second ? nextCall(phone, phone.calls.main) : -Infinity },
+    { from: released(phone.calls.block), to: nextCall(phone, phone.calls.block) },
+  ];
+  // A look across the start of a call is that call's own.
+  const within = (edge: (from: Span) => (d: Dump) => boolean) =>
+    phone.dumps.filter((d) => stretches.some(({ from, to }) => d.to <= to && edge(from)(d)));
+  const sure = within((from) => (d) => d.from >= from.to);
+  const on = (dumps: readonly Dump[]) => dumps.filter((d) => d.audio.recording === "yes").length;
+  return { looks: sure.length, on: on(sure), perhaps: on(within((from) => (d) => d.to >= from.from)) - on(sure) };
+}
+
+function onOutside(phone: PhoneEvidence): Fact[] {
+  const { looks, on, perhaps } = outsideCalls(phone);
+  if (on) return [fail(`microphone on outside the calls, in ${on} of ${looks} looks`)];
+  return perhaps ? [unknown("it is not clear that the microphone was off from 5 s after each call", "wait 15 s after each call")] : [];
+}
+
 function afterTap(evidence: Evidence, which: Which, b: "end" | "block"): Fact[] {
   const button = b === "end" ? "End" : "Block";
   const tap = firstTap(evidence, which, b);
   if (!tap) return [unknown(`no ${button} tap while the call was connected`, `tap ${button} on a connected call`)];
-  return [...eachPhone(evidence, (phone) => released(phone, which, tap, button)), whoEnded(evidence, which, b)];
+  return [...eachPhone(evidence, (phone) => inModeTerms(phone, (as) => released(as, which, tap, button))), whoEnded(evidence, which, b)];
 }
 
 /** Rule 7: off 10 s after the call, counted from "ended" on each phone. */
@@ -155,8 +201,11 @@ function server(answer: boolean | null | undefined, yes: string, no: string): Fa
   return unknown(`the server was not heard on whether ${yes}`, "keep the server running until the verdict is shown");
 }
 
-const notKnown = (said: Evidence["server"], which: Which, call: string): Fact[] => (said.missing?.includes(which)
-  ? [unknown(`the server does not know the ${call}`, "keep the server running for both calls")] : []);
+/** What the server says of a call, besides whether it ended it. */
+const ofServer = (said: Evidence["server"], which: Which, call: string): Fact[] => [
+  ...(said.missing?.includes(which) ? [unknown(`the server does not know the ${call}`, "keep the server running for both calls")] : []),
+  ...(said.early?.includes(which) ? [fail("the server had ended the call before the tap")] : []),
+];
 
 /** The result is a HINT (D-450): the readers judge the run. */
 export function phoneVerdict(evidence: Evidence): { verdict: Verdict; note: string; rules: RuleResult[] } {
@@ -164,13 +213,13 @@ export function phoneVerdict(evidence: Evidence): { verdict: Verdict; note: stri
   const said = evidence.server;
   const rules = [
     ...callRules(evidence),
-    join(4, eachPhone(evidence, (phone) => [duringCall(phone, tap)])),
-    join(5, [...afterTap(evidence, "main", "end"), ...notKnown(said, "main", "long call"),
+    join(4, eachPhone(evidence, (phone) => inModeTerms(phone, (as) => [duringCall(as, tap)]))),
+    join(5, [...afterTap(evidence, "main", "end"), ...ofServer(said, "main", "long call"),
       server(said.mainEnded, "the server ended the call", "the server still had the call after End")]),
-    join(6, [...afterTap(evidence, "block", "block"), ...notKnown(said, "block", "call with Block"),
+    join(6, [...afterTap(evidence, "block", "block"), ...ofServer(said, "block", "call with Block"),
       server(said.blockEnded, "the server ended the blocked call", "the server still had the call after Block"),
       server(said.newCallRefused, "the server refused a new call", "after Block the server still allowed a new call")]),
-    join(7, eachPhone(evidence, (phone) => [staysOff(phone, "main"), staysOff(phone, "block")])),
+    join(7, eachPhone(evidence, (phone) => [staysOff(phone, "main"), staysOff(phone, "block"), ...onOutside(phone)])),
   ];
   return {
     verdict: worst(rules.map((r) => r.verdict)),

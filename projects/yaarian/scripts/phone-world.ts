@@ -33,7 +33,8 @@ function phone(tapper: boolean, next: () => number): Phone {
     tap(300_000, "hear", 1), tap(315_000, "end", 1), phase(316_000, "ended", 1, why),
     phase(400_000, "connected", 2), ...[5, 10, 15, 20, 25].map((s) => reading(2, 400_000, s)), tap(430_000, "block", 2), phase(431_000, "ended", 2, why),
   ].filter((l) => tapper || (l.b !== "end" && l.b !== "block")).sort((a, b) => a.t - b.t);
-  const calls = [[10_000, 315_000], [400_000, 430_000]];
+  // The microphone goes on when this phone connects, not before its call has a line.
+  const calls = [[10_000 + join, 315_000], [400_000, 430_000]];
   const dumps: Dump[] = [];
   for (let t = 0; t < 450_000; t = dumps.at(-1)!.to - CLOCK + 100) {
     const to = t + 400 + Math.round(next() * 1100);

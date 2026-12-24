@@ -10,10 +10,10 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
-import { callOf, closedByTap, firstTap, moment, talkEnd, type Call, type Dump, type Evidence, type PhoneEvidence, type Span } from "./phone-fact.js";
+import { callOf, firstTap, moment, talkEnd, type Call, type Dump, type Evidence, type PhoneEvidence, type Span } from "./phone-fact.js";
 import { readPhoneStream } from "./phone-line.js";
 import { FIRST_API_THAT_SAYS } from "./phone-record.js";
-import { phoneVerdict } from "./phone-verdict.js";
+import { outsideCalls, phoneVerdict } from "./phone-verdict.js";
 
 const span = z.object({ from: z.number(), to: z.number() });
 const answer = z.enum(["yes", "no", "unknown"]);
@@ -63,7 +63,8 @@ function phoneEvidence(phone: Phone): PhoneEvidence {
   // The long call is the first that was connected, the call with Block the last.
   const connected = [...new Set(stream.lines.flatMap(({ line }) => (line.k === "phase" && line.p === "connected" && line.c !== null ? [line.c] : [])))];
   const main = connected[0] ?? 1;
-  return { stream, dumps, calls: { main, block: connected.length > 1 ? connected.at(-1)! : main + 1 } };
+  const saysMode = !(Number(phone.api) < FIRST_API_THAT_SAYS);
+  return { stream, dumps, saysMode, calls: { main, block: connected.length > 1 ? connected.at(-1)! : main + 1 } };
 }
 
 /** What the hint is given. The server's answers count only if they were read after what they are about. */
@@ -72,8 +73,17 @@ export function evidenceOf(record: RecordFile): Evidence {
   const { changes, lastRead } = record.server;
   const last = changes.at(-1);
   const readAfter = (time: number) => last !== undefined && lastRead !== undefined && lastRead.from * 1000 > time;
-  const accepted = last?.calls.filter((call) => call.acceptedWall !== null) ?? [];
-  const judged = { main: accepted[0], block: accepted.length > 1 ? accepted.at(-1) : undefined };
+  // The server's call is the one it saw accepted when the phones say the call was connected, not the first it had.
+  const connectedAt = (which: "main" | "block") => Math.min(...phones.flatMap((phone) => {
+    const at = callOf(phone.stream, phone.calls[which]).connected?.at;
+    return at && placed(at) ? [at.from] : [];
+  }));
+  const serverCall = (which: "main" | "block") => {
+    const t = connectedAt(which);
+    const apart = (call: { acceptedWall: number | null }) => (call.acceptedWall === null ? Infinity : Math.abs(call.acceptedWall * 1000 - t));
+    return last?.calls.filter((call) => apart(call) <= SAME_CALL_MS).toSorted((a, b) => apart(a) - apart(b))[0];
+  };
+  const judged = { main: serverCall("main"), block: serverCall("block") };
   const readAfterEnd = (which: "main" | "block") => {
     const times = phones.flatMap((phone) => callOf(phone.stream, phone.calls[which]).ended?.at.to ?? []);
     return times.length > 0 && readAfter(Math.max(...times));
@@ -82,18 +92,26 @@ export function evidenceOf(record: RecordFile): Evidence {
     const call = judged[which];
     return call && readAfterEnd(which) ? call.state !== "ringing" && call.state !== "accepted" : null;
   };
-  const missing = (["main", "block"] as const).filter((which) => readAfterEnd(which) && !judged[which]);
+  const missing = (["main", "block"] as const).filter((which) => readAfterEnd(which) && !judged[which] && connectedAt(which) < Infinity);
+  const early = (["main", "block"] as const).filter((which) => {
+    const before = firstTap({ phones, server: {} }, which, which === "main" ? "end" : "block");
+    const over = changes.find((change) => change.calls.some((c) => c.call === judged[which]?.call && c.state !== "ringing" && c.state !== "accepted"));
+    return before !== undefined && placed(before) && over !== undefined && over.at.to * 1000 < before.from;
+  });
   const tap = firstTap({ phones, server: {} }, "block", "block");
   return {
     phones,
     // A new call was not tried: the server refuses one while a block stands, and that is what was read.
-    server: { mainEnded: ended("main"), blockEnded: ended("block"), newCallRefused: tap && readAfter(tap.to) ? last!.blockStands : null, missing },
+    server: { mainEnded: ended("main"), blockEnded: ended("block"), newCallRefused: tap && readAfter(tap.to) ? last!.blockStands : null, missing, early },
   };
 }
 
 /** The limits of the accepted rules, in ms. `window` has the 0.5 s forgiven; `stand` only marks a line. */
 // `long` holds for each phone, `longest` for at least one of the two.
 const LIMIT = { long: 298_000, longest: 300_000, window: 15_500, dump: 5_000, release: 5_000, unseen: 4_000, stand: 15_000, lost: 3 };
+
+/** A call that the server saw accepted further than this from "connected" is another call. */
+const SAME_CALL_MS = 30_000;
 
 const sec = (value: number) => (value / 1000).toFixed(1);
 const three = (value: number) => Number(value.toPrecision(3));
@@ -265,11 +283,10 @@ function ending(phone: PhoneEvidence, c: number, tap: Tap | undefined, rule: num
     : late < 0 ? `this phone ended ${sec(-late)} s BEFORE it` : `this phone ended ${beside(late, LIMIT.release).says} after it`;
   // What the hint cannot see: a connection or a microphone that was already dead at the tap.
   const [x, y] = readingsUpTo(call, own?.line.t ?? ended?.line.t ?? 0).slice(-2);
-  const why = ended?.line.why;
-  // "lost" is how the other phone's closed room may look: just after the tap, with bytes that still rose until then.
+  // Whatever word the call ended with: the sound may die and the person tap a little later.
   const rose = (field: "bytesUp" | "bytesDown") => x !== undefined && y !== undefined && (y[field] ?? 0) > (x[field] ?? Infinity);
-  const stood = why === "lost" && closedByTap(call, tap, b) === "PASS" && !(rose("bytesUp") && rose("bytesDown"));
-  const faults = [stood && `call ${c} ended as "lost", and the bytes did not rise in the last readings before the ${button} tap`];
+  const stood = ended !== undefined && !(rose("bytesUp") && rose("bytesDown"));
+  const faults = [stood && `call ${c}: the bytes did not rise in the last readings before the ${button} tap (the call ended as "${ended.line.why}")`];
   const grown = (p: number | null | undefined, q: number | null | undefined) =>
     (p === null || p === undefined || q === null || q === undefined ? "not known" : `${q > p ? "rose" : "did not rise"}, ${three(p)} to ${three(q)}`);
   const readings = `  last readings before the ${button} tap: ${x && y
@@ -304,7 +321,11 @@ function afterCalls(phone: PhoneEvidence): Part {
     const on = count(late, (d) => d.audio.recording === "yes");
     return `call ${c}: ${late.length} dumps, microphone on in ${on}, not understood ${count(late, (d) => d.audio.recording === "unknown")}`;
   };
-  return part([`7 after      10 to 15 s after: ${one("main")}; ${one("block")}`]);
+  const { looks, on } = outsideCalls(phone);
+  return part([
+    `7 after      10 to 15 s after: ${one("main")}; ${one("block")}`,
+    `  outside calls ${looks} looks, microphone on in ${on}`,
+  ]);
 }
 
 /** "The app wrote nothing" and "nobody looked" are two things. */
@@ -370,7 +391,7 @@ function calls(evidence: Evidence, phone: PhoneEvidence): Part {
   const numbers = [...new Set(phone.stream.lines.flatMap(({ line }) => (line.c === null ? [] : [line.c])))];
   const each = numbers.map((c) => {
     const { connected, ended } = callOf(phone.stream, c);
-    if (!connected) return `call ${c}: never "connected"`;
+    if (!connected) return `call ${c}: never "connected"${ended ? `, "ended" as "${ended.line.why}"` : ""}`;
     return ended ? `call ${c}: ${sec(ended.line.t - connected.line.t)} s from "connected" to "ended", "${ended.line.why}"` : `call ${c}: "ended" not seen`;
   });
   const lasted = toEndTap(evidence, phone);

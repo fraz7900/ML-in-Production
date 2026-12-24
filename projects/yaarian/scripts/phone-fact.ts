@@ -17,13 +17,21 @@ export interface PhoneEvidence {
   dumps: readonly Dump[];
   /** The numbers this phone gave the two judged calls. */
   calls: { main: number; block: number };
+  /** False on Android 10 and 11, whose dumps name no sound mode. */
+  saysMode?: boolean;
 }
 
 export interface Evidence {
   phones: readonly PhoneEvidence[];
   /** What the server says; null or absent: not asked or no clear answer. */
-  /** `missing`: the judged calls that the server, asked after their end, does not know. */
-  server: { mainEnded?: boolean | null; blockEnded?: boolean | null; newCallRefused?: boolean | null; missing?: ReadonlyArray<"main" | "block"> };
+  /**
+   * `missing`: the judged calls that the server, asked after their end, does not know. `early`: those that it had
+   * ended before the tap, for certain.
+   */
+  server: {
+    mainEnded?: boolean | null; blockEnded?: boolean | null; newCallRefused?: boolean | null;
+    missing?: ReadonlyArray<"main" | "block">; early?: ReadonlyArray<"main" | "block">;
+  };
 }
 
 export interface Fact { verdict: Verdict; says: string }

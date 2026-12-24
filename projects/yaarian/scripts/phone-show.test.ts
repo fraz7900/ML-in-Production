@@ -6,11 +6,14 @@ import { after, describe, it } from "node:test";
 
 import { createDefaultDeps, parseCliArgs, runPhoneCallTest } from "./phone-call-test.js";
 import { newTrack, recordText, takeDump, takeServerRead, type Server } from "./phone-record.js";
-import { showRecord } from "./phone-show.js";
+import { evidenceOf, showRecord } from "./phone-show.js";
+import { phoneVerdict } from "./phone-verdict.js";
 import { CLOCK, OFF, ON, drop, dumpsIn, find, good, readings, type World } from "./phone-world.js";
 
 /** The record file of a run of the hint's test world, as the recorder would have written it. */
-function recordOf(world: World, over: { asked?: number | null; blocks?: number; api?: string; disturbed?: string; firstClock?: number; serverCalls?: 1 } = {}): string {
+/** What the server is asked at `at`, and what it then has: `created_at` and the state of each call. */
+type Read = [at: number, calls: Array<[created: number, state: string]>];
+function recordOf(world: World, over: { asked?: number | null; blocks?: number; api?: string; disturbed?: string; firstClock?: number; serverCalls?: 1; reads?: Read[] } = {}): string {
   const tracks = world.phones.map((phone, i) => {
     const apiLevel = over.api ?? "34";
     const track = newTrack({ index: (i + 1) as 1 | 2, serial: "SERIAL", androidVersion: apiLevel === "34" ? "14" : "11", apiLevel, abi: "arm64-v8a" });
@@ -26,9 +29,12 @@ function recordOf(world: World, over: { asked?: number | null; blocks?: number; 
     return track;
   });
   const server: Server = { reason: "the run's database could not be read", lastRead: null, changes: [] };
-  const call = (at: number) => ({ state: "ended", created_at: new Date(CLOCK + at), accepted_at: new Date(CLOCK + at + 1_000) });
+  const call = ([at, state]: [number, string]) => ({ state, created_at: new Date(CLOCK + at), accepted_at: new Date(CLOCK + at + 1_000) });
   const asked = over.asked === undefined ? 445_000 : over.asked;
-  if (asked !== null) takeServerRead(server, { from: CLOCK + asked, to: CLOCK + asked + 10 }, [call(9_000), call(399_000)].slice(0, over.serverCalls), over.blocks ?? 1);
+  const usual: Read[] = asked === null ? [] : [[asked, [[9_000, "ended"], [399_000, "ended"]]]];
+  for (const [at, calls] of over.reads ?? usual) {
+    takeServerRead(server, { from: CLOCK + at, to: CLOCK + at + 10 }, calls.slice(0, over.serverCalls).map(call), over.blocks ?? 1);
+  }
   const disturbed = over.disturbed ? { reason: over.disturbed, between: { from: CLOCK, to: CLOCK + 10_000 } } : undefined;
   return recordText({ startWall: 0, start: 0, commit: "abc1234", proof: "b", tracks, server, disturbed, now: CLOCK * 2, nowWall: CLOCK * 2 }, "ended by hand");
 }
@@ -123,7 +129,7 @@ describe("the table of a record", () => {
   });
 
   it("says what was not seen, and gives the server no answer it did not give", () => {
-    const early = shown(recordOf(good(), { asked: 200_000 }));
+    const early = shown(recordOf(good(), { reads: [[200_000, [[9_000, "accepted"]]]] }));
     assert.equal(hint(early, 5), "UNKNOWN");
     assert.equal(hint(early, 6), "UNKNOWN");
     const none = shown(recordOf(good(), { asked: null }));
@@ -177,7 +183,7 @@ const CASES: Array<[string, () => string, RegExp | null]> = [
   // Android 10 and 11 name no sound mode, so the hint cannot pass rules 4 to 6 there.
   ["a good run on Android 11", () => recordOf(changed(({ phones }) => {
     for (const p of phones) dumpsIn(p, 0, 450_000, { mode: "unknown", speakerOff: "unknown" });
-  }), { api: "30" }), /rule 5 \(End\)/],
+  }), { api: "30" }), /rule 5 \(End\): phone 1: this Android does not name the sound mode/],
   // A gap just before a call's first line may hold lines of the call, as the hint also counts it.
   ["four lines lost just before the first call", () => {
     const record = JSON.parse(recordOf(good(7)));
@@ -219,7 +225,7 @@ const CASES: Array<[string, () => string, RegExp | null]> = [
   ["lost just after End, the bytes long stopped", () => recordOf(changed(({ phones }) => {
     find(phones[1]!, "ended").why = "lost";
     for (const r of readings(phones[1]!)) if (r.t > 295_000) Object.assign(r, { bytesUp: 28_000, bytesDown: 28_000 });
-  })), /call 1 ended as "lost"/],
+  })), /call 1: the bytes did not rise .* End tap \(the call ended as "lost"\)/],
   ["counts that fell", () => recordOf(changed(({ phones }) => {
     for (const r of readings(phones[1]!)) if ((r.s as number) >= 150) Object.assign(r, { bytesDown: (r.s as number) * 100 - 14_900, energy: (r.s as number) - 149 });
   })), /rule 3 \(sound\): phone 2: the count of received bytes fell/],
@@ -242,6 +248,45 @@ const CASES: Array<[string, () => string, RegExp | null]> = [
   ["lines placed only to 2 s", () => edited((r) => { r.phones[0]!.widestLine = 2; }), /lines are placed only to 2 s/],
   ["a log that was never read", () => edited((r) => { r.phones[0]!.log.readers = []; }), /the log was not read at any time/],
   ["port mappings that were lost", () => edited((r) => { r.phones[0]!.portsLost = [200]; }), /port mappings were lost/],
+  // The third reader's points (F-T-039-1881 to 1886).
+  ["the microphone on by itself, 18 s after End", () => recordOf(changed(({ phones }) => dumpsIn(phones[1]!, 333_000, 390_000, { recording: "yes" }))),
+    /rule 7 \(after\): phone 2: microphone on outside the calls/],
+  ["the microphone on before the first call", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 0, 8_000, { recording: "yes" }))),
+    /rule 7 \(after\): phone 1: microphone on outside the calls/],
+  ["the microphone on long after Block", () => recordOf(changed(({ phones }) => dumpsIn(phones[0]!, 447_000, 450_000, { recording: "yes" }))),
+    /rule 7 \(after\): phone 1: microphone on outside the calls/],
+  ["the server had ended the long call before End", () => recordOf(good(7), { reads: [[200_000, [[9_000, "ended"]]], [445_000, [[9_000, "ended"], [399_000, "ended"]]]] }),
+    /rule 5 \(End\): the server had ended the call before the tap/],
+  ["the server had ended the second call before Block", () => recordOf(good(7), { reads: [[410_000, [[9_000, "ended"], [399_000, "ended"]]], [445_000, [[9_000, "ended"], [399_000, "ended"]]]] }),
+    /rule 6 \(Block\): the server had ended the call before the tap/],
+  ["the bytes stopped 14 s before End, then local and remote", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) for (const r of readings(p)) if (r.t > 301_000) Object.assign(r, { bytesUp: 29_000, bytesDown: 29_000 });
+  }, "without jitter")), /call 1: the bytes did not rise .* End tap \(the call ended as "local"\)/],
+  ["a call accepted and lost before the long one, which the server never ended", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) {
+      for (const l of p.lines) l.c = l.c === 2 ? 3 : 2;
+      p.lines.push({ t: 4_000, k: "phase", p: "connecting", c: 1, why: null }, { t: 6_000, k: "phase", p: "ended", c: 1, why: "lost" });
+      p.calls = { main: 2, block: 3 };
+    }
+  }), { reads: [[445_000, [[-20_000, "ended"], [9_000, "accepted"], [399_000, "ended"]]]] }), /rule 5 \(End\): the server still had the call after End/],
+  ["a lost call between the two that never connected", () => recordOf(changed(({ phones }) => {
+    for (const p of phones) {
+      for (const l of p.lines) if (l.c === 2) l.c = 3;
+      p.lines.push({ t: 350_000, k: "phase", p: "connecting", c: 2, why: null }, { t: 352_000, k: "phase", p: "ended", c: 2, why: "lost" });
+      p.calls.block = 3;
+    }
+  })), /rule 0 .*a call between the two was lost/],
+  ["Android 11, and the next call too early", () => recordOf(changed(({ phones }) => {
+    phones[0]!.lines.push({ t: 322_000, k: "phase", p: "calling", c: 2, why: null });
+    for (const p of phones) dumpsIn(p, 0, 450_000, { mode: "unknown", speakerOff: "unknown" });
+  }), { api: "30" }), /rule 5 .*phone 1: the next call began before 10 s were over/],
+  ["an end that may lie on either side of the tap", () => recordOf(changed(({ phones }) => { find(phones[1]!, "ended").t = 315_020; }, "without jitter")),
+    /rule 5 .*it is not clear that call 1 ended after the End tap/],
+  ["lost with a last reading 8.5 s old", () => recordOf(changed(({ phones }) => {
+    drop(phones[1]!, (l) => l.k === "reading" && l.c === 1 && l.t > 306_500);
+    readings(phones[1]!).at(-1)!.t = 306_500;
+    find(phones[1]!, "ended").why = "lost";
+  }, "without jitter")), /the last reading was 8\.\d s before it/],
   // The second reader's records (F-T-039-1821 to 1829), by their letters.
   ["C: no I hear tap on phone 2", () => recordOf(changed(({ phones }) => drop(phones[1]!, (l) => l.b === "hear"), 13)), /rule 3 .*hear/],
   ["D: a tap without sound", () => recordOf(changed(({ phones }) => {
@@ -295,9 +340,13 @@ describe("a bad call cannot look good", () => {
     it(name, () => {
       const out = shown(make());
       const marked = out.split("\n").filter((line) => line.trimStart().startsWith("!!"));
-      // The rules marked are exactly the rules the hint does not pass (F-T-039-1821 to 1829).
-      const rules = new Set(marked.flatMap((line) => /^!! rule (\d) /.exec(line)?.[1] ?? []));
-      assert.deepEqual([...rules].sort(), [0, 1, 2, 3, 4, 5, 6, 7].filter((n) => (hint(out, n) ?? "PASS") !== "PASS").map(String), out);
+      // Every reason the hint has against a rule is a marked line, and no other line names a rule (F-T-039-1885).
+      const reasons = hint(out, 0) === undefined ? [] : phoneVerdict(evidenceOf(JSON.parse(make())))
+        .rules.flatMap(({ rule, open }) => open.map((says) => `${rule}: ${says.split("; next time ")[0]}`));
+      assert.deepEqual(marked.flatMap((line) => {
+        const [, rule, says] = /^!! rule (\d) \([^)]*\): (.*)$/.exec(line) ?? [];
+        return rule ? [`${rule}: ${says}`] : [];
+      }), reasons);
       if (!fault) return assert.deepEqual(marked, []);
       assert.ok(marked.some((line) => fault.test(line)), marked.join("\n") || "no line marked");
     });
@@ -314,6 +363,15 @@ describe("a bad call cannot look good", () => {
     const made = (name: string) => shown(CASES.find(([of]) => of === name)![1]());
     assert.match(row(made("a good run with small energies"), 1, "last readings"), /sound energy rose, 0\.\d+ to 0\.\d+/);
     assert.match(made("40 ms short of 298 s"), /this phone ended 5\.040 s \(at most 5 s: NOT KEPT, close to the limit\) after it/);
+  });
+
+  it("says in the rows how old the last looks were, how the lost call ended and where the microphone was on", () => {
+    const made = (name: string) => shown(CASES.find(([of]) => of === name)![1]());
+    assert.match(row(made("no reading in the last 55 s"), 2, "looked until"), /last reading 5\d\.\d s before it/);
+    assert.match(row(made("no dump for 20 s before Block"), 1, "looked until  call 2"), /last dump 2\d\.\d s before it/);
+    const lost = made("a call accepted and lost before the long one, which the server never ended");
+    assert.match(row(lost, 1, "1 "), /call 1: never "connected", "ended" as "lost"/);
+    assert.match(row(made("the microphone on by itself, 18 s after End"), 2, "outside calls"), /\d+ looks, microphone on in [1-9]/);
   });
 
   it("writes an end before the tap as before it, and names the phone that tapped first", () => {
