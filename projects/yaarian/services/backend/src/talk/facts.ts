@@ -76,7 +76,8 @@ export interface Ask {
   idempotencyKey: string;
 }
 
-type Limits = Pick<Config, "TALK_REQUESTS_PER_DAY" | "TALK_REQUESTS_PER_PERSON_PER_DAY" | "TALK_OPEN_FOR_RECIPIENT">;
+type Limits = Pick<Config, "TALK_REQUESTS_PER_DAY" | "TALK_REQUESTS_PER_PERSON_PER_DAY" | "TALK_OPEN_FOR_RECIPIENT"
+  | "TALK_SHOWN_PER_RECIPIENT_PER_DAY">;
 
 const restricted = (who: string) => `EXISTS (SELECT 1 FROM call_kind_restrictions, t WHERE account_id = ${who}
   AND kind = 'practice' AND (restricted_until IS NULL OR restricted_until > t.now))`;
@@ -132,6 +133,8 @@ export const FACTS_SQL = `WITH t AS MATERIALIZED (SELECT clock_timestamp() AS no
     (SELECT count(*)::int FROM sent) AS today,
     (SELECT count(*)::int FROM sent WHERE recipient = $2 AND status <> 'accepted') AS "toThem",
     (SELECT count(*)::int FROM talk_requests WHERE recipient = $2 AND NOT held AND ${open}) AS "openForThem",
+    (SELECT count(*)::int FROM talk_requests WHERE recipient = $2 AND NOT held AND created_at > t.now - interval '24 hours')
+      AS "shownToThem",
     COALESCE((SELECT receive_calls FROM them), true) AS "calleeReceivesCalls",
     COALESCE((SELECT practice_requests FROM them), true) AS "calleeTakesRequests",
     (SELECT quiet_hours FROM them) AS "quietHours",
@@ -146,7 +149,7 @@ const Row = z.strictObject({
   askerRestricted: flag, askedRestricted: flag, askerConfirmed: flag, askedConfirmed: flag, askerHasLanguage: flag,
   askedHasLanguage: flag, callerDeclaredAdult: flag, calleeDeclaredAdult: flag, eitherSuspended: flag, blockedEitherWay: flag,
   otherReachable: flag, askerInLiveCall: flag, askedInLiveCall: flag, openRequest: flag, askedByThem: flag, today: count,
-  toThem: count, openForThem: count, calleeReceivesCalls: flag, calleeTakesRequests: flag, quietHours: QuietHours.nullable(), askerBlockedClosedAccount: flag,
+  toThem: count, openForThem: count, shownToThem: count, calleeReceivesCalls: flag, calleeTakesRequests: flag, quietHours: QuietHours.nullable(), askerBlockedClosedAccount: flag,
 });
 
 export function toFacts(input: unknown, limits: Limits): Facts {
@@ -170,7 +173,7 @@ export function toFacts(input: unknown, limits: Limits): Facts {
       otherReachable: row.otherReachable,
       languageShared: row.askerHasLanguage && row.askedHasLanguage,
       withinLimits: row.today < limits.TALK_REQUESTS_PER_DAY && row.toThem < limits.TALK_REQUESTS_PER_PERSON_PER_DAY
-        && row.openForThem < limits.TALK_OPEN_FOR_RECIPIENT,
+        && row.openForThem < limits.TALK_OPEN_FOR_RECIPIENT && row.shownToThem < limits.TALK_SHOWN_PER_RECIPIENT_PER_DAY,
       eitherInLiveCall: row.askerInLiveCall || row.askedInLiveCall,
       calleeReceivesCalls: row.calleeReceivesCalls,
       calleeTakesRequests: row.calleeTakesRequests,

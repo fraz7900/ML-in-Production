@@ -104,6 +104,7 @@ Settings for practice calls (server configuration; the defaults are hypotheses t
 - `TALK_REQUESTS_PER_DAY`: requests one person can make in a day (default 20).
 - `TALK_REQUESTS_PER_PERSON_PER_DAY`: of those, to the same person (default 2).
 - `TALK_OPEN_FOR_RECIPIENT`: open requests one person can be asked at once (default 5).
+- `TALK_SHOWN_PER_RECIPIENT_PER_DAY`: requests one person is shown in 24 hours, from 1 to 1000 (default 30); further ones are held.
 
 The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
 

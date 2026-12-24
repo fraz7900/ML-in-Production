@@ -409,6 +409,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "((status = 'pending'::text) AND (NOT held))" },
       { table_name: "talk_requests", index_name: "pending_talk_request_recipient", cols: ["recipient"], predicate: "(status = 'pending'::text)" },
       { table_name: "talk_requests", index_name: "pending_talk_request_requester", cols: ["requester"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "talk_requests_by_recipient", cols: ["recipient", "created_at"], predicate: null },
       { table_name: "talk_requests", index_name: "talk_requests_by_requester", cols: ["requester", "created_at"], predicate: null },
       { table_name: "talk_requests", index_name: "talk_requests_call_binding_key", cols: ["id", "kind", "requester", "recipient", "status"], predicate: null },
       { table_name: "talk_requests", index_name: "talk_requests_expiry", cols: ["expires_at"], predicate: "(status = 'pending'::text)" },
