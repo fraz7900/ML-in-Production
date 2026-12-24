@@ -80,6 +80,21 @@ describe("2299: a block that the server refuses", () => {
     expect(card(run(step, list).state)?.request.id).toBe("A");
   });
 
+  it("leaves another blocked person blocked", () => {
+    const other: AnswerInput = { type: "blocked", accountId: "acct_other", now: 210 };
+    const step = run(asked(), block, other, { type: "blockFailed", accountId: "acct_other", now: 300 }, list);
+    expect(card(step.state)).toBeNull();
+  });
+
+  it("lifts both of two blocks of one person", () => {
+    expect(card(run(asked(), block, block, failed, list).state)?.request.id).toBe("A");
+  });
+
+  it("joins when the event of my own yes is faster than the reply", () => {
+    const event: AnswerInput = { type: "event", request: request({ status: "accepted", callId: "call_1" }), now: 90 };
+    expect(types(run(tapped(), event, accepted))).toEqual(["join", "setTimer"]);
+  });
+
   it("keeps a request that ended meanwhile gone", () => {
     const step = run(asked(), block, { type: "event", request: request({ status: "cancelled" }), now: 250 }, failed, list);
     expect(card(step.state)).toBeNull();
