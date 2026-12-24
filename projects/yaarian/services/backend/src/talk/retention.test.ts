@@ -44,14 +44,15 @@ describe.skipIf(skipDbTests)("deleting old practice requests (requires compose)"
       made.map((user) => user.accountId));
     return made;
   }
-  // A request made and ended `ago` before now; `pending` has not ended.
-  async function stored(from: User, to: User, ago: string, status = "cancelled", held = false, key: string = randomUUID()) {
+  // A request that ended `ago` before now and was made then or at `made`; `pending` has not ended.
+  async function stored(from: User, to: User, ago: string, status = "cancelled", held = false, key: string = randomUUID(),
+    made = ago) {
     const id = newOpaqueId("treq");
     await run(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status, held, idempotency_key,
       created_at, expires_at, closed_at) VALUES ($1, 'practice', $2, $3, 'en', 'practice_short', $4::text, $5, $6,
-      now() - $7::interval, now() - $7::interval + interval '1 minute',
+      now() - $8::interval, now() - $8::interval + interval '1 minute',
       CASE WHEN $4::text <> 'pending' THEN now() - $7::interval END)`,
-    id, from.accountId, to.accountId, status, held, key, ago);
+    id, from.accountId, to.accountId, status, held, key, ago, made);
     return id;
   }
   const left = async () => (await run("SELECT id FROM talk_requests")).rows.map((row) => row.id as string).sort();
@@ -70,6 +71,8 @@ describe.skipIf(skipDbTests)("deleting old practice requests (requires compose)"
         kept.push(await stored(a!, b!, "23 hours 59 minutes 50 seconds", status, held));
       }
     }
+    // Made more than 24 hours ago, ended less: the time counts from the end.
+    kept.push(await stored(a!, b!, "23 hours 59 minutes", "cancelled", false, randomUUID(), "24 hours 3 minutes"));
     await pass();
     expect(await left()).toEqual(kept.sort());
   });
@@ -146,7 +149,8 @@ describe.skipIf(skipDbTests)("deleting old practice requests (requires compose)"
   it.each([["talk_requests", "talk_delete_failed"], ["reports", "internal"]])(
     "keeps the rest of the maintenance pass working when deleting from %s fails", async (table, word) => {
       const [a, b] = await people(2);
-      await stored(a!, b!, "2 days");
+      await stored(a!, b!, "3 days");
+      const young = await stored(a!, b!, "30 hours"); // the server below keeps requests for 48
       const report = () => run(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
         VALUES ($1, $2, $3, 'profile', 'spam', now() - interval '31 days', now() - interval '1 day')`,
       randomUUID(), a!.accountId, b!.accountId);
@@ -156,13 +160,13 @@ describe.skipIf(skipDbTests)("deleting old practice requests (requires compose)"
         CREATE TRIGGER test_no_delete BEFORE DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION test_no_delete()`);
       const logged = capturedLog();
       const lines: string[] = [];
-      const app = buildApp({ ...suite, media: idleMedia, maintenance: true,
+      const app = buildApp({ ...suite, config: { ...suite.config, TALK_REQUEST_RETENTION_HOURS: 48 }, media: idleMedia, maintenance: true,
         log: (line) => { lines.push(line); logged.log(line); } });
       try {
         await app.ready();
         await expect.poll(() => lines.join(""), { timeout: 10_000 }).toContain(`"${word}"`);
         if (table === "reports") {
-          await expect.poll(async () => (await left()).length, { timeout: 10_000 }).toBe(0);
+          await expect.poll(left, { timeout: 10_000 }).toEqual([young]);
         } else {
           await report(); // a later pass still does its work
           await expect.poll(reports, { timeout: 10_000 }).toBe(0);
