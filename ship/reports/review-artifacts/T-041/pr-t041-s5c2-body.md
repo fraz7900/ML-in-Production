@@ -23,7 +23,7 @@ The block beside **the ring sweep**: the sweep holds the row and no pair key. Wi
 A repair needs up to five answers in a row. With answers slower than about 1.2 s it never reaches `DeleteRoom` and starts again after each pause; the token stays 503, the age alert is raised, and the call ends by the 30-second loop or by hand (accepted in design section 5). A hang-up that waits for the same row can take about 6 s.
 
 ## Known limit, not repaired here (F-T-041-1364, older than this slice)
-A token request for the pair's previous, ended call takes the pair key and can wait behind that old call's clean-up, which has no time limit. A block of the new call can then be held up for about 7 s. It is on the list before calls are switched on.
+A token request for the pair's previous, ended call takes the pair key and can wait behind that old call's clean-up, which has no time limit. A block of the new call can then be held up for about 10 s (measured: 9.5 s). It is on the list before calls are switched on.
 
 ## Small points of the S5c1 review
 - **1221:** the list query reads the live calls first. Same rows as before in 520 comparisons on random data (2,322 rows). With 40,000 ended and 100 live calls, median of 7 runs:

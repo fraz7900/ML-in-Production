@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ffc40030a1d8d42327132db60b220c39c8b55908",
+  "base": "128515d07928cfcb4f25cfb04314178fecf4341a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "32108f1d-76cc-407d-806e-11cffe089385"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-24T05:11:59.479439+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at ffc40030a1d8d42327132db60b220c39c8b55908 (object 128515d0..ffc40030, branch agent/T-041-s5c2-held-row): no BLOCKER, no MAJOR. F-T-041-1361, 1362 and 1363 are fixed. 1364 stays open as a known limit by the orchestrator's decision; it is named, but its time is understated (new MINOR 1642). A second new MINOR (1641): the 'signing is 600 ms late' test no longer proves anything about the signing. 1341 of round 1 is corrected in the PR text and still open in the README. Every request goes through rpc(), which asks after the signing and in the same turn as fetch: probe, both removes, second look, DeleteRoom, confirming look after a 404, last look. In 20 rounds with random answers (0.5 to 1.3 s), database replies up to 0.48 s late and signings up to 0.6 s late, on four paths (stale room and whole close, each with and without a pending create), the last request began at most 3,873 ms after the row was taken, the row was held at most 5.0 s, and every one of the 12 cut passes paused with no attempt counted. A cut at the confirming look pauses on all four paths; a real LiveKit failure counts one attempt and does not pause on all four. The sum in the worst allowed case: reply 0.5 s late, last request just under 3.5 s after it, 2 s time limit that starts before the signing, so about 6 s, as the design says. No other request to LiveKit goes out under the clean-up's row lock; the fresh decision after a pass runs after the commit. Token, prepareRoom, join check, occupancy loop and room sweep call without the question and behave as before (read; 32 tests in the stale-room, room-generation, lock-mode and lock-wait files passed). Breakages: 18 single faults in media.ts, each turns at least one submitted test red, including a limit 0.5 s or 1 ms too high, one 0.5 s too low, and the question asked before the signing. Held-row file 18 passed and 1 skipped (S5b), backend typecheck clean. With the new limit answers of 1.2 s no longer reach DeleteRoom and 1.1 s do, which still fits 'slower than about 1.2 s'.",
+    "findings": [
+      {
+        "id": "F-T-041-1361",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 239,
+        "title": "The repair clock starts after delivery of the row-lock result",
+        "evidence": "[ordinary mistake] The last request may begin only up to 3.5 s after the reply. The round 1 reproduction is green: with the reply 600 ms late the last request began 3,037 ms after the row was taken and DeleteRoom did not go out. In my 20 random rounds the latest start was 3,873 ms. A reply more than 0.5 s late is not covered; the PR text says so.",
+        "test": "data/t041-s5c2-opus-r2/astra-timing.test.ts; own-timing.test.ts, 'random timings' with PART=0 and PART=1.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1362",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 75,
+        "title": "The last deadline check precedes asynchronous signing",
+        "evidence": "[ordinary mistake] The question stands after the awaited signing and directly before fetch, in the one transport that all requests use. I checked on every request of the 20 rounds that the clock was read in the same turn as the fetch. The probes of the repair and of a pending create get the question too, and HeldTooLong pauses there without counting an attempt. With the question moved before the signing, the three 3,499/3,500 ms tests go red.",
+        "test": "data/t041-s5c2-opus-r2/own-timing.test.ts; run-mutants.mjs with askBeforeSigning, lookSwallows, lookReadsGone, repairProbeCounts, pendingProbeCounts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 133,
+        "title": "The accepted-call test waits for a ring push that can be suppressed",
+        "evidence": "[ordinary mistake] The test now rings, waits for the push, accepts, and waits until both people have call.accepted. The push can therefore no longer be suppressed by the accept. Read, and the file is green; I did not run it with a busy delivery queue again.",
+        "test": "calls-held-row.test.ts, 'a held row'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1364",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 33,
+        "title": "An old friend-call token waiter can delay a block of a new call",
+        "evidence": "[missing context] Not repaired by the orchestrator's decision, and named as a known limit in the PR text and in design section 5. The cause and the order are described correctly. Again measured: 7,264 ms with answers of 1.8 s. The time given is too short for the longest case, see F-T-041-1642.",
+        "test": "data/t041-s5c2-opus-r2/astra-orders.test.ts -t 'old ended cleanup' (red, as expected for a known limit).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-held-row.test.ts",
+        "line": 319,
+        "title": "The 'signing is 600 ms late' case passes without any delay and with the question asked too early",
+        "evidence": "[ordinary mistake] LiveKit answers after 1.2 s, so DeleteRoom comes up 3.6 s after the reply. That was under the old limit of 4 s and is over the new one of 3.5 s. So DeleteRoom is refused even when nothing is late, and the case stays green when the question is asked before the signing. The fault itself is still caught by the three 3,499/3,500 ms tests, so this is a gap in one test, not in the guard. The PR text says 'these go red' of both groups together; for this case it is not true, neither for the early question nor for a limit raised by 0.5 s. Tried: with answers of 1.1 s for this case only, it is green on the real code, red with the early question, and DeleteRoom goes out without the delay. The case with the late database reply must keep 1.2 s.",
+        "test": "data/t041-s5c2-opus-r2/own-timing.test.ts, 'the submitted signing case without any delay' (red); run-mutants.mjs calls-held-row -t '600 ms late' with askBeforeSigning, signing1100, signing1100Early, signing1100NoDelay.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1642",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s5c2-body.md",
+        "line": 26,
+        "title": "The known limit 1364 can last about 10 s, not about 7 s",
+        "evidence": "[missing context] 'Held up for about 7 s' is one measurement with answers of 1.8 s and four steps, not the limit. The clean-up of an ended call makes up to five requests in a row of up to 2 s each when a create record is there too, and db.ts lines 14 to 16 say the same ('up to five 2 s LiveKit calls'). Measured with a released create record and answers of 1.9 s: the block of the new call was stored after 9,504 ms, then answered 204, and the call ended. It still gets through within the 12 s of a statement, with about 2 s to spare. The figure came from the fix brief. Suggestion for the PR text and design section 5: 'about 7 s measured, up to about 10 s'.",
+        "test": "data/t041-s5c2-opus-r2/own-old-call.test.ts -t 'longest old cleanup'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 71,
+        "title": "The README still says a block never waits for a held call",
+        "evidence": "[missing context] From round 1; the fix brief did not ask for it. The PR text now says when the block does wait, and design section 5 always did. The README line, which this change edits, still reads 'A block never waits for such a call: it is stored at once', directly after the new sentence about the 4 seconds. That new sentence itself is true. One half-sentence is enough: 'unless another request for the call is already waiting; then about 6 seconds'.",
+        "test": "Read.",
+        "decision": null
+      }
+    ]
+  }
+}
