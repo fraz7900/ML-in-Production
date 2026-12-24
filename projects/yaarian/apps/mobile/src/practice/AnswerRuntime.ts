@@ -21,6 +21,8 @@ export type AnswerJoin = Extract<AnswerEffect, { type: "join" }>;
 
 /** What the joiner says back about one join. It reports the call slot itself, `talking` before `joined`. */
 export interface AnswerPort {
+  /** `joinPractice` returned true and no word has come: the controller has the join, and owes any "End". */
+  held(): void;
   joined(): void;
   over(silent: boolean): void;
   /** `joinPractice` returned false. */
@@ -30,6 +32,8 @@ export interface AnswerPort {
 export interface AnswerJoiner {
   /** One try. `call` is the call as the accept read it. */
   join(effect: AnswerJoin, call: PracticeCallView["call"], port: AnswerPort): void;
+  /** The wait for a busy phone has started. */
+  busy(): void;
   /** The promise of the controller's "End" if it holds the join of this call, else null. */
   stop(callId: string): Promise<unknown> | null;
   close(): void;
@@ -70,6 +74,8 @@ export interface AnswerRuntime {
   online(): void;
   foreground(): void;
   callSlot(slot: CallSlotState): void;
+  /** Sign-out, bounded by the scope's 5 s: declines nothing and ends what this session accepted and never joined. */
+  finish(): Promise<void>;
   close(): void;
 }
 
@@ -92,6 +98,10 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   let closed = false;
   /** The calls the accept gave this session, by request. */
   const taken = new Map<string, PracticeCallView["call"]>();
+  /** Those of them that nobody has joined or ended, and that the controller does not have. */
+  const owed = new Set<string>();
+  const accepting = new Map<string, { abort: AbortController; reply: Promise<PracticeCallView> }>();
+  const ending = new Set<Promise<unknown>>();
   const shown = createShown(view(state));
   const timers = createTimers(deps.setTimer);
   const inbox = createInbox<Unstamped<AnswerInput>>(
@@ -107,6 +117,37 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   const failed = (of: "accept" | "decline" | "read" | "readAfter" | "readCall" | "end", requestId: string) =>
     (error: unknown): void => feed({ type: "failed", of, requestId, failure: practiceFailure(error) });
   const limited = <T>(send: (signal: AbortSignal) => Promise<T>): Promise<T> => timers.within(CALL_REQUEST_LIMIT_MS, send);
+
+  /** One side sends "End": the controller if it holds the join, else this one. Nothing is sent once closed. */
+  function end(callId: string): Promise<unknown> {
+    owed.delete(callId);
+    if (closed) return Promise.resolve();
+    const sent = joiner.stop(callId) ?? limited((signal) => calls.end(callId, signal));
+    ending.add(sent);
+    void sent.then(() => ending.delete(sent), () => ending.delete(sent));
+    return sent;
+  }
+
+  /** The accept is also broken off when the yes is given up while it is still wanted. */
+  function accept(requestId: string): void {
+    const abort = new AbortController();
+    const reply = limited((signal) => {
+      signal.addEventListener("abort", () => abort.abort());
+      return calls.accept(requestId, abort.signal);
+    });
+    accepting.set(requestId, { abort, reply });
+    void reply.then((view) => {
+      accepting.delete(requestId);
+      if (view.acceptedByThisSession === true && view.call.state === "accepted") {
+        taken.set(requestId, view.call);
+        owed.add(view.call.id);
+      }
+      feed({ type: "accepted", requestId, view });
+    }, (error: unknown) => {
+      accepting.delete(requestId);
+      failed("accept", requestId)(error);
+    });
+  }
 
   function run(effect: AnswerEffect, now: number): void {
     switch (effect.type) {
@@ -125,14 +166,8 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
         void api.one(effect.requestId).then((request) => feed({ type, request }), failed(type, effect.requestId));
         return;
       }
-      case "accept": {
-        const { requestId } = effect;
-        void limited((signal) => calls.accept(requestId, signal)).then((reply) => {
-          if (reply.acceptedByThisSession === true) taken.set(requestId, reply.call);
-          feed({ type: "accepted", requestId, view: reply });
-        }, failed("accept", requestId));
-        return;
-      }
+      case "accept":
+        return accept(effect.requestId);
       case "readCall": {
         const { requestId, callId } = effect;
         void limited((signal) => calls.get(callId, signal)).then(
@@ -143,25 +178,27 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       }
       case "end": {
         const { requestId, callId } = effect;
-        // One side sends "End": the controller if it holds the join, else this one.
-        void (joiner.stop(callId) ?? limited((signal) => calls.end(callId, signal))).then(
-          () => feed({ type: "ended", requestId }),
-          failed("end", requestId),
-        );
+        void end(callId).then(() => feed({ type: "ended", requestId }), failed("end", requestId));
         return;
       }
       case "join": {
-        const { requestId } = effect;
+        const { requestId, callId } = effect;
         joiner.join(effect, taken.get(requestId)!, {
-          joined: () => feed({ type: "joined", requestId }),
-          over: (silent) => feed({ type: "joinOver", requestId, silent }),
+          held: () => void owed.delete(callId),
+          joined: () => (owed.delete(callId), feed({ type: "joined", requestId })),
+          over: (silent) => (owed.delete(callId), feed({ type: "joinOver", requestId, silent })),
           refused: () => feed({ type: "joinRefused", requestId }),
         });
         return;
       }
       case "setTimer": {
         const { timer, requestId, delayMs } = effect;
-        timers.arm(`${timer}:${requestId}`, delayMs, () => feed({ type: "timer", timer, requestId }));
+        if (timer === "slot") joiner.busy();
+        timers.arm(`${timer}:${requestId}`, delayMs, () => {
+          const { answering } = state.yes;
+          if (timer === "limit" && answering?.requestId === requestId) accepting.get(requestId)?.abort.abort();
+          feed({ type: "timer", timer, requestId });
+        });
       }
     }
   }
@@ -185,6 +222,14 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     online: () => feed({ type: "online" }),
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
+    finish: () => {
+      if (closed) return Promise.resolve();
+      inbox.close(); // the machine hears nothing more: nothing is declined, read or joined
+      shown.publish(view(ANSWER_IDLE(deps.selfId)));
+      const late = [...accepting.values()].map(({ reply }) => reply.then(({ call, acceptedByThisSession }) =>
+        (acceptedByThisSession === true && call.state === "accepted" ? end(call.id) : undefined)));
+      return Promise.allSettled([...[...owed].map(end), ...ending, ...late]).then(() => undefined);
+    },
     close: () => {
       if (closed) return;
       closed = true;

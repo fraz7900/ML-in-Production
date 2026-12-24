@@ -40,11 +40,13 @@ function world() {
   const joiner: AnswerJoiner = {
     join: (_, call, port) => joins.push({ call, port }),
     stop: () => taken,
+    busy: () => undefined,
     close: jest.fn(),
   };
   let wall = 0;
   const now = () => clock.now() + wall;
   const runtime = createAnswerRuntime({ api, calls, bus, selfId: ME, now, setTimer: clock.setTimer, joiner });
+  // The stand-in joiner never says `held`: these tests are about the requests.
   const of = (op: Op) => sent.filter((call) => call.op === op);
   const answer = async (op: Op, value: unknown) => {
     of(op).at(-1)!.answer.resolve(value);
