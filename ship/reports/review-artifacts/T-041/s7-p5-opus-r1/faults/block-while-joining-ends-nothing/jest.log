@@ -1,0 +1,86 @@
+FAIL __tests__/practiceAnswerLeave.test.ts
+  ● rule 4: cancel after yes › ends a call taken here and not yet joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    +     "type": "decline",
+        },
+      ]
+
+      80 |
+      81 |   it("ends a call taken here and not yet joined", () => {
+    > 82 |     expect(run(tapped(), accepted(), cancel).effects).toEqual([end]);
+         |                                                       ^
+      83 |   });
+      84 |
+      85 |   it("reads request and call after 409 on the decline, and ends only what this session accepted", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:82:55)
+
+  ● rule 4: the clean-up gives up after three tries › end
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "delayMs": 1000,
+    -     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "timer": "leave",
+    -     "type": "setTimer",
+    -   },
+    - ]
+    + Array []
+
+      105 |     const of = stage === "readRequest" ? "read" : stage;
+      106 |     const one = run(at, failed(of));
+    > 107 |     expect(one.effects).toEqual([wait(1_000)]);
+          |                         ^
+      108 |     const two = run(one, tick("leave"));
+      109 |     expect(two.effects).toEqual(at.effects);
+      110 |     expect(run(two, tick("leave")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerLeave.test.ts:107:25)
+
+  ● rule 6: a block of the asker while a yes runs › walks away without a text: no join, and the call that turns out mine is ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    -     "type": "end",
+    +     "type": "decline",
+        },
+      ]
+
+      149 |     expect([step.state.yes.answering, open(step)]).toEqual([null, [A]]);
+      150 |     expect(run(step, accepted()).effects).toEqual([end]);
+    > 151 |     expect(run(tapped(), accepted(), block(FRIEND)).effects).toEqual([end]);
+          |                                                              ^
+      152 |   });
+      153 |
+      154 |   it("leaves a yes to somebody else alone", () => {
+
+      at Object.toEqual (__tests__/practiceAnswerLeave.test.ts:151:62)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       3 failed, 48 passed, 51 total
+Snapshots:   0 total
+Time:        2.555 s
+Ran all test suites.

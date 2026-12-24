@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "974afbcdc74f69083239f21f54366b202a336617",
+  "base": "ef5782cb6a24a8fb51148e0fdb0878a67af8c293",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "21958679-c4f7-4fba-9eb1-581ea2636307"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:17:37.213896+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5b2, ef5782cb..974afbcd: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-041-2221 to 2223, all new). In 45,000 random sequences no call was ended that another phone took or that this phone had joined, no `end` was sent more than three times, nothing was sent for a yes after Cancel or a block except the clean-up, and every clean-up finished by itself (the model breaks each request off after 10 s; see 2222). The two expectations of P5b1 that were changed are right: after 429, 400 or 10 s nobody knows whether the yes was stored, so a decline goes out, and a late accept of this session is ended because it was never joined. The MAJOR of P5b1 (F-T-041-2211) is still present at this head; it is not counted here a second time.",
+    "findings": [
+      {
+        "id": "F-T-041-2221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerLeave.ts",
+        "line": 105,
+        "title": "The clean-up takes the front's older read for its own",
+        "evidence": "[ordinary mistake] Yes, 409, the front reads the request; Cancel; the decline gets 409, and the clean-up reads too. Both reads carry only the request's id. If the front's read answers now with an older `pending`, the clean-up is finished; the answer of its own read, with the callId, is no longer heard. A call that an earlier, slow accept of this session made is then not ended here, and the asker waits up to 30 s for the server's loop. A failure of the front's read uses up a try in the same way. Two reads of one request at once came up in 116 of 40,000 random runs; the lost call needs a further rare step (an accept that arrives late) and did not occur.",
+        "test": "data/t041-s7-p5-opus-r1/probes.test.ts, `F-T-041-2221`; driver.mts 1 0 2594. Fix: give each read a number, or in the clean-up treat `pending` after a 409 to the decline as `read again`, or P6 drops the older read when a newer one starts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerLeave.ts",
+        "line": 60,
+        "title": "The list `What P6 must keep` is not complete, and some of the machine's promises depend on it",
+        "evidence": "[missing context] By reading; missing in the three texts: (a) `readCall` and `end` need a limit of 10 s too: PracticeCallApi.get and .end have none of their own, only the accept is named, and a clean-up step that never answers stays busy for ever, also at `online`. (b) After Cancel or a block the accept is not aborted and its `limit` timer keeps running: `await` has no other clock. (c) `a timer set again replaces the one of the same name and request` is written for `leave` only; it must hold for `limit`, `retry` and `slot`, otherwise the old limit cuts short a second yes to the same card. (d) A `join` is answered at once and in order, and `joined` only if joinPractice returned true: in `joining` with the join sent there is no timer. (e) Cancel or a block after `join` also takes back the slot that joinPractice made. (f) `now`, `startedAt` and the time of a block come from one clock that never goes back: after a jump back, lists count as older than the event and dead cards stay. (g) What becomes of `over` (F-T-041-2211). (h) One read of a request at a time (F-T-041-2221).",
+        "test": "No run for (a) to (g). Fix: add the points to the text of P5b2 and to P6's brief, with one test in P6 for each of (a) to (e).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerLeave.test.ts",
+        "line": 97,
+        "title": "Ten faults in the clean-up leave the tests green",
+        "evidence": "[ordinary mistake] (1) A late accept of mine is forgotten while the clean-up reads the request or the call: the call is then not ended by it. (2) A read that says `closed` or `cancelled` leaves the clean-up waiting for ever. (3) `online` with two clean-ups sends only the last one; the other then counts as busy and stays for ever. (4) A late reply about another phone's call stops a decline. (5) `not_available`, `practice_off` and `email_not_confirmed` after Cancel send a decline. (6) An unreadable read is given up at once. (7) An unreadable reply to a decline or an `end` is repeated. (8) Cancel while the request is read waits for an accept that is not under way. (9) A late Cancel closes a text. (10) A block of the asker closes a text that already stands there. The code is right in all ten.",
+        "test": "Faults late-accept-forgotten, read-without-call-goes-on, online-only-first, late-foreign-accept-stops-decline, refused-accept-declines, read-unreadable-gives-up, decline-unreadable-repeats, cancel-while-reading-awaits, cancel-closes-text, block-during-text-hides-it in data/t041-s7-p5-opus-r1/faults.mjs; logs in faults/<name>/jest.log. (1), (2) and (3) first: each leaves a call running or a clean-up stuck.",
+        "decision": null
+      }
+    ]
+  }
+}

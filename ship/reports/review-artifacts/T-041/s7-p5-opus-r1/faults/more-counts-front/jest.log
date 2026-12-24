@@ -1,0 +1,81 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 1: which requests are known › puts the oldest in front, never replaces it, and counts the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "more": 2,
+    +   "more": 3,
+        "request": Object {
+          "id": "treq_BBBBBBBBBBBBBBBBBBBBBB",
+        },
+      }
+
+      65 |     const first = event(request(B, 2), 10);
+      66 |     const older = event(request(A, 1), 11);
+    > 67 |     expect(card(after(first, older, event(request(C, 3), 12)))).toMatchObject({ request: { id: B }, more: 2 });
+         |                                                                 ^
+      68 |     const gone = event(request(B, 2, { status: "closed" }), 13);
+      69 |     expect(card(after(first, event(request(C, 3), 11), older, gone))).toMatchObject({ request: { id: A }, more: 1 });
+      70 |     expect(shown(after(list(10, request(C, 3), request(A, 1))))).toBe(A);
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:67:65)
+
+  ● rule 5: not now › removes the card at once, sends the decline and never shows it again
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "more": 0,
+    +   "more": 1,
+        "request": Object {
+          "id": "treq_BBBBBBBBBBBBBBBBBBBBBB",
+        },
+      }
+
+      80 |     expect(shown(step.state)).toBe(B);
+      81 |     const again = next(next(step.state, event(request(A, 1), 60)).state, list(61, request(A, 1), request(B, 2)));
+    > 82 |     expect(card(again.state)).toMatchObject({ request: { id: B }, more: 0 });
+         |                               ^
+      83 |   });
+      84 |
+      85 |   it("does nothing for a tap drawn for another card", () => {
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:82:31)
+
+  ● rule 6: a block › removes every card of that person at once and leaves the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "more": 0,
+    +   "more": 1,
+        "request": Object {
+          "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+        },
+      }
+
+       95 |     const state = after(event(request(A, 1), 10), event(request(B, 2), 11), event(request(C, 3, { requester: OTHER }), 12));
+       96 |     const blocked = next(state, block).state;
+    >  97 |     expect(card(blocked)).toMatchObject({ request: { id: C }, more: 0 });
+          |                           ^
+       98 |     expect(card(next(blocked, event(request(A, 1), 30)).state)).toMatchObject({ request: { id: C }, more: 0 });
+       99 |   });
+      100 |
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:97:27)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       3 failed, 48 passed, 51 total
+Snapshots:   0 total
+Time:        2.271 s
+Ran all test suites.

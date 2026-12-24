@@ -1,0 +1,61 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: joining once, and only beside no other call › waits up to 10 s for the slot to be free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "delayMs": 10000,
+    +     "delayMs": 60000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+      ]
+
+      141 |
+      142 |   it("waits up to 10 s for the slot to be free", () => {
+    > 143 |     expect(waiting().effects).toEqual([wait("slot", 10_000)]);
+          |                               ^
+      144 |     const freed = run(waiting(), slot("free"));
+      145 |     expect(freed.effects).toEqual([join]);
+      146 |     expect(run(freed, slot("free")).effects).toEqual([]);
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:143:31)
+
+  ● rule 3: joining once, and only beside no other call › tries again when the join was refused or the phone turned busy first
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "delayMs": 10000,
+    +     "delayMs": 60000,
+          "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+          "timer": "slot",
+          "type": "setTimer",
+        },
+      ]
+
+      157 |     for (const input of [slot("talking"), { type: "joinRefused", requestId: A, now: 4 } as const]) {
+      158 |       const step = run(tapped(), accepted(), input);
+    > 159 |       expect(step.effects).toEqual([wait("slot", 10_000)]);
+          |                            ^
+      160 |       expect(run(step, slot("free")).effects).toEqual([join]);
+      161 |     }
+      162 |   });
+
+      at Object.toEqual (__tests__/practiceAnswerYes.test.ts:159:28)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        2.088 s
+Ran all test suites.

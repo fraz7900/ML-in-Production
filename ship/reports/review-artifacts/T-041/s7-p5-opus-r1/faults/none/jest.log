@@ -1,0 +1,139 @@
+FAIL ../../../../data/t041-s7-p5-opus-r1/probes.test.ts
+  ● F-T-041-2211: a join that is refused while the slot is free › ends within 10 s, as section 10.2 and the table Meeting say
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "step": "said",
+    +   "step": "joining",
+      }
+
+      27 |       joins += step.effects.filter((e) => e.type === "join").length;
+      28 |     }
+    > 29 |     expect({ joins, now, step: step.state.yes.answering?.step }).toMatchObject({ step: "said" });
+         |                                                                  ^
+      30 |   });
+      31 |
+      32 |   it("waits 10 s in all, also when the slot was free for a moment", () => {
+
+      at Object.toMatchObject (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:29:66)
+
+  ● F-T-041-2211: a join that is refused while the slot is free › waits 10 s in all, also when the slot was free for a moment
+
+    expect(received).not.toContainEqual(expected) // deep equality
+
+    Expected value: not {"delayMs": 10000, "requestId": "A", "timer": "slot", "type": "setTimer"}
+    Received array:     [{"delayMs": 10000, "requestId": "A", "timer": "slot", "type": "setTimer"}]
+
+      34 |     const again = run(talking, { type: "callSlot", slot: "free", now: 9_000 }, { type: "joinRefused", requestId: "A", now: 9_001 });
+      35 |     // 9 s of the 10 are used up.
+    > 36 |     expect(again.effects).not.toContainEqual({ type: "setTimer", timer: "slot", requestId: "A", delayMs: 10_000 });
+         |                               ^
+      37 |   });
+      38 | });
+      39 |
+
+      at Object.toContainEqual (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:36:31)
+
+  ● F-T-041-2212: the server's 200 for a call that has ended carries no marker › says something: this phone said yes, and no other phone has the call
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      41 |   it("says something: this phone said yes, and no other phone has the call", () => {
+      42 |     const step = run(tapped(), accepted("ended", undefined));
+    > 43 |     expect(step.state.yes.answering?.text ?? null).not.toBeNull();
+         |                                                        ^
+      44 |   });
+      45 | });
+      46 |
+
+      at Object.toBeNull (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:43:56)
+
+  ● F-T-041-2213: the final word came by event while the read was on its way › says that the request is no longer open
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        null,
+    -   "no_longer_open",
+    +   null,
+      ]
+
+      50 |       { type: "event", request: request("A", 1, { status: "closed" }), now: 150 },
+      51 |       { type: "read", request: request("A", 1), now: 200 });
+    > 52 |     expect([card(step.state), step.state.yes.answering?.text ?? null]).toEqual([null, "no_longer_open"]);
+         |                                                                        ^
+      53 |   });
+      54 | });
+      55 |
+
+      at Object.toEqual (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:52:72)
+
+  ● F-T-041-2201: two lists that answer in the other order › does not let the older list bring back what the newer one no longer has
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      58 |     const step = run(start(), { type: "list", requests: [], startedAt: 20, now: 30 },
+      59 |       { type: "list", requests: [request("A", 1)], startedAt: 10, now: 40 });
+    > 60 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      61 |   });
+      62 | });
+      63 |
+
+      at Object.toBeNull (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:60:30)
+
+  ● F-T-041-2202: a request that was on its way when I blocked the person › is no card
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "A", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_me", "requester": "acct_friend", "status": "pending"}}
+
+      66 |     const step = run(start(), { type: "blocked", accountId: FRIEND as any, now: 20 },
+      67 |       { type: "event", request: request("A", 1), now: 60 });
+    > 68 |     expect(card(step.state)).toBeNull();
+         |                              ^
+      69 |   });
+      70 | });
+      71 |
+
+      at Object.toBeNull (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:68:30)
+
+  ● F-T-041-2221: a read of the yes answers the clean-up › does not take the front's old read for its own, and still ends the call that is mine
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "A",
+    - ]
+    + Array []
+
+      76 |       { type: "failed", of: "decline", requestId: "A", failure: { kind: "conflict" }, now: 300 },
+      77 |       { type: "read", request: request("A", 1), now: 310 });
+    > 78 |     expect(Object.keys(step.state.yes.leaving)).toEqual(["A"]);
+         |                                                 ^
+      79 |   });
+      80 | });
+      81 |
+
+      at Object.toEqual (../../../../data/t041-s7-p5-opus-r1/probes.test.ts:78:49)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       7 failed, 51 passed, 58 total
+Snapshots:   0 total
+Time:        2.977 s
+Ran all test suites.

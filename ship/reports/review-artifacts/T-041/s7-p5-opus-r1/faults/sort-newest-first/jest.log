@@ -1,0 +1,31 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● rule 1: which requests are known › puts the oldest in front, never replaces it, and counts the others
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "more": 1,
+        "request": Object {
+    -     "id": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "id": "treq_CCCCCCCCCCCCCCCCCCCCCC",
+        },
+      }
+
+      67 |     expect(card(after(first, older, event(request(C, 3), 12)))).toMatchObject({ request: { id: B }, more: 2 });
+      68 |     const gone = event(request(B, 2, { status: "closed" }), 13);
+    > 69 |     expect(card(after(first, event(request(C, 3), 11), older, gone))).toMatchObject({ request: { id: A }, more: 1 });
+         |                                                                       ^
+      70 |     expect(shown(after(list(10, request(C, 3), request(A, 1))))).toBe(A);
+      71 |   });
+      72 | });
+
+      at Object.toMatchObject (__tests__/practiceAnswerCards.test.ts:69:71)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        2.779 s
+Ran all test suites.

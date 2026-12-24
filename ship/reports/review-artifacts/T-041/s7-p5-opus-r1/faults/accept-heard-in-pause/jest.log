@@ -1,0 +1,60 @@
+FAIL __tests__/practiceAnswerYes.test.ts
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on no_answer, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    + ]
+
+      58 |       step = run(step, failed({ kind }));
+      59 |       expect(step.effects).toEqual([wait("retry", pause)]);
+    > 60 |       expect(run(step, accepted()).effects).toEqual([]);
+         |                                             ^
+      61 |       step = run(step, tick("retry"));
+      62 |       expect(step.effects).toEqual([accept]);
+      63 |       expect(run(step, tick("retry")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:60:45)
+
+  ● rule 3: the yes › repeats after 1, 2 and 4 s on server, then one join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_DDDDDDDDDDDDDDDDDDDDDD",
+    +     "from": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "requestId": "treq_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "type": "join",
+    +   },
+    + ]
+
+      58 |       step = run(step, failed({ kind }));
+      59 |       expect(step.effects).toEqual([wait("retry", pause)]);
+    > 60 |       expect(run(step, accepted()).effects).toEqual([]);
+         |                                             ^
+      61 |       step = run(step, tick("retry"));
+      62 |       expect(step.effects).toEqual([accept]);
+      63 |       expect(run(step, tick("retry")).effects).toEqual([]);
+
+      at toEqual (__tests__/practiceAnswerYes.test.ts:60:45)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        1.789 s
+Ran all test suites.

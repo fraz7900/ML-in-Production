@@ -1,0 +1,23 @@
+FAIL __tests__/practiceAnswerCards.test.ts
+  ● the call slot › draws no card and takes no tap while ringing
+
+    expect(received).toBeNull()
+
+    Received: {"inCall": false, "more": 0, "request": {"createdAt": "2026-12-16T12:01:00.000Z", "expiresAt": "2026-12-16T12:02:00.000Z", "id": "treq_AAAAAAAAAAAAAAAAAAAAAA", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}}
+
+      109 |   it.each(["ringing", "talking"] as const)("draws no card and takes no tap while %s", (busy) => {
+      110 |     const state = after(slot(busy), event(request(A, 1), 10));
+    > 111 |     expect(card(state)).toBeNull();
+          |                         ^
+      112 |     expect(next(state, notNow(A))).toEqual({ state, effects: [] });
+      113 |     expect(shown(next(state, slot("free")).state)).toBe(A);
+      114 |   });
+
+      at toBeNull (__tests__/practiceAnswerCards.test.ts:111:25)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        2.176 s
+Ran all test suites.

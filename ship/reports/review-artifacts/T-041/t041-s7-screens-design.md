@@ -98,7 +98,7 @@ Beside the phase: `leaving`, the list of requests A has walked away from and tha
    | Answer | What happens |
    |---|---|
    | 200, `acceptedByThisSession: true` | join |
-   | 200 without it, or false | card goes, no text: another phone has it |
+   | 200 without it, or false | the call is already over: "The call could not be set up.", no join, no "End" (corrected, F-T-041-2212; another phone gets 409) |
    | 409 `conflict` | read the request. Final -> "This request is no longer open." Still open -> the card again, with "You can't accept while you are in another call." |
    | 409 `not_available` | "No practice call this time." The card goes. The request runs out by itself; no decline is sent |
    | `practice_off`, `email_not_confirmed` | the sentence from 1.3 |
