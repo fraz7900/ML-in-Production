@@ -1,11 +1,13 @@
 import type { AccountId, LanguageCode, TalkPromptId, TalkRefusalCode, TalkRequest, TalkRequestCreate } from "@yaarian/shared";
 
+import { cancelOpen, fitting, idle, leave, onLeaving, type Leaving } from "./askLeaving";
 import type { PracticeFailure } from "./practiceApi";
 
 /**
  * The asker's side of a practice request (T-041 S7, plan 2.1): `next(state, input) -> { state, effects }`. No timer,
  * network or screen inside, and no state is changed in place. The runtime turns effects into requests and timers; a
- * timer set again replaces the one of the same name. This slice sends and waits (rules 1 to 8).
+ * timer set again replaces the one of the same name. Sending and waiting are here (rules 1 to 8 and 11), a request
+ * walked away from is in `askLeaving.ts` (rules 9, 10 and 12).
  */
 
 const KEY_LIFE_MS = 60_000;
@@ -20,7 +22,7 @@ const SLOT_WAIT_MS = 10_000;
 
 /** The phone's call apart from this request's own: none, a friend's ring not yet answered, or a call. */
 export type CallSlotState = "free" | "ringing" | "talking";
-export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot";
+export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot" | "leave";
 
 export interface Choice {
   to: AccountId;
@@ -31,7 +33,7 @@ export interface Choice {
 }
 
 /** One tap on "Ask". */
-interface Attempt extends Choice {
+export interface Attempt extends Choice {
   key: string;
   /** Given by "Try again"; used only once the list shows that the old key's request is not there. */
   nextKey: string;
@@ -49,9 +51,11 @@ export interface AskState {
   phase: "none" | "sending" | "unsure" | "waiting" | "notSent" | "refused" | "noCall" | "joining";
   attempt: Attempt | null;
   /** Why the list is being read in `unsure`: it decides what an empty list means. */
-  unsureWhy: "lost" | "unreadable" | "retry";
+  unsureWhy: "lost" | "unreadable" | "retry" | "conflict";
   request: TalkRequest | null;
-  refusal: TalkRefusalCode | "rate_limited" | "conflict" | "failed" | null;
+  /** `open_request`: A's own request that this run did not send is open; `request` is it. */
+  refusal: TalkRefusalCode | "rate_limited" | "conflict" | "open_request" | "failed" | null;
+  leaving: Leaving | null;
   offline: boolean;
   reading: boolean;
   /** Every request this run has met, and when first: the length of one is counted from then. */
@@ -71,29 +75,33 @@ export interface AskState {
 }
 
 export const ASK_IDLE = (me: AccountId): AskState => ({
-  me, phase: "none", attempt: null, unsureWhy: "lost", request: null, refusal: null, offline: false, reading: false,
+  me, phase: "none", attempt: null, unsureWhy: "lost", request: null, refusal: null, leaving: null, offline: false, reading: false,
   seenAt: {}, finals: {}, afterEndReads: 0, listTries: 0, creates: [], slot: "free", underRing: false, joinSent: false,
   joinTried: [],
 });
 
 export type AskInput = { now: number } & (
   | ({ type: "ask"; key: string } & Choice)
-  | { type: "reply"; of: "create" | "read"; request: TalkRequest }
-  | { type: "failed"; of: "create" | "read" | "list"; failure: PracticeFailure }
+  | { type: "reply"; of: "create" | "read" | "cancel"; request: TalkRequest }
+  | { type: "failed"; of: "create" | "read" | "list" | "cancel"; failure: PracticeFailure }
+  | { type: "blocked"; accountId: AccountId }
   | { type: "list"; requests: readonly TalkRequest[] }
   | { type: "event"; request: TalkRequest }
   | { type: "timer"; timer: AskTimer }
   | { type: "retry"; key: string }
   | { type: "callSlot"; slot: CallSlotState }
   | { type: "joined" | "joinRefused"; callId: string }
-  | { type: "online" | "foreground" | "cancel" }
+  /** `cancel` is "Cancel" while sending or waiting and "Close" at an ending; `cancelOpen` is "Cancel it". */
+  | { type: "online" | "foreground" | "cancel" | "cancelOpen" }
 );
 
 export type AskEffect =
   | { type: "post"; body: TalkRequestCreate }
   | { type: "readOne"; requestId: string }
   | { type: "readList" }
-  | { type: "join"; callId: string; requestId: string; to: AccountId; name: string }
+  | { type: "cancelRequest"; requestId: string }
+  | { type: "endCall"; callId: string }
+  | { type: "join";callId: string; requestId: string; to: AccountId; name: string }
   | { type: "setTimer"; timer: AskTimer; delayMs: number };
 
 export interface Step {
@@ -105,7 +113,6 @@ const to = (state: AskState, ...effects: AskEffect[]): Step => ({ state, effects
 const after = (timer: AskTimer, delayMs: number): AskEffect => ({ type: "setTimer", timer, delayMs });
 const clamp = (ms: number): number => Math.min(MAX_DELAY_MS, Math.max(MIN_DELAY_MS, ms));
 const pause = (tries: number): number => PAUSES_MS[Math.min(tries, PAUSES_MS.length - 1)]!;
-const idle = (state: AskState): AskState => ({ ...state, phase: "none", attempt: null, request: null, underRing: false });
 
 /** Old when the timer said so, when the clock says 60 s or more, and when the clock went backwards: then in doubt. */
 function keyIsOld(attempt: Attempt, now: number): boolean {
@@ -124,6 +131,8 @@ function meet(state: AskState, request: TalkRequest, now: number): [AskState, Ta
 }
 
 function post(state: AskState, now: number): Step {
+  // It would meet A's own open request: it waits until the one walked away from is settled (rule 9).
+  if (state.leaving !== null) return to(state);
   const attempt = state.attempt!;
   // A clock set back must not keep the app from ever sending again.
   const creates = state.creates.map((at) => Math.min(at, now)).filter((at) => now - at < KEY_LIFE_MS);
@@ -192,6 +201,7 @@ function createFailed(state: AskState, failure: PracticeFailure, now: number): S
     case "refused":
       return refused(failure.word);
     case "conflict":
+      return unsure(failed, "conflict");
     case "rate_limited":
       return refused(failure.kind);
     case "not_found":
@@ -200,12 +210,21 @@ function createFailed(state: AskState, failure: PracticeFailure, now: number): S
   }
 }
 
+/** Rule 11: what stands in the way of a create that met a 409 `conflict`. Nothing found here is joined. */
+function conflicted(state: AskState, requests: readonly TalkRequest[]): Step {
+  const pending = requests.filter((r) => r.status === "pending");
+  // Their request to me: the card for it is the other machine's.
+  if (pending.some((r) => r.requester === state.attempt!.to && r.recipient === state.me)) return to(idle(state));
+  const open = pending.find((r) => r.requester === state.me) ?? null;
+  return to({ ...state, phase: "refused", refusal: open === null ? "conflict" : "open_request", request: open });
+}
+
 /** Rule 4. A request is this tap's only if it fits in every point and is the only one that does. */
 function listed(state: AskState, requests: readonly TalkRequest[], now: number): Step {
   const attempt = state.attempt!;
-  const fits = requests.filter((r) => r.requester === state.me && r.recipient === attempt.to && r.language === attempt.language &&
-    r.promptId === attempt.promptId && !attempt.before.includes(r.id) && (r.status === "pending" || r.status === "accepted"));
   const answered: AskState = { ...state, reading: false, offline: false };
+  if (state.unsureWhy === "conflict") return conflicted(answered, requests);
+  const fits = fitting(state.me, attempt, requests);
   if (fits.length === 1) {
     const [met, request] = meet(answered, fits[0]!, now);
     return adopt(met, request);
@@ -235,6 +254,8 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
       return phase === "unsure" && !reading ? to({ ...state, reading: true }, { type: "readList" }) : to(state);
     case "slot":
       return phase === "joining" && !state.joinSent ? ending(state) : to(state);
+    case "leave":
+      return to(state);
   }
 }
 
@@ -248,6 +269,17 @@ function onSlot(state: AskState, slot: CallSlotState): Step {
 }
 
 export function next(state: AskState, input: AskInput): Step {
+  const left = state.leaving === null ? null : onLeaving(state, input);
+  if (left === null) return current(state, input);
+  const waiting = left.state.phase === "sending" && left.state.attempt!.sentAt === null;
+  if (left.state.leaving !== null || !waiting) return left;
+  // The old request is settled: the tap that waited for it is sent now.
+  const sent = post(left.state, input.now);
+  return { state: sent.state, effects: [...left.effects, ...sent.effects] };
+}
+
+/** An input about the current tap, not about a request left behind. */
+function current(state: AskState, input: AskInput): Step {
   const { now } = input;
   const { phase, attempt } = state;
   switch (input.type) {
@@ -261,7 +293,8 @@ export function next(state: AskState, input: AskInput): Step {
     case "reply": {
       const [met, request] = meet(state, input.request, now);
       if (input.of === "create") return phase === "sending" && attempt!.posting ? adopt(met, request) : to(met);
-      if (request.id !== state.request?.id) return to(met);
+      // A late answer to a cancel says nothing about the current tap.
+      if (input.of === "cancel" || request.id !== state.request?.id) return to(met);
       const followed = follow({ ...met, reading: false, offline: false }, request);
       return followed.state.phase === "waiting" ? nextRead(followed.state, now) : followed;
     }
@@ -276,7 +309,7 @@ export function next(state: AskState, input: AskInput): Step {
         const offline = input.failure.kind === "no_answer";
         return to({ ...state, reading: false, offline, listTries: state.listTries + 1 }, after("list", pause(state.listTries)));
       }
-      if (phase !== "waiting") return to(state);
+      if (input.of === "cancel" || phase !== "waiting") return to(state);
       if (input.failure.kind === "not_found") return ending({ ...state, reading: false });
       return nextRead({ ...state, reading: false, offline: input.failure.kind === "no_answer" }, now);
     case "list":
@@ -301,8 +334,13 @@ export function next(state: AskState, input: AskInput): Step {
     case "joinRefused":
       if (phase !== "joining" || state.request?.callId !== input.callId) return to(state);
       return input.type === "joined" ? to(idle(state)) : ending(state);
-    // "Close" at an ending. "Cancel" while sending or waiting does nothing yet (P3c).
     case "cancel":
-      return phase === "noCall" || phase === "refused" ? to(idle(state)) : to(state);
+      return leave(state, now);
+    case "cancelOpen":
+      return phase === "refused" && state.refusal === "open_request" ? cancelOpen(state, now) : to(state);
+    case "blocked": {
+      if (attempt?.to !== input.accountId) return to(state);
+      return leave(state, now);
+    }
   }
 }

@@ -1,0 +1,131 @@
+/**
+ * A request the asker has walked away from and that is not settled yet (plan 2.1, rules 9, 10 and 12). There is at
+ * most one: a new tap is not sent before it is settled. Pure, like `askMachine.ts`.
+ */
+import { TALK_REQUEST_TTL_SECONDS, type TalkRequest } from "@yaarian/shared";
+
+import type { AskInput, AskState, Attempt, Step } from "./askMachine";
+
+const PAUSES_MS = [1_000, 2_000, 4_000, 10_000] as const;
+/** By then a request's length has surely passed and the server has ended it. */
+const GIVE_UP_MS = 2 * TALK_REQUEST_TTL_SECONDS * 1_000;
+
+export interface Leaving {
+  /** Null while the reply to the POST, or the list, has not said it. */
+  id: string | null;
+  /** Sent by this run: only then is an accepted call ended. */
+  mine: boolean;
+  /** To find it in the list while there is no id. */
+  attempt: Attempt | null;
+  posting: boolean;
+  busy: boolean;
+  since: number;
+  tries: number;
+}
+
+export const idle = (state: AskState): AskState => ({ ...state, phase: "none", attempt: null, request: null, underRing: false });
+
+/** The requests of `requests` that can be this tap's. */
+export function fitting(me: string, attempt: Attempt, requests: readonly TalkRequest[]): TalkRequest[] {
+  return requests.filter((r) => r.requester === me && r.recipient === attempt.to && r.language === attempt.language &&
+    r.promptId === attempt.promptId && !attempt.before.includes(r.id) && (r.status === "pending" || r.status === "accepted"));
+}
+
+const settled = (state: AskState): Step => ({ state: { ...state, leaving: null }, effects: [] });
+const going = (state: AskState, leaving: Leaving): AskState => ({ ...state, leaving: { ...leaving, busy: true } });
+
+const sendCancel = (state: AskState, leaving: Leaving): Step =>
+  ({ state: going(state, leaving), effects: [{ type: "cancelRequest", requestId: leaving.id! }] });
+const readList = (state: AskState, leaving: Leaving): Step => ({ state: going(state, leaving), effects: [{ type: "readList" }] });
+
+function later(state: AskState, leaving: Leaving): Step {
+  const delayMs = PAUSES_MS[Math.min(leaving.tries, PAUSES_MS.length - 1)]!;
+  return {
+    state: { ...state, leaving: { ...leaving, busy: false, tries: leaving.tries + 1 } },
+    effects: [{ type: "setTimer", timer: "leave", delayMs }],
+  };
+}
+
+/** What a word about the request left behind does. "End" is sent once and nothing waits for its answer. */
+function heard(state: AskState, leaving: Leaving, request: TalkRequest): Step | null {
+  if (request.status === "pending") return null;
+  const end = request.status === "accepted" && leaving.mine;
+  return { state: { ...state, leaving: null }, effects: end ? [{ type: "endCall", callId: request.callId! }] : [] };
+}
+
+/** "Cancel", or a block of the person asked: the screen closes at once. */
+export function leave(state: AskState, now: number): Step {
+  const { phase, attempt, request } = state;
+  const gone = idle(state);
+  const left: Leaving = { id: null, mine: true, attempt, posting: false, busy: false, since: now, tries: 0 };
+  if (phase === "waiting" || phase === "joining") {
+    const leaving = { ...left, id: request!.id };
+    return heard(gone, leaving, request!) ?? sendCancel(gone, leaving);
+  }
+  // Nothing was sent, or what the server holds is not this tap's (rule 11).
+  const sent = attempt?.sentAt != null && (phase === "sending" || phase === "notSent" || phase === "unsure");
+  if (!sent || (phase === "unsure" && state.unsureWhy === "conflict")) return { state: gone, effects: [] };
+  if (attempt.posting) return { state: { ...gone, leaving: { ...left, posting: true } }, effects: [] };
+  // A list read already on its way answers for this too.
+  return phase === "unsure" && state.reading ? { state: going(gone, left), effects: [] } : readList(gone, left);
+}
+
+/** "Cancel it" at "You already have an open request": A's own act, on a request this run did not send. */
+export function cancelOpen(state: AskState, now: number): Step {
+  const leaving: Leaving = { id: state.request!.id, mine: false, attempt: null, posting: false, busy: false, since: now, tries: 0 };
+  return sendCancel(idle(state), leaving);
+}
+
+function due(state: AskState, leaving: Leaving, now: number): Step {
+  if (leaving.busy || leaving.posting) return { state, effects: [] };
+  if (leaving.id !== null) return sendCancel(state, leaving);
+  return now - leaving.since >= GIVE_UP_MS ? settled(state) : readList(state, leaving);
+}
+
+function listed(state: AskState, leaving: Leaving, requests: readonly TalkRequest[]): Step {
+  const fits = fitting(state.me, leaving.attempt!, requests);
+  if (fits.length !== 1) return settled(state);
+  const found = { ...leaving, id: fits[0]!.id };
+  const request = state.finals[found.id] ?? fits[0]!;
+  return heard(state, found, request) ?? sendCancel(state, found);
+}
+
+/** The input's effect on the request left behind, or null when the input is not about it. */
+export function onLeaving(state: AskState, input: AskInput): Step | null {
+  const leaving = state.leaving!;
+  switch (input.type) {
+    case "reply": {
+      const { request, of } = input;
+      if (of === "create" ? !leaving.posting : request.id !== leaving.id) return null;
+      const known = { ...leaving, id: request.id, posting: false };
+      const final = state.finals[request.id] ?? request;
+      return heard(state, known, final) ?? (of === "create" ? sendCancel(state, known) : later(state, known));
+    }
+    case "event": {
+      return input.request.id === leaving.id ? heard(state, leaving, input.request) : null;
+    }
+    case "failed": {
+      const { kind } = input.failure;
+      const unknown = kind === "no_answer" || kind === "server" || kind === "unreadable";
+      if (input.of === "create") {
+        if (!leaving.posting) return null;
+        return unknown ? readList(state, { ...leaving, posting: false }) : settled(state);
+      }
+      if (input.of === "cancel" && kind === "conflict") {
+        return { state: going(state, leaving), effects: [{ type: "readOne", requestId: leaving.id! }] };
+      }
+      if (input.of === "cancel" && !unknown && kind !== "rate_limited") return settled(state);
+      if (input.of === "read" && kind === "not_found") return settled(state);
+      if (input.of === "list" && input.now - leaving.since >= GIVE_UP_MS) return settled(state);
+      return later(state, leaving);
+    }
+    case "list":
+      return leaving.id === null && !leaving.posting ? listed(state, leaving, input.requests) : null;
+    case "timer":
+      return input.timer === "leave" ? due(state, leaving, input.now) : null;
+    case "online":
+      return due(state, leaving, input.now);
+    default:
+      return null;
+  }
+}
