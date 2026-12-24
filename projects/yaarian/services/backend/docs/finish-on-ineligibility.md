@@ -307,8 +307,8 @@ commit + (⌈i/k⌉ − 1) × `T_close` + W and its removal done by commit + ⌈
 is the wait for slots held by scan cleanups (0 when no SQL edit is being swept). The last room is i = N.
 - Healthy LiveKit, which the §6 5 s bound assumes: the last room is removed by commit + 5 s while ⌈N/k⌉ × `T_close`
   + W ≤ 5 s. With local LiveKit (`T_close` well under 1 s) that covers any realistic N; with the B2 injected delay of
-  600 ms per RPC round (`T_close` = 1.8 s, W = 0) it covers N ≤ 8. Tests state N (A3b: 1; A4e: 6; B2: 5, so the
-  last room is in the second wave).
+  600 ms per RPC round (`T_close` = 1.8 s, W = 0) it covers N ≤ 8. Tests state N (A3b: 1; A4e: 6; B2: 5; so only
+  in A4e and B2 is the last room in the second wave).
 - Outage: the 204 returns after (⌈N/k⌉ + 1) × 8 s at most; the README's `curl` uses `--max-time 60` (N ≤ 24) and a
   timeout changes nothing (the commit stands; the rows are retried).
 - Beyond the bound (large N or slow LiveKit), every room still gets removed, later; listed in §9. Serial cleanup was
@@ -321,7 +321,7 @@ and no re-read happens, the friend keeps hearing a suspended account until LiveK
 ## 6. Acceptance tests
 
 A person has at most one live call (migration 027), which is newer than this list. A3, A3b and A4c are restated for it.
-A set-up elsewhere in this document that puts one person into several live calls (A4e, A7, B2) cannot be stored as written.
+A set-up elsewhere in this document that puts one person into several live calls (A4e, A7, A7b, B2) cannot be stored as written.
 
 Bounds: "at once" means the end is in the **same commit** as the transition (bound 0, proven by A1c and A3c), the
 end event reaches every still-authorised connected test session ≤ 1 s after the response (both participants', except
@@ -529,7 +529,7 @@ tests-only T-025.1b on the same area.
 | Finding | Disposition | Where | Test |
 |---|---|---|---|
 | F-T-025-201 MAJOR | fixed: one global call order (`ORDER BY id COLLATE "C"`, one statement) for every multi-call lock; deadlock argument restated for concurrent moderators | §1.1 step 1, §2, §3 | A7b(2), A7 |
-| F-T-025-202 MAJOR | fixed: one cleanup action per transition, at most 4 `cleanRoom`s in flight (shared limiter); bound for N calls; last room tested | §1.1, §5, §6, §9 | A3b (N = 6), A4e (N = 6), B2 (N = 5) |
+| F-T-025-202 MAJOR | fixed: one cleanup action per transition, at most 4 `cleanRoom`s in flight (shared limiter); bound for N calls; last room tested | §1.1, §5, §6, §9 | A4e (N = 6), B2 (N = 5) |
 | F-T-025-203 | fixed: delivery scoped to authorised sessions; deactivated account expects the close | §4, §6 | A3 |
 | F-T-025-204 | fixed: ring-expiry worker in the lock analysis | §2, §3 | A2c |
 | F-T-025-205 | fixed: OQ-1, OQ-2, OQ-4 closed (D-054, D-055, D-061, D-080) | §1, §4, §8 | (T-027) |

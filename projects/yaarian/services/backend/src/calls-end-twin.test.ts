@@ -29,8 +29,11 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
   beforeAll(async () => { suite = await isolatedDatabase(); }, 20_000);
   // Each test closes its app: a ring sweep left running would take the next test's ring and send its events elsewhere.
   afterEach(async () => { for (const close of open.splice(0).reverse()) await close(); }, 20_000);
-  // The closings make more accounts than the registration limit allows.
-  const limit = vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+  // The closings make more accounts than the registration limit for everybody allows. Every other limit stays (F-T-041-1462).
+  const check = RateLimiter.prototype.check;
+  const limit = vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, operation, subject) {
+    if (operation !== "registerGlobal") await check.call(this, operation, subject);
+  });
   afterAll(async () => { limit.mockRestore(); await suite?.close(); }, 20_000);
 
   // `maintenance` starts the ring sweep: only the ring that runs out by itself needs it.

@@ -8,7 +8,8 @@ import { transact } from "../db.js";
 
 // The record may cost only a short moment (F-T-041-901, 904, 943). A join's own limits let a statement wait for as long as
 // the whole join may take, so an allowed person would be removed; leaves that wait hold the connections the joins need;
-// and while the closing pass waits, no maintenance pass runs, so friends' rings end late.
+// and while the closing pass waits, no next maintenance pass starts, so room clean-up, removal retries, the reconciling of
+// accepted calls, expired requests, warm-up and report deletion wait. Friends' rings have their own timer (F-T-041-1681).
 const RECORD_LOCK_TIMEOUT_MS = 250;
 const RECORD_STATEMENT_TIMEOUT_MS = 500;
 const SET_LIMITS = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)";

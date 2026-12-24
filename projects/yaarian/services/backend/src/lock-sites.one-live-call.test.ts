@@ -124,6 +124,20 @@ describe("S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)", () => 
     // 643: a WHERE after the closing bracket of a CTE is not the WHERE of the UPDATE inside it.
     ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'", [NO_STATE]],
     ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x'", [NO_STATE]],
+    // 1601: a second UPDATE's WHERE never stands in for the first one's, also without a bracket between them.
+    ["calls/routes.ts", "${x ? \"UPDATE calls SET state = 'ended' WHERE id = $1\" : \"UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'\"} RETURNING *", [NO_STATE]],
+    // 1621, 1622: a bracket or an apostrophe in dollar-quoted text, and escaped quotes, do not move the closing bracket.
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'", [NO_STATE]],
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = \\'ended\\' WHERE id = $1) SELECT id FROM calls WHERE state = \\'accepted\\'", [NO_STATE]],
+    // `$${n}` is a numbered parameter, not the start of dollar-quoted text.
+    ["calls/routes.ts", "WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted'", [NO_STATE]],
+    // 1602, 1623: an even number of backslashes before a line break is no continued line; an odd number is.
+    ["rooms/media.ts", "-- old room \\\\\nUPDATE calls SET state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["rooms/media.ts", "-- old room \\\\\nINSERT INTO calls SELECT * FROM pending_calls", ["S0-12a INSERT INTO calls outside POST /V1/CALLS"]],
+    ["rooms/media.ts", "UPDATE calls SET room_ready_at = NULL -- path \\\\\n , state = 'ended' WHERE id = $1", [OUTSIDE]],
+    ["calls/routes.ts", "UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\\\\\n AND state = 'ringing'", [NO_STATE]],
   ])("reports %s: %s", (file, sql, rules) => {
     expect(found(file, sql)).toEqual(rules);
   });

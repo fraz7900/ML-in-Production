@@ -372,19 +372,21 @@ describe.skipIf(skipDbTests)("T-041 S4c: attendance of a practice call", { timeo
     expect(refused).toEqual(["55P03"]);
   });
 
-  // The next maintenance pass starts only when this one is over, and that pass ends friends' rings.
-  it("S4c-8: a locked attendance table does not delay the end of a friend's ring", async () => {
+  // The next maintenance pass starts only when this one is over, and the closing pass is its last step: while that waits, every
+  // step of the next pass waits too. Friends' rings do not, they have their own timer (F-T-041-1681).
+  it("S4c-8: a locked attendance table does not delay the next maintenance pass", async () => {
     const maintained = buildApp({ ...options(), maintenance: true });
     try {
       await maintained.ready();
       await holding(tableLock, [], async () => {
-        // A pass is under way, so the ring below waits for whatever that pass waits for.
+        // A pass is under way, so the expired report below is left to a later one.
         await new Promise((resolve) => setTimeout(resolve, 1_500));
-        const world = await createWorld(suite.pool);
-        await sql(`UPDATE calls SET state = 'ringing', accepted_at = NULL, created_at = clock_timestamp() - interval '2 minutes',
-          ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1`, [world.id]);
-        await expect.poll(async () => (await sql("SELECT state FROM calls WHERE id = $1", [world.id]))[0]!.state,
-          { timeout: 4_000, interval: 50 }).not.toBe("ringing");
+        const call = await practice();
+        await sql(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
+          VALUES ('rpt_t041_next_pass', $1, $2, 'profile', 'other', clock_timestamp() - interval '2 days',
+            clock_timestamp() - interval '1 day')`, [call.caller, call.callee]);
+        await expect.poll(async () => (await sql("SELECT 1 FROM reports WHERE id = 'rpt_t041_next_pass'")).length,
+          { timeout: 4_000, interval: 50 }).toBe(0);
       });
     } finally {
       await maintained.close();
