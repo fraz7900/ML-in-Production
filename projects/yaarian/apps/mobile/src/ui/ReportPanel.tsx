@@ -1,5 +1,5 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
@@ -8,6 +8,7 @@ import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
 import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
+import { CoveredContext } from "./Underneath";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
   { value: "harassment", label: "Harassment" },
@@ -62,6 +63,7 @@ export function SafetyPanel({
   name = null,
   outbox = null,
   blockFailureSeen,
+  shownOnCall,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -78,6 +80,8 @@ export function SafetyPanel({
   outbox?: SafetyOutbox | null;
   /** Given where the caller itself decides whether a failed Block is seen (a call, whose screen changes as it stops). */
   blockFailureSeen?: () => boolean;
+  /** On a call: whether the ended call is saying the failed Block now. */
+  shownOnCall?: () => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -93,11 +97,19 @@ export function SafetyPanel({
     setLines(latest.current);
   };
   /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
+  const covered = useContext(CoveredContext);
   const say = (request: SafetyRequest, text: string, failure = false) => {
     const changed = latest.current[request.kind].text !== text;
     put(request.kind, { text, failed: failure ? keyOf(request) : null });
-    // Once only, and not where this screen no longer shows the person: the box says it then.
-    if (changed && Platform.OS === "ios" && shownFor(personOf(request))) AccessibilityInfo.announceForAccessibility(text);
+    // Only the place in front speaks (F-T-033-721). A failed Block on a call took its panel away: the ended call shows
+    // it, and it is announced by hand on both platforms (725).
+    const aloud =
+      failure && request.kind === "block" && shownOnCall !== undefined
+        ? shownOnCall()
+        : Platform.OS === "ios" && !covered() && shownFor(personOf(request));
+    // A warning interrupts, except another warning; anything else waits its turn (722).
+    const queue = !failure || latest.current[request.kind === "block" ? "report" : "block"].failed !== null;
+    if (changed && aloud) AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue });
   };
   useEffect(
     () =>
@@ -129,6 +141,9 @@ export function SafetyPanel({
   const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
     const seen = shownFor(personOf(request));
     outbox?.sent(request, !seen && blockFailureSeen === undefined);
+    // Another report's failure keeps its line, and the form stays: that one is still unsent (F-T-033-723).
+    const unsent = latest.current[request.kind].failed;
+    if (unsent !== null && unsent !== keyOf(request)) return;
     say(request, done);
     if (seen) after?.();
   };
@@ -225,7 +240,8 @@ export function SafetyPanel({
           <Button label="Send report" disabled={category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
-      <Notice text={lines.block.text} live />
+      {/* A call's failed Block is announced by hand: a live region would have Android read it twice (725). */}
+      <Notice text={lines.block.text} live={shownOnCall === undefined || lines.block.failed === null} />
       <Notice text={lines.report.text} live />
     </View>
   );
