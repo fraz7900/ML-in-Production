@@ -31,6 +31,7 @@ import { startSweep } from "./rooms/sweep.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
+import { registerTalkReads } from "./talk/reads.js";
 import { registerTalk } from "./talk/routes.js";
 
 declare module "fastify" {
@@ -219,6 +220,7 @@ export function buildApp(options: Options = {}) {
   if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
   registerSafety(app, services);
   registerTalk(app, services);
+  registerTalkReads(app, services);
 
   const maintenanceServices = { ...services, pool: maintenancePool };
   let webhook: FastifyInstance | undefined;
