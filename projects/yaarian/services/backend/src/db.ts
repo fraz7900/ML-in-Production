@@ -306,6 +306,14 @@ export async function shown(db: Db, viewer: string, other: string): Promise<bool
   return Boolean(await one(db, `SELECT 1 WHERE ${shownSql("$1", "$2")}`, [viewer, other]));
 }
 
+// Whether `viewer` sees the profile of the accounts row `them` (a table name or alias). The 404 of a profile, discovery
+// and the `not_available` of a talk request all ask this, so that they cannot drift apart (T-041 S6).
+export const visibleProfileSql = (viewer: string, them: string) => `(${them}.status = 'active' AND ${them}.declared_adult
+  AND ${them}.profile_set
+  AND NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ${viewer} AND target = ${them}.id)
+    OR (blocker = ${them}.id AND target = ${viewer}))
+  AND NOT ${lineBlockedSql(viewer, `${them}.id`)} AND ${shownSql(viewer, `${them}.id`)})`;
+
 export async function blocked(db: Db, a: string, b: string): Promise<boolean> {
   return Boolean(await one(db, `SELECT 1 FROM blocks WHERE (blocker = $1 AND target = $2)
     OR (blocker = $2 AND target = $1)`, [a, b]));
