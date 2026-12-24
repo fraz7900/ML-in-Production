@@ -4,6 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
+import { RoomServiceClient } from "livekit-server-sdk";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -127,11 +128,16 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     ["a ring blocked by its caller reads as a cancel", "ringing", "caller", "cancelled", "call.cancelled"],
     ["a ring blocked by its callee reads as a decline", "ringing", "callee", "declined", "call.declined"],
   ] as const)("a held row: the block is stored and says nothing to the other; then %s", async (_name, from, by, end, type) => {
-    const call = await people.friendCall(from);
-    const [blocker, other] = by === "caller" ? [call.caller, call.callee] : [call.callee, call.caller];
-    // First what making the call sends must be out: the ring's push, and for an accepted call its event.
+    // First what making the call sends must be out: the ring's push, and for an accepted call its event. The accept comes
+    // after the push: a ring that is accepted before it has gone out sends none (F-T-041-1363).
+    const call = await people.friendCall("ringing");
     await rung(call);
-    await expect.poll(() => from === "ringing" || events.mock.calls.some(([, body]) => "callId" in body && body.callId === call.id)).toBe(true);
+    if (from === "accepted") {
+      expect((await people.action(call.callee, call.id, "accept")).statusCode).toBe(200);
+      await expect.poll(() => new Set(events.mock.calls.filter(([, body]) => body.type === "call.accepted" && body.callId === call.id)
+        .flatMap(([accounts]) => accounts))).toEqual(new Set(both(call)));
+    }
+    const [blocker, other] = by === "caller" ? [call.caller, call.callee] : [call.callee, call.caller];
     const seen = events.mock.calls.length;
     const before = pushes.map((push) => push.mock.calls.length);
     const holder = await suite.pool.connect();
@@ -282,6 +288,63 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
     expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
     await clean(livekit.media); // at once again: not due, so no tight loop
     expect(livekit.asked).toEqual([]);
+  });
+
+  // A pool whose reply "the row is yours" arrives 600 ms late: the row is held, and the server does not know it yet.
+  const slow = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
+  const lateReply = () => ({ query: suite.pool.query.bind(suite.pool), connect: async () => {
+    const client = await suite.pool.connect();
+    return { release: (error?: Error) => client.release(error), query: async (text: string, values?: unknown[]) => {
+      const reply = await client.query(text, values);
+      if (text.includes("FOR NO KEY UPDATE")) await slow();
+      return reply;
+    } };
+  } }) as unknown as Services["pool"];
+  // Runs `work` with `wait` before each request is signed, which learns what LiveKit is allowed by it.
+  const signing = async (wait: (grant: { roomCreate?: boolean }) => Promise<void> | void, work: () => Promise<unknown>) => {
+    const sign = RoomServiceClient.prototype.authHeader;
+    const spy = vi.spyOn(RoomServiceClient.prototype, "authHeader").mockImplementation(
+      async function (this: RoomServiceClient, ...args) {
+        await wait(args[0]);
+        return sign.apply(this, args);
+      });
+    try { await work(); } finally { spy.mockRestore(); }
+  };
+
+  // F-T-041-1361, 1362: LiveKit answers after 1.2 s, so DeleteRoom comes up 3.6 s after the reply. With 600 ms more it
+  // would go out later than 4 s after the row was taken.
+  it.each(["the database's reply", "the signing"])("does not ask for DeleteRoom when %s is 600 ms late", async (what) => {
+    const call = await seeded();
+    await due(call, call.sid);
+    const livekit = await liveKit(call.id, call.sid, 1_200);
+    const reply = what !== "the signing";
+    await signing(async (grant) => { if (!reply && grant.roomCreate) await slow(); },
+      () => clean(livekit.media, reply ? { pool: lateReply() } : {}));
+    expect(livekit.asked).not.toContain("DeleteRoom");
+    expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
+  });
+
+  // The limit is 4 s less 0.5 s for a slow reply, counted from the reply, and asked after the signing. The clock stands
+  // still until a request is being signed, and then reads `at`.
+  it.each(["a stale room", "a whole close", "a create not yet seen"])("%s: a request signed 3,499 ms after the reply goes out, one signed 3,500 ms after it does not", async (kind) => {
+    const call = await seeded();
+    await due(call, kind === "a stale room" ? call.sid : null);
+    if (kind === "a create not yet seen") {
+      await suite.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1,$2,'repair','sending')",
+        [call.id, newOpaqueId("room")]);
+    }
+    const livekit = await liveKit(call.id, call.sid, 0);
+    const signedAt = async (at: number) => {
+      let now = 0;
+      const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+      try { await signing(() => { now = at; }, () => clean(livekit.media)); } finally { clock.mockRestore(); }
+    };
+    await signedAt(3_500);
+    expect(livekit.asked).toEqual([]);
+    expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
+    await suite.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp()");
+    await signedAt(3_499);
+    expect(livekit.asked.length).toBeGreaterThan(0);
   });
 
   it("a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails", async () => {
