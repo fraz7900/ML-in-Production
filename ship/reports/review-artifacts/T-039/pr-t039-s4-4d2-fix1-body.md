@@ -20,11 +20,21 @@ The main fault both reviews found: the record did not say when we were really lo
 | 1626 | The record's commit says "with local changes". | io: "says in the record that the files differ from the commit" |
 | 1587 | No change: the ruling is that a standing block is enough; the readers' sheet (b2) says it. | none |
 
+### Second commit: the narrow pass after the second review (D-451)
+
+| Finding | What changed | Test that shows it |
+|---|---|---|
+| 1701 | Where the clock was set back it passes the same stamps twice. A line with such a stamp, which also arrived late enough to be from after the set-back, reaches up to its arrival. The reviewer's two tests were red before and are green; the reviewer's 30,000 random clock worlds have no narrow and wrong time. | record: "lets a line reach its arrival when a set-back makes the phone's clock pass its stamp twice" |
+| 1702 | The looks at the clocks after Ctrl-C have 5 s in all; after 2 s the person is told. | recorder: "gives the last look at the clocks 5 s in all" |
+| 1703 | When no log reader could start, the sentence says why (user id, clock, or no answer), not "tap Start". | recorder: "says why no log reader could start" |
+| 1704 | Tests for the heads of a log, the 20 s from the launch, the last look ending at a failed try, the drift allowance, and the note's `recording` after a good end. | the tests above; record: "gives a time only to a line with an answer on both sides"; command: "runs steps 1-6" |
+| 1705 | The recorder asks its short limit itself; the preparation, the clean-up and `--stop` have the general limit again. This replaces what the row 1622 says about how the limit is chosen. | recorder: "asks exactly this of logcat and of pm"; gate: "1162" |
+
 What still cannot be noticed:
-- A phone's clock set away and back between two answers while every line of an app start lies in between.
+- When every line of an app start was written while the phone's clock was wrong: a clock set and set back again between two answers, or set back after the last answer the phone gave (its cable stayed out). Such a line can have a narrow and wrong time.
 - A log reader that stays running but goes deaf after its first lines looks like an app that writes nothing.
 - No command here has run against a real phone.
 
-Checks: 304 of 304 script tests, type check and lint clean, jest phone files 26 of 26, `bash scripts/check.sh` 83 passed and 1 skipped.
+Checks: 307 of 307 script tests, type check and lint clean, jest phone files 26 of 26, `bash scripts/check.sh` 83 passed and 1 skipped.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

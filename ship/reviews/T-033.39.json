@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab",
+  "base": "9449668df1a5491c1ef23a73f8fab0a1b4c11ec0",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1caefdd0-8746-4043-bf23-484e8f92de48"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:36:26.040073+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for the short S3e review of 9449668d..ef354c3e under D-387. Both original findings remain reproducible at ef354c3e and are fixed in S3f at 988083c7. Fixed below describes the follow-up repairs only. No additional gating MAJOR found in the S3e paths examined. The original client and order tests failed 10/10 against the ef354c3e control and passed 10/10 at head. The 120-case matrix passed on both. The control substitutes the four changed production files from ef354c3e. No full suite or device run.",
+    "findings": [
+      {
+        "id": "F-T-033-761",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 154,
+        "title": "F-T-033-601 is closed by S3f",
+        "evidence": "[ordinary mistake] D-387 accepted this at ef354c3e. Against 988083c7 the delayed 429 after an equal 204 no longer advances the delivery clock again. The newest failed report remains available for retry in both refusal orders, from chat and profile, including an earlier box retry. The panel and SafetyOutbox.sendAgain both avoid republishing success.",
+        "test": "From /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/apps/mobile run /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t033-s3f-astra-r1/jest.cjs astra-client.test.ts and separately astra-orders.test.ts -t 601. Repeat with s3e.cjs for the original failures.",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 220,
+        "title": "F-T-033-602 is closed by S3f",
+        "evidence": "[ordinary mistake] D-387 accepted this at ef354c3e. At 988083c7 the old box retry sends Harassment only. After it succeeds, Back still offers the newer failed Someone under 18 report for that message and the next retry sends that exact body. started receives replacesOlder false for box retries.",
+        "test": "From /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/apps/mobile run /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t033-s3f-astra-r1/jest.cjs astra-orders.test.ts -t 602. Repeat with s3e.cjs for the original failure.",
+        "decision": null
+      }
+    ]
+  }
+}

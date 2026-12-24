@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "988083c7225eab6d64876d8eb37505e2c68d97b4",
+  "base": "ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1caefdd0-8746-4043-bf23-484e8f92de48"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:36:25.945167+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 988083c7225eab6d64876d8eb37505e2c68d97b4 against ef354c3e. F-T-033-721 is a new MAJOR. The two visual lines, public 401 timeout, 601, 602 and 683 passed. Single-file Jest runs passed on both S3f files (24), signed-in 401 (13), three S3e files (102), Astra client, orders and matrix (130), adapted S3d checks (5) and S3e real A2/B4 (13). Sixteen chat/profile order combinations passed. Four isolated faults turned tests red (discard other line, ignore request identity, remove timeout, treat absent message as wildcard). Reproductions and configurations in data/t033-s3f-astra-r1/ for copying. The s3e.cjs control substitutes the four production files from ef354c3e. No device, actual speech, focus traversal, full suite or CI check.",
+    "findings": [
+      {
+        "id": "F-T-033-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 100,
+        "title": "A hidden chat announces “Blocked.” over another person's failed block on iOS",
+        "evidence": "[ordinary mistake] S3f point 1 and the PR's promise to announce only while the screen still shows that person fail in the mounted app. Block Sam in chat, leave the answer pending, receive a ring from Kim and press Block in Kim's overlay. Reject Kim's block, then accept Sam's. The accessibility modal names Kim and shows the uncertainty warning. The only announcement sent to either iOS announcement API is “Blocked.”, for Sam. The same test passes at ef354c3e. useShownFor checks the mounted panel's account, even when the call modal owns the screen. Gate speech on the foreground surface and target while still processing Sam's success and closing Sam's chat. Calls are switched off for users today.",
+        "test": "From /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/apps/mobile run /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t033-s3f-astra-r1/jest.cjs F-T-033-721.test.ts (red). Repeat with s3e.cjs (green).",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 100,
+        "title": "An immediately following iOS confirmation can interrupt the block warning",
+        "evidence": "[ordinary mistake] When Block fails and Report succeeds in the same turn, the app issues two plain announceForAccessibility calls back to back, warning then thanks. Both lines remain visible. The installed React Native AccessibilityInfo.js lines 469–473 describe interruptible default speech and the queue option. The probe verifies call order and absence of queueing. Actual VoiceOver interruption was not measured. Consider serializing changed lines for the visible person or announcing them together.",
+        "test": "data/t033-s3f-astra-r1/flows.test.ts -t \"two announcements\" with jest.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-723",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 132,
+        "title": "An older message's real success replaces the newer message's failure until Back",
+        "evidence": "[ordinary mistake] Report message 1 for Harassment, then message 2 for Someone under 18. Refuse 2 and accept 1 before the next render. Only thanks appears and the form closes. The outbox correctly offers 2 on Back. Reproduced at both heads. The new attempt guard handles an ignored refusal, while normal success still writes unconditionally. Keep the latest failure visible when the success is for another message.",
+        "test": "data/t033-s3f-astra-r1/flows.test.ts -t \"old success\" with jest.cjs and s3e.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-724",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 83,
+        "title": "Retrying after a delayed block.applied can restore uncertainty for a confirmed block",
+        "evidence": "[ordinary mistake] Lose the first Block reply, then deliver block.applied through the socket callback and return an empty friends list. The warning clears but the same chat stays open. Press Block again and lose that reply. The app doubts the block again because the event predates the second attempt. Both heads behave alike. The newer request did fail and S3f explicitly preserves the event rule. Consider leaving the matching chat on delayed confirmation so the redundant retry is unnecessary.",
+        "test": "data/t033-s3f-astra-r1/two-people.test.ts -t \"confirmed block\" with jest.cjs and s3e.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-725",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 24,
+        "title": "The first failed Block on a call has no automatic announcement",
+        "evidence": "[ordinary mistake] As disclosed in the PR, starting Block on a ringing call removes its panel. When it fails, the ended call shows a plain note and two empty panel lines. No iOS announcement is requested and no live region contains the warning. This is the call note, separate from the accepted box limitation. The visual warning is present at both heads. Have the visible call announce its first failure once and avoid duplicating the retry announcement.",
+        "test": "data/t033-s3f-astra-r1/flows.test.ts -t \"first block failure\" and live.test.ts -t \"Android first\" with jest.cjs",
+        "decision": null
+      }
+    ]
+  }
+}

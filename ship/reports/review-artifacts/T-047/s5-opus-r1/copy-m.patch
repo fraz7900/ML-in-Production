@@ -1,0 +1,1233 @@
+diff -ruN projects/yaarian/services/backend/src/app.ts data/t047-s5-opus-r1/m/services/backend/src/app.ts
+--- projects/yaarian/services/backend/src/app.ts	2026-12-23 16:31:55.356040716 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/app.ts	2026-12-23 23:21:45.958373217 -0500
+@@ -14,6 +14,7 @@
+ import { enforceEraBarrier } from "./consent/era.js";
+ import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
+ import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
++import * as zz from "./zz.js";
+ import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
+ import { change, Delivery, registerEvents, type Push } from "./delivery.js";
+ import { expireRequests, registerFriends } from "./friends.js";
+@@ -61,7 +62,7 @@
+ 
+ export function createAppPool(connectionString: string, max?: number, applicationName?: string,
+   connectionTimeoutMillis = POOL_CHECKOUT_TIMEOUT_MS): Pool {
+-  return new Pool({
++  const made = new Pool({
+     connectionString,
+     max,
+     application_name: applicationName,
+@@ -72,6 +73,8 @@
+     keepAlive: true,
+     keepAliveInitialDelayMillis: 5_000,
+   });
++  made.on("connect", (client) => { zz.streams.add((client as unknown as { connection: { stream: never } }).connection.stream); });
++  return made;
+ }
+ 
+ function createAppPools(config: Config): AppPools {
+diff -ruN projects/yaarian/services/backend/src/budget.ts data/t047-s5-opus-r1/m/services/backend/src/budget.ts
+--- projects/yaarian/services/backend/src/budget.ts	2026-12-23 16:26:59.615544426 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/budget.ts	2026-12-23 23:21:45.923869960 -0500
+@@ -8,6 +8,7 @@
+ import type { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
+ 
+ import { HttpError } from "./http.js";
++import { fault } from "./zz.js";
+ 
+ // D-141: no statement runs longer than 12 s, whatever the budget.
+ export const STATEMENT_CAP_MS = 12_000;
+@@ -54,7 +55,7 @@
+     if (remaining <= 0) throw budgetExpired();
+     const run = async () => {
+       await client.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)",
+-        [`${Math.min(remaining, caps.lockCapMs ?? remaining)}ms`, `${Math.min(remaining, caps.statementCapMs ?? remaining)}ms`]);
++        [`${Math.min(remaining, caps.lockCapMs ?? remaining)}ms`, `${Math.min(remaining, caps.statementCapMs ?? remaining) + (fault("slack") ? 250 : 0)}ms`]);
+       // A slow acknowledgement above must not buy time: the budget may have run out while it was in flight (F-T-029-501).
+       if (deadline - Date.now() <= 0) throw budgetExpired();
+       return client.query<R>(text, values);
+diff -ruN projects/yaarian/services/backend/src/consent/era.ts data/t047-s5-opus-r1/m/services/backend/src/consent/era.ts
+--- projects/yaarian/services/backend/src/consent/era.ts	2026-12-23 01:23:57.806519857 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/consent/era.ts	2026-12-23 23:32:45.266238183 -0500
+@@ -2,6 +2,7 @@
+ 
+ import { one, transact } from "../db.js";
+ import { HttpError } from "../http.js";
++import { fault } from "../zz.js";
+ 
+ /**
+  * The restore barrier of design #106 section 11 W4 (T-030 slice 5b; D-180). The durable era authority is CONSENT_ERA in
+@@ -61,10 +62,10 @@
+ // bounds the whole statement. It gets a margin above lock_timeout so a plain wait still ends with 55P03, and a
+ // statement_timeout cancel (57014) is the same fixed outcome. `resetConsent` puts the long timeout back afterwards.
+ async function lockWithin(db: PoolClient, deadline: number, sql: string) {
+-  const remaining = Math.ceil(deadline - Date.now());
++  const remaining = fault("eraFresh") ? Number(process.env.BUD ?? 5000) : Math.ceil(deadline - Date.now());
+   if (remaining < 1) throw new EraBarrierBlocked(new Error("consent_era_lock_budget_spent"));
+   await db.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)",
+-    [`${remaining}ms`, `${remaining + STATEMENT_TIMEOUT_MARGIN_MS}ms`]);
++    [`${fault("eraZero") ? 0 : remaining}ms`, `${fault("noStmt") ? 60_000 : remaining + STATEMENT_TIMEOUT_MARGIN_MS}ms`]);
+   return db.query<{ era: string }>(sql);
+ }
+ 
+@@ -114,7 +115,7 @@
+ function runBarrier(pool: Pool, configured: number, deadline: number): Promise<EraBarrierResult> {
+   return transact(pool, async (db) => {
+     // Read again under the lock: another process may have run the barrier since the plain read.
+-    const stored = Number((await lockWithin(db, deadline, "SELECT era::text FROM consent_era FOR UPDATE")).rows[0]!.era);
++    const stored = Number((await lockWithin(db, deadline, fault("eraNoRow") ? "SELECT era::text FROM consent_era" : "SELECT era::text FROM consent_era FOR UPDATE")).rows[0]!.era);
+     if (configured < stored) throw new EraBehind(configured, stored);
+     if (configured === stored) return { era: stored, reset: false };
+     await resetConsent(db, deadline);
+diff -ruN projects/yaarian/services/backend/src/consent/v3.ts data/t047-s5-opus-r1/m/services/backend/src/consent/v3.ts
+--- projects/yaarian/services/backend/src/consent/v3.ts	2026-12-23 01:23:57.806519857 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/consent/v3.ts	2026-12-23 23:21:45.923642391 -0500
+@@ -14,6 +14,7 @@
+ import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
+ import { HttpError, param, parse, requireSame } from "../http.js";
+ import type { Services } from "../services.js";
++import { fault, note } from "../zz.js";
+ import { readServingEra } from "./era.js";
+ import { lockLiveCalls } from "./off.js";
+ import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentScope } from "./ordering.js";
+@@ -112,7 +113,8 @@
+ 
+ function sealOffer({ scope, arrivedAt }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number,
+   generation: string) {
+-  const { receipt } = issueOffer(state, scope.account, generation, scope.era, arrivedAt);
++  note(`seal ${Date.now()}`);
++  const { receipt } = issueOffer(state, scope.account, generation, scope.era, fault("sealLate") ? Date.now() : arrivedAt);
+   return OrderedConsentOffer.parse({ ...state, receipt, era: scope.era, ownVersion });
+ }
+ 
+@@ -175,7 +177,9 @@
+ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival, deliver: Deliver, id: string, me: string,
+   update: OrderedConsentUpdate) {
+   const request = await openPairRequest(db, services, id, me, !update.enabled, arrival.arrivedAt);
++  if (fault("put500")) throw new HttpError(500, "internal");
+   const { rows, scope } = await loadThenWarm(db, services, request, update.writer);
++  if (fault("sealAfterWait")) request.arrivedAt = Date.now();
+   if (!update.enabled) await lockLiveCalls(db, id);
+   // A refusal is a result: the unseen and warm-up refusals commit the writer's high and op, so the transaction commits.
+   const decision = await decideOrderedConsent(db, scope, rows, update);
+diff -ruN projects/yaarian/services/backend/src/consent-era.test.ts data/t047-s5-opus-r1/m/services/backend/src/consent-era.test.ts
+--- projects/yaarian/services/backend/src/consent-era.test.ts	2026-12-23 16:31:18.071714792 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/consent-era.test.ts	2026-12-23 23:21:45.960326893 -0500
+@@ -158,7 +158,7 @@
+             .finally(() => { settled = true; });
+           // The first wait is let go 2 s after it started, however late it is seen; per-statement budgets would then
+           // allow 2 s and a whole budget more.
+-          const { seen, letGo } = await holdWait(fence, 2_000, () => !settled, started);
++          const { seen, letGo, gapMs } = await holdWait(fence, 2_000, () => !settled, started);
+           const blocked = await outcome;
+           const elapsed = Date.now() - started;
+           const era = await storedEra();
+@@ -166,7 +166,7 @@
+           // The upper limit leaves 1 s, so a standstill of 0.5 s is already too much.
+           const [heldMs, stoodMs] = [letGo - started, stood()];
+           return {
+-            late: heldMs > budget - 500 || stoodMs > 500 ? `the fence let go after ${heldMs} ms, standstill ${stoodMs} ms` : undefined,
++            late: (process.env.FIX && !seen ? gapMs > 2_000 : heldMs > budget - 500) || stoodMs > 500 ? `the fence let go after ${heldMs} ms, standstill ${stoodMs} ms` : undefined,
+             never: () => {
+               expect(blocked).toBeInstanceOf(Error); // the table is never let go
+               expect(era).toBe(1);
+diff -ruN projects/yaarian/services/backend/src/consent-v3-routes.test.ts data/t047-s5-opus-r1/m/services/backend/src/consent-v3-routes.test.ts
+--- projects/yaarian/services/backend/src/consent-v3-routes.test.ts	2026-12-23 17:19:55.078361745 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/consent-v3-routes.test.ts	2026-12-23 23:21:45.959990219 -0500
+@@ -338,11 +338,11 @@
+         const expiresAt = () => openReceipt(reply(response).offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
+         return {
+           // The consent budget gives a lock wait 1 s; a lock let go later than that rightly answers 503.
+-          late: heldMs >= 1_000 ? `the owner row was let go after ${heldMs} ms` : undefined,
++          late: (process.env.FIX && !held.seen ? held.gapMs >= 900 : heldMs >= 1_000) ? `the owner row was let go after ${heldMs} ms` : undefined,
+           never: () => {
+             if (response.statusCode !== 200) return;
+             expect(expiresAt() - before).toBeGreaterThanOrEqual(59_900);
+-            if (held.seen) expect(expiresAt()).toBeLessThan(held.letGo + 60_000);
++            if (held.seen) expect(expiresAt()).toBeLessThan((process.env.FIX ? held.sent + 1 : held.letGo) + 60_000);
+           },
+           inTime: () => {
+             expect(held.seen, "no lock wait seen on the owner row").toBe(true);
+diff -ruN projects/yaarian/services/backend/src/index.ts data/t047-s5-opus-r1/m/services/backend/src/index.ts
+--- projects/yaarian/services/backend/src/index.ts	2026-12-23 01:23:57.806519857 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/index.ts	2026-12-23 23:30:58.863483195 -0500
+@@ -25,6 +25,7 @@
+ }
+ 
+ let configMissing = false;
++if (process.env.F === "hang") await new Promise(() => { setInterval(() => undefined, 1000); });
+ try {
+   const { buildApp, startServer } = await import("./app.js");
+   const { DeployEnvRequired, readConfig } = await import("./config.js");
+diff -ruN projects/yaarian/services/backend/src/join-removal.test.ts data/t047-s5-opus-r1/m/services/backend/src/join-removal.test.ts
+--- projects/yaarian/services/backend/src/join-removal.test.ts	2026-12-23 16:31:36.624757851 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/join-removal.test.ts	2026-12-23 23:21:45.960930775 -0500
+@@ -11,6 +11,7 @@
+ import { drainDetached, joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
+ import type { Media } from "./rooms/media.js";
+ import { judgedRounds, watchStandstill } from "./judged-rounds.js";
++import * as zz from "./zz.js";
+ import { recordingPool } from "./recording-pool.js";
+ import { buildWebhookApp } from "./rooms/webhook.js";
+ import type { Services } from "./services.js";
+@@ -493,7 +494,7 @@
+           AS ms FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`)).rows[0]?.ms;
+       }
+       await free(client);
+-      if (client === a) firstFreedAt = Date.now();
++      if (client === a) { firstFreedAt = Date.now(); zz.pausePg("pg"); zz.stand("after"); }
+     };
+     let answered = false;
+     const sentAt = Date.now();
+@@ -504,6 +505,7 @@
+     const released = (async () => {
+       const giveUp = Date.now() + 10_000;
+       let seen = false;
++      await zz.late("look");
+       while (!seen && !answered && Date.now() < giveUp) {
+         seen = !!(await a.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount;
+         if (!seen) await new Promise(resolve => setTimeout(resolve, 20));
+diff -ruN projects/yaarian/services/backend/src/judged-rounds.ts data/t047-s5-opus-r1/m/services/backend/src/judged-rounds.ts
+--- projects/yaarian/services/backend/src/judged-rounds.ts	2026-12-23 16:30:41.791390605 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/judged-rounds.ts	2026-12-23 23:21:45.922581307 -0500
+@@ -1,6 +1,7 @@
+ // A test that holds a lock and looks from outside whether the server waits proves nothing when the look came too late.
+ // Such a round is not judged but tried again. Lateness excuses only what lateness can cause.
+ 
++import * as zz from "./zz.js";
+ export const ROUNDS = 3;
+ 
+ export interface Round {
+@@ -16,7 +17,9 @@
+ export async function judgedRounds(round: () => Promise<Round>): Promise<void> {
+   const late: string[] = [];
+   while (late.length < ROUNDS) {
++    zz.round.n = late.length + 1;
+     const result = await round();
++    zz.note(`round ${late.length + 1} late=${result.late}`);
+     result.never();
+     if (result.late === undefined) return result.inTime();
+     late.push(result.late);
+diff -ruN projects/yaarian/services/backend/src/old-era.test.ts data/t047-s5-opus-r1/m/services/backend/src/old-era.test.ts
+--- projects/yaarian/services/backend/src/old-era.test.ts	1969-12-31 19:00:00.000000000 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/old-era.test.ts	2026-12-23 23:21:19.574958704 -0500
+@@ -0,0 +1,449 @@
++// T-030 slice 5b (design #106 section 11 W4 "Restore (2043)"; D-136, D-143, D-178, D-180): the restore barrier on real Postgres.
++// The era authority is CONSENT_ERA in configuration, checked against the singleton consent_era row at startup (D-180).
++// A "restore" here puts the consent rows and the era row back to a captured backup, as a restored database would.
++import { spawn } from "node:child_process";
++import { randomUUID } from "node:crypto";
++
++import {
++  CallConsentOffer, Friendship, FriendRequest, newOpaqueId, RegisterResponse, type OrderedConsentUpdate,
++} from "@yaarian/shared";
++import type { HTTPMethods } from "fastify";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++
++import { buildApp } from "./app.js";
++import { relationship } from "./calls/routes.js";
++import { lockPairKeys, readAccounts, transact } from "./db.js";
++import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentDecision } from "./consent/ordering.js";
++import { enforceEraBarrier, EraBarrierBlocked, EraBehind, readServingEra } from "./consent/era.js";
++import * as receipts from "./consent/receipts.js";
++import { HttpError } from "./http.js";
++import { lockWait } from "./pr139-lock-wait.js";
++import { isolatedDatabase, skipDbTests } from "./test-db.js";
++
++type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
++const COUNTER_TABLES = ["consents", "consent_owners", "consent_writers", "consent_ops"] as const;
++
++describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
++  let suite: Suite;
++  beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
++  afterAll(async () => { await suite?.close(); }, 15_000);
++
++  const db = () => suite.pool;
++  const storedEra = async () => Number((await db().query<{ era: string }>("SELECT era::text FROM consent_era")).rows[0]!.era);
++  const setEra = (era: number) => db().query("UPDATE consent_era SET era = $1", [era]);
++
++  async function friends() {
++    const [a, b] = [newOpaqueId("acct"), newOpaqueId("acct")].sort() as [string, string];
++    const id = newOpaqueId("fshp");
++    await db().query(`INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES
++      ($1, $1, '2026-12-16', true), ($2, $2, '2026-12-16', true)`, [a, b]);
++    await db().query("INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, now(), now())", [id, a, b]);
++    return { id, a, b };
++  }
++  type Friends = Awaited<ReturnType<typeof friends>>;
++
++  // The caller side of a slice 6 route: the era is the STORED era, read under the fence, never a cached value.
++  async function write(f: Friends, writer: string, fields: Partial<OrderedConsentUpdate> & { era: number },
++    processEra = fields.era): Promise<OrderedConsentDecision> {
++    return transact(db(), async tx => {
++      await lockPairKeys(tx, [f.a, f.b], "shared");
++      const era = await readServingEra(tx, processEra);
++      const scope = { friendshipId: f.id, account: f.a, friend: f.b, era, warmedUp: true };
++      const rows = await loadOrderedConsent(tx, scope, writer);
++      return decideOrderedConsent(tx, scope, rows, { friendshipId: f.id, enabled: true, writer, op: randomUUID(), writeSeq: 1, base: 0, ...fields });
++    });
++  }
++  const refusedReason = (d: OrderedConsentDecision) => d.kind === "refused" ? d.conflict.reason : d.kind;
++
++  async function state(f: Friends) {
++    const q = async (sql: string) => (await db().query(sql, [f.id])).rows;
++    return {
++      on: (await q("SELECT account_id FROM consents WHERE friendship_id = $1 ORDER BY 1")).map(r => r.account_id as string),
++      owners: await q(`SELECT account_id, own_version::int, write_stamp::int, confirmed_revision, confirmed_value, generation::int
++        FROM consent_owners WHERE friendship_id = $1 ORDER BY 1`),
++      writers: (await q("SELECT count(*)::int n FROM consent_writers WHERE friendship_id = $1"))[0].n as number,
++      ops: (await q("SELECT count(*)::int n FROM consent_ops WHERE friendship_id = $1"))[0].n as number,
++      legacy: (await q(`SELECT consent_confirmed_revision_a, consent_confirmed_value_a, consent_generation_a::int AS generation_a,
++        consent_confirmed_revision_b, consent_confirmed_value_b, consent_generation_b::int AS generation_b FROM friendships WHERE id = $1`))[0],
++    };
++  }
++
++  // What a backup holds for this friendship: the consent rows and the era row at that time.
++  async function backup(f: Friends) {
++    const tables: Record<string, unknown> = {};
++    for (const table of COUNTER_TABLES) {
++      tables[table] = (await db().query(`SELECT coalesce(jsonb_agg(t), '[]'::jsonb) AS rows FROM ${table} t WHERE friendship_id = $1`, [f.id])).rows[0].rows;
++    }
++    return { tables, era: await storedEra() };
++  }
++  async function restore(f: Friends, saved: Awaited<ReturnType<typeof backup>>) {
++    await db().query("DELETE FROM consent_ops WHERE friendship_id = $1", [f.id]);
++    await db().query("DELETE FROM consent_writers WHERE friendship_id = $1", [f.id]);
++    await db().query("DELETE FROM consents WHERE friendship_id = $1", [f.id]);
++    await db().query(`UPDATE consent_owners o SET own_version = r.own_version, write_stamp = r.write_stamp, generation = r.generation,
++      confirmed_revision = r.confirmed_revision, confirmed_value = r.confirmed_value
++      FROM jsonb_populate_recordset(null::consent_owners, $1::jsonb) r WHERE o.friendship_id = r.friendship_id AND o.account_id = r.account_id`,
++    [JSON.stringify(saved.tables.consent_owners)]);
++    for (const table of ["consents", "consent_writers", "consent_ops"]) {
++      await db().query(`INSERT INTO ${table} SELECT * FROM jsonb_populate_recordset(null::${table}, $1::jsonb)`, [JSON.stringify(saved.tables[table])]);
++    }
++    await setEra(saved.era);
++  }
++
++  async function dirty(f: Friends) {
++    await write(f, randomUUID(), { era: await storedEra(), enabled: true });
++    await db().query(`UPDATE consent_owners SET confirmed_revision = 5, confirmed_value = 7, generation = 4 WHERE friendship_id = $1`, [f.id]);
++    await db().query(`UPDATE friendships SET consent_confirmed_revision_a = 5, consent_confirmed_value_a = 7, consent_generation_a = 4,
++      consent_confirmed_revision_b = 6, consent_confirmed_value_b = 4, consent_generation_b = 9 WHERE id = $1`, [f.id]);
++    await db().query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [f.id, f.b]);
++  }
++
++  describe("the startup check against the stored era", () => {
++    it("starts the schema at the bootstrap era 1 and serves a configured era equal to it without a reset", async () => {
++      const f = await friends();
++      await dirty(f);
++      const before = await state(f);
++      expect(await storedEra()).toBe(1);
++      expect(await enforceEraBarrier(db(), 1)).toEqual({ era: 1, reset: false });
++      expect(await state(f)).toEqual(before);
++    });
++
++    it("refuses a configured era below the stored one and changes nothing", async () => {
++      const f = await friends();
++      await dirty(f);
++      await setEra(4);
++      const before = await state(f);
++      await expect(enforceEraBarrier(db(), 3)).rejects.toThrow(EraBehind);
++      await expect(enforceEraBarrier(db(), 3)).rejects.toMatchObject({ message: "consent_era_behind" });
++      expect(await storedEra()).toBe(4);
++      expect(await state(f)).toEqual(before);
++      await setEra(1);
++    });
++
++    it("runs the barrier once for a higher era: the same era again is then a no-op", async () => {
++      expect(await enforceEraBarrier(db(), 2)).toEqual({ era: 2, reset: true });
++      expect(await storedEra()).toBe(2);
++      expect(await enforceEraBarrier(db(), 2)).toEqual({ era: 2, reset: false });
++      await setEra(1);
++    });
++
++    it("waits for a consent write that holds the era fence, and fails the startup with a fixed code if it does not finish in time", async () => {
++      await setEra(1);
++      await transact(db(), async held => {
++        await readServingEra(held, 1);
++        const blocked = await enforceEraBarrier(db(), 2, { lockTimeoutMs: 2_000 }).catch((e: unknown) => e);
++        expect(blocked).toBeInstanceOf(EraBarrierBlocked);
++        expect(blocked).toMatchObject({ message: "consent_era_blocked", startupCode: "consent_era_blocked", cause: { code: "55P03" } });
++      });
++      expect(await storedEra()).toBe(1);
++      expect(await enforceEraBarrier(db(), 2)).toMatchObject({ reset: true });
++      await setEra(1);
++    });
++
++    it("gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left", async () => {
++      await setEra(1);
++      const [fence, tableHolder] = [await db().connect(), await db().connect()];
++      try {
++        await fence.query("BEGIN");
++        await readServingEra(fence, 1); // blocks the era row FOR UPDATE
++        await tableHolder.query("BEGIN");
++        await tableHolder.query("LOCK TABLE friendships IN ROW SHARE MODE"); // blocks LOCK friendships EXCLUSIVE
++        const budget = 3_000;
++        const started = Date.now();
++        let settled = false;
++        const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e)
++          .finally(() => { settled = true; });
++        // The first wait is let go 2 s after it started, however late it is seen; per-statement budgets would then
++        // allow 2 s and a whole budget more.
++        const waited = await lockWait(fence, () => !settled);
++        expect(waited, "no lock wait seen on the consent_era row").toBeDefined();
++        await new Promise(resolve => setTimeout(resolve, Math.max(0, 2_000 - waited!)));
++        await fence.query("COMMIT");
++        const blocked = await outcome;
++        const elapsed = Date.now() - started;
++        expect(blocked).toBeInstanceOf(EraBarrierBlocked);
++        expect(elapsed).toBeGreaterThanOrEqual(budget - 100);
++        expect(elapsed).toBeLessThan(budget + 1_000);
++        expect(await storedEra()).toBe(1);
++      } finally {
++        await fence.query("ROLLBACK");
++        await tableHolder.query("ROLLBACK");
++        fence.release();
++        tableHolder.release();
++      }
++    });
++
++    it("serves an equal era, and refuses a lower one, without taking any lock (F-T-030-1161)", async () => {
++      await setEra(3);
++      await transact(db(), async held => {
++        await readServingEra(held, 3); // a consent write in flight holds the era row FOR SHARE
++        expect(await enforceEraBarrier(db(), 3, { lockTimeoutMs: 2_000 })).toEqual({ era: 3, reset: false });
++        await expect(enforceEraBarrier(db(), 2, { lockTimeoutMs: 2_000 })).rejects.toThrow(EraBehind);
++      });
++      await setEra(1);
++    });
++
++    it("reads the era again under the lock: another process that raised it meanwhile is not reset a second time", async () => {
++      await setEra(1);
++      const f = await friends();
++      await dirty(f);
++      const holder = await db().connect();
++      try {
++        await holder.query("BEGIN");
++        await readServingEra(holder, 1);
++        const outcome = enforceEraBarrier(db(), 3, { lockTimeoutMs: 3_000 }); // plain read says 1 < 3, then waits for the era row
++        await new Promise(resolve => setTimeout(resolve, 300));
++        await holder.query("UPDATE consent_era SET era = 3"); // "another process" completed its barrier
++        await holder.query("COMMIT");
++        expect(await outcome).toEqual({ era: 3, reset: false });
++        expect((await state(f)).on).toHaveLength(2); // this process did not reset what the other era already serves
++      } finally {
++        await holder.query("ROLLBACK");
++        holder.release();
++      }
++      await setEra(1);
++    });
++  });
++
++  describe("the reset (W4: both sides OFF, fences, confirmations and counters cleared, receipts invalidated)", () => {
++    it("resets every friendship's consent, writers, ops, counters and confirmations in one step", async () => {
++      const [f, g] = [await friends(), await friends()];
++      await dirty(f);
++      await dirty(g);
++      expect((await state(f)).on).toHaveLength(2);
++      expect(await enforceEraBarrier(db(), 7)).toEqual({ era: 7, reset: true });
++      for (const x of [f, g]) {
++        const after = await state(x);
++        expect(after.on).toEqual([]);
++        expect(after.writers).toBe(0);
++        expect(after.ops).toBe(0);
++        expect(after.owners).toHaveLength(2);
++        for (const owner of after.owners) {
++          expect(owner).toMatchObject({ own_version: 0, write_stamp: 0, confirmed_revision: null, confirmed_value: null });
++        }
++        // Generation moves forward so every outstanding v1/v2 receipt of the old state is refused.
++        expect(after.owners.map(o => o.generation)).toEqual([5, 5]);
++        expect(after.legacy).toMatchObject({ consent_confirmed_revision_a: null, consent_confirmed_value_a: null, generation_a: 5,
++          consent_confirmed_revision_b: null, consent_confirmed_value_b: null, generation_b: 10 });
++      }
++      await setEra(1);
++    });
++
++    it("leaves call eligibility gone: mutual consent is false on the path mint, join and ring use", async () => {
++      const f = await friends();
++      await dirty(f);
++      await transact(db(), async tx => {
++        const accounts = await readAccounts(tx, f.a, f.b);
++        const friendship = (await tx.query("SELECT * FROM friendships WHERE id = $1", [f.id])).rows[0];
++        expect(await relationship(tx, friendship, accounts, f.a, f.b, true)).toMatchObject({ mutualConsent: true });
++      });
++      await enforceEraBarrier(db(), 8);
++      await transact(db(), async tx => {
++        const accounts = await readAccounts(tx, f.a, f.b);
++        const friendship = (await tx.query("SELECT * FROM friendships WHERE id = $1", [f.id])).rows[0];
++        expect(await relationship(tx, friendship, accounts, f.a, f.b, true)).toMatchObject({ mutualConsent: false, areFriends: true });
++      });
++      await setEra(1);
++    });
++  });
++
++  describe("2043 restore replays (#106 11.4), storage halves", () => {
++    it("back up ON, write again, restore, tap OFF with the old base: OFF is served and the restored ON never is", async () => {
++      const f = await friends();
++      const w = randomUUID();
++      await write(f, w, { era: 1, writeSeq: 1, enabled: true });
++      const saved = await backup(f);
++      await write(f, w, { era: 1, writeSeq: 2, enabled: false, base: 1 });
++      await restore(f, saved);
++      expect((await state(f)).on).toEqual([f.a]);
++
++      expect(await enforceEraBarrier(db(), 2)).toEqual({ era: 2, reset: true });
++      expect((await state(f)).on).toEqual([]);
++      // The writer's old-era tap (era 1) is refused before any effect; the new-era OFF with base 2 is applied.
++      expect(refusedReason(await write(f, w, { era: 1, writeSeq: 3, enabled: false, base: 2 }, 2))).toBe("era");
++      const off = await write(f, randomUUID(), { era: 2, writeSeq: 1, enabled: false, base: 2 });
++      expect(off).toMatchObject({ kind: "applied", offer: { mine: false, era: 2, ownVersion: 1 } });
++      expect((await state(f)).on).toEqual([]);
++      await setEra(1);
++    });
++
++    it.each([false, true])("back up %s, delay ON 1, commit OFF 2, restore, release ON 1: refused, OFF stands", async (backupHoldsOn) => {
++      const f = await friends();
++      const [wOff, wOn] = [randomUUID(), randomUUID()];
++      await write(f, wOff, { era: 1, writeSeq: 1, enabled: backupHoldsOn });
++      const saved = await backup(f);
++      await write(f, wOff, { era: 1, writeSeq: 2, enabled: false, base: 1 });
++      await restore(f, saved);
++
++      await enforceEraBarrier(db(), 2);
++      const released = await write(f, wOn, { era: 1, writeSeq: 1, enabled: true, base: 1 }, 2);
++      expect(refusedReason(released)).toBe("era");
++      expect(released).toMatchObject({ conflict: { era: 2 } });
++      const after = await state(f);
++      expect(after.on).toEqual([]);
++      expect(after.writers).toBe(0);
++      expect(after.ops).toBe(0);
++      await setEra(1);
++    });
++  });
++
++  describe("the runtime fence (a stale primary is refused, never served)", () => {
++    it("returns the stored era when the process era matches", async () => {
++      await setEra(3);
++      await expect(transact(db(), tx => readServingEra(tx, 3))).resolves.toBe(3);
++      await setEra(1);
++    });
++
++    it.each([[2, 3], [4, 3]])("refuses with 503 when the process era is %s and the stored era is %s", async (processEra, stored) => {
++      await setEra(stored);
++      const error = await transact(db(), tx => readServingEra(tx, processEra)).catch((e: unknown) => e);
++      expect(error).toBeInstanceOf(HttpError);
++      expect(error).toMatchObject({ status: 503, code: "internal" });
++      await setEra(1);
++    });
++
++    it("lets a barrier commit only after an in-flight write releases the fence, so no old-era write lands after the reset", async () => {
++      const f = await friends();
++      await setEra(1);
++      let barrier: Promise<unknown> = Promise.resolve();
++      await transact(db(), async tx => {
++        await lockPairKeys(tx, [f.a, f.b], "shared");
++        await readServingEra(tx, 1);
++        barrier = enforceEraBarrier(db(), 2);
++        await new Promise(resolve => setTimeout(resolve, 300));
++        expect(await storedEra()).toBe(1);
++        await tx.query("INSERT INTO consents VALUES ($1, $2)", [f.id, f.a]);
++      });
++      await barrier;
++      expect(await storedEra()).toBe(2);
++      expect((await state(f)).on).toEqual([]);
++      await setEra(1);
++    });
++  });
++
++  describe("the fence is wired into the v1/v2 consent writes (F-T-030-1122)", () => {
++    async function world() {
++      const app = buildApp({ ...suite, config: { ...suite.config, CONSENT_ERA: 1 } }); // no maintenance: a running process
++      await app.ready();
++      let n = 0;
++      const send = (method: HTTPMethods, url: string, who?: RegisterResponse, payload?: object) => app.inject({
++        method, url, ...(who && { headers: { authorization: `Bearer ${who.sessionToken}` } }), ...(payload && { payload }),
++      });
++      const user = async () => RegisterResponse.parse((await send("POST", "/v1/accounts", undefined, {
++        installId: randomUUID(), handle: `era_${randomUUID().replace(/[^a-f]/g, "").slice(0, 10)}${"xy"[++n % 2]}`,
++        clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true,
++      })).json());
++      const [a, b] = [await user(), await user()];
++      const request = FriendRequest.parse((await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId: "new_here" })).json());
++      await send("POST", `/v1/friend-requests/${request.id}/actions`, b, { requestId: request.id, action: "accept" });
++      const id = Friendship.parse((await send("GET", "/v1/friendships", a)).json<{ items: Friendship[] }>().items[0]).id;
++      await db().query("UPDATE friendships SET warmed_up_at = now() WHERE id = $1", [id]);
++      const on = async () => (await db().query("SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, a.accountId])).rowCount;
++      return { app, send, a, id, on };
++    }
++
++    it.each(["v1", "v2"])("answers 503 to a %s PUT when the stored era is not the process era, and writes nothing; the matching era is served", async (version) => {
++      const w = await world();
++      const put = () => w.send("PUT", `/${version}/friendships/${w.id}/call-consent`, w.a, { friendshipId: w.id, enabled: true });
++      await setEra(2);
++      expect(await put().then(r => r.statusCode)).toBe(503);
++      expect(await w.on()).toBe(0);
++      await setEra(1);
++      expect(await put().then(r => r.statusCode)).toBe(200);
++      expect(await w.on()).toBe(1);
++      await w.app.close();
++    });
++
++    it("answers 503 to a v2 confirm under a different stored era, and still accepts it under the matching one", async () => {
++      const w = await world();
++      const offer = CallConsentOffer.parse((await w.send("GET", `/v2/friendships/${w.id}/call-consent`, w.a)).json());
++      const confirm = () => w.send("POST", `/v2/friendships/${w.id}/call-consent/confirm`, w.a, { receipt: offer.receipt });
++      await setEra(2);
++      expect(await confirm().then(r => r.statusCode)).toBe(503);
++      await setEra(1);
++      expect(await confirm().then(r => r.statusCode)).toBe(200);
++      await w.app.close();
++    });
++
++    it("keeps serving a v2 GET to a process on another era: reads are not fenced, the runbook stops old processes", async () => {
++      const w = await world();
++      await setEra(2);
++      expect(await w.send("GET", `/v2/friendships/${w.id}/call-consent`, w.a).then(r => r.statusCode)).toBe(200);
++      await setEra(1);
++      await w.app.close();
++    });
++  });
++
++  describe("startup failure codes through the executable (F-T-030-1121)", () => {
++    async function runExecutable(era: number) {
++      const env = { ...process.env, DEPLOY_ENV: "development", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
++        CONSENT_ERA: String(era), PORT: "0" };
++      const child = spawn("../../node_modules/.bin/tsx", ["src/index.ts"], { env, cwd: process.cwd() });
++      let output = "";
++      child.stdout.on("data", chunk => { output += String(chunk); });
++      child.stderr.on("data", chunk => { output += String(chunk); });
++      const code = await new Promise<number | null>(resolve => child.on("exit", resolve));
++      return { code, output };
++    }
++
++    it("prints only consent_era_behind, and leaves the stored era alone, when CONSENT_ERA is below it", async () => {
++      await setEra(5);
++      expect(await runExecutable(4)).toEqual({ code: 1, output: "consent_era_behind\n" });
++      expect(await storedEra()).toBe(5);
++      await setEra(1);
++    });
++
++    it("prints only consent_era_blocked when a consent write still holds the era row for the whole lock wait", { timeout: 20_000 }, async () => {
++      await setEra(1);
++      let result!: Awaited<ReturnType<typeof runExecutable>>;
++      await transact(db(), async held => {
++        await readServingEra(held, 1);
++        result = await runExecutable(9);
++      });
++      expect(result).toEqual({ code: 1, output: "consent_era_blocked\n" });
++      expect(await storedEra()).toBe(1);
++    });
++  });
++
++  describe("refusing startup without the barrier (app.ready)", () => {
++    const start = (era: number) => buildApp({ pool: db(), config: { ...suite.config, CONSENT_ERA: era }, redisPrefix: suite.redisPrefix, maintenance: true });
++
++    it("fails to start when the configured era is below the stored one", async () => {
++      await setEra(5);
++      const app = start(4);
++      await expect(app.ready()).rejects.toThrow("consent_era_behind");
++      await app.close();
++      await setEra(1);
++    });
++
++    it("starts, and resets consent first, when the configured era is higher", async () => {
++      const f = await friends();
++      await dirty(f);
++      const app = start(6);
++      await app.ready();
++      expect(await storedEra()).toBe(6);
++      expect((await state(f)).on).toEqual([]);
++      await app.close();
++      await setEra(1);
++    });
++  });
++
++  describe("receipt keys per era", () => {
++    const consentState = { friendshipId: newOpaqueId("fshp"), mine: true, mutual: false, warmedUp: true };
++    const viewer = newOpaqueId("acct");
++
++    it("opens a receipt only under the era it was issued for", () => {
++      const offer = receipts.issueOffer(consentState, viewer, "3", 2);
++      expect(receipts.openReceipt(offer.receipt, viewer, consentState.friendshipId, 2)).toMatchObject({ value: 5, generation: "3" });
++      expect(receipts.openReceipt(offer.receipt, viewer, consentState.friendshipId, 3)).toBeUndefined();
++      expect(receipts.openReceipt(offer.receipt, viewer, consentState.friendshipId, 1)).toBeUndefined();
++      expect(receipts.openReceipt(offer.receipt, viewer, consentState.friendshipId)).toBeUndefined();
++    });
++
++    it("keeps v1 and v2 receipts, issued without an era, exactly as before and never valid for an era", () => {
++      const legacy = receipts.issueOffer(consentState, viewer, "3");
++      expect(receipts.openReceipt(legacy.receipt, viewer, consentState.friendshipId)).toMatchObject({ generation: "3" });
++      expect(receipts.openReceipt(legacy.receipt, viewer, consentState.friendshipId, 1)).toBeUndefined();
++    });
++  });
++});
+diff -ruN projects/yaarian/services/backend/src/old-routes.test.ts data/t047-s5-opus-r1/m/services/backend/src/old-routes.test.ts
+--- projects/yaarian/services/backend/src/old-routes.test.ts	1969-12-31 19:00:00.000000000 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/old-routes.test.ts	2026-12-23 23:21:19.562958587 -0500
+@@ -0,0 +1,369 @@
++// T-030 slice 6a (design #106 section 11 W2/W3/W4, 11.4 route halves; lock-coupling-design section 3; D-182): the v3
++// consent routes on real Postgres. v3 is behind CONSENT_V3_ENABLED; the legacy routes stay the only writer otherwise.
++import { randomUUID } from "node:crypto";
++
++import {
++  CallConsentConfirmed, CallConsentOffer, newOpaqueId, OrderedConsentConflict, OrderedConsentReply, RegisterResponse,
++} from "@yaarian/shared";
++import type { HTTPMethods } from "fastify";
++import type { PoolClient } from "pg";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++
++import { buildApp } from "./app.js";
++import { vi } from "vitest";
++import * as database from "./db.js";
++import { enforceEraBarrier } from "./consent/era.js";
++import { openReceipt } from "./consent/receipts.js";
++import { lockCallKey, lockPairKeys, transact } from "./db.js";
++import { isolatedDatabase, skipDbTests } from "./test-db.js";
++
++const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
++const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
++
++// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship. A test that patches something
++// every test shares runs alone (plain `it`, never `it.concurrent`; vitest never overlaps it with a concurrent test): the 1201 test
++// (a global `dbNow` spy), the 1203 test (a global `Date.now` that jumps +59 s, which fails the budget of any request in flight,
++// F-T-030-1261), the era tests (the stored era), the 1241/1242 tests (a rate-limiter spy) and the 1262 test (the era row lock).
++describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 90_000 }, () => {
++  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
++  let app: ReturnType<typeof buildApp>;
++  let counter = 0;
++  const logs: string[] = [];
++  const build = (era: number, enabled = true) => buildApp({ ...suite, log: line => logs.push(line),
++    config: { ...suite.config, CONSENT_ERA: era, CONSENT_V3_ENABLED: enabled } });
++  beforeAll(async () => { suite = await isolatedDatabase(); app = build(1); }, 15_000);
++  afterAll(async () => { await app?.close(); await suite?.close(); }, 15_000);
++
++  const send = (method: HTTPMethods, url: string, who?: RegisterResponse, payload?: object, headers: Record<string, string> = {},
++    target = app) => target.inject({ method, url, headers: { ...(who && { authorization: `Bearer ${who.sessionToken}` }), ...headers },
++    ...(payload && { payload }) });
++  async function user() {
++    const response = await send("POST", "/v1/accounts", undefined, { installId: randomUUID(), handle: `v3_route_${++counter}`,
++      clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true });
++    expect(response.statusCode).toBe(201);
++    return RegisterResponse.parse(response.json());
++  }
++  async function friends(warmed: boolean | "computed" = true) {
++    const [a, b] = (await Promise.all([user(), user()])).sort((x, y) => (x.accountId < y.accountId ? -1 : 1));
++    const id = newOpaqueId("fshp");
++    const since = warmed === "computed" ? "now() - interval '25 hours'" : "now()";
++    await suite.pool.query(`INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, ${since}, $4)`,
++      [id, a.accountId, b.accountId, warmed === true ? new Date() : null]);
++    if (warmed === "computed") {
++      for (const sender of [a, b]) {
++        await suite.pool.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1, $2, $3, 'hi', now())",
++          [newOpaqueId("msg"), id, sender.accountId]);
++      }
++    }
++    return { id, a, b };
++  }
++  type Friends = Awaited<ReturnType<typeof friends>>;
++  type Who = RegisterResponse;
++  it("1241 W5 holds malformed JSON errors to release", async () => {
++    const f = await friends();
++    const start = performance.now();
++    const result = await app.inject({ method: "PUT", url: path(f.id), headers: {
++      authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" }, payload: "{" });
++    expect(result.statusCode).toBe(400);
++    expect(performance.now() - start).toBeGreaterThanOrEqual(1950);
++  });
++
++  it("1242 W5 bounds confirm rate check after slow body", async () => {
++    const f = await friends();
++    const { offer } = reply(await get(f, f.a));
++    const { RateLimiter } = await import("./limits.js");
++    const { Readable } = await import("node:stream");
++    const rate = vi.spyOn(RateLimiter.prototype, "check").mockImplementationOnce(async () => { await sleep(1200); });
++    try {
++      const start = performance.now();
++      const result = await app.inject({ method: "POST", url: path(f.id) + "/confirm", headers: {
++        authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" },
++        payload: Readable.from((async function* () { await sleep(1500); yield Buffer.from(JSON.stringify({receipt: offer.receipt})); })()) });
++      expect(rate).toHaveBeenCalled();
++      expect(result.statusCode).toBe(503);
++      expect(performance.now() - start).toBeLessThan(2250);
++    } finally { rate.mockRestore(); }
++  });
++
++
++  it("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
++    const f = await friends(false);
++    await suite.pool.query("UPDATE friendships SET since = now() - interval '25 hours' WHERE id = $1", [f.id]);
++    const now = database.dbNow;
++    const pause = vi.spyOn(database, "dbNow").mockImplementationOnce(async db => {
++      const snapshotTime = await now(db);
++      for (const sender of [f.a, f.b]) {
++        await suite.pool.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1,$2,$3,'hi',now())",
++          [newOpaqueId("msg"), f.id, sender.accountId]);
++      }
++      // Adapted from the reviewer's `reply(await put(...))`: a v3 PUT is held to t+2 s and queues behind the owner row this GET now
++      // holds, so it cannot run inside the GET. A legacy-style ON (a consents row, as the v2 route writes it) can, and is the same race.
++      await suite.pool.query("INSERT INTO consents (friendship_id, account_id) VALUES ($1, $2)", [f.id, f.a.accountId]);
++      return snapshotTime;
++    });
++    try {
++      const response = await get(f, f.a);
++      expect(pause).toHaveBeenCalled();
++      reply(response);
++    } finally { pause.mockRestore(); }
++  });
++
++  it.concurrent("F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it", async () => {
++    const f = await friends();
++    const holder = await suite.pool.connect();
++    await holder.query("BEGIN");
++    let pending;
++    try {
++      await holder.query("SELECT 1 FROM consent_owners WHERE friendship_id=$1 AND account_id=$2 FOR UPDATE", [f.id, f.a.accountId]);
++      pending = put(f, f.a, randomUUID()).then(r => r);
++      await sleep(2500);
++    } finally {
++      await holder.query("ROLLBACK");
++      holder.release();
++    }
++    expect.soft((await pending).statusCode).toBe(503);
++    expect(await counts(f)).toEqual({ writers: 0, ops: 0, version: 0 });
++  });
++
++  it("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
++    const f = await friends();
++    const start = performance.now();
++    const { offer } = reply(await get(f, f.a));
++    expect.soft(performance.now() - start).toBeGreaterThanOrEqual(1950);
++    const issuedBy = Date.now();
++    const clock = vi.spyOn(Date, "now").mockReturnValue(issuedBy + 59000);
++    try {
++      const result = await send("POST", `${path(f.id)}/confirm`, f.a, { receipt: offer.receipt });
++      expect(result.statusCode).toBe(410);
++    } finally { clock.mockRestore(); }
++  });
++
++  const body = (f: Friends, writer: string, fields: object = {}) =>
++    ({ friendshipId: f.id, enabled: true, writer, op: randomUUID(), writeSeq: 1, base: 0, era: 1, ...fields });
++  const put = (f: Friends, who: Who, writer: string, fields: object = {}, target = app) =>
++    send("PUT", path(f.id), who, body(f, writer, fields), {}, target);
++  const get = (f: Friends, who: Who, writer = randomUUID(), target = app) =>
++    send("GET", path(f.id), who, undefined, { "Consent-Writer": writer }, target);
++  const reply = (response: Awaited<ReturnType<typeof send>>) => {
++    expect(response.statusCode).toBe(200);
++    return OrderedConsentReply.parse(response.json());
++  };
++  const conflict = (response: Awaited<ReturnType<typeof send>>) => {
++    expect(response.statusCode).toBe(409);
++    const json = response.json();
++    const parsed = OrderedConsentConflict.parse(json);
++    expect(Object.keys(json).sort()).toEqual(["era", "error", "high", "ownVersion", "reason"]);
++    return parsed;
++  };
++  // Runs `request` while another transaction holds what `hold` takes, releases it after `ms`, and returns the response.
++  async function heldFor<T>(ms: number, hold: (tx: PoolClient) => Promise<void>, request: () => Promise<T>): Promise<T> {
++    let release!: () => void;
++    const done = new Promise<void>(resolve => { release = resolve; });
++    let held!: () => void;
++    const ready = new Promise<void>(resolve => { held = resolve; });
++    const tx = transact(suite.pool, async db => { await hold(db); held(); await done; });
++    await ready;
++    const running = request();
++    await sleep(ms);
++    release();
++    await tx;
++    return running;
++  }
++  const ownerRow = (f: Friends) => (db: PoolClient) => db.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE",
++    [f.id, f.a.accountId]).then(() => undefined);
++  const counts = async (f: Friends) => (await suite.pool.query<{ ops: number; writers: number; version: number }>(`
++    SELECT (SELECT count(*)::int FROM consent_ops WHERE friendship_id = $1) AS ops,
++      (SELECT count(*)::int FROM consent_writers WHERE friendship_id = $1) AS writers,
++      (SELECT coalesce(sum(own_version), 0)::int FROM consent_owners WHERE friendship_id = $1) AS version`, [f.id])).rows[0]!;
++
++  it.concurrent("GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required", async () => {
++    const f = await friends();
++    const writer = randomUUID();
++    expect(reply(await put(f, f.a, writer, { writeSeq: 4 })).high).toBe(4);
++    const mine = reply(await get(f, f.a, writer));
++    expect(mine).toMatchObject({ high: 4, offer: { mine: true, mutual: false, warmedUp: true, era: 1, ownVersion: 1 } });
++    expect(reply(await get(f, f.a)).high).toBe(0);
++    expect((await send("GET", path(f.id), f.a)).statusCode).toBe(400);
++    expect((await send("GET", path(f.id), f.a, undefined, { "Consent-Writer": "not-a-uuid" })).statusCode).toBe(400);
++    expect((await send("GET", path(f.id), undefined, undefined, { "Consent-Writer": writer })).statusCode).toBe(401);
++  });
++
++  it.concurrent("never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)", async () => {
++    const f = await friends();
++    const before = reply(await get(f, f.a)).offer;
++    reply(await put(f, f.b, randomUUID()));
++    const after = reply(await get(f, f.a)).offer;
++    expect(after).toMatchObject({ mine: false, mutual: false, ownVersion: before.ownVersion });
++    const own = reply(await put(f, f.a, randomUUID()));
++    expect(own.offer).toMatchObject({ mine: true, mutual: true, ownVersion: 1 });
++    expect(reply(await get(f, f.b)).offer.ownVersion).toBe(1);
++    reply(await put(f, f.a, randomUUID(), { enabled: false }));
++    expect(reply(await get(f, f.b)).offer).toMatchObject({ mine: true, mutual: false, ownVersion: 1 });
++  });
++
++  it.concurrent("refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op", async () => {
++    const f = await friends();
++    const w = randomUUID();
++    const op = randomUUID();
++    reply(await put(f, f.a, w, { op, writeSeq: 2 }));
++    const base = await counts(f);
++    expect(conflict(await put(f, f.a, w, { op, writeSeq: 3 }))).toMatchObject({ error: "conflict", reason: "duplicate", high: 2, ownVersion: 1, era: 1 });
++    expect(conflict(await put(f, f.a, w, { writeSeq: 2 }))).toMatchObject({ reason: "sequence", high: 2 });
++    expect(conflict(await put(f, f.a, w, { writeSeq: 9, era: 2 }))).toMatchObject({ reason: "era", high: 2 });
++    expect(await counts(f)).toEqual(base);
++    const other = randomUUID();
++    expect(conflict(await put(f, f.a, other, { writeSeq: 5, base: 7 }))).toMatchObject({ reason: "unseen", high: 5, ownVersion: 1 });
++    expect(await counts(f)).toEqual({ ...base, ops: base.ops + 1, writers: base.writers + 1 });
++    const cold = await friends(false);
++    expect(conflict(await put(cold, cold.a, randomUUID()))).toMatchObject({ error: "not_warmed_up", reason: "warmup" });
++    expect((await counts(cold)).ops).toBe(1);
++  });
++
++  it.concurrent("fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)", async () => {
++    const f = await friends();
++    const [w1, w2] = [randomUUID(), randomUUID()];
++    reply(await put(f, f.a, w1));
++    reply(await put(f, f.a, w1, { enabled: false, writeSeq: 2, base: 1 }));
++    expect(conflict(await put(f, f.a, w2, { base: 1 }))).toMatchObject({ reason: "unseen" });
++    expect(reply(await put(f, f.a, w2, { writeSeq: 2, base: 2 })).offer.mine).toBe(true);
++  });
++
++  it.concurrent("computes warm-up from a snapshot and never persists warmed_up_at from a v3 route", async () => {
++    const f = await friends("computed");
++    expect(reply(await get(f, f.a)).offer.warmedUp).toBe(true);
++    expect(reply(await put(f, f.a, randomUUID())).offer).toMatchObject({ mine: true, warmedUp: true });
++    expect((await suite.pool.query("SELECT warmed_up_at FROM friendships WHERE id = $1", [f.id])).rows[0].warmed_up_at).toBeNull();
++  });
++
++  it.concurrent("answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs", async () => {
++    const f = await friends();
++    const stranger = await user();
++    expect((await put(f, stranger, randomUUID())).statusCode).toBe(404);
++    expect((await get(f, stranger)).statusCode).toBe(404);
++    expect((await send("PUT", path(f.id), f.a, { ...body(f, randomUUID()), friendshipId: newOpaqueId("fshp") })).statusCode).toBe(400);
++    expect((await send("PUT", path(f.id), f.a, { ...body(f, randomUUID()), extra: 1 })).statusCode).toBe(400);
++    const [writer, op] = [randomUUID(), randomUUID()];
++    const ok = await put(f, f.a, writer, { op });
++    const refused = await put(f, f.a, writer, { op, writeSeq: 2 });
++    const header = await get(f, f.a, writer);
++    for (const text of [ok.body, refused.body, header.body, JSON.stringify(ok.headers), JSON.stringify(header.headers), logs.join("\n")]) {
++      expect(text).not.toContain(writer);
++      expect(text).not.toContain(op);
++    }
++    await suite.pool.query("UPDATE friendships SET removed_at = now() WHERE id = $1", [f.id]);
++    expect((await put(f, f.a, randomUUID())).statusCode).toBe(404);
++  });
++
++  it.concurrent("confirms a v3 offer against the owner row, per era and per protocol, once", async () => {
++    const f = await friends();
++    const { offer } = reply(await put(f, f.a, randomUUID()));
++    const confirm = (who: Who, receipt: string, version = 3) => send("POST", `${path(f.id, version)}/confirm`, who, { receipt });
++    const v2 = CallConsentOffer.parse((await send("GET", path(f.id, 2), f.a)).json());
++    expect((await confirm(f.a, v2.receipt)).statusCode).toBe(409);
++    expect((await confirm(f.b, offer.receipt)).statusCode).toBe(409);
++    expect((await confirm(f.a, offer.receipt, 2)).statusCode).toBe(409);
++    const ok = await confirm(f.a, offer.receipt);
++    expect(CallConsentConfirmed.parse(ok.json())).toEqual({ revision: 1 });
++    expect((await confirm(f.a, offer.receipt)).statusCode).toBe(409);
++    expect((await send("POST", `${path(f.id)}/confirm`, f.a, { receipt: offer.receipt, extra: 1 })).statusCode).toBe(400);
++    const owner = (await suite.pool.query(`SELECT confirmed_revision::int AS revision, generation::int AS generation FROM consent_owners
++      WHERE friendship_id = $1 AND account_id = $2`, [f.id, f.a.accountId])).rows[0];
++    expect(owner).toEqual({ revision: 1, generation: 1 });
++    const legacy = (await suite.pool.query("SELECT consent_confirmed_revision_a AS a, consent_confirmed_revision_b AS b FROM friendships WHERE id = $1", [f.id])).rows[0];
++    expect(legacy).toEqual({ a: null, b: null });
++  });
++
++  it("fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043)", async () => {
++    const f = await friends();
++    const { offer } = reply(await put(f, f.a, randomUUID()));
++    await enforceEraBarrier(suite.pool, 2);
++    const stale = await get(f, f.a);
++    expect(stale.statusCode).toBe(503);
++    expect((await put(f, f.a, randomUUID(), { writeSeq: 9 })).statusCode).toBe(503);
++    const restored = build(2);
++    try {
++      expect(reply(await get(f, f.a, randomUUID(), restored)).offer).toMatchObject({ mine: false, mutual: false, era: 2, ownVersion: 0 });
++      expect(conflict(await put(f, f.a, randomUUID(), {}, restored))).toMatchObject({ reason: "era", era: 2 });
++      expect((await send("POST", `${path(f.id)}/confirm`, f.a, { receipt: offer.receipt }, {}, restored)).statusCode).toBe(409);
++      expect(reply(await put(f, f.a, randomUUID(), { era: 2 }, restored)).offer).toMatchObject({ mine: true, era: 2, ownVersion: 1 });
++    } finally {
++      await restored.close();
++      await suite.pool.query("UPDATE consent_era SET era = 1"); // the other tests share this database
++    }
++  });
++
++  it.concurrent("OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call", async () => {
++    const f = await friends();
++    const w = randomUUID();
++    reply(await put(f, f.a, w));
++    // The lock is held 1.5 s, longer than the 1 s lock cap of the consent budget: a request that needs it answers 503 (rolled
++    // back) at the cap, one that does not need it answers 200 at its t+2 s release.
++    const statusUnder = async (hold: (tx: PoolClient) => Promise<void>, request: () => Promise<{ statusCode: number }>) =>
++      (await heldFor(1_500, hold, request)).statusCode;
++    const keys = (db: PoolClient) => lockPairKeys(db, [f.a.accountId, f.b.accountId], "shared");
++    const callExclusive = async (db: PoolClient) => {
++      await keys(db);
++      await lockCallKey(db, [f.a.accountId, f.b.accountId], "exclusive");
++    };
++    expect(await statusUnder(callExclusive, () => put(f, f.a, randomUUID(), { writeSeq: 1, base: 1 }))).toBe(200);
++    expect(await statusUnder(callExclusive, () => put(f, f.a, w, { enabled: false, writeSeq: 2 }))).toBe(503);
++    expect((await counts(f)).version).toBe(2);
++    const callId = newOpaqueId("call");
++    await suite.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
++      VALUES ($1, $2, $3, $4, 'ringing', now(), now() + interval '60 seconds')`, [callId, f.id, f.a.accountId, f.b.accountId]);
++    const mint = (db: PoolClient) => db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]).then(() => undefined);
++    expect(await statusUnder(mint, () => put(f, f.a, randomUUID(), { enabled: false, writeSeq: 1, base: 3 }))).toBe(503);
++    expect((await counts(f)).version).toBe(2);
++    expect(reply(await put(f, f.a, randomUUID(), { enabled: false, base: 2 })).offer.mine).toBe(false);
++    expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
++  });
++
++  it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", async () => {
++    const f = await friends();
++    const before = Date.now();
++    const { offer } = reply(await heldFor(700, ownerRow(f), () => put(f, f.a, randomUUID())));
++    const expiresAt = openReceipt(offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
++    expect(expiresAt - before).toBeLessThanOrEqual(60_000 + 150); // sealed after a 0.7 s wait it would be 60.7 s
++    expect(expiresAt - before).toBeGreaterThanOrEqual(59_900);
++  });
++
++  it.concurrent("is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged", async () => {
++    const off = build(1, false);
++    try {
++      const f = await friends();
++      expect((await get(f, f.a, randomUUID(), off)).statusCode).toBe(404);
++      expect((await put(f, f.a, randomUUID(), {}, off)).statusCode).toBe(404);
++      expect((await send("POST", `${path(f.id)}/confirm`, f.a, { receipt: "x" }, {}, off)).statusCode).toBe(404);
++      expect((await send("GET", path(f.id, 2), f.a, undefined, {}, off)).statusCode).toBe(200);
++    } finally {
++      await off.close();
++    }
++  });
++
++  // F-T-030-1262 (Opus round 2 probe 'chained sub-cap waits'): three locks, each released inside the 1 s lock cap but 0.9 s
++  // apart, so only the cumulative 2 s ingress budget (not the per-lock cap) ends the PUT. Serial: it holds the shared era row.
++  it("1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back", async () => {
++    const f = await friends();
++    const writer = randomUUID();
++    expect(reply(await put(f, f.a, writer, { enabled: false, writeSeq: 1, base: 0 })).offer.ownVersion).toBe(1);
++    const hold = (sql: string, args: unknown[], ms: number) => {
++      let ready!: () => void;
++      const held = new Promise<void>(resolve => { ready = resolve; });
++      const tx = transact(suite.pool, async db => { await db.query(sql, args); ready(); await sleep(ms); });
++      return { held, tx };
++    };
++    const era = hold("SELECT 1 FROM consent_era FOR UPDATE", [], 900);
++    const owner = hold("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [f.id, f.a.accountId], 1_800);
++    const row = hold("SELECT 1 FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 FOR UPDATE",
++      [f.id, f.a.accountId, writer], 2_700);
++    await Promise.all([era.held, owner.held, row.held]);
++    const start = performance.now();
++    const result = await put(f, f.a, writer, { enabled: true, writeSeq: 2, base: 1 });
++    const elapsed = performance.now() - start;
++    await Promise.all([era.tx, owner.tx, row.tx]);
++    expect(result.statusCode).toBe(503);
++    expect(elapsed).toBeGreaterThanOrEqual(1_950);
++    expect(elapsed).toBeLessThan(2_500);
++    expect((await counts(f)).version).toBe(1);
++  });
++});
+diff -ruN projects/yaarian/services/backend/src/pr139-lock-wait.ts data/t047-s5-opus-r1/m/services/backend/src/pr139-lock-wait.ts
+--- projects/yaarian/services/backend/src/pr139-lock-wait.ts	2026-12-23 16:42:23.789653958 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/pr139-lock-wait.ts	2026-12-23 23:21:45.958463330 -0500
+@@ -2,6 +2,7 @@
+ import { setTimeout as delay } from "node:timers/promises";
+ 
+ import type { PoolClient } from "pg";
++import * as zz from "./zz.js";
+ 
+ // Below the 30 s idle-in-transaction limit of the pool, so the holders are still usable when a hung child is ended.
+ export const CHILD_TIMEOUT_MS = 25_000;
+@@ -28,6 +29,7 @@
+   /** The earliest the wait can have begun: when the look that found it was asked, less the age that look gave. */
+   began: number;
+   letGo: number;
++  sent: number;
+   /** The longest time between two looks: a wait shorter than this can have been missed. */
+   gapMs: number;
+ }
+@@ -35,6 +37,7 @@
+ /** Looks for the wait, holds it until it is at least `holdMs` old, however late it is seen, and commits. */
+ export async function holdWait(connection: PoolClient, holdMs: number, going: () => boolean, since = Date.now()): Promise<Hold> {
+   let asked = since;
++  await zz.late("look");
+   let gapMs = 0;
+   const waited = await lockWait(connection, () => {
+     const now = Date.now();
+@@ -43,8 +46,14 @@
+     return going();
+   });
+   if (waited !== undefined) await delay(Math.max(0, holdMs - waited));
++  const sent = Date.now();
+   await connection.query("COMMIT");
+-  return { seen: waited !== undefined, began: asked - (waited ?? 0), letGo: Date.now(), gapMs };
++  zz.pausePg("pg");
++  await zz.late("ack");
++  const letGo = Date.now();
++  zz.note(`letGo ${letGo}`);
++  zz.stand("after");
++  return { seen: waited !== undefined, began: asked - (waited ?? 0), letGo, sent, gapMs };
+ }
+ 
+ // A child's barrier has 5 s for all its waits. A look gap of 5 - 1 = 4 s can have skipped the first wait.
+@@ -60,7 +69,10 @@
+  * not seen may have been missed for lateness alone.
+  */
+ export async function holdTwoWaits(first: PoolClient, second: PoolClient, going: () => boolean) {
++  zz.freeze("freezeStart");
+   const one = await holdWait(first, 2_600, going);
++  zz.freeze("freeze");
++  await zz.late("look2");
+   const two = await holdWait(second, 3_500, going, one.letGo);
+   const firstHeldMs = Math.round(one.letGo - one.began);
+   const late = !one.seen
+diff -ruN projects/yaarian/services/backend/src/pr139-r2-repro.test.ts data/t047-s5-opus-r1/m/services/backend/src/pr139-r2-repro.test.ts
+--- projects/yaarian/services/backend/src/pr139-r2-repro.test.ts	2026-12-23 16:31:01.603567312 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/pr139-r2-repro.test.ts	2026-12-23 23:21:45.958865429 -0500
+@@ -10,6 +10,7 @@
+ 
+ import { enforceEraBarrier, readServingEra } from "./consent/era.js";
+ import { judgedRounds } from "./judged-rounds.js";
++import * as zz from "./zz.js";
+ import { CHILD_TIMEOUT_MS, holdTwoWaits, running } from "./pr139-lock-wait.js";
+ import { expectEraLimitsWithin, recordingPool } from "./recording-pool.js";
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+@@ -37,6 +38,7 @@
+             CONSENT_ERA: "2", PORT: "0" },
+           timeout: CHILD_TIMEOUT_MS,
+         });
++        zz.child.now = child;
+         let output = "";
+         child.stderr.on("data", chunk => { output += String(chunk); });
+         const done = new Promise<number | null>(resolve => child.on("close", resolve));
+diff -ruN projects/yaarian/services/backend/src/pr139-r3-repro.test.ts data/t047-s5-opus-r1/m/services/backend/src/pr139-r3-repro.test.ts
+--- projects/yaarian/services/backend/src/pr139-r3-repro.test.ts	2026-12-23 16:31:09.247635696 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/pr139-r3-repro.test.ts	2026-12-23 23:21:45.959546142 -0500
+@@ -15,6 +15,7 @@
+ 
+ import { enforceEraBarrier, readServingEra } from "./consent/era.js";
+ import { judgedRounds } from "./judged-rounds.js";
++import * as zz from "./zz.js";
+ import { CHILD_TIMEOUT_MS, holdTwoWaits, lockWait, running } from "./pr139-lock-wait.js";
+ import { expectEraLimitsWithin, recordingPool } from "./recording-pool.js";
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+@@ -51,6 +52,7 @@
+           await readServingEra(connection, 1);
+         }
+         const { child, done, output } = startExecutable(suite);
++        zz.child.now = child;
+         // As in round 2: the first two waits must be seen. With the 5 s budget the third wait cannot be required.
+         const { seen, began, late } = await holdTwoWaits(held[0]!, held[1]!, () => running(child));
+         const code = await done;
+diff -ruN projects/yaarian/services/backend/src/rooms/join-check.ts data/t047-s5-opus-r1/m/services/backend/src/rooms/join-check.ts
+--- projects/yaarian/services/backend/src/rooms/join-check.ts	2026-12-23 16:26:59.620489569 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/rooms/join-check.ts	2026-12-23 23:32:45.266431476 -0500
+@@ -8,6 +8,7 @@
+ import { dbNow, lockPairKeys, one, setStatementTimeout, transact, type Db } from "../db.js";
+ import { change, type Deliver } from "../delivery.js";
+ import type { Services } from "../services.js";
++import { fault } from "../zz.js";
+ import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
+ import { isStaleRoom, queueRoomCleanup, type RoomInfo } from "./media.js";
+ 
+@@ -28,9 +29,9 @@
+ // Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
+ // An exhausted deadline is a check error.
+ async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
+-  const left = Math.floor(deadline - joinClock.now());
++  const left = fault("joinFresh") ? 3_000 : Math.floor(deadline - joinClock.now());
+   if (left < 1) throw new JoinCheckError();
+-  await db.query(`SET LOCAL lock_timeout = ${left}`);
++  await db.query(`SET LOCAL lock_timeout = ${fault("joinZero") ? 0 : left}`);
+   await setStatementTimeout(db, left + STATEMENT_SLACK_MS);
+ }
+ 
+@@ -188,6 +189,7 @@
+   });
+   if ("step" in first) return first.step;
+   phase.checkDecisionTime();
++  if (fault("joinStuck")) await new Promise(() => undefined);
+   const { row, snapshot } = first;
+   // A room_started for a call that is not accepted needs no probe: its room must go whatever it is (design 4.3).
+   const room = row.kind === "room_started" && snapshot.state !== "accepted" ? null : await probeRoom(services, row.room_name);
+diff -ruN projects/yaarian/services/backend/src/rooms/routes.ts data/t047-s5-opus-r1/m/services/backend/src/rooms/routes.ts
+--- projects/yaarian/services/backend/src/rooms/routes.ts	2026-12-23 16:26:59.620874798 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/rooms/routes.ts	2026-12-23 23:21:45.961582019 -0500
+@@ -1,3 +1,4 @@
++import { fault } from "../zz.js";
+ import {
+   CallId, RoomParticipantClaims, newOpaqueId,
+   roomTokenEligibility, roomTokenResponseSchema,
+@@ -26,6 +27,14 @@
+   const response = roomTokenResponseSchema({ allowLocalDev: config.allowLocalDev });
+ 
+   app.post("/v1/calls/:callId/token", async (request, reply) => {
++    if (fault("tokenLocks") || fault("tokenShort")) {
++      const client = await services.pool.connect();
++      try {
++        await client.query("BEGIN");
++        if (fault("tokenShort")) await client.query("SET LOCAL lock_timeout = 700");
++        await client.query("SELECT 1 FROM accounts WHERE id = (SELECT caller FROM calls WHERE id = $1) FOR SHARE", [(request.params as { callId: string }).callId]);
++      } catch { /* the reply stays the same */ } finally { await client.query("ROLLBACK"); client.release(); }
++    }
+     const session = await bearerSession(pool, request);
+     const me = session.accountId;
+     const id = param(request, "callId", CallId);
+diff -ruN projects/yaarian/services/backend/src/rooms/webhook.ts data/t047-s5-opus-r1/m/services/backend/src/rooms/webhook.ts
+--- projects/yaarian/services/backend/src/rooms/webhook.ts	2026-12-23 16:26:59.621136382 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/rooms/webhook.ts	2026-12-23 23:21:45.923470595 -0500
+@@ -9,6 +9,7 @@
+ import { createLogging } from "../logging.js";
+ import { requireTestControls, type FailClosedItem, type joinChecker, type JoinOutcome } from "./join-check.js";
+ import { joinClock, waitForPhase } from "./join-phases.js";
++import { fault } from "../zz.js";
+ 
+ // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
+ // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
+@@ -136,6 +137,7 @@
+   });
+ 
+   app.post(WEBHOOK_PATH, async (request, reply) => {
++    if (fault("noAnswer")) await new Promise(() => undefined);
+     const raw = request.body as Buffer;
+     const authorization = singleAuthorization(request.raw.rawHeaders);
+     if (!authorization) return respond(reply, 401);
+diff -ruN projects/yaarian/services/backend/src/zz.ts data/t047-s5-opus-r1/m/services/backend/src/zz.ts
+--- projects/yaarian/services/backend/src/zz.ts	1969-12-31 19:00:00.000000000 -0500
++++ data/t047-s5-opus-r1/m/services/backend/src/zz.ts	2026-12-23 23:21:45.957889701 -0500
+@@ -0,0 +1,27 @@
++
++export const fault = (name: string) => (process.env.F ?? "").split(",").includes(name);
++export const round = { n: 0 };
++export const ms = (name: string): number => {
++  if (round.n > 1 && !process.env.ALL) return 0;
++  const hit = (process.env.D ?? "").split(",").map((part) => part.split(":")).find(([key]) => key === name);
++  return Number(hit?.[1] ?? 0);
++};
++export const late = async (name: string) => { const wait = ms(name); if (wait) await new Promise((resolve) => setTimeout(resolve, wait)); };
++export const stand = (name: string) => { const wait = ms(name); const until = Date.now() + wait; while (wait && Date.now() < until); };
++export const note = (...what: unknown[]) => { if (process.env.NOTE) process.stderr.write(`NOTE ${what.map(String).join(" ")}\n`); };
++
++export const streams = new Set<{ pause(): unknown; resume(): unknown; destroyed: boolean }>();
++export const child: { now?: { kill(signal: "SIGSTOP" | "SIGCONT"): boolean } } = {};
++// Postgres' replies stand still for the test process (and the server inside it); its own lock timers go on.
++export const pausePg = (name: string) => {
++  const wait = ms(name); if (!wait) return;
++  const held = [...streams].filter((stream) => !stream.destroyed);
++  note(`replies of ${held.length} connections stand still ${wait}`);
++  held.forEach((stream) => stream.pause());
++  setTimeout(() => held.forEach((stream) => stream.resume()), wait);
++};
++export const freeze = (name: string) => {
++  const wait = ms(name); if (!wait || !child.now) return;
++  const target = child.now; target.kill("SIGSTOP"); note(`child stands still ${wait}`);
++  setTimeout(() => target.kill("SIGCONT"), wait);
++};

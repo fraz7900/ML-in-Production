@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "cbd719b5a398b24288645986e5cafd0f2819d0f4",
+  "base": "b4519a2feac0b51545808a9ffe072aadb62798ca",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "5e4a8111-d2ec-4cf2-bfbf-8e88cf66a144"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T04:37:10.815680+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS: no BLOCKER or MAJOR, three new MINOR findings (301, 302, 303). Head cbd719b5, object b4519a2f..cbd719b5. A late round never let a wrong server through: every fault I put in was red, in time and with a late first round, except one form that needs a delay at one spot (302). All twelve earlier findings are closed. The merge kept both sides. createAppPool's default is unchanged and only tests pass the new limit. On the real head all nine changed test files are green one at a time (187 tests); backend typecheck and lint of the changed files pass. Not run: load rounds, the full suite, scripts/check.sh, CI.",
+    "findings": [
+      {
+        "id": "F-T-047-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 341,
+        "title": "A server that never waits for the lock is reported as 'this computer was too slow'",
+        "evidence": "[ordinary mistake] When no wait was seen, the lock is let go only after the reply, so the 'late' sum measures the server and not the computer. The test stays red, but after three rounds, and the message blames the computer; a reader may simply run it again. Measured: (a) offer expiry, PUT answers 500 before the lock: three rounds 'let go after 2007 ms', then the slow-computer message. Every v3 reply is held to t+2 s and late is 1 s, so the check 'no lock wait seen on the owner row' (line 348) can never be reached. (b) consent-era.test.ts:169, barrier without the lock on the era row: three rounds of about 3020 ms with a standstill of 1 to 21 ms, then the same message; the version at b4519a2f says 'no lock wait seen on the consent_era row' at once. (c) join-removal.test.ts:525, check stuck before the lock: three rounds of about 3040 ms, same message. (d) the same test, a listener that never answers: 'Test timed out in 60000ms' after two rounds, neither message. holdTwoWaits does it right: an unseen wait is late only if two looks were far apart. Repair tried for (a) and (b): when the wait was not seen, judge gapMs (900 ms and 2,000 ms) instead of the hold. Both faults are then red in round 1 with 'no lock wait seen', and correct offer code with the look 1.2 s late is still repeated and green. The listing needs the same with its own look gap; not tried.",
+        "test": "In data/t047-s5-opus-r1 (scratch copy m): bash lane.sh offer F=put500 -- offer FIX=1 F=put500 -- era F=eraNoRow -- era FIX=1 F=eraNoRow -- oldera F=eraNoRow -- list F=joinStuck -- list F=noAnswer",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 345,
+        "title": "The offer-expiry test notices its old fault by a few milliseconds, and a late reply to COMMIT turns the fault green",
+        "evidence": "[ordinary mistake] held.letGo is taken after the reply to COMMIT, but the waiting request goes on as soon as Postgres frees the row. An expiry sealed after the wait was only 4 to 28 ms past letGo in seven runs without a delay on the COMMIT reply (all red, two of them with the whole file). With that reply 10 ms late the two times were equal (still red); 30 ms and 100 ms late the fault is GREEN. The old test had about 550 ms of room (60,721 ms measured against 60,150). So the sentence in the text that a standstill of Postgres 'cannot turn a fault green' is not true here. A standstill of the test process alone does not do this. MINOR: it needs a delay at one spot at the moment the fault is there, and a lasting fault is red in the next run. The delay was put in on purpose; I did not see it happen by itself. Repair tried: compare with a Date.now() taken just BEFORE COMMIT is sent, and keep letGo for the lateness sum. A correct expiry is still before it, a late one always after it: correct code green, both forms of the fault red with the reply 100 ms late.",
+        "test": "In data/t047-s5-opus-r1: bash lane.sh offer F=sealLate -- offer F=sealLate D=ack:30 -- offer F=sealLate D=ack:100 -- offer FIX=1 F=sealLate D=ack:100 -- offer FIX=1 F=sealAfterWait D=ack:100 -- offer FIX=1 -- oldoffer F=sealLate",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 341,
+        "title": "Offer expiry is red on correct code when the test process stands still about 1.9 s after the lock is let go",
+        "evidence": "[ordinary mistake] The request has 2 s in all. A standstill of the test process of 1.95 s right after the release gives 503 in a round that counts as in time: 'expected 503 to be 200'. 1.0 s is green. This test does not use watchStandstill, while the text says that standstills of the process are recognised and names only Postgres and the child as what is left. The old test held the lock 700 ms, so by the same sum it had less room (about 1.3 s; read, not run). Repair: use watchStandstill as the other two in-process tests do, or name the limit in the text.",
+        "test": "In data/t047-s5-opus-r1: bash lane.sh offer D=after:1000 -- offer D=after:1950",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-183",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-lock-wait.ts",
+        "line": 66,
+        "title": "A late second observation can still fail on correct code",
+        "evidence": "[ordinary mistake] Second look 2.6 s late on correct code: the round is repeated and green. A fresh 5 s for each wait: red (startup_failed).",
+        "test": "bash lane.sh r2 -- r2 D=look2:2600 -- r2 F=eraFresh",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-186",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1989,
+        "title": "The timing inventory misses short limits in files already listed",
+        "evidence": "[ordinary mistake] All three places no longer depend on the old short times. Token 404: red with a request that locks the caller's row and with one that waits 0.7 s for it, green on correct code. I found no background work that waits for the held row (read only). Offer expiry: see 301, 302 and 303. consent-era: see 221.",
+        "test": "bash lane.sh token -- token F=tokenLocks -- token F=tokenShort -- offer D=look:1200",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 525,
+        "title": "The uncertain-listing test is red on correct code when the look comes after its budget",
+        "evidence": "[ordinary mistake] Look 2.6 s late on correct code: repeated, green.",
+        "test": "bash lane.sh list D=look:2600",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-202",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 43,
+        "title": "Round-3 1141 can still pass with its old fault",
+        "evidence": "[missing context] Without a statement timeout: red in time and with the second look 2.7 s late. Correct code with that delay: repeated, green.",
+        "test": "bash lane.sh r3 F=noStmt -- r3 F=noStmt D=look2:2700 -- r3 D=look2:2700",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-era.test.ts",
+        "line": 169,
+        "title": "The ONE-budget test passes with its old fault when the answer of the look is handled late",
+        "evidence": "[ordinary mistake] A fresh budget for each wait: red in time (5016 ms); with the reply 1.2 s late the round is repeated and red (5020 ms). Correct code with the same delay: repeated, green.",
+        "test": "bash lane.sh era F=eraFresh BUD=3000 -- era F=eraFresh BUD=3000 D=ack:1200 -- era D=ack:1200",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-222",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/budget.test.ts",
+        "line": 58,
+        "title": "A statement slack of 250 ms in the budget helper is no longer noticed",
+        "evidence": "[ordinary mistake] With 250 ms of slack the new test is red (10249 against 9999). It uses no elapsed time.",
+        "test": "bash lane.sh slack -- slack F=slack",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 44,
+        "title": "The recommended 5 s connect limit covers two of the three connections a suite opens",
+        "evidence": "[ordinary mistake] Behind a local proxy that passes every new connection on 3 s late, a suite is green at this head and fails with the old test-db.ts. The product default is still 2,500 ms. Two suites that watch connection or statement limits (join-db-expiry, pr141-opus-1221-1223) and pool-isolation pass on the head.",
+        "test": "node proxy.mjs 55439 5432 3000 50 in the background, then lane.sh slack with DATABASE_URL on port 55439",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-224",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.test.ts",
+        "line": 45,
+        "title": "A startup child that was killed gives a message that does not say so",
+        "evidence": "[ordinary mistake] A child that hangs after 'up': \"the child did not end by itself: expected 'SIGTERM, \\\"up\\\" seen'\". My doubt that a serving child could end without a signal does not apply here: both tests pass PORT=invalid, so the child never gets as far as serving (read).",
+        "test": "bash run.sh src/app.test.ts \"DEPLOY_ENV is missing outside tests\" F=hang",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s5-body.md",
+        "line": 78,
+        "title": "The S4 text leaves out one changed test and one limit",
+        "evidence": "[ordinary mistake] Both are in the corrections. The limit is also repaired: a fresh limit for each wait with the look 2.6 s late is repeated and red.",
+        "test": "bash lane.sh list F=joinFresh -- list F=joinFresh D=look:2600",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 525,
+        "title": "A look about 0.45 s late turns the new limit check red on correct code",
+        "evidence": "[ordinary mistake] The budget is now 3 s, and the first lock may go up to 2.5 s after the request. Green on correct code with the process standing still 1 s after the first release (repeated) and with Postgres' replies standing still 1 s and 2 s; 2.5 s is red, which the text names as a remaining risk.",
+        "test": "bash lane.sh list D=after:1000 -- list D=pg:1000 -- list D=pg:2000 -- list D=pg:2500",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/recording-pool.ts",
+        "line": 50,
+        "title": "A limit of 0 means no limit in Postgres and passes the new checks",
+        "evidence": "[ordinary mistake] A lock limit of 0 is now red in 1161, 1421 and the uncertain listing: 'expected 0 to be greater than 0'.",
+        "test": "bash run.sh src/pr139-r2-repro.test.ts 1161 F=eraZero; bash run.sh src/pr139-r3-repro.test.ts 1421 F=eraZero; bash lane.sh list F=joinZero",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-t047-s5-body.md",
+        "line": 75,
+        "title": "The S3 text says a 10 s check would notice an extra second in the child-process tests",
+        "evidence": "[ordinary mistake] The correction says what review r3 measured. I did not repeat the measurement.",
+        "test": "Read 'Corrections to S3 and S4' in the text.",
+        "decision": null
+      }
+    ]
+  }
+}
