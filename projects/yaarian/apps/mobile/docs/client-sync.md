@@ -7,15 +7,34 @@ T-018.2 (fix pass 2, D-034), PROJECT.md "Accepted limitation: M1 delivery model"
 ## 1. One owner: the session scope
 
 A `SessionScope` opens when a session becomes signed in and closes when it ends. It lives next to `AuthController` in
-`AppRoot`, NOT in the `SignedInApp` tree (that unmounts when the state leaves `signedIn`). Per session it holds the
-session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus` and socket, one `Resource` per synced object
-(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. Screens read with
+the app's owner (`session/appOwner.ts`, one for the running app, D-342), NOT in a screen: `AppRoot` and the
+`SignedInApp` tree only show it, and unmounting them closes nothing in it. Per session it holds the
+session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus`, one `Resource` per synced object
+(created lazily, kept until the scope closes), the `generation` and the refresh scheduler. The event socket is NOT the
+scope's: it belongs to the screen (`SignedInApp`), which opens it, publishes what arrives into the scope's `EventBus`,
+and closes it when it goes away. Without a screen there is no socket and no event arrives. Screens read with
 `useSyncExternalStore(resource.subscribe, resource.getSnapshot)` and call `resource.intend(field, value)`. Unmounting
 only unsubscribes; nothing a screen does cancels a mutation. Screens get a synced object only through
 `scope.owned(key, create)`: one object per key until the scope closes, and none from a draining or closed scope. The
 owned object, not the screen, subscribes to the scope's `EventBus`. Detaching a view stops notifications only: pending
 entries, in-flight requests and owed reads still complete, and failed reads keep their backoff. A detached resource with
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
+
+The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
+one rule (F-T-033-621, 641): a failure that a screen says counts as read only once the person does something with it
+(tries again, sends a new report about the same message or call there, or closes the ended call). Going back is not reading
+(D-360): a screen that goes away, by Back, another tab or being built again, hands it to the box; so does a screen that
+is already gone when the request fails. A failed block on a call
+is held by the scope: the ended call says it, also after the screen is built again, and the box takes over if another
+call replaces it first (F-T-033-582). One `SafetyNotices` shows the box on whatever screen is there, until the person
+taps "Try again" or "Close", or the server accepts the same request (its answer, or `block.applied`).
+
+`ApiClient.block` and `ApiClient.report`, and no other request, are waited for `SAFETY_ANSWER_LIMIT_MS` (30 s); then
+they fail like a lost connection, the request runs on, and a later success is told through `ApiClient.lateSuccess`
+(F-T-033-623). A lost answer does not show that nothing was stored, so the words claim neither (F-T-033-581). The box is
+memory only, is emptied when a sign-out drain starts or the scope closes, and sends nothing by itself. "Calls off"
+(`SettingsScreen`) and the consent toggle are not mounted today; their failed writes need the same before they are
+switched on.
 
 ## 2. Resource state and ordering
 
@@ -125,12 +144,27 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   3. In parallel, the drain lets each absolute-set resource's queue keep advancing on the session-pinned client: the
      in-flight request is awaited (never resent), then the pending entries are sent once. Local erase and the drain's
      sends are NOT ordered against each other (the pinned client holds the token in memory) (F-T-018-5). POSTs are
-     not sent. A 401 during the drain ends it at once and drops what is left. The scope's pinned client reports a 401 to
-     the scope before the reply reaches the resource, so the scope closes before any further pending entry is sent.
+     not sent. Our server's 401 during the drain ends it at once and drops what is left. The scope's pinned client reports
+     it to the scope before the reply reaches the resource, so the scope closes before any further pending entry is sent.
   4. The scope closes when the drain finishes or after `SIGN_OUT_DRAIN_MS` (5 s); later completions are dropped by the
-     guard and start nothing. Registration is shown only after cleanup AND drain settle; a cleanup failure keeps the
-     warning with retry.
-- **A 401** outside sign-out closes the scope with no drain: the token is dead, pending entries are dropped.
+     guard and start nothing. Once the drain settles or times out, `AuthController` sends `DELETE /v1/session` pinned
+     to that session's token with a 5-second timeout (no-op `onUnauthorized`). The 10-second bound applies to the drain
+     (5 s) and the DELETE (5 s) only; the phone's own storage (`SessionStore.clear`) has no deadline. Registration is
+     shown only after cleanup AND drain + DELETE settle; a cleanup failure keeps its warning with retry, and any DELETE
+     outcome other than 204 or the server's own 401 (body `unauthorized`) keeps an unconfirmed notice until `signedOut` is shown.
+- **Our server's 401** outside sign-out closes the scope with no drain: the token is dead, pending entries are dropped.
+- **Whose 401 (F-T-033-384, D-348):** a sign-in given up is an account lost, so only a 401 with our server's own body
+  (`{"error":"unauthorized"}` and nothing else) ends it, on every signed-in request. The client reads the body before it
+  reports anything, for at most 10 seconds. Any other 401 (a proxy's page, a network's login page, no body in time) signs
+  nobody out: the request fails as `network`, and `AuthController.checkSignIn` asks our server through the renewal,
+  due or not, under the renewal's limits (one at a time; not within 15 seconds of an unanswered attempt or an hour of a
+  success).
+- **How soon an ended sign-in ends:** at the first signed-in request or renewal whose 401 arrives intact. The event
+  socket reads no status or close code and never ends a sign-in: the server closes it, and the app reconnects without
+  success. With only the socket running, the app learns it from the next request (something the user does, or a screen
+  that loads) or from the next renewal that is due, which a return to the app starts once fewer than 29 days are left
+  (about a day after the last success). An app left in front and not touched sends neither, so there is no longest time
+  for it; until a request is sent, nothing can be done with the ended sign-in either.
 - **Restart guarantee (narrowed, F-T-018-6):** a restart never restores the account ONCE the cleanup intent is durable.
   The intent is best effort and queues behind earlier saves; a restart before it lands may restore the account (a
   known window, tested only from the durable point). Replays keep the D-011 owner check.

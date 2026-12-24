@@ -7,7 +7,7 @@ export const TOKEN_MAX_ATTEMPTS = 4;
 export const TOKEN_BACKOFF_MS: readonly number[] = [1000, 2000, 4000];
 const MS_PER_SECOND = 1000;
 
-export type JoinFailureReason = "connection_error" | "rate_limited";
+export type JoinFailureReason = "connection_error" | "rate_limited" | "ended";
 
 /** The only failure acquisition reports: a fixed reason, never a body, URL or credential. */
 export class JoinFailure extends Error {
@@ -32,13 +32,15 @@ export interface TokenProviderDeps {
 
 const abortError = (): Error => Object.assign(new Error("aborted"), { name: "AbortError" });
 
-type Verdict = { kind: "retry" } | { kind: "rate_limited"; hintSeconds: number | null } | { kind: "terminal" };
+type Verdict = { kind: "retry" } | { kind: "rate_limited"; hintSeconds: number | null } | { kind: "terminal" } | { kind: "ended" };
 
 function classify(error: unknown): Verdict {
   if (!(error instanceof RoomTokenError)) return { kind: "terminal" };
   if (error.kind === "network") return { kind: "retry" };
   if (error.kind !== "http") return { kind: "terminal" };
   if (error.status >= 500) return { kind: "retry" };
+  // Every 403, whatever its code: after a hang-up the route says `not_accepted`, after a block `not_friends` (F-T-041-781).
+  if (error.status === 403) return { kind: "ended" };
   if (error.status === 429) return { kind: "rate_limited", hintSeconds: error.retryAfterSeconds };
   return { kind: "terminal" };
 }
@@ -109,6 +111,7 @@ export function createTokenProvider(deps: TokenProviderDeps): () => Promise<Room
         if (signal.aborted) throw abortError();
         const verdict = classify(error);
         if (verdict.kind === "terminal") throw new JoinFailure("connection_error");
+        if (verdict.kind === "ended") throw new JoinFailure("ended");
         const hintSeconds = verdict.kind === "rate_limited" ? verdict.hintSeconds : null;
         const failure = new JoinFailure(verdict.kind === "rate_limited" ? "rate_limited" : "connection_error");
         if (verdict.kind === "rate_limited" && hintSeconds === null) throw failure;

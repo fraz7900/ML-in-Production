@@ -13,6 +13,7 @@ const snap = (overrides: Partial<CallSnapshot> = {}): CallSnapshot => ({
   overlay: true,
   ringExpiresAtMs: null,
   connected: false,
+  peerAbsence: null,
   ...overrides,
 });
 const options = { peerLabel: "Sana", acceptEnabled: true };

@@ -1,0 +1,185 @@
+// T-048 S3: registration, including that of a phone that already has an account. The phone may have lost its sign-in, so
+// the old account is closed and a new one is made in one transaction. Closing an account its owner still wanted is the
+// worst mistake here: one that was used is closed only when the request names it. The second worst is that a blocked
+// person comes back: blocks and restrictions go on to the new account.
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+
+import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
+import type { Pool, PoolClient } from "pg";
+
+import { Admission } from "../admission.js";
+import { DAY_MS } from "../config.js";
+import { dbNow, lockAccountForStatus, one } from "../db.js";
+import { change, type Deliver, type Delivery } from "../delivery.js";
+import { endRequestsOf } from "../friends.js";
+import { HttpError } from "../http.js";
+import { deadlineAfter, remainingMs } from "./deadline.js";
+
+export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
+export const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+// For all attempts of one registration together, waiting for keys included: a replacement holds up others this long at most.
+export const REGISTRATION_BUDGET_MS = 5_000;
+const MAX_RESTARTS = 2;
+// At most this many replacements of one server hold a database connection at a time (F-T-048-122).
+const REPLACEMENT_SLOTS = 2;
+// A phone that has this many used accounts made within this many days makes no further one (D-350).
+const USED_ACCOUNTS_LIMIT = 3;
+const LIMIT_WINDOW_DAYS = 30;
+
+export interface Registration {
+  installHash: string;
+  handle: string;
+  clientVersion: string;
+  termsVersion: string;
+  // The value of the account the person agreed to give up, already checked for its form.
+  closeAccount: string | undefined;
+}
+export type Outcome = { kind: "created"; response: RegisterResponse } | { kind: "confirm"; value: string };
+interface Living { id: string; status: string; profile_set: boolean }
+
+// What was read before the keys no longer holds: roll back, which frees them, and begin again.
+class Restart extends Error {}
+// The phone has an account: replacements wait for each other, and must not take all connections while they do.
+class NeedsSlot extends Error {}
+
+// The registrations of one server. Events go out after the commit only, when the keys are free again. `signal` is that of
+// the client: one that has gone no longer waits for a slot.
+export function registrar(pool: Pool, delivery: Delivery, secret: string) {
+  const slots = new Admission(REPLACEMENT_SLOTS);
+  return async (input: Registration, signal: AbortSignal, budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> => {
+    const deadline = deadlineAfter(budgetMs);
+    let release: (() => void) | undefined;
+    try {
+      for (let restarts = 0; restarts <= MAX_RESTARTS;) {
+        const slotted = release !== undefined;
+        try {
+          return await change(pool, (db, deliver) => attempt({ db, deliver, delivery, secret, slotted }, input),
+            Math.floor(remainingMs(deadline)));
+        } catch (error) {
+          // A phone with an account: wait for a slot without a connection, then read everything again.
+          if (error instanceof NeedsSlot) release = await slots.acquire("replacement", signal, deadline);
+          else if (error instanceof Restart) restarts++;
+          else throw error;
+        }
+      }
+      throw new HttpError(503, "internal");
+    } finally {
+      release?.();
+    }
+  };
+}
+
+// One transaction of a registration: its connection, what it sends after the commit, and whether it may replace.
+interface Attempt { db: PoolClient; deliver: Deliver; delivery: Delivery; secret: string; slotted: boolean }
+
+// Only a living account keeps the hash of its phone, so there is at most one.
+const findByPhone = (db: PoolClient, installHash: string) =>
+  one<Living>(db, "SELECT id, status, profile_set FROM accounts WHERE install_hash = $1", [installHash]);
+
+// Key order: (0, 0), then the old account's key, then its sign-ins, then account rows.
+async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
+  const { db } = tx;
+  let found = await findByPhone(db, input.installHash);
+  if (!found) {
+    const response = await insertAccount(db, input, null);
+    if (response) return { kind: "created", response };
+    // Two first registrations at once: the account that appeared meanwhile is the old one. Otherwise the handle is taken.
+    found = await findByPhone(db, input.installHash);
+    if (!found) throw new HttpError(409, "conflict");
+  }
+  if (!tx.slotted) throw new NeedsSlot();
+  // One replacement at a time.
+  await db.query("SELECT pg_advisory_xact_lock(0, 0)");
+  await lockAccountForStatus(db, found.id);
+  const old = await findByPhone(db, input.installHash);
+  if (old?.id !== found.id) throw new Restart();
+  return replaceAccount(tx, input, old);
+}
+
+async function replaceAccount({ db, deliver, delivery, secret }: Attempt, input: Registration,
+  old: Living): Promise<Outcome> {
+  if (old.status !== "active") throw new HttpError(403, "suspended");
+  const { used, recent } = await usage(db, old.id);
+  // Before the question, so that nobody is asked to give an account up and then refused.
+  if (recent >= USED_ACCOUNTS_LIMIT) throw new HttpError(429, "rate_limited");
+  if (used) {
+    const value = existingValue(secret, old.id);
+    // Both are 43 characters: the route refused anything else.
+    const named = input.closeAccount !== undefined && timingSafeEqual(Buffer.from(input.closeAccount), Buffer.from(value));
+    if (!named) return { kind: "confirm", value };
+  }
+  await db.query("DELETE FROM sessions WHERE account_id = $1", [old.id]);
+  // Saving a profile takes no key, so the row must still be what was judged above.
+  const closed = await one<{ line_id: string }>(db, `
+    UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), install_hash = NULL,
+      line_id = COALESCE(line_id, gen_random_uuid())
+    WHERE id = $1 AND status = 'active' AND profile_set = $2 RETURNING line_id
+  `, [old.id, old.profile_set]);
+  if (!closed) throw new Restart();
+  // The same phone may take its handle again: the closed account that holds it gets a name nobody can choose.
+  await db.query(`
+    UPDATE accounts SET handle = 'closed.' || id WHERE line_id = $1 AND status = 'closed' AND lower(handle) = lower($2)
+  `, [closed.line_id, input.handle]);
+  const response = await insertAccount(db, input, closed.line_id);
+  // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
+  if (!response) throw new HttpError(409, "conflict");
+  await carryOver(db, old.id, response.accountId);
+  await endRequestsOf(db, deliver, delivery, old.id);
+  return { kind: "created", response };
+}
+
+// What protects people goes on with the phone (D-349, D-350): blocks against the old account and its own, and its
+// restrictions with their end. Both halves of the blocks, as the user decided in D-356 (D-367).
+async function carryOver(db: PoolClient, from: string, to: string): Promise<void> {
+  await db.query(`
+    INSERT INTO blocks (blocker, target)
+    SELECT blocker, $2::text FROM blocks WHERE target = $1
+    UNION SELECT $2::text, target FROM blocks WHERE blocker = $1
+  `, [from, to]);
+  await db.query(`
+    INSERT INTO call_kind_restrictions (account_id, kind, restricted_until)
+    SELECT $2, kind, restricted_until FROM call_kind_restrictions WHERE account_id = $1
+  `, [from, to]);
+}
+
+// Used: something of it reached other people. One rule, for the question and for the limit. For a closed account a
+// declined request does not count: closing declines what it had received, and an account that only declined or blocked
+// reached nobody, which is what the limit is about. A held request never reached its recipient, also when their own
+// block has declined it since. A report counts while it is kept.
+const USED = `(a.profile_set
+  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender = a.id)
+  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id AND NOT r.held
+    AND (r.status = 'accepted' OR (r.status = 'declined' AND a.status <> 'closed')))
+  OR EXISTS (SELECT 1 FROM reports p WHERE p.reporter = a.id))`;
+
+// Whether `id` is used, and how many used accounts its line has made within the days of the limit, itself included.
+// Accounts from before created_at existed (023) have none, and do not count.
+async function usage(db: PoolClient, id: string): Promise<{ used: boolean; recent: number }> {
+  return (await one<{ used: boolean; recent: number }>(db, `
+    SELECT bool_or(a.id = $1 AND ${USED}) AS used,
+      (count(*) FILTER (WHERE a.created_at > now() - make_interval(days => $2) AND ${USED}))::int AS recent
+    FROM accounts a WHERE a.id = $1 OR a.line_id = (SELECT line_id FROM accounts WHERE id = $1)
+  `, [id, LIMIT_WINDOW_DAYS]))!;
+}
+
+// Not a plain digest of the id: others know account ids, and could test which account a phone has. Cursors sign a list
+// that starts with a number, so the two uses of the secret cannot be mixed up.
+const existingValue = (secret: string, accountId: string) =>
+  createHmac("sha256", secret).update(JSON.stringify(["close-account", 1, accountId])).digest("base64url");
+
+// The one place that inserts an account of a person. Undefined: the phone or the handle is taken.
+async function insertAccount(db: PoolClient, input: Registration,
+  lineId: string | null): Promise<RegisterResponse | undefined> {
+  const accountId = newOpaqueId("acct");
+  const sessionToken = `yr1_${randomBytes(32).toString("base64url")}`;
+  const expiresAt = new Date((await dbNow(db)).getTime() + SESSION_TTL_SECONDS * 1000);
+  const inserted = await one(db, `
+    INSERT INTO accounts (id, install_hash, handle, client_version, terms_version, declared_adult, line_id)
+    VALUES ($1, $2, $3, $4, $5, true, $6) ON CONFLICT DO NOTHING RETURNING id
+  `, [accountId, input.installHash, input.handle, input.clientVersion, input.termsVersion, lineId]);
+  if (!inserted) return undefined;
+  await db.query("INSERT INTO sessions VALUES ($1, $2, $3)", [digest(sessionToken), accountId, expiresAt]);
+  return RegisterResponse.parse({
+    accountId, handle: input.handle, sessionToken, expiresAt: expiresAt.toISOString(), ageAssurance: "declared",
+  });
+}

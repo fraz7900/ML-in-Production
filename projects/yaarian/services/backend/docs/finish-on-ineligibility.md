@@ -1,5 +1,11 @@
 # T-025 Phase 1 · Ending calls at once on ineligibility (F-T-019-103)
 
+> **Superseded in part by T-041 S5** (`tasks/T-041.md`, D-345, D-363 to D-368, D-379): S5 replaces §1.1 (the helper), §1.2
+> (the scan) and §4 (what the other party's app sees, the token order included). Since S5a, `calls/end.ts` (`endLiveCall`)
+> is the one way a call ends by hang-up, decline, cancel or block; after a block the other person gets what an ordinary
+> end gives. D-379 changes D-054: a suspension or a ban ends a call the same way, as the act of the person concerned.
+> The rows for them and for a block in the table of §1, and the mapping in §8, are rewritten to match.
+
 Design only (D-049 item 3, 2026-12-19). Fix pass 1 (`tasks/T-025.fix1.md`; round-1 index in §10). Fix pass 2
 (`tasks/T-025.fix2.md`, D-064; index in §11). Written against `origin/main` c4e3aea (backend source, migrations and
 `shared/` are unchanged since e30faaf, so every line number holds on both). Governing rules: PROJECT.md product rules
@@ -28,9 +34,9 @@ ringing and accepted calls). `change()` enqueues events, then awaits every `deli
 |---|---|---|---|---|
 | Consent withdrawal | `PUT /v1/friendships/:id/call-consent` `enabled:false` deletes the row (`consent/routes.ts:91`); the call keeps running | T-025.2 | `finishCall(…, "hangup")` | withdrawer is caller: `cancelled`; callee: `declined` |
 | Unfriend | no route | T-027 (D-055, D-061, D-080); calls §1.1 in its transaction | `finishCall(…, "hangup")` | as consent withdrawal |
-| Suspension, ban, reactivation | no route or script writes `accounts.status` (`001_core.sql:9`); only tests do, by SQL (`backend.test.ts:1951`) | T-025.3a `setAccountStatus`; T-025.3b operator entry point (§1.4) | `finishCall(…, "ended")` | `finishCall(…, "ended")`, as block |
-| Direct SQL edit (status, consent row, `removed_at`, `blocks`, `declared_adult`) | none | T-025.1 scan (§1.2), backstop only | `finishCall(…, "ended")` | `finishCall(…, "ended")` |
-| Block | `POST /v1/blocks` | unchanged (`safety/routes.ts:30-65`) | `finishCall(…, "ended")` | same |
+| Suspension, ban, reactivation | no route or script writes `accounts.status` (`001_core.sql:9`); only tests do, by SQL (`backend.test.ts:1951`) | T-025.3a `setAccountStatus`; T-025.3b operator entry point (§1.4) | `endLiveCall`: as that person's hang-up (D-379) | `endLiveCall`: as that person's `declined` (callee) or `cancelled` (caller) |
+| Direct SQL edit (status, `declared_adult`, `blocks`, restriction, kind switch) | none | T-041 S5c1 loop (`calls/must-end.ts`), in place of the scan of §1.2 | `endLiveCall`: as the hang-up of the person concerned (a switch: `ended`) | `endLiveCall`: as their `declined` or `cancelled` |
+| Block | `POST /v1/blocks` | T-041 S5a (`safety/routes.ts`) | `endLiveCall`: as the blocker's hang-up (D-345) | `endLiveCall`: as the blocker's `declined` or `cancelled` |
 | Receive-calls off, quiet hours | `PUT /v1/me/call-settings` (`consent/routes.ts:115-124`); quiet hours also start by clock | T-025.2 (ringing only) | **not ended** (§1.3) | callee's own ringing calls: `declined` |
 
 Other moderation inputs (an age-assurance failure, account deletion, a `declared_adult` correction) are account
@@ -463,8 +469,9 @@ tests-only T-025.1b on the same area.
 ## 8. Decisions and open questions
 
 - **OQ-1 closed by D-054 (a)** (F-T-025-205). Consent withdrawal and unfriend end an accepted call as `hangup` and a
-  ringing call as `cancelled`/`declined` by role; suspension, ban and the scan use `ended` (as block). This is the §4
-  mapping. Caveat kept: it hides the withdrawal only in the end event; `GET /v1/friendships/:id/call-consent`
+  ringing call as `cancelled`/`declined` by role. **Since D-379 (T-041 S5)** a suspension, a ban and a block end the
+  call the same way, by the role of the person concerned (the blocker for a block); `ended` is left for a cause that
+  concerns nobody. This replaces "suspension, ban and the scan use `ended`" and the §4 mapping. Caveat kept: it hides the withdrawal only in the end event; `GET /v1/friendships/:id/call-consent`
   (`mutual: false`, `consent/routes.ts:67-75`) and a re-ring's `409 no_mutual_consent` (`calls/routes.ts:249-250`)
   already show non-mutual state by design, so `hangup` buys plausible deniability, not secrecy.
 - **OQ-2 closed by D-055 (a)**, with D-061 and D-080. Unfriend is built before beta as T-027: it deletes the

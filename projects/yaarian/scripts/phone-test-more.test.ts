@@ -173,6 +173,16 @@ describe("nothing is left behind silently (F-T-039-927, 1006)", () => {
     assert.match(readFileSync(logPath, "utf8"), /metro-said-this/);
   });
 
+  it("Metro is told to serve the harness, in the development environment", async () => {
+    const metro = join(dir, "metro");
+    writeFileSync(metro, '#!/bin/sh\necho "harness=$EXPO_PUBLIC_CALL_HARNESS env=$EXPO_PUBLIC_APP_ENV api=$EXPO_PUBLIC_API_URL"\n', { mode: 0o755 });
+    process.env.EXPO_PUBLIC_APP_ENV = "production"; // whatever the shell of the person says
+    process.env.EXPO_PUBLIC_API_URL = "https://staging.example.org";
+    const logPath = join(dir, "metro.log");
+    await assert.rejects(startMetroProcess(1, { metroBin: metro, logPath, readyTimeoutMs: 2_000 }));
+    assert.match(readFileSync(logPath, "utf8"), /harness=1 env=development api=http:\/\/127\.0\.0\.1:3000\n/);
+  });
+
   it("the time limit of adb ends it and its children at once", async () => {
     const adb = join(dir, "adb");
     writeFileSync(adb, "#!/bin/sh\nsleep 4 &\nwait\n", { mode: 0o755 });

@@ -7,6 +7,7 @@ import type { EventBus } from "../events/bus";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import { Button, Field, Notice, Row, Screen } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
+import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, validDraft } from "../viewmodel/chat";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
 
@@ -21,9 +22,10 @@ export interface ChatScreenProps {
   blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">;
   /** Present only while the Call button is offered (rollout switch). */
   onCall?: () => void;
+  outbox?: SafetyOutbox | null;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall }: ChatScreenProps) {
+export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null }: ChatScreenProps) {
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it.
     merge: (loaded, current) => mergeMessages(loaded, current ?? []),
@@ -75,6 +77,8 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
         api={api}
         target={{ accountId: friendship.friend, context: "chat", ...(reporting === null ? {} : { messageId: reporting.id }) }}
         onBlocked={onBlocked}
+        name={friendship.friendHandle}
+        outbox={outbox}
         {...(blockPeer === undefined ? {} : { blockPeer })}
       />
     </Screen>

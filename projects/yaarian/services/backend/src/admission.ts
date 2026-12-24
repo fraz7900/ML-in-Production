@@ -71,6 +71,9 @@ interface RequestScope {
 
 const requests = new AsyncLocalStorage<RequestScope>();
 
+// Aborted when the client of the request being handled has gone.
+export const requestSignal = (): AbortSignal => requests.getStore()?.signal ?? new AbortController().signal;
+
 // Wrapped around the foreground route handler and around the WebSocket upgrade's preValidation.
 // A disconnected request stops waiting for admission. An admitted handler owns its slot until its work settles.
 export function registerAdmission(app: FastifyInstance, pools: AppPools, slots: number) {

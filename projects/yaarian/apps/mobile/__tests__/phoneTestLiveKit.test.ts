@@ -78,6 +78,7 @@ const DOCKER_STUB = [
   "    done",
   "    ;;",
   "  compose)",
+  '    if [[ -n "${FAKE_COMPOSE_STARTED_FILE:-}" ]]; then echo "$$" > "$FAKE_COMPOSE_STARTED_FILE"; fi',
   '    if [[ -n "${FAKE_COMPOSE_DELAY:-}" ]]; then sleep "$FAKE_COMPOSE_DELAY"; fi',
   '    if [[ "${FAKE_UP_FAIL:-}" == 1 ]]; then echo "compose up failed" >&2; exit 1; fi',
   '    project="${FAKE_NEW_PROJECT:-yaarian-phone-test}"',
@@ -100,7 +101,12 @@ const DOCKER_STUB = [
   '      *State.Health*) json_str "$running $health" ;;',
   '      *State.StartedAt*) json_str "$started" ;;',
   '      *Config.Env*)',
-  '        json_env "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" "LIVEKIT_CONFIG=$config" "LEAK_TEST_KEY=${FAKE_DEV_KEY}: ${FAKE_DEV_SECRET}"',
+  '        if [[ -n "${FAKE_BAD_ENV_JSON:-}" ]]; then printf "%s\\n" "$FAKE_BAD_ENV_JSON";',
+  '        elif [[ -n "${FAKE_EXTRA_CONFIG_ENV:-}" ]]; then',
+  '          json_env "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" "LIVEKIT_CONFIG=$config" "LIVEKIT_CONFIG=$FAKE_EXTRA_CONFIG_ENV" "LEAK_TEST_KEY=${FAKE_DEV_KEY}: ${FAKE_DEV_SECRET}"',
+  "        else",
+  '          json_env "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" "LIVEKIT_CONFIG=$config" "LEAK_TEST_KEY=${FAKE_DEV_KEY}: ${FAKE_DEV_SECRET}"',
+  "        fi",
   "        ;;",
   '      *) echo "UNEXPECTED_INSPECT_FORMAT $fmt" >&2; exit 99 ;;',
   "    esac",
@@ -490,6 +496,85 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(runScript(["stop"]).status).toBe(1);
     expect(readContainerRunning(FAKE_ID)).toBe(true);
     expect(readContainerRunning(OTHER_ID)).toBe(true);
+  });
+
+  it("F-T-039-261: default lock file is outside the checkout and two LIVEKIT_CONFIG entries are refused", () => {
+    const scriptText = readFileSync(realScriptPath, "utf8");
+    const match = /LOCK_FILE="\$\{PHONE_TEST_LOCK_FILE:-([^}]+)\}"/.exec(scriptText);
+    expect(match?.[1]).toBeTruthy();
+    const defaultLock = match![1]!;
+    expect(defaultLock.startsWith("/")).toBe(true);
+    expect(defaultLock.startsWith(`${yaarianDir}/`)).toBe(false);
+
+    putContainer(FAKE_ID);
+    const dup = runScript(["check"], { FAKE_EXTRA_CONFIG_ENV: EXPECTED_CONFIG });
+    expect(dup.status).toBe(1);
+    expect(dup.output).toMatch(/LIVEKIT_CONFIG/);
+  });
+
+  it("F-T-039-261: killed start keeps lock held by fake docker compose so a second start exits 3", async () => {
+    const startedFile = join(box.fakeDir, "compose-pid");
+    const first = spawn("/bin/bash", [box.script, "start"], {
+      cwd: box.root,
+      env: childEnv({ FAKE_COMPOSE_DELAY: "1.2", FAKE_COMPOSE_STARTED_FILE: startedFile }),
+      stdio: "ignore",
+    });
+    const deadline = Date.now() + 5_000;
+    let composePid = 0;
+    while (composePid <= 0 && Date.now() < deadline) {
+      if (existsSync(startedFile)) {
+        const raw = readFileSync(startedFile, "utf8").trim();
+        if (/^\d+$/.test(raw) && Number(raw) > 0) composePid = Number(raw);
+      }
+      if (composePid <= 0) await new Promise((r) => setTimeout(r, 20));
+    }
+    expect(composePid).toBeGreaterThan(0);
+    first.kill("SIGKILL");
+    await new Promise((resolveExit) => first.once("exit", resolveExit));
+
+    const second = runScript(["start"]);
+    expect(second.status).toBe(3);
+    expect(second.output).toMatch(/another start is under way/i);
+
+    // Wait for the fake docker compose child to exit cleanly before temp cleanup.
+    const waitEnd = Date.now() + 5_000;
+    while (Date.now() < waitEnd) {
+      try {
+        process.kill(composePid, 0);
+        await new Promise((r) => setTimeout(r, 50));
+      } catch {
+        break;
+      }
+    }
+  });
+
+  it("F-T-039-262: check and stop exit 1 with a plain message when node is missing, and hide invalid env JSON on stderr", () => {
+    // Build a PATH containing our docker stub and no node executable.
+    const noNodeDir = join(box.root, "no-node-bin");
+    mkdirSync(noNodeDir, { recursive: true });
+    copyFileSync(join(box.binDir, "docker"), join(noNodeDir, "docker"));
+    chmodSync(join(noNodeDir, "docker"), 0o755);
+    const probeNode = spawnSync("/bin/bash", ["-c", "command -v node || true"], {
+      encoding: "utf8",
+      env: { NODE_ENV: "test", PATH: `${noNodeDir}:/usr/bin:/bin` },
+    });
+    // Use a wrapper that rejects node only if /usr/bin/node exists on this host.
+    if (probeNode.stdout.trim()) {
+      const noNode = join(noNodeDir, "node");
+      writeFileSync(noNode, "#!/bin/bash\nexit 127\n", { mode: 0o755 });
+    }
+    putContainer(FAKE_ID);
+    for (const cmd of ["check", "stop"] as const) {
+      const res = runScript([cmd], { PATH: `${noNodeDir}:/usr/bin:/bin` });
+      expect({ cmd, status: res.status }).toEqual({ cmd, status: 1 });
+      expect(res.output).toContain("Could not run node.");
+      expect(readContainerRunning(FAKE_ID)).toBe(true);
+    }
+
+    const envMarker = "PRIVATE_ENV_VALUE_DO_NOT_PRINT";
+    const badJson = runScript(["check"], { FAKE_BAD_ENV_JSON: `NOT_JSON_${envMarker}` });
+    expect(badJson.status).toBe(1);
+    expect(badJson.output).not.toContain(envMarker);
   });
 
   it("stop warns with token count on access_token and bare eyJ... and never prints token", () => {

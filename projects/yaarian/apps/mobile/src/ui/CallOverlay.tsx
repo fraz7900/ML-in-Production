@@ -9,16 +9,21 @@ export interface CallOverlayProps {
   onAction: (key: CallActionKey) => void;
   /** The Report and Block panel (null when the call is over because of a block). */
   safety: ReactNode;
+  /** The box for failed blocks and reports, last, so that it pushes neither the call's buttons nor "Send report" away. */
+  notices?: ReactNode;
 }
 
 /** The full-screen call surface. Display only: every press is an intent the controller checks against the shown gen. */
-export function CallOverlay({ model, onAction, safety }: CallOverlayProps) {
+export function CallOverlay({ model, onAction, safety, notices = null }: CallOverlayProps) {
   return (
     <View accessibilityViewIsModal style={styles.overlay}>
       <Text accessibilityRole="header" style={styles.title}>
         {model.title}
       </Text>
-      <Text style={styles.status}>{model.status}</Text>
+      {/* Reads a change of the text out on Android only; iOS has no live region and needs its own announcement. */}
+      <Text accessibilityLiveRegion="polite" style={styles.status}>
+        {model.status}
+      </Text>
       <Notice text={model.note} />
       <Row>
         {model.actions.map((action) => (
@@ -26,6 +31,7 @@ export function CallOverlay({ model, onAction, safety }: CallOverlayProps) {
         ))}
       </Row>
       {safety}
+      {notices}
     </View>
   );
 }

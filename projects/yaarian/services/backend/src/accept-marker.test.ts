@@ -457,11 +457,14 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
 
     // One scripted call; only the callee session that answers differs between runs.
     async function scripted(answeringSecond: boolean) {
+      const earlier = new Set((await db.pool.query<{ id: string }>("SELECT id FROM calls")).rows.map((row) => row.id));
+      voip.length = 0;
       const scenario = await ringing();
+      // The server allows a push 1.5 s; the ring lives 2 s in these tests.
+      await expect.poll(() => voip.some((push) => push.payload.kind === "call.ringing" && push.payload.callId === scenario.callId), { timeout: 1_600 }).toBe(true);
       const winner = answeringSecond ? scenario.s2 : scenario.s1;
       const events = await watch(scenario.caller);
       standard.length = 0;
-      voip.length = 0;
       logLines.length = 0;
       const winnerReply = await accept(winner, scenario.callId);
       const callerGet = await getCall(scenario.caller, scenario.callId);
@@ -477,7 +480,7 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       };
       const caught = {
         callerGet, callerPlain, callerToken: claims(callerToken), winnerToken: claims(winnerToken), events,
-        standard: [...standard], voip: [...voip], logs: [...logLines], loserRefused: loserRefused.body,
+        standard: [...standard], voip: voip.filter((push) => !earlier.has(push.payload.callId)), logs: [...logLines], loserRefused: loserRefused.body,
       };
       return { scenario, winner, winnerReply, loser, caught, digest: (await digestOf(scenario.callId))! };
     }

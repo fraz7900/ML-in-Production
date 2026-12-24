@@ -122,6 +122,10 @@ const REPLIES: Record<string, ReplyCase> = {
     run: (c) => c.register({ installId: INSTALL_ID, clientVersion: "1.0.0", handle: "chai_lover", declaredAdult: true, acceptedTermsVersion: "2026-12-16" }),
     reply: { accountId: ME, handle: "chai_lover", sessionToken: TOKEN, expiresAt: "2099-01-01T00:00:00.000Z", ageAssurance: "declared" },
   },
+  renewSession: {
+    run: (c) => c.renewSession(),
+    reply: { expiresAt: "2099-02-01T00:00:00.000Z" },
+  },
   discover: { run: (c) => c.discover({ languages: ["ur"] }), reply: { items: [profile, { ...profile, accountId: ME }], nextCursor: null } },
   getCatalog: { run: (c) => c.getCatalog(), reply: { interests: ["cricket"], languages: ["ur"] } },
   getMyProfile: { run: (c) => c.getMyProfile(), reply: profile },
@@ -144,6 +148,7 @@ const REPLIES: Record<string, ReplyCase> = {
 
 /** 204 endpoints: there is no body to read. */
 const NO_BODY: Record<string, (client: ApiClient) => Promise<unknown>> = {
+  deleteSession: (c) => c.deleteSession(),
   block: (c) => c.block({ accountId: FRIEND }),
   report: (c) => c.report({ targetAccountId: FRIEND, context: "profile", category: "spam_or_scam" }),
 };
@@ -425,6 +430,7 @@ describe("a dropped key named like private data", () => {
     const storage = memoryStorage();
     const client = clientFor(everywhere(REPLIES.register!.reply));
     const app = new AuthController(new SessionStore(storage, () => INSTALL_ID), (body) => client.register(body));
+    await app.load();
     await app.register(REGISTER_FORM);
     await app.settled();
     expect(app.getView().state.kind).toBe("signedIn");

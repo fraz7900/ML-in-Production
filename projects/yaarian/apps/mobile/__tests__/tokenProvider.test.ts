@@ -1,6 +1,9 @@
-import { RoomTokenError, type RoomToken } from "../src/calls/callApi";
+import { ApiClient } from "../src/api/client";
+import { ErrorBody } from "../src/api/errors";
+import { RoomTokenError, createCallApi, type RoomToken } from "../src/calls/callApi";
 import { createTokenProvider, JoinFailure, TOKEN_BACKOFF_MS, TOKEN_BUDGET_MS, TOKEN_MAX_ATTEMPTS } from "../src/calls/tokenProvider";
 import { CALL_ID, FakeClock, elapse, settle, validToken } from "../test-support/callFakes";
+import { TOKEN, jsonResponse } from "../test-support/fixtures";
 import { deferred } from "../test-support/storageFakes";
 
 interface TokenCall {
@@ -225,7 +228,6 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
     ["not found", http(404, "not_found")],
     ["conflict", http(409, "conflict")],
     ["not accepted", http(409, "not_accepted")],
-    ["forbidden", http(403, "blocked")],
     ["invalid request", http(400, "invalid_request")],
     ["unauthorized", http(401, "unauthorized")],
     ["a malformed reply", new RoomTokenError("invalid_response", 200, "invalid_response")],
@@ -244,6 +246,19 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
     expect(t.tokenCalls).toHaveLength(1);
     expect(failure(t.outcome.current).reason).toBe("connection_error");
   });
+
+  // F-T-041-781: a 403 is a call that is over for us, and no code may make a block read unlike a hang-up.
+  test.each([...ErrorBody.shape.error.options.flatMap((group) => [...group.options]), "a_code_from_a_newer_server"])(
+    "treats a 403 %s from the token route as an ended call: one request, no retry",
+    async (code) => {
+      const fetchImpl = jest.fn(async () => jsonResponse({ error: code }, 403));
+      const api = createCallApi(new ApiClient({ baseUrl: "https://api.example.test", getToken: () => TOKEN, fetchImpl }), { environment: "staging" });
+      const clock = new FakeClock();
+      const provider = createTokenProvider({ callId: CALL_ID, fetchToken: api.fetchRoomToken, now: clock.now, setTimer: clock.setTimer, signal: new AbortController().signal });
+      await expect(provider()).rejects.toMatchObject({ reason: "ended" });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    },
+  );
 
   describe("429", () => {
     test("retries after the Retry-After delay when it is greater than the scheduled backoff", async () => {

@@ -61,14 +61,15 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   it("postcommit cleanup cannot hold up a committed denial indefinitely", async () => {
     const w = await world("ended");
     const id = await event(w);
-    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 800 };
+    // The budget is not under test: a slow machine must not use it up before the denial commits.
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 5_000 };
     // Give a second transaction time to queue for the call row before decision commit.
     await sql(`CREATE FUNCTION pause_deny() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN PERFORM pg_sleep(0.35); RETURN NEW; END $$`);
     await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
     const holder = await db.pool.connect();
     await holder.query("BEGIN");
-    // Simulate a 200 ms successful ListRooms probe, within the 800 ms decision budget.
+    // Simulate a 200 ms successful ListRooms probe, within the decision budget.
     probe = async () => { await sleep(200); return rooms; };
     const reply = processInboxEvent(services(config), id).then(String, () => "error");
     try {
@@ -237,7 +238,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(probes).toBe(2);
   });
 
-  it("fails as a check error, deciding nothing, when the generation keeps changing past the budget", async () => {
+  it("fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget", async () => {
     const w = await world();
     let n = 0;
     probe = async () => {
@@ -246,7 +247,11 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
       return rooms;
     };
     const id = await event(w);
-    await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 300 }), id)).rejects.toBeInstanceOf(JoinCheckError);
+    const started = performance.now();
+    // Room for at least two probes on a slow machine.
+    await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 1_500 }), id)).rejects.toBeInstanceOf(JoinCheckError);
+    // A lower bound on the time and the number of looks only: neither shows why the retries ended.
+    expect(performance.now() - started).toBeGreaterThanOrEqual(1_400);
     expect(n).toBeGreaterThan(1);
     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
   });

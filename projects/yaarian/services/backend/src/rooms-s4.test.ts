@@ -12,6 +12,7 @@ import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-
 import { processInboxEvent } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { capturedLog } from "./test-log-lines.js";
 import { roomStub } from "./test-room-media.js";
 
 const ERA = 1;
@@ -23,9 +24,10 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
   let stub: ReturnType<typeof roomStub>;
   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
+  const logged = capturedLog();
   beforeEach(() => {
     stub = roomStub();
-    s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true }, stub.media);
+    s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true }, stub.media, logged.log);
   });
   afterEach(async () => { stub.releaseAll(); await s.finish(); });
 
@@ -264,9 +266,12 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
     it("a cold pair (younger than the age rule, edge not persisted) is refused not_warmed_up and gets no token", async () => {
       const { f, id, callId } = await pair();
       await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL, since = clock_timestamp() WHERE id = $1", [id]);
+      logged.skip();
       const reply = await mintToken(s.role("minter"), callId, f);
       expect(reply.statusCode).toBe(403);
-      expect(reply.json()).toMatchObject({ error: "not_warmed_up" });
+      // The token names no reason (D-345); the request's log line does.
+      expect(reply.json()).toEqual({ error: "not_accepted" });
+      expect(await logged.refusals()).toEqual(["not_warmed_up"]);
       expect(await tokenExp(callId)).toBeNull();
     });
   });

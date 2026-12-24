@@ -51,8 +51,9 @@ export class PairLockScenario {
 
   // `overrides` is applied to every role's config (T-029 S2a: CONSENT_V3_ENABLED for the v3 routes).
   // `media` replaces the idle media transport of every role (T-029 S3a: a stateful room stub whose RPCs a test can park).
+  // `log` receives the log lines of every role (test-log-lines.ts).
   constructor(private readonly suite: Suite, private readonly overrides: Partial<Suite["config"]> = {},
-    private readonly media: Media = idleMedia) {}
+    private readonly media: Media = idleMedia, private readonly log?: (line: string) => void) {}
 
   role(name: string): Role {
     const existing = this.roles.get(name);
@@ -61,7 +62,8 @@ export class PairLockScenario {
     const pool = new Pool({ connectionString: this.suite.config.DATABASE_URL, application_name: appName,
       connectionTimeoutMillis: TIMEOUT_MS });
     const push = { standard: async () => undefined, voip: async () => undefined };
-    const app = buildApp({ config: { ...this.suite.config, ...this.overrides }, pool, redisPrefix: this.suite.redisPrefix, media: this.media, push });
+    const app = buildApp({ config: { ...this.suite.config, ...this.overrides }, pool, redisPrefix: this.suite.redisPrefix, media: this.media, push,
+      ...(this.log && { log: this.log }) });
     const role = { name, appName, pool, app };
     this.roles.set(name, role);
     return role;

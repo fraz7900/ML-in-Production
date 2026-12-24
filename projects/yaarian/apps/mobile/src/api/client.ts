@@ -16,6 +16,7 @@ import {
   FriendRequestCreate,
   RegisterRequest,
   RegisterResponse,
+  RenewSessionResponse,
   Report,
   SendChatMessage,
   ChatMessage,
@@ -38,22 +39,30 @@ export interface ApiClientOptions {
   getToken: () => string | null;
   fetchImpl?: typeof fetch;
   /**
-   * Called when the server answers 401 to a signed-in request, with the token THAT request carried, so the
-   * owner can tell a rejection of the current session from a late answer to an earlier account's request.
+   * Called when our server answers 401 (its own error body) to a signed-in request, with the token THAT request
+   * carried, so the owner can tell a rejection of the current session from a late answer to an earlier account's request.
    */
   onUnauthorized?: (rejectedToken: string) => void;
+  /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
+  onForeignUnauthorized?: (rejectedToken: string) => void;
 }
+
+type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
 
 type QueryValue = string | readonly string[];
 
 export interface RequestSpec<T> {
-  method: "GET" | "POST" | "PUT";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
   /** Already validated with the shared request schema. */
   body?: unknown;
   query?: Readonly<Record<string, QueryValue>>;
   /** Strict response schema, applied after unknown keys are dropped; null means 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
+  /** Require this exact HTTP status on a 2xx reply (e.g. 200 for session renewal). */
+  expectedStatus?: number;
+  /** Decide from the HTTP status (204 resolves, anything else throws); only a 401's body is read, for its code. */
+  statusOnly?: boolean;
   authenticated?: boolean;
   /** Extra request headers (a call adapter's `Call-View`); never overrides Accept, Content-Type or Authorization. */
   headers?: Readonly<Record<string, string>>;
@@ -67,6 +76,35 @@ export interface RequestSpec<T> {
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
+/** How long a 401 may keep its request open while the body is read. */
+const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
+/** How long a block or a report is waited for; then it fails as if the connection were lost (F-T-033-623). */
+export const SAFETY_ANSWER_LIMIT_MS = 30_000;
+
+export type SafetyRequest = { kind: "block"; accountId: AccountId } | { kind: "report"; report: Report };
+type LateListener = (request: SafetyRequest) => void;
+
+/** Waits for a block or a report only so long. The request itself runs on, so that a late success is still heard. */
+function answeredInTime(sending: Promise<void>, onLate: () => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let givenUp = false;
+    const timer = setTimeout(() => {
+      givenUp = true;
+      reject(new ApiError("network", 0));
+    }, SAFETY_ANSWER_LIMIT_MS);
+    sending.then(
+      () => {
+        clearTimeout(timer);
+        if (givenUp) onLate();
+        resolve();
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 /** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
 const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
@@ -106,6 +144,34 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+const NO_BODY_IN_TIME = Symbol("no body in time");
+
+/** The body, or `NO_BODY_IN_TIME`: no request, the end of a call included, hangs on it. */
+function readJsonWithin(response: Response, limitMs: number): Promise<unknown> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(NO_BODY_IN_TIME), limitMs);
+    void readJson(response).then((body) => {
+      clearTimeout(timer);
+      resolve(body);
+    });
+  });
+}
+
+/**
+ * A 401 to a signed-in request (F-T-033-384). Only our server's own body is the server's word: the owner hears it
+ * before the caller does. Any other 401 (a proxy's page, a network's login page, no body in time) signs nobody out:
+ * the request fails as unreachable.
+ */
+async function rejectedRequest(response: Response, token: string, handlers: UnauthorizedHandlers): Promise<never> {
+  const code = errorCodeFromBody(await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS));
+  if (code !== "unauthorized") {
+    handlers.onForeignUnauthorized?.(token);
+    throw new ApiError("network", 0);
+  }
+  handlers.onUnauthorized?.(token);
+  throw new ApiError(code, HTTP_UNAUTHORIZED);
+}
+
 /**
  * Typed REST client. Request bodies are validated with the shared (strict) schemas BEFORE they are sent,
  * so the app cannot send an unknown key; response bodies are validated AFTER (unknown keys dropped first,
@@ -114,6 +180,8 @@ async function readJson(response: Response): Promise<unknown> {
  */
 export class ApiClient {
   private readonly options: ApiClientOptions;
+  /** Told when a block or a report that was given up on has been accepted after all. */
+  readonly lateSuccess = new Set<LateListener>();
 
   constructor(options: ApiClientOptions) {
     this.options = options;
@@ -122,9 +190,9 @@ export class ApiClient {
   /**
    * A client pinned to one session token. Work started for an account keeps using that account's token even
    * if the app signs in as someone else before it finishes, so it can never read or write the new account.
-   * `onUnauthorized` replaces the root client's: the session scope hears a 401 before the reply reaches its resources.
+   * A handler given here replaces the root client's: the session scope hears our 401 before the reply reaches its resources.
    */
-  forSession(token: string, handlers: { onUnauthorized?: (rejectedToken: string) => void } = {}): ApiClient {
+  forSession(token: string, handlers: UnauthorizedHandlers = {}): ApiClient {
     return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
   }
 
@@ -148,11 +216,23 @@ export class ApiClient {
     } catch {
       throw new ApiError("network", 0);
     }
-    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
+    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
+      return await rejectedRequest(response, token, this.options);
+    }
+    if (spec.statusOnly === true) {
+      if (response.status === NO_CONTENT) return undefined as T;
+      throw new ApiError("invalid_response", response.status);
+    }
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
-      const code = errorCodeFromBody(await readJson(response), spec.errorBody);
+      // A 401 to a request nobody is signed in for gets the same limit, and fails like a lost connection (F-T-033-562).
+      const body = response.status === HTTP_UNAUTHORIZED ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : await readJson(response);
+      if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
+      const code = errorCodeFromBody(body, spec.errorBody);
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
+    }
+    if (spec.expectedStatus !== undefined && response.status !== spec.expectedStatus) {
+      throw new ApiError("invalid_response", response.status);
     }
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
@@ -175,6 +255,28 @@ export class ApiClient {
       body: RegisterRequest.parse(input),
       response: RegisterResponse,
       authenticated: false,
+    });
+  }
+
+  /** Bodyless `POST /v1/session/renew`: moves expiry forward for the current token without rotating it (200 only). */
+  async renewSession(signal?: AbortSignal): Promise<RenewSessionResponse> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.sessionRenew,
+      response: RenewSessionResponse,
+      expectedStatus: 200,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  /** Bodyless `DELETE /v1/session`: ends the current session on the server (decides from status alone, 204 expected). */
+  async deleteSession(signal?: AbortSignal): Promise<void> {
+    return await this.request({
+      method: "DELETE",
+      path: PATHS.session,
+      response: null,
+      statusOnly: true,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
@@ -312,10 +414,15 @@ export class ApiClient {
   }
 
   async block(input: unknown): Promise<void> {
-    return await this.request({ method: "POST", path: PATHS.blocks, body: Block.parse(input), response: null });
+    const body = Block.parse(input);
+    const sending = this.request<void>({ method: "POST", path: PATHS.blocks, body, response: null });
+    const request = { kind: "block", accountId: body.accountId } as const;
+    return await answeredInTime(sending, () => this.lateSuccess.forEach((listener) => listener(request)));
   }
 
   async report(input: unknown): Promise<void> {
-    return await this.request({ method: "POST", path: PATHS.reports, body: Report.parse(input), response: null });
+    const report = Report.parse(input);
+    const sending = this.request<void>({ method: "POST", path: PATHS.reports, body: report, response: null });
+    return await answeredInTime(sending, () => this.lateSuccess.forEach((listener) => listener({ kind: "report", report })));
   }
 }

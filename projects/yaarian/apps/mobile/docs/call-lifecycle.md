@@ -135,8 +135,10 @@ Offer report and Block in every visible call state, including report with the pe
 during start. Matching `block.applied` alone tears down and requires no `call.ended`.
 
 On sign-out, scope `finish()` destroys the controller synchronously at drain entry, before other resources
-finish draining. A same-session 401 to any authenticated request closes the scope before parsing the response
-body, even if that request belongs to call A and call B is now active. An older session's 401 cannot close its
+finish draining. Our server's 401 to any authenticated request of the same session closes the scope before the caller
+has the reply, even if that request belongs to call A and call B is now active. The client reads the body first, for at
+most 10 seconds; any other 401 fails that request like a lost connection and closes nothing (`client-sync.md`
+section 6). An older session's 401 cannot close its
 replacement. On destruction, revoke permission to dispatch all call REST, including corrective reads and
 compensation. Check that the original scope is still open at the actual dispatch boundary. Pinning the
 credential prevents account swaps and does not authorize a send after close. Already dispatched work may
@@ -201,7 +203,7 @@ Teardown cancels both the timer and the owed read.
 Thread optional `AbortSignal` from the controller through the call adapter and pinned `ApiClient` request spec
 into `fetch` for reconcile and token requests. Timeout aborts and invalidates the read sequence and frees the
 logical request slot even if transport ignores abort. Retain the session/slot/ID and sequence fences before
-application or reschedule. A late same-session 401 still goes through scope close. Do not rely on aborting
+application or reschedule. A late same-session 401 of our server still goes through scope close. Do not rely on aborting
 create or accept to undo the server action, and keep results available for authorized compensation.
 
 ## Token acquisition and provisioning retries
@@ -214,17 +216,31 @@ request by the remaining budget. A 429 may retry only with a valid `Retry-After`
 the greater of that delay and the scheduled backoff. An absent or invalid hint, or one beyond budget,
 ends the attempt with a fixed rate-limit notice. Expose the header only through the token adapter's typed
 error. Other 4xx are terminal, including missing call, invalid request, conflict, ended/expired or no longer
-eligible responses (including `not_accepted`). A 401 destroys the scope. Schema, URL, lifetime and signaling
+eligible responses. Every 403, whatever its code, means the call is over for this phone and reads "The call ended.":
+the route answers `not_accepted` after a hang-up and `not_friends` after a block, and the two must not read
+differently (F-T-041-781). Our server's 401 destroys the scope; any other 401 is a transport failure. Schema, URL, lifetime and signaling
 policy failures are terminal. Exhaustion tears down once. No retry can start at or beyond the budget, after
 a terminal event or for a retired generation. At most one accepted token advances the room to connect.
 
 Implementation note (slice 2c.2): the controller hands the media adapter a lazy `token()` provider with each join
 request. The 10 s budget starts when the call enters `joining`, not at the first ask; repeated asks share one
 acquisition, a failure stays failed, and a cached token that expired or whose slot was aborted is refused. A
-`JoinFailure` carries only the fixed reason `connection_error` or `rate_limited`, which becomes the ended reason.
+`JoinFailure` carries only the fixed reason `connection_error`, `rate_limited` or `ended` (a 403 from the token
+route), which becomes the ended reason.
 `MediaJoin` exposes `state()` and `subscribe()`; the controller attaches one listener on the transfer to `active`,
 rechecks the room synchronously (a disconnect in the handoff retires the call), ignores notifications of any older
 slot, and detaches on teardown. `connected` in the snapshot is the pure predicate over that state.
+
+Implementation note (T-041 S4e, D-302): the other person not being in the call. The room adapter reads the SDK's
+`remoteParticipants` (filled on connecting without an event) and listens for `participantConnected` and
+`participantDisconnected`; `MediaState.peerPresent` carries it. While the call is `active`, `peerAbsence` in the
+snapshot is `notYet` ("Waiting for X…", also before our audio is published), `left` after they have been gone for
+`PEER_GONE_SHOWN_MS` (2 s: "X is not connected. Waiting…") or null. An end learned from the server (`call.ended` or a
+read) after at least `PEER_ABSENT_END_MS` (20 s) of one unbroken absence is `peerAbsent`: "X is not connected. The
+call ended." Under 20 s it reads like any end, so a block and a hang-up look the same. Our own hang-up, block or
+sign-out never names the other person. No text names a number. Our own room reconnecting still ends the call, so
+nothing is carried over a reconnect. The server's 30 s start at another moment, so the third text can be missed and the
+plain one is shown. The status line is a polite live region on Android only; iOS announces nothing yet.
 
 Validate the strict `roomTokenResponseSchema` with `resolveAppEnvironment` and `allowsLoopback`. Require
 `0 < expiresAt - now <= 60 seconds` at receipt and require unexpired credentials again after audio setup
@@ -345,11 +361,19 @@ The REST session credential stays in the authorization header or the app event s
 
 ## Call runtime and session ownership
 
+**To settle before calls are switched on (T-033 S3c, D-342):** the call runtime lives in the session scope, which lives
+as long as the running app and not as long as a screen. Taking the screen down therefore ends no call: it would go on
+with no screen until a screen returns or the app's process ends. The event socket belongs to the screen, so without a
+screen no events arrive either: a hang-up or a block by the other person is not heard. A microphone that is on with no
+screen must not happen. Neither capture nor calls may be switched on until that is settled and tested.
+
 Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the call API, the room adapter and one
 `CallController` for one signed-in session and subscribes it to the session event bus. It implements `ScopeOwned`: a
 scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
-and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
-await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
+and the sign-out drain hangs up the live call (local teardown first, one REST `end`), closes, and resolves once the
+runtime's tracked `act` requests settle, bounded by the scope's 5-second drain timeout (T-033 S3). The sign-out
+(`DELETE /v1/session`) is sent after the calls have ended or after five seconds, whichever comes first, so a hang-up that
+is still pending at that cutoff can be overtaken. `sdkMediaRoom` wraps one
 audio-only SDK `Room` for one call (`connected` mirrors the SDK state, connect options pass through with
 `autoSubscribe`). `publishAudio` publishes the raw audio track the capture bridge owns (`PublishableCaptureTrack`) as the
 microphone and never asks the SDK to open one. The microphone can open while a publish is still negotiating and stays open
@@ -418,7 +442,7 @@ action could mask a missing guard, assert before that action. Treat the matrix a
 | Stale mute, route and audio stop | Keep B's desired mute/route opposite to A's late result. Assert native command order plus snapshots. Pause the native handler after A stop is enqueued and require B waits for acknowledgment. Test stale stop after B, stale start, route failure, transferred lease, and session replacement with reused numeric gen. Exercise headset precedence and earpiece configuration before connect. |
 | Hang-up actions | Test ringing caller cancel, ringing callee decline and proven accepted end including joining. Test stale ringing GET after acceptance, caller cancel conflict then accepted GET, callee decline conflict without proof, proven correction once, and no correction of a busy decline. |
 | Deadline and early delivery | For both ring directions assert live at deadline minus 1 ms and gone at equality without WS, including foreground with delayed timer. For pending create, hold timer past 10 s and resolve with a later server deadline. Vary late ringing, accepted, terminal and wrong participants, repeated start to same peer, accepted creation, early acceptance plus terminal, overflow requiring fresh GET, duplicate retired rings, and a distinct busy ring. Check stale null-ID UI intent is ignored. |
-| 401 and sign-out fences | Deliver delayed 401 through the real pinned transport for A while B is active. Assert synchronous destruction before body parsing. Sign out while another resource drains and assert the same before its completion. Resolve old start/accept/token and conflict work after close and assert zero additional sends. Old-session 401 leaves replacement active. |
+| 401 and sign-out fences | Deliver delayed 401 through the real pinned transport for A while B is active. Assert destruction before the caller has the reply. Sign out while another resource drains and assert the same before its completion. Resolve old start/accept/token and conflict work after close and assert zero additional sends. Old-session 401 leaves replacement active. |
 | Token TTL and build policy | Test zero, negative, exactly 60 s and +1 ms. Let valid credentials expire behind audio setup and retire a separate join before token resolves. Forbid SDK entry in both cases. Test loopback by build, release claiming dev/test, unknown environment, nonloopback ws, wss IP, malformed origins and valid DNS. |
 | SDK credential containment | Force failed WS upgrade in the installed 2.26.3 Room and intercept underlying fetch and all log sinks. Assert a connection error and no token-bearing HTTP(S), including a late fallback after teardown. Check bearer-token region lookup is refused and a loopback `ws://` origin cannot send a token outside the D-241 Q2(a) case. Verify an unrelated authenticated app REST request and allowed `wss://` signaling as positive controls. |
 

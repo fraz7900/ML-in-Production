@@ -7,7 +7,7 @@
 interface Mount {
   slots: unknown[];
   cursor: number;
-  effects: (() => void)[];
+  effects: { run: () => unknown; deps: readonly unknown[] | undefined }[];
   mounted: boolean;
 }
 
@@ -39,20 +39,35 @@ export function shimmedReact<R extends object>(actual: R): R {
     useMemo: <T>(factory: () => T) => slot(factory),
     useCallback: <T>(callback: T) => callback,
     useSyncExternalStore: <T>(_subscribe: unknown, getSnapshot: () => T) => getSnapshot(),
-    useEffect: (effect: () => void) => {
-      const mount = state.active;
-      if (mount !== null && !mount.mounted) mount.effects.push(effect);
+    useEffect: (effect: () => unknown, deps?: readonly unknown[]) => {
+      state.active?.effects.push({ run: effect, deps });
     },
   };
   return { ...actual, ...shim } as unknown as R;
 }
 
-/** Mounts `component` with fixed props; `render()` re-runs it and returns the tree it produced. */
-export function mountShimmed<P, T>(component: (props: P) => T, props: P): { render: () => T } {
+const changed = (before: readonly unknown[] | undefined, after: readonly unknown[] | undefined): boolean =>
+  before === undefined || after === undefined || before.some((value, index) => !Object.is(value, after[index]));
+
+/**
+ * Mounts `component` with fixed props; `render()` re-runs it and returns the tree it produced; `unmount()` runs the
+ * effects' cleanups in the order they were declared, as React does. Effects run after the first render only, unless
+ * `rerunEffects`: then, as React does, also after a render in which their dependencies changed (old cleanup first).
+ */
+export function mountShimmed<P, T>(
+  component: (props: P) => T,
+  props: P,
+  { rerunEffects = false }: { rerunEffects?: boolean } = {},
+): { render: () => T; unmount: () => void } {
   const mount: Mount = { slots: [], cursor: 0, effects: [], mounted: false };
+  const ran: { cleanup: unknown; deps: readonly unknown[] | undefined }[] = [];
   return {
+    unmount: () => {
+      for (const { cleanup } of ran.splice(0)) if (typeof cleanup === "function") cleanup();
+    },
     render: () => {
       mount.cursor = 0;
+      mount.effects = [];
       state.active = mount;
       let tree: T;
       try {
@@ -60,9 +75,14 @@ export function mountShimmed<P, T>(component: (props: P) => T, props: P): { rend
       } finally {
         state.active = null;
       }
-      if (!mount.mounted) {
+      if (!mount.mounted || rerunEffects) {
         mount.mounted = true;
-        for (const effect of mount.effects) effect();
+        mount.effects.forEach(({ run, deps }, index) => {
+          const last = ran[index];
+          if (last !== undefined && !changed(last.deps, deps)) return;
+          if (typeof last?.cleanup === "function") last.cleanup();
+          ran[index] = { cleanup: run(), deps };
+        });
       }
       return tree;
     },

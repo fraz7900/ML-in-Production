@@ -18,6 +18,8 @@ export interface CallScopeOptions {
   now?: (() => number) | undefined;
   setTimer?: ((run: () => void, delayMs: number) => () => void) | undefined;
   acceptEnabled?: boolean | undefined;
+  /** Absent: `NATIVE_CAPTURE_ENABLED`, which is false. Only the development test screen in `dev/` passes it (T-039 S4.2a). */
+  captureEnabled?: boolean | undefined;
 }
 
 /** The SDK is loaded on first use (a join), never at startup or when the call layer mounts. */
@@ -50,6 +52,7 @@ export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): 
       now: options.now ?? Date.now,
       setTimer: options.setTimer ?? defaultSchedule,
       ...(options.acceptEnabled === undefined ? {} : { acceptEnabled: options.acceptEnabled }),
+      ...(options.captureEnabled === undefined ? {} : { captureEnabled: options.captureEnabled }),
     }),
   );
 }

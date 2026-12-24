@@ -27,6 +27,7 @@ describe("storage across session generations (M3)", () => {
     const accounts = [accountFor("A"), accountFor("B")];
     const register = jest.fn(async () => ({ ...sessionOf("A"), sessionToken: tokens.shift()!, accountId: accounts.shift()!, ageAssurance: "declared" }) as never);
     const auth = new AuthController(store, register);
+    await auth.load();
     await auth.register(FORM);
     await auth.settled();
     const gate = deferred();
@@ -99,11 +100,12 @@ describe("storage across session generations (M3)", () => {
     expect([...storage.data.keys()]).toEqual([]);
   });
 
-  it("an expired session is deleted by load without deadlocking the queue", async () => {
+  it("keeps a session whose stored expiry has passed (stored expiry is only a hint, F-T-033-4)", async () => {
     const expired = { ...A, expiresAt: "2020-01-01T00:00:00.000Z" };
     const { storage, store } = storeOver(memoryStorage({ [SESSION_KEY]: JSON.stringify(expired), [quietKeyOf("A")]: JSON.stringify(windowFor("A")) }));
-    await expect(store.load(new Date("2026-12-17T00:00:00Z"))).resolves.toBeNull();
-    expect(storage.data.size).toBe(0);
+    await expect(store.load(new Date("2026-12-17T00:00:00Z"))).resolves.toEqual(expired);
+    expect(storage.data.has(SESSION_KEY)).toBe(true);
+    expect(storage.data.has(quietKeyOf("A"))).toBe(true);
   });
 
   it("a failing delete does not block the next save, and the failure is reported", async () => {

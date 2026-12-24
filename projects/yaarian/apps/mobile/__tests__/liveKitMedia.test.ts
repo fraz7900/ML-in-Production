@@ -80,7 +80,7 @@ describe("room adapter: the join sequence", () => {
 
   test("the join resolves with a connected room and, before capture starts, no publication", async () => {
     const t = await joined();
-    expect(t.handle.state()).toEqual({ roomConnected: true, publication: null });
+    expect(t.handle.state()).toEqual({ roomConnected: true, peerPresent: false, publication: null });
     expect(t.capture.permissionRequests).toBe(0);
   });
 

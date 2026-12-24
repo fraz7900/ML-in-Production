@@ -35,11 +35,25 @@ export interface CallRuntime extends ScopeOwned {
 /**
  * One call controller, its room adapter and its event subscription for one signed-in session. The session scope owns it:
  * `close` (a 401, scope close) destroys the controller synchronously so nothing is sent afterwards; `finish` (sign-out
- * drain) hangs up the live call first, then closes. The hang-up REST request is already on the wire when `finish`
- * returns; it is not awaited, because the scope bounds the drain and the local teardown is what matters.
+ * drain) hangs up the live call first, closes media immediately, and resolves once tracked `act` requests settle
+ * (bounded by the scope's drain timeout).
  */
 export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   const { native } = deps;
+  const inFlightActs = new Set<Promise<void>>();
+  const trackedApi: CallApi = {
+    ...deps.api,
+    act: (callId, action, signal) => {
+      const request = deps.api.act(callId, action, signal);
+      const settled = request.then(
+        () => undefined,
+        () => undefined,
+      );
+      inFlightActs.add(settled);
+      void settled.finally(() => inFlightActs.delete(settled));
+      return request;
+    },
+  };
   const media = createLiveKitMedia({
     sessionId: deps.selfId,
     environment: deps.environment,
@@ -53,7 +67,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   });
   const acceptEnabled = deps.acceptEnabled ?? CALL_ACCEPT_ENABLED;
   const controller = new CallController({
-    api: deps.api,
+    api: trackedApi,
     selfId: deps.selfId,
     now: deps.now,
     setTimer: deps.setTimer,
@@ -80,8 +94,9 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
         const { gen, callId } = controller.snapshot();
         controller.hangUp(gen, callId);
       }
+      const pending = [...inFlightActs];
       close();
-      return Promise.resolve();
+      return pending.length === 0 ? Promise.resolve() : Promise.all(pending).then(() => undefined);
     },
   };
 }

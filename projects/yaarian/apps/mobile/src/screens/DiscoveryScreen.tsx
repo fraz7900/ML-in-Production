@@ -20,9 +20,10 @@ import {
 } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
+import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, catalog, own, blockPeer }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed"> }) {
+export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null }) {
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
@@ -56,7 +57,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer }: { api: ApiClie
   };
 
   if (selected !== null) {
-    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (

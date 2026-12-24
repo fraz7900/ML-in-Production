@@ -150,6 +150,10 @@ export async function startMetroProcess(
       EXPO_PUBLIC_CALL_HARNESS: "1",
       // Else Expo announces the app's name and the signed-in account by mDNS on every network.
       EXPO_UNSTABLE_BONJOUR: "0",
+      // The app's Android microphone and audio bridges stay off unless the build names its environment.
+      EXPO_PUBLIC_APP_ENV: "development",
+      // F-T-039-1081: the harness talks to this run's backend (port 3000 on the phone), not to one from the shell.
+      EXPO_PUBLIC_API_URL: "http://127.0.0.1:3000",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

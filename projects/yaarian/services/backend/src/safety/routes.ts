@@ -3,7 +3,8 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { finishCall, expireCall, type CallRow } from "../calls/routes.js";
+import { endLiveCall } from "../calls/end.js";
+import type { CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Db } from "../db.js";
 import { change } from "../delivery.js";
@@ -52,16 +53,20 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
         WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL RETURNING id
       `, orderedPair(me, other));
       await db.query("DELETE FROM consents WHERE friendship_id = ANY($1)", [removed.rows.map((row) => row.id)]);
+      // Open talk requests of the pair end before its calls; closed_at may not lie before created_at.
+      await db.query(`
+        UPDATE talk_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'withdrawn_block' END,
+          closed_at = GREATEST(clock_timestamp(), created_at)
+        WHERE status = 'pending' AND ((requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1))
+      `, [me, other]);
       const calls = await db.query<CallRow>(`
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
         AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
       `, [me, other]);
       const now = await dbNow(db);
+      // The other person must not be able to tell a block from an ordinary end (D-345).
       for (const call of calls.rows) {
-        const fresh = await expireCall(db, services, deliver, call, now);
-        if (fresh.state === "accepted" || fresh.state === "ringing") {
-          await finishCall(db, deliver, services, fresh, "ended");
-        }
+        await endLiveCall(db, deliver, services, call, now, { cause: "blocked", by: me, closeRoom: "now" });
       }
       deliver([me], (account) => delivery.event([account], { type: "block.applied", accountId: other }));
       return calls.rows.map((call) => call.id);

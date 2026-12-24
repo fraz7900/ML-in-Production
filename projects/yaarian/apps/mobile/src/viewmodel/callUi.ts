@@ -33,6 +33,7 @@ const ENDED_TEXT: Record<EndedReason, string> = {
   cancelled: "The call was cancelled.",
   expired: "No answer. The call timed out.",
   ended: NEUTRAL_END,
+  peerAbsent: NEUTRAL_END, // the overlay names the person instead
   answeredElsewhere: "The call was answered on another device.",
   blocked: CANNOT_CONTINUE,
   connection_error: "The call lost its connection.",
@@ -73,10 +74,19 @@ function statusAndActions(snapshot: CallSnapshot, peer: string, acceptEnabled: b
     case "joining":
       return { status: "Connecting…", actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
     case "active":
-      return { status: snapshot.connected ? `On a call with ${peer}` : "Connecting audio…", actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
-    default:
-      return { status: endedText(snapshot.endedReason), actions: [{ key: "dismiss", label: "Close", kind: "secondary" }], note: null };
+      return { status: activeStatus(snapshot, peer), actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
+    default: {
+      const status = snapshot.endedReason === "peerAbsent" ? `${peer} is not connected. The call ended.` : endedText(snapshot.endedReason);
+      return { status, actions: [{ key: "dismiss", label: "Close", kind: "secondary" }], note: null };
+    }
   }
+}
+
+/** Our room is connected. The other person's absence comes first: without them there is no call, whatever our audio does. */
+function activeStatus(snapshot: CallSnapshot, peer: string): string {
+  if (snapshot.peerAbsence === "notYet") return `Waiting for ${peer}…`;
+  if (snapshot.peerAbsence === "left") return `${peer} is not connected. Waiting…`;
+  return snapshot.connected ? `On a call with ${peer}` : "Connecting audio…";
 }
 
 /** What the call overlay shows for a snapshot, or null when it is hidden. Pure: no media, no credentials. */

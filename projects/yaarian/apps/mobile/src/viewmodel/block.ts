@@ -1,5 +1,5 @@
-/** Shown wherever a Block request failed (profile, chat, call): the person is not blocked yet. */
-export const BLOCK_FAILED_TEXT = "Couldn't block this person. Please try again.";
+/** Shown wherever a Block request failed (profile, chat, call). The answer may be lost after the block was stored. */
+export const BLOCK_FAILED_TEXT = "We don't know if this person is blocked. Please try again.";
 
 export interface BlockSteps {
   /** Runs first, synchronously, before any request (on a call: stops the microphone and ends the call). */

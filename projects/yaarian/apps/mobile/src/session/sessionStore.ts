@@ -117,6 +117,8 @@ export class SessionStore {
   private readonly queue = new SerialQueue();
   private installId: Promise<InstallId> | null = null;
   private live: StoredSession | null = null;
+  /** Bumped synchronously on every `save`/`clear` that changes `live`, so an earlier `load` never restores `live`. */
+  private liveEpoch = 0;
   /** A cleanup record may be on disk (one was started here and not finished): a save pins an owner-less one first. */
   private recordMayRemain = false;
 
@@ -171,16 +173,19 @@ export class SessionStore {
     return created;
   }
 
-  /** The saved session, or null when absent, corrupt or expired (a bad value is discarded). */
-  load(now: Date): Promise<StoredSession | null> {
+  /** The saved session, or null when absent or corrupt (a bad value is discarded; stored expiry is only a hint). */
+  load(now?: Date): Promise<StoredSession | null> {
+    void now;
+    const epoch = this.liveEpoch;
     return this.queue.run(async () => {
       await this.completePendingCleanup(); // a failure rejects: nothing is restored while a cleanup is unfinished
       await this.migrateToDeviceOnly();
       const raw = await this.storage.getItem(SESSION_KEY);
+      if (this.liveEpoch !== epoch) return null; // a save/clear started while this read was in flight
       if (raw === null) return null;
       const parsed = parseJson(raw);
       const session = StoredSession.safeParse(parsed);
-      if (!session.success || Date.parse(session.data.expiresAt) <= now.getTime()) {
+      if (!session.success) {
         await this.deleteKeys(true, unique([accountIdOf(parsed)]));
         return null;
       }
@@ -189,10 +194,23 @@ export class SessionStore {
     });
   }
 
+  /** Updates `expiresAt` next to the same token, only while that session is still live. */
+  updateExpiry(sessionToken: string, expiresAt: string): Promise<boolean> {
+    return this.queue.run(async () => {
+      if (this.live?.sessionToken !== sessionToken) return false;
+      const updated = StoredSession.parse({ ...this.live, expiresAt });
+      this.live = updated;
+      if (this.recordMayRemain) await this.pinOwnerlessRecord();
+      await this.storage.setItem(SESSION_KEY, JSON.stringify(updated));
+      return true;
+    });
+  }
+
   /** `live` is set at call time (even if the write later fails): the session exists in memory either way. */
   save(session: StoredSession): Promise<void> {
     const valid = StoredSession.parse(session);
     this.live = valid;
+    this.liveEpoch += 1;
     return this.queue.run(async () => {
       // A save that has not started when its session ends (sign-out, rejection) is dropped: it must never put
       // a token on disk after the user signed out.
@@ -223,7 +241,10 @@ export class SessionStore {
   clear(session: StoredSession | null): Promise<void> {
     const live = this.live;
     const owns = session === null || live === null || live.sessionToken === session.sessionToken;
-    if (owns) this.live = null;
+    if (owns) {
+      this.live = null;
+      this.liveEpoch += 1;
+    }
     const survivor = this.live; // the session this cleanup must leave alone (null when it ends the live one)
     return this.queue.run(async () => {
       this.recordMayRemain = true; // until applyCleanup has deleted the record

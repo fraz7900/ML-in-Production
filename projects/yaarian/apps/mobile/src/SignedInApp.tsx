@@ -22,6 +22,8 @@ import type { StoredSession } from "./session/sessionStore";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { Button, Notice, Row, Screen } from "./ui/kit";
+import { SafetyNotices } from "./ui/SafetyNotices";
+import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -41,10 +43,12 @@ export interface SignedInAppProps {
   notice?: string | null;
   /** `info` while the save is still pending; `error` (the default) when it failed. */
   noticeTone?: "info" | "error";
-  /** The session scope `AppRoot` owns (its pinned client and event bus); without one the app pins its own. */
+  /** The app owner's session scope (its pinned client and event bus); without one the app pins its own. */
   scope?: SessionScope;
   /** The build environment for call credentials (null or absent: they fail closed). */
   environment?: AppEnvironment | null;
+  /** Called each time the event socket opens: the moment the phone is really online. */
+  onOnline?: () => void;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -58,7 +62,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -75,9 +79,19 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
   const runtimeRef = useRef(runtime);
   runtimeRef.current = runtime;
+  const onOnlineRef = useRef(onOnline);
+  onOnlineRef.current = onOnline;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
+  const outbox = scope === undefined ? null : safetyOutboxFor(scope);
+  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+  useEffect(
+    () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
+    [outbox, reloadFriends],
+  );
+  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
   const callLayer =
-    scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
+    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
 
   useEffect(
     () =>
@@ -93,6 +107,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "open") onOnlineRef.current?.();
         },
       }),
     [bus, session.sessionToken, wsOrigin, reloadFriends],
@@ -116,6 +131,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
         )}
         {banner}
+        {notices}
       </View>
     );
   }
@@ -124,6 +140,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
       <View style={styles.root}>
         <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
         {banner}
+        {notices}
       </View>
     );
   }
@@ -140,6 +157,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           bus={bus}
           onBack={leaveChat}
           onBlocked={leaveChat}
+          outbox={outbox}
           {...(blockPeer === undefined ? {} : { blockPeer })}
           {...(onCall === undefined ? {} : { onCall })}
         />
@@ -157,7 +175,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} {...(blockPeer === undefined ? {} : { blockPeer })} />
+            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
