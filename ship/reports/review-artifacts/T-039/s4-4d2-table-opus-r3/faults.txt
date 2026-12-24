@@ -1,0 +1,42 @@
+GREEN  fail 0  none
+GREEN  fail 0  rule marks: only the first of each rule
+red    fail 9  rule marks: none about phone 2
+red    fail 5  rule marks: none for rule 0
+red    fail 7  rule marks: none for rule 1
+red    fail 1  rule marks: none for rule 2
+red    fail 12  rule marks: none for rule 3
+red    fail 3  rule marks: none for rule 4
+red    fail 14  rule marks: none for rule 5
+red    fail 7  rule marks: none for rule 6
+red    fail 3  rule marks: none for rule 7
+red    fail 1  no mark: lines of a call without a time
+red    fail 1  every line without a time counts
+red    fail 1  no mark: no reading before the tap
+red    fail 1  no mark: no dump before the tap
+red    fail 1  no mark: lines lost, long call
+GREEN  fail 0  no mark: lines lost, call with Block
+red    fail 1  no mark: the log was not read
+red    fail 1  no mark: lines placed only to more than 1.5 s
+red    fail 2  no mark: energy stands
+red    fail 1  no mark: a count fell in the call with Block
+red    fail 1  no mark: lost and the bytes stood
+red    fail 1  no mark: nobody looked after the tap
+red    fail 1  no mark: port mappings lost
+red    fail 2  a stand measured from the reading that shows the rise
+GREEN  fail 0  age of the last reading always 0
+GREEN  fail 0  age of the last dump always 0
+red    fail 1  energy beside the hear tap left out
+red    fail 3  1824: ended before the tap is no fault
+GREEN  fail 0  1824: an end across the tap is no question
+red    fail 1  1825: another sound mode after the tap
+red    fail 2  1823: lost with a reading 15 s old is ordinary
+GREEN  fail 0  1823: lost with a reading 8.5 s old is ordinary
+red    fail 1  1829: a third connected call
+GREEN  fail 0  1829: a lost call between
+red    fail 2  1826e: stopped in a call
+red    fail 2  1826d: connected twice
+red    fail 1  1826b: a call that the server does not know
+red    fail 1  1826c: tapped on both phones
+red    fail 1  next call within 10 s
+
+[exited with code 0]

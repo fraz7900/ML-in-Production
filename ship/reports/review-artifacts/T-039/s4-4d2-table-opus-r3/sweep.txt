@@ -1,0 +1,135 @@
+  0 of 60 without a mark: 1 End tapped after 296 s
+  0 of 60 without a mark: 0 four lines lost in one place, long call
+  0 of 60 without a mark: 0 four lines lost, one at a time
+  0 of 60 without a mark: 2 one reading udp, up
+  0 of 60 without a mark: 2 one reading tcp other port, down
+  0 of 60 without a mark: 2 only 46 known
+  0 of 60 without a mark: 3 sent bytes stand 20 s and more
+  0 of 60 without a mark: 3 received bytes stand 20 s and more
+  0 of 60 without a mark: 3 no reading for 20 s
+  0 of 60 without a mark: 3 first hear tap missing
+  0 of 60 without a mark: 3 last hear tap missing
+  0 of 60 without a mark: 3 no energy at the first hear tap
+  0 of 60 without a mark: 3 energy stands for the last 70 s
+  0 of 60 without a mark: 3 microphone off in one reading, call 1
+  0 of 60 without a mark: 3 microphone off in one reading, call 2
+  0 of 60 without a mark: 4 one dump without recording
+  0 of 60 without a mark: 4 one dump with the speaker on
+  0 of 60 without a mark: 4 one dump in another mode
+  0 of 60 without a mark: 4 one dump not understood
+  0 of 60 without a mark: 4 no dump for 7 s
+  0 of 60 without a mark: 5 other phone ends 5.5 to 8 s after
+  0 of 60 without a mark: 5 not recording in the last 5 s before End
+  0 of 60 without a mark: 5 on again 5 to 9 s after End, one dump
+  0 of 60 without a mark: 5 on again 2.5 to 9 s after End, one dump
+  0 of 60 without a mark: 5 call mode on again, one dump
+  0 of 60 without a mark: 5 released 5.5 to 7 s after End
+  0 of 60 without a mark: 5 no dump for 5.5 s after End
+  0 of 60 without a mark: 5 End on both phones, both local
+  0 of 60 without a mark: 5 both say remote
+  0 of 60 without a mark: 5 other phone says refused
+  0 of 60 without a mark: 5 other phone ended 1 to 9 s before the tap
+ 60 of 60 without a mark: 5 the SERVER ended the call 5 to 60 s before the tap (first: seed 100, phone 1)
+  0 of 60 without a mark: 5 the server never ended the long call
+ 60 of 60 without a mark: 6 the SERVER ended the call 5 to 25 s before the Block tap (first: seed 100, phone 1)
+  0 of 60 without a mark: 6 no block stands
+  0 of 60 without a mark: 6 the server still has the second call
+  0 of 60 without a mark: 6 not recording in the last 5 s before Block
+  0 of 60 without a mark: 6 on again after Block, one dump
+  0 of 60 without a mark: 6 no dump for 5.5 s after Block
+  0 of 60 without a mark: 7 on 10 to 14 s after End, one dump
+  0 of 60 without a mark: 7 on 10 to 14 s after Block, one dump
+ 60 of 60 without a mark: 3 a count fell once (first: seed 100, phone 1)
+  0 of 60 without a mark: 0 a third connected call before the long one
+ 60 of 60 without a mark: - microphone on 16 to 22 s after End (first: seed 100, phone 1)
+ 15 of 60 without a mark: - bytes and sound of both phones stand for the last 9 to 11 s, remote (first: seed 104, phone 1)
+ 15 of 60 without a mark: - no reading of the other phone for the last 9 to 11 s, remote (first: seed 104, phone 1)
+
+Good runs, by how long a dump takes (ms):
+250-700: 0 of 200 have a "!!" []
+600-1200: 0 of 200 have a "!!" []
+1000-1500: 0 of 200 have a "!!" []
+1300-1900: 3 of 200 have a "!!" [
+  [
+    '!! rule # (End): phone #: no clear sign within # s of the End tap that the microphone was released',
+    3
+  ]
+]
+1500-2500: 200 of 200 have a "!!" [
+  [
+    '!! rule # (during the call): phone #: no dump for # s of the call',
+    198
+  ],
+  [
+    '!! rule # (End): phone #: not every dump up to # s after the tap shows it off',
+    196
+  ],
+  [
+    '!! rule # (Block): phone #: not every dump up to # s after the tap shows it off',
+    193
+  ],
+  [
+    '!! call #, before the End tap: no dump for # s (at most # s: NOT KEPT, close to the limit)',
+    142
+  ],
+  [
+    '!! call #, before the Block tap: no dump for # s (at most # s: NOT KEPT, close to the limit)',
+    55
+  ],
+  [
+    '!! call #: nobody looked for # s (at most # s: NOT KEPT) in the # s after the End tap',
+    199
+  ]
+]
+2000-3000: 200 of 200 have a "!!" [
+  [
+    '!! rule # (during the call): phone #: no dump for # s of the call',
+    200
+  ],
+  [
+    '!! rule # (End): phone #: not every dump up to # s after the tap shows it off',
+    167
+  ],
+  [
+    '!! rule # (End): phone #: no clear sign within # s of the End tap that the microphone was released',
+    142
+  ],
+  [
+    '!! rule # (Block): phone #: not every dump up to # s after the tap shows it off',
+    166
+  ],
+  [
+    '!! rule # (Block): phone #: no clear sign within # s of the Block tap that the microphone was released',
+    130
+  ],
+  [
+    '!! call #, before the End tap: no dump for # s (at most # s: NOT KEPT)',
+    200
+  ]
+]
+2500-3500: 200 of 200 have a "!!" [
+  [
+    '!! rule # (during the call): phone #: no dump for # s of the call',
+    200
+  ],
+  [
+    '!! rule # (End): phone #: no clear sign within # s of the End tap that the microphone was released',
+    171
+  ],
+  [
+    '!! rule # (Block): phone #: not every dump up to # s after the tap shows it off',
+    107
+  ],
+  [
+    '!! rule # (Block): phone #: no clear sign within # s of the Block tap that the microphone was released',
+    176
+  ],
+  [
+    '!! call #, before the End tap: no dump for # s (at most # s: NOT KEPT)',
+    200
+  ],
+  [
+    '!! call #, before the Block tap: no dump for # s (at most # s: NOT KEPT)',
+    200
+  ]
+]

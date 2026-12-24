@@ -6112,3 +6112,10 @@ six are the recommended options"). The operator's message, quoted:
 - New for a good run: End is tapped on ONE phone only, and there are exactly two connected calls. The guide for the measured test says so.
 - Then a fresh Opus (F-T-039-1881 to 1900) and a fresh Astra (1681 to 1700) as readers. An open MAJOR after that goes to the user.
 - Correction of the time: D-459 was written at 03:08 EST, not 03:25.
+
+## D-460 (2026-12-24, 03:37 EST): orchestrator (spec owner): the table has its Opus PASS; one small touch before the Astra reader
+
+- Fresh Opus a7969dca (claude5): PASS for the table at aace10a4 (T-039.80) and for the recorder's small repairs at c491a377 (T-039.81); 7 MINOR (F-T-039-1881 to 1887).
+- Ruling on 1881: a microphone that is on OUTSIDE the two calls fails rule 7. It is what a person wants to know most of a voice app. Rule 7 now reads: the microphone is off in every look before the first call, from 5 s after the end of the long call to the next call, and after the call with Block.
+- 1882, 1883, 1884, 1886: hint and page are corrected; 1885 the tests; 1887 one sentence on the page. About 90 lines by 9767cce4, then a short fresh Opus (F-T-039-1901 to 1920) and the Astra reader (1681 to 1700) at the new head. This is a touch after a PASS, not a further repair pass.
+- For the rehearsal: measure how long one sound dump (dumpsys) takes on the real phones; over about 1.5 s a good run could not pass.

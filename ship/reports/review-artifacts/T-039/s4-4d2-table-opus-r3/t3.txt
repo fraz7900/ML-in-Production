@@ -1,0 +1,377 @@
+##### M-no-clock-for-70s-and-microphone-off
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! no rule is judged: the time of 16 lines of a call on the computer's clock is not known
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.9 s before it, longest without one 5.112 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.593 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.0 s before it, longest without one 5.107 s (at most 15.5 s: kept); last dump 0.4 s before it, longest without one 1.464 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.6
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 16
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.5 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.112 s (at most 15.5 s: kept); bytes without growth at most 10.100 s (at most 15.5 s: kept) up, 10.100 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.9 and 9.9 s before the end of the talking, not known in 0 readings; "I hear" taps: +19.4 s (energy then 0.062), +283.6 s (energy then 0.883)
+    microphone call 1: said on in 52, off in 8, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      449 dumps, at most 1.6 s without a look; recording no: 60; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 0.998 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.405 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.620 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 2.058 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.497 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 8 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.6 s before it, longest without one 5.104 s (at most 15.5 s: kept); last dump 0.8 s before it, longest without one 1.571 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 0.9 s before it, longest without one 5.078 s (at most 15.5 s: kept); last dump 0.5 s before it, longest without one 1.425 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.1 s from "connected" to "ended", "remote"; call 2: 31.0 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 304.348 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.104 s (at most 15.5 s: kept); bytes without growth at most 10.113 s (at most 15.5 s: kept) up, 10.113 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.6 and 9.5 s before the end of the talking, not known in 0 readings; "I hear" taps: +21.9 s (energy then 0.0775), +282.9 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      445 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.723 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.534 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.305 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.596 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 16 dumps in the 10 s after, longest without a look 1.282 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### N-android-11-next-call-7s-after-End
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 4 (during the call): phone 1: a dump at the start or the end of the talking does not fit
+!! rule 4 (during the call): phone 2: a dump at the start or the end of the talking does not fit
+!! rule 5 (End): phone 1: no clear sign within 5 s of the End tap that the microphone was released
+!! rule 5 (End): phone 2: no clear sign within 5 s of the End tap that the microphone was released
+!! rule 6 (Block): phone 1: no clear sign within 5 s of the Block tap that the microphone was released
+!! rule 6 (Block): phone 2: no clear sign within 5 s of the Block tap that the microphone was released
+!! rule 7 (after): phone 1: no clear dump 10 s after call 1
+!! rule 7 (after): phone 2: no clear dump 10 s after call 1
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 11, API 30; sound mode and speaker: this Android does not say)
+  looked until  call 1, to the End tap: last reading 4.9 s before it, longest without one 5.105 s (at most 15.5 s: kept); last dump 0.4 s before it, longest without one 1.590 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.1 s before it, longest without one 5.069 s (at most 15.5 s: kept); last dump 0.7 s before it, longest without one 1.561 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.7
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.6 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.105 s (at most 15.5 s: kept); bytes without growth at most 10.102 s (at most 15.5 s: kept) up, 10.102 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.9 and 9.9 s before the end of the talking, not known in 0 readings; "I hear" taps: +20.3 s (energy then 0.0775), +288.9 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      444 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 444; speaker on: 0; not understood: 444
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.249 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 16 dumps in the 10 s after, longest without a look 1.242 s (at most 4 s: kept), not understood 16
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.744 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 2.290 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.331 s (at most 4 s: kept), not understood 15
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 8 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 11, API 30; sound mode and speaker: this Android does not say)
+  looked until  call 1, to the End tap: last reading 4.2 s before it, longest without one 5.109 s (at most 15.5 s: kept); last dump 0.3 s before it, longest without one 1.578 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.0 s before it, longest without one 5.049 s (at most 15.5 s: kept); last dump 0.7 s before it, longest without one 1.520 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 304.5 s from "connected" to "ended", "remote"; call 2: 31.1 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 303.913 s (at least 298 s: kept, close to the limit)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.109 s (at most 15.5 s: kept); bytes without growth at most 10.101 s (at most 15.5 s: kept) up, 10.101 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.2 and 9.2 s before the end of the talking, not known in 0 readings; "I hear" taps: +16.6 s (energy then 0.062), +283.1 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      446 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 446; speaker on: 0; not understood: 446
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.586 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.982 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.371 s (at most 4 s: kept), not understood 15
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.085 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.400 s (at most 4 s: kept), not understood 14
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 6 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### O-good-android-11
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 4 (during the call): phone 1: a dump at the start or the end of the talking does not fit
+!! rule 4 (during the call): phone 2: a dump at the start or the end of the talking does not fit
+!! rule 5 (End): phone 1: no clear sign within 5 s of the End tap that the microphone was released
+!! rule 5 (End): phone 2: no clear sign within 5 s of the End tap that the microphone was released
+!! rule 6 (Block): phone 1: no clear sign within 5 s of the Block tap that the microphone was released
+!! rule 6 (Block): phone 2: no clear sign within 5 s of the Block tap that the microphone was released
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 11, API 30; sound mode and speaker: this Android does not say)
+  looked until  call 1, to the End tap: last reading 5.0 s before it, longest without one 5.112 s (at most 15.5 s: kept); last dump 0.4 s before it, longest without one 1.522 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.1 s before it, longest without one 5.081 s (at most 15.5 s: kept); last dump 0.9 s before it, longest without one 1.562 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.8
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.7 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.112 s (at most 15.5 s: kept); bytes without growth at most 10.120 s (at most 15.5 s: kept) up, 10.120 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 5.0 and 9.9 s before the end of the talking, not known in 0 readings; "I hear" taps: +21.2 s (energy then 0.0775), +285.3 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      447 dumps, at most 1.5 s without a look; recording no: 0; not communication mode: 447; speaker on: 0; not understood: 447
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.782 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.505 s (at most 4 s: kept), not understood 14
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.869 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.911 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.419 s (at most 4 s: kept), not understood 15
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 8 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 11, API 30; sound mode and speaker: this Android does not say)
+  looked until  call 1, to the End tap: last reading 4.1 s before it, longest without one 5.093 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.578 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.5 s before it, longest without one 5.108 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.577 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 304.9 s from "connected" to "ended", "remote"; call 2: 31.6 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 303.860 s (at least 298 s: kept, close to the limit)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.093 s (at most 15.5 s: kept); bytes without growth at most 10.096 s (at most 15.5 s: kept) up, 10.096 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.1 and 9.1 s before the end of the talking, not known in 0 readings; "I hear" taps: +17.3 s (energy then 0.062), +284.6 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      443 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 443; speaker on: 0; not understood: 443
+  5 End        End tapped at 344.9 on phone 1; this phone ended 1.046 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 2.195 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 16 dumps in the 10 s after, longest without a look 1.494 s (at most 4 s: kept), not understood 16
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.318 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 13 dumps in the 10 s after, longest without a look 1.465 s (at most 4 s: kept), not understood 13
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 8 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### P-third-call-in-the-lost-lines
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 0 (record): phone 1: 9 lines of call 1 were lost
+!! rule 5 (End): phone 1: the next call began before 10 s were over
+!! rule 5 (End): phone 2: the next call began before 10 s were over
+!! rule 7 (after): phone 1: no clear dump 10 s after call 1
+!! rule 7 (after): phone 2: no clear dump 10 s after call 1
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  !! 9 lines of call 1 were lost (at most 3)
+  looked until  call 1, to the End tap: last reading 5.0 s before it, longest without one 5.108 s (at most 15.5 s: kept); last dump 1.0 s before it, longest without one 1.575 s (at most 5 s: kept)
+  looked until  call 3, to the Block tap: last reading 2.1 s before it, longest without one 5.110 s (at most 15.5 s: kept); last dump 0.1 s before it, longest without one 1.573 s (at most 5 s: kept)
+  0 record     lines 93, invalid 0, lines lost 9 (call 1: 9, call 3: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (93 log lines, then: ended by us); lines of the app between 7.9 and 412.9
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: never "connected"; call 3: 32.8 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.108 s (at most 15.5 s: kept); bytes without growth at most 10.110 s (at most 15.5 s: kept) up, 10.110 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 5.0 and 10.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +22.1 s (energy then 0.0775), +281.6 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 3: said on in 6, off in 0, not known in 0
+  4 dumps      452 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.666 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.426 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.994 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 2.080 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.276 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 3: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.9 s before it, longest without one 5.102 s (at most 15.5 s: kept); last dump 0.6 s before it, longest without one 1.561 s (at most 5 s: kept)
+  looked until  call 3, to the Block tap: last reading 1.4 s before it, longest without one 5.080 s (at most 15.5 s: kept); last dump 0.5 s before it, longest without one 1.492 s (at most 5 s: kept)
+  0 record     lines 94, invalid 0, lines lost 9 (call 1: 0, call 3: 0, outside them: 9)
+    reading    log read from 0.9 to 445.0 (94 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.5 s from "connected" to "ended", "remote"; call 2: never "connected"; call 3: 31.5 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 304.627 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.102 s (at most 15.5 s: kept); bytes without growth at most 10.109 s (at most 15.5 s: kept) up, 10.109 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.9 and 9.8 s before the end of the talking, not known in 0 readings; "I hear" taps: +20.9 s (energy then 0.0775), +285.1 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 3: said on in 6, off in 0, not known in 0
+  4 dumps      442 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.840 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 2.155 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.519 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.360 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 16 dumps in the 10 s after, longest without a look 1.356 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 3: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 357.9 by the computer's wall clock, ended first seen between 352.4 and 354.4; call 3 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### Q-sending-stops-14s-before-End
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 3 (sound): phone 1: the sent bytes are not known for every 15 s
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.9 s before it, longest without one 5.112 s (at most 15.5 s: kept); last dump 0.8 s before it, longest without one 1.557 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.1 s before it, longest without one 5.089 s (at most 15.5 s: kept); last dump 0.4 s before it, longest without one 1.559 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.4
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.3 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.112 s (at most 15.5 s: kept); bytes without growth at most 19.998 s (at most 15.5 s: NOT KEPT) up, 10.105 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.9 and 10.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +23.0 s (energy then 0.0775), +286.9 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      445 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.461 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.556 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes did not rise, 1190000 to 1190000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.418 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.530 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.359 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 6 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.7 s before it, longest without one 5.095 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.563 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.4 s before it, longest without one 5.066 s (at most 15.5 s: kept); last dump 0.8 s before it, longest without one 1.514 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.5 s from "connected" to "ended", "remote"; call 2: 31.5 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 304.423 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.095 s (at most 15.5 s: kept); bytes without growth at most 10.115 s (at most 15.5 s: kept) up, 10.115 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.7 and 9.7 s before the end of the talking, not known in 0 readings; "I hear" taps: +17.6 s (energy then 0.062), +285.5 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      450 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 1.073 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.991 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.339 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.729 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.512 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### R-both-ends-open-until-4.9s
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 5 (End): phone 2: microphone or call mode on 5.4 s after the End tap
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.9 s before it, longest without one 5.099 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.587 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.0 s before it, longest without one 5.072 s (at most 15.5 s: kept); last dump 0.5 s before it, longest without one 1.488 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.4 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.099 s (at most 15.5 s: kept); bytes without growth at most 10.089 s (at most 15.5 s: kept) up, 10.089 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.9 and 10.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +23.9 s (energy then 0.0775), +283.2 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      450 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.118 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.439 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.543 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.773 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.502 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.0 s before it, longest without one 5.119 s (at most 15.5 s: kept); last dump 0.7 s before it, longest without one 1.534 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.1 s before it, longest without one 5.071 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.462 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 308.6 s from "connected" to "ended", "remote"; call 2: 31.3 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 303.754 s (at least 298 s: kept, close to the limit)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.119 s (at most 15.5 s: kept); bytes without growth at most 10.112 s (at most 15.5 s: kept) up, 10.112 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.0 and 8.9 s before the end of the talking, not known in 0 readings; "I hear" taps: +18.3 s (energy then 0.062), +284.7 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      443 dumps, at most 1.5 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 4.850 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 7.207 s (at most 5 s: NOT KEPT) after; on 5 to 10 s after: 2; 15 dumps in the 10 s after, longest without a look 1.421 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.051 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.389 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 8 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### S-microphone-off-in-the-middle-of-the-call-with-Block
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 5.0 s before it, longest without one 5.096 s (at most 15.5 s: kept); last dump 0.2 s before it, longest without one 1.572 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 2.1 s before it, longest without one 5.113 s (at most 15.5 s: kept); last dump 0.3 s before it, longest without one 1.520 s (at most 5 s: kept)
+  0 record     lines 91, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (91 log lines, then: ended by us); lines of the app between 7.9 and 412.6
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 32.5 s from "connected" to "ended", "remote"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.096 s (at most 15.5 s: kept); bytes without growth at most 10.086 s (at most 15.5 s: kept) up, 10.086 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 5.0 and 10.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +15.8 s (energy then 0.062), +288.6 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      450 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.239 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.453 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.667 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.966 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.308 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 8 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.1 s before it, longest without one 5.104 s (at most 15.5 s: kept); last dump 0.4 s before it, longest without one 1.576 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.6 s before it, longest without one 5.106 s (at most 15.5 s: kept); last dump 0.1 s before it, longest without one 1.571 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 304.7 s from "connected" to "ended", "remote"; call 2: 31.7 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 303.821 s (at least 298 s: kept, close to the limit)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.104 s (at most 15.5 s: kept); bytes without growth at most 10.102 s (at most 15.5 s: kept) up, 10.102 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.1 and 9.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +21.4 s (energy then 0.0775), +281.3 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      437 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.895 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.856 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.496 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.161 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 13 dumps in the 10 s after, longest without a look 1.540 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
+##### T-Block-tapped-but-end-of-call-by-End-on-phone-1
+Record of 1970-01-01T00:16:40.000Z, program abc1234, proof b, ended by hand. Times are seconds since its start.
+!! rule 6 (Block): phone 1: call 2 had ended 0.2 s BEFORE the Block tap
+!! rule 6 (Block): 1 phones tapped, and the call ended as local and local
+First the lines that start with "!!" and the lines "looked until": a good value that was last seen long before the tap says nothing about the end.
+Phone 1 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 5.0 s before it, longest without one 5.110 s (at most 15.5 s: kept); last dump 0.9 s before it, longest without one 1.571 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.6 s before it, longest without one 5.054 s (at most 15.5 s: kept); last dump 0.3 s before it, longest without one 1.473 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.7
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.0 s from "connected" to "ended", "local"; call 2: 31.6 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 305.000 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.110 s (at most 15.5 s: kept); bytes without growth at most 10.103 s (at most 15.5 s: kept) up, 10.103 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 5.0 and 10.0 s before the end of the talking, not known in 0 readings; "I hear" taps: +16.8 s (energy then 0.062), +284.9 s (energy then 0.883)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      447 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.376 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.323 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.2 s BEFORE it; last dumps before: yes yes yes; first off 2.117 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 14 dumps in the 10 s after, longest without a look 1.271 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Phone 2 (Android 14, API 34; sound mode and speaker: reported)
+  looked until  call 1, to the End tap: last reading 4.7 s before it, longest without one 5.081 s (at most 15.5 s: kept); last dump 0.6 s before it, longest without one 1.593 s (at most 5 s: kept)
+  looked until  call 2, to the Block tap: last reading 1.3 s before it, longest without one 5.076 s (at most 15.5 s: kept); last dump 0.3 s before it, longest without one 1.513 s (at most 5 s: kept)
+  0 record     lines 92, invalid 0, lines lost 0 (call 1: 0, call 2: 0, outside them: 0)
+    reading    log read from 0.9 to 445.0 (92 log lines, then: ended by us); lines of the app between 7.9 and 412.5
+    clock      of the phone drifted: no; widest line time 0.15 s; lines without a known time 0
+  1 calls      call 1: 305.3 s from "connected" to "ended", "remote"; call 2: 31.4 s from "connected" to "ended", "local"
+    long call  connected until the End tap: 304.427 s (at least 298 s: kept)
+  2 transport  up: 60 of 60 known, 60 tcp 17881; down: 60 of 60 known, 60 tcp 17881
+  3 sound      60 readings, largest gap between readings 5.081 s (at most 15.5 s: kept); bytes without growth at most 10.094 s (at most 15.5 s: kept) up, 10.094 s (at most 15.5 s: kept) down
+    energy     from 0.0155 to 0.93, last rose between 4.7 and 9.7 s before the end of the talking, not known in 0 readings; "I hear" taps: +15.9 s (energy then 0.062), +287.4 s (energy then 0.899)
+    microphone call 1: said on in 60, off in 0, not known in 0; call 2: said on in 6, off in 0, not known in 0
+  4 dumps      447 dumps, at most 1.6 s without a look; recording no: 0; not communication mode: 0; speaker on: 0; not understood: 0
+  5 End        End tapped at 344.9 on phone 1; this phone ended 0.916 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.885 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 16 dumps in the 10 s after, longest without a look 1.347 s (at most 4 s: kept), not understood 0
+    last readings before the End tap: sent bytes rose, 1210000 to 1230000; received bytes rose, 1200000 to 1220000; sound energy rose, 0.914 to 0.93
+  6 Block      Block tapped at 411.9 on phone 2; this phone ended 0.040 s (at most 5 s: kept) after it; last dumps before: yes yes yes; first off 1.221 s (at most 5 s: kept) after; on 5 to 10 s after: 0; 15 dumps in the 10 s after, longest without a look 1.304 s (at most 4 s: kept), not understood 0
+    last readings before the Block tap: sent bytes rose, 107000 to 127000; received bytes rose, 105000 to 126000; sound energy rose, 0.0775 to 0.093
+  7 after      10 to 15 s after: call 1: 7 dumps, microphone on in 0, not understood 0; call 2: 7 dumps, microphone on in 0, not understood 0
+    also       dumps failed 0 times, the longest stretch 0.0 s; port mappings lost never
+Both phones: the longer time connected until the End tap: 305.000 s (at least 300 s: kept, close to the limit)
+Server: call 1 ended, accepted at 35.3 by the computer's wall clock, ended first seen between 344.4 and 346.4; call 2 ended, accepted at 377.3 by the computer's wall clock, ended first seen between 410.4 and 412.4; a block stands, first seen between 410.4 and 412.4; last read at 444.4
+
