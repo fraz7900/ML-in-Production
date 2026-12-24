@@ -28,13 +28,13 @@ The ring sweep still calls `logger.error("ring_sweep")`, which writes `{"error":
 - `calls-end.test.ts`: one test gave a person two open requests; it now uses a fifth person. Assertions unchanged.
 
 ### Results
+- Full backend suite on `0efef14e` (`--maxWorkers=3`, 15 s timeouts): 168 files passed, 1 skipped; 2142 tests passed, 10 skipped, 0 failed; 581 s.
 - Touched tests, all lock scans and migration tests: 583 passed in 30 files.
 - `npm run typecheck`, `npm run lint`, `bash scripts/check.sh`: pass.
 - `npm run test:e2e`: 8 of 8. No script under `scripts/` names a changed word.
 - 23 deliberate faults, one per rule, each turned a test red.
 
 ### Limits
-- The full backend suite was not run.
 - "The table lock comes first" is checked on the file's text: the first `ALTER TABLE` would take the same lock.
 - The scan is textual and follows functions by name. A function that takes the talk keys must not share its name with another call (for example `create`, which `Object.create` would match).
 - An id without an account gets no key, as with the pair keys.
