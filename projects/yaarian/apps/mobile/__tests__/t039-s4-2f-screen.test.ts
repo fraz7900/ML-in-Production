@@ -660,4 +660,10 @@ test("F-T-039-1521: the safety box never says other than the words, over every t
   blockAnswered(memory, "refused");
   outbox.keep(request, null);
   expect(outbox.getSnapshot().flatMap((person) => person.requests.map((item) => item.kind))).toEqual(["report"]);
+  // A "no" to a second request says nothing of a first that got no answer.
+  for (const result of ["unknown", "refused"] as const) {
+    blockSent(memory);
+    blockAnswered(memory, result);
+  }
+  expect(offerOf(memory, false, true, true)).toEqual({ refused: false, block: "unknown", canCall: false });
 });
