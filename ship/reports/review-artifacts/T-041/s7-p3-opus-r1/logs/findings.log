@@ -1,0 +1,346 @@
+FAIL ../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts
+  ● A. an id this run has met before the tap is never this tap's (plan 10.3, rule 10) › cancel: the other phone's request, met in the list, is not cancelled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "type": "cancelRequest",
+    +   },
+    + ]
+
+      11 |
+      12 |   it("cancel: the other phone's request, met in the list, is not cancelled", () => {
+    > 13 |     expect(of(run([...metInList, cancel, listed(req())]).all, "cancelRequest")).toEqual([]);
+         |                                                                                 ^
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+      16 |     expect(of(run([...metInList, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:13:81)
+
+  ● A. an id this run has met before the tap is never this tap's (plan 10.3, rule 10) › end: the other phone's running call is not ended
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "type": "endCall",
+    +   },
+    + ]
+
+      14 |   });
+      15 |   it("end: the other phone's running call is not ended", () => {
+    > 16 |     expect(of(run([...metInList, cancel, listed(yes)]).all, "endCall")).toEqual([]);
+         |                                                                         ^
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+      19 |     expect(of(run([...metInList, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:16:73)
+
+  ● A. an id this run has met before the tap is never this tap's (plan 10.3, rule 10) › join: the other phone's call is not joined
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      17 |   });
+      18 |   it("join: the other phone's call is not joined", () => {
+    > 19 |     expect(of(run([...metInList, timer("keyOld", 65), listed(yes)]).all, "join")).toEqual([]);
+         |                                                                                   ^
+      20 |   });
+      21 |   it("one End: a call that this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:19:83)
+
+  ● A. an id this run has met before the tap is never this tap's (plan 10.3, rule 10) › one End: a call that this run has ended is not ended again by the next tap
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "type": "endCall"}, {"callId": "call_CCCCCCCCCCCCCCCCCCCCCC", "type": "endCall"}]
+
+      21 |   it("one End: a call that this run has ended is not ended again by the next tap", () => {
+      22 |     const done = run([ask, cancel, replied(yes), again(KEY2, 2), failedCreate("no_answer"), cancel, listed(yes)]);
+    > 23 |     expect(of(done.all, "endCall")).toHaveLength(1);
+         |                                     ^
+      24 |   });
+      25 |   it("control: met by event before the tap, it is left alone", () => {
+      26 |     const done = run([event(req()), again(KEY2, 5), failedCreate("no_answer"), cancel, listed(req())]);
+
+      at Object.toHaveLength (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:23:37)
+
+  ● B. a new tap waits until the old request is settled (rule 9) › does not go out in the same step as the End of the old call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "body": Object {
+    +       "idempotencyKey": "22222222-2222-4222-8222-222222222222",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+    +   },
+    + ]
+
+      34 |     const said = run([event(yes)], waiting.state);
+      35 |     expect(of(said.effects, "endCall")).toHaveLength(1);
+    > 36 |     expect(of(said.effects, "post")).toEqual([]);
+         |                                      ^
+      37 |   });
+      38 |   it("what the asker then reads: the server still has the call, so the create gets 409", () => {
+      39 |     const done = run([ask, replied(req()), cancel, again(KEY2, 1), event(yes), failed("create", "conflict"), listed(yes)]);
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:36:38)
+
+  ● B. a new tap waits until the old request is settled (rule 9) › what the asker then reads: the server still has the call, so the create gets 409
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "conflict"
+
+      38 |   it("what the asker then reads: the server still has the call, so the create gets 409", () => {
+      39 |     const done = run([ask, replied(req()), cancel, again(KEY2, 1), event(yes), failed("create", "conflict"), listed(yes)]);
+    > 40 |     expect(done.state.refusal).not.toBe("conflict");
+         |                                    ^
+      41 |   });
+      42 | });
+      43 |
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:40:36)
+
+  ● C. joining › has a timer, or an answer for a join that gets neither connected nor 403
+
+    expect(received).not.toEqual(expected) // deep equality
+
+    Expected: not []
+
+      45 |   const joining = run([ask, replied(req()), event(yes)]);
+      46 |   it("has a timer, or an answer for a join that gets neither connected nor 403", () => {
+    > 47 |     expect(of(joining.effects, "setTimer")).not.toEqual([]);
+         |                                                 ^
+      48 |   });
+      49 |   it("without joined or joinRefused nothing leads out, and a new tap is swallowed", () => {
+      50 |     const later = run([timer("read", 600), timer("slot"), timer("list"), timer("retry"), timer("keyOld"), timer("leave"), { type: "online" },
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:47:49)
+
+  ● C. joining › without joined or joinRefused nothing leads out, and a new tap is swallowed
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "joining"
+
+      50 |     const later = run([timer("read", 600), timer("slot"), timer("list"), timer("retry"), timer("keyOld"), timer("leave"), { type: "online" },
+      51 |       { type: "foreground" }, event(yes), again(KEY2)], joining.state);
+    > 52 |     expect(later.state.phase).not.toBe("joining");
+         |                                   ^
+      53 |   });
+      54 |   it("one join for each request", () => {
+      55 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:52:35)
+
+  ● C. joining › one join for each request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +     "name": "chai_lover",
+    +     "requestId": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "type": "join",
+    +   },
+    + ]
+
+      53 |   });
+      54 |   it("one join for each request", () => {
+    > 55 |     expect(of(run([slot("ringing"), slot("free")], joining.state).all, "join")).toEqual([]);
+         |                                                                                 ^
+      56 |   });
+      57 | });
+      58 |
+
+      at Object.toEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:55:81)
+
+  ● D. after a POST without an answer › a 429 does not leave the earlier request behind: Close looks for it
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      60 |   it("a 429 does not leave the earlier request behind: Close looks for it", () => {
+      61 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), failed("create", "rate_limited"), cancel]);
+    > 62 |     expect(of(done.all, "readList")).toHaveLength(1);
+         |                                      ^
+      63 |   });
+      64 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      65 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+
+      at Object.toHaveLength (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:62:38)
+
+  ● D. after a POST without an answer › two 503 do not say 'not sent' without a look at the list
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "notSent"
+
+      64 |   it("two 503 do not say 'not sent' without a look at the list", () => {
+      65 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), failedCreate("server"), timer("retry", 4), failedCreate("server")]);
+    > 66 |     expect(done.state.phase).not.toBe("notSent");
+         |                                  ^
+      67 |   });
+      68 |   it("a request known by event to have ended is not called 'not sent'", () => {
+      69 |     const done = run([ask, failedCreate("no_answer"), event(req({ status: "closed" })), timer("keyOld", 60), listed()]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:66:34)
+
+  ● D. after a POST without an answer › a request known by event to have ended is not called 'not sent'
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "notSent"
+
+      68 |   it("a request known by event to have ended is not called 'not sent'", () => {
+      69 |     const done = run([ask, failedCreate("no_answer"), event(req({ status: "closed" })), timer("keyOld", 60), listed()]);
+    > 70 |     expect(done.state.phase).toBe("noCall");
+         |                              ^
+      71 |   });
+      72 | });
+      73 |
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:70:30)
+
+  ● E. small ones › a failure of the old cancel does not read a request without an id
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      75 |   it("a failure of the old cancel does not read a request without an id", () => {
+      76 |     const done = run([ask, replied(req()), cancel, event(req({ status: "closed" })), again(KEY2, 1), cancel, failed("cancel", "conflict")]);
+    > 77 |     expect(of(done.all, "readOne").every((e) => typeof e.requestId === "string")).toBe(true);
+         |                                                                                   ^
+      78 |   });
+      79 |   it("a tap that waits for the old request says that there is no connection", () => {
+      80 |     const done = run([ask, replied(req()), cancel, failed("cancel", "no_answer"), again(KEY2, 1)]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:77:83)
+
+  ● E. small ones › a tap that waits for the old request says that there is no connection
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      79 |   it("a tap that waits for the old request says that there is no connection", () => {
+      80 |     const done = run([ask, replied(req()), cancel, failed("cancel", "no_answer"), again(KEY2, 1)]);
+    > 81 |     expect(done.state.offline).toBe(true);
+         |                                ^
+      82 |   });
+      83 |   it.each(["online", "foreground"] as const)("%s while a read hangs: the next read comes at once when that one fails", (type) => {
+      84 |     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { type: "failed", of: "read", failure: { kind: "no_answer" }, at: 15 }]);
+
+      at Object.toBe (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:81:32)
+
+  ● E. small ones › online while a read hangs: the next read comes at once when that one fails
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2000
+    Received:    10000
+
+      83 |   it.each(["online", "foreground"] as const)("%s while a read hangs: the next read comes at once when that one fails", (type) => {
+      84 |     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { type: "failed", of: "read", failure: { kind: "no_answer" }, at: 15 }]);
+    > 85 |     expect(of(done.effects, "setTimer").map((e) => e.delayMs).concat(0)[0]).toBeLessThanOrEqual(2_000);
+         |                                                                             ^
+      86 |   });
+      87 |   it("leaving, POST lost once and then 429: the list is read", () => {
+      88 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), cancel, failed("create", "rate_limited")]);
+
+      at toBeLessThanOrEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:85:77)
+
+  ● E. small ones › foreground while a read hangs: the next read comes at once when that one fails
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2000
+    Received:    10000
+
+      83 |   it.each(["online", "foreground"] as const)("%s while a read hangs: the next read comes at once when that one fails", (type) => {
+      84 |     const done = run([ask, replied(req()), timer("read", 5), { type, at: 8 }, { type: "failed", of: "read", failure: { kind: "no_answer" }, at: 15 }]);
+    > 85 |     expect(of(done.effects, "setTimer").map((e) => e.delayMs).concat(0)[0]).toBeLessThanOrEqual(2_000);
+         |                                                                             ^
+      86 |   });
+      87 |   it("leaving, POST lost once and then 429: the list is read", () => {
+      88 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), cancel, failed("create", "rate_limited")]);
+
+      at toBeLessThanOrEqual (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:85:77)
+
+  ● E. small ones › leaving, POST lost once and then 429: the list is read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      87 |   it("leaving, POST lost once and then 429: the list is read", () => {
+      88 |     const done = run([ask, failedCreate("no_answer"), timer("retry", 2), cancel, failed("create", "rate_limited")]);
+    > 89 |     expect(of(done.all, "readList")).toHaveLength(1);
+         |                                      ^
+      90 |   });
+      91 |   it("control", () => {
+      92 |     expect([ID, CALL, FRIEND].every((x) => x.length > 0)).toBe(true);
+
+      at Object.toHaveLength (../../../../data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts:89:38)
+
+Test Suites: 1 failed, 1 total
+Tests:       17 failed, 2 passed, 19 total
+Snapshots:   0 total
+Time:        0.622 s, estimated 2 s
+Ran all test suites matching findings.probe.

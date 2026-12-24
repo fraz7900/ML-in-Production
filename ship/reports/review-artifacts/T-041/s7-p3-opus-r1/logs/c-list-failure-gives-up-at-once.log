@@ -1,0 +1,32 @@
+FAULT APPLIED c-list-failure-gives-up-at-once
+FAULT APPLIED c-list-failure-gives-up-at-once
+FAIL __tests__/askLeaving.test.ts
+  ● rule 9: leaving › repeats that list read with the same pauses, and gives up after 120 s
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   1,
+    -   2,
+    - ]
+    + Array []
+
+      63 |     const lost = failed("list", "no_answer");
+      64 |     const reading = run([ask, failed("create", "no_answer"), cancel, lost, timer("leave", 1), lost]);
+    > 65 |     expect(delays(reading.all, "leave")).toEqual([1, 2]);
+         |                                          ^
+      66 |     expect(run([timer("leave", 119)], reading.state).effects).toEqual([{ type: "readList" }]);
+      67 |     const over = run([timer("leave", 120)], reading.state);
+      68 |     expect(over.effects).toEqual([]);
+
+      at Object.toEqual (__tests__/askLeaving.test.ts:65:42)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 63 passed, 64 total
+Snapshots:   0 total
+Time:        1.923 s
+Ran all test suites matching __tests__/ask.

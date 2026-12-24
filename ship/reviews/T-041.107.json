@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b6418822c63198aaed58799f26a9a1f6bba4fb89",
+  "base": "24c032f8e604a5a620b04d15902838fc5a0fdbc4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "2141d746-4d53-4187-a5a6-a31ab719ddf7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:11:22.482991+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P3a, 24c032f8..b6418822 (383 lines), read and run at 3a3ff4c1: no BLOCKER, no MAJOR, 4 MINOR (F-T-041-2141 to 2144, all new). The key: repeats use the same one, and in 5000 random runs with a steady clock (a model of the server's rules, a lossy network, 503, two taps, a second phone) no new key went out while the old key's request was open, there were never more than 6 creates in 60 s, and sending, unsure and notSent always came to an end. The waiting sentence never stood before a 201, a 200 or the list. 'Not sent' was said 3 times in the 5000 runs for a request that existed (2141). Of 18 single faults of my own the tests notice 1 (2143). Tests of the machine, surface.test.ts, typecheck and lint pass at 3a3ff4c1; the slice's own head was not run by itself.",
+    "findings": [
+      {
+        "id": "F-T-041-2141",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 197,
+        "title": "After a POST without an answer, a later 503 or 429 is believed about the earlier POST too",
+        "evidence": "[missing context] (1) No answer, then 503 twice: `notSent`, without a look at the list. The first POST may be stored, so the app says 'We couldn't send your request' while the other person has the card, and a yes is not joined. Rule 2 read by itself allows it, but section 4 says of a lost connection 'never no call: it may exist'. `Close` does look at the list and cancels. (2) No answer, then 429 `rate_limited` (or `failed`): `refused`, and `Close` then does not look at the list and does not cancel (askLeaving.ts:66 leaves `refused` out). The same when the asker has already left (askLeaving.ts:112): the 429 settles it. The server counts the create before it looks at the key, so a repeat can get 429 although the request is open. MINOR because it needs a lost reply and then a busy server, or more than 10 creates a minute from two phones or after a restart.",
+        "test": "data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts, D (first and second) and E (429); sim.ts seed 71. Fix: when `lost > 0`, treat a second 503 and a 429 like a lost connection (`unsure`), and in `leave` and `onLeaving` read the list. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 232,
+        "title": "A request that this run knows to have ended is still called 'not sent'",
+        "evidence": "[ordinary mistake] The reply is lost, the event `closed` for the request arrives (the other person said 'not now', or it ran out), after 60 s the list is empty: `notSent`. The final word stands in `finals`, with the same person, language and sentence, but only the list is looked at. The request was sent, so the usual ending is the true one. The same kind of case as decision 10.1.",
+        "test": "probes/findings.probe.test.ts, D (third). Fix: before `notSent`, look for a fitting request in `finals` that is not in `before`. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askMachine.test.ts",
+        "line": 27,
+        "title": "17 of 18 other faults in the sending part leave the tests green",
+        "evidence": "[ordinary mistake] The most important: a second tap on 'Ask' while sending or waiting starts a new attempt with a new key; `online` or a timer posts while a POST is under way; `online` posts with an old key; the limit counts 30 s instead of 60 s; a 503 with an old key says 'not sent' without the list; a clock set back blocks sending for long; 'Try again' is offered after `day_limit`, or not offered after 429; the word of a refusal is lost; `failed` is repeated for ever; the new key gets no 60 s timer. A few of the 17 cannot be reached with a correct runtime (a late failure of a create). The code is right in all of them.",
+        "test": "data/t041-s7-p3-opus-r1/faults.cjs, names a-*, logs/a-*.log. Most valuable tests: two taps in `sending` and in `waiting` give one POST and one key; `online` while posting gives none; one table over the refusals with word and 'Try again'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 138,
+        "title": "A clock that jumps forward lifts the limit of 6 creates a minute",
+        "evidence": "[missing context] `creates` is counted by `now`. With a clock jumping by up to 5 minutes, 17 of 2500 runs sent more than 6 creates in 60 real seconds; with a steady clock none of 5000 did. The server's own limit of 10 still holds. All times in the machine are differences of its own inputs, so the runtime may hand in a clock that does not jump.",
+        "test": "data/t041-s7-p3-opus-r1/sim.ts, logs/sim-jump.log, seed 193. Fix: one line in the list of what P4 must keep: which clock `now` is, and that it does not jump where the phone offers such a clock.",
+        "decision": null
+      }
+    ]
+  }
+}

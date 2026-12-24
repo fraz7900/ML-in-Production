@@ -1,0 +1,43 @@
+FAULT APPLIED b-final-by-create-forgotten
+FAULT APPLIED b-final-by-create-forgotten
+FAIL __tests__/askWaiting.test.ts
+  ● rule 7: a final word stays, whatever the order › accepted by event, a pending reply and a pending read, in every order
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "joining"
+    Received: "waiting"
+
+      12 |       for (const order of orders([event(final), replied(req()), read(req())])) {
+      13 |         const done = run([ask, ...order]);
+    > 14 |         expect(done.state.phase).toBe(phase);
+         |                                  ^
+      15 |         expect(of(done.all, "join")).toHaveLength(joins);
+      16 |       }
+      17 |     },
+
+      at toBe (__tests__/askWaiting.test.ts:14:34)
+
+  ● rule 7: a final word stays, whatever the order › closed by event, a pending reply and a pending read, in every order
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "noCall"
+    Received: "waiting"
+
+      12 |       for (const order of orders([event(final), replied(req()), read(req())])) {
+      13 |         const done = run([ask, ...order]);
+    > 14 |         expect(done.state.phase).toBe(phase);
+         |                                  ^
+      15 |         expect(of(done.all, "join")).toHaveLength(joins);
+      16 |       }
+      17 |     },
+
+      at toBe (__tests__/askWaiting.test.ts:14:34)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 62 passed, 64 total
+Snapshots:   0 total
+Time:        1.865 s
+Ran all test suites matching __tests__/ask.

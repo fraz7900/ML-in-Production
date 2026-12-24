@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "5bc444f9c1a3bc653a2089e9f3027414fa6be116",
+  "base": "b6418822c63198aaed58799f26a9a1f6bba4fb89",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "2141d746-4d53-4187-a5a6-a31ab719ddf7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:11:22.636252+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on one MAJOR. T-041 S7 P3b, b6418822..5bc444f9 (264 changed lines), read and run at 3a3ff4c1: no BLOCKER, 1 MAJOR, 4 MINOR (F-T-041-2151 to 2155, all new). MAJOR 2151: after the join is sent, `joining` has no timer, and the text for P4 names only `connected` and the token's 403 as answers. A join that fails in any other way leaves the asker in `joining` for good, and each later 'Ask' is swallowed. The correction is small. Right: a final word stays in every order, the clock ends nothing, the length is not counted anew, one text for every ending, nothing in the state or effects tells shown from held. In 5000 random runs in which every join is answered nothing got stuck. Of 12 single faults of my own the tests notice 1 (2154).",
+    "findings": [
+      {
+        "id": "F-T-041-2151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 158,
+        "title": "`joining` has no way out when the join ends neither connected nor with a 403",
+        "evidence": "[missing context] `tryJoin` sends `join` and sets no timer. Only `joined` and `joinRefused` lead out by themselves, and the text of P3b defines them for P4: '`joined` means connected; `joinRefused` is the token's 403 before that.' Not covered: the token gets no answer or 503 four times (tokenProvider gives up after 10 s), the media connection fails, the call ends before the connection, the asker taps 'End call' on the call's screen before it, `joinPractice` answers `over`. After any of these every timer, `online`, `foreground` and a repeated event do nothing, and a new 'Ask' returns without an effect until `cancel` comes or the app restarts. A runtime built by the text to the letter was still in `joining` 200 s after everything was well again in 17 of 2500 runs; with an answer to every join, in none of 5000. Broken: plan 1.1, 'Every other ending: No practice call this time' never comes. Against MAJOR: a P4 that sends `joinRefused` for every failure works with today's code; but nothing says so, and a bad network at the join is an ordinary case.",
+        "test": "data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts, C (first and second); sim.ts mode `literal`, seed 266, logs/sim-literal.log. Fix: define the input as 'the join is over and was never connected, for whatever reason' (a name such as `joinOver`), say that each `join` gets exactly one of the two, and set a timer as a safety net that is longer than the token's 10 s and fits the 30 s of D-302. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2152",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 268,
+        "title": "`join` can go out twice for one request, and nothing tells the runtime to stop the first",
+        "evidence": "[missing context] Join sent, then `callSlot: ringing`, then `free`: a second `join` for the same request. The code takes for granted that the first did not happen, and a test wants it so (askWaiting.test.ts:94), but plan 10.4 says 'One join for each request' and the text 'joined once'. If the first is still asking for its token, two run beside each other. It was seen in 1 of 5000 runs, because the phone must turn busy during the join.",
+        "test": "probes/findings.probe.test.ts, C (third); sim.ts seed 1350. Either no second join, or a line for P4: a busy slot reported during a join means that the join was given up and stopped; `endCall` during a join stops it as well.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2153",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 324,
+        "title": "`online` and `foreground` are forgotten while a request hangs, so the read 'at once' comes up to 20 s later",
+        "evidence": "[ordinary mistake] The network goes away while a read is under way: it hangs for up to 10 s. `online` or `foreground` in that time does nothing, because `reading` is true, and nothing remembers it. Then the read fails and the next one waits the usual 10 s. Rule 5 wants a read at once at both. That is the normal case when the asker comes back to the app (question 16 a: 'if the asker comes back in time, the call starts'), and it takes up to 20 of the 30 seconds in which the call lives. The same for a POST that hangs (line 321: 2 to 8 s more) and for the cancel after leaving (askLeaving.ts:80).",
+        "test": "probes/findings.probe.test.ts, E (`online` and `foreground` while a read hangs); sim.ts seed 113. Fix: remember the word and send again as soon as the hanging one has failed; or P4 breaks off what hangs at `online` and `foreground` before it hands in the word, then as a line in the text. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2154",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askWaiting.test.ts",
+        "line": 54,
+        "title": "11 of 12 other faults in waiting and the yes leave the tests green",
+        "evidence": "[ordinary mistake] The most important: `foreground` reads nothing (the test sends `foreground` and `online` together, so one covers the other); a word about another request ends or joins this one; `joined` of another call ends the joining; the 10 s timer of a busy phone ends a join that has gone out; the ten fast reads are not counted from the start for the next request; the mark of a ring stays; a 503 to a read ends the waiting; 'No connection' stays after a good read; a final word already known is ignored when the request is found in the list. The code is right in all of them.",
+        "test": "data/t041-s7-p3-opus-r1/faults.cjs, names b-*, logs/b-*.log.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2155",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 24,
+        "title": "The list of what P4 must keep is not complete",
+        "evidence": "[missing context] Read as somebody who builds P4 without the inside, the three texts do not say: (1) every `post`, `readOne`, `readList` and `cancelRequest` gets exactly one answer, also after 'Cancel', and never a second one; (2) timers: one for each name, a new one replaces the old one, a late one may still come in and does no harm (stands only in the head of the file); (3) what a failure belongs to, since it carries no id (2163); (4) every join gets one end (2151); (5) which clock (2144); (6) the effects of one step go out in their order, and what waits for what (2162); (7) the result of a list in which the other person's request was found goes to the asked person's machine too, since this one only closes; (8) what sign-out does while the POST has no answer; (9) the place of question 16: the builder's brief, point 3, asks for the text to name it, and it does not. There is no input for leaving the app, so today the answer is (a), the request stays open.",
+        "test": "Read: the three texts, askMachine.ts, askLeaving.ts, s7-p3-brief.md point 3. Fix: one list, in the head of askMachine.ts and in the text of P3c.",
+        "decision": null
+      }
+    ]
+  }
+}

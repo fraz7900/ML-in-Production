@@ -1,0 +1,39 @@
+FAULT APPLIED a-first-sending-time-moves
+FAULT APPLIED a-first-sending-time-moves
+FAIL __tests__/askMachine.test.ts
+  ● rule 2: 503 › try again with an old key reads the list first, then posts the new key
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+      Array [
+        Object {
+    -     "type": "readList",
+    +     "body": Object {
+    +       "idempotencyKey": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +     "type": "post",
+        },
+      ]
+
+      47 |   it("try again with an old key reads the list first, then posts the new key", () => {
+      48 |     const tried = run([...twice, { type: "retry", key: KEY2, at: 61 }]);
+    > 49 |     expect(tried.effects).toEqual([{ type: "readList" }]);
+         |                           ^
+      50 |     expect(of(run([listed()], tried.state).effects, "post")[0]!.body.idempotencyKey).toBe(KEY2);
+      51 |     expect(run([listed(req())], tried.state).state.phase).toBe("waiting");
+      52 |   });
+
+      at Object.toEqual (__tests__/askMachine.test.ts:49:27)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 63 passed, 64 total
+Snapshots:   0 total
+Time:        1.751 s
+Ran all test suites matching __tests__/ask.

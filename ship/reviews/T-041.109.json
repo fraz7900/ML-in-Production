@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "3a3ff4c1b0c2b640cf4abb06b7e27edc58857465",
+  "base": "5bc444f9c1a3bc653a2089e9f3027414fa6be116",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "2141d746-4d53-4187-a5a6-a31ab719ddf7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-24T22:11:22.785479+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on one MAJOR. T-041 S7 P3c, 5bc444f9..3a3ff4c1 (352 changed lines): no BLOCKER, 1 MAJOR, 4 MINOR (F-T-041-2161 to 2165, all new). MAJOR 2161: ids that this run meets in a list, or while leaving, are not remembered, so the next tap can take another phone's request for its own: it cancels it, joins its call or ends its running call, although this phone has just shown it as 'already open'. That goes beyond the accepted limit in plan section 10, point 3. Right: 'Cancel' closes at once; the cancel is repeated with the promised pauses until it is answered; a request left behind was always settled in 5000 random runs, and a waiting tap was always sent; 'Cancel it' never ends a call; a block works in every phase. Of 17 single faults of my own the tests notice 2 (2165).",
+    "findings": [
+      {
+        "id": "F-T-041-2161",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 226,
+        "title": "A request this run has already met in a list is taken for the next tap's own: the other phone's call is ended",
+        "evidence": "[ordinary mistake] Only replies and events outside `leaving` go through `meet`. Not remembered are the requests of a list (`conflicted`, and `listed` when nothing or more than one fits) and everything that `onLeaving` hears. `before` therefore lacks them. Sequence: the asker's other phone has a request open; on this phone 'Ask' with the same choice gets 409, the list shows it, 'You already have an open request', 'Close'; 'Ask' again, the POST gets no answer, 'Cancel'; the list shows the other phone's request. Now this phone cancels it; if it has been accepted meanwhile, it sends `endCall` for the call that the other phone is in; if the asker waits instead of cancelling and the key gets old, it joins that call. Broken: rule 10, and plan 10.3, 'this run had not seen its id before the tap'. The accepted limit is only about an id that this phone had not met. The control, met by event, is left alone. In 5000 runs an id told to this run before the tap was wrongly ended 31, cancelled 4 and joined 3 times (the ids learned while leaving are among these). Second effect of the same cause: a call that this run has ended is ended again by the next tap if the first 'End' has not arrived, against 'ended once'.",
+        "test": "data/t041-s7-p3-opus-r1/probes/findings.probe.test.ts, A (four red, one control); sim.ts seeds 17, 1126, 3291. Fix: remember every id of every list, reply and event, also in `onLeaving`, and take `before` when the first POST of a tap goes out, not at the tap: a tap that waits for the old request otherwise lacks the id that is learned during the wait. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 277,
+        "title": "The waiting tap goes out in the same step as the 'End' of the old call and meets that call",
+        "evidence": "[ordinary mistake] The asker cancels, a yes crosses it, and a new 'Ask' is waiting: one step gives `endCall` and `post`. The server refuses a create with 409 `conflict` as long as the asker's old call is accepted, and `End` waits for locks while the create is first judged by a plain read. Then the list is read and the asker sees 'This isn't possible right now. You may be in a call on another device.', which is not true. Rule 9: a new 'Ask' waits until the old one is settled, 'otherwise it would meet A's own open request'; and 'a 503 to that End means done' speaks of an answer, for which the machine has no input. In my model, where the two requests take equally long at random, one step or the time until the answer led to a create beside an unanswered `End` 334 times in 5000 runs. MINOR: it needs a crossing yes and a quick new tap, and a second try works.",
+        "test": "probes/findings.probe.test.ts, B; sim.ts seed 17. Fix: `leaving` stays until `End` has any answer (200, 503 or none after 10 s), which needs one more input. Best together with 2161 and before P4, because it changes the inputs. The order at the real server was read, not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2163",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askLeaving.ts",
+        "line": 115,
+        "title": "A failure carries no id, so a late one is counted for the wrong request; once it reads a request without an id",
+        "evidence": "[ordinary mistake] `cancel` is under way, the event `closed` settles the old request, a new tap is sent and cancelled before its reply: the 409 of the first cancel then gives `readOne` with `requestId` null (`leaving.id!`). `practiceApi.one` refuses that with an exception. If the runtime hands it in as a failure, the machine recovers; if not, the request left behind stays busy until the reply to the POST comes. In the same way a late failure of an old read or cancel speeds up or settles the new one. It needs three acts within one round trip.",
+        "test": "probes/findings.probe.test.ts, E (first). Fix: an id in the failures of `read` and `cancel`, compared as in the replies. Not tried.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2164",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askLeaving.ts",
+        "line": 41,
+        "title": "A tap that waits for the old request says 'Sending your request…' while there is no network",
+        "evidence": "[ordinary mistake] Without a network the cancel of the old request fails again and again. The new tap stands in `sending` with `offline: false`, for as long as the network is away when the id is known, else for up to 120 s. Plan 1.1 wants 'No connection. Trying again.' there. Nothing is sent and nothing is lost, and 'Cancel' works.",
+        "test": "probes/findings.probe.test.ts, E (second); sim.ts seed 57 shows such a wait. Fix: set `offline` from the failures and replies of the leaving part too.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askLeaving.test.ts",
+        "line": 72,
+        "title": "15 of 17 other faults in leaving and conflicts leave the tests green",
+        "evidence": "[ordinary mistake] The most important: 'Close' at 'not sent' does not look for the request; leaving with a POST that then gets 503 or an unreadable success settles without a look at the list; a 429 to the cancel counts as done; a request still `pending` after the 409 is forgotten; a second cancel goes out at `online` while one is under way; a 404 to the cancel or the read is repeated for ever; the failed list is never given up; any request to me, also of a third person, counts as the crossing one. The test for a refused POST looks only at the number of effects, for 429 alone. The code is right in all of them, apart from the 429 in 2141.",
+        "test": "data/t041-s7-p3-opus-r1/faults.cjs, names c-*, logs/c-*.log.",
+        "decision": null
+      }
+    ]
+  }
+}
