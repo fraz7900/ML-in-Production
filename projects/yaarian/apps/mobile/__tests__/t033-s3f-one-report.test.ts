@@ -54,10 +54,13 @@ function world(client?: ApiClient) {
   const outbox = safetyOutboxFor(scope)!;
   const panel = (context: "chat" | "profile" = "chat", messageId?: string) => {
     const target = { accountId: SAM, context, ...(messageId === undefined ? {} : { messageId: messageId as MessageId }) };
-    const mounted = mountShimmed(SafetyPanel, { api, target, name: "Sam", outbox, onBlocked: jest.fn() });
+    const props = { api, target, name: "Sam", outbox, onBlocked: jest.fn() };
+    const mounted = mountShimmed(SafetyPanel, props);
     const render = () => mounted.render();
     const send = () => byLabel(render(), "Send report", "Sending…");
     return {
+      /** ChatScreen hands over another target when another message is picked. */
+      pickMessage: (id: string) => void (props.target = { ...target, messageId: id as MessageId }),
       render,
       send,
       report: (category = "Harassment") => {
@@ -82,7 +85,8 @@ function world(client?: ApiClient) {
     await flush();
   };
   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
-  return { scope, outbox, sent, panel, box, boxText, more, fail, succeed, held };
+  const keep = (category: "harassment" | "hate") => outbox.keep({ kind: "report", report: { targetAccountId: SAM, context: "chat", category } }, "Sam");
+  return { scope, outbox, sent, panel, box, boxText, more, keep, fail, succeed, held };
 }
 
 test("chat, then profile: while a report is on its way every button says Sending… and sends nothing; a Block goes", async () => {
@@ -201,4 +205,66 @@ test("sign-out during a report: nothing is held, and the next session's button i
   const next = world().panel();
   press(next.render(), "Report");
   expect(next.send()!.props.label).toBe("Send report");
+});
+
+test("861 a Block on its way in the box does not grey out Try again for a report", async () => {
+  const w = world();
+  w.keep("harassment");
+  w.keep("hate");
+  w.outbox.keep({ kind: "block", accountId: SAM }, "Sam");
+  press(w.box(), "Try again"); // the Block and the newest report
+  await w.succeed(1); // the report arrives, the Block hangs
+  expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(false);
+  press(w.box(), "Try again");
+  expect(w.sent[2]!.input).toMatchObject({ category: "harassment" });
+  expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(true); // now both are on their way
+});
+
+test.each(["reason", "message"])("862 another %s picked while sending: the thanks leaves the form open", async (changed) => {
+  const w = world();
+  const chat = w.panel("chat", "msg_AAAAAAAAAAAAAAAAAAAAAA");
+  chat.report();
+  if (changed === "reason") press(chat.render(), "Hate");
+  else chat.pickMessage("msg_BBBBBBBBBBBBBBBBBBBBBB");
+  chat.render();
+  await w.succeed(0);
+  expect(chat.lines()).toEqual([null, THANKS]);
+  expect(chat.send()!.props).toMatchObject({ label: "Send report", disabled: false });
+});
+
+// The shim reads anew at every render, so only this sees that the screens are told (in the app they would stay grey).
+test("863 the screens are told that the place is taken, and that it is free again", async () => {
+  const w = world();
+  const told: boolean[] = [];
+  w.outbox.subscribe(() => told.push(w.outbox.getReportOnWay()));
+  w.panel().report();
+  expect(told.at(-1)).toBe(true);
+  await w.succeed(0);
+  expect(told.at(-1)).toBe(false);
+});
+
+test("864 a report closed in the box does not come back after Back, also if the panel says it", async () => {
+  const w = world();
+  const chat = w.panel();
+  chat.report("Harassment");
+  await w.fail(0);
+  chat.report("Hate"); // the first failure goes to the box
+  await w.succeed(1);
+  chat.report("Harassment");
+  await w.fail(2); // now the line and the box both say it
+  press(w.box(), "Close");
+  chat.leave();
+  expect(w.held()).toEqual([]);
+});
+
+test("865 a report whose retry was refused goes behind the others", async () => {
+  const w = world();
+  w.keep("harassment");
+  w.keep("hate");
+  for (const index of [0, 1, 2]) {
+    press(w.box(), "Try again");
+    await w.fail(index);
+  }
+  expect(w.sent.map((item) => (item.input as { category: string }).category)).toEqual(["hate", "harassment", "hate"]);
+  expect(w.held()).toHaveLength(2);
 });
