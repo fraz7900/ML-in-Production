@@ -6201,3 +6201,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - On an ended call, a late proof that the block is stored takes the doubt and the Block button away without a word, written or spoken (as after a success at once).
 - Correction to D-472: a clear refusal (400, 404, 429) is shown with its own words only where the panel sends the block itself. Chat and profile send it through the call controller, which knows only "worked" or "failed", so there the app says that it does not know. That is the safe side; the texts say so. It changes with the screens, if at all.
+
+## D-474 (2026-12-24, 14:28 EST): user, relayed by the operator session: GitHub's checks wait for the student benefit (changes 1a of D-457)
+
+- The user's words, typed to the operator's session about 13:20 EST: "tell the orchestrator that my student thing would done in 48 hours", so about the afternoon of Dec 26. The operator had advised to wait with buying GitHub Pro. The user has not said that Pro was bought.
+- Until then no checks are expected and no pull request is opened; P1 (8f278eb6) and P2 (5406ee07) stay ready. The benefit alone may not lift the block: GitHub's message named a failed payment or the spending limit. After it is active: look for a failed payment, the used minutes and the budget for Actions; then one small try before the big groups.
+- I do not ask about question 1 again before the afternoon of Dec 26.
