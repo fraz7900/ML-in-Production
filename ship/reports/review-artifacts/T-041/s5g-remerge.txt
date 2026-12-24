@@ -1,0 +1,95 @@
+=== ada85256 f96cd1d4 5406ee07 merge: T-041 S5g join group P2 into the server line with account closing and S5c3
+
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/README.md
+index fd8cb7ce..cb84fd3a 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -113,13 +113,9 @@ Staging and production refuse to start with the flag on until a logged test with
+ 
+ ### A call that may not go on ends
+ 
+-<<<<<<< f96cd1d4 (test(yaarian): T-041 S5c3f the small open server points (F-T-041-1461, 1462, 1581, 1582, 1601, 1602, 1621 to 1624, 1681))
+-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So within about 3 seconds after an operator writes such a change by SQL, the calls end; the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. One pass ends at most 25 calls, so many calls take longer: 500 about a minute. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A block does not wait for the repair itself: it is stored at once, and the call ends by this loop. It does wait when another request for the same call, such as a token request or a hang-up, already waits for the row. Measured with a token request waiting while each LiveKit answer took 1.6 s: the block was stored after about 4.9 s and answered after about 9.7 s, because it then ends the call itself and waits for the room to close; with 1.9 s answers, after about 5.7 s and 11.4 s. While passes fail, `call_must_end_failed` is logged at most once a minute.
++Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call, such as a token request or a hang-up, already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). Measured with a token request waiting while each LiveKit answer took 1.6 s: the block was stored after about 4.9 s and answered after about 9.7 s, because it then ends the call itself and waits for the room to close; with 1.9 s answers, after about 5.7 s and 11.4 s. The call then ends by this loop. While passes fail, `call_must_end_failed` is logged at most once a minute.
+ 
+ A held call row costs the pass that meets it the whole wait for its lock: each adds about 0.25 s, and the calls behind it in the list wait that long too.
+-=======
+-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). The call then ends by this loop. While passes fail, `call_must_end_failed` is logged at most once a minute.
+->>>>>>> 5406ee07 (test(yaarian): T-041 S5 a block that comes first skips a held call row (group P2))
+ 
+ ### What token expiry does not guarantee
+ 
+diff --git a/projects/yaarian/services/backend/src/calls-end-races.test.ts b/projects/yaarian/services/backend/src/calls-end-races.test.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/calls-end-races.test.ts
+index a08d14e4..dbf74a79 100644
+--- a/projects/yaarian/services/backend/src/calls-end-races.test.ts
++++ b/projects/yaarian/services/backend/src/calls-end-races.test.ts
+@@ -178,7 +178,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     }, pass);
+   });
+ 
+-<<<<<<< f96cd1d4 (test(yaarian): T-041 S5c3f the small open server points (F-T-041-1461, 1462, 1581, 1582, 1601, 1602, 1621 to 1624, 1681))
+   // S5c3: the closing of the caller's account beside each writer. In a third of the rounds the writer starts first, in a
+   // third the closing, and in a third both at once. A row the writer holds is left to the loop.
+   let close: () => Promise<number> = async () => 0;
+@@ -276,7 +275,8 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     await cleaning;
+     expect(await stored(call.id)).toEqual({ state: "ended", rooms: 0 });
+     await toldOnce(call);
+-=======
++  });
++
+   // Until `count` sessions wait for `pid`, directly or behind one another.
+   const queued = (pid: number, count: number) => expect.poll(async () => (await pool.query<{ n: number }>(`WITH RECURSIVE queue(pid)
+     AS (VALUES ($1::int) UNION SELECT a.pid FROM pg_stat_activity a, queue q WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+@@ -323,6 +323,5 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     expect(lengthened).toBeGreaterThan(0);
+     expect((await pool.query("SELECT end_kind FROM calls WHERE id = $1", [call.id])).rows[0]).toEqual({ end_kind: endKind });
+     await endedOnce([call]);
+->>>>>>> 5406ee07 (test(yaarian): T-041 S5 a block that comes first skips a held call row (group P2))
+   });
+ });
+diff --git a/projects/yaarian/services/backend/src/calls-held-row.test.ts b/projects/yaarian/services/backend/src/calls-held-row.test.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/calls-held-row.test.ts
+index 39741c1a..f1d85013 100644
+--- a/projects/yaarian/services/backend/src/calls-held-row.test.ts
++++ b/projects/yaarian/services/backend/src/calls-held-row.test.ts
+@@ -158,11 +158,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     await expect.poll(() => sent(call, seen).slice(1).sort()).toEqual(both(call).map((id) => [type, id]));
+   });
+ 
+-<<<<<<< f96cd1d4 (test(yaarian): T-041 S5c3f the small open server points (F-T-041-1461, 1462, 1581, 1582, 1601, 1602, 1621 to 1624, 1681))
+   // S5b (the token and the accept refuse a blocked pair without the loop) is merged in.
+-=======
+-  // S5b (the token and the accept refuse a blocked pair without the loop) is in this branch.
+->>>>>>> 5406ee07 (test(yaarian): T-041 S5 a block that comes first skips a held call row (group P2))
+   const S5B_MERGED = true;
+   it.skipIf(!S5B_MERGED)("[needs S5b] after the block the token is refused while the row is held, and so is the accept", async () => {
+     const [live, ring] = [await people.friendCall("accepted"), await people.friendCall("ringing")];
+@@ -299,7 +295,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect(livekit.asked).toEqual([]);
+   });
+ 
+-<<<<<<< f96cd1d4 (test(yaarian): T-041 S5c3f the small open server points (F-T-041-1461, 1462, 1581, 1582, 1601, 1602, 1621 to 1624, 1681))
+   // F-T-041-1343: a pass that had to wait for the row still has its whole time once it holds it.
+   it("counts the 4 s from the moment the row is taken, not from the wait for it", async () => {
+     const call = await seeded();
+@@ -323,7 +318,8 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     }
+     expect(livekit.asked).toEqual(["RemoveParticipant", "RemoveParticipant", "DeleteRoom", "ListRooms"]);
+     expect(await record(call.id)).toBeUndefined();
+-=======
++  });
++
+   // A pool whose reply "the row is yours" arrives 600 ms late: the row is held, and the server does not know it yet.
+   const slow = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
+   const lateReply = () => ({ query: suite.pool.query.bind(suite.pool), connect: async () => {
+@@ -379,7 +375,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     await suite.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp()");
+     await signedAt(3_499);
+     expect(livekit.asked.length).toBeGreaterThan(0);
+->>>>>>> 5406ee07 (test(yaarian): T-041 S5 a block that comes first skips a held call row (group P2))
+   });
+ 
+   it("a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails", async () => {

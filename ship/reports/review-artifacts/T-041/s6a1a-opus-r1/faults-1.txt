@@ -1,0 +1,6 @@
+timed-bar-ignored            GREEN 32 passed (32) 
+five-count-held              GREEN 32 passed (32) 
+own-open-overdue             red   1 failed | 31 passed (32) src/talk/facts.test.ts > the facts in the database (requires compose) > counts a visible open request of the other person, not a held or an overdue one
+asked-status-forgotten       GREEN 32 passed (32) 
+line-block-turned            red   1 failed | 31 passed (32) src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: A blocked B's old, closed account
+good-wrong-quiet             red   9 failed | 23 passed (32) src/talk/facts.test.ts > the facts in the database (requires compose) > shows the request of a stranger to a stranger with nothing in the way | src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B has quiet hours

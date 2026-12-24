@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3a834cb934ef30b1a408f58f6256b0ea20484ff7",
+  "base": "0efef14e11337a2eabac103928d1b3a7445622bb",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "2c8a7de2-4a22-4c0e-9c39-d9cec3b6b9a8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts"
+  ],
+  "written_at": "2026-12-24T17:43:39.533950+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Object 0efef14e..3a834cb9. No defect found in the code: in 500 random combinations with real rows the reply depends only on whether the asker sees the profile (rule text of 0efef14e) and on its language; the statement gives one row, its counts are right at the edges, and its cost is small. The moved profile rule gives the same answer and the same discovery plan. A forgotten fact does not compile. Three MINOR findings, all about the slice's own tests: 16 of my 25 deliberate faults in facts.ts leave facts.test.ts green. The missing cases are written in data/t041-s6a1a-opus-r1/missing.probe.ts: green on the real code, and each of the 16 faults turns it red.",
+    "findings": [
+      {
+        "id": "F-T-041-1901",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 108,
+        "title": "The limits are tested only in their simplest form: held, overdue and ended requests in the five, and the withdrawn endings in the daily counts, can go wrong unnoticed",
+        "evidence": "[ordinary mistake] The code is right (facts.ts:89 and 117); the tests do not hold it. Four faults in memory leave all 32 tests green: the five open ones also count held requests (five-count-held), overdue ones (five-count-overdue) or ended ones (five-count-ended); the 24-hour counts leave out every withdrawn_* ending (day-count-skips-withdrawn). The last one is the mutant that design section 12 test 6 names ('one ending left out'); the tests use only cancelled, expired, declined and accepted. The brief, point 4, says 'open visible' for the five. With 'NOT held' lost, held requests, which the person asked never sees, would keep later askers out. A related fault survives too: the other person's overdue request still counts as a conflict (asked-by-them-overdue).",
+        "test": "data/t041-s6a1a-opus-r1/missing.probe.ts: 'five open visible ones', 'every ending without a call counts', 'the other person's overdue request is no conflict'; faults in faults.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 76,
+        "title": "No test for a bar with an end or for the other kind, for a sign-in that has run out or an account that is not active, or for the minute of quiet hours",
+        "evidence": "[ordinary mistake] The code is right (facts.ts:78-79, 92 and 96-97). Six faults in memory leave all 32 tests green: a bar never ends (bar-never-ends); a bar with an end is ignored (timed-bar-ignored); a bar from 'open' calls also bars from practice calls (bar-of-any-kind); the asker's sign-in never runs out (session-never-ends); a suspended asker counts as signed in (inactive-asker-signed-in); quiet hours go by the hour only (quiet-hours-minute). The helper bar(who, until) has the parameter for an end, but no test uses it. The sign-in check matters most from S6a1b on, because this statement is then the only check after the last wait.",
+        "test": "data/t041-s6a1a-opus-r1/missing.probe.ts: 'a bar with an end counts until then', 'a sign-in that has run out', 'quiet hours go by the minute'; faults in faults.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/facts.test.ts",
+        "line": 140,
+        "title": "With real rows the log word of a refusal is not checked, so a block, a suspension or a missing adult declaration can be lost from the statement unnoticed",
+        "evidence": "[ordinary mistake] The reply stays right, because otherReachable covers the same causes for the other person. Only the log word shows the difference, and lines 140 and 143 compare kind and code only (toMatchObject). Five faults in memory leave all 32 tests green: the plain block left out of blockedEitherWay (blocks-forgotten), the line block left out (line-block-forgotten), the asked person's status (asked-status-forgotten), the asked person's adult declaration (asked-adult-forgotten), and the asker's own one (asker-adult-forgotten; here the reply would change too, because no other fact covers it). The brief, point 5, wants the log code to name the first real reason and every row of the table as a case with real rows; the pair test does check the log word, but only with made-up facts. A column of logCode in the VISIBLE table is enough.",
+        "test": "data/t041-s6a1a-opus-r1/missing.probe.ts: 'the log names the real reason'; faults in faults.json",
+        "decision": null
+      }
+    ]
+  }
+}

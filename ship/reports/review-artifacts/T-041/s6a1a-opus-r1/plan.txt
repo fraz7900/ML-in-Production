@@ -1,0 +1,268 @@
+CTE Scan on t  (cost=270.93..304.24 rows=1 width=132) (actual time=0.475..0.482 rows=1 loops=1)
+  Buffers: shared hit=141
+  CTE t
+    ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1)
+  CTE people
+    ->  Bitmap Heap Scan on accounts  (cost=8.59..16.04 rows=2 width=288) (actual time=0.014..0.017 rows=2 loops=1)
+          Recheck Cond: (id = ANY ('{acct_c4ca4238a0b923820dcc509a6f75849b,acct_ea1818cbe59c23b20f1a10a8aa083a82}'::text[]))
+          Heap Blocks: exact=2
+          Buffers: shared hit=6
+          ->  Bitmap Index Scan on accounts_pkey  (cost=0.00..8.59 rows=2 width=0) (actual time=0.011..0.011 rows=2 loops=1)
+                Index Cond: (id = ANY ('{acct_c4ca4238a0b923820dcc509a6f75849b,acct_ea1818cbe59c23b20f1a10a8aa083a82}'::text[]))
+                Buffers: shared hit=4
+  CTE me
+    ->  CTE Scan on people  (cost=0.00..0.04 rows=1 width=364) (actual time=0.016..0.019 rows=1 loops=1)
+          Filter: (id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+          Rows Removed by Filter: 1
+          Buffers: shared hit=6
+  CTE them
+    ->  CTE Scan on people people_1  (cost=0.00..0.04 rows=1 width=364) (actual time=0.000..0.001 rows=1 loops=1)
+          Filter: (id = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)
+          Rows Removed by Filter: 1
+  CTE sent
+    ->  Nested Loop  (cost=8.76..44.47 rows=1 width=46) (actual time=0.016..0.029 rows=10 loops=1)
+          Buffers: shared hit=15
+          InitPlan 5 (returns $4)
+            ->  CTE Scan on me  (cost=0.00..0.02 rows=1 width=16) (actual time=0.000..0.000 rows=1 loops=1)
+          ->  CTE Scan on t t_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1)
+          ->  Nested Loop  (cost=8.74..44.40 rows=3 width=54) (actual time=0.014..0.026 rows=10 loops=1)
+                Buffers: shared hit=15
+                ->  Bitmap Heap Scan on accounts accounts_1  (cost=8.45..19.45 rows=3 width=38) (actual time=0.002..0.002 rows=1 loops=1)
+                      Recheck Cond: ((id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (line_id = $4))
+                      Heap Blocks: exact=1
+                      Buffers: shared hit=3
+                      ->  BitmapOr  (cost=8.45..8.45 rows=3 width=0) (actual time=0.001..0.002 rows=0 loops=1)
+                            Buffers: shared hit=2
+                            ->  Bitmap Index Scan on accounts_pkey  (cost=0.00..4.29 rows=1 width=0) (actual time=0.001..0.001 rows=1 loops=1)
+                                  Index Cond: (id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                                  Buffers: shared hit=2
+                            ->  Bitmap Index Scan on accounts_by_line  (cost=0.00..4.15 rows=2 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                                  Index Cond: (line_id = $4)
+                ->  Index Scan using talk_requests_by_requester on talk_requests r  (cost=0.29..8.31 rows=1 width=92) (actual time=0.011..0.022 rows=10 loops=1)
+                      Index Cond: ((requester = accounts_1.id) AND (created_at > (t_1.now - '24:00:00'::interval)))
+                      Buffers: shared hit=12
+  InitPlan 7 (returns $8)
+    ->  Index Scan using talk_requests_requester_key_key on talk_requests  (cost=0.41..8.43 rows=1 width=38) (actual time=0.057..0.057 rows=0 loops=1)
+          Index Cond: ((requester = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) AND (idempotency_key = '342bdd74-5376-4967-9b64-9d368972324e'::text))
+          Buffers: shared hit=3
+  InitPlan 8 (returns $9)
+    ->  Index Scan using talk_requests_requester_key_key on talk_requests talk_requests_1  (cost=0.41..8.44 rows=1 width=0) (actual time=0.005..0.005 rows=0 loops=1)
+          Index Cond: ((requester = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) AND (idempotency_key = '342bdd74-5376-4967-9b64-9d368972324e'::text))
+          Filter: ((recipient = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) AND (kind = 'practice'::text) AND (language = 'en'::text) AND (prompt_id = 'practice_short'::text))
+          Buffers: shared hit=3
+  InitPlan 10 (returns $11)
+    ->  Seq Scan on call_kind_switches  (cost=0.00..1.02 rows=1 width=1) (actual time=0.003..0.003 rows=1 loops=1)
+          Filter: (kind = 'practice'::text)
+          Rows Removed by Filter: 1
+          Buffers: shared hit=1
+  InitPlan 11 (returns $12)
+    ->  Nested Loop  (cost=0.00..0.03 rows=1 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+          Join Filter: ((call_kind_restrictions.restricted_until IS NULL) OR (call_kind_restrictions.restricted_until > t_2.now))
+          ->  Seq Scan on call_kind_restrictions  (cost=0.00..0.00 rows=1 width=8) (actual time=0.003..0.004 rows=0 loops=1)
+                Filter: ((account_id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) AND (kind = 'practice'::text))
+          ->  CTE Scan on t t_2  (cost=0.00..0.02 rows=1 width=8) (never executed)
+  InitPlan 12 (returns $13)
+    ->  Nested Loop  (cost=0.00..0.03 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+          Join Filter: ((call_kind_restrictions_1.restricted_until IS NULL) OR (call_kind_restrictions_1.restricted_until > t_3.now))
+          ->  Seq Scan on call_kind_restrictions call_kind_restrictions_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=1)
+                Filter: ((account_id = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) AND (kind = 'practice'::text))
+          ->  CTE Scan on t t_3  (cost=0.00..0.02 rows=1 width=8) (never executed)
+  InitPlan 13 (returns $14)
+    ->  CTE Scan on me me_2  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.004 rows=1 loops=1)
+          Buffers: shared hit=1
+  InitPlan 14 (returns $15)
+    ->  CTE Scan on them  (cost=0.00..0.02 rows=1 width=1) (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 15 (returns $16)
+    ->  CTE Scan on me me_3  (cost=0.00..0.03 rows=1 width=1) (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 16 (returns $17)
+    ->  CTE Scan on them them_1  (cost=0.00..0.03 rows=1 width=1) (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 17 (returns $18)
+    ->  CTE Scan on me me_4  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.000 rows=1 loops=1)
+  InitPlan 18 (returns $19)
+    ->  CTE Scan on them them_2  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.000 rows=1 loops=1)
+  InitPlan 19 (returns $20)
+    ->  CTE Scan on me me_5  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.000 rows=1 loops=1)
+  InitPlan 20 (returns $21)
+    ->  CTE Scan on them them_3  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.000 rows=1 loops=1)
+  InitPlan 21 (returns $22)
+    ->  Bitmap Heap Scan on blocks  (cost=8.57..14.34 rows=1 width=0) (actual time=0.006..0.007 rows=0 loops=1)
+          Recheck Cond: ((target = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) OR (target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text))
+          Filter: (((blocker = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) AND (target = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)) OR ((blocker = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) AND (target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+          Buffers: shared hit=4
+          ->  BitmapOr  (cost=8.57..8.57 rows=2 width=0) (actual time=0.006..0.006 rows=0 loops=1)
+                Buffers: shared hit=4
+                ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..4.28 rows=1 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+                      Index Cond: (target = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)
+                      Buffers: shared hit=2
+                ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..4.28 rows=1 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                      Index Cond: (target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                      Buffers: shared hit=2
+  InitPlan 32 (returns $37)
+    ->  Nested Loop Anti Join  (cost=38.60..60.74 rows=1 width=0) (actual time=0.037..0.039 rows=1 loops=1)
+          Join Filter: (((blocks_1.blocker = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) AND (blocks_1.target = accounts_2.id)) OR ((blocks_1.blocker = accounts_2.id) AND (blocks_1.target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+          Rows Removed by Join Filter: 1
+          Buffers: shared hit=14
+          ->  Index Scan using accounts_pkey on accounts accounts_2  (cost=30.03..46.37 rows=1 width=38) (actual time=0.030..0.031 rows=1 loops=1)
+                Index Cond: (id = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)
+                Filter: (declared_adult AND profile_set AND (status = 'active'::text) AND ((NOT (hashed SubPlan 25)) OR (hashed SubPlan 26) OR (hashed SubPlan 27)) AND ((SubPlan 28) OR (hashed SubPlan 30) OR (hashed SubPlan 31)))
+                Buffers: shared hit=9
+                SubPlan 25
+                  ->  Nested Loop  (cost=10.18..29.72 rows=1 width=32) (actual time=0.006..0.006 rows=0 loops=1)
+                        Buffers: shared hit=3
+                        ->  Nested Loop  (cost=4.44..19.93 rows=1 width=38) (actual time=0.006..0.006 rows=0 loops=1)
+                              Buffers: shared hit=3
+                              ->  Index Scan using accounts_pkey on accounts mine_1  (cost=0.29..8.30 rows=1 width=16) (actual time=0.005..0.005 rows=1 loops=1)
+                                    Index Cond: (id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                                    Buffers: shared hit=3
+                              ->  Bitmap Heap Scan on accounts old_1  (cost=4.16..11.62 rows=1 width=54) (actual time=0.000..0.000 rows=0 loops=1)
+                                    Recheck Cond: (line_id = mine_1.line_id)
+                                    Filter: (status = 'closed'::text)
+                                    ->  Bitmap Index Scan on accounts_by_line  (cost=0.00..4.15 rows=2 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                                          Index Cond: (line_id = mine_1.line_id)
+                        ->  Bitmap Heap Scan on blocks b_1  (cost=5.74..9.77 rows=2 width=76) (never executed)
+                              Recheck Cond: ((blocker = old_1.id) OR (target = old_1.id))
+                              ->  BitmapOr  (cost=5.74..5.74 rows=2 width=0) (never executed)
+                                    ->  Bitmap Index Scan on blocks_pkey  (cost=0.00..3.11 rows=1 width=0) (never executed)
+                                          Index Cond: (blocker = old_1.id)
+                                    ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..2.64 rows=1 width=0) (never executed)
+                                          Index Cond: (target = old_1.id)
+                SubPlan 26
+                  ->  Seq Scan on friendships f_1  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                        Filter: ((removed_at IS NULL) AND ((account_a = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (account_b = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+                SubPlan 27
+                  ->  Seq Scan on friend_requests p_1  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                        Filter: ((NOT held) AND (status = 'pending'::text) AND (expires_at > statement_timestamp()) AND ((sender = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (recipient = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+                SubPlan 28
+                  ->  Index Scan using sessions_by_account on sessions s_1  (cost=0.29..8.31 rows=1 width=0) (actual time=0.012..0.012 rows=1 loops=1)
+                        Index Cond: (account_id = accounts_2.id)
+                        Filter: (expires_at > statement_timestamp())
+                        Buffers: shared hit=3
+                SubPlan 30
+                  ->  Seq Scan on friendships f_2  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                        Filter: ((removed_at IS NULL) AND ((account_a = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (account_b = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+                SubPlan 31
+                  ->  Seq Scan on friend_requests p_2  (cost=0.00..0.00 rows=1 width=32) (never executed)
+                        Filter: ((status = 'pending'::text) AND (expires_at > statement_timestamp()) AND ((sender = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (recipient = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+          ->  Bitmap Heap Scan on blocks blocks_1  (cost=8.57..14.33 rows=2 width=76) (actual time=0.006..0.006 rows=1 loops=1)
+                Recheck Cond: ((blocker = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text))
+                Heap Blocks: exact=1
+                Buffers: shared hit=5
+                ->  BitmapOr  (cost=8.57..8.57 rows=2 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+                      Buffers: shared hit=4
+                      ->  Bitmap Index Scan on blocks_pkey  (cost=0.00..4.28 rows=1 width=0) (actual time=0.003..0.003 rows=1 loops=1)
+                            Index Cond: (blocker = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                            Buffers: shared hit=2
+                      ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..4.28 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=1)
+                            Index Cond: (target = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                            Buffers: shared hit=2
+  InitPlan 33 (returns $38)
+    ->  Seq Scan on calls  (cost=0.00..57.50 rows=2 width=0) (actual time=0.114..0.114 rows=0 loops=1)
+          Filter: ((state = ANY ('{ringing,accepted}'::text[])) AND (('acct_c4ca4238a0b923820dcc509a6f75849b'::text = caller) OR ('acct_c4ca4238a0b923820dcc509a6f75849b'::text = callee)))
+          Rows Removed by Filter: 1000
+          Buffers: shared hit=40
+  InitPlan 34 (returns $39)
+    ->  Seq Scan on calls calls_1  (cost=0.00..57.50 rows=2 width=0) (actual time=0.067..0.067 rows=0 loops=1)
+          Filter: ((state = ANY ('{ringing,accepted}'::text[])) AND (('acct_ea1818cbe59c23b20f1a10a8aa083a82'::text = caller) OR ('acct_ea1818cbe59c23b20f1a10a8aa083a82'::text = callee)))
+          Rows Removed by Filter: 1000
+          Buffers: shared hit=40
+  InitPlan 37 (returns $42)
+    ->  Aggregate  (cost=0.02..0.04 rows=1 width=4) (actual time=0.034..0.034 rows=1 loops=1)
+          Buffers: shared hit=15
+          ->  CTE Scan on sent  (cost=0.00..0.02 rows=1 width=0) (actual time=0.017..0.031 rows=10 loops=1)
+                Buffers: shared hit=15
+  InitPlan 38 (returns $43)
+    ->  Aggregate  (cost=0.03..0.04 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=1)
+          ->  CTE Scan on sent sent_1  (cost=0.00..0.03 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=1)
+                Filter: ((status <> 'accepted'::text) AND (recipient = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text))
+                Rows Removed by Filter: 10
+  InitPlan 40 (returns $45)
+    ->  CTE Scan on them them_4  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.000 rows=1 loops=1)
+  InitPlan 41 (returns $46)
+    ->  CTE Scan on them them_5  (cost=0.00..0.02 rows=1 width=32) (actual time=0.000..0.000 rows=1 loops=1)
+  SubPlan 9
+    ->  Nested Loop  (cost=0.29..8.34 rows=1 width=0) (actual time=0.029..0.029 rows=1 loops=1)
+          Join Filter: (s.account_id = me_1.id)
+          Buffers: shared hit=8
+          ->  Index Scan using sessions_pkey on sessions s  (cost=0.29..8.30 rows=1 width=38) (actual time=0.011..0.011 rows=1 loops=1)
+                Index Cond: (token_hash = '8ddf878039b70767c4a5bcf4f0c4f65e'::text)
+                Filter: (expires_at > t.now)
+                Buffers: shared hit=3
+          ->  CTE Scan on me me_1  (cost=0.00..0.02 rows=1 width=32) (actual time=0.017..0.017 rows=1 loops=1)
+                Filter: (status = 'active'::text)
+                Buffers: shared hit=5
+  SubPlan 22
+    ->  Nested Loop  (cost=10.18..29.72 rows=1 width=32) (actual time=0.007..0.008 rows=0 loops=1)
+          Buffers: shared hit=3
+          ->  Nested Loop  (cost=4.44..19.93 rows=1 width=38) (actual time=0.007..0.007 rows=0 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using accounts_pkey on accounts mine  (cost=0.29..8.30 rows=1 width=16) (actual time=0.005..0.005 rows=1 loops=1)
+                      Index Cond: (id = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+                      Buffers: shared hit=3
+                ->  Bitmap Heap Scan on accounts old  (cost=4.16..11.62 rows=1 width=54) (actual time=0.001..0.001 rows=0 loops=1)
+                      Recheck Cond: (line_id = mine.line_id)
+                      Filter: (status = 'closed'::text)
+                      ->  Bitmap Index Scan on accounts_by_line  (cost=0.00..4.15 rows=2 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                            Index Cond: (line_id = mine.line_id)
+          ->  Bitmap Heap Scan on blocks b  (cost=5.74..9.77 rows=2 width=76) (never executed)
+                Recheck Cond: ((blocker = old.id) OR (target = old.id))
+                ->  BitmapOr  (cost=5.74..5.74 rows=2 width=0) (never executed)
+                      ->  Bitmap Index Scan on blocks_pkey  (cost=0.00..3.11 rows=1 width=0) (never executed)
+                            Index Cond: (blocker = old.id)
+                      ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..2.64 rows=1 width=0) (never executed)
+                            Index Cond: (target = old.id)
+  SubPlan 23
+    ->  Seq Scan on friendships f  (cost=0.00..0.00 rows=1 width=32) (never executed)
+          Filter: ((removed_at IS NULL) AND ((account_a = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (account_b = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+  SubPlan 24
+    ->  Seq Scan on friend_requests p  (cost=0.00..0.00 rows=1 width=32) (never executed)
+          Filter: ((NOT held) AND (status = 'pending'::text) AND (expires_at > statement_timestamp()) AND ((sender = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text) OR (recipient = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)))
+  SubPlan 35
+    ->  Index Scan using pending_talk_request_requester on talk_requests talk_requests_2  (cost=0.28..8.30 rows=1 width=0) (actual time=0.009..0.009 rows=0 loops=1)
+          Index Cond: (requester = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+          Filter: (expires_at > t.now)
+          Buffers: shared hit=2
+  SubPlan 36
+    ->  Index Scan using pending_talk_request_recipient on talk_requests talk_requests_3  (cost=0.28..8.30 rows=1 width=0) (actual time=0.046..0.046 rows=0 loops=1)
+          Index Cond: (recipient = 'acct_c4ca4238a0b923820dcc509a6f75849b'::text)
+          Filter: ((NOT held) AND (expires_at > t.now) AND (requester = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text))
+          Buffers: shared hit=2
+  SubPlan 39
+    ->  Aggregate  (cost=8.30..8.31 rows=1 width=4) (actual time=0.006..0.006 rows=1 loops=1)
+          Buffers: shared hit=2
+          ->  Index Scan using pending_talk_request_recipient on talk_requests talk_requests_4  (cost=0.28..8.30 rows=1 width=0) (actual time=0.006..0.006 rows=0 loops=1)
+                Index Cond: (recipient = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)
+                Filter: ((NOT held) AND (expires_at > t.now))
+                Buffers: shared hit=2
+  SubPlan 42
+    ->  Nested Loop  (cost=10.18..29.72 rows=1 width=32) (actual time=0.006..0.007 rows=0 loops=1)
+          Buffers: shared hit=3
+          ->  Nested Loop  (cost=4.44..19.93 rows=1 width=38) (actual time=0.006..0.006 rows=0 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using accounts_pkey on accounts mine_2  (cost=0.29..8.30 rows=1 width=16) (actual time=0.005..0.005 rows=1 loops=1)
+                      Index Cond: (id = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)
+                      Buffers: shared hit=3
+                ->  Bitmap Heap Scan on accounts old_2  (cost=4.16..11.62 rows=1 width=54) (actual time=0.000..0.000 rows=0 loops=1)
+                      Recheck Cond: (line_id = mine_2.line_id)
+                      Filter: (status = 'closed'::text)
+                      ->  Bitmap Index Scan on accounts_by_line  (cost=0.00..4.15 rows=2 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                            Index Cond: (line_id = mine_2.line_id)
+          ->  Bitmap Heap Scan on blocks b_2  (cost=5.74..9.77 rows=2 width=76) (never executed)
+                Recheck Cond: ((blocker = old_2.id) OR (target = old_2.id))
+                ->  BitmapOr  (cost=5.74..5.74 rows=2 width=0) (never executed)
+                      ->  Bitmap Index Scan on blocks_pkey  (cost=0.00..3.11 rows=1 width=0) (never executed)
+                            Index Cond: (blocker = old_2.id)
+                      ->  Bitmap Index Scan on blocks_by_target  (cost=0.00..2.64 rows=1 width=0) (never executed)
+                            Index Cond: (target = old_2.id)
+  SubPlan 43
+    ->  Seq Scan on friendships f_3  (cost=0.00..0.00 rows=1 width=32) (never executed)
+          Filter: ((removed_at IS NULL) AND ((account_a = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) OR (account_b = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)))
+  SubPlan 44
+    ->  Seq Scan on friend_requests p_3  (cost=0.00..0.00 rows=1 width=32) (never executed)
+          Filter: ((NOT held) AND (status = 'pending'::text) AND (expires_at > statement_timestamp()) AND ((sender = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text) OR (recipient = 'acct_ea1818cbe59c23b20f1a10a8aa083a82'::text)))
+Planning:
+  Buffers: shared hit=563
+Planning Time: 5.268 ms
+Execution Time: 1.409 ms
+
+mean of 200: 4.00 ms
+{"now":"2026-12-24 17:39:46.946158+00","utcMinute":1059,"keyedId":null,"keyedSame":false,"signedIn":true,"kindEnabled":true,"askerRestricted":false,"askedRestricted":false,"askerConfirmed":true,"askedConfirmed":true,"askerHasLanguage":true,"askedHasLanguage":true,"callerDeclaredAdult":true,"calleeDeclaredAdult":true,"eitherSuspended":false,"blockedEitherWay":false,"otherReachable":true,"askerInLiveCall":false,"askedInLiveCall":false,"openRequest":false,"askedByThem":false,"today":10,"toThem":0,"openForThem":0,"calleeReceivesCalls":true,"quietHours":null,"askerBlockedClosedAccount":false}
