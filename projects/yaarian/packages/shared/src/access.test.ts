@@ -56,6 +56,12 @@ describe("what a person types as a code", () => {
     for (const text of typed) expect(readInvitationCode(text)).toBe(CODE);
   });
 
+  it("is read with every invisible mark and the minus sign, wherever a chat puts them (F-T-051-63)", () => {
+    const marks = ["\u00ad", "\u200b", "\u200d", "\u200e", "\u200f", "\u202a", "\u202c", "\u202e", "\u2060", "\u2066", "\u2069",
+      "\ufeff", "\u2212"];
+    for (const mark of marks) expect(readInvitationCode(`${mark}7K3M${mark}Q9ZT-0V1X-B4HD${mark}`)).toBe(CODE);
+  });
+
   it("is read with the look-alikes that the alphabet leaves out", () => {
     for (const text of ["7K3MQ9ZTOVIXB4HD", "7k3mq9ztovlxb4hd", "7K3MQ9ZToV1XB4HD"]) expect(readInvitationCode(text)).toBe(CODE);
   });
