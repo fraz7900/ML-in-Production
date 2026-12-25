@@ -324,8 +324,8 @@ describe("our 401 to another request while the deletion is out", () => {
   it.each<[string, (t: Awaited<ReturnType<typeof phone>>) => unknown]>([
     ["nothing was asked", () => undefined],
     ["`Keep my account` took the wish back", async (t) => (await unanswered(t), t.auth.forgetDeletion())],
-    ["the account answered `active` since", async (t) => (await unanswered(t), t.auth.checkAccount())],
-    ["the sign-in was renewed since", async (t) => (await unanswered(t), t.auth.renewNow(sessionOf("A").sessionToken))],
+    ["the account answered `active` since", async (t) => (await unanswered(t), later(30_000), t.auth.checkAccount())],
+    ["the sign-in was renewed since", async (t) => (await unanswered(t), later(30_000), t.auth.renewNow(sessionOf("A").sessionToken))],
   ])("without a wish to delete a 401 never asks for a deletion: %s", async (_name, before) => {
     const t = await phone();
     await before(t);
@@ -335,6 +335,81 @@ describe("our 401 to another request while the deletion is out", () => {
     await t.elsewhere(ours401);
     await t.auth.settled();
     expect([t.state(), t.auth.getView().error, t.count(DELETE)]).toEqual(["signedOut", SESSION_ENDED_TEXT, asked]);
+  });
+
+  /** Moves the clock that the controller measures with. */
+  function later(ms: number) {
+    const then = performance.now() + ms;
+    jest.spyOn(performance, "now").mockImplementation(() => then);
+  }
+
+  it.each<[string, (t: Awaited<ReturnType<typeof phone>>) => unknown]>([
+    ["a status `active`", (t) => t.auth.checkAccount()],
+    ["a renewal", (t) => t.auth.renewNow(sessionOf("A").sessionToken)],
+  ])("143: %s ends the doubt only when asked 30 seconds after the request was given up", async (_name, ask) => {
+    jest.spyOn(performance, "now").mockReturnValue(1_000);
+    const t = await phone();
+    await unanswered(t);
+    later(29_999);
+    await ask(t);
+    await flush();
+    expect(t.auth.getView().deletion).toBe("unknown");
+    later(1);
+    await ask(t);
+    await flush();
+    expect(t.auth.getView().deletion).toBeNull();
+  });
+
+  it("145: a status `suspended` does not end the doubt", async () => {
+    const t = await phone();
+    await unanswered(t);
+    later(30_000);
+    t.server.barred = true;
+    await t.auth.checkAccount();
+    expect(t.auth.getView().deletion).toBe("unknown");
+  });
+
+  it("142: between the two requests nothing says that nobody knows", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const seen: unknown[] = [];
+    t.auth.subscribe(() => seen.push(t.auth.getView().deletion));
+    const asked = t.auth.deleteAccount();
+    await flush();
+    await t.elsewhere(ours401);
+    t.server.remove = () => new Response(null, { status: 503 });
+    reply.resolve(new Response(null, { status: 503 }));
+    await asked;
+    expect(seen.filter((state, at) => state !== seen[at - 1])).toEqual(["sending", "unknown"]);
+    expect(t.count(DELETE)).toBe(2);
+  });
+
+  it("144: `Not now` after our 401 was heard ends the sign-in with today's words", async () => {
+    const t = await phone();
+    await unanswered(t);
+    await t.elsewhere(ours401);
+    await t.auth.settled();
+    expect([t.state(), t.auth.getView().deletion, t.count(DELETE)]).toEqual(["signedIn", "unknown", 2]);
+    t.auth.forgetDeletion();
+    await t.auth.settled();
+    expect([t.state(), t.auth.getView().error, t.storage.data.has(KEY), t.count(DELETE)]).toEqual(["signedOut", SESSION_ENDED_TEXT, false, 2]);
+  });
+
+  it("145: a 401 heard during the second request asks no third time", async () => {
+    const t = await phone();
+    const replies = [deferred<Response>(), deferred<Response>()];
+    let sent = 0;
+    t.server.remove = () => replies[sent++]?.promise ?? new Response(null, { status: 503 });
+    const asked = t.auth.deleteAccount();
+    for (const reply of replies) {
+      await flush();
+      void t.auth.sessionRejected(sessionOf("A").sessionToken);
+      reply.resolve(new Response(null, { status: 503 }));
+    }
+    await asked;
+    await flush();
+    expect([t.count(DELETE), t.auth.getView().deletion]).toEqual([2, "unknown"]);
   });
 
   async function unanswered(t: Awaited<ReturnType<typeof phone>>) {
@@ -400,7 +475,8 @@ describe("our 401 to another request while the deletion is out", () => {
     await t.auth.settled();
     t.server.other = null;
     t.server.remove = () => new Response(null, { status: 503 });
+    const before = t.count(DELETE);
     await t.remove();
-    expect([t.state(), t.auth.getView().deletion]).toEqual(["signedIn", "unknown"]);
+    expect([t.state(), t.auth.getView().deletion, t.count(DELETE) - before]).toEqual(["signedIn", "unknown", 1]);
   });
 });

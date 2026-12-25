@@ -325,6 +325,35 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     expect((t.rebuilt()().props.children as Root[])[0]!.props.notice).toBe(`${words.DELETE_UNKNOWN_TEXT}\nnot saved`);
   });
 
+  it("141: a call that is up when the request ends is on top at once, whoever asked", () => {
+    const onCall = jest.fn();
+    const box = { calls: fakeCalls(true).controller, deletion: "sending", onKeep: jest.fn(), onDelete: jest.fn(), onCall };
+    const mount = mountShimmed(DeleteScreen, box as unknown as DeleteScreenProps, { followDeps: true });
+    mount.render();
+    expect(onCall).not.toHaveBeenCalled();
+    box.deletion = "unknown";
+    mount.render();
+    expect(onCall).toHaveBeenCalledTimes(1);
+  });
+
+  it("134: a suspension that comes or goes does not have iOS read all of it again", () => {
+    const box = { calls: null, deletion: "sending", barred: false, onKeep: jest.fn(), onDelete: jest.fn() };
+    const mount = mountShimmed(DeleteScreen, box as unknown as DeleteScreenProps, { followDeps: true });
+    mount.render();
+    for (const barred of [true, false]) {
+      box.barred = barred;
+      mount.render();
+    }
+    expect(said.mock.calls.map(([text]) => text).filter((text) => text.includes(words.DELETE_SENTENCES[0]!))).toHaveLength(1);
+  });
+
+  it("145: the app beneath the delete screen is under a cover, while the request is out and after it", async () => {
+    const { t, fail } = await out();
+    expect(t.parts()[0]!.props.cover).not.toBeNull();
+    await fail();
+    expect(t.parts()[0]!.props.cover).not.toBeNull();
+  });
+
   it("135: the hidden call is out of reach while the request is out, and only then", async () => {
     const { t, fail } = await out();
     expect(t.parts()[0]!.props.callsOut).toBe(true);
