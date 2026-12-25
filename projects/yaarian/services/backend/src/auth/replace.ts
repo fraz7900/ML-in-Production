@@ -8,15 +8,12 @@ import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { Admission } from "../admission.js";
-import { endLiveCall } from "../calls/end.js";
-import type { CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockAccountForStatus, one } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
-import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
-import { endTalkRequestsOf } from "../talk/end.js";
+import { closeAccount } from "./close-account.js";
 import { deadlineAfter, remainingMs } from "./deadline.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
@@ -101,7 +98,7 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
 }
 
 async function replaceAccount(tx: Attempt, input: Registration, old: Living): Promise<Outcome> {
-  const { db, deliver, services: { config, delivery } } = tx;
+  const { db, services: { config } } = tx;
   if (old.status !== "active") throw new HttpError(403, "suspended");
   const { used, recent } = await usage(db, old.id);
   // Before the question, so that nobody is asked to give an account up and then refused.
@@ -112,37 +109,27 @@ async function replaceAccount(tx: Attempt, input: Registration, old: Living): Pr
     const named = input.closeAccount !== undefined && timingSafeEqual(Buffer.from(input.closeAccount), Buffer.from(value));
     if (!named) return { kind: "confirm", value };
   }
-  await db.query("DELETE FROM sessions WHERE account_id = $1", [old.id]);
+  let response: RegisterResponse | undefined;
   // Saving a profile takes no key, so the row must still be what was judged above.
-  const closed = await one<{ line_id: string }>(db, `
-    UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), install_hash = NULL,
-      line_id = COALESCE(line_id, gen_random_uuid())
-    WHERE id = $1 AND status = 'active' AND profile_set = $2 RETURNING line_id
-  `, [old.id, old.profile_set]);
+  const closed = await closeAccount(tx, old.id, {
+    onlyIf: { activeWithProfileSet: old.profile_set }, heldCall: "skip", mark: "none", erase: "nothing",
+    between: async (lineId) => { response = await succeed(db, input, old.id, lineId); },
+  });
   if (!closed) throw new Restart();
+  return { kind: "created", response: response! };
+}
+
+// The new account of the line, made while the old one is closed and before anything of it is ended.
+async function succeed(db: PoolClient, input: Registration, oldId: string, lineId: string): Promise<RegisterResponse> {
   // The same phone may take its handle again: the closed account that holds it gets a name nobody can choose.
   await db.query(`
     UPDATE accounts SET handle = 'closed.' || id WHERE line_id = $1 AND status = 'closed' AND lower(handle) = lower($2)
-  `, [closed.line_id, input.handle]);
-  const response = await insertAccount(db, input, closed.line_id);
+  `, [lineId, input.handle]);
+  const response = await insertAccount(db, input, lineId);
   // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
   if (!response) throw new HttpError(409, "conflict");
-  await carryOver(db, old.id, response.accountId);
-  await endRequestsOf(db, deliver, delivery, old.id);
-  await endTalkRequestsOf(db, deliver, delivery, old.id);
-  await endCallOf(tx, old.id); // the last step that can wait (design of S6)
-  return { kind: "created", response };
-}
-
-// The closed account's one live call ends as by its own hang-up, cancel or decline (D-364 (a)). No pair key: its account
-// key is held exclusive, and a pair's act on the call holds it shared. A writer that holds the row without a key is not
-// waited for: after a room repair the must-end loop ends the call, and the ring sweep ends it itself, as expired.
-async function endCallOf({ db, deliver, services }: Attempt, accountId: string): Promise<void> {
-  const call = await one<CallRow>(db, `
-    SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1) FOR UPDATE SKIP LOCKED
-  `, [accountId]);
-  // The time after the row is locked: a ring that ran out meanwhile is `expired`, not cancelled or declined.
-  if (call) await endLiveCall(db, deliver, services, call, await dbNow(db), { cause: "hangup", by: accountId, closeRoom: "later" });
+  await carryOver(db, oldId, response.accountId);
+  return response;
 }
 
 // What protects people goes on with the phone (D-349, D-350): blocks against the old account and its own, and its
