@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ba3b82bb008803c7336317a61c8aa38e58757fa0",
+  "base": "a42e7df7490037400d53dbbb48a2aed1d87543aa",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f631de36-2366-412d-ada2-e37400efb6e2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:39:17.392633+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P4e (a42e7df7..ba3b82bb), delta review, fresh Opus reviewer. Tests only: no source file is changed, and no existing test is weakened (the changes to old files only add cases). Run at ba3b82bb: 36 suites, 662 tests of the asker, its neighbours and the two layers pass; tsc and eslint of the app are clean. 19 faults of my own, aimed at each thing the text says is held, all turn a test red, also the two that matter most: the joiner's stop that does not break off, and the 'End' of a call that is not the request's. The old points whose tests came with this slice (2327, 2347, 2356, 2368, 2372) are listed as fixed in the file of P4d. New: one MINOR point. Not verified: the full app run, a phone, a real server.",
+    "findings": [
+      {
+        "id": "F-T-041-2619",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askSimRuntime.test.ts",
+        "line": 1,
+        "title": "The kept simulation cannot see the limit that still ends an accepted call, and the text says that everything not held is invisible",
+        "evidence": "[missing context] askSimRuntime runs 150 seeds with a good network, no friend's ring, no slow read and no list that comes at a bad moment. The one loss that is left in P4d's code (F-T-041-2606: the 10 s for a busy phone run on after the controller has taken the join) needs a phone that is busy when the yes comes, so 150 green seeds say nothing about it. Seeds 71174 and 200455 of the review's rough simulation do find it, and the short probe busy-limit.probe.test.ts finds it every time. The text's list of what is not held ('because nothing outside can see them') also leaves out six faults of P4d that pass all tests (F-T-041-2610) and that a person could notice. Fix together with 2606: a friend's ring that ends within the 10 s, in the simulation or as one case of its own.",
+        "test": "data/t041-s7-r2-opus/probes/busy-limit.probe.test.ts and sim.probe.test.ts (SIM_MODE=rough, seeds 71174 and 200455); green with the correction fix-busy-limit",
+        "decision": null
+      }
+    ]
+  }
+}

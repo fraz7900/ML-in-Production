@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "f185764e72c20854f558d8f75a618e8bb162825c",
+  "base": "1cb09e69cf089a89dacd18b59c5151b7c6cad735",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f631de36-2366-412d-ada2-e37400efb6e2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:39:17.516727+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6d (1cb09e69..f185764e), round 1, fresh Opus reviewer. F-T-041-2417 is fixed. Through the real factory with a stand-in server: a card that I put away comes back when I ask that same person and the list of my 409 holds their open request; no other list, no event, no socket open and no foreground brings it back, nor does my ask to somebody else whose list also holds it; never after a block, before or after it came back; not after signing out; put away again it stays away; behind another card it waits as '1 more request'. Checks at f185764e: 36 suites, 645 tests of the slice and its neighbours pass; tsc and eslint of the app clean. 12 own faults: 10 red, 2 green (one of them harmless). New: 4 MINOR points. Not verified: the full app run, a phone, a real server.",
+    "findings": [
+      {
+        "id": "F-T-041-2417",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 271,
+        "title": "Crossing with a request I said 'Not now' to: the tap on Ask got no answer at all",
+        "evidence": "[missing context] The card is drawn again from the list of my own 409, with its first second counted anew, and a 'Not now' that was not told is not tried again; one that still gets through takes the card away.",
+        "test": "data/t041-s7-r2-opus/probes/p6d.probe.test.ts (five cases green); faults p6d-not-told, p6d-not-wired, p6d-any-pending, p6d-blocked-too, p6d-while-leaving, p6d-decline-goes-on, p6d-late-decline-ignored red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2651",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 90,
+        "title": "The card that comes back is not told to a screen reader",
+        "evidence": "[missing context] The card's model says each card once per request id and keeps what it said. The returned card has the same id, so its view has spoken null: a person who does not see the screen taps 'Ask for a practice call', the sending screen closes, and nothing says that B's card is there now. That is what 2417 was about, for them. The rule 'a card is announced once' was written for a card that is only covered for a while. Fix: forget 'card:<id>' (and inCall, microphone) in the model when the request is put away by 'Not now'.",
+        "test": "p6d.probe.test.ts 'OPEN: the card that comes back is told to a screen reader' (red: nothing spoken)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2652",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 154,
+        "title": "The card that comes back can still say 'You can't accept while you are in another call.'",
+        "evidence": "[ordinary mistake] yes.inCall is set by the read after a 409 and cleared only when a yes is sent. Steps: a yes meets a call on another device, the card stays with that sentence, 'Not now', the other call ends, I ask that person myself: their card comes back with the old sentence. 'Yes' still works, so only the words are wrong. The probe sets inCall by hand to what answerYes.ts leaves after that read. Before this slice a put-away card never came back, so nobody could see it. Fix: clear yes.inCall for this id in askedAgain, or in notNow.",
+        "test": "p6d.probe.test.ts 'OPEN: You can't accept ... is not on the card that comes back' (red: inCall true)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2653",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 159,
+        "title": "A put-away request that has just ended is drawn from the older list",
+        "evidence": "[ordinary mistake] The comment of admit says that a final word stays. For a put-away request a final word leaves no trace, as its id is among the dismissed already; askedAgain then takes the id out and the list's 'pending' in, stamped as heard now and not when the list was asked for. If the event 'closed' overtakes the list that the server had read before it, the card of an ended request is drawn; 'Yes' on it gives 'This request is no longer open.', and otherwise the read at its end removes it. A window of one reply, hence MINOR. Fix: remember final words apart from 'Not now', or read the request once before the card is drawn (stale, as after a call).",
+        "test": "p6d.probe.test.ts 'OPEN: a put-away request that ended meanwhile is not drawn from the older list' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2654",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAskedAgain.test.ts",
+        "line": 37,
+        "title": "One promise of the text is held by no test: with another card in front, B's waits behind it",
+        "evidence": "[ordinary mistake] With askedAgain putting the card in front of the one that is shown, 643 tests stay green. The card under the person's finger would then change for another one; the first second counts anew, so no wrong yes follows. The code is right (my probe holds it). The other green fault, askedAgain also for a request that was not put away, changes nothing a person sees.",
+        "test": "data/t041-s7-r2-opus/faults.cjs: p6d-comes-first (green), p6d-not-only-put-away (green)",
+        "decision": null
+      }
+    ]
+  }
+}

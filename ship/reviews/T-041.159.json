@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "494108ecad9a8efab532fe876d00b9036c714774",
+  "base": "6edba0a595bfe8f62baf0af7cb7144396eeee87d",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f631de36-2366-412d-ada2-e37400efb6e2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:39:17.449699+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 2 (delta) of T-041 S7 P7c, 6edba0a5..494108ec, fresh Opus reviewer. PASS: no open BLOCKER or MAJOR of class new or regression. F-T-041-2534 (MAJOR) is fixed: with the whole signed-in app drawn, as Android and as iOS, the card, 'Connecting to ...' and the texts after a yes are announced once each, a second request with the same words is announced too, nothing of the practice side is announced under a friend's call, and what was not said is said when it is seen. Friends' calls are spoken as before (iOS by useSpoken, Android by the live region of the call's screen, both files untouched by the slice). 2526, 2527, 2535, 2536, 2548, 2549 and 2550 are done. Checks: 36 suites, 599 tests of the slice and its neighbours pass; tsc and eslint of the app clean; 38 own faults, 34 red. New: three MINOR points, two of them older than this slice. Not verified: TalkBack or VoiceOver on a phone; whether Android 16 still speaks announceForAccessibility; whether TalkBack reads the call screen's 'Connecting...' region a second time.",
+    "findings": [
+      {
+        "id": "F-T-041-2526",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticePart.tsx",
+        "line": 113,
+        "title": "Every button is at least 48 high (chips and rows of people)",
+        "evidence": "[ordinary mistake] The choices of the practice part have minHeight 48 and centred content; a fault that lowers them turns two tests red. The older chips, a friend's row and a found person's row stay as they are by the brief's decision and are named as not changed.",
+        "test": "t041-s7-p7c.test.ts 'the groups have names, ... and a choice is 48 high'; fault p7c-choice-low red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2527",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p7c.test.ts",
+        "line": 279,
+        "title": "No test held that the update notice lies inside Underneath",
+        "evidence": "[ordinary mistake] The new test gives the socket the state update_required and finds the notice among the children of Underneath. With the notice taken out of there two tests are red.",
+        "test": "t041-s7-p7c.test.ts 'the update notice is out of reach with the rest'; fault p7c-notice-outside red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2534",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/usePracticeSpoken.ts",
+        "line": 18,
+        "title": "On Android a screen reader was told nothing of a card, of 'Connecting to ...' or of the texts after a yes",
+        "evidence": "[ordinary mistake] Round 1's three Android cases pass on the whole drawn app when 'heard' is what was announced; so do my cases on both platforms: a card once, 'Connecting to ...' once, 'This request is no longer open.' once, two requests of one person with the same words twice, the waiting screen once and with no live region left that could say it a second time. React Native's announceForAccessibilityWithOptions passes the words on to announceForAccessibility on Android (AccessibilityInfo.js:480). One limit, named by the slice: after the asker's waiting screen has announced 'Connecting...', the call's screen draws the same word in its live region on Android; whether TalkBack reads it again needs a phone.",
+        "test": "data/t041-s7-r2-opus/probes/p7c-layer.probe.test.ts; faults p7c-ios-only, p7c-android-only, p7c-card-silent, p7c-by-words, p7c-wait-silent, p7c-wait-region-back all red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2535",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 71,
+        "title": "Under a friend's call the asked person's texts were still spoken, and not said again when seen",
+        "evidence": "[ordinary mistake] Round 1's case passes: 'The call could not be set up.' is not said over the ring and is said once when the text is seen. A card that comes during a ring is said once after it; a card said before the ring is not said again after it. Both platforms.",
+        "test": "p7c-layer.probe.test.ts 'under a friend's ring ...', 'a card that comes during a friend's ring ...', 'a card said before a friend's ring ...'; faults p7c-covered-ignored, p7c-same-number-again, p7c-not-when-uncovered, p7c-card-not-under-call red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2536",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p7c.test.ts",
+        "line": 245,
+        "title": "Thirteen faults in what the text promises passed all tests",
+        "evidence": "[ordinary mistake] Those that round 1 named first are held now: card speech, the back button after a change of screen, a friend's 'Connecting...', the scrolling part, and 'Report or block' (P10b's tests). What is still open of the rest is new point F-T-041-2631.",
+        "test": "faults p7c-card-silent, p7c-back-not-renewed, p7c-friend-connecting-silent, p7c-conflict-generic, p7c-call-status-silent red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2548",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticePart.tsx",
+        "line": 60,
+        "title": "A request that could not be taken said nothing",
+        "evidence": "[ordinary mistake] Round 1's case with a phone that gives no random key now shows 'Something went wrong. Please try again.', announces it when nothing lies over the profile, keeps the choices, and takes the text away once an ask goes out. The second of two quick taps still says nothing, as asked.",
+        "test": "probes/p7c-ask.probe.test.ts (9 of 9); faults p7c-failed-is-nothing, p7c-problem-not-drawn, p7c-problem-not-said, p7c-problem-said-covered, p7c-problem-stays, p7c-choices-lost red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2549",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p7c.test.ts",
+        "line": 215,
+        "title": "Five faults passed the tests; one let a person ask only once, one sent after the profile was left",
+        "evidence": "[ordinary mistake] The two that round 1 asked for are held through the drawn part.",
+        "test": "faults p7c-busy-stays (2 red), p7c-never-started (1 red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2550",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticePart.tsx",
+        "line": 73,
+        "title": "The two groups of choices had no name",
+        "evidence": "[ordinary mistake] 'Language' and 'Sentence' are the labels of the two radiogroups, and the second is drawn only once a language is chosen.",
+        "test": "faults p7c-no-language-label, p7c-no-sentence-label, p7c-empty-group red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2631",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeWait.tsx",
+        "line": 21,
+        "title": "Four of 38 own faults pass the tests; three of them were on round 1's list (2536)",
+        "evidence": "[ordinary mistake] 173 tests stay green with each of these: the covered waiting screen stays in reach of a screen reader on iOS (accessibilityElementsHidden gone), the same on Android (importantForAccessibility gone), the waiting screen has no background, and the new announcement does not queue, so that on iOS a card's words can cut off the words before them. The code is right in all four. The first two matter under 'Connecting' and under the report panel, where the layer itself is not hidden. Fix: draw PracticeWait with covered true and false and expect the two properties; expect { queue: true } in one of the announcement tests.",
+        "test": "data/t041-s7-r2-opus/faults.cjs: p7c-wait-in-reach-ios, p7c-wait-in-reach-android, p7c-wait-no-background, p7c-no-queue",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2632",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/runtimeParts.ts",
+        "line": 112,
+        "title": "A request that ends under a friend's ring ends without a word, also when that ring is cancelled or runs out",
+        "evidence": "[ordinary mistake] The screens design (section 10, point 2) says: closed during a ring, 'the ending shows once the ring was declined or ran out; if A accepted the ring, silent'. In the app: my request is waiting, a friend rings, the request is closed (phase noCall, underRing), the friend gives up or the ring expires. The call's screen now shows its own ending, snapshot phase 'ended', and otherCallSlot calls everything that is not 'incomingRinging' 'talking'. askMachine.onSlot takes 'talking' after a ring as 'accepted' and goes to idle. After 'Close' the app is there and nothing says what became of the request. Reproduced on the whole drawn app for call.cancelled and call.expired; a ring that I decline was not tried. The machine's own test feeds 'free' straight after 'ringing', which the real controller does not do here. MINOR as it needs an ending inside a ring, and only a sentence is lost. Not of this slice (440e7041, 30d6ae10). Fix: keep the ended screen of a ring that was never accepted apart from a call, for example as 'ringing' until it is closed.",
+        "test": "data/t041-s7-r2-opus/probes/p7c-layer.probe.test.ts 'OPEN: closed under a ring that then goes by ...' (2 red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2633",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 75,
+        "title": "A card is announced a second time when the report panel over it is closed",
+        "evidence": "[ordinary mistake] The panel takes the card's place, so the card is unmounted, and closing the panel makes a new model that has said nothing yet: 'kite_runner asks for a practice call.' is announced again, on iOS and now on Android too. The plan says that a card is announced once. It was so on iOS before this slice (P10b). It may even be wanted, since the focus is lost with the panel; then the plan or the comment in usePracticeSpoken should say so. If not, keep what was said with the session and not with the component.",
+        "test": "p7c-layer.probe.test.ts 'the panel over the card', line PANEL of logs/test-p7c-probes.log",
+        "decision": null
+      }
+    ]
+  }
+}

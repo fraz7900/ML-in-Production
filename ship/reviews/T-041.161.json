@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "45b495f59e99921c75624e0432d498d44abc0296",
+  "base": "f185764e72c20854f558d8f75a618e8bb162825c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f631de36-2366-412d-ada2-e37400efb6e2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/practice-start.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/readme.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.ts",
+    "projects/yaarian/services/backend/src/talk/retention.test.ts",
+    "projects/yaarian/services/backend/src/talk/retention.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/shown-a-day.test.ts",
+    "projects/yaarian/services/backend/src/talk/view.ts",
+    "projects/yaarian/services/backend/src/talk/whole-way.test.ts"
+  ],
+  "written_at": "2026-12-25T03:39:17.589447+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P8c (f185764e..45b495f5 without the merged 10c9219c), round 1, fresh Opus reviewer. The merge c266cd4e is plain: no line of its own (empty --cc and --remerge-diff), the app's tree is the one of f185764e, and packages/shared and services are, tree for tree, those of 10c9219c, also at 45b495f5. The switch: one change at a time, the new position while it is out, back after a refusal, a read after no answer or an unusable one, the reply to a change over every read sent before it; nothing drawn for practice_off, an unknown state, an older server or without a door; SignedInApp passes no door, so nothing is there while the big switch is off. Signing out while a change is out shows and throws nothing. Checks at 45b495f5: 39 suites, 961 tests of the slice and its neighbours pass; shared package 377 pass; tsc and eslint of the app clean. 28 own faults: 23 red, 5 green. New: 4 MINOR points. Not verified: the backend (typecheck and settings.test.ts not run by me; the store was read), the full app run, a phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2657",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/ownState.ts",
+        "line": 75,
+        "title": "After a 5xx the switch goes back without asking the server, though the change may be stored",
+        "evidence": "[ordinary mistake] Only 'no_answer' and 'unreadable' are followed by a read. The server stores the change with one UPDATE and then reads the own state in a second statement (talk/routes.ts storeSettings); if that second one fails, or a proxy answers 502 or 504, the change is stored and the app gets a 5xx. The switch then shows 'off' with a failure text while the server has 'on', so a person can be asked although their phone says they cannot, until the next socket open or the next tap. The asker's side of the same app treats a 5xx on a create as 'maybe'. MINOR: it needs a failure in that short moment, and the next read puts it right. Fix: add 'server' to the two kinds that are followed by a read; the test that expects no read after a 500 changes with it.",
+        "test": "data/t041-s7-r2-opus/probes/p8c.probe.test.ts 'OPEN: a 5xx that came after the change was stored' (red: server on, switch off)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2658",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticePart.tsx",
+        "line": 107,
+        "title": "The text of a failure stays when a later read shows that the change was saved",
+        "evidence": "[ordinary mistake] The notice is taken away only by the next tap. Steps: a tap, the reply is lost and so is the read after it; the switch goes back and says 'Can't reach Yaarian. Check your connection.'; the socket opens again and the read says that the change was saved. The switch now shows the new position, and the failure text still stands below it. Fix: clear the notice when requestsOn or the state changes.",
+        "test": "p8c.probe.test.ts 'OPEN: the text of a failure goes when a later read shows that the change was saved' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2659",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/meeting.ts",
+        "line": 61,
+        "title": "A change made on another device is not seen when the app comes back to the front or Settings is opened",
+        "evidence": "[missing context] The contract says that no event tells my other devices and that they see a change at their next GET. That GET is sent at the start, at each socket open and after a refusal that names my state. `foreground` reads the lists of both sides and not my own state, and opening Settings reads nothing. With a socket that stays open the switch can show the old position for as long as the app runs. By reading; a new read does show the change (probe). Fix: own.read() in `foreground` as well, or when the switch is drawn.",
+        "test": "p8c.probe.test.ts 'another device's change is seen at the next read' (green); meeting.ts `foreground` by reading",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2660",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceRequestsSwitch.test.ts",
+        "line": 46,
+        "title": "Five of 28 own faults pass the tests; two of them would leave the drawn switch behind the store",
+        "evidence": "[ordinary mistake] 428 tests stay green with each of these: the listeners are not told when a change starts, or when it is over (in the app the switch would then not move, or stay greyed out after a failure; the test draws anew for every look, so it cannot see it); an unusable success reply counts as a plain failure without a read; the PUT has no 10 s limit (the switch would stay greyed out for as long as the connection hangs); the row is lower than 48. The code is right in all five. Fix first: a subscriber that counts, or notes requestsOn and saving at each call, over a change that fails; and an 'unreadable' row in the table of 'without an answer'.",
+        "test": "data/t041-s7-r2-opus/faults.cjs: p8c-not-told-at-start, p8c-not-told-at-end, p8c-unreadable-is-failure, p8c-no-limit, p8c-low",
+        "decision": null
+      }
+    ]
+  }
+}
