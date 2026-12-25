@@ -5,6 +5,8 @@ import { Redis } from "ioredis";
 import { Pool, type PoolClient } from "pg";
 
 import { registerAdmission } from "./admission.js";
+import { registerAccountStatus } from "./auth/account-status.js";
+import { secondLook } from "./auth/barred.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { startMustEnd } from "./calls/must-end.js";
@@ -163,7 +165,9 @@ export function buildApp(options: Options = {}) {
     errorCodes.set(request, "not_found");
     return reply.code(404).send({ error: "not_found" });
   });
-  app.setErrorHandler(async (error: unknown, request, reply) => {
+  app.setErrorHandler(async (thrown: unknown, request, reply) => {
+    // T-053: no 401 leaves for a signed-in request before the session has been read once more.
+    const error = await secondLook(pool, request, thrown);
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
     errorCodes.set(request, (error instanceof HttpError ? error.logCode : undefined) ?? code);
@@ -219,6 +223,7 @@ export function buildApp(options: Options = {}) {
   });
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, services);
+  registerAccountStatus(app, services);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);

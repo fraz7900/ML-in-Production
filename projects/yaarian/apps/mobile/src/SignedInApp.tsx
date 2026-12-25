@@ -205,7 +205,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   return (
     <View style={styles.root}>
       <Underneath calls={calls} practice={practice} panel={reported !== null}>
-        {tab === "friends" ?<FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
+        {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />

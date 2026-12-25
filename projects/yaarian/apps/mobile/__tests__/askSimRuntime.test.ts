@@ -9,7 +9,7 @@ import { EventBus } from "../src/events/bus";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
 import { SessionScope } from "../src/sync/sessionScope";
 import { req } from "../test-support/askHarness";
-import { CONNECTED_STATE, FakeApi, FakeClock, FakeHandle } from "../test-support/callFakes";
+import { callAt, CONNECTED_STATE, FakeApi, FakeClock, FakeHandle, ringing } from "../test-support/callFakes";
 import { CHOICE, flush } from "../test-support/askWorld";
 import { FRIEND, ME } from "../test-support/fixtures";
 
@@ -41,7 +41,8 @@ interface Row {
   ends: number;
 }
 
-async function one(seed: number) {
+/** `rings`: a friend calls once while a request is under way, and I decline within 9 s: none is given up for that. */
+async function one(seed: number, rings = false) {
   const rnd = random(seed);
   const clock = new FakeClock();
   const bus = new EventBus();
@@ -99,6 +100,8 @@ async function one(seed: number) {
   controller.subscribe((shot) => {
     if (shot.phase === "active") byCall(shot.callId!).connected = true;
   });
+  let declineAt = 0;
+  let rang = 0; // the number of the request that had its ring
   for (let step = 0; step < 1_500; step += 1) {
     clock.advance(100);
     await flush();
@@ -106,6 +109,13 @@ async function one(seed: number) {
     const { phase } = runtime.snapshot();
     const quiet = step < 900;
     if (shot.phase === "ended") controller.dismiss(shot.gen);
+    if (rings && shot.phase === "idle" && (phase === "joining" || phase === "waiting") && rang < rows.length &&
+      rnd.chance(phase === "joining" ? 0.5 : 0.01)) {
+      const id = `call_${"R".repeat(16)}${String((rang = rows.length)).padStart(6, "0")}`;
+      controller.handleEvent(ringing(callAt(clock, { id, caller: FRIEND, callee: ME })) as never);
+      declineAt = step + rnd.between(60, 90);
+    }
+    if (shot.phase === "incomingRinging" && step >= declineAt) controller.hangUp(shot.gen, shot.callId);
     if (shot.phase === "active" && rnd.chance(0.02)) controller.hangUp(shot.gen, shot.callId);
     if (!quiet) continue;
     if (phase === "none" && shot.phase === "idle" && rnd.chance(0.2)) runtime.ask(CHOICE);
@@ -134,4 +144,13 @@ it("loses no accepted request, ends none twice and never stays stuck", async () 
   }
   expect(bad).toEqual({});
   expect(asked).toBeGreaterThan(300); // the runs do ask
+}, 60_000);
+
+it("the same with a friend's rings in between (F-T-041-2619)", async () => {
+  const bad: Record<number, unknown> = {};
+  for (let seed = 1; seed <= 150; seed += 1) {
+    const { lost, twice, stuck } = await one(seed, true);
+    if (lost + twice + stuck > 0) bad[seed] = { lost, twice, stuck };
+  }
+  expect(bad).toEqual({});
 }, 60_000);

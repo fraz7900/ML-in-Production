@@ -181,10 +181,10 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
   });
 
   it.each([
-    ["signed out", "DELETE FROM sessions WHERE account_id = $1"],
-    ["was suspended", "UPDATE accounts SET status = 'suspended' WHERE id = $1"],
-    ["let the sign-in run out", "UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1"],
-  ])("ends nothing for somebody who %s while the action waited", async (_, lose) => {
+    ["signed out", "DELETE FROM sessions WHERE account_id = $1", 401],
+    ["was suspended", "UPDATE accounts SET status = 'suspended' WHERE id = $1", 403],
+    ["let the sign-in run out", "UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1", 401],
+  ])("ends nothing for somebody who %s while the action waited", async (_, lose, status) => {
     const [a, b] = await people(2);
     const id = await stored(a!, b!);
     const holder = await holdRow(id);
@@ -192,7 +192,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const acting = await s.park(role, () => act(a!, id, "cancel", role));
     await run(lose, a!.accountId);
     await holder.release();
-    expect((await acting.promise).statusCode).toBe(401);
+    expect((await acting.promise).statusCode).toBe(status);
     expect([await statusOf(id), told(id)]).toEqual(["pending", []]);
   });
 

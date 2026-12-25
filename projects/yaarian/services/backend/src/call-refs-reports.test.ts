@@ -139,11 +139,11 @@ describe.skipIf(skipDbTests)("T-029 S5a report path and call_refs (requires comp
       expect(await reportRows(callId)).toBe(0);
     });
 
-    it("keeps the replies for a missing target (404) and a suspended reporter (401)", async () => {
+    it("keeps the replies for a missing target (404) and a suspended reporter (403)", async () => {
       const { f, v } = await scenario();
       expect((await s.send(s.role("a"), "POST", "/v1/reports", f, { targetAccountId: newOpaqueId("acct"), category: "other", context: "profile" })).statusCode).toBe(404);
       await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [f.accountId]);
-      expect((await s.send(s.role("b"), "POST", "/v1/reports", f, { targetAccountId: v.accountId, category: "other", context: "profile" })).statusCode).toBe(401);
+      expect((await s.send(s.role("b"), "POST", "/v1/reports", f, { targetAccountId: v.accountId, category: "other", context: "profile" })).statusCode).toBe(403);
     });
   });
 

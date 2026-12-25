@@ -287,7 +287,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/me/profile", account)).json()).toEqual(updated.json());
     for (const status of ["suspended", "banned"]) {
       await db.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [account.accountId, status]);
-      expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "unauthorized" });
+      expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "suspended" });
     }
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
     await db.pool.query("UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1", [account.accountId]);
@@ -2033,7 +2033,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await refused("not_adult");
     await db.pool.query("UPDATE accounts SET declared_adult = true, status = 'suspended' WHERE id = $1", [b.accountId]);
     await refused("suspended");
-    expect((await token(b, forcedId)).statusCode).toBe(401);
+    expect((await token(b, forcedId)).statusCode).toBe(403);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
     const forcedRoom = await liveKit.createRoom({ name: forcedId });
     roomsOpened.add(forcedId);

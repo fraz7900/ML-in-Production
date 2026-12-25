@@ -141,7 +141,7 @@ describe.skipIf(skipDbTests)("PR #185 Opus probes", () => {
     spy.mockRestore();
     const next = await send("GET", "/v1/me/profile", token);
     console.info("D", reply.statusCode, reply.body, "next request", next.statusCode);
-    expect(next.statusCode).toBe(401);
+    expect(next.statusCode).toBe(403);
   });
 
   it("E. observes both routes while the row lock is held past the statement timeout", async () => {

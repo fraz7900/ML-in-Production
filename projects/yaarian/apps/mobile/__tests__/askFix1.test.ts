@@ -83,13 +83,13 @@ describe("F-T-041-2355: the 25 s net of an earlier join", () => {
 });
 
 describe("the join", () => {
-  it("F-T-041-2363: a read that hangs is broken off and sent again", async () => {
+  it("F-T-041-2363, 2607: beside a read that hangs a second is sent, and the first is broken off when one answers", async () => {
     await t.ask();
     await t.accept(1);
     await pass(t.clock, 3_100);
-    expect([t.gets(1).length, t.gets(1)[0]!.signal!.aborted]).toEqual([2, true]);
+    expect([t.gets(1).length, t.gets(1)[0]!.signal!.aborted]).toEqual([2, false]);
     await readCall(1);
-    expect(after(1)).toEqual(stillJoining);
+    expect([after(1), t.gets(1)[0]!.signal!.aborted]).toEqual([stillJoining, true]);
   });
 
   it("F-T-041-2363: and at once when the network is back", async () => {

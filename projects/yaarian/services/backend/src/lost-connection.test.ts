@@ -240,6 +240,7 @@ describe.skipIf(skipDbTests)("lost in-use database connection (T-048 S7)", () =>
         tokenHash: "hash_test",
         expiresAt: new Date(Date.now() + 60_000),
         checkedAt: new Date(),
+        status: "active",
       }, () => { closed = true; });
       try {
         await db.pool.query(

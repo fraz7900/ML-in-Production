@@ -14,6 +14,8 @@ import { createInbox, createShown, createTimers, type Unstamped } from "./runtim
 
 /** An "End" without an answer counts as ended after this long. */
 const END_ANSWER_LIMIT_MS = 10_000;
+/** A request of which nothing is known after this long is said to be not sent (F-T-041-2609). */
+const UNSURE_WAIT_MS = 20_000;
 
 export type JoinEffect = Extract<AskEffect, { type: "join" }>;
 
@@ -101,6 +103,8 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     deps.now,
     (input, now) => {
       const step = next(state, { ...input, now } as AskInput);
+      // Counted from each new doubt, whatever its reads do: a list that hangs is no answer either.
+      if (step.state.phase === "unsure" && state.phase !== "unsure") arm("unsure", UNSURE_WAIT_MS);
       state = step.state;
       step.effects.forEach(run);
     },
