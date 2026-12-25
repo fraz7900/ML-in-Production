@@ -1,6 +1,6 @@
 ## T-041 S6d3: the open points of the yes
 
-Stacked on `agent/T-041-s6d2-real-livekit` (9b0e0573).
+Stacked on `agent/T-041-s6d2-real-livekit` (9b0e0573), with `agent/T-041-s6e2-shown-a-day` (e5bf6643) merged in. A test that parks a create now gives it a longer budget than the product's 2 s (`test-create-budget.ts`; the product's budget stays).
 
 ### What this brings for users
 Nothing yet: practice calls stay switched off.
@@ -22,7 +22,8 @@ Nothing yet: practice calls stay switched off.
 | the same, and no second try | red |
 
 ### Results
-RESULTS
+- At the head `d4d34c3b`, run by the orchestrator: full backend suite 2537 passed, 10 skipped (181 files); `test:e2e` exit 0.
+- Before the merge of S6e2: the accept tests 99 of 99, then `accept-beside` 32 of 32; typecheck and lint clean.
 
 ### Limits
 - A repeated yes on a machine that stalls for 3 s now answers 503 where it waited before.
