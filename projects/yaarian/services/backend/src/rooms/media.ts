@@ -389,8 +389,15 @@ export async function retryRoomCleanup(services: CleanupServices): Promise<void>
   for (const { call_id } of rows) await cleanRoom(services, call_id);
 }
 
+// A record that nothing has tried yet (a deletion, a replacement, staff, the must-end loop) is tried here, as a block tries
+// its own at once: the other person's hang-up then answers the same after each (F-T-052-162). After a failed try the loop's
+// pauses hold.
 export async function confirmRoomCleanup(services: Services, callId: string): Promise<void> {
-  if (await one(services.pool, "SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])) {
-    throw new HttpError(503, "internal");
+  const left = () => one<{ attempts: number }>(services.pool, "SELECT attempts FROM room_cleanup WHERE call_id = $1", [callId]);
+  let record = await left();
+  if (record?.attempts === 0) {
+    await cleanRoom(services, callId).catch(() => undefined);
+    record = await left();
   }
+  if (record) throw new HttpError(503, "internal");
 }

@@ -114,14 +114,13 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     expect(await record(app, setup, byCaller, blocks(app))).toStrictEqual(ordinary);
   });
 
-  // S5c3 (design section 6): the closing of an account is compared the same way. The one wanted difference: it records the
-  // room and leaves the close to the maintenance pass (every second), so until then a hang-up of the ended call answers 503,
-  // as after the must-end loop. The app ends the call for its person before it asks, and drops that reply.
-  // The closing itself is asked again after a slow 503: see againOn503.
+  // S5c3 (design section 6): the closing of an account, by a replacement or by a deletion, is compared the same way. It
+  // records the room and closes nothing behind the commit; a hang-up that meets such a record tries the close itself, so it
+  // answers as after a block (F-T-052-162). No maintenance pass runs here. The closing is asked again after a slow 503.
   const closes = (app: Started): Act => async (actor) =>
     expect((await againOn503(await app.people.closing(actor))).statusCode).toBe(201);
-  type Looks = { looks: Array<{ name: string }> };
-  const butEnd = (got: Looks) => ({ ...got, looks: got.looks.filter((look) => look.name !== "end") });
+  const deletes = (app: Started): Act => async (actor) =>
+    expect((await againOn503(() => app.people.send("DELETE", "/v1/account", actor))).statusCode).toBe(200);
 
   it.each([
     ["friend ringing, the caller cancels or closes the account", "ringing", true, "cancel", "call.cancelled"],
@@ -135,10 +134,8 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     const setup = () => kind === "practice" ? app.people.practiceCall() : app.people.friendCall(kind);
     const ordinary = await record(app, setup, byCaller, does(app, name));
     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
-    const closed = await record(app, setup, byCaller, closes(app));
-    if (type !== "call.ended") return expect(closed).toStrictEqual(ordinary);
-    expect(butEnd(closed)).toStrictEqual(butEnd(ordinary));
-    expect(closed.looks.find((look) => look.name === "end")).toMatchObject({ statusCode: 503, body: { error: "internal" } });
+    expect(await record(app, setup, byCaller, closes(app))).toStrictEqual(ordinary);
+    expect(await record(app, setup, byCaller, deletes(app))).toStrictEqual(ordinary);
   });
 
   // The one wanted difference (design section 3, row 23; D-363): an open friend request between the two ends with the block.
@@ -181,4 +178,19 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
       });
       expect(blocked).toStrictEqual(itself);
     });
+
+  it("lets a hang-up try an untried room record once, and leaves a failed one to the loop", async () => {
+    const close = vi.fn(async () => { throw new Error("away"); });
+    const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix,
+      media: { ...idleMedia, close } });
+    open.push(() => app.close());
+    await app.ready();
+    const people = callPeople(app, suite.pool);
+    const call = await people.friendCall("accepted");
+    expect((await people.send("DELETE", "/v1/account", call.caller)).statusCode).toBe(200);
+    for (let asked = 0; asked < 2; asked++) {
+      expect((await people.action(call.callee, call.id, "end")).statusCode).toBe(503);
+      expect(close).toHaveBeenCalledTimes(1);
+    }
+  });
 });
