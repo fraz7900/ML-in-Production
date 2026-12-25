@@ -59,6 +59,8 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 **For a rollback past migration 030**, stop the newer server, then run `UPDATE friend_requests SET status = 'expired' WHERE held AND status = 'pending';`, then start the older one. The older server does not know `held` and would show those requests to the people who must not get them, who could accept them; a request that the newer server stores after the statement would be one of those. After the statement the app shows none of them, because it lists pending requests only, but the older server still returns them, as `expired`, in their recipient's list. It also has no line rule: the living account finds the person again.
 
+**For a rollback past migration 032**, first switch practice calls off (`UPDATE call_kind_switches SET enabled = false WHERE kind = 'practice';`) and wait as long as a request lives (`TALK_REQUEST_TTL_SECONDS`), then stop the newer server and start the older one. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
+
 ## Who is shown without a sign-in
 
 An account whose owner signed out, or whose sign-in ran out, cannot answer anybody, so strangers no longer see it (T-048 S6): it is missing from their discovery, and its profile and a new request to it are 404, the answer for an unknown, blocked or closed account. Those who are connected with it, friends and the two people of a pending request (a held one too), see it as before and can write. A sign-out must not look like a block to them, so nobody is told of it.
@@ -104,6 +106,7 @@ Settings for practice calls (server configuration; the defaults are hypotheses t
 - `TALK_REQUESTS_PER_DAY`: requests one person can make in a day (default 20).
 - `TALK_REQUESTS_PER_PERSON_PER_DAY`: of those, to the same person (default 2).
 - `TALK_OPEN_FOR_RECIPIENT`: open requests one person can be asked at once (default 5).
+- `TALK_SHOWN_PER_RECIPIENT_PER_DAY`: requests one person is shown in 24 hours, from 1 to 1000 (default 30); further ones are held.
 
 The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
 

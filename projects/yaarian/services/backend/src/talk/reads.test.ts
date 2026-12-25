@@ -54,6 +54,10 @@ describe.skipIf(skipDbTests)("reading practice requests (requires compose)", { t
       ((extract(hour from now() at time zone 'UTC') * 60)::int + 120) % 1440)`)],
     ["B is barred", (_, b) => bar(b)],
     ["B has no confirmed email", (_, b) => set(b, "email_confirmed_at = NULL")],
+    ["B was shown thirty requests today", async (_, b) => {
+      const [other] = await people(1);
+      for (let i = 0; i < 30; i += 1) await stored(other!, b, { status: "declined" });
+    }],
     ["B has five open requests", async (_, b) => { for (const other of await people(5)) await stored(other, b); }],
     ["A blocked B's old, closed account", async (a, b) => {
       const [old] = await people(1);

@@ -92,6 +92,10 @@ describe.skipIf(skipDbTests)("the facts in the database (requires compose)", { t
   // Design section 3: the reasons that the asker cannot see.
   const HIDDEN: [string, (a: Person, b: Person) => Promise<unknown>][] = [
     ["B is in a call", (_, b) => busy(b)],
+    ["B was shown thirty requests today", async (_, b) => {
+      const other = await person();
+      for (let i = 0; i < 30; i += 1) await request(other, b, { status: "declined" });
+    }],
     ["B is being rung", async (_, b) => {
       const caller = await person();
       const [x, y] = [caller.id, b.id].sort();

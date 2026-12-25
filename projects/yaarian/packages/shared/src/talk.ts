@@ -96,8 +96,10 @@ export type PracticeOwnState = z.infer<typeof PracticeOwnState>;
 /**
  * `PUT /v1/me/practice`, answered with `PracticeOwnState`: whether I want to be asked for practice calls, by anybody, friends
  * too. On for a new account. Off holds new requests to me, as receiving switched off does: I never see them, and the asker
- * cannot tell it from no answer. It ends no request that I was already shown, and no call; friends' calls still ring. Nobody
- * else can read it. The last write wins.
+ * cannot tell it from no answer. It ends no request that I was already shown, and no call; friends' calls still ring. One
+ * thing can show: if I ask the asker myself while their request to me is held, mine is stored (201), where a shown one would
+ * have been a conflict (409). No event tells my other devices of a change: they see it at their next `GET /v1/me/practice`.
+ * Nobody else can read it. The last write wins.
  */
 export const PracticeSettings = z.strictObject({ requestsOn: z.boolean() });
 export type PracticeSettings = z.infer<typeof PracticeSettings>;
