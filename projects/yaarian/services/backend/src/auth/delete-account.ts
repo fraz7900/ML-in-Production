@@ -2,7 +2,7 @@
 // erased here: the row of 038 says by when. Nothing is logged but the route's ordinary line.
 import { AccountDeleted, SessionToken } from "@yaarian/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 import { lockAccountForStatus, one, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
@@ -54,7 +54,8 @@ async function erase(services: Services, db: PoolClient, deliver: Deliver, signe
   return dueAt!;
 }
 
-export function registerAccountDeletion(app: FastifyInstance, services: Services): void {
+// `unknownCallers`: the small pool where a wrong key is looked up (T-030), so that it takes nothing from those signed in.
+export function registerAccountDeletion(app: FastifyInstance, services: Services, unknownCallers: Pool): void {
   const { pool, rate } = services;
   const noStore = { onRequest: async (_: FastifyRequest, reply: FastifyReply) => {
     reply.header("cache-control", "no-store");
@@ -68,7 +69,7 @@ export function registerAccountDeletion(app: FastifyInstance, services: Services
   async function again(request: FastifyRequest, error: unknown) {
     const token = SessionToken.safeParse(/^Bearer ([^ ]+)$/i.exec(request.headers.authorization ?? "")?.[1]);
     const done = error instanceof HttpError && error.status === 401 && token.success
-      ? await askedBy(pool, digest(token.data)) : undefined;
+      ? await askedBy(unknownCallers, digest(token.data)) : undefined;
     if (!done) throw error;
     await counted(done.accountId);
     return answer(done.dueAt);

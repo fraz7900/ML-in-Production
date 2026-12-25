@@ -2,7 +2,7 @@
 import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { buildApp } from "../app.js";
+import { buildApp, createAppPool } from "../app.js";
 import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { RateLimiter } from "../limits.js";
@@ -144,10 +144,31 @@ describe.skipIf(skipDbTests)("deleting one's own account (requires compose)", { 
     limited();
     expect((await remove(who)).statusCode).toBe(429);
     expect([await status(who), (await rows(who)).length]).toEqual(["active", 0]);
+    // The limiter cannot be asked: nothing is deleted then either.
+    vi.mocked(RateLimiter.prototype.check).mockRejectedValueOnce(new HttpError(503, "internal"));
+    expect((await remove(who)).statusCode).toBe(503);
+    expect([await status(who), (await rows(who)).length]).toEqual(["active", 0]);
     expect((await remove(who)).statusCode).toBe(200);
     limited();
     expect((await remove(who)).statusCode).toBe(200);
     expect(RateLimiter.prototype.check).toHaveBeenLastCalledWith("accountDeletion", who.accountId);
+  });
+
+  it("looks an unknown key up beside the foreground pool, which it cannot fill", async () => {
+    const foreground = createAppPool(suite.config.DATABASE_URL, 1);
+    const own = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, media: idleMedia,
+      pools: { foreground, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool } });
+    const held = await foreground.connect();
+    try {
+      await own.ready();
+      const reply = await own.inject({ method: "DELETE", url: "/v1/account",
+        headers: { authorization: `Bearer yr1_${"x".repeat(43)}` } });
+      expect(reply.statusCode).toBe(401);
+    } finally {
+      held.release();
+      await own.close();
+      await foreground.end();
+    }
   });
 
   // Both wait for the account's key, the first one first: PostgreSQL then grants it in that order.

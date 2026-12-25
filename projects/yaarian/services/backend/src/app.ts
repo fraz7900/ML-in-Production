@@ -299,7 +299,7 @@ export function buildApp(options: Options = {}) {
     { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
   registerAuth(app, services);
   registerAccountStatus(app, services);
-  registerAccountDeletion(app, services);
+  registerAccountDeletion(app, services, pools.preAuth);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);

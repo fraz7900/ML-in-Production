@@ -75,6 +75,10 @@ A server from before migration 036 ignores the setting and asks for no code: do 
 
 **Nothing is erased yet.** `account_erasures` (migration 038) says by when the contents must be gone (30 days); until the erasing job (T-052 E6) runs, somebody must keep that promise by hand. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
 
+Two things for whoever builds that job or erases by hand. After the 24 hours the hash of the sign-in is no longer read, but it stays stored until something removes it. And only the account that asked has a row: earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles and chats must be found by the line.
+
+**For a rollback past migration 038:** an older server knows no `account_erasures`. Its lift would make a suspended account that was deleted active again, so while it runs, lift no account that has a row there.
+
 A new account on the same phone afterwards is a first registration: the deleted account's blocks, call restrictions and count of used accounts do not go on to it. What makes this safe for now is that a new account needs a code from somebody who knows the person. **The invitation gate (below) must not be opened before the marks of T-052 E5 exist.**
 
 ## Who is shown without a sign-in
@@ -324,7 +328,7 @@ Eras are never reused: reusing one makes writes from that era valid again. A res
 
 ## 401 and 403: a suspended person keeps the sign-in
 
-The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew`, `DELETE /v1/session` and `GET /v1/account/status`, which says until when and why. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). That second look has a second of its own, so a v3 answer may come that much after its held time. The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
+The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew`, `DELETE /v1/session`, `DELETE /v1/account` and `GET /v1/account/status`, which says until when and why. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). That second look has a second of its own, so a v3 answer may come that much after its held time. The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
 
 Two columns of `accounts` hold the detail (migration 035): `suspended_until` (empty: until somebody lifts it) and `status_reason`, one of five broad words (empty reads as `rules`). Only a suspended or banned account may have them, and only a suspension has an end, from 2020 to the year 9999: a ban clears the end in the same statement, and lifting or closing clears both. A time in `suspended_until` ends nothing by itself: the server loop that does so comes with T-053 S3, and until then nobody ends a suspension at its time. Rollback: an older server ignores both columns.
 
