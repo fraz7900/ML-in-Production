@@ -13,6 +13,9 @@
  *   keeps its sign-in, says so, and lets the person ask again.
  * - While a deletion is out or its end is not known, a 401 to ANOTHER request may be the deletion's own effect. Before the app
  *   forgets its key it asks this route once more with the same key; a key that has got a 401 can delete nothing.
+ * - The doubt ends with an answer of this route, or when the account shows that it is alive: a status `active` or a renewal that
+ *   was ASKED at least 30 seconds after the last deletion request was given up. An earlier one may have overtaken a request
+ *   that was still on its way.
  * An app that was closed before it had the answer, and is started again, learns only that its sign-in is over.
  *
  * A suspended or banned person may delete too and gets no 403 here; the suspension or ban goes on for the phone. An app that is
