@@ -3,7 +3,7 @@ import { RegisterRequest, type InstallId } from "@yaarian/shared";
 import type { ApiErrorCode } from "../api/errors";
 import { APP_VERSION, CURRENT_TERMS_VERSION } from "../config";
 import { BARRED_PHONE_TEXT, HANDLE_TAKEN_TEXT, TOO_MANY_TEXT } from "./accountTexts";
-import { CONTACT_ADDRESS } from "./suspendedTexts";
+import { CONTACT_ADDRESS } from "./contact";
 
 export const HANDLE_ADVICE = "Pick a nickname. Don't use your real name.";
 export const ADULT_DECLARATION = "I confirm that I am 18 or older";

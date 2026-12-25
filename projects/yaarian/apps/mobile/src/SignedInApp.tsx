@@ -212,16 +212,16 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   if (profile.errorCode === "not_found") {
     return (
       <View style={styles.root}>
-        <Underneath calls={null} panel={covered}>
+        <Underneath calls={calls} panel={covered}>
           {catalog.data === null ? (
             <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
           ) : (
             <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
           )}
           {banner}
-          {notices}
           {updateLine}
         </Underneath>
+        {callLayer}
         {question}
       </View>
     );
@@ -229,12 +229,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   if (profile.data === null) {
     return (
       <View style={styles.root}>
-        <Underneath calls={null} panel={covered}>
+        <Underneath calls={calls} panel={covered}>
           <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
           {banner}
-          {notices}
           {updateLine}
         </Underneath>
+        {callLayer}
         {question}
       </View>
     );

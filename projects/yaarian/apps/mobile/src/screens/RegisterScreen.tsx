@@ -4,8 +4,8 @@ import { Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
 import { useSpoken } from "../ui/useSpoken";
-import { CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../viewmodel/invitationTexts";
-import { UPDATE_TEXT, UPDATE_TITLE } from "../viewmodel/updateTexts";
+import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../viewmodel/invitationTexts";
+import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../viewmodel/updateTexts";
 import { CLOSE_AND_MAKE, EXISTING_ACCOUNT_TEXT, EXISTING_ACCOUNT_TITLE, GO_BACK, REGISTER_ADVICE } from "../viewmodel/accountTexts";
 import {
   ADULT_DECLARATION,
@@ -45,11 +45,15 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
   const [unreadable, setUnreadable] = useState(false);
   // Whether the field still holds what went out: "This code doesn't work" is about that code only (F-T-051-52).
   const [asSent, setAsSent] = useState(false);
-  const answered = error === CODE_REFUSED_TEXT && !asSent ? null : error;
+  // An unreadable code takes the old answer away until something is sent again (F-T-051-102).
+  const [dropped, setDropped] = useState(false);
+  const aboutCode = error === CODE_REFUSED_TEXT || error === CODE_MISSING_TEXT;
+  const saidByNotice = tooOld && error === UPDATE_LINE; // "Please update" once (F-T-051-103)
+  const answered = dropped || saidByNotice || (aboutCode && !asSent) ? null : error;
   const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
   useSpoken(invited ? INVITATION_TEXT : null);
   useSpoken(shownError);
-  // Good news is there from the start, and Android reads only words that come into a live line (F-T-053-151).
+  // What is there from the start must still come into a live line: Android reads nothing else (F-T-053-151).
   const [drawn, setDrawn] = useState(false);
   useEffect(() => setDrawn(true), []);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
@@ -70,7 +74,11 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
   const submit = () => {
     // An empty field is no wrong code: it goes without one, and the server answers for itself (F-T-051-53).
     const invitation = invited && code.trim() !== "" ? readInvitationCode(code) : undefined;
-    if (invitation === null) return setUnreadable(true); // not a code: it is not sent
+    if (invitation === null) {
+      setDropped(true);
+      return setUnreadable(true); // not a code: it is not sent
+    }
+    setDropped(false);
     setAsSent(true);
     void send({ form, invitation }, confirmed);
   };
@@ -142,7 +150,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
           importantForAutofill="no"
         />
       ) : null}
-      <Notice text={goodNews && !drawn ? null : shownError} tone={goodNews ? "info" : "error"} live />
+      <Notice text={drawn ? shownError : null} tone={goodNews ? "info" : "error"} live selectable />
       <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );

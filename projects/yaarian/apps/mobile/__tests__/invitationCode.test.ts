@@ -176,6 +176,7 @@ describe("the field", () => {
       INVITATION_TEXT: "Yaarian is open by invitation for now. Enter the code you were given.",
       CODE_UNREADABLE_TEXT: "That doesn't look like an invitation code. It has 16 letters and numbers.",
       CODE_REFUSED_TEXT: "This code doesn't work. Check it, or ask for a new one.",
+      CODE_MISSING_TEXT: "Enter your invitation code.",
     });
   });
 });

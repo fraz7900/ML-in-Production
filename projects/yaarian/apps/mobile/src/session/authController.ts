@@ -5,7 +5,7 @@ import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
 import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
 import { DELETED_UNERASED_TEXT, deletedText } from "../viewmodel/deletionTexts";
-import { CODE_REFUSED_TEXT } from "../viewmodel/invitationTexts";
+import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT } from "../viewmodel/invitationTexts";
 import type { RegisterForm } from "../viewmodel/register";
 import { buildRegisterRequest, registerErrorText } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
@@ -486,7 +486,9 @@ export class AuthController {
     } catch (failure) {
       if (failure instanceof ExistingAccountError) return failure.existingAccount;
       if (failure instanceof ApiError && failure.code === "invitation_required") {
-        this.update({ invited: true, error: invitation === undefined ? null : CODE_REFUSED_TEXT });
+        // Without a code: the first time the field appears; after that the empty field is the reason (F-T-051-101).
+        const without = this.view.invited ? CODE_MISSING_TEXT : null;
+        this.update({ invited: true, error: invitation === undefined ? without : CODE_REFUSED_TEXT });
         return null;
       }
       const refused = failure instanceof ApiError ? registerErrorText(failure.code) : null;

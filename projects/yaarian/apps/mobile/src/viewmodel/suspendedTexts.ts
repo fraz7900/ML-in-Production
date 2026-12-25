@@ -3,9 +3,6 @@ import type { AccountStatusReason } from "@yaarian/shared";
 
 import type { Barred, BarredStatus } from "../session/authController";
 
-/** Where to write to us: a question to the user, to be filled before release (T-053 S2b). Null shows nothing. */
-export const CONTACT_ADDRESS: string | null = null;
-
 export const SIGN_OUT_WARNING = "If you sign out, you may not get back into this account.";
 const NOT_LOADED = "We can't load the details right now.";
 const BANNED = "Your account can no longer be used, because it broke our rules.";

@@ -5,7 +5,8 @@ import { Button, Notice, Screen } from "../ui/kit";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
 import { DELETE_ENTRY } from "../viewmodel/deletionTexts";
-import { CONTACT_ADDRESS, SIGN_OUT_WARNING, suspendedText } from "../viewmodel/suspendedTexts";
+import { CONTACT_ADDRESS, contactLine } from "../viewmodel/contact";
+import { SIGN_OUT_WARNING, suspendedText } from "../viewmodel/suspendedTexts";
 
 export interface SuspendedScreenProps {
   barred: Barred;
@@ -57,7 +58,7 @@ export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, now = Da
   return (
     <Screen title="Yaarian">
       <Notice text={text ?? "Loading…"} live />
-      <Notice text={CONTACT_ADDRESS} />
+      <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
       {/* Always there, so that Android hears the words come into it (F-T-053-151). */}
       <Notice text={leaving ? SIGN_OUT_WARNING : null} tone="error" live />
       {leaving ? (

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CallController } from "../calls/CallController";
 import type { AuthView } from "../session/authController";
 import { Button, Notice, Screen } from "../ui/kit";
+import { CONTACT_ADDRESS, contactLine } from "../viewmodel/contact";
 import { useBackButton } from "../ui/useBackButton";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
@@ -62,6 +63,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
       <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
       <Button label={KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
       <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} disabled={sending} busy={sending} />
+      <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
     </Screen>
   );
 }

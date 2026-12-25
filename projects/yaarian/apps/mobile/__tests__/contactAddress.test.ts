@@ -11,11 +11,10 @@ import { registerErrorText } from "../src/viewmodel/register";
 import { mountShimmed } from "../test-support/reactShim";
 
 const mockContact: { address: string | null } = { address: null };
-jest.mock("../src/viewmodel/contact", () => ({
-  get CONTACT_ADDRESS() {
-    return mockContact.address;
-  },
-}));
+// The real words, with an address of the test's choosing, read when a screen is drawn.
+jest.mock("../src/viewmodel/contact", () =>
+  Object.defineProperty({ ...(jest.requireActual("../src/viewmodel/contact") as object) }, "CONTACT_ADDRESS", { get: () => mockContact.address }),
+);
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
 );
