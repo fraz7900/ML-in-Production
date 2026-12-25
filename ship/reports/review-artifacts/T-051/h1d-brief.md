@@ -1,0 +1,22 @@
+# T-051 H1d: the image of the server is really built and tried (D-505, answer 19a), and the test database's limits in the compose file (29a)
+
+H1, H2, H1b and H1c built and reviewed everything around the image of the server, but no image was ever built, because the download of the base image needed the user's yes. It is there now: **exactly `node:24.23.0-trixie-slim` with the digest in the Dockerfile, and nothing else.**
+
+**Read:** `services/backend/Dockerfile`, `.dockerignore`, `scripts/check-image.ts`, `scripts/e2e-built.ts`, the README's part on the image; the open points of the reviews ("Not verified" of `data/reviews/t051-h1b-opus-r1.json` and `t051-h1c-opus-r2.json` in the main checkout), finding F-T-051-31.
+**Branch:** `agent/T-051-h1d-image-built` from `6094e934`.
+
+**What you may do with docker, and nothing more:** pull that one image by its digest; `docker build` of our Dockerfile with a tag of your own (`yaarian-backend:t051-h1d`); `docker run` of that image with `--rm` and a name of your own (`yaarian-h1d-<something>`), bound to 127.0.0.1 only; `docker logs`, `docker inspect`, `docker history`, `docker image inspect`, `docker stop` and `docker kill` of YOUR containers by full name. Never: another image, `docker login` or `push`, `docker system prune` or any prune, `docker rmi`, `docker compose` against the running stack, a change to or a stop of `yaarian-postgres-1`, `yaarian-redis-1`, `yaarian-livekit-1` or any container that is not yours. The build's `npm ci` uses the committed lockfile only. Images and the build cache stay; I put them on the user's list.
+
+1. **Build it.** Note the time, the size, the digest. Whatever does not work is repaired in the files, smallest change first, each with its reason.
+2. **`npm run check:image`** against the real image, all of its rules; then look yourself: who runs it, what it can write, which files and packages are in it, no secret, no source, no test, no `.npmrc`, nothing of `apps/`; what `docker history` shows.
+3. **`e2e-built.ts` against the image:** friends, chat, calls, blocks; with a read-only file system, all capabilities dropped, no new privileges, a memory limit of 512 MB. If the server needs to write anywhere, say where and why.
+4. **Start and stop as process 1:** `/readyz` with the database stopped is NOT tried on the shared stack: use a wrong address instead. SIGTERM while it starts, when it is idle, with a request under way; the exit codes; how long the stop takes (`docker stop` waits 10 s by default: is that enough? H15b, under review, lets a close take up to 30 s, so say what the operator must set).
+5. **DEPLOY_ENV unsaid, a setting missing:** it stops with the fixed code and prints nothing else.
+6. **F-T-051-31:** the missing test (a request open at SIGTERM still gets its answer).
+7. **A branch of its own, `agent/T-051-db-limits` from `origin/main`** (one commit, two lines): `infra/docker-compose.yml` gives Postgres `cpus: "2"` and `memory: 1G`, as the running container has had since today (D-505). Look at `docker-compose.phone-test.yml`, which overrides the same place, and say whether anything there is now superfluous. Do not start or restart the stack.
+
+At most about 150 lines of change in H1d. No package, no lockfile change, no change in `packages/shared` or `auth/**`.
+Checks: the touched tests, `test:built`, typecheck, lint, `check.sh`. The full backend suite only if you changed `src/`.
+Commands: files with your write or edit tool; no heredoc, no `sed`, no `awk`, no variable in a redirect, no `rm`/`mv`, never `npx`; short single steps; long steps (build) in the background with a log of a fixed name. If dcg blocks a command: stop that step, report code and command, do not reach the same thing in another way; nobody uses `dcg allow-once`. Scratch only in `data/<name>` at the root of your folder, cleaned at the end with `agent-scratch-clean` (dry run first); files of others stay. No pull request. Commit and push every step (ordinary push; commits end with `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`). Nobody pushes to `main`, force-pushes or deletes a branch. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public: no personal details.
+Text `data/pr-t051-h1d-body.md` (what was shown now that was only read before; results; limits; last line `🤖 Generated with [Claude Code](https://claude.com/claude-code)`).
+Finish with: heads of both branches, each point with what you saw, your containers all gone (`docker ps -a` shows none of yours), what you are not sure of.
