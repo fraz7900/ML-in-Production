@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "10c9219c4c6f1608e6e4e56de5a5621cefd2a44b",
+  "base": "d4d34c3b4822c4e6902a155592c0e2ea5af1444f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "bac89449-37f0-4316-8ce6-372bb1c4c97f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/readme.test.ts",
+    "projects/yaarian/services/backend/src/talk/whole-way.test.ts"
+  ],
+  "written_at": "2026-12-25T02:31:04.832236+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 2 (Opus, delta) of T-041 S6d4, d4d34c3b..10c9219c. All seven old points are fixed. The README's list was compared with design section 11 row by row: all 21 rows are there with the right meaning, the user's own yes is last, nothing open is said to be done, and D-481 is named. The README's SQL works as an operator would use it, each statement also a second time, over a run-out bar and with a bar that has an end; the server's own read agrees after every step. The new test takes the SQL out of the README itself, so there is no copy that can drift. A half of accept-beside is run again only when an outside holder of the key was seen: the fault of round 1 is now red, and a real outside hold of 3.3 s stays green. Two new MINOR points. Checks: 499 passed (readme, accept-beside, whole-way, lock scans; 19 files), 64 lock sites without a violation, typecheck clean. Not run: the rest of talk/**, lint, check.sh, the full suite.",
+    "findings": [
+      {
+        "id": "F-T-041-2516",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 161,
+        "title": "One short hold from outside still excuses any 503 of that half",
+        "evidence": "[ordinary mistake] `held` becomes true when an outside holder is seen once, however briefly, and not only when it could have used up the yes's 3 s. With the fault of F-T-041-2453 and outside holds of 60 ms, the test 'a yes beside a closing of the person asked' is green; without them it is red. The other two tests still turn red. So the fault can be hidden while other suites run closings; a run of the file alone finds it. Right code is not turned red by this.",
+        "test": "data/t041-s6d4-opus-r2/vitest.config.mjs, '503-two-of-three-alone' and '503-two-of-three-short-foreign-holds'; results.txt. Possible fix: run again only if the half also took about as long as the yes's limit.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2517",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 113,
+        "title": "The README still says that a yes gives up after 3 s, which the comment now corrects",
+        "evidence": "[ordinary mistake] 'a yes, also a repeated one, gives up after 3 s with a 503'. The corrected comment in accept.ts says that a yes that arrives while the first is being stored can take about twice as long.",
+        "test": "By reading. Fix: add the half sentence of the comment.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2439",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 236,
+        "title": "The list of what must hold before switching on omits the legal and age work and the human's separate yes",
+        "evidence": "Rows 20 and 21 are in the list, the user's own yes last, both with D-276. A test holds these two. The other rows are held by no test (own fault: row 6 taken out, green), as the author says.",
+        "test": "talk/readme.test.ts green; compared with section 11 by reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2440",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 210,
+        "title": "The command that bars a person fails when an old, run-out bar is still stored",
+        "evidence": "ON CONFLICT replaces the old bar. Own probe: bar twice, lift twice, a bar with an end, again after that end, and an end over a bar without one all do what the text says. The test runs the text of the README: a wrong switch name or a statement added in the middle turns it red.",
+        "test": "data/t041-s6d4-opus-r2/readme.probe.test.ts (green), faults 'readme-wrong-switch' and 'readme-sql-added-in-the-middle' (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2446",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 62,
+        "title": "The README has two recipes for a rollback, and one lacks the check that no practice call is still running",
+        "evidence": "Line 62 now refers to 'Before a rollback' with all its steps, and that recipe has the check for 0 running calls.",
+        "test": "By reading; the count statement runs in talk/readme.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2453",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 149,
+        "title": "Running a half again after any 503 hides a fault of the server that comes in two of three cases",
+        "evidence": "Fixed as proposed. The same fault now turns two tests red. The test's own holders do not count, because their names contain the schema and the scenario. An outside hold of 3.3 s is seen and the half is run again; if it is not noted, the test is red. What is left: F-T-041-2516.",
+        "test": "Faults '503-two-of-three-alone' (red), 'right-code-long-foreign-holds' (green), 'long-foreign-holds-never-noted' (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2454",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 21,
+        "title": "The comment promises one time limit for all waits of a yes, but a yes can use it twice",
+        "evidence": "The comment now says that each of the two transactions has the limit, and that a yes can take about twice as long. It agrees with acceptRequest. No code changed.",
+        "test": "By reading. The README has the old sentence: F-T-041-2517.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2431",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/whole-way.test.ts",
+        "line": 226,
+        "title": "The rows about a still open request do not say why the yes was refused",
+        "evidence": "Each of the eight rows states the status, the error word and how the request is left. Own fault: the switch and the bar of the person asked read as 'not_available'; exactly those two of the three rows run turn red.",
+        "test": "Fault 'switch-reads-as-not-available' (red).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2455",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s6d3-body.md",
+        "line": 25,
+        "title": "The text of the pull request still has the placeholder RESULTS where the results belong",
+        "evidence": "The results are there: 2537 passed, 10 skipped (181 files) at d4d34c3b, run by the orchestrator, and test:e2e exit 0.",
+        "test": "By reading; the numbers were not run again.",
+        "decision": null
+      }
+    ]
+  }
+}

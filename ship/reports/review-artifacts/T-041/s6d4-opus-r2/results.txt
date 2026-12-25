@@ -1,0 +1,25 @@
+Head 10c9219c, 2026-12-24. Written by hand from the terminal output (no raw log was kept).
+Command: vitest run --config vitest.config.mjs --project <name> [-t "a closing of|three closings" for accept-beside]
+
+Unchanged code: readme, accept-beside, whole-way and all lock-sites tests: 499 passed (19 files); 64 lock sites, 0 violations.
+Typecheck of all workspaces: exit 0.
+
+probe (readme.probe.test.ts)                    1 passed
+readme-wrong-switch                             1 failed (the SQL test)
+readme-sql-added-in-the-middle                  1 failed (the SQL test)
+readme-row-6-lost                               2 passed (the author states this limit)
+switch-reads-as-not-available                   2 failed (a restriction, the switch), "a ban" passed
+503-two-of-three-alone                          2 failed (both closing tests), the three closings passed: the fault leaves every third yes alone
+503-two-of-three-short-foreign-holds (60/400)   2 failed (closing of the asker, three closings); "closing of the person asked" passed
+503-two-of-three-frequent-foreign-holds (20/40) the same
+long-foreign-holds-never-noted (3300/9000)      1 failed (503, "not run")
+right-code-long-foreign-holds (3300/9000)       3 passed
+right-code-short-foreign-holds (60/400)         3 passed
+
+Reading of the two runs with short holds: the fault counts its yeses and leaves every third one alone. Alone: yes 1 red, 2 red,
+3 green. With holds: 1 red, then 2 (503) run again as 3 (200) = green, then 4 red. So the second test was run again and the
+fault was hidden there.
+
+A first run of the faults was thrown away: Vitest 5 keeps transformed files on disk under the names of the plugins, and all
+faults had the same plugin name. The names are now different and the disk cache is off. The faults of round 1 were each
+reported as applied in faults.log, so they stand.

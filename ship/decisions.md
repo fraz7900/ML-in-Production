@@ -6260,3 +6260,11 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: the operator's Claude session on claude2, which had shown both questions with their options and had said that it would pick 16a and 17a. The user's words, typed there: "go with your call". Understood as 16a and 17a, and only these.
 - **16a:** when the asker leaves the app for a moment while waiting, the request stays open; if the asker comes back in time, the call starts. This is what P3 and P4 already do; nothing changes in the code.
 - **17a:** the builder 70eb149a may write its own earlier text (02610869) into the one file `apps/mobile/src/practice/answerMachine.ts` with its normal edit tool. Not covered: the blocked git command (dcg 544063), any bypass of the guard, any other file.
+
+## D-483 (2026-12-24, evening EST): user, relayed by the operator session: the repository is public, the pending work starts
+
+- The user's words, typed to the operator's session: "Go on, make it public and start on all the pending work". The operator changed the visibility; the orchestrator confirmed it (GitHub answers PUBLIC). This replaces waiting for a budget (D-477, 15a) as the way in which GitHub's checks run again. No date is decided for a change back.
+- It changes no review, merge, billing or deletion rule.
+- Done at once: pull request #208 for group P1 (`8f278eb6`, both joining reviews PASS at exactly this head; code and text looked through for keys and personal details). P2 follows when P1 is on main.
+- The old single pull requests (#197, #200, #201, #203 to #206) are NOT run again: their content comes with the groups (D-421).
+- From now on every commit, ledger entry, pull request text and check log can be read by everybody: no personal details, account names, device or network details in new ones.
