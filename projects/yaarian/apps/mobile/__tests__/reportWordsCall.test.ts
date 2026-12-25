@@ -12,7 +12,7 @@ import { CallOverlay } from "../src/ui/CallOverlay";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { ReportWords } from "../src/ui/ReportWords";
-import { CALL_TAP_GUARD_MS } from "../src/ui/useCallArrival";
+import { CALL_TAP_GUARD_MS, useCallArrival } from "../src/ui/useCallArrival";
 import { SafetyOutbox, safetyOutboxFor, unsentText } from "../src/viewmodel/safetyOutbox";
 import { CALL_B, FakeClock, incoming, ringing, settle } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
@@ -112,6 +112,28 @@ describe("a call's screen that has just come takes no tap for half a second (97)
   });
 });
 
+describe("the half second starts only when the button under the finger changes (106)", () => {
+  it("'End call' stands from joining to active, 'Cancel' from calling to ringing: a tap on it is not lost", () => {
+    let now = 10_000;
+    let snapshot = { phase: "joining", callId: "a", overlay: true };
+    let listener: () => void = () => undefined;
+    const calls = { snapshot: () => snapshot, subscribe: (next: () => void) => ((listener = next), () => undefined) };
+    const mount = mountShimmed((p: { c: never }) => useCallArrival(p.c, () => now), { c: calls as never });
+    mount.render();
+    const to = (phase: string) => {
+      snapshot = { ...snapshot, phase };
+      listener();
+      return mount.render()();
+    };
+    for (const [from, next] of [["joining", "active"], ["outgoingStarting", "outgoingRinging"]] as const) {
+      to(from);
+      now += CALL_TAP_GUARD_MS;
+      expect(to(next)).toBe(true);
+    }
+    expect(to("ended")).toBe(false); // "Close" came under the finger
+  });
+});
+
 describe("whose words a Close gives up (63, 65)", () => {
   const draft = (t: ReturnType<typeof app>) => t.outbox.draft(FRIEND as AccountId);
   const close = (t: ReturnType<typeof app>) => t.shown().onAction("dismiss");
@@ -205,6 +227,71 @@ describe("thanks and marks, the ways nobody tried (61, 65)", () => {
     t.outbox.dismiss(FRIEND as AccountId);
     const kept = Object.entries(t.outbox).filter(([, value]) => value instanceof Map || value instanceof Set);
     expect(JSON.stringify(kept.map(([, value]) => [...(value as Set<unknown>)]))).not.toMatch(/They said|Sent\.|Closed in/);
+  });
+
+  const chatForm = (outbox: SafetyOutbox, report: unknown) => {
+    const mount = mountShimmed(SafetyPanel, { api: { report } as never, target: { accountId: FRIEND as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox });
+    const tree = () => elements(mount.render());
+    const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
+    const type = (words: string) => (tree().find(({ type: kind }) => kind === TextInput)!.props.onChangeText!(words), tree());
+    return { tree, press, type, open: () => (press("Report"), press("Harassment")), unmount: mount.unmount };
+  };
+
+  it.each([["refused", new ApiError("invalid_request", 400)], ["no answer", new ApiError("network", 0)]])(
+    "%s on the call's own form, then Close on the ended call: nothing of it is held (107)",
+    async (_, error) => {
+      const t = world(error);
+      const request = { kind: "report", report: { targetAccountId: FRIEND, context: "call", category: "harassment", text: WORDS } } as never;
+      t.outbox.started(request);
+      t.outbox.failed(request, error);
+      t.outbox.show(request, "sam", 1, "call");
+      t.outbox.read("call");
+      const kept = Object.values(t.outbox).filter((value) => value instanceof Map || value instanceof Set);
+      expect(JSON.stringify(kept.map((value) => [...(value as Set<unknown>)]))).not.toContain(WORDS);
+    },
+  );
+
+  it("closed in the box during 'Try again', it fails, a newer one is sent: still an earlier version (108)", async () => {
+    let fail: (error: unknown) => void = () => undefined;
+    const report = jest.fn()
+      .mockRejectedValueOnce(new ApiError("network", 0))
+      .mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValue(undefined);
+    const outbox = new SafetyOutbox({ report, block: jest.fn() } as never, new EventBus());
+    const form = chatForm(outbox, report);
+    form.open();
+    form.type(WORDS);
+    form.press("Send report");
+    await settle();
+    outbox.gone("chat");
+    const again = outbox.retry(FRIEND as AccountId);
+    outbox.dismiss(FRIEND as AccountId);
+    fail(new ApiError("invalid_request", 400)); // the first answer left its fate open: a later refusal does not close it
+    await again;
+    form.type("Other words.");
+    form.press("Send report");
+    await settle();
+    expect(outbox.getSnapshot().map(unsentText)[0]).toContain("An earlier version");
+  });
+
+  it("an older version arrives late while the changed one is on its way and fails: the changed one is not lost (109)", async () => {
+    let fail: (error: unknown) => void = () => undefined;
+    const late = new Set<(request: unknown) => void>();
+    const report = jest.fn().mockRejectedValueOnce(new ApiError("network", 0)).mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
+    const outbox = new SafetyOutbox({ report, block: jest.fn(), lateSuccess: late } as never, new EventBus());
+    const form = chatForm(outbox, report);
+    form.open();
+    form.type(WORDS);
+    form.press("Send report");
+    await settle();
+    form.type("Other words.");
+    form.press("Send report");
+    for (const listener of late) listener({ kind: "report", report: report.mock.calls[0]![0] });
+    fail(new ApiError("network", 0));
+    await settle();
+    expect(form.tree().map(({ props }) => props.text)).not.toContain("Thanks, we received your report.");
+    form.unmount();
+    expect(outbox.getSnapshot()[0]!.requests).toMatchObject([{ report: { text: "Other words." } }]);
   });
 
   it("an earlier version that is sent again from the form is no earlier version any more", async () => {
