@@ -3,6 +3,7 @@ import * as React from "react";
 import { AccessibilityInfo, AppState, Platform } from "react-native";
 
 import { AppRoot } from "../App";
+import { callRuntimeFor } from "../src/calls/callScope";
 import { ConfirmScreen, type ConfirmScreenProps } from "../src/screens/ConfirmScreen";
 import { RegisterScreen } from "../src/screens/RegisterScreen";
 import { SignOutQuestion, type SignOutQuestionProps } from "../src/screens/SignOutQuestion";
@@ -144,10 +145,52 @@ describe("a question that cannot be undone", () => {
   });
 });
 
-it("signing out asks with the design's words", () => {
-  const element = mountShimmed(SignOutQuestion, { onStay: jest.fn(), onSignOut: jest.fn() } as SignOutQuestionProps).render();
-  expect(element.type).toBe(ConfirmScreen);
-  expect(element.props).toMatchObject({ title: words.SIGN_OUT_TITLE, text: words.SIGN_OUT_TEXT, keepLabel: words.STAY_SIGNED_IN, goLabel: words.SIGN_OUT_FOR_GOOD });
+describe("a call that comes in", () => {
+  /** A call controller's part that the question reads. */
+  function calls() {
+    let shown: { phase: string; overlay: boolean; gen: number } = { phase: "idle", overlay: false, gen: 0 };
+    const listeners = new Set<() => void>();
+    return {
+      controller: { snapshot: () => shown, subscribe: (listener: () => void) => (listeners.add(listener), () => listeners.delete(listener)) },
+      becomes: (next: typeof shown) => {
+        shown = next;
+        for (const listener of listeners) listener();
+      },
+      listeners,
+    };
+  }
+  const ask = (controller: unknown) => {
+    const onStay = jest.fn();
+    const props = { calls: controller, onStay, onSignOut: jest.fn() } as unknown as SignOutQuestionProps;
+    const mount = mountShimmed(SignOutQuestion, props);
+    mount.render();
+    return { onStay, mount };
+  };
+
+  it("closes the question, so that the call is seen and can be taken", () => {
+    const t = calls();
+    const { onStay } = ask(t.controller);
+    t.becomes({ phase: "idle", overlay: false, gen: 0 });
+    expect(onStay).not.toHaveBeenCalled();
+    t.becomes({ phase: "ringing", overlay: true, gen: 1 });
+    expect(onStay).toHaveBeenCalledTimes(1);
+  });
+
+  it("a call that was on the screen already closes nothing; it is no longer listened to when the question is gone", () => {
+    const t = calls();
+    t.becomes({ phase: "active", overlay: true, gen: 1 });
+    const { onStay, mount } = ask(t.controller);
+    t.becomes({ phase: "active", overlay: true, gen: 1 });
+    expect(onStay).not.toHaveBeenCalled();
+    mount.unmount();
+    expect(t.listeners.size).toBe(0);
+  });
+
+  it("asks with the sign-out's words", () => {
+    const element = mountShimmed(SignOutQuestion, { calls: null, onStay: jest.fn(), onSignOut: jest.fn() } as SignOutQuestionProps).render();
+    expect(element.type).toBe(ConfirmScreen);
+    expect(element.props).toMatchObject({ title: words.SIGN_OUT_TITLE, text: words.SIGN_OUT_TEXT, keepLabel: words.STAY_SIGNED_IN, goLabel: words.SIGN_OUT_FOR_GOOD });
+  });
 });
 
 interface Root {
@@ -224,6 +267,48 @@ describe("signing out in the app", () => {
     expect([t.count(DELETE), t.storage.data.has(KEY), t.auth.getView().state.kind]).toEqual([1, false, "signedOut"]);
   });
 
+  it("the question asks the session's call controller about calls", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    const runtime = callRuntimeFor(t.scopes.current()!, { selfId: sessionOf("A").accountId, environment: null });
+    expect(t.show().props.cover!.props.calls).toBe(runtime!.controller);
+  });
+
+  it("a button that was tapped before, or a second tap, signs nobody out", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    const late = t.show().props.cover!.props.onSignOut;
+    t.show().props.cover!.props.onStay();
+    late();
+    await flush();
+    expect([t.count(DELETE), t.storage.data.has(KEY)]).toEqual([0, true]);
+  });
+
+  it("our 401 closes the question, and a late tap does nothing", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    const late = t.show().props.cover!.props.onSignOut;
+    await t.auth.sessionRejected(sessionOf("A").sessionToken);
+    late();
+    await flush();
+    expect([t.show().type, t.count(DELETE), t.auth.getView().error]).toEqual([RegisterScreen, 0, words.SESSION_ENDED_TEXT]);
+  });
+
+  it("a suspension closes it for good, and a late tap does nothing", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    const late = t.show().props.cover!.props.onSignOut;
+    t.auth.suspended(sessionOf("A").sessionToken);
+    await flush();
+    expect(t.show().type).toBe(SuspendedScreen);
+    late();
+    await flush();
+    expect([t.count(DELETE), t.storage.data.has(KEY)]).toEqual([0, true]);
+    t.server.lifted = true;
+    await t.auth.checkAccount();
+    expect(t.show()).toMatchObject({ type: SignedInApp, props: { cover: null } });
+  });
+
   it("the suspended screen signs out after its own two steps, without this question", async () => {
     const t = await phone();
     t.auth.suspended(sessionOf("A").sessionToken);
@@ -265,6 +350,16 @@ describe("a saved account that cannot be read", () => {
     question.onGo!();
     await flush();
     expect([t.auth.getView().state.kind, t.storage.data.has(KEY), t.show().type]).toEqual(["signedIn", true, SignedInApp]);
+  });
+
+  it("an account that is read again meanwhile closes the question", async () => {
+    const t = await phone({ broken: true });
+    t.button(words.MAKE_NEW_ACCOUNT)();
+    t.fail.read = false;
+    await t.retryLoad();
+    await flush();
+    expect(t.show()).toMatchObject({ type: SignedInApp, props: { cover: null } });
+    t.fail.read = true;
   });
 });
 

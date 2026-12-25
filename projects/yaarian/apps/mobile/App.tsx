@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { callRuntimeFor } from "./src/calls/callScope";
 import { watchForeground } from "./src/calls/refreshTriggers";
 import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
 import { ConfirmScreen } from "./src/screens/ConfirmScreen";
@@ -34,7 +35,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
 
   useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
 
-  const leaving = useLeaveQuestion();
+  const leaving = useLeaveQuestion(view, auth.getView);
   const { question } = leaving;
 
   const { state } = view;
@@ -58,7 +59,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
           keepLabel={TRY_AGAIN}
           onKeep={tryAgain}
           goLabel={GIVE_UP}
-          onGo={leaving.confirm(() => void auth.startOver())}
+          onGo={leaving.confirm(question, () => void auth.startOver())}
         />
       );
     }
@@ -93,7 +94,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
   }
   const scope = scopes.current();
-  const { sessionToken } = state.session;
+  const { accountId, sessionToken } = state.session;
+  const calls = () => (scope === null ? null : (callRuntimeFor(scope, { selfId: accountId, environment })?.controller ?? null));
   return (
     <SignedInApp
       api={api}
@@ -104,7 +106,11 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onSignOut={() => leaving.ask({ kind: "signOut", token: sessionToken })}
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
-      cover={question === null ? null : <SignOutQuestion onStay={leaving.close} onSignOut={leaving.confirm(() => void auth.signOut())} />}
+      cover={
+        question === null ? null : (
+          <SignOutQuestion calls={calls()} onStay={leaving.close} onSignOut={leaving.confirm(question, () => void auth.signOut())} />
+        )
+      }
       environment={environment}
       {...(scope === null ? {} : { scope })}
     />
