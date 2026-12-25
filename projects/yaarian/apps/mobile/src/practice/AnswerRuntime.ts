@@ -203,6 +203,14 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
         void api.act(requestId, "decline").then(() => feed({ type: "declined", requestId }), failed("decline", requestId));
         return;
       }
+      case "readCard": {
+        const { requestId } = effect;
+        void api.one(requestId).then(
+          (request) => feed({ type: "cardRead", request }),
+          (error: unknown) => feed({ type: "cardFailed", requestId, failure: practiceFailure(error) }),
+        );
+        return;
+      }
       case "readOne":
       case "readAfter": {
         const type = effect.type === "readOne" ? "read" : "readAfter";

@@ -1,11 +1,14 @@
 import type { AccountId, TalkRequest } from "@yaarian/shared";
 
+import { leave } from "./answerLeave";
 import { overWhileReading, YES_IDLE, yesNext, type YesEffect, type YesInput, type YesState } from "./answerYes";
+import type { PracticeFailure } from "./practiceApi";
 
 /**
  * The side of the person who is asked (T-041 S7, plan 2.2 and section 10): `next(state, input) -> { state, effects }`.
  * No timer, network or screen inside, and no state is changed in place. The runtime turns effects into requests.
- * Here are the cards: which requests are known and which one is in front (rules 1, 5, 6). The yes is in `answerYes`.
+ * Here are the cards: which requests are known, which one is in front and when it is read again (rules 1, 2, 5, 6).
+ * The yes is in `answerYes`, "Not now" is sent by `answerLeave`.
  *
  * What the runtime (P6) must keep; the machine's promises depend on it:
  * 1. `accept`, `readCall` and `end` have no time limit of their own: each gets one of 10 s and then answers `failed`.
@@ -30,7 +33,13 @@ import { overWhileReading, YES_IDLE, yesNext, type YesEffect, type YesInput, typ
  * 11. After `joined` the next card is drawn at once: report `callSlot` `talking` before `joined`.
  * 12. `blocked` comes at the tap. A block the server refuses for good (4xx) is told with `blockFailed`, unless the
  *     person is blocked anyway or another block of them is still out (`blockWatch.ts`).
+ * 13. `readCard` answers as `cardRead` or `cardFailed`, each one once, so it needs a time limit (the request's own).
  */
+
+/** Rule 2: the first read after the request's length, the next ones, and how many there are once the length is over. */
+const READ_AFTER_END_MS = 2_000;
+const READ_AGAIN_MS = 10_000;
+const READS_AFTER_END = 6;
 
 /** The phone's call apart from the requests here. `talking` lasts until the call's screen is closed. */
 export type CallSlotState = "free" | "ringing" | "talking";
@@ -56,10 +65,19 @@ export interface AnswerState {
   slot: CallSlotState;
   /** While a yes is being answered, or its text is up, no card is drawn. */
   yes: YesState;
+  /** When each request was first met. Its length is counted from then and never anew. */
+  seen: Readonly<Record<string, number>>;
+  /** Not drawn before a word asked for from this time on says that it is still open. */
+  stale: Readonly<Record<string, number>>;
+  /** The card reads that are out, with the time each was sent. */
+  asking: Readonly<Record<string, number>>;
+  /** Reads of the front card since its length was over. */
+  reads: number;
 }
 
 export const ANSWER_IDLE = (me: AccountId): AnswerState => ({
   me, known: {}, shownId: null, dismissed: [], blocked: [], listedAt: -Infinity, slot: "free", yes: YES_IDLE,
+  seen: {}, stale: {}, asking: {}, reads: 0,
 });
 
 export type AnswerInput = YesFollowUp | ({ now: number } & (
@@ -73,12 +91,19 @@ export type AnswerInput = YesFollowUp | ({ now: number } & (
   | { type: "blocked"; accountId: AccountId }
   /** The server refused that block: it is forgotten. */
   | { type: "blockFailed"; accountId: AccountId }
+  | { type: "cardRead"; request: TalkRequest }
+  | { type: "cardFailed"; requestId: string; failure: PracticeFailure }
+  | { type: "timer"; timer: "card"; requestId: string }
 ));
 
 /** What answers a yes: passed on as it is. */
 type YesFollowUp = Exclude<YesInput, { type: "yes" | "callSlot" | "online" | "blockCancel" }>;
 
-export type AnswerEffect = { type: "readList" } | YesEffect;
+export type AnswerEffect =
+  | { type: "readList" }
+  | { type: "readCard"; requestId: string }
+  | { type: "setTimer"; timer: "card"; requestId: string; delayMs: number }
+  | YesEffect;
 
 export interface Step {
   state: AnswerState;
@@ -91,7 +116,7 @@ export interface Step {
  */
 export function card(state: AnswerState): { request: TalkRequest; more: number; inCall: boolean } | null {
   const { slot, shownId, known, yes } = state;
-  if (slot !== "free" || shownId === null || yes.answering !== null) return null;
+  if (slot !== "free" || shownId === null || yes.answering !== null || state.stale[shownId] !== undefined) return null;
   return { request: known[shownId]!.request, more: Object.keys(known).length - 1, inCall: yes.inCall === shownId };
 }
 
@@ -115,22 +140,94 @@ function dismiss(state: AnswerState, id: string): AnswerState {
   return { ...state, known, dismissed: state.dismissed.includes(id) ? state.dismissed : [...state.dismissed, id] };
 }
 
-/** A word of the server about one request, true at `heardAt`. A final word stays. */
-function admit(state: AnswerState, request: TalkRequest, heardAt: number): AnswerState {
+/** A word of the server about one request, true at `heardAt` and taken in at `now`. A final word stays. */
+function admit(state: AnswerState, request: TalkRequest, heardAt: number, now: number): AnswerState {
   const { id } = request;
   if (request.recipient !== state.me) return state;
   if (request.status !== "pending") return dismiss(state, id);
   if (state.dismissed.includes(id) || state.blocked.includes(request.requester)) return state;
   const known = { request, heardAt: Math.max(heardAt, state.known[id]?.heardAt ?? heardAt) };
-  return { ...state, known: { ...state.known, [id]: known } };
+  const since = state.stale[id];
+  return {
+    ...state,
+    known: { ...state.known, [id]: known },
+    seen: { [id]: now, ...state.seen },
+    stale: since !== undefined && heardAt >= since ? without(state.stale, id) : state.stale,
+  };
 }
 
-function listed(state: AnswerState, requests: readonly TalkRequest[], startedAt: number): AnswerState {
+function listed(state: AnswerState, requests: readonly TalkRequest[], startedAt: number, now: number): AnswerState {
   if (startedAt < state.listedAt) return state;
   const listedIds = new Set(requests.map((request) => request.id as string));
   const kept = Object.entries(state.known).filter(([id, known]) => listedIds.has(id) || known.heardAt >= startedAt);
   const taken: AnswerState = { ...state, known: Object.fromEntries(kept), listedAt: startedAt };
-  return requests.reduce((all, request) => admit(all, request, startedAt), taken);
+  return requests.reduce((all, request) => admit(all, request, startedAt, now), taken);
+}
+
+/** The request whose card could be on the screen: no call in the way and no yes. */
+const inSight = (state: AnswerState): string | null =>
+  state.slot === "free" && state.yes.answering === null ? state.shownId : null;
+const lengthOf = ({ createdAt, expiresAt }: TalkRequest): number => Date.parse(expiresAt) - Date.parse(createdAt);
+const left = (state: AnswerState, id: string, now: number): number =>
+  lengthOf(state.known[id]!.request) - (now - state.seen[id]!);
+const cardTimer = (requestId: string, delayMs: number): AnswerEffect => ({ type: "setTimer", timer: "card", requestId, delayMs });
+/** 2 s after the length is over; capped, so that a clock set back cannot put it off for ever. */
+const toEnd = (state: AnswerState, id: string, now: number): number =>
+  Math.min(Math.max(left(state, id, now), 0), lengthOf(state.known[id]!.request)) + READ_AFTER_END_MS;
+
+const readCard = ({ state, effects }: Step, requestId: string, now: number): Step => ({
+  state: { ...state, asking: { ...state.asking, [requestId]: now } },
+  effects: [...effects, { type: "readCard", requestId }],
+});
+
+/** After a read of the front card, sent at `askedAt`. Six after the length is over, and the card goes. */
+function afterRead(state: AnswerState, id: string, askedAt: number, now: number): Step {
+  if (inSight(state) !== id || state.known[id] === undefined) return to(state);
+  const since = state.stale[id];
+  // It left before the call was over: it says nothing about now.
+  if (since !== undefined && askedAt < since) return readCard(to(state), id, now);
+  if (left(state, id, now) > 0) return to(state, cardTimer(id, since === undefined ? toEnd(state, id, now) : READ_AGAIN_MS));
+  const reads = state.reads + 1;
+  // Not dismissed: the next list may bring it back.
+  if (reads >= READS_AFTER_END) return to({ ...state, known: without(state.known, id), stale: without(state.stale, id) });
+  return to({ ...state, reads }, cardTimer(id, READ_AGAIN_MS));
+}
+
+function cardAnswered(state: AnswerState, input: Extract<AnswerInput, { type: "cardRead" | "cardFailed" }>): Step {
+  const id: string = input.type === "cardRead" ? input.request.id : input.requestId;
+  const askedAt = state.asking[id];
+  if (askedAt === undefined) return to(state);
+  const answered: AnswerState = { ...state, asking: without(state.asking, id) };
+  // A newer list or a block has taken it meanwhile: this older word does not bring it back.
+  if (state.known[id] === undefined) return to(answered);
+  const told = input.type === "cardRead"
+    ? admit(answered, input.request, askedAt, input.now)
+    : input.failure.kind === "not_found" ? dismiss(answered, id) : answered;
+  return front(afterRead(told, id, askedAt, input.now));
+}
+
+/**
+ * What the front card needs after any input: when it comes into sight, or a word makes it drawable, its timer starts; one
+ * that must not be drawn yet is read at once. Only this card is ever read (rule 10).
+ */
+function tend(before: AnswerState, step: Step, now: number): Step {
+  let { state } = step;
+  const id = state.shownId;
+  if (id === null) return step;
+  if (id !== before.shownId) {
+    // One that waited behind until its length was over is read first. One that a list has just brought back is as new
+    // as a read: it is shown, and read again 2 s later.
+    const waited = before.known[id] !== undefined && left(state, id, now) <= 0;
+    state = { ...state, reads: 0, stale: waited ? { ...state.stale, [id]: now } : state.stale };
+  }
+  const stale = state.stale[id] !== undefined;
+  const changed = inSight(state) !== inSight(before) || stale !== (before.stale[id] !== undefined);
+  const same = { state, effects: step.effects };
+  if (inSight(state) === null || !changed) return same;
+  if (stale) return state.asking[id] === undefined ? readCard(same, id, now) : same;
+  // After a read the next timer is already set: see `afterRead`.
+  const armed = step.effects.some((one) => one.type === "setTimer" && one.timer === "card");
+  return armed ? same : { state, effects: [...step.effects, cardTimer(id, toEnd(state, id, now))] };
 }
 
 function answer(state: AnswerState, input: YesInput): Step {
@@ -149,7 +246,7 @@ function settle(step: Step): Step {
 }
 
 export function next(state: AnswerState, input: AnswerInput): Step {
-  return settle(apply(state, input));
+  return tend(state, settle(apply(state, input)), input.now);
 }
 
 function apply(state: AnswerState, input: AnswerInput): Step {
@@ -163,26 +260,40 @@ function apply(state: AnswerState, input: AnswerInput): Step {
       return to(cleaned.state, { type: "readList" }, ...cleaned.effects);
     }
     case "list":
-      return front(to(listed(state, input.requests, input.startedAt)));
+      return front(to(listed(state, input.requests, input.startedAt, now)));
     case "event":
-      return front(to(admit(state, input.request, now)));
+      return front(to(admit(state, input.request, now, now)));
+    case "cardRead":
+    case "cardFailed":
+      return cardAnswered(state, input);
     case "notNow": {
       const { requestId } = input;
       // Each tap names the card it was drawn for.
       if (card(state)?.request.id !== requestId) return to(state);
-      return front(to(dismiss(state, requestId), { type: "decline", requestId }));
+      // Three tries, also at `online`; then the server ends the request by itself.
+      const sent = leave(state.yes.leaving, requestId, "decline");
+      const gone = dismiss(state, requestId);
+      return front(to({ ...gone, yes: { ...gone.yes, leaving: sent.leaving } }, ...sent.effects));
     }
     case "yes": {
       const drawn = card(state)?.request;
       return drawn?.id === input.requestId ? answer(state, { ...input, type: "yes", from: drawn.requester }) : to(state);
     }
-    case "callSlot":
-      return answer({ ...state, slot: input.slot }, input);
+    case "callSlot": {
+      // Back from a call or a ring: the server may have ended any of them under it, so each is read before it is drawn.
+      const back = input.slot === "free" && state.slot !== "free";
+      const stale = back ? Object.fromEntries(Object.keys(state.known).map((id) => [id, now])) : state.stale;
+      return answer({ ...state, slot: input.slot, stale, reads: back ? 0 : state.reads }, input);
+    }
+    case "timer": {
+      if (input.timer !== "card") return answer(state, input);
+      const { requestId: id } = input;
+      return inSight(state) === id && state.asking[id] === undefined ? readCard(to(state), id, now) : to(state);
+    }
     case "accepted":
     case "failed":
     case "read":
     case "readAfter":
-    case "timer":
     case "joined":
     case "joinOver":
     case "joinRefused":

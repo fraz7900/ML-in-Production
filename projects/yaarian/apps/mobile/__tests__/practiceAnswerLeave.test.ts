@@ -17,8 +17,12 @@ function request(id: string, over: Partial<TalkRequest> = {}): TalkRequest {
   });
 }
 
+/** The clock of the next card is not what these cases are about (`practiceAnswerReads.test.ts`). */
 const run = (from: Step, ...inputs: AnswerInput[]): Step =>
-  inputs.reduce((step, input) => next(step.state, input), from);
+  inputs.reduce((step, input) => {
+    const { state, effects } = next(step.state, input);
+    return { state, effects: effects.filter((effect) => !(effect.type === "setTimer" && effect.timer === "card")) };
+  }, from);
 const tapped = () => run({ state: ANSWER_IDLE(ME), effects: [] },
   { type: "event", request: request(A), now: 0 },
   { type: "event", request: request(B, { requester: OTHER }), now: 0 },

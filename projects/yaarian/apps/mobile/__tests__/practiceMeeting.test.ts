@@ -148,6 +148,9 @@ describe("Meeting", () => {
     await t.hangUp();
     expect([t.controller.snapshot().overlay, t.card()]).toEqual([true, null]);
     await t.closeScreen();
+    // Only a fresh read that says it is still open brings it (T-041 S7 P5a2).
+    expect(t.card()).toBeNull();
+    await t.answer(`GET ${PATHS.talkRequest(CARD.id)}`, CARD);
     expect(t.card()).toBe(CARD.id);
   });
 

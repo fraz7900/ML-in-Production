@@ -64,7 +64,7 @@ function simulate(seed: number) {
   const joinOut = new Set<Call>();
   const blocked = new Set<string>();
   const joins = new Map<Call, number>();
-  const facts = { joined: 0, said: 0, ended: 0, over: 0, refused: 0, silent: 0, unblocked: 0 };
+  const facts = { joined: 0, said: 0, ended: 0, over: 0, refused: 0, silent: 0, unblocked: 0, reads: 0 };
   const problem = (what: string) => problems.add(`seed ${seed} at ${now}: ${what}`);
 
   const view = ({ id, requester, status, call, ends }: Request) => ({
@@ -187,6 +187,11 @@ function simulate(seed: number) {
       case "decline":
         return send<null>(() => (close(request, "closed") ? { ok: null } : { failure: { kind: "conflict" } }),
           (a) => ("ok" in a ? feed({ type: "declined", requestId }) : failed("decline", a.failure)));
+      case "readCard":
+        if (state.shownId !== requestId || slot !== "free" || state.yes.answering !== null) problem("a read of a card out of sight");
+        facts.reads++;
+        return send(() => ({ ok: view(request) }), (a) =>
+          feed("ok" in a ? { type: "cardRead", request: a.ok } : { type: "cardFailed", requestId, failure: a.failure }));
       case "readOne":
       case "readAfter": {
         const [type, of] = effect.type === "readOne" ? (["read", "read"] as const) : (["readAfter", "readAfter"] as const);
@@ -322,7 +327,7 @@ describe(`the asked person's machine in ${RUNS} random runs`, () => {
   });
 
   it("did meet what it is about", () => {
-    const met = ["joined", "said", "ended", "over", "refused", "silent", "unblocked"] as const;
+    const met = ["joined", "said", "ended", "over", "refused", "silent", "unblocked", "reads"] as const;
     for (const fact of met) expect(total(fact)).toBeGreaterThan(20);
   });
 });

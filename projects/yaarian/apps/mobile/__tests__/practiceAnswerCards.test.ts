@@ -76,7 +76,8 @@ describe("rule 5: not now", () => {
 
   it("removes the card at once, sends the decline and never shows it again", () => {
     const step = next(after(...two), notNow(A));
-    expect(step.effects).toEqual([{ type: "decline", requestId: A }]);
+    // The next card's own clock is beside the decline.
+    expect(step.effects.filter((effect) => effect.type !== "setTimer")).toEqual([{ type: "decline", requestId: A }]);
     expect(shown(step.state)).toBe(B);
     const again = next(next(step.state, event(request(A, 1), 60)).state, list(61, request(A, 1), request(B, 2)));
     expect(card(again.state)).toMatchObject({ request: { id: B }, more: 0 });
@@ -111,6 +112,8 @@ describe("the call slot", () => {
     const state = after(slot(busy), event(request(A, 1), 10));
     expect(card(state)).toBeNull();
     expect(next(state, notNow(A))).toEqual({ state, effects: [] });
-    expect(shown(next(state, slot("free")).state)).toBe(A);
+    const back = next(state, slot("free"));
+    expect([shown(back.state), back.effects]).toEqual([null, [{ type: "readCard", requestId: A }]]);
+    expect(shown(next(back.state, { type: "cardRead", request: request(A, 1), now: 51 }).state)).toBe(A);
   });
 });

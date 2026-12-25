@@ -262,6 +262,33 @@ describe("a Block tapped on this phone", () => {
   });
 });
 
+describe("the card's own reads (P5a2)", () => {
+  async function due() {
+    const t = world();
+    await t.publish({ type: "talk.request.received", request: CARD });
+    await elapse(t.clock, Date.parse(CARD.expiresAt) - Date.parse(CARD.createdAt) + 2_000);
+    expect(t.of("one")).toHaveLength(1);
+    return t;
+  }
+
+  it("reads the card after its length, and the answer that it has ended takes it", async () => {
+    const t = await due();
+    await t.answer("one", { ...CARD, status: "closed" });
+    expect(t.runtime.snapshot().card).toBeNull();
+  });
+
+  it("reads again 10 s after a read without an answer, and a 404 takes the card", async () => {
+    const t = await due();
+    t.of("one")[0]!.answer.reject(new ApiError("network", 0));
+    await settle();
+    await elapse(t.clock, 10_000);
+    expect(t.of("one")).toHaveLength(2);
+    t.of("one")[1]!.answer.reject(new ApiError("not_found", 404));
+    await settle();
+    expect(t.runtime.snapshot().card).toBeNull();
+  });
+});
+
 describe("sign-out", () => {
   it("ends the call it accepted and could not join yet, declines nothing, and settles with that End", async () => {
     const t = world();

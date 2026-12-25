@@ -20,7 +20,7 @@ function world() {
   const profiles: ReturnType<typeof deferred<{ handle: string }>>[] = [];
   const hang = (): Promise<never> => new Promise(() => undefined);
   const runtime = createAnswerRuntime({
-    api: { create: hang, one: hang, list: hang, act: hang, ownState: hang } as PracticeApi,
+    api: { create: hang, one: () => Promise.resolve(CARD), list: hang, act: hang, ownState: hang } as PracticeApi,
     calls: { accept: hang, get: hang, end: hang } as PracticeCallApi,
     bus, selfId: ME, now: clock.now, setTimer: clock.setTimer,
     joiner: { join: () => undefined, busy: () => undefined, stop: () => null, close: () => undefined },
@@ -63,6 +63,7 @@ describe("the name on a card", () => {
     expect(t.profiles).toHaveLength(1);
     await t.answer("chai_lover");
     t.runtime.callSlot("free");
+    await settle(); // the card's fresh read
     expect([t.seen(), t.profiles.length]).toEqual([[CARD.id, "chai_lover"], 1]);
   });
 
