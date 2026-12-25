@@ -66,6 +66,18 @@ function expireAfter<R>(pending: Promise<R>, ms: number): Promise<R> {
   });
 }
 
+// Which client objects a transaction is running on: transact and transactWithin (budget.ts) say so, without a question to
+// the database. A property, so that a wrapper round such a client has it too.
+const RUNNING = Symbol("transaction running");
+export async function whileRunning<T>(client: PoolClient, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+  Reflect.set(client, RUNNING, true);
+  try {
+    return await operation(client);
+  } finally {
+    Reflect.set(client, RUNNING, false);
+  }
+}
+
 export async function transact<T>(pool: Pool, operation: (client: PoolClient) => Promise<T>,
   hooks?: CommitHooks<T>): Promise<T> {
   const client = await pool.connect();
@@ -111,7 +123,7 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     let result;
     try {
       if (hooks?.statementTimeoutMs !== undefined) await setStatementTimeout(db, hooks.statementTimeoutMs);
-      result = await operation(db);
+      result = await whileRunning(db, operation);
     } catch (error) {
       if (expiry) throw expiry;
       if (error instanceof HttpError && error.commit) await commit();
@@ -221,8 +233,8 @@ export async function lockTalkKeys(db: PoolClient, a: string, b: string): Promis
   for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock($1::int, 0)", [seq]);
 }
 
-// The proof that a transaction holds the account key A(x) exclusive: only lockAccountForStatus makes one, and lock-sites.ts
-// refuses a cast to it anywhere else. A rollback to a savepoint that was set BEFORE the lock lets the key go although the
+// The proof that a transaction holds the account key A(x) exclusive: only lockAccountForStatus makes one. keyHolds refuses
+// an object made any other way, however it was cast, and lock-sites.ts refuses the ordinary casts. A rollback to a savepoint that was set BEFORE the lock lets the key go although the
 // proof is still in the hand, so nobody takes the key inside a savepoint of their own.
 class AccountKey {
   // Private members: no object written by hand, and no copy of a key, has this type.
@@ -234,8 +246,13 @@ class AccountKey {
   }
   get accountId(): string { return this.#accountId; }
   get db(): PoolClient { return this.#db; }
+  static made(key: unknown): boolean { return typeof key === "object" && key !== null && #db in key; }
 }
 export type { AccountKey };
+
+// A real key, in the transaction that took it, while that transaction runs.
+export const keyHolds = (key: AccountKey, db: PoolClient): boolean =>
+  AccountKey.made(key) && key.db === db && Reflect.get(db, RUNNING) === true;
 
 // The account key A(x), exclusive, for a change of the account's status: every pair action of the account holds it shared,
 // so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else. Undefined: no such account.

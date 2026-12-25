@@ -312,13 +312,22 @@ function locksAccountRows(code: string): boolean {
     ACCOUNT_WRITE.test(text) || rowLocks(text, start, end).some((lock) => lock.tables.includes("accounts")));
 }
 
-// T-052 E2b (F-T-052-61): the proof of an account key comes from db.ts alone. A cast is the way round the compiler, so it is
-// refused in any file given here, tests included. A comment line may name it.
-const KEY_CAST = /\bas\s+(?:import\([^)]*\)\s*\.\s*)?AccountKey\b/;
+// T-052 E2b (F-T-052-61, 82): the proof of an account key comes from db.ts alone. The ordinary ways to write a cast to it, or
+// to give it another name, are refused in any file given here, tests included; a comment line may name them. This is the
+// second line only: what gets past it (`as never`, a type built from another) keyHolds refuses when the server runs.
+const KEY_CAST = new RegExp([
+  String.raw`\bas\s+(?:import\([^)]*\)\s*\.\s*)?AccountKey\b`, // as, also across a line break
+  String.raw`(?<![\w\]])<\s*AccountKey\s*>`, // the angle form; a name before the bracket makes it a generic
+  String.raw`\bAccountKey\s+as\s+\w`, // a renamed import or export
+  String.raw`\btype\s+\w+\s*=\s*AccountKey\s*(?:;|$)`, // another name for it
+].join("|"), "gm");
 export function keyCastViolations(sources: ReadonlyMap<string, string>): RuleViolation[] {
-  return [...sources].flatMap(([file, source]) => file === "db.ts" ? [] : source.split("\n")
-    .flatMap((text, index) => KEY_CAST.test(text) && !/^\s*(?:\/\/|\*)/.test(text)
-      ? [{ rule: "T-052 a cast to AccountKey outside db.ts", file, line: index + 1, text: text.trim().slice(0, 100) }] : []));
+  return [...sources].flatMap(([file, source]) => {
+    if (file === "db.ts") return [];
+    const code = source.replace(/^[ \t]*(?:\/\/|\*).*$/gm, "");
+    return [...code.matchAll(KEY_CAST)].map((found) => ({ rule: "T-052 a cast to AccountKey outside db.ts", file,
+      line: code.slice(0, found.index).split("\n").length, text: found[0].replace(/\s+/g, " ") }));
+  });
 }
 
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {

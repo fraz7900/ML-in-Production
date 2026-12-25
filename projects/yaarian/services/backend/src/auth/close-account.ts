@@ -9,6 +9,9 @@
 //   Staff command (later)                               no                  "wait"
 //   End of a suspension of a deleted person (later)     no                  "skip", onlyIf "suspension-over"
 //
+// The end of a suspension MUST roll back when nothing was closed: the sign-ins are deleted before the row is judged, and
+// somebody whose suspension was just lifted or prolonged would be signed out everywhere (F-T-052-83).
+//
 // Lock order: (0, 0) if at all, account keys ascending by lock_seq, sign-ins, account rows, friend requests, talk
 // requests, call. lock-sites.ts refuses (0, 0) in this file.
 import type { PoolClient } from "pg";
@@ -16,7 +19,7 @@ import type { PoolClient } from "pg";
 import { endLiveCall } from "../calls/end.js";
 import type { CallRow } from "../calls/routes.js";
 import { hasLockBudget } from "../budget.js";
-import { dbNow, one, type AccountKey } from "../db.js";
+import { dbNow, keyHolds, one, type AccountKey } from "../db.js";
 import type { Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
@@ -54,8 +57,8 @@ export interface Closing {
 export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
   { onlyIf, between, heldCall }: Closing): Promise<{ lineId: string } | undefined> {
   const { db, deliver, services: { delivery } } = tx;
-  // Each transaction has its own client object (db.ts, budget.ts), which the compiler cannot tell apart.
-  if (key.db !== db) throw new Error("an account key closes only in the transaction that took it");
+  // What the compiler cannot say: a real key, this transaction's, and the transaction not yet ended.
+  if (!keyHolds(key, db)) throw new Error("an account key closes only in the transaction that took it");
   const { accountId } = key;
   if (heldCall === "wait" && hasLockBudget(db)) throw new Error("a closing that waits for a call runs without a lock budget");
   await db.query("DELETE FROM sessions WHERE account_id = $1", [accountId]);
