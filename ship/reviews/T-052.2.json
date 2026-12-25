@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "a405dcccf2031bc4dcda90e925adc4823da7eece",
+  "base": "ee828a18607b073c6a92107d3b7e36373d11e8ec",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "ab6ccf4a-fdb8-4519-a963-db08eb480a81"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-25T18:33:06.307813+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2b at a405dccc (diff ee828a18..a405dccc): no BLOCKER, no MAJOR, five MINOR. F-T-052-61, 62, 63, 64, 65 and 66 are fixed. The replacement sends the same statements, takes the same locks and leaves the same rows as before; only the closing statement and its second value (now the text \"false\" or \"true\") differ. Ordinary mistakes with the key are refused by the compiler or at run time, except use of the key after its lock was let go. The findings are about later callers and tests, not about today's behaviour.",
+    "findings": [
+      {
+        "id": "F-T-052-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 58,
+        "title": "The proof outlives the lock: a key still closes after its transaction has ended",
+        "evidence": "[ordinary mistake] closeAccount compares only the client object. That object can still be used after the commit, and the account key is then no longer held. Probe A, results in proof-results.txt: A2 and A3, a key and client kept past the end of transact or transactWithin, close the account with no key held; A5, no transaction at all, does the same; A1, after a rollback to a savepoint, too. A second transaction on the same raw client (A4) also closes. A1 and A4 are documented in the comment or the pull request; A2, A3 and A5 are not. The next transaction from transact on the same pooled connection is refused (A6), as is another account's key. No caller does any of this today. Proposal: let transact and transactWithin mark their client as ended when they commit or roll back, and have closeAccount refuse such a client.",
+        "test": "data/t052-e2b-opus-r1/proof.probe.test.ts (A1 to A6)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 313,
+        "title": "The scan for forged keys misses most ways to write the cast, and a cast hand-made object passes at run time",
+        "evidence": "[ordinary mistake] keyCastViolations finds 'as AccountKey' on one line. It does not name <AccountKey>x, a line break after 'as', an imported type under another name, 'as Parameters<typeof closeAccount>[1]', 'as never', or a cast through a type that contains the key; all of these compile (forge.ts). At run time a spread, a clone, Object.create and a Proxy of a real key are refused, but a cast literal { accountId, db } passes and closed another account without its lock (probe B). It takes a deliberate cast, so it is unlikely by accident. Proposal: a brand check in db.ts (a static method that asks '#db in key'), used by closeAccount. It refuses every hand-made object, however the cast is written, and the scan is then only a second line.",
+        "test": "data/t052-e2b-opus-r1/forge.ts; proof.probe.test.ts (B); scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 10,
+        "title": "The table's row for the end of a suspension does not say that a closing that matched nothing must roll back",
+        "evidence": "[missing context] The sign-ins are deleted before the account row is asked. Probe C: when staff lift, prolong or ban while the closing waits, the account is rightly not closed, but its sign-ins are gone if the caller commits. For a person whose suspension was just lifted that means being signed out everywhere. The function comment (line 52) says 'a caller that must keep them rolls back', but the table row, which is what the builder of the loop reads, does not. Proposal: write 'rolls back when nothing was closed' into that row, and test it in the slice that adds the loop.",
+        "test": "data/t052-e2b-opus-r1/proof.probe.test.ts (C)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/budget.ts",
+        "line": 75,
+        "title": "A wrapper round a budgeted client loses the mark",
+        "evidence": "[ordinary mistake] The mark is an entry in a WeakSet for one object. Probe D: all budgeted ways of today (transactWithin, change with a number, changeWithin) are marked, unbudgeted ones are not, and a raw client handed out again carries no mark. But Object.create(client) round a budgeted client, the way this code base makes its own clients, is not marked, and closeAccount then accepts 'wait'. No server code wraps a budgeted client today. If it happened, the wait would end at the budget with a 503 and nothing stored. Proposal: put the mark on the client as a symbol property, which a wrapper inherits.",
+        "test": "data/t052-e2b-opus-r1/proof.probe.test.ts (D, E)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-85",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 223,
+        "title": "Two tests promise an order that they do not check",
+        "evidence": "[ordinary mistake] 'refuses at once to wait under a lock budget' (line 223) stays green when the budget is asked only after the account row was updated, and 'refuses a key that another transaction took, before anything is done' (line 318) stays green when the key is compared after the sign-ins were deleted. Both faults were loaded (APPLIED lines in faults.log). The error still rolls everything back, so no wrong state can come of it; the late check could only wait for a row first. Proposal: hold the account row and the session rows from another connection in these two tests, so that a late check would wait.",
+        "test": "data/t052-e2b-opus-r1/vitest.config.mjs (fault-budget-asked-after-the-row, fault-key-compared-after-the-sign-ins)",
+        "decision": null
+      }
+    ]
+  }
+}

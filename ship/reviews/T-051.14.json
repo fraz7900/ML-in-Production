@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "aecfa7a51b4b3337c728c1279c288a32eb89b831",
+  "base": "7d86b1195e1f66c147383dde2f307813f076f63f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "ab6ccf4a-fdb8-4519-a963-db08eb480a81"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T18:33:06.368471+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H15 at aecfa7a5 (diff 7d86b119..aecfa7a5): no BLOCKER, no MAJOR, five MINOR (one regression, three new, one pre-existing). F-T-051-121 is fixed: of 47 kinds of raw connection, the old code still held 22 after 80 s because of an upgrade behind another request; 19 of them are now let go within 0.3 s, and the three with an 'Expect' header after 73 s. No ordinary client and no real WebSocket was cut: 1,760 WebSockets opened in the moment the previous answer on the same connection ended, with answers of 10 bytes to 6 MB, whole and in chunks, all worked.",
+    "findings": [
+      {
+        "id": "F-T-051-131",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 93,
+        "title": "An upgrade that arrives late in the server's close gets no answer and holds the close for 10 s",
+        "evidence": "[missing context] The plugin takes its own 'upgrade' listener away in its preClose hook. Before H15 no listener was left, Node treated a later upgrade as an ordinary request, and it got a 503 at once. Now our listener stays alone: Node hands the socket over, nobody answers, and only the 10 s limit ends it. Measured with a pause behind the plugin's hook: a fresh connection, a used connection, half an upgrade that is completed, and a real WebSocket request each close the server after 10.7 s instead of 1.5 s, and the client gets no answer instead of 503. The pull request says that no test can tell the difference; its tests pause before the plugin's hook, where the plugin still answers. The window is short (a connection that is open when the plugin's hook has run and sends its request before the server is done), and the hold is bounded, hence MINOR. Repair, tried with the same probe: remove all 'upgrade' listeners in a preClose hook that runs before the plugin's. Every late upgrade then gets its 503, also in one packet with a plain request, and all 23 tests stay green. Move the pause of one test behind the plugin's hook.",
+        "test": "data/t052-e2b-opus-r1/h15-raw.probe.test.ts (CLOSE after ...); h15-raw-old.txt, h15-raw-new.txt, h15-raw-harm-gone-at-the-close.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-132",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 91,
+        "title": "A request with an unknown 'Expect' header and an upgrade in one packet is still held for 73 s",
+        "evidence": "[missing context] Node answers 'Expect: foo' with 417 by itself and emits no 'request' event, so the map does not know that an answer is owed. Job 3 does not act, the plugin fails, and when the 417 is out Node sets the limit back to its keep-alive. Measured: let go after 73 s (before H15: never), the same with an earlier plain request or a real WebSocket request behind it. app.close() did not end within the 15 s measured while such a connection was open. The comment (job 3) and the brief ('within a few seconds') promise more. I keep it at MINOR because it is bounded and is no longer than any stranger gets with one ordinary kept-alive request; read to the letter, the brief's point 2 is missed for this form. Repair, tried with the same probe and with the 23 tests: a 'checkExpectation' listener that puts the response in the map and answers 417 itself; all three forms are then let go within 0.3 s.",
+        "test": "data/t052-e2b-opus-r1/h15-raw.probe.test.ts (Expect: foo+upgrade); h15-raw-repaired.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-133",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 90,
+        "title": "Every kept-alive connection now keeps its last request and response in memory",
+        "evidence": "[ordinary mistake] The map holds the last ServerResponse, and with it the request and its headers, for as long as the socket lives; before H15 both were free once answered. Measured with 1,000 idle connections: 8.1 kB against 5.7 kB each for a short request, 18.4 kB against 4.4 kB each with 12 kB of URL and headers. Node's 16 kB limit on headers bounds it, and all of it is free when the connections end, so 1,000 connections cost at most about 16 MB more. No listener and no timer per ordinary connection is added. Only an unfinished answer matters to the check. Proposal: take the entry out when that response has finished or closed, if it is still the latest.",
+        "test": "data/t052-e2b-opus-r1/h15-cost.probe.test.ts; h15-cost-old.txt, h15-cost-new.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-134",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 162,
+        "title": "No test holds two halves of the check: 'the latest answer' and 'finished, not only ended'",
+        "evidence": "[ordinary mistake] Two faults of mine loaded (APPLIED in h15-faults.log) and left all 23 tests green, though both bring the hold back. Remembering the first response instead of the latest: a used connection that then sends a plain request and an upgrade in one packet is held for 73 s. Asking writableEnded instead of writableFinished: a bad URL and an upgrade in one packet are held for 73 s, and an upgrade behind a 32 MB answer that nobody reads for 20 s. Proposal: two more rows, 'an answered request, then a plain request and an upgrade in one packet' and 'a bad URL and an upgrade in one packet', with a limit of about 2 s instead of 15 s, because job 3 acts at once.",
+        "test": "data/t052-e2b-opus-r1/h15.config.mjs (fault-first-not-latest, fault-ended-not-finished, harm-*)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-135",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 146,
+        "title": "Without any upgrade, a stranger can still hold a connection for as long as they like, and an ordinary request can hold the close for 74 s",
+        "evidence": "[missing context] Two things that H15 does not touch and that the words 'the last known way' leave out. (1) Fastify sets requestTimeout to 0. POST /v1/accounts with Content-Length 100 and one byte of body, without a sign-in, was still held after 100 s, and app.close() did not end while it was open; nothing in the server limits it. Half a header and a connection that sends nothing are ended by Node after 90 s with 408. Unlike F-T-051-121, the connection goes when the client goes. (2) A request that is under way when the close begins is answered with keep-alive, and the client's idle connection then holds app.close() for 74 s. Both are the same in 7d86b119. Proposal, before the server can be reached from outside: set requestTimeout (for example 30 s), and call closeIdleConnections again while the server closes, or set 'Connection: close' on answers sent after the close began.",
+        "test": "data/t052-e2b-opus-r1/h15-more.probe.test.ts; h15-more.txt",
+        "decision": null
+      }
+    ]
+  }
+}
