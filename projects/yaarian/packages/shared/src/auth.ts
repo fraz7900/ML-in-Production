@@ -80,6 +80,7 @@ export type RegisterResponse = z.infer<typeof RegisterResponse>;
  * A registration that is well formed and within the ordinary request limits is then judged in this order: a suspended or
  * banned account on this phone, 403 `suspended`; too many used accounts made on this phone lately, 429 `rate_limited`, before
  * the question, so that nobody is asked to give an account up and then refused; then the question or the new account.
+ * A phone without a living account may need an invitation code before anything else is judged: `access.ts`.
  */
 export const EXISTING_ACCOUNT_HEADER = "Existing-Account";
 export const CLOSE_ACCOUNT_HEADER = "Close-Account";
