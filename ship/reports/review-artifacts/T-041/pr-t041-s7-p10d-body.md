@@ -6,7 +6,7 @@ The practice screens stay switched off. When they are on:
 
 - If the phone never answers the microphone question, later taps still work: after 60 seconds, or as soon as the app is at the front again, the next tap looks at the permission anew.
 - After a yes that the server took but that led to no call, a request the server closed along with it is not shown as if it were still open. Each other card is read first.
-- At the largest type, the title of the card stays on screen when the card says why it needs the microphone. The answers do not move.
+- At the largest type, the title of the card stays on screen when the card says why it needs the microphone. The answers move down when that sentence comes, and do nothing for the first second after it. (In this slice "Report or block" is not held for that second; P13b holds it too.)
 
 ## Changes
 
