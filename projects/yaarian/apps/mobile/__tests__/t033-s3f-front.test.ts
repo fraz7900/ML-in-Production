@@ -36,6 +36,8 @@ jest.mock("../src/events/eventSocket", () => ({ connectEvents: () => () => undef
 
 /** Both ways of announcing, so that "nothing was said" means nothing. */
 const spoken: { text: string; queue: boolean }[] = [];
+// What is heard here is the Block panel's: the call screen's own status (F-T-041-784) has its test in t041-s7-p7a.
+jest.mock("../src/ui/useSpoken", () => ({ useSpoken: () => undefined }));
 jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation((text) => void spoken.push({ text, queue: false }));
 jest
   .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")

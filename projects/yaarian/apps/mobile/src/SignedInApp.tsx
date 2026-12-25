@@ -172,8 +172,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             {...(blockPeer === undefined ? {} : { blockPeer })}
             {...(onCall === undefined ? {} : { onCall })}
           />
+          {banner}
         </Underneath>
-        {banner}
         {callLayer}
       </View>
     );
@@ -192,14 +192,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
         {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
+        {banner}
+        {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
+        {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
+        <Row>
+          {TABS.map((item) => (
+            <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
+          ))}
+        </Row>
       </Underneath>
-      {banner}
-      {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
-      <Row>
-        {TABS.map((item) => (
-          <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
-        ))}
-      </Row>
       {callLayer}
     </View>
   );

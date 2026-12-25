@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   header: { paddingTop: 56, paddingHorizontal: 16, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 12 },
   title: { fontSize: 22, fontWeight: "700" },
   body: { padding: 16, gap: 12 },
-  button: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center" },
+  button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: "#0b6e4f" },
   secondary: { backgroundColor: "#5b6770" },
   danger: { backgroundColor: "#b3261e" },

@@ -12,6 +12,7 @@ import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
 import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
+import { useSpoken } from "./useSpoken";
 
 const noop = (): void => undefined;
 /** On a call `blockFromView` decides what becomes of a failed Block, not the panel. */
@@ -39,13 +40,15 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
    */
   const outbox = safetyOutboxFor(scope);
   const saidOnCall = useSyncExternalStore(outbox?.subscribe ?? (() => noop), outbox?.getSaidOnCall ?? (() => null));
-  if (runtime === null || snapshot === null) return null;
 
   /** F-T-041-822, 1041: the runtime keeps the handle until the call screen closes, also for a screen built anew. */
-  const peerHandle = runtime.peerName(snapshot, friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle);
-  const peerLabel = peerHandle ?? (snapshot.practice === undefined ? UNKNOWN_FRIEND : UNKNOWN_PERSON);
-  const blockFailed = saidOnCall !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
-  const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
+  const peerHandle =
+    runtime === null || snapshot === null ? null : runtime.peerName(snapshot, friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle);
+  const peerLabel = peerHandle ?? (snapshot?.practice === undefined ? UNKNOWN_FRIEND : UNKNOWN_PERSON);
+  const blockFailed = saidOnCall !== null && snapshot !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
+  const model = runtime === null || snapshot === null ? null : callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
+  useSpoken(model?.status ?? null); // before every return: a hook
+  if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 
   /** The Block control belongs to the displayed call: once another call replaced it, a retained press touches nothing (F-T-015-711). */

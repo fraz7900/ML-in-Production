@@ -20,7 +20,7 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
       <Text accessibilityRole="header" style={styles.title}>
         {model.title}
       </Text>
-      {/* Reads a change of the text out on Android only; iOS has no live region and needs its own announcement. */}
+      {/* Android reads a change of the text out by this; on iOS `CallLayer` announces it (`useSpoken`). */}
       <Text accessibilityLiveRegion="polite" style={styles.status}>
         {model.status}
       </Text>
