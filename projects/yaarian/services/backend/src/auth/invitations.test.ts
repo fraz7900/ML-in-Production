@@ -65,7 +65,9 @@ describe("T-051 H10: the invitation setting", () => {
       .toHaveLength(1);
     // F-T-051-83: however the statement names the table. An import of the file is no statement.
     for (const sql of ["UPDATE public.invitations SET expires_at = now()", "SELECT 1 FROM accounts, invitations FOR UPDATE",
-      "LOCK invitations", "TRUNCATE invitations", "SELECT 1 FROM ONLY /* a */ Invitations"]) {
+      "LOCK invitations", "TRUNCATE invitations", "SELECT 1 FROM ONLY /* a */ Invitations",
+      // F-T-051-227: a line break or a tab written as an escape, right before the name.
+      "DELETE FROM\\ninvitations", "DELETE FROM\\tinvitations"]) {
       expect(rules({ "auth/other.ts": `export function f(db) { db.query("${sql}"); }` }), sql).toHaveLength(1);
     }
     expect(rules({ "auth/other.ts": 'import { createInvitation } from "./invitations.js";' })).toEqual([]);
@@ -328,7 +330,61 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     expect([await used(mine), await used(theirs)]).toEqual([false, true]);
   }));
 
-  it("counts the wait for a code's row in the time of the registration", () => scenario(async (s) => {
+  // F-T-051-226: as above, but the code's time is over, so the claim is refused after its DELETE.
+  it("never commits the removal of a code it refused, also when the phone has an account by then", () => scenario(async (s) => {
+    const phone = randomUUID();
+    expect((await register(phone, await code())).statusCode).toBe(201);
+    const [mine, theirs] = [await code(), await code()];
+    await db.pool.query("UPDATE invitations SET expires_at = now() - interval '1 second' WHERE code_hash = $1", [sha256(mine)]);
+    const [keys, row, late] = [s.role("keys"), s.role("row"), s.role("late")];
+    const replacing = await s.hold(keys, ["SELECT pg_advisory_xact_lock(0, 0)"]);
+    const request = await s.park(late, send(s, late, phone, mine), keys);
+    await db.pool.query(`UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL,
+      line_id = gen_random_uuid() WHERE install_hash = $1`, [sha256(phone)]);
+    const held = await s.hold(row, [[HOLD_CODE, [sha256(mine)]]]);
+    await replacing.release();
+    await s.waitBlocked(late, row, request);
+    expect((await register(phone, theirs)).statusCode).toBe(201);
+    await held.release();
+    expect((await request.promise).statusCode).toBe(201);
+    expect([await used(mine), await used(theirs)]).toEqual([false, true]);
+  }));
+
+  // F-T-051-228: one reading of the clock, when the code is made, not when its transaction began.
+  it("counts a new code's time from the moment it is made, inside a long transaction too", async () => {
+    const client = await db.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_sleep(1.2)");
+      const invitation = await createInvitation(client, 1);
+      const { rows } = await client.query("SELECT extract(epoch FROM expires_at - created_at)::float8 AS secs FROM invitations WHERE code_hash = $1",
+        [sha256(invitation)]);
+      expect(rows).toEqual([{ secs: 1 }]);
+      expect(await claimInvitation(client, invitation)).toBe(true);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  });
+
+  // F-T-052-227: no free connection in time is "too busy", on every route, not a fault of the server.
+  it("answers 503 when the pool has no connection to give", async () => {
+    const full = new pg.Pool({ connectionString: db.config.DATABASE_URL, max: 1, connectionTimeoutMillis: 100 });
+    const busy = buildApp({ config: db.config, pool: full, redisPrefix: db.redisPrefix, log: () => undefined });
+    const held = await full.connect();
+    try {
+      for (const reply of [await register(randomUUID(), undefined, handle(), busy),
+        await busy.inject({ method: "GET", url: "/v1/me/profile", headers: { authorization: `Bearer ${"a".repeat(43)}` } })]) {
+        expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
+      }
+    } finally {
+      held.release();
+      await busy.close();
+      await full.end();
+    }
+  });
+
+  it("counts the wait for a code's row in the time of the registration",() => scenario(async (s) => {
     const invitation = await code();
     await s.hold(s.role("holder"), [[HOLD_CODE, [sha256(invitation)]]]);
     const services = { pool: s.role("waiting").pool, config: { ...db.config, INVITATION_REQUIRED: true },

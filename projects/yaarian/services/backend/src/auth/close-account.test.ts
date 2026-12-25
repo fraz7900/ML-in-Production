@@ -8,8 +8,9 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "v
 
 import { buildApp } from "../app.js";
 import { transactWithin } from "../budget.js";
-import { keyHolds, lockAccountForStatus, type AccountKey } from "../db.js";
+import { keyHolds, lockAccountForStatus, whileRunning, type AccountKey } from "../db.js";
 import { change, Delivery, type Deliver } from "../delivery.js";
+import { HttpError } from "../http.js";
 import { keyCastViolations, s0Violations } from "../lock-sites.js";
 import { idleMedia, tableLock, type ParkTable } from "../pair-lock-harness.js";
 import type { Services } from "../services.js";
@@ -24,6 +25,13 @@ const limits = "SELECT current_setting('lock_timeout') AS lock, current_setting(
 // The one way round the proof is a cast, so the scan sees it, in tests too. The words are put together here.
 describe("T-052 E2b: no account key but from db.ts", () => {
   const cast = `as ${"AccountKey"}`;
+
+  // F-T-052-226: only the two owners of transactions say that one is running. Tests may.
+  it("keeps the mark of a running transaction to db.ts and budget.ts", () => {
+    const use = 'import { whileRunning } from "./db.js";';
+    const found = s0Violations(new Map([["db.ts", use], ["budget.ts", use], ["x.test.ts", use], ["auth/x.ts", use]]));
+    expect(found.filter((one) => one.rule.startsWith("T-052 the mark")).map((one) => one.file)).toEqual(["auth/x.ts"]);
+  });
 
   it("finds no such cast in any source or test", () => {
     const src = fileURLToPath(new URL("..", import.meta.url));
@@ -142,9 +150,11 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
     ["recovery by email", { heldCall: "skip", onlyIf: { activeWithProfileSet: false } }],
     // The deletion by the person waits within a budget: delete-account.test.ts.
     ["staff command", { heldCall: "wait", onlyIf: "not-closed" }],
-    ["end of a suspension", { heldCall: "skip", onlyIf: "not-closed" }],
+    ["end of a suspension", { heldCall: "skip", onlyIf: "suspension-over" }],
   ] as const)("%s: one act, the account and everything open ends", async (_, row) => {
     const of = await busy();
+    // F-T-052-221: that caller closes a suspended account, under its own condition.
+    if (row.onlyIf === "suspension-over") await set(of.id, "suspended", "-1 second");
     expect((await account(of.id)).line_id).toBeNull();
     const result = await closed(of.id, { ...today, ...row });
     const stored = await account(of.id);
@@ -190,7 +200,28 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
       .toEqual(["active", 1, untouched, []]);
   });
 
-  it("leaves the old account as it was, and sends nothing, when a replacement meets a taken handle", async () => {
+  // F-T-052-211: an error marked to commit would leave the row closed and everything else open.
+  it.each([["without a budget", undefined], ["within a budget", 5_000]] as const)(
+    "commits nothing when `between` fails with an error marked to commit, %s", async (_, budget) => {
+    const of = await busy();
+    await expect(change(suite.pool, async (db, deliver) => {
+      await close(db, deliver, await keyOf(db, of.id), { ...today, between: async () => {
+        throw new HttpError(409, "conflict", true);
+      } });
+    }, budget)).rejects.toMatchObject({ status: 409, code: "conflict", commit: false });
+    expect([(await account(of.id)).status, (await account(of.id)).sessions, await states(of), sent])
+      .toEqual(["active", 1, untouched, []]);
+  });
+
+  // F-T-052-226: the proof holds under the mark of its own transaction, not under a later one on the same client.
+  it("does not revive a key when the client of an ended transaction is marked as running again", async () => {
+    const { accountId } = await people.person();
+    let kept!: { db: PoolClient; key: AccountKey };
+    await change(suite.pool, async (db) => { kept = { db, key: await keyOf(db, accountId) }; });
+    expect(await whileRunning(kept.db, async (db) => keyHolds(kept.key, db))).toBe(false);
+  });
+
+  it("leaves the old account as it was, and sends nothing, when a replacement meets a taken handle",async () => {
     const of = await busy();
     const taken = await people.person();
     const { handle } = (await suite.pool.query("SELECT handle FROM accounts WHERE id = $1", [taken.accountId])).rows[0]!;
