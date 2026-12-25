@@ -1,6 +1,8 @@
 /**
  * Words written by other people, made safe to print in a terminal (T-053 S6b).
  * Every line of theirs starts with MARK; a line without it comes from the command.
+ * That holds for a terminal that keeps the left edge. One that orders right-to-left text itself
+ * can move the mark, so try the terminal that staff will use before the command is used.
  */
 export const MARK = "\u2502 ";
 export const NO_TEXT = "(no text)";
@@ -17,12 +19,15 @@ const LINE_BREAK = /\r\n|[\n\r\u0085\u2028\u2029]/u;
 // surrogate pairs. Joiners and the two emoji variation selectors stay: real text needs them.
 const SHOWN = /(?!\u200c|\u200d|\ufe0e|\ufe0f)[\p{Default_Ignorable_Code_Point}\p{Cs}]/gu;
 const CONTROL = /\p{Cc}/gu;
-// Joiners do not end a pile of combining signs.
-const PILE = /[\p{M}\u200c\u200d]+/gu;
-const COMBINING = /\p{M}/u;
-const NO_COLUMN = /[\p{Mn}\p{Me}\u200c\u200d]/u;
+// Joined Hangul vowels and finals stack like combining signs. Joiners do not end a pile.
+const PILE = /(?:\p{M}|[\u1161-\u11ff\ud7b0-\ud7fb]|\u200c|\u200d)+/gu;
+const COMBINING = /\p{M}|[\u1161-\u11ff\ud7b0-\ud7fb]/u;
+const UNSEEN = /^(?:\p{White_Space}|\u2800|\u200c|\u200d|\ufe0e|\ufe0f)*$/u;
+// Only signs that take no column in any terminal; every other sign counts.
+const NO_COLUMN = /[\u0300-\u036f\u064b-\u065f\u0670\u20d0-\u20f0\ufe20-\ufe2f]|\u200c|\u200d|\ufe0e/u;
+// Wide on the side of caution: counting too much only breaks a line earlier.
 const TWO_COLUMNS =
-  /[\p{Emoji_Presentation}\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{20000}-\u{3fffd}]/u;
+  /\p{Emoji_Presentation}|[\u1100-\u115f\u2329\u232a\u2630-\u2637\u268a-\u268f\u2e80-\u{10ffff}]/u;
 
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 
@@ -34,10 +39,9 @@ function capPile(pile: string): string {
   let end = 0;
   let dropped = 0;
   for (const sign of pile) {
-    const isMark = COMBINING.test(sign);
-    if (isMark) marks += 1;
+    if (COMBINING.test(sign)) marks += 1;
     if (marks <= MAX_MARKS_PER_LETTER) end += sign.length;
-    else if (isMark) dropped += 1;
+    else dropped += 1;
   }
   return dropped === 0 ? pile : `${pile.slice(0, end)}<+${dropped} marks>`;
 }
@@ -97,7 +101,10 @@ export function framed(text: string | null | undefined, width: number): string[]
   if (!Number.isInteger(width) || width < MIN_WIDTH) {
     throw new RangeError(`width must be a whole number of at least ${MIN_WIDTH}`);
   }
-  const lines = (text ?? "").split(LINE_BREAK).map(clean);
+  const lines = (text ?? "")
+    .split(LINE_BREAK)
+    .map(clean)
+    .map((line) => (UNSEEN.test(line) ? "" : line));
   if (lines.every((line) => line === "")) return [NO_TEXT];
 
   const out: string[] = [];
