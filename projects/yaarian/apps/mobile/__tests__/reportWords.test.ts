@@ -1,7 +1,7 @@
 // T-053 S9: a person can say in words what happened when they report somebody.
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
-import { AccessibilityInfo, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, TextInput } from "react-native";
+import { AccessibilityInfo, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, TextInput } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
 import { ApiClient } from "../src/api/client";
@@ -9,7 +9,6 @@ import { ApiError } from "../src/api/errors";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
-import { Underneath } from "../src/ui/Underneath";
 import { CallLayer } from "../src/ui/CallLayer";
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { Screen } from "../src/ui/kit";
@@ -312,16 +311,6 @@ describe("the keyboard does not lie over Send report", () => {
     expect(elements(buttons).some(({ props }) => props.label === "Decline")).toBe(true);
   });
 
-  it("an open keyboard closes when a call's screen comes", () => {
-    const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
-    const under = (overlay: boolean) => {
-      const calls = { subscribe: () => () => undefined, snapshot: () => ({ overlay }) };
-      dismiss.mockClear();
-      mountShimmed(Underneath, { calls: calls as never, children: "app" }).render();
-      return dismiss.mock.calls.length;
-    };
-    expect([under(false), under(true)]).toEqual([0, 1]);
-  });
 });
 
 describe("the words are written nowhere", () => {

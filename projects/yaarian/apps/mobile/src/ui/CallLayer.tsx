@@ -13,6 +13,7 @@ import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
 import { callPlace, safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
+import { useCallArrival } from "./useCallArrival";
 import { useSpoken } from "./useSpoken";
 
 const noop = (): void => undefined;
@@ -52,6 +53,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const saidBefore = snapshot?.practice !== undefined && model?.status === CONNECTING_TEXT;
   useSpoken(saidBefore ? null : (model?.status ?? null)); // before every return: a hook
   useSpoken(model?.time ?? null); // a practice call's length, then its last two minutes
+  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now);
   if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 
@@ -82,15 +84,15 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         name={peerHandle}
         outbox={outbox}
         blockFailureSeen={alwaysSeen}
-        place={callPlace(model.gen)}
+        place={callPlace(model.callId ?? model.gen)}
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
     if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) {
       outbox?.read("call"); // the person closes it
-      if (snapshot.peerId !== null) outbox?.giveUpDraft(snapshot.peerId as AccountId, callPlace(snapshot.gen));
+      if (snapshot.peerId !== null) outbox?.giveUpDraft(snapshot.peerId as AccountId, callPlace(snapshot.callId ?? snapshot.gen));
     }
     runCallAction(runtime.controller, snapshot, key);
   };
-  return <CallOverlay model={model} onAction={onAction} safety={safety} notices={notices} />;
+  return <CallOverlay model={model} onAction={onAction} ready={ready} safety={safety} notices={notices} />;
 }

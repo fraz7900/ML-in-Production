@@ -187,6 +187,8 @@ export function SafetyPanel({
         unread(request, since);
         return;
       }
+    } finally {
+      outbox?.settled(since);
     }
     succeeded(request, done, after);
   };

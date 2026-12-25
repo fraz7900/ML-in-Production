@@ -22,7 +22,7 @@ export interface UnderneathProps {
 
 /**
  * What a call's screen or a practice screen can lie over. While one does, the screen reader hears and finds nothing here
- * (F-T-033-721), and an open keyboard closes. Under a practice screen it is not drawn either, but stays mounted.
+ * (F-T-033-721). Under a practice screen it is not drawn either, but stays mounted, and an open keyboard closes.
  */
 export function Underneath({ calls, practice = null, panel = false, children }: UnderneathProps) {
   const covered = () => (calls !== null && overlayShown(calls.snapshot())) || panel || practiceFull(practice);
@@ -32,11 +32,10 @@ export function Underneath({ calls, practice = null, panel = false, children }: 
   const asked = useSyncExternalStore(practice?.subscribe ?? never, full);
   const answering = useSyncExternalStore(practice?.answer.subscribe ?? never, full);
   const gone = panel || asked || answering;
-  const hidden = under || gone;
-  // Also when a call's screen comes: its own form must not open under a keyboard that it never heard of (F-T-053-45).
   useEffect(() => {
-    if (hidden) Keyboard.dismiss();
-  }, [hidden]);
+    if (gone) Keyboard.dismiss();
+  }, [gone]); // for a call's screen the call layer closes it, over whatever it comes (F-T-053-96)
+  const hidden = under || gone;
   return (
     <CoveredContext.Provider value={covered}>
       <View style={gone ? styles.gone : styles.all} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>

@@ -9,6 +9,9 @@
  * The one rule for a failure that a screen says (F-T-033-621, 641): it is held until the same request has arrived or the
  * person closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, whoever
  * took it away, hands it to the box. Only one report of the session is on its way at a time (D-466).
+ *
+ * One more way out (F-T-053-43): when a newer report about the same person from the same place was sent, an older one
+ * that was clearly refused goes, and an older one of unknown fate stays and is said to be an earlier version.
  */
 import { REPORT_TEXT_MAX_LENGTH, type AccountId, type ReportContext } from "@yaarian/shared";
 
@@ -83,7 +86,7 @@ const placeOfReport = (request: SafetyRequest): string =>
   request.kind === "block" ? "" : `${personOf(request)} ${request.report.context} ${request.report.messageId} ${request.report.callId}`;
 
 /** The places whose own "Close" may give up words that were typed or shown there (F-T-053-41). */
-export const callPlace = (gen: number): string => `call ${gen}`;
+export const callPlace = (call: string | number): string => `call ${call}`; // the call's id, once it has one
 export const cardPlace = (requestId: string): string => `card ${requestId}`;
 
 export class SafetyOutbox implements ScopeOwned {
@@ -110,6 +113,9 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly refused = new Map<string, boolean>();
   /** Unsent reports of which a newer version was sent: they are said as such. */
   private readonly older = new Set<string>();
+  /** Reports with words that are on their way, and those attempts whose equal has arrived meanwhile (F-T-053-62). */
+  private readonly flying = new Map<number, string>();
+  private readonly arrived = new Set<number>();
 
   constructor(
     private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
@@ -189,9 +195,12 @@ export class SafetyOutbox implements ScopeOwned {
     const older = (item: SafetyRequest) =>
       placeOfReport(item) === placeOfReport(request) && (this.written.get(keyOf(item)) ?? at) < at;
     for (const item of this.people.flatMap(reportsOf).filter(older)) this.older.add(keyOf(item));
+    const dropped = (item: SafetyRequest) => older(item) && this.refused.get(keyOf(item)) === true;
+    const gone: readonly SafetyRequest[] = this.people.flatMap(reportsOf).filter(dropped);
     this.people = this.people
-      .map((person) => ({ ...person, requests: person.requests.filter((item) => !(older(item) && this.refused.get(keyOf(item)) === true)) }))
+      .map((person) => ({ ...person, requests: person.requests.filter((item) => !gone.includes(item)) }))
       .filter((person) => person.requests.length > 0);
+    for (const item of gone) this.unmark(keyOf(item));
   }
 
   /** Takes (true) or gives back the session's one place for a report (D-466). False: it is taken, send nothing. */
@@ -211,7 +220,25 @@ export class SafetyOutbox implements ScopeOwned {
     else this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
     this.older.delete(key);
     this.written.set(key, this.clock + 1);
-    return ++this.clock;
+    return this.attempt(request);
+  }
+
+  /** A screen's attempt has had its answer, or no more is waited for. */
+  settled(since: number): void {
+    this.flying.delete(since);
+  }
+
+  private attempt(request: SafetyRequest): number {
+    const since = ++this.clock;
+    if (request.kind === "report" && request.report.text !== undefined) this.flying.set(since, keyOf(request));
+    return since;
+  }
+
+  /** Nothing is kept by the text of a report that was sent, dropped or closed: it holds the words (F-T-053-61). */
+  private unmark(key: string): void {
+    this.written.delete(key);
+    this.refused.delete(key);
+    this.older.delete(key);
   }
 
   /** A request that started at `since` failed and its screen could not say so. */
@@ -276,6 +303,13 @@ export class SafetyOutbox implements ScopeOwned {
     this.said = this.said.filter((item) => keyOf(item.request) !== key);
     this.forgetDraftOf(request);
     this.supersede(request);
+    this.unmark(key);
+    // Attempts of the same that are still out have arrived with it: their failure says nothing any more.
+    for (const [since, flying] of this.flying) {
+      if (flying !== key) continue;
+      this.arrived.add(since);
+      this.flying.delete(since);
+    }
     this.publish(
       this.people
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
@@ -307,6 +341,7 @@ export class SafetyOutbox implements ScopeOwned {
     // A screen that says the same report must not hand it back when it goes away (F-T-033-864).
     if (report !== undefined) this.said = this.said.filter((item) => keyOf(item.request) !== keyOf(report));
     if (report !== undefined) this.forgetDraftOf(report);
+    if (report !== undefined) this.unmark(keyOf(report));
     const people = this.people.map((person) => (person.accountId === accountId ? { ...person, requests: reportsOf(person).slice(0, -1) } : person));
     this.publish(people.filter((person) => person.requests.length > 0));
   }
@@ -322,14 +357,14 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.places, this.written, this.refused, this.older, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.places, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
-    const since = ++this.clock;
+    const since = this.attempt(request);
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
@@ -339,6 +374,7 @@ export class SafetyOutbox implements ScopeOwned {
       accepted = false;
       this.failed(request, error);
     }
+    this.settled(since);
     // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
     if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
@@ -353,7 +389,7 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   deliveredAfter(key: string, since: number): boolean {
-    return (this.delivered.get(key) ?? 0) > since;
+    return this.arrived.has(since) || (this.delivered.get(key) ?? 0) > since;
   }
 
   private toBox(which: (item: Said) => boolean): void {

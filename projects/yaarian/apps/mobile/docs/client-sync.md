@@ -22,7 +22,9 @@ no pending entry and nothing in flight starts no new request until it is attache
 
 The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
 one rule (F-T-033-621, 641): a failure that a screen says is held until the same request has arrived or the person
-closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, by Back, another tab
+closes it (the box, or the ended call); and when a newer report about the same person from the same place was sent, an
+older one that was clearly refused goes, while one of unknown fate stays and is said to be an earlier version
+(F-T-053-43). Going back is not reading (D-360): a screen that goes away, by Back, another tab
 or being built again, hands it to the box; so does a screen that is already gone when the request fails, and a panel
 whose line a different report takes (F-T-033-821, 841). One report of the session is on its way at a time (D-466): until
 it is answered, or for 30 s, every "Send report" reads "Sending…" and a report in the box cannot be tried again; a Block
