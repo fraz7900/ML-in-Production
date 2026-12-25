@@ -6352,3 +6352,8 @@ six are the recommended options"). The operator's message, quoted:
 - Found while preparing the invitation code: T-048 S5a and S5b (app) were planned on 2026-12-23 and never built, and the list of D-494 does not have them. Without them one tap in Settings signs a person out for good without a word, and a phone that already has a used account cannot register again: the server asks a question that the app does not know.
 - Both are built now, before the invitation code in the app (T-051 H11) and the "too old" notice (H12b), because all four change the same files. Brief: `T-048/s5-brief.md`. The words are those of the design, section 6.
 - T-053 S2a3 (`54abbd56`) has its Opus PASS in round 2; with it S2a2's FAIL is closed. F-T-053-161 (tests only) goes into S5a.
+
+## D-498 (2026-12-25, 03:25 EST): orchestrator (owner of T-053): the staff log does not keep who was reported
+
+- Lines for opening, closing, reopening and preserving a report carry the report's id only, not the account. Reports are deleted after 30 days; a log that nobody can change must not go on saying that a person was reported. Lines for acts on an account (suspend, ban, lift, close) carry the account's id. The database checks both.
+- This narrows section 5 of the T-053 design ("account id, report id"). How long the log itself stays is still a question for the legal work.
