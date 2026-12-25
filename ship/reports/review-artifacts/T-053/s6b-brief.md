@@ -1,0 +1,21 @@
+# T-053 S6b: words of other people, shown safely in a terminal
+
+Whoever reads reports does it with a command in a terminal. Handles, messages and the words of a report come from people, and a terminal obeys certain signs in a text: they can move the cursor, delete lines, change the title, or fake a line of the command itself ("no open reports"). This slice is one pure function and its tests. Nothing uses it yet.
+
+**Branch:** `agent/T-053-s6b-clean-text` from `4ff6e61c`. New file `projects/yaarian/services/backend/src/staff/clean-text.ts` and its test; nothing else changes.
+
+1. **`framed(text, width)`** gives the lines to print. Every line that comes from a person begins with the same mark (`│ `), whatever the text holds, so that no line of theirs can look like a line of the command. No text at all, or nothing left of it, gives one line that says so and that a person cannot write themselves without the mark.
+2. **Removed:** all control characters: C0, C1 and delete, so also ESC, BEL, backspace, tab and carriage return (a tab becomes one space). Remove the characters themselves, not patterns of sequences: what is left of `ESC[2J` is the harmless `[2J`.
+3. **A line break** in the text (LF, CR LF, CR alone, NEL, U+2028, U+2029) begins a new line with the mark. More than two empty lines in a row become one line that says how many there were.
+4. **Shown, not removed:** signs that turn the direction or hide something become visible in a fixed form such as `<U+202E>`: the marks and overrides of direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), invisible signs (U+200B, U+2060 to U+2064, U+FEFF, U+00AD), and the tag characters (U+E0000 to U+E007F). A lone half of a surrogate pair becomes `<U+D83D>` and the like.
+5. **Kept, letter for letter:** U+200C and U+200D (Urdu words and joined emoji need them), all letters of all scripts, combining signs, emoji. No normalisation: what is read is what was written. More than 8 combining signs on one letter: the rest is replaced by its number, so that a text cannot paint over the lines above it.
+6. **Width:** a long line is broken so that every printed line, mark included, fits the given width; never inside a surrogate pair, between a letter and its combining signs, or inside a joined emoji (`Intl.Segmenter` is in Node; no package). Wide signs (East Asian, emoji) count as two. A simple rule is enough: say in one sentence where it is only close.
+7. **Bounds:** the function is safe for any string up to 100,000 characters, and takes no more than linear time.
+
+**Tests:** for each point; an Urdu sentence with joiners and a family emoji come out the same; 2,000 random strings from the dangerous sets (a fixed seed), with these statements for each: every line begins with the mark, no control character is left, no line is too wide, and removing marks and breaks gives back every kept letter in order. One deliberate fault for each promise.
+
+At most about 150 lines; past 220 stop with the cut. Signs in source and tests are written as escapes (`\u202e`), never as themselves.
+Checks: your test file, typecheck, lint, `bash scripts/check.sh`. No full suite.
+Commands: files with your write or edit tool; no heredoc, no `node -e` or `python3 -c` for edits, no `sed`, no `awk`, no variable in a redirect, no `rm`/`mv`, never `npx`; short single steps. If dcg blocks a command: stop that step, report code and command, do not reach the same thing in another way; nobody uses `dcg allow-once`. Scratch only in `data/<name>` at the root of your folder, cleaned at the end with `agent-scratch-clean` (dry run first); files of others stay. No fetch, no install, no container, no pull request. Commit and push (ordinary push; commits end with `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`). Nobody pushes to `main`, force-pushes or deletes a branch. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public: no personal details.
+Text `data/pr-t053-s6b-body.md` (what it brings; tests and faults; limits; last line `🤖 Generated with [Claude Code](https://claude.com/claude-code)`). No read-back needed: start.
+Finish with: head, lines, each point with its test, results, what you are not sure of.
