@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "a3d5e412ecbda4054331e2b363bfbc2631c17ed9",
+  "base": "6094e934b4cef452240807a909c70bc9dbef7093",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "438f7153-af67-4e8c-997b-3d71a959f9d1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T19:42:16.664233+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H1d, 6094e934..a3d5e412, and the two compose lines origin/main..5d910d52: no BLOCKER, no MAJOR, 4 MINOR findings (F-T-051-151 to 154, all new). F-T-051-31 is closed. Prune script: the 92 packages in the image are exactly the runtime packages computed from package-lock.json by a script of my own, nested ones and the optional pg-cloudflare included; none of them has an install script or is made for one platform; the optional peers bufferutil, utf-8-validate and pg-native are not in the lockfile at all. Started in a wrong folder it stops before it deletes anything; started in a checkout it removes the development packages there (151); through two kinds of link it deletes outside its folder (152). npm's own prune gives the same 92 packages (153). Image: user node (1000), all of /app owned by root, no capability, no secret and no name of a person or machine of this project found in files, environment, history or labels; only the known development defaults in config.js. About 335 MB are the base image, 47 MB the packages, 0.9 MB our own code and migrations. My own build without cache works and passes check:image; its size differs by 325 bytes (388,283,661 against 388,283,336). Rules of check-image.ts: each of 25 parts taken out alone turns its own list red. Without the script 27 more packages would stay (read from the lockfile); 6 are refused, so the check would have failed, 21 pass (154). Run once, read-only, no capabilities, no new privileges, 512 MB: healthz and readyz 200, registration 201, 94 MB, no output, stop when idle exit 0 in 0.1 s, half a request body open: killed with 137 at 10 s, as the README says. DEPLOY_ENV unsaid: deploy_env_required, exit 1; production without settings: startup_failed, exit 1. End to end against the image: 24 PASS lines, exit 0. Green: build and ready tests (12), test:built, check:image, typecheck of scripts and backend, lint of the changed files. Compose: nothing in the repository sets max_connections or shared_buffers or names the old numbers except the old task text T-021; the phone-test and webhook files change only LiveKit; the running database already has 2 CPUs and 1 GiB. No full backend run.",
+    "previous": {
+      "F-T-051-31": "closed: with process.off(\"SIGTERM\", endStart) taken out in a copy, only the new test fails (1 of 5: the answer ends after 100 Continue); without the fault 5 of 5"
+    },
+    "findings": [
+      {
+        "id": "F-T-051-151",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/prune-runtime.mjs",
+        "line": 10,
+        "title": "Started without an argument in a checkout, the script removes that checkout's development packages",
+        "evidence": "[ordinary mistake] The folder defaults to \".\". In projects/yaarian the script finds both workspaces, ends with code 0 and removes every package that the server does not need: eslint, vitest, typescript, tsx and all of the app's packages. Only npm ci brings them back; no source is touched. From another folder, or with a wrong argument, it stops with an error before the first deletion.",
+        "test": "data/t051-h1d-opus-r1/prune-cases.mjs, cases 1 to 4, prune-cases.log. Fix: no default folder, and refuse a folder that still has package-lock.json or apps (the Dockerfile removes both before it starts the script); or F-T-051-153.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-152",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/prune-runtime.mjs",
+        "line": 15,
+        "title": "Through a link the script can delete outside the folder it was given",
+        "evidence": "[ordinary mistake] Two ways, both shown on made-up folders. (a) startsWith(root) compares text without a separator: with node_modules linked to a neighbour whose name begins the same (yaarian and yaarian-2), the neighbour's packages are deleted. With another name the script stops in time. (b) A scope folder (@x) that is a link is read and emptied at its target. A single package that is a link loses only the link. In the image neither can happen: npm ci makes only the two links to our own workspaces.",
+        "test": "data/t051-h1d-opus-r1/prune-cases.mjs, cases 5 to 7, prune-cases.log. Fix: compare with root + separator, and refuse a node_modules or scope folder whose real path is not below root; or F-T-051-153.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-153",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/Dockerfile",
+        "line": 24,
+        "title": "npm's own prune does the same without a script of our own",
+        "evidence": "[missing context] Tried on a copy of the full install without the apps folder: `npm prune --omit=dev --ignore-scripts` leaves exactly the 92 packages of the image (same paths), offline, in 2 s. With the two --workspace filters it leaves many more, so the filters must be left out. It needs package-lock.json, so that goes after it, and it leaves node_modules/.bin and .package-lock.json. This would replace 51 lines that have no test, and findings 151 and 152 with them. Limits of the trial: npm 11.19.0 and not the 11.21.3 of the image, and the start was the full install and not the result of the Dockerfile's npm ci.",
+        "test": "data/t051-h1d-opus-r1/npm-way, npm-pkgs.txt against image-pkgs.txt. Fix: `rm -r apps && npm prune --omit=dev --ignore-scripts && rm -r package-lock.json .npmrc node_modules/.bin node_modules/.package-lock.json`, then check:image.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-154",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 13,
+        "title": "The check knows some development tools by name; others would pass",
+        "evidence": "[missing context] Of the 27 packages that stay without the prune script, read from the lockfile, the rules refuse 6 (typescript, postcss, two of lightningcss, terser and its commander) and let 21 pass, among them @types/node, acorn, nanoid, source-map-support, https-proxy-agent. Today the check would still fail because of the 6. A later development tool with a new name would not be noticed; nothing compares the packages in the image with those the server needs.",
+        "test": "data/t051-h1d-opus-r1/rules.mjs, rules.log; lock-closure.mjs is such a comparison in 35 lines. Fix: compare the image's package list with the runtime packages of the lockfile, both ways.",
+        "decision": null
+      }
+    ]
+  }
+}
