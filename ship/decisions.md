@@ -6481,3 +6481,7 @@ six are the recommended options"). The operator's message, quoted:
 
 - codex-academic and codex-personal have an empty week again (measured after their first requests: 1 % each), earlier than the Dec 29 noted before; codex-work is at 13 % of its week. The rule "nothing before Dec 29" stood only because they were at 82 % and ends with it. The stop at 85 % of a week and "no paid extra usage" stay.
 - Running: A2 (codex-personal), A7b (codex-academic). A4 and A8 follow.
+
+## D-521 (2026-12-25, 18:26 EST): orchestrator (owner of T-052, T-053): staff acts on an account that its person deleted
+
+- Made precise while T-052 E4 was built, and written down only now: `no_living_account` is the answer for an account that was active when its person deleted it. One that was suspended or banned keeps its row and its status, so that the phone stays refused; suspending it anew and banning it go on working, and a lift closes it for good (D-509). The staff command must say that the person has deleted the account before any of these acts.
