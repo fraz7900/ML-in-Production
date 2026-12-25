@@ -1,13 +1,14 @@
 // T-053 K1: results of reports and the staff log, against the database.
 import { inspect } from "node:util";
 
+import { AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { transact } from "../db.js";
 import { deleteExpiredReports, preserveReport } from "../safety/routes.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { closeReport, openReport, reopenReport, writeStaffLog, type StaffLogEntry } from "./store.js";
+import { closeReport, openReport, REPORT_OUTCOMES, reopenReport, STAFF_ACTIONS, writeStaffLog, type StaffLogEntry } from "./store.js";
 
 describe.skipIf(skipDbTests)("report results and the staff log", () => {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -84,12 +85,14 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     await sql("ALTER TABLE staff_log ADD CONSTRAINT k1_no_line CHECK (false) NOT VALID");
     try {
       for (const attempt of [() => open(fresh), () => close(opened), () => reopen(closed)]) {
-        await expect(attempt()).rejects.toMatchObject({ constraint: "k1_no_line" });
+        await expect(attempt()).rejects.toThrow("staff_store_failed");
       }
     } finally {
       await sql("ALTER TABLE staff_log DROP CONSTRAINT k1_no_line");
     }
     expect([await row(fresh), await row(opened), await row(closed)]).toEqual(before);
+    // With the line allowed again, the same call goes through: it was the line that stopped it.
+    expect(await open(fresh)).toBe("opened");
   });
 
   it("leaves retention as it was for opened, closed and preserved reports", async () => {
@@ -99,7 +102,13 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     for (const id of [due, dueClosed, kept]) await open(id);
     await close(dueClosed, "s1", "gone with its report");
     expect(await close(kept)).toBe("closed");
+    // Preserved, closed and past its time: the job passes it by, and does not stop on it (F-T-053-213).
+    const old = await report();
+    await open(old);
+    await close(old);
+    await sql("UPDATE reports SET preserved = true, preserved_at = '2025-01-02Z', retain_until = '2026-01-02Z' WHERE id = $1", [old]);
     await deleteExpiredReports(db.pool);
+    expect(await row(old)).toBeDefined();
     expect([await row(due), await row(dueClosed)]).toEqual([undefined, undefined]);
     expect(await lines(dueClosed)).toHaveLength(2);
     expect((await row(kept)).retain_until).toEqual(until);
@@ -122,7 +131,8 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
   const ACCOUNT = { accountId: `acct_${"b".repeat(24)}` };
   const REPORT = { reportId: `rpt_${"b".repeat(24)}` };
   const BOTH = { ...ACCOUNT, ...REPORT };
-  const entry = (action: string, more: object = {}) => writeStaffLog(db.pool, { staff: "s1", action, ...more } as StaffLogEntry);
+  const entry = (action: string, more: object = {}) =>
+    run((c) => writeStaffLog(c, { staff: "s1", action, ...more } as StaffLogEntry));
   // Past the store, so that the database's own answer is seen.
   const insert = (action: string, more: Record<string, unknown>) => sql(`INSERT INTO staff_log
     (staff, action, account_id, report_id, reason, suspended_until) VALUES ($1,$2,$3,$4,$5,$6)`,
@@ -131,14 +141,38 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
   it("takes the ids that belong to each action", async () => {
     const count = async () => (await sql("SELECT count(*)::int AS n FROM staff_log WHERE at > now() - interval '1 minute'"))[0].n;
     const before = await count();
-    for (const action of ["suspend", "ban"]) await entry(action, { ...ACCOUNT, reason: "spam" });
-    for (const action of ["lift", "close_account"]) await entry(action, ACCOUNT);
+    // Every word of the code's lists, against the database (F-T-053-213).
+    const ids = (action: string) => ["suspend", "ban", "lift", "close_account"].includes(action) ? ACCOUNT
+      : ["list", "invite", "refused"].includes(action) ? {} : REPORT;
+    for (const action of STAFF_ACTIONS) await entry(action, ids(action));
+    for (const reason of AccountStatusReason.options) {
+      for (const action of ["suspend", "ban"]) await entry(action, { ...ACCOUNT, reason });
+    }
     await entry("suspend", { ...ACCOUNT, suspendedUntil: new Date("2027-01-01T00:00:00Z") });
-    for (const action of ["open_report", "close_report", "reopen_report", "preserve"]) await entry(action, REPORT);
-    for (const more of [{}, ACCOUNT, REPORT]) await entry("refused", more);
-    await entry("list");
-    await entry("invite");
-    expect(await count() - before).toBe(14);
+    for (const more of [ACCOUNT, REPORT]) await entry("refused", more);
+    expect(await count() - before).toBe(STAFF_ACTIONS.length + 2 * AccountStatusReason.options.length + 3);
+  });
+
+  it("stores every outcome, and leaves the report check unvalidated (F-T-053-213)", async () => {
+    for (const outcome of REPORT_OUTCOMES) {
+      const id = await report();
+      await open(id);
+      expect(await run((c) => closeReport(c, "s1", id, outcome))).toBe("closed");
+    }
+    expect(await sql(`SELECT convalidated FROM pg_constraint WHERE conname = 'reports_result_check'
+      AND connamespace = current_schema()::regnamespace`)).toEqual([{ convalidated: false }]);
+  });
+
+  it("has a type that cannot name an account and a report on one line", () => {
+    // @ts-expect-error F-T-053-206: a ban takes no report id.
+    const ban: StaffLogEntry = { staff: "s1", action: "ban", ...BOTH };
+    // @ts-expect-error A line about a report takes no account id.
+    const open: StaffLogEntry = { staff: "s1", action: "open_report", ...BOTH };
+    // @ts-expect-error One of the two, also for a refusal.
+    const refused: StaffLogEntry = { staff: "s1", action: "refused", ...BOTH };
+    // @ts-expect-error F-T-053-211: a reason stands on suspend and ban only.
+    const lift: StaffLogEntry = { staff: "s1", action: "lift", ...ACCOUNT, reason: "spam" };
+    expect([ban, open, refused, lift]).toHaveLength(4);
   });
 
   it.each<[string, object]>([
