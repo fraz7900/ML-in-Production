@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/retention.test.ts (10 tests | 1 failed) 18013ms
+   ❯ deleting old practice requests (requires compose) (9)
+     × keeps the rest of the maintenance pass working when deleting from reports fails 11152ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  18:56:36
+   Duration  19.21s (tests 94%, transform 4%, import 2%)
+
+APPLIED appPasses24 app.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/retention.test.ts > deleting old practice requests (requires compose) > keeps the rest of the maintenance pass working when deleting from reports fails
+AssertionError: expected [] to deeply equal [ 'treq_0PDRlq0I_Nmi6B0xx1l_UPVN' ]
+
+- Expected
++ Received
+
+- [
+-   "treq_0PDRlq0I_Nmi6B0xx1l_UPVN",
+- ]
++ []
+
+ ❯ src/talk/retention.test.ts:169:56
+    167|         await expect.poll(() => lines.join(""), { timeout: 10_000 }).t…
+    168|         if (table === "reports") {
+    169|           await expect.poll(left, { timeout: 10_000 }).toEqual([young]…
+       |                                                        ^
+    170|         } else {
+    171|           await report(); // a later pass still does its work
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/talk/retention.test.ts:169:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

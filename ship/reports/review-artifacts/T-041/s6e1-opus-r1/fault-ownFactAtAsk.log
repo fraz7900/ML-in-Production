@@ -1,0 +1,254 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 10621ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × off holds a friend's request too, and the friend's call still rings 831ms
+ ❯ src/talk/facts.test.ts (48 tests | 1 failed) 11506ms
+   ❯ the facts in the database (requires compose) (46)
+     × holds a request: B takes no practice requests 32ms
+ ❯ src/talk/reads.test.ts (34 tests | 1 failed) 19681ms
+   ❯ reading practice requests (requires compose) (34)
+     × lets the asker read the same as after no answer when B takes no practice requests 797ms
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 87 passed (90)
+   Start at  18:54:22
+   Duration  20.91s (tests 93%, transform 4%, import 3%)
+
+APPLIED ownFactAtAsk talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B takes no practice requests
+AssertionError: expected { kind: 'refuse', …(2) } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "code": "practice_off",
++   "kind": "refuse",
++   "logCode": "restricted",
+  }
+
+ ❯ src/talk/facts.test.ts:133:32
+    131|     const [a, b] = [await person(), await person()];
+    132|     await arrange(a, b);
+    133|     expect(await answer(a, b)).toEqual({ kind: "held" });
+       |                                ^
+    134|   });
+    135|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B takes no practice requests
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ seenByAsker src/talk/reads.test.ts:74:28
+     72|       promptId: "practice_short", to: b!.accountId, idempotencyKey: ra…
+     73|     const made = await ask();
+     74|     const id = TalkRequest.parse(made.json()).id;
+       |                            ^
+     75|     const reads = async () => [await one(id, a!), await get("/v1/talk-…
+     76|     const before = [made, ...await reads(), await ask()];
+ ❯ src/talk/reads.test.ts:84:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > off holds a friend's request too, and the friend's call still rings
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ src/talk/settings.test.ts:103:28
+    101|     const friendshipId = await s.callEnabled(a!, b!);
+    102|     await put(b, { requestsOn: false });
+    103|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+       |                            ^
+    104|     expect((await run("SELECT held FROM talk_requests WHERE id = $1", …
+    105|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 8915ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × off holds a friend's request too, and the friend's call still rings 1014ms
+ ❯ src/talk/facts.test.ts (48 tests | 1 failed) 10321ms
+   ❯ the facts in the database (requires compose) (46)
+     × holds a request: B takes no practice requests 108ms
+ ❯ src/talk/reads.test.ts (34 tests | 1 failed) 14402ms
+   ❯ reading practice requests (requires compose) (34)
+     × lets the asker read the same as after no answer when B takes no practice requests 1077ms
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 87 passed (90)
+   Start at  18:53:11
+   Duration  15.04s (tests 95%, transform 3%, import 2%)
+
+APPLIED askersSwitch talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B takes no practice requests
+AssertionError: expected { kind: 'shown' } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "kind": "shown",
+  }
+
+ ❯ src/talk/facts.test.ts:133:32
+    131|     const [a, b] = [await person(), await person()];
+    132|     await arrange(a, b);
+    133|     expect(await answer(a, b)).toEqual({ kind: "held" });
+       |                                ^
+    134|   });
+    135|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B takes no practice requests
+AssertionError: expected [ false, false ] to deeply equal [ false, true ]
+
+- Expected
++ Received
+
+  [
+    false,
+-   true,
++   false,
+  ]
+
+ ❯ src/talk/reads.test.ts:85:37
+     83|   it.each(HIDDEN)("lets the asker read the same as after no answer whe…
+     84|     const [shown, held] = [await seenByAsker(), await seenByAsker(hide…
+     85|     expect([shown.held, held.held]).toEqual([false, true]);
+       |                                     ^
+     86|     expect(held.read).toEqual(shown.read);
+     87|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > off holds a friend's request too, and the friend's call still rings
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/settings.test.ts:104:91
+    102|     await put(b, { requestsOn: false });
+    103|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+    104|     expect((await run("SELECT held FROM talk_requests WHERE id = $1", …
+       |                                                                                           ^
+    105|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+    106|     await act(a!, id, "cancel");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

@@ -1,0 +1,106 @@
+import { newOpaqueId } from "@yaarian/shared";
+import { Pool } from "pg";
+
+import { createAppPool } from "./app.js";
+import { readConfig } from "./config.js";
+import { migrate } from "./db.js";
+
+export const skipDbTests = process.env.YAARIAN_DB_TESTS === "0";
+const TEST_DATABASE = "yaarian_t009_test";
+const SUITE_LOCK_BLOCKS = 2146;
+const ACCOUNTS_PER_BLOCK = 1_000_000;
+
+export async function isolatedDatabase() {
+  const url = new URL(readConfig().DATABASE_URL);
+  url.searchParams.delete("options");
+  url.pathname = "/postgres";
+  const admin = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+  try {
+    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEST_DATABASE])).rowCount) {
+      try {
+        await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+      } catch (error) {
+        if (typeof error !== "object" || !error || !("code" in error) || !["42P04", "23505"].includes(String(error.code))) {
+          throw error;
+        }
+      }
+    }
+  } finally {
+    await admin.end();
+  }
+
+  url.pathname = `/${TEST_DATABASE}`;
+  const schema = newOpaqueId("suite").toLowerCase().replaceAll("-", "_");
+  const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+  await owner.query(`CREATE SCHEMA ${schema}`);
+  url.searchParams.set("options", `-c search_path=${schema}`);
+  // F-T-019-1927: the suite pool's connections carry the schema as application_name, so a test can watch only its own
+  // sessions in pg_stat_activity (which is database-wide). Only this pool: config.DATABASE_URL stays without it,
+  // because other pools built from it (pair-lock roles) set their own application_name and a URL value would override it.
+  const poolUrl = new URL(url.href);
+  poolUrl.searchParams.set("application_name", schema.slice(0, 63));
+  const pool = createAppPool(poolUrl.href);
+  let leasedBlock: number | undefined;
+  async function close() {
+    await pool.end();
+    try {
+      await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+      if (leasedBlock !== undefined) {
+        await owner.query("DELETE FROM public.suite_lock_block WHERE block = $1 AND schema_name = $2", [leasedBlock, schema]);
+      }
+    } finally {
+      await owner.end();
+    }
+  }
+  try {
+    await migrate(pool);
+    for (const statement of [
+      "CREATE SEQUENCE IF NOT EXISTS public.suite_lock_seq_block",
+      "CREATE TABLE IF NOT EXISTS public.suite_lock_block (block int PRIMARY KEY, schema_name text NOT NULL)",
+    ]) {
+      try {
+        await pool.query(statement);
+      } catch (error) {
+        if (typeof error !== "object" || !error || !("code" in error) || !["42P07", "23505"].includes(String(error.code))) {
+          throw error;
+        }
+      }
+    }
+
+    // Advisory locks span schemas. Reserve the low block for suites that still use the default identity start.
+    for (let attempt = 0; attempt < SUITE_LOCK_BLOCKS; attempt++) {
+      const { rows } = await pool.query<{ block: number; owner: string | null; owner_exists: boolean }>(`
+        WITH candidate AS (SELECT (nextval('public.suite_lock_seq_block') % ${SUITE_LOCK_BLOCKS} + 1)::int AS block)
+        SELECT candidate.block, lease.schema_name AS owner,
+          EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = lease.schema_name) AS owner_exists
+        FROM candidate LEFT JOIN public.suite_lock_block AS lease USING (block)
+      `);
+      const { block, owner, owner_exists } = rows[0]!;
+      if (owner_exists) continue;
+
+      // Use a fresh snapshot and match the owner we observed so a concurrent winner keeps its lease.
+      const claim = owner === null
+        ? await pool.query("INSERT INTO public.suite_lock_block (block, schema_name) VALUES ($1, $2) ON CONFLICT (block) DO NOTHING",
+          [block, schema])
+        : await pool.query(`
+          UPDATE public.suite_lock_block SET schema_name = $2 WHERE block = $1 AND schema_name = $3
+            AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $3)
+        `, [block, schema, owner]);
+      if (claim.rowCount === 1) {
+        leasedBlock = block;
+        break;
+      }
+    }
+    if (leasedBlock === undefined) {
+      throw new Error("all suite lock blocks are leased. Lease rows can be held by suite_* schemas left behind by killed runs. " +
+        "Drop those schemas after confirming their runs have stopped. Future suites will take over their lease rows automatically.");
+    }
+    const offset = leasedBlock * ACCOUNTS_PER_BLOCK + 1;
+    await pool.query(`ALTER TABLE ${schema}.accounts ALTER COLUMN lock_seq RESTART WITH ${offset} SET MAXVALUE ${offset + ACCOUNTS_PER_BLOCK - 1}`);
+  } catch (error) {
+    await close();
+    throw error;
+  }
+  return { pool, config: readConfig({ ...process.env, DATABASE_URL: url.href, CALL_RING_TIMEOUT_SECONDS: "2" }),
+    redisPrefix: schema, close };
+}

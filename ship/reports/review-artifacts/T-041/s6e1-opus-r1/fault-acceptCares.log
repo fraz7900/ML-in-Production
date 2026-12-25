@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 8387ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × leaves a request that was already shown open, and it can still be answered with a yes 688ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:54:44
+   Duration  9.51s (tests 89%, transform 7%, import 4%)
+
+APPLIED acceptCares talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > leaves a request that was already shown open, and it can still be answered with a yes
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/talk/settings.test.ts:115:54
+    113|     await put(b, { requestsOn: false });
+    114|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+    115|     expect((await act(b!, id, "accept")).statusCode).toBe(200);
+       |                                                      ^
+    116|   });
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

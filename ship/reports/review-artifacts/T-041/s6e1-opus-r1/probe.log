@@ -1,0 +1,183 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: cancel)
+statuses false cancel 201,200,200,200,200,409,200,200,200,200,200,200,200,200,200,201,429
+
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: cancel)
+statuses true cancel 201,200,200,200,200,409,200,200,200,200,200,200,200,200,200,201,429
+
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: expire)
+statuses false expire 201,200,200,200,200,409,200,200,200,200,200,200,200,200,201,429
+
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: expire)
+statuses true expire 201,200,200,200,200,409,200,200,200,200,200,200,200,200,201,429
+
+ ❯ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts (11 tests | 4 failed) 15887ms
+   × gives the asker the same whatever B's switch is and does (friends: false, end: cancel) 1208ms
+   × gives the asker the same whatever B's switch is and does (friends: true, end: cancel) 1446ms
+   × gives the asker the same whatever B's switch is and does (friends: false, end: expire) 1211ms
+   × gives the asker the same whatever B's switch is and does (friends: true, end: expire) 989ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: cancel)
+AssertionError: expected [ …(17) ] to deeply equal [ …(17) ]
+
+- Expected
++ Received
+
+  [
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plb\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pld\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plb\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pld\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"cancelled\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"cancelled\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plb\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pld\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[429,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"person_limit\\\\\\\"}\\\"]\"]",
+  ]
+
+ ❯ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts:91:26
+     89|       const other = await story(friends, before, meanwhile, end);
+     90|       expect(other.held).toEqual(held);
+     91|       expect(other.seen).toEqual(plain.seen);
+       |                          ^
+     92|       expect(other.told).toEqual(plain.told);
+     93|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: cancel)
+AssertionError: expected [ …(17) ] to deeply equal [ …(17) ]
+
+- Expected
++ Received
+
+  [
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plg\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pli\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plg\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pli\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"cancelled\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"cancelled\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plg\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"pli\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[429,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"person_limit\\\\\\\"}\\\"]\"]",
+  ]
+
+ ❯ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts:91:26
+     89|       const other = await story(friends, before, meanwhile, end);
+     90|       expect(other.held).toEqual(held);
+     91|       expect(other.seen).toEqual(plain.seen);
+       |                          ^
+     92|       expect(other.told).toEqual(plain.told);
+     93|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: expire)
+AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+  [
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plj\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbc\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plj\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbc\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plj\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbc\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[429,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"person_limit\\\\\\\"}\\\"]\"]",
+  ]
+
+ ❯ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts:91:26
+     89|       const other = await story(friends, before, meanwhile, end);
+     90|       expect(other.held).toEqual(held);
+     91|       expect(other.seen).toEqual(plain.seen);
+       |                          ^
+     92|       expect(other.told).toEqual(plain.told);
+     93|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: expire)
+AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]
+
+- Expected
++ Received
+
+  [
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbe\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbf\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[409,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"conflict\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"items\\\\\\\":[{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbe\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbf\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"closed\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"items\\\\\\\":[]}\\\"]\"]",
+    "[200,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"state\\\\\\\":\\\\\\\"ready\\\\\\\",\\\\\\\"requestsOn\\\\\\\":true}\\\"]\"]",
+-   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbe\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
++   "[200,[[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"accountId\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"handle\\\\\\\":\\\\\\\"plbf\\\\\\\",\\\\\\\"interests\\\\\\\":[],\\\\\\\"languages\\\\\\\":[\\\\\\\"en\\\\\\\"]}\\\"]\"]",
+    "[201,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[60000],\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"practice\\\\\\\",\\\\\\\"language\\\\\\\":\\\\\\\"en\\\\\\\",\\\\\\\"promptId\\\\\\\":\\\\\\\"practice_short\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"treq\\\\\\\",\\\\\\\"requester\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"recipient\\\\\\\":\\\\\\\"acct\\\\\\\",\\\\\\\"status\\\\\\\":\\\\\\\"pending\\\\\\\",\\\\\\\"createdAt\\\\\\\":\\\\\\\"time\\\\\\\",\\\\\\\"expiresAt\\\\\\\":\\\\\\\"time\\\\\\\"}\\\"]\"]",
+    "[429,[[\"cache-control\",\"private, no-store\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"connection\",\"keep-alive\"]],\"[[],\\\"{\\\\\\\"error\\\\\\\":\\\\\\\"person_limit\\\\\\\"}\\\"]\"]",
+  ]
+
+ ❯ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts:91:26
+     89|       const other = await story(friends, before, meanwhile, end);
+     90|       expect(other.held).toEqual(held);
+     91|       expect(other.seen).toEqual(plain.seen);
+       |                          ^
+     92|       expect(other.told).toEqual(plain.told);
+     93|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 8 passed (12)
+   Start at  18:51:02
+   Duration  16.85s (tests 95%, transform 3%, import 1%)
+

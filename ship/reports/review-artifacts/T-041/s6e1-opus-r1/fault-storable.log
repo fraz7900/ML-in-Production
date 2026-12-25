@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 2 failed) 3217ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × is on for a new account, and the last write wins, for me only 294ms
+     × takes exactly the one field, and only from somebody who is signed in and active 100ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  18:52:53
+   Duration  3.92s (tests 84%, transform 10%, import 6%)
+
+APPLIED storable talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > is on for a new account, and the last write wins, for me only
+AssertionError: expected [ 200, undefined, …(1) ] to deeply equal [ 200, 'private, no-store', …(1) ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   "private, no-store",
++   undefined,
+    {
+      "requestsOn": false,
+      "state": "ready",
+    },
+  ]
+
+ ❯ src/talk/settings.test.ts:49:10
+     47|       const reply = await put(a, { requestsOn });
+     48|       expect([reply.statusCode, reply.headers["cache-control"], reply.…
+     49|         .toEqual([200, "private, no-store", { state: "ready", requests…
+       |          ^
+     50|       expect((await read(a)).json()).toEqual({ state: "ready", request…
+     51|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > takes exactly the one field, and only from somebody who is signed in and active
+AssertionError: {}: expected [ 400, undefined ] to deeply equal [ 400, 'private, no-store' ]
+
+- Expected
++ Received
+
+  [
+    400,
+-   "private, no-store",
++   undefined,
+  ]
+
+ ❯ src/talk/settings.test.ts:67:91
+     65|     for (const payload of [{}, { requestsOn: "false" }, { requestsOn: …
+     66|       const reply = await put(a, payload);
+     67|       expect([reply.statusCode, reply.headers["cache-control"]], JSON.…
+       |                                                                                           ^
+     68|     }
+     69|     await run("UPDATE accounts SET status = 'suspended' WHERE id = $1"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 9938ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × off holds a friend's request too, and the friend's call still rings 1372ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 89 passed (90)
+   Start at  18:53:46
+   Duration  18.29s (tests 93%, transform 4%, import 2%)
+
+APPLIED friendsPass talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > off holds a friend's request too, and the friend's call still rings
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/settings.test.ts:104:91
+    102|     await put(b, { requestsOn: false });
+    103|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+    104|     expect((await run("SELECT held FROM talk_requests WHERE id = $1", …
+       |                                                                                           ^
+    105|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+    106|     await act(a!, id, "cancel");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

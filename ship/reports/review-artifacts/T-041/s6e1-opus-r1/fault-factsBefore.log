@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/routes.test.ts (31 tests | 1 failed) 43803ms
+   ❯ asking for a practice call (requires compose) (31)
+     × counts what changes while it waits for a talk key, then a switch off 512ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+   Start at  18:54:54
+   Duration  45.23s (tests 97%, transform 2%, import 1%)
+
+APPLIED factsBefore talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/talk/routes.test.ts:355:114
+    353|     await gate.release();
+    354|     const reply = await asking.promise;
+    355|     if (expected === "held") expect(await count("requester = $1 AND st…
+       |                                                                                                                  ^
+    356|     else expect(reply.json()).toEqual({ error: expected });
+    357|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

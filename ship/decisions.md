@@ -6242,3 +6242,8 @@ six are the recommended options"). The operator's message, quoted:
 - D-162 allows redoing a blocked edit with the Edit tool, but "NEVER for git commands". So the orchestrator does not decide it.
 - **Question 17:** may the agent write that text into the file with its normal edit tool? **a (recommended):** yes, for this one file; both versions are saved on GitHub, so nothing can be lost. **b:** no; the user runs the command, or this small slice (P5a2, the reads) is written anew by another agent.
 - Meanwhile: the builder does P5b first, which does not need it.
+
+## D-480 (2026-12-24): orchestrator (spec owner): the contract commit of S6e1 never lands alone
+
+- The Opus review gives S6e1-0 (`6dce19fb`, my contract commit) a FAIL as a head of its own: `requestsOn` is required, but the server sends it only from S6e1 on, so `GET /v1/me/practice` answers 500 at that commit (F-T-041-2236). At `00a94fb6` it is right, and that head has a PASS.
+- S6e1-0 and S6e1 are therefore one step: they go to main only together, in one group, never the contract alone. The same rule for a later contract change that makes a field required: contract and server in one slice.

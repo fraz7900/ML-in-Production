@@ -1,0 +1,353 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 2 failed) 7361ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × off holds a friend's request too, and the friend's call still rings 707ms
+     × leaves a request that was already shown open, and it can still be answered with a yes 387ms
+ ❯ src/talk/facts.test.ts (48 tests | 12 failed) 8759ms
+   ❯ the facts in the database (requires compose) (46)
+     × shows the request of a stranger to a stranger with nothing in the way 86ms
+     × holds a request: B takes no practice requests 28ms
+     × shows a friend's request to a friend without a sign-in, and lets an old block between friends be 28ms
+     × counts a visible open request of the other person, not a held or an overdue one 27ms
+     × allows 20 requests in 24 hours, held and cancelled ones counted, over the whole line 289ms
+     × allows 2 to one person without a call, with the same word when that person is well 75ms
+     × allows 2 to one person without a call, with the same word when that person is blocked 36ms
+     × allows 2 to one person without a call, with the same word when that person is closed 84ms
+     × gives no 429 on the new account of the person asked 110ms
+     × counts a bar with an end until then, and only for its kind 174ms
+     × does not count held, overdue or ended requests among the five open ones 209ms
+     × is not held up by the other person's overdue request 34ms
+ ❯ src/talk/reads.test.ts (34 tests | 8 failed) 16652ms
+   ❯ reading practice requests (requires compose) (34)
+     × lets the asker read the same as after no answer when B is in a call 861ms
+     × lets the asker read the same as after no answer when B does not receive calls 704ms
+     × lets the asker read the same as after no answer when B takes no practice requests 720ms
+     × lets the asker read the same as after no answer when B has quiet hours 1094ms
+     × lets the asker read the same as after no answer when B is barred 1081ms
+     × lets the asker read the same as after no answer when B has no confirmed email 605ms
+     × lets the asker read the same as after no answer when B has five open requests 1019ms
+     × lets the asker read the same as after no answer when A blocked B's old, closed account 687ms
+
+ Test Files  3 failed (3)
+      Tests  22 failed | 68 passed (90)
+   Start at  18:54:04
+   Duration  17.72s (tests 92%, transform 4%, import 3%)
+
+APPLIED badTold talk/facts.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > shows the request of a stranger to a stranger with nothing in the way
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:127:58
+    125|
+    126|   it("shows the request of a stranger to a stranger with nothing in th…
+    127|     expect(await answer(await person(), await person())).toEqual({ kin…
+       |                                                          ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B takes no practice requests
+AssertionError: expected { kind: 'shown' } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "kind": "shown",
+  }
+
+ ❯ src/talk/facts.test.ts:133:32
+    131|     const [a, b] = [await person(), await person()];
+    132|     await arrange(a, b);
+    133|     expect(await answer(a, b)).toEqual({ kind: "held" });
+       |                                ^
+    134|   });
+    135|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > shows a friend's request to a friend without a sign-in, and lets an old block between friends be
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:156:32
+    154|     const [a, b] = [await person(), await person(false)];
+    155|     await friends(a, b);
+    156|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                ^
+    157|     await block(b, await replaced(a));
+    158|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > counts a visible open request of the other person, not a held or an overdue one
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:185:32
+    183|     const [a, b] = [await person(), await person()];
+    184|     await request(b, a, { held: true });
+    185|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                ^
+    186|     await request(await person(), b, { held: true });
+    187|     await request(a, b, { age: "2 minutes" }); // overdue, not yet end…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > allows 20 requests in 24 hours, held and cancelled ones counted, over the whole line
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:212:32
+    210|     }
+    211|     await request(a, await person(), { status: "expired", age: "25 hou…
+    212|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                ^
+    213|     await request(a, await person(), { status: "accepted" });
+    214|     expect(await answer(a, b)).toEqual({ kind: "refuse", code: "day_li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > allows 2 to one person without a call, with the same word when that person is well
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > allows 2 to one person without a call, with the same word when that person is blocked
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > allows 2 to one person without a call, with the same word when that person is closed
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:223:34
+    221|       await request(a, b, { status: "accepted" });
+    222|       await request(await replaced(a), b, { status: "declined" });
+    223|       expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                  ^
+    224|       await request(a, b, { status: "cancelled", held: true });
+    225|       await arrange(a, b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > gives no 429 on the new account of the person asked
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:233:32
+    231|     const old = await replaced(b);
+    232|     for (let i = 0; i < 2; i += 1) await request(a, old, { status: "de…
+    233|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                ^
+    234|   });
+    235|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > counts a bar with an end until then, and only for its kind
+AssertionError: expected [ { kind: 'held' }, …(2) ] to deeply equal [ { kind: 'shown' }, …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "kind": "shown",
++     "kind": "held",
+    },
+    {
+      "kind": "held",
+    },
+    {
+-     "kind": "shown",
++     "kind": "held",
+    },
+  ]
+
+ ❯ src/talk/facts.test.ts:244:8
+    242|     await run("INSERT INTO call_kind_restrictions (account_id, kind) V…
+    243|     expect([await answer(a, b), await answer(a, c), await answer(a, d)…
+    244|       .toEqual([{ kind: "shown" }, { kind: "held" }, { kind: "shown" }…
+       |        ^
+    245|   });
+    246|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > does not count held, overdue or ended requests among the five open ones
+AssertionError: {"held":true}: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:252:69
+    250|     for (const over of [{ held: true }, { age: "2 minutes" }, { status…
+    251|       await request(await person(), b, over);
+    252|       expect(await answer(await person(), b), JSON.stringify(over)).to…
+       |                                                                     ^
+    253|     }
+    254|     await request(await person(), b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/talk/facts.test.ts > the facts in the database (requires compose) > is not held up by the other person's overdue request
+AssertionError: expected { kind: 'held' } to deeply equal { kind: 'shown' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "shown",
++   "kind": "held",
+  }
+
+ ❯ src/talk/facts.test.ts:269:32
+    267|     const [a, b] = [await person(), await person()];
+    268|     await request(b, a, { age: "2 minutes" });
+    269|     expect(await answer(a, b)).toEqual({ kind: "shown" });
+       |                                ^
+    270|   });
+    271|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B is in a call
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B does not receive calls
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has quiet hours
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B is barred
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has no confirmed email
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has five open requests
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when A blocked B's old, closed account
+AssertionError: expected [ true, true ] to deeply equal [ false, true ]
+
+- Expected
++ Received
+
+  [
+-   false,
++   true,
+    true,
+  ]
+
+ ❯ src/talk/reads.test.ts:85:37
+     83|   it.each(HIDDEN)("lets the asker read the same as after no answer whe…
+     84|     const [shown, held] = [await seenByAsker(), await seenByAsker(hide…
+     85|     expect([shown.held, held.held]).toEqual([false, true]);
+       |                                     ^
+     86|     expect(held.read).toEqual(shown.read);
+     87|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B takes no practice requests
+AssertionError: expected [ true, false ] to deeply equal [ false, true ]
+
+- Expected
++ Received
+
+  [
+-   false,
+    true,
++   false,
+  ]
+
+ ❯ src/talk/reads.test.ts:85:37
+     83|   it.each(HIDDEN)("lets the asker read the same as after no answer whe…
+     84|     const [shown, held] = [await seenByAsker(), await seenByAsker(hide…
+     85|     expect([shown.held, held.held]).toEqual([false, true]);
+       |                                     ^
+     86|     expect(held.read).toEqual(shown.read);
+     87|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > off holds a friend's request too, and the friend's call still rings
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/settings.test.ts:104:91
+    102|     await put(b, { requestsOn: false });
+    103|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+    104|     expect((await run("SELECT held FROM talk_requests WHERE id = $1", …
+       |                                                                                           ^
+    105|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+    106|     await act(a!, id, "cancel");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > leaves a request that was already shown open, and it can still be answered with a yes
+AssertionError: expected { error: 'not_found' } to match object { status: 'pending' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "pending",
++   "error": "not_found",
+  }
+
+ ❯ src/talk/settings.test.ts:114:88
+    112|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+    113|     await put(b, { requestsOn: false });
+    114|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+       |                                                                                        ^
+    115|     expect((await act(b!, id, "accept")).statusCode).toBe(200);
+    116|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+

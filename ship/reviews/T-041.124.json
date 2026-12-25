@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "00a94fb6d91b1e4ac3031ae8fc8471e9dc882c20",
+  "base": "6dce19fbce2ec5b5b8580642ca6b23fbdd92914a",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "da6773da-cabd-4780-b5b0-e86551639577"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.ts",
+    "projects/yaarian/services/backend/src/talk/retention.test.ts",
+    "projects/yaarian/services/backend/src/talk/retention.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts"
+  ],
+  "written_at": "2026-12-25T00:02:51.385842+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 00a94fb6. The write, the held request, the two migrations and the merge of S6f are right. The asker gets the same replies, reads, events, ends and limits whatever the switch is and does, for strangers and friends. F-T-041-2126, 2127 and 2128 are fixed. Two new MINOR points (2241, 2242). This head also repairs F-T-041-2236 of the contract commit, so the two belong in one pull request or one group step.",
+    "findings": [
+      {
+        "id": "F-T-041-2126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/retention.test.ts",
+        "line": 48,
+        "title": "The tests do not notice when the 24 hours are counted from the asking instead of the end",
+        "evidence": "[ordinary mistake] Fixed by rows with different times of asking and ending. The fault createdNotClosed is now red. The other half, that end.test.ts only asks for closed_at >= created_at, belongs to F-T-041-2043 and was not looked at here.",
+        "test": "data/t041-s6e1-opus-r1/fault-createdNotClosed.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2127",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/retention.test.ts",
+        "line": 58,
+        "title": "No test holds that the setting reaches the deletion",
+        "evidence": "[ordinary mistake] Fixed: a server with 48 hours keeps a row of 30 hours. The faults hoursIgnored and appPasses24 are both red.",
+        "test": "data/t041-s6e1-opus-r1/fault-hoursIgnored.log, fault-appPasses24.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2128",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/033_ended_talk_requests.sql",
+        "line": 3,
+        "title": "The cost of the pass each second grows with every practice call ever made",
+        "evidence": "[missing context] Fixed by the partial index of migration 033. With 20,000 kept rows and fresh statistics the planner takes it by itself, and with nothing due the calls table is not read (\"never executed\"). When rows are due, the plan I saw still reads the calls table once for that pass. I did not measure that with many calls.",
+        "test": "data/t041-s6e1-opus-r1/switch.probe.test.ts, last test (the plan is in probe-final.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 60,
+        "title": "The step before a rollback past 032 is not in the README",
+        "evidence": "[ordinary mistake] An older server does not read practice_requests, so it shows new requests to people who switched them off. The step against it, switch practice calls off first, stands only in the comment of migration 032 and in the text of the pull request. The README has such a paragraph for 030 (line 60), and that is where an operator looks during a rollback. Nobody is harmed today: practice calls are off.",
+        "test": "By reading (README.md has no word on 032). Fix: one sentence beside the paragraph on 030.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/settings.test.ts",
+        "line": 43,
+        "title": "No test holds that an account which replaces another on the same phone starts with on",
+        "evidence": "[ordinary mistake] The contract says \"On for a new account\". The test looks at a first account only. If the replacement (auth/replace.ts, carryOver) set the switch of the new account to off, settings.test.ts and replace.test.ts would stay green. The code is right: insertAccount names its columns, so the default holds, and my probe saw on after each of 20 real replacements.",
+        "test": "Fault carriedOver in data/t041-s6e1-opus-r1/faults.mjs, fault-carriedOver.log (survived). switch.probe.test.ts, test \"beside the real closing\" (green on the code). Fix: switch off, replace the account, read on.",
+        "decision": null
+      }
+    ]
+  }
+}

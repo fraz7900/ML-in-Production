@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6e1-opus-r1/scan.probe.test.ts > says what the scan sees
+listed as: [{"file":"talk/routes.ts","line":83,"kind":"implicit-update","text":"const stored = await one(db, `UPDATE accounts SET practice_requests = $2 WHERE id = $1 AND status = "}]
+{
+ "an explicit own-row lock before it (the first form, ca016a9f)": [
+  "S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys",
+  "S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, L"
+ ],
+ "the write moved in front of the talk keys of a create": [
+  "S0-13 the talk keys after a row lock or a write"
+ ],
+ "somebody else's row written after the facts of a create": []
+}
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/scan.probe.test.ts > says what the scan sees 1890ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: cancel)
+statuses false cancel 201,200,200,200,200,409,200,200,200,200,200,200,200,200,200,201,429
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: cancel) 1978ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: cancel)
+statuses true cancel 201,200,200,200,200,409,200,200,200,200,200,200,200,200,200,201,429
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: cancel) 1793ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: expire)
+statuses false expire 201,200,200,200,200,409,200,200,200,200,200,200,200,200,201,429
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: false, end: expire) 1306ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: expire)
+statuses true expire 201,200,200,200,200,409,200,200,200,200,200,200,200,200,201,429
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > gives the asker the same whatever B's switch is and does (friends: true, end: expire) 710ms
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > shows B nothing of a held request, also after the switch is on again 137ms
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > KNOWN (design section 3): an asker with an open request who is asked by the same person knows that it was held 162ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > does not wait for a create that has read its facts; that request is still shown
+after the reply 'off', B is told: talk.request.received:pending
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > does not wait for a create that has read its facts; that request is still shown 204ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > beside the real closing: 200 or 401, never 5xx, and the new account starts with on
+two writes beside a closing: {"200,200":3,"401,401":17}
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > beside the real closing: 200 or 401, never 5xx, and the new account starts with on 941ms
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > two devices at once: both get 200 and the state that is stored is the word of one of them 112ms
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > 032 and 033 on a schema with rows: no rewrite, everybody on, two servers at once, a second run changes nothing 183ms
+stdout | ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > the planner takes the new index by itself once there are many kept requests (F-T-041-2128)
+Delete on talk_requests (actual time=0.029..0.031 rows=0 loops=1)
+  ->  Nested Loop (actual time=0.028..0.030 rows=0 loops=1)
+        ->  HashAggregate (actual time=0.028..0.029 rows=0 loops=1)
+              Group Key: "ANY_subquery".id
+              Batches: 1  Memory Usage: 24kB
+              ->  Subquery Scan on "ANY_subquery" (actual time=0.026..0.027 rows=0 loops=1)
+                    ->  Limit (actual time=0.026..0.026 rows=0 loops=1)
+                          ->  LockRows (actual time=0.025..0.026 rows=0 loops=1)
+                                ->  Hash Right Anti Join (actual time=0.025..0.025 rows=0 loops=1)
+                                      Hash Cond: (c.talk_request_id = r.id)
+                                      ->  Seq Scan on calls c (never executed)
+                                      ->  Hash (actual time=0.010..0.011 rows=0 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                                            ->  Index Scan using ended_talk_requests on talk_requests r (actual time=0.010..0.010 rows=0 loops=1)
+                                                  Index Cond: (closed_at <= (statement_timestamp() - '24:00:00'::interval))
+                                                  Filter: (status <> ALL ('{pending,accepted}'::text[]))
+        ->  Index Scan using talk_requests_pkey on talk_requests (never executed)
+              Index Cond: (id = "ANY_subquery".id)
+Planning Time: 2.241 ms
+Execution Time: 0.150 ms
+
+ ✓ ../../../../data/t041-s6e1-opus-r1/switch.probe.test.ts > the planner takes the new index by itself once there are many kept requests (F-T-041-2128) 1140ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  19:02:01
+   Duration  10.73s (tests 95%, transform 3%, import 2%)
+

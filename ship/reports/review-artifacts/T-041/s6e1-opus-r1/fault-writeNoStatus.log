@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 5661ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × writes and reads nothing for an account that was closed after the sign-in was checked 181ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:52:30
+   Duration  6.45s (tests 89%, transform 7%, import 4%)
+
+APPLIED writeNoStatus talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > writes and reads nothing for an account that was closed after the sign-in was checked
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/settings.test.ts:87:30
+     85|     other.release();
+     86|     expect((await putting.promise).statusCode).toBe(401);
+     87|     expect(await stored(a!)).toBe(true);
+       |                              ^
+     88|     await expect(ownState(suite.pool, a!.accountId)).rejects.toMatchOb…
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

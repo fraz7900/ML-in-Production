@@ -1,0 +1,122 @@
+import {
+  CALL_RING_TIMEOUT_SECONDS, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
+  liveKitServerUrlSchema, MAX_PRACTICE_CALL_MINUTES, MAX_TALK_REQUEST_TTL_SECONDS, PRACTICE_CALL_MINUTES, TALK_REQUEST_TTL_SECONDS,
+} from "@yaarian/shared";
+import { z } from "zod";
+
+export const DAY_MS = 86_400_000;
+// D-181: one socket-authorization slot per recipient account, separate from the DB_VIEWER_SLOTS REST slots.
+export const SOCKET_AUTHORIZATION_SLOTS = 1;
+// F-T-030-921: foreground connections that stay free beyond one account's slots and the pre-auth pool.
+export const FOREGROUND_ADMISSION_MARGIN = 2;
+const DB_CONNECTION_RESERVE = 10;
+export const DEFAULT_WEBHOOK_PORT = 3001;
+export class DeployEnvRequired extends Error {
+  constructor() { super("deploy_env_required"); }
+}
+
+const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
+const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
+const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
+
+// T-041 S4d (design section 7): becomes true, in this one line, when the logged test with a real LiveKit has passed
+// (D-302). Until then staging and production refuse the loop; from then on they require it.
+const OCCUPANCY_PROVEN: boolean = false;
+
+// The second argument exists for the start-rule test.
+export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven = OCCUPANCY_PROVEN) {
+  const deployments = z.enum(["development", "test", "staging", "production"]);
+  if (env.DEPLOY_ENV === undefined && env.NODE_ENV !== "test") throw new DeployEnvRequired();
+  const DEPLOY_ENV = deployments.parse(env.DEPLOY_ENV ?? "test");
+  const allowLocalDev = DEPLOY_ENV === "development" || DEPLOY_ENV === "test";
+  const database = urlWithProtocol(["postgres:", "postgresql:"]);
+  const redis = urlWithProtocol(["redis:", "rediss:"]);
+  const liveKit = liveKitServerUrlSchema({ allowLocalDev });
+  const key = z.string().min(1);
+  const cursorKey = z.string().min(32);
+  const values = z.object({
+    DATABASE_URL: allowLocalDev ? database.default("postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/yaarian") : database, // pragma: allowlist secret
+    DB_MAX_CONNECTIONS: integer(1).default(100),
+    DB_FOREGROUND_POOL_SIZE: integer(1).default(10),
+    DB_MAINTENANCE_POOL_SIZE: integer(1).default(3),
+    // Standard push eligibility has up to four in-flight jobs, leaving two connections of headroom.
+    DB_DELIVERY_POOL_SIZE: integer(1).default(6),
+    // One connection stays checked out for session revocation notifications.
+    DB_PRE_AUTH_POOL_SIZE: integer(2).default(3),
+    DB_VIEWER_SLOTS: integer(1).default(2),
+    REDIS_URL: allowLocalDev ? redis.default("redis://127.0.0.1:6379") : redis,
+    LIVEKIT_URL: allowLocalDev ? liveKit.prefault("ws://localhost:7880") : liveKit,
+    LIVEKIT_API_KEY: allowLocalDev ? key.default("devkey") : key,
+    LIVEKIT_API_SECRET: allowLocalDev ? key.default("secret") : key.min(32), // pragma: allowlist secret
+    CALL_RING_TIMEOUT_SECONDS: integer(1, MAX_CALL_RING_TIMEOUT_SECONDS).default(CALL_RING_TIMEOUT_SECONDS),
+    CALL_MAX_DURATION_MINUTES: integer(1, 525_600).default(120),
+    LIVEKIT_TOKEN_TTL_SECONDS: integer(1, 60).default(60),
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(60),
+    // Join check lock wait (design 2): 2 x the 2 s RPC timeout + 1 s, because a live-call lock holder may hold the lock across one probe.
+    JOIN_CHECK_LOCK_WAIT_MS: integer(1, 60_000).default(5_000),
+    // Inventory sweep (design 4.5). Off by default; staging and production refuse it for M1 (D-188, refine below).
+    LIVEKIT_SWEEP_ENABLED: flag(),
+    // Ends a call with fewer than two people for 30 s (rooms/occupancy.ts). Off by default; see OCCUPANCY_PROVEN.
+    CALL_OCCUPANCY_ENABLED: flag(),
+    // Internal webhook listener (design 1) and room scope (design 5). Staging and production require the webhook on and
+    // the exclusive scope (refine below); an absent flag counts as disabled.
+    LIVEKIT_WEBHOOK_ENABLED: flag(),
+    LIVEKIT_ROOM_SCOPE: z.enum(["own_calls", "exclusive"]).default("own_calls"),
+    LIVEKIT_WEBHOOK_PORT: integer(0, 65535).default(DEFAULT_WEBHOOK_PORT),
+    LIVEKIT_INVENTORY_INTERVAL_SECONDS: integer(1, 3_600).default(15),
+    LIVEKIT_INVENTORY_ROOMS_PER_PASS: integer(1, 1_000).default(50),
+    DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
+    // The consent era authority (T-030 slice 5b, D-180): raised by the operator at every restore, never reused.
+    CONSENT_ERA: allowLocalDev ? integer(1).default(1) : integer(1),
+    // The v3 consent routes and the yaarian.v3 socket protocol (T-030 slice 6, D-182). Off by default and refused outside
+    // development and test until the section 11.5 item 4 cutover: the legacy routes stay the only writer until then.
+    CONSENT_V3_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
+    WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
+    REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
+    // Requests to talk (T-041 S6, design section 5). The numbers are assumptions. The first two count over 24 hours.
+    TALK_REQUESTS_PER_DAY: integer(1, 1_000).default(20),
+    TALK_REQUESTS_PER_PERSON_PER_DAY: integer(1, 100).default(2),
+    TALK_OPEN_FOR_RECIPIENT: integer(1, 100).default(5),
+    TALK_REQUEST_TTL_SECONDS: integer(1, MAX_TALK_REQUEST_TTL_SECONDS).default(TALK_REQUEST_TTL_SECONDS),
+    PRACTICE_CALL_MINUTES: integer(1, MAX_PRACTICE_CALL_MINUTES).default(PRACTICE_CALL_MINUTES),
+    PORT: integer(0, 65535).default(3000),
+  }).superRefine((config, context) => {
+    // The listener reserves its port only when it is enabled (F-T-019-2302).
+    if (config.LIVEKIT_WEBHOOK_ENABLED && config.PORT !== 0 && config.PORT === config.LIVEKIT_WEBHOOK_PORT) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_PORT"], message: "livekit_webhook_port_conflict" });
+    }
+    if (allowLocalDev) return;
+    // D-188: outside development and test the webhook and the exclusive scope are required and the sweep is refused.
+    if (!config.LIVEKIT_WEBHOOK_ENABLED) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_ENABLED"], message: "livekit_webhook_required" });
+    }
+    if (config.LIVEKIT_WEBHOOK_PORT === 0) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_PORT"], message: "livekit_webhook_port_required" });
+    }
+    if (config.LIVEKIT_ROOM_SCOPE !== "exclusive") {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_ROOM_SCOPE"], message: "livekit_scope_exclusive_required" });
+    }
+    if (config.LIVEKIT_SWEEP_ENABLED) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_SWEEP_ENABLED"], message: "livekit_sweep_forbidden" });
+    }
+    if (config.CALL_OCCUPANCY_ENABLED !== occupancyProven) {
+      context.addIssue({ code: "custom", path: ["CALL_OCCUPANCY_ENABLED"],
+        message: occupancyProven ? "call_occupancy_required" : "call_occupancy_unproven" });
+    }
+  }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
+    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
+  { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
+    .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
+      FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,
+    { path: ["DB_VIEWER_SLOTS"], message: `Viewer slots, the socket-authorization slot and pre-auth capacity must leave a margin of ${FOREGROUND_ADMISSION_MARGIN} in the foreground pool` }).parse(env);
+  if (values.CONSENT_V3_ENABLED && !allowLocalDev) throw new Error("consent_v3_not_allowed");
+
+  return { ...values, DEPLOY_ENV, allowLocalDev, warmup: {
+    minMessagesEach: values.WARMUP_MIN_MESSAGES_EACH,
+    minAgeHours: values.WARMUP_MIN_AGE_HOURS,
+  } };
+}
+
+export type Config = ReturnType<typeof readConfig>;

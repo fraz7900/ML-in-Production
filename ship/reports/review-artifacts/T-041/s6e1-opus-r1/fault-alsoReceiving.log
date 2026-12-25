@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 5881ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × off holds a friend's request too, and the friend's call still rings 914ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:52:41
+   Duration  6.65s (tests 90%, transform 6%, import 4%)
+
+APPLIED alsoReceiving talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > off holds a friend's request too, and the friend's call still rings
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ src/talk/settings.test.ts:107:96
+    105|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+    106|     await act(a!, id, "cancel");
+    107|     expect((await s.send(s.role("act"), "POST", "/v1/calls", a, { frie…
+       |                                                                                                ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

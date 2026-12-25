@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 2765ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × can be changed while practice calls are not open to me, and the state says so 53ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:52:57
+   Duration  3.63s (tests 78%, transform 14%, import 8%)
+
+APPLIED onlyWhenOpen talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > can be changed while practice calls are not open to me, and the state says so
+AssertionError: expected { error: 'practice_off' } to deeply equal { state: 'practice_off', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "requestsOn": false,
+-   "state": "practice_off",
++   "error": "practice_off",
+  }
+
+ ❯ src/talk/settings.test.ts:59:58
+     57|     await run("INSERT INTO call_kind_restrictions (account_id, kind) V…
+     58|     await run("UPDATE accounts SET email_confirmed_at = NULL WHERE id …
+     59|     expect((await put(a, { requestsOn: false })).json()).toEqual({ sta…
+       |                                                          ^
+     60|     expect((await put(b, { requestsOn: false })).json()).toEqual({ sta…
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

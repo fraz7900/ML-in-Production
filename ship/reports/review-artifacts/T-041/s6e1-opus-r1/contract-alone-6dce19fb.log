@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t041-s6e1-opus-r1/old/projects/yaarian/services/backend
+
+ ❯ src/talk/reads.test.ts (33 tests | 2 failed) 8741ms
+   ❯ reading practice requests (requires compose) (33)
+     × opens no list or request to a write or a row lock: all three reads work read-only 118ms
+     × says ready, practice_off or email_not_confirmed, the switch and the bar first 73ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > opens no list or request to a write or a row lock: all three reads work read-only
+AssertionError: expected [ '/v1/me/practice', 500 ] to deeply equal [ '/v1/me/practice', 200 ]
+
+- Expected
++ Received
+
+  [
+    "/v1/me/practice",
+-   200,
++   500,
+  ]
+
+ ❯ src/talk/reads.test.ts:161:101
+    159|     role.pool.on("connect", (client) => { void client.query("SET defau…
+    160|     for (const url of ["/v1/talk-requests", `/v1/talk-requests/${id}`,…
+    161|       for (const user of [a!, b!]) expect([url, (await s.send(role, "G…
+       |                                                                                                     ^
+    162|     }
+    163|     // The control: the same connections refuse a row lock.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/reads.test.ts > reading practice requests (requires compose) > says ready, practice_off or email_not_confirmed, the switch and the bar first
+AssertionError: expected [ { error: 'internal' }, …(1) ] to deeply equal [ { state: 'ready' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "state": "ready",
++     "error": "internal",
+    },
+    "private, no-store",
+  ]
+
+ ❯ src/talk/reads.test.ts:193:60
+    191|     const [a, b, c] = await people(3);
+    192|     const reply = await get("/v1/me/practice", a);
+    193|     expect([reply.json(), reply.headers["cache-control"]]).toEqual([{ …
+       |                                                            ^
+    194|     await set(a!, "profile_set = false, receive_calls = false");
+    195|     expect(await state(a!)).toEqual({ state: "ready" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 31 passed (33)
+   Start at  19:00:59
+   Duration  9.21s (tests 96%, import 3%, transform 1%)
+

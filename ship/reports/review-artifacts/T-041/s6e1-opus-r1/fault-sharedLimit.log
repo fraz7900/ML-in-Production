@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 4070ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × allows thirty changes a minute, apart from the limit of the actions 309ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:52:48
+   Duration  4.88s (tests 85%, transform 10%, import 6%)
+
+APPLIED sharedLimit talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > allows thirty changes a minute, apart from the limit of the actions
+AssertionError: expected 429 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 429
+
+ ❯ src/talk/settings.test.ts:96:76
+     94|     for (let i = 0; i < 31; i += 1) statuses.push((await put(a, { requ…
+     95|     expect(statuses).toEqual([...Array<number>(30).fill(200), 429]);
+     96|     expect((await act(a!, `treq_${"a".repeat(22)}`, "cancel")).statusC…
+       |                                                                            ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

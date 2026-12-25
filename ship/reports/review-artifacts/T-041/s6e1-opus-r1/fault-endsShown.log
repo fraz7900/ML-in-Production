@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/talk/settings.test.ts (8 tests | 1 failed) 4268ms
+   ❯ my switch for practice requests (requires compose) (8)
+     × leaves a request that was already shown open, and it can still be answered with a yes 400ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:53:06
+   Duration  5.20s (tests 84%, transform 10%, import 6%)
+
+APPLIED endsShown talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/settings.test.ts > my switch for practice requests (requires compose) > leaves a request that was already shown open, and it can still be answered with a yes
+AssertionError: expected { kind: 'practice', …(8) } to match object { status: 'pending' }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "pending",
++   "status": "closed",
+  }
+
+ ❯ src/talk/settings.test.ts:114:88
+    112|     const id = TalkRequest.parse((await ask(a!, b!)).json()).id;
+    113|     await put(b, { requestsOn: false });
+    114|     expect((await s.send(s.role("read"), "GET", `/v1/talk-requests/${i…
+       |                                                                                        ^
+    115|     expect((await act(b!, id, "accept")).statusCode).toBe(200);
+    116|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

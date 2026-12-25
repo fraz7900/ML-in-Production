@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "6dce19fbce2ec5b5b8580642ca6b23fbdd92914a",
+  "base": "01622cff1bae94044ae230685323a10dbdea5443",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "da6773da-cabd-4780-b5b0-e86551639577"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts"
+  ],
+  "written_at": "2026-12-25T00:02:51.323279+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 6dce19fb as a head of its own; no change to the contract's rules is needed. The contract is right in what it promises, but at 6dce19fb the server that ships with it answers GET /v1/me/practice with 500 for everybody (F-T-041-2236, MAJOR, regression), and two backend tests are red. S6e1 (00a94fb6) repairs it: joined with S6e1 as one pull request or one group step, never landing or running alone, the pair has no open MAJOR. Two MINOR points on the wording of the comment (2237, 2238).",
+    "findings": [
+      {
+        "id": "F-T-041-2236",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 92,
+        "title": "At the contract commit alone the server answers GET /v1/me/practice with 500 for everybody",
+        "evidence": "[ordinary mistake] The commit makes requestsOn required in PracticeOwnState, and changes only packages/shared. The server of the same commit still builds { state } and checks it strictly (services/backend/src/talk/reads.ts:38, PracticeOwnState.parse), so each reply is refused and the route answers 500 { error: internal }. At the parent 01622cff contract and server agreed. The route is documented in the contract (GET /v1/me/practice) and is reachable also while practice calls are off; no app uses it yet, so nobody is harmed today. The type check cannot see it, because parse takes unknown. The backend's own tests see it: reads.test.ts has 2 red of 33 at this commit, so the required check would be red for a pull request with this head. Open at 6dce19fb, repaired at 00a94fb6, where ownState returns both fields (reads.test.ts 34 of 34 green).",
+        "test": "data/t041-s6e1-opus-r1/contract-alone-6dce19fb.log: src/talk/reads.test.ts of 6dce19fb with the contract of 6dce19fb (the folder old/ also holds the migrations 032 and 033, which this path does not read). Fix without new code: take 6dce19fb and 00a94fb6 as one pull request or one group step and record the reviews at 00a94fb6. Or put `requestsOn: true` into the reply in the contract commit.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2237",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 98,
+        "title": "\"The asker cannot tell it from no answer\" has one exception that the comment does not name",
+        "evidence": "[missing context] If the person who is off asks the asker while the held request is open, their create gives 201, where it gives 409 beside a request that was shown. The asker then has two open requests with the same person and can tell that their own was held. Design section 3 accepts this, and it is the same for every other reason to hold. But this comment says it without an exception, and two lines above it says that somebody who is off can still ask others, which is the way there. The code is as designed.",
+        "test": "data/t041-s6e1-opus-r1/switch.probe.test.ts, test KNOWN (green: 201 with the switch off, 409 in the control). Fix: add \"unless I ask them myself meanwhile\".",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 100,
+        "title": "The comment does not tell the app that no event follows a change",
+        "evidence": "[missing context] The call settings have an event and a revision. This switch has neither: a second device shows the old position until its next GET. The text of the pull request says so, the contract, which the app's author reads, does not. Also, the list of what `ready` leaves out (lines 86 and 87) names receiving switched off, quiet hours and others, and not this switch, which the field comment below it does.",
+        "test": "By reading: storeSettings in services/backend/src/talk/routes.ts sends nothing. Fix: one sentence, \"No event tells my other devices; read it when the screen opens.\"",
+        "decision": null
+      }
+    ]
+  }
+}

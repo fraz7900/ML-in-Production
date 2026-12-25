@@ -1,0 +1,234 @@
+# Yaarian Milestone 1 backend
+
+From `projects/yaarian`:
+
+```sh
+docker compose -f infra/docker-compose.yml up -d --wait
+npm run build:shared
+DEPLOY_ENV=development npm run seed:m1
+DEPLOY_ENV=development npm run dev -w @yaarian/backend
+npm run typecheck && npm run lint && npm run test:m1
+```
+
+The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
+
+The app's database connections start with `-c jit=off`: every query here is short, and PostgreSQL spent longer compiling the discovery list than running it (D-400). A `DATABASE_URL` with its own `options` replaces this one, so it must carry `-c jit=off` itself; `PGOPTIONS` does not reach these connections. A connection pooler in front of the database may refuse the start option: then put an empty `options=` in the URL, which sends none, and set `jit = off` on the role or the database.
+
+Each migration file runs in its own transaction, in number order. A file whose name is not `NNN_lower_case_words.sql` (dot-files included), or two files with the same number, stop startup before the database is touched. If a file fails, the files before it stay applied, the failing one is rolled back whole and later ones are not tried. Starting again continues from the failed file.
+
+Startup prints only `startup_failed` (the seed command prints `seed_failed`) and names no file. To find a bad migration, run from `services/backend`:
+
+- A refused name: `ls -A migrations | grep -vE '^[0-9]{3}_[a-z_]+\.sql$'`
+- A duplicate number: `ls migrations | cut -c1-3 | uniq -d`
+- A file that failed: it is the first file in `migrations/` that is not in `SELECT filename FROM schema_migrations` (if that table does not exist, it is the first file). The cause is in the Postgres log.
+
+When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again, with one exception: if the old server kept serving after a failed upgrade from below 022, call-consent changes made in that time may be announced to a friend a second time, so stop it at once. Consent itself stays correct.
+
+When PostgreSQL restarts or fails over and closes a pooled connection (idle or in use), the server handles the connection error, discards that connection (including when PostgreSQL answers with `57P01`, `57P02`, `57P03`, or class `08`), and logs one fixed `{"error":"internal"}` line per lost connection without connection or query details. An in-flight request that was using the lost connection returns 500 or 503, uninvolved requests (including a request waiting on the same pool) continue normally on fresh connections, and the server does not have to be restarted. A failed attempt to open a new connection while PostgreSQL is unreachable rejects its caller without emitting that line.
+
+## Install ids
+
+The database keeps the id of an installed app only as its SHA-256 (`accounts.install_hash`). Migration 029 hashes the rows that exist and empties `install_id`; a server rolled back to an older version still writes `install_id`, which the database hashes before storing the row. The registration limiter keeps the same digest in a Redis key for 60 seconds, so the hash alone must never be enough to close an account: replacing one takes the id itself, sent by the phone. Migration 029 sets `install_id` to NULL with an ordinary `UPDATE` and then runs `ANALYZE accounts`, so afterwards neither the rows nor the planner statistics hold an old id, and the database refuses any plain id from then on.
+
+**The first database with real people is made new, after migration 029** (D-358; a condition of the first outside tester). It never holds a plain id and needs no clean-up. A database that did hold ids still has their bytes in its files: neither the `UPDATE` nor a plain `VACUUM` (autovacuum included) takes them out. To clear one, stop the server, run `VACUUM (FULL, VERBOSE) accounts` and, as a superuser, `VACUUM FULL pg_statistic`, and check that neither reports dead rows that cannot be removed yet (an older snapshot, such as a running `pg_dump`, keeps them).
+
+It is good practice to stop the old server before you upgrade to 029 (the new server applies it at startup, and so does `npm run seed:m1`). 029 rewrites no table, so a server that is still running keeps seeing every account. Keep it that way: after a table rewrite (such as `ALTER COLUMN ... TYPE`) a request in flight can find no account and answer that its sign-in is over, and the app then gives up the account for good.
+
+**Before the replacement of an account on the same phone (below) reaches testers, a human deletes every database dump and backup that still holds plain ids.** That means every copy taken before migration 029, and also a later copy of the database files or of the write-ahead log, because the log and the freed space in the files can keep the ids for a while. The human also deletes database server logs that can hold plain ids: those from before migration 029 (a constraint error on an account row wrote the whole row into them) and those from any time an older server ran after it, after a rollback: it sends the plain id as a query value, which Postgres writes to its log when statement logging is on; and those from any refused restore of an old dump or update by hand, where the refused row, with its id, is in the log.
+
+## A new account on the same phone
+
+A phone that has lost its sign-in registers again with the same install id (`POST /v1/accounts`, `src/auth/replace.ts`). Closing an account its owner still wanted is the worst mistake here, so one that was used is closed only when the request names it.
+
+The second worst mistake is a blocked person who comes back, so the new account starts with the blocks against the old one, with the old one's own blocks, and with its call restrictions and their end times. A block placed on the old account only later holds too (below). All of this holds for one installed app, not for a person.
+
+| The phone's account | What the server does |
+|---|---|
+| None | Registers as before. |
+| Suspended or banned | 403 `suspended`, one answer for both; nothing is written. |
+| Three used accounts of this phone were made within 30 days | 429 `rate_limited`, before any question; nothing is written. |
+| Never used (also when the reply to a registration was lost) | Closes it and makes the new one, without a question; the same handle may be taken again. |
+| Used, and the request names no account or another one | 409 `conflict` with the header `Existing-Account`; nothing is written. |
+| Used, and the request carries that value in `Close-Account` | Closes it and makes the new one. |
+
+*Used* means a saved profile, a friend request that the account sent (always, whatever became of it), one that it received and accepted or declined (never a held one, below), or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. For the limit a closed account does not count if all it did was to decline or block: closing itself declines what it had received, and such an account reached nobody. Accounts older than migration 023 have no creation time and do not count towards the limit. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database and waits for whatever the old account is doing. At most two of one server hold a database connection at a time; the others wait without one. A registration gives up with 503 after 5 seconds, or at once when the account changes under it three times.
+
+A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. Its ringing or running call ends with the closing, as by its own cancel, decline or hang-up, told to the other person only; no missed call is pushed to the closed account. If a room repair holds the call's row just then, the loop that ends what may not go on ends it a few seconds later, and until then an accept and a token are refused; if another request for that call already waits for the row, the closing waits behind it, as a block does, and can then answer 503 with nothing changed; a row that the ring sweep holds is ended by the sweep itself, as expired. The closing only records the room: until the next maintenance pass has closed it, a late hang-up by the other person answers 503.
+
+**A block placed after closing** (T-048 S4). Somebody may still have the closed account on an open chat and block it then. The living account of that phone is then *line-blocked* towards them, unless the two are connected (friends, or a pending request that both see): it does not find them in discovery, and their profile and a new request to them are 404. They see and do everything as before. A request they send to it answers 201 and reads `pending`, but is **held** (`friend_requests.held`): its recipient never gets an event, a push or a list entry for it, and an action on its id is 404. Nobody is told why. A request that was already on its way when the block was stored arrives as an ordinary one, like one made just before a block; it can be answered with a block.
+
+**For a rollback past migration 030**, stop the newer server, then run `UPDATE friend_requests SET status = 'expired' WHERE held AND status = 'pending';`, then start the older one. The older server does not know `held` and would show those requests to the people who must not get them, who could accept them; a request that the newer server stores after the statement would be one of those. After the statement the app shows none of them, because it lists pending requests only, but the older server still returns them, as `expired`, in their recipient's list. It also has no line rule: the living account finds the person again.
+
+## Who is shown without a sign-in
+
+An account whose owner signed out, or whose sign-in ran out, cannot answer anybody, so strangers no longer see it (T-048 S6): it is missing from their discovery, and its profile and a new request to it are 404, the answer for an unknown, blocked or closed account. Those who are connected with it, friends and the two people of a pending request (a held one too), see it as before and can write. A sign-out must not look like a block to them, so nobody is told of it.
+
+Two limits are accepted. A request that somebody sent before signing out can still be accepted; the new friend then never answers. And somebody with a second account that is not connected can see that a friend is missing from that account's discovery. A sign-out that the server did not hear of changes nothing until the year of the sign-in is over.
+
+The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or nobody would see them.
+
+## HTTP and signaling
+
+REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | `/health`, `/healthz` | Health status |
+| POST | `/v1/accounts` | Registration and session |
+| POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
+| DELETE | `/v1/session` | Empty 204 response; ends only the current session |
+| GET | `/v1/catalog` | Public interest and language lists |
+| GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
+| GET | `/v1/profiles/:accountId` | Visible profile |
+| GET | `/v1/discovery` | Filtered profile page |
+| GET, POST | `/v1/friend-requests` | Up to 200 requests in `items`, or the created request |
+| POST | `/v1/friend-requests/:id/actions` | Updated request |
+| GET | `/v1/friendships` | Up to 200 active friendships in `items` |
+| GET, POST | `/v1/friendships/:id/messages` | Latest 200 messages in `items`, oldest first, or the created message |
+| GET, PUT | `/v1/friendships/:id/call-consent` | Viewer consent projection |
+| GET, PUT | `/v1/me/call-settings` | Own call settings |
+| POST | `/v1/calls` | Ringing call |
+| GET | `/v1/calls/:callId` | Current call state |
+| POST | `/v1/calls/:callId/actions` | Updated call |
+| POST | `/v1/calls/:callId/token` | LiveKit token and origin. Send an empty request. |
+| POST | `/v1/reports`, `/v1/blocks` | Empty 204 response |
+
+Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake selects `yaarian.v1`. The server checks the session and the event's delivery conditions in a short transaction before each shared `ServerEvent` frame. It checks deadlines after lock waits. An expiry timer and PostgreSQL revocation notifications also close idle sockets. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. M1 runs a single backend instance. WebSocket events and pushes are best-effort hints. Each channel queues up to 256 actions including active work, with four workers and FIFO dispatch per recipient. HTTP replies can complete while delivery is pending. Push eligibility for chat, mutual consent and rings is checked against current database state immediately before dispatch. The adapter receives an abort signal for the 1.5-second timeout and MUST honour it: stop work and settle promptly after the abort. Standard and VoIP calls share one budget of four outstanding provider calls, and a call keeps its slot until its promise settles, so an adapter that ignores the signal loses a slot for as long as it hangs, and four such calls make every later push a `delivery_dropped` warning. The conformance test in `src/delivery.test.ts` shows the contract: an abort-honouring adapter that times out never stops later pushes, to the same or another recipient. A standard push adapter that waits before submitting must call the supplied eligibility check at its send boundary. Socket authorization transactions run at most four at a time and one recipient's sockets are served in turn, so one locked session cannot exhaust the database pool. Once a provider accepts a notification, the backend cannot recall it. Drops and timeouts emit only the fixed code `delivery_dropped`. Pending hints can be lost on restart. Clients must resync over REST on reconnect and foreground. T-017 tracks a durable outbox with cursor replay.
+
+Postgres serializes pair state transitions and token issuance with advisory locks keyed on the two accounts (the pair keys), not with account row locks. The one order of locks is: account keys, pair key, talk keys (`lockTalkKeys`: one exclusive key for each of two people, ascending; only a request to talk takes them, from `talk/`), `friend_requests`, `talk_requests`, the call row, `room_cleanup`. The call key stands where the talk keys stand, and no path takes both. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+
+The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
+
+End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals, deletes the room, and confirms absence. An already-issued JWT may still be admitted while cleanup is unconfirmed, for example during a LiveKit control-plane outage, until a cleanup retry succeeds. Token expiry is not a guarantee (see "What token expiry does not guarantee"). The backend commits the application state and retries with backoff. End and expiry return 503 for teardown this request queued when it remains unconfirmed. A block that is stored answers 204 whatever becomes of the room (D-472): the reply still waits for the first close attempt, and if that attempt itself fails (for example the database), the fixed code `block_room_close_failed` is logged, at most once a minute, and the recorded cleanup goes on. A block also ends the open requests to talk of the two, and waits for a request whose row another request is writing; if that row is held past the statement limit, the block answers 500, is not stored and has to be sent again. So a 204 for a block does not say that the room is gone. A room that LiveKit does not close gives no line of its own: `room_cleanup_stuck` tells of it. The backend emits one fixed-code `room_cleanup_stuck` warning per cleanup when either `ROOM_CLEANUP_ALERT_ATTEMPTS` (default 5) or `ROOM_CLEANUP_ALERT_AGE_SECONDS` (default 60) is reached.
+
+Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
+
+### A call with one person in it ends
+
+With `CALL_OCCUPANCY_ENABLED=true` (default `false`), the backend asks LiveKit every 3 seconds who is in the room of each accepted call. The first look comes 3 seconds after the server started, not at the start. It ends a call that had fewer than two people for 30 seconds, without a break, for friend and practice calls (D-302). Only time between two answers of LiveKit that was all seen counts, with a tolerance of 250 ms, so a lone person waits at least 29.75 seconds and usually 30 to 33. A slow first answer adds a look. An error or a missing answer never counts as empty, and a call past its deadline is left to the deadline's own rule.
+
+The 30 seconds start again at the first arrival of each person (an allowed join, or a look that shows them), at a look that shows two people, in a new room, and after more than 10 seconds without an answer. For somebody who was there before, an allowed join alone starts nothing: only a look that sees two people does. A return of less than 3 seconds, or of up to about 10 seconds while LiveKit does not answer, can fall between two answers, so it may not save the call, also when it happens again and again.
+
+Staging and production refuse to start with the flag on until a logged test with a real LiveKit has passed (D-302). The loop keeps its counts in memory, so it assumes a single backend instance (M1); a restart starts every wait again. It logs `call_occupancy_failed` and `call_occupancy_slow` at most once a minute each while the state lasts, and `call_occupancy_recovered` or `call_occupancy_slow_over` once when a logged state is over. A pass is slow when it takes more than 9 seconds: passes start every 3 seconds and never two at once, so the next one then comes 12 seconds after it, past the 10 seconds a wait bears. A pass of more than 10 seconds also starts every wait again. The loop checks before each further end whether the pass has already taken that long, so an end that was right can be followed by the warning. A pass without accepted calls asks nothing and changes neither state. A call row that stayed locked for 2 seconds (a hang-up or a join check holds it) logs no line, and the next look tries again. When the server closes, the loop starts no new question and no new end.
+
+### A call that may not go on ends
+
+Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call, such as a token request or a hang-up, already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). Measured with a token request waiting while each LiveKit answer took 1.6 s: the block was stored after about 4.8 s and answered after about 9.6 s, because it then ends the call itself and waits for the room to close; with 1.9 s answers, after about 3.8 s and 9.5 s (the repair then pauses one request earlier). If the block skipped the row, this loop ends the call. While passes fail, `call_must_end_failed` is logged at most once a minute.
+
+A held call row costs the pass that meets it the whole wait for its lock: each adds about 0.25 s, and the calls behind it in the list wait that long too.
+
+### What token expiry does not guarantee
+
+Measured on LiveKit v1.14.1, a room JWT was admitted up to about 59 seconds past its signed expiry and refused at 60.5 seconds, so first admission can follow the signed expiry by about 60 seconds (about 120 seconds after minting at the 60-second default). Expiry also does not end media for a client that is already connected on self-hosted LiveKit. The earlier "bounded by the token TTL" and "a few seconds of verifier tolerance" statements were wrong. The media-termination guarantee is pending human decision D-004 and is implemented separately in T-019. Nothing in this backend settles a record because a token expired.
+
+### Provisioning records (no timer settles them)
+
+All LiveKit requests for provisioning and cleanup refuse redirects. Only a failed first connection (connection refused, DNS failure) with no response counts as "not sent" and allows a fresh attempt. A redirect, any HTTP error, a timeout, a reset or a mismatched reply leaves the outcome uncertain and the record fenced.
+
+`room_provisioning` holds at most one record per call, with a state:
+
+| State | Meaning |
+| --- | --- |
+| `sending` | CreateRoom is reserved or in flight. A restart leaves it here. |
+| `ambiguous` | The outcome is unknown. |
+| `released` | An operator asserted that no CreateRoom for this nonce can still arrive. |
+
+| Transition | Trigger | Done by |
+| --- | --- | --- |
+| none to `sending` | Reservation commits before the request | Request path |
+| `sending` to deleted | Not sent (first-connection failure), or the create succeeded | Sender |
+| `sending` to `ambiguous` | Any uncertain outcome | Sender |
+| `sending` or `ambiguous` to deleted | A probe shows the room carries the record's nonce (it arrived) | Cleanup pass, mint, accept |
+| `sending` or `ambiguous` to `released` | Operator release | Operator only |
+| `released` to deleted | Next pass | Cleanup pass (terminated call) or accept/repair (accepted call, which then reserves a fresh attempt) |
+
+There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end answers 503 for the request that queued it, a block answers 204, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
+
+### Operator recovery
+
+When `room_cleanup_stuck` appears, list the stuck records:
+
+```sql
+SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
+```
+
+If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
+
+1. List the records (query above) and note the `call_id` and `nonce` to release.
+2. **Stop the backend and confirm it is down**: the process or service is stopped, and the health endpoint (`/health`) no longer answers. M1 runs a single instance, so this is the independent proof that no sender is alive. A free advisory lock is not that proof: Postgres can end the sender's session (for example an idle-session timeout, which the sender notices late), which frees the lock while the sender is still running and can still send. A release taken then clears the records, and the resumed sender creates a LiveKit room that has no record and no cleanup. Never release while the backend runs.
+3. **Confirm every intermediary between the backend and LiveKit is drained or restarted**, or that there is none: nothing it still holds may be forwarded to LiveKit later. A hop that looked empty while the backend was still running proves nothing. Check it after the backend is down.
+4. Run the release below.
+5. Check that it took effect (see below), then restart the backend.
+
+The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release also share one lock, as a second line of defence. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. The lock does not replace step 2, and a held lock after step 2 is not a sign of danger by itself: a sender whose process has died drops its connection and the lock once Postgres notices, which is prompt for a process that exited, but after host loss or a network partition Postgres keeps the session until TCP keepalive fires. Releases are refused meanwhile, which is fail-safe. To see a held `room_send` lock:
+
+```sql
+SELECT pid, granted FROM pg_locks
+WHERE locktype = 'advisory' AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0);
+```
+
+Running the release twice is harmless:
+
+```sql
+WITH released AS (
+  UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
+  WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous')
+    AND pg_try_advisory_xact_lock(hashtextextended('room_send:' || call_id, 0)) RETURNING call_id
+), cleanup AS (
+  UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
+)
+UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id FROM released) AND state = 'accepted';
+```
+
+Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
+
+Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+### Practice calls: `attendance_unwritten` and `join_refused`
+
+`attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down or refuses the row, or the join had under a second of its time left): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
+
+`join_refused` with a `reason` means that somebody's join of a practice call was refused by the rule and they are being removed. Nothing needs to be done unless one reason keeps repeating, for example `room_outdated` (apps arrive with an old room) or `kind_disabled` (the practice switch is off).
+
+## Restoring from a backup (consent era)
+
+The server serves an ordered-consent **era** (design #106 section 11, W4). The durable authority is `CONSENT_ERA` in the deployment configuration, which lives outside the database backup. It is required in staging and production and defaults to 1 in development and test. The database keeps the era it last served in the one-row table `consent_era`. At startup, after the migrations:
+
+- `CONSENT_ERA` equal to the stored era: the server starts and serves at once. It takes no row lock, so consent writes in flight do not delay it. (It does read the era table, so a lock on the whole table, such as another process's `ALTER` or `LOCK TABLE`, is waited for inside the same 5 s budget and ends in `consent_era_blocked`.)
+- `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
+- `CONSENT_ERA` lower: startup fails, prints the fixed line `consent_era_behind` and nothing else, and changes nothing (a stale configuration or a stale primary).
+- Another process still holds consent locks (a consent write in flight, or a deadlock) for longer than the barrier's one 5 s lock budget (the era row and every consent table together, counted from the start of the barrier, not per lock): startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
+
+A write made under an older era is refused with 409 era before any effect (ordered writes, slice 6), and a restored ON is never served once the barrier has run. Every consent write (the v1 and v2 PUT, the v2 confirm, and ordered writes) reads the stored era as its first statement and holds it to COMMIT: a process whose configured era differs from it answers 503 and writes nothing, and the barrier waits for writes in flight. **The fence covers consent writes only.** A stale process keeps serving reads (GET, room tokens, call ring and join) from whatever the database holds, so step 1 below is required, not optional.
+
+To restore a backup:
+
+1. Stop every backend process and confirm none is running (the health endpoint no longer answers).
+2. Restore the database from the backup.
+3. Set `CONSENT_ERA` to a number **greater than every era this deployment has ever used**. Take the number from your own deployment history, never from the backup (the backup holds an older value).
+4. Start the backend. The executable prints one fixed line on stderr and exits with code 1 when it cannot start:
+   - `consent_era_behind`: the number was too low. Raise it; do not edit `consent_era`. Nothing was changed.
+   - `consent_era_blocked`: an old process is still writing consent. Repeat step 1 (stop it), then start again. Nothing was changed.
+   - `startup_failed`: any other failure (for example the database is unreachable). The line carries no cause and no era value; look at the database and the configuration. Nothing is stored unless the barrier committed.
+
+Eras are never reused: reusing one makes writes from that era valid again. A restore into the same era is undetectable by the software, because nothing in a backup shows that it is one: the bump in step 3 is a deliberate operator step, and a restore that skips it serves the restored consent state. Keep a written list of the eras used.
+
+## Safety and privacy
+
+Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.
+
+An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
+
+A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive. Statement and duration logging also print bound values, which include message text and report notes: with the PostgreSQL 16 default `log_parameter_max_length = -1`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample` and `log_transaction_sample_rate` each do so when turned on. In production set `log_parameter_max_length = 0`, so that none of them prints parameters, and keep `log_parameter_max_length_on_error` at its default `0`. These settings were checked on PostgreSQL 16.16. They do not remove the failing row from the constraint error.
+
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+
+### Consent v3 reply timing (W5)
+
+This applies to the v3 consent routes only (`GET`, `PUT`, and `POST .../confirm` on `/v3/friendships/:id/call-consent`), which are mounted only when `CONSENT_V3_ENABLED` is on.
+
+A user must not be able to infer the friend's private toggle from how long a reply takes. Replies, errors included (including errors Fastify answers before the handler runs), are released 2 seconds after the request arrives, after the transaction has finished. Each route runs inside that 2-second ingress budget (with a 1.5-second statement cap and a 1-second lock cap, capped further by the time remaining); work that runs out of its budget answers 503 (`internal`) and is rolled back, except that a `COMMIT` cut off by a driver timeout has an unknown outcome, so a client must re-read its state after a 503. For `PUT`, the writer's `consent.updated` echo is queued after commit and after the release.
+
+Receipts issued by these routes expire 60 seconds after request arrival. A `confirm` whose receipt expires at or before the scheduled release answers 410 (`receipt_expired`).
+
+**Accepted limit (D-195, F-T-030-1242).** Because the 2-second clock starts before the request body is read, if a client takes longer than 2 seconds to upload its own request body, the reply goes out after the body has arrived, so later than 2 seconds. This depends only on the sender's connection and reveals nothing about the friend's toggle or the server's state.
