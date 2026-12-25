@@ -6,6 +6,7 @@ import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
 import { createLatestOnly } from "../viewmodel/latestOnly";
+import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
 import {
   EMPTY_DISCOVERY,
@@ -23,7 +24,7 @@ import { ProfileScreen } from "./ProfileScreen";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null }) {
+export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, practice = null }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null }) {
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
@@ -57,7 +58,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null }:
   };
 
   if (selected !== null) {
-    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (
