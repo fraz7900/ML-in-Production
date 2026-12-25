@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "ac9dcc2f2961f692c9de6b38fd3d600a892573e0",
+  "base": "89bfbe1aefb03efd63f99178005170c74df03643",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "64db258f-df1d-4dfb-a173-854bc633fe01"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:50:18.082445+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS with 4 new MINOR (51 to 54). T-051 H11 (89bfbe1a..ac9dcc2f), full review. Seen in the real AppRoot against a small copy of the server's rules: the first try has no code; the field and its words come only after our own 403; a typed code goes in its one form in `Invitation-Code`, and stays for every further try after a lost reply, 500, 429, 503, a proxy's 403, a taken handle, and together with `Close-Account`; two taps send once; an unknown word of a newer server is an ordinary error and the person can go on; too old at the registration asks for no code; a screen that is built anew has no code. After the registration the code is in no body, no other request, no storage and no log line. Blanks, dashes, a line end and a no-break space do no harm; invisible marks do (F-T-051-63, contract). iOS says the words and each error, the same refusal twice too; Android says the words, but not the errors (51). The slice's tests and neighbours pass (561 tests in 36 files), typecheck and lint too. 16 faults of my own, all shown to be put in: 13 noticed by the builder's tests, 3 not (54). Not verified: no phone, emulator or real screen reader, no keyboard or password service of a phone; the server branch H10 was read, not run; test:e2e was not repeated; that a phone with an account never sees the field rests on the server and was read there.",
+    "findings": [
+      {
+        "id": "F-T-051-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 111,
+        "title": "On Android the two errors of the code are not said",
+        "evidence": "[ordinary mistake] `useSpoken` speaks on iOS only, and the Notice with the error has no `live`. A person who uses a screen reader on Android taps 'Continue' with a wrong or unreadable code and hears nothing. They can find the text by moving through the screen, and nothing is lost, so MINOR; the brief of the slice does not ask for it. The other errors of this line (handle taken, too many tries) were silent before. Fix: `live` on this Notice helps all of them; check that iOS does not say it twice.",
+        "test": "data/t051-h11-opus-r1/invite.probe.test.ts, 'PROBE Android: the error `...` comes into a live line that was there before' (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 37,
+        "title": "'This code doesn't work' is said about a code that was not tried",
+        "evidence": "[ordinary mistake] The refusal is not tied to the code it was about. (a) A code is refused, the next one is not readable, the person goes on typing: the old refusal comes back at once and iOS says it again. (b) The person changes the code while the first is out: the refusal then stands under the new one. They may throw a good code away. Fix: remember the code that was refused and show the refusal only while the field still has it.",
+        "test": "data/t051-h11-opus-r1/invite.probe.test.ts, 'PROBE `This code doesn't work` is not said again of a code that was not tried' and 'PROBE the code is changed while the old one is out' (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-53",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 48,
+        "title": "Once a code was asked for, a person without one cannot try again until the app is started anew",
+        "evidence": "[missing context] An empty field counts as 'not a code' and nothing is sent. If the server stops asking for codes (or asked by a wrong setting), a person who has the app open reads 'That doesn't look like an invitation code.' at each try. This follows the brief (point 2), and a new start of the app helps. Fix, if wanted: an empty field is sent without a code; the server then answers for itself.",
+        "test": "data/t051-h11-opus-r1/invite.probe.test.ts, 'PROBE the server asks for codes no longer: a person without one can go on' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-54",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/invitationCode.test.ts",
+        "line": 1,
+        "title": "Three of 16 faults are not noticed, one of them puts the code into the app's state",
+        "evidence": "[ordinary mistake] Not noticed: the refused code put into the view of the AuthController (i_storedInView; point 4 of the brief says it is nowhere but in the field), the field shown after any error and not only after our 403 (i_fieldAlways; my own probe sees it), and the live line of the invitation's words taken away (i_textNotLive; my own probe sees it). The code is right in all three today. Fix: look for the code in the whole view after a refusal, for the field after a network error, and for the live line.",
+        "test": "data/t051-h11-opus-r1/faults.js with faults.config.js and rest.config.js; logs faults.log and rest.log",
+        "decision": null
+      }
+    ]
+  }
+}

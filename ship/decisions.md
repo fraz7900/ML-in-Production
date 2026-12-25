@@ -6368,3 +6368,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Round 2 closed F-T-053-176 to 179 and found one new MAJOR of the same kind (191: four signs drawn wide, counted narrow). By D-269 one narrow pass follows, then a fresh look at those lines; if a MAJOR is still open after that, it goes to the user as a question. Nothing uses the function yet.
 - The rule is turned round instead of adding four signs: everything from U+2000 up counts two columns except a short list of surely narrow signs. A test holds the rule itself.
+
+## D-501 (2026-12-25, 09:05 EST): orchestrator (owner of the contract): an app that is too old may read what leads to protection
+
+- The fresh review failed my contract of D-496 (F-T-051-61, MAJOR): it promised that an app that is too old can still block, report and decline, but not the reads by which a person gets there. After a new start of the app only "Try again" and "Sign out" were in reach.
+- Repaired in `67f35029` (`agent/T-051-h10-0b-contract`): never refused are also the own profile, call settings and practice state, the friends with their chats and consents, the requests of both kinds, and one person's profile. Refused is what begins something new, and `GET /v1/catalog`, which is how an app asks. The body of the two refusals stays exactly as it is, for good. A pasted code may hold invisible marks.
+- H12b and H11 passed; their points and those of S5a/S5b are closed in S5c (`ec8b5a58`) and H11b. H12a gets the longer list.

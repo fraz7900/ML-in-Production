@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "89bfbe1aefb03efd63f99178005170c74df03643",
+  "base": "d913d17fd2319ae882a1d5814961dff6212918a2",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "64db258f-df1d-4dfb-a173-854bc633fe01"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T13:50:18.016675+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS with 3 new MINOR (41 to 43). T-051 H12b (d913d17f..89bfbe1a), full review. Note: point 3 of the brief ('a person must still be able to block, report or take a consent back') does not hold after a new start of the app, because the server refuses the reads that lead there. The cause is the contract and H12a's list, so it is F-T-051-61 in the contract's file; this slice needs no change for it, but the promise holds for users only when 61 is fixed. Seen in the real AppRoot with React's own effects and a server that carries H12a's list: refused while running, only 'Not now' is in reach and iOS says the notice once; after it a block and a report (with the words typed before) go out; a ring comes on top, Decline goes out, and the notice returns when the call's screen is closed; the notice follows a server that changes its mind back and forth; suspended stands before it. With everything refused: no request in 2.5 seconds without a tap, ten returns ask ten times, a refused block is sent once, the key stays, and signing out works. On Android the notice's words are in a live line. At a start the notice is said twice on iOS: same cause as F-T-048-372, so the fix in S5c must hold for this cover too. 36 test files of the slices and their neighbours pass (561 tests), typecheck and lint too. 31 faults of my own, all shown to be put in: 22 noticed by the builder's tests, 9 not (42). Not verified: no phone, emulator or real screen reader; days of refusals and the 16-second renewal check were not waited for; test:e2e and the full app run were not repeated; the server branch was read, not run.",
+    "findings": [
+      {
+        "id": "F-T-051-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 208,
+        "title": "When the server no longer refuses, the screens still say 'Please update Yaarian.'",
+        "evidence": "[ordinary mistake] After an ordinary answer to the question at a return the notice goes, but nothing asks again for what was refused before. An app that was started while too old then stays on the waiting screen with 'Please update Yaarian.', although that is no longer true, until the person taps 'Try again'. Only when the server takes its lowest version back; an updated app starts anew. Fix: when the notice goes from shown or lifted to none, load again what failed.",
+        "test": "data/t051-h11-opus-r1/update.probe.test.ts, 'PROBE started while too old, then the server takes it back' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/pleaseUpdate.test.ts",
+        "line": 1,
+        "title": "Nine of 31 faults are not noticed; nothing holds what Android says",
+        "evidence": "[ordinary mistake] Not noticed: the live line of the cover taken away (u_notLive), its words there at once (u_textAtOnce), the live line of the registration notice taken away (u_registerNotLive), the line 'Please update Yaarian.' missing in an open chat (u_lineInChatMissing), the practice card not silenced under the cover (u_cardNotSilenced), no listening to the call (u_noSubscribeCall; my own probe sees it) or to the practice request (u_noSubscribeAsked), the answer side of practice left out (u_askedOnly). The ninth, the line drawn under the shown cover too (u_lineAlways), does no harm. The code is right in all of them today. Fix: a test for each of the first eight.",
+        "test": "data/t051-h11-opus-r1/faults.js with faults.config.js and rest.config.js; logs faults.log and rest.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 87,
+        "title": "The report and block panel of a practice card does not know that the notice covers it",
+        "evidence": "[ordinary mistake] By reading, not reproduced: `silenced` reaches the card and the waiting screen, but `PracticeReport` gets `covered` from the call's screen only. Where the notice comes over an open panel, a text that arrives there (a report was sent, or failed) may be announced on iOS from under the notice. Practice is switched off in this build. Fix: `covered={() => silenced || ...}`.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

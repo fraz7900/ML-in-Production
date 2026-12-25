@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "a1255c39f349bfbeb970b4219ddf1236ad3eed2e",
+  "base": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "64db258f-df1d-4dfb-a173-854bc633fe01"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T13:50:17.941463+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 H10-0 (4ff6e61c..a1255c39), full review of the contract against the app at ac9dcc2f and, by reading, the server branches H12a (4c44c234) and H10 (5e8378fe). 1 MAJOR (61: the list of what is never refused names the acts but not the reads that lead to them, so a too-old app that is started again cannot block, report, decline or take a consent back), 4 MINOR (62 to 65). The fix of 61 is in the words of the contract and in the list of H12a; the app needs no change, which the reproduction shows. The rest holds: two headers and two words, no request body changes, an app without the headers and a server without either setting go on working, the two words are not confused with `suspended`, a phone with a living account needs no code, and a lost reply can be sent again. 391 shared tests, all three type checks and lint pass. Not verified: the two server branches were read, not run; the reproduction uses a fake server that carries H12a's list.",
+    "findings": [
+      {
+        "id": "F-T-051-61",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 51,
+        "title": "A too-old app that is started again cannot do what the contract says it must still be able to do",
+        "evidence": "[missing context] Lines 51 to 54 promise: 'An app that is too old must still be able to do these' (block, report, take back a consent, decline, switch off practice). The list has the acts, not the reads by which a person gets to them, and H12a's list follows it to the letter. After a start of the app GET /v1/me/profile is refused; `SignedInApp` then draws only the waiting screen, and after 'Not now' exactly two buttons are in reach: 'Try again' and 'Sign out on this phone'. Without a new start: a Requests tab that was not opened before says 'No requests waiting.' and offers no Decline. This also breaks point 3 of the H12b brief ('a person must still be able to block, report or take a consent back'). Phones end apps by themselves, so this is the usual state after some hours. Fix: say in the contract that the reads which lead to these acts are never refused either, and add them to H12a's list: GET /v1/me/profile, /v1/friendships, /v1/friend-requests, /v1/profiles/:id, and for the switches and practice GET /v1/me/practice, /v1/me/call-settings, /v1/talk-requests and /v1/talk-requests/:id. NOT /v1/catalog: the app asks it to learn whether it is still too old. With the first four added, blocking and declining after a start work with the app unchanged and the notice still comes; the others were not tried.",
+        "test": "data/t051-h11-opus-r1/update.probe.test.ts: 'PROBE started again while too old: a friend can still be blocked', '... a friend request can still be declined', 'PROBE it runs, and the requests are opened only now' (all red); 'the same with the reads added to the server's list' (green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 48,
+        "title": "The contract does not say which request the app asks to learn that it is no longer too old",
+        "evidence": "[missing context] An app that has left the house asks GET /v1/catalog when it comes to the front, and takes an ordinary answer as 'no longer too old'. The contract does not name this. If a later server opens the catalog to old apps, or lets it need a sign-in, the notice goes at each return although the app is still refused, or never goes. Fix: one sentence: GET /v1/catalog needs no sign-in and is always subject to the lowest version.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-051-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 40,
+        "title": "A code pasted with an invisible mark or a minus sign is called no code",
+        "evidence": "[ordinary mistake] `readInvitationCode` drops blanks, '-' and U+2010 to U+2015, but not the marks that a chat may put around left-to-right text (U+200E, U+200F, U+2066 to U+2069), the zero-width space and joiner (U+200B, U+2060) or the minus sign U+2212. The person sees 16 right characters and reads 'That doesn't look like an invitation code.' The app does not send it, so the server cannot help later. Typing it by hand works. Fix: drop these too, with a test for each.",
+        "test": "data/t051-h11-opus-r1/invite.probe.test.ts, 'PROBE pasted with ...': red for a left-to-right mark, isolates, zero-width space, word joiner and minus sign; green for a line end and a no-break space",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 22,
+        "title": "Two sentences about the code are not strictly true",
+        "evidence": "[ordinary mistake] By reading H10 (5e8378fe). (a) 'It comes before anything is said about the handle': the server first judges the form of the body, the filter for names and places in the handle (400) and the rate limits. (b) 'Of two registrations with one code at the same time, one succeeds': true for two phones; one phone that sends twice gets both, the second in place of the first, as the lines above it promise. Fix: 'before anything is said about whether the handle is taken', and 'of two phones'.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-051-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 8,
+        "title": "It is not said that the body of these two refusals never gets another key",
+        "evidence": "[missing context] D-260 lets a server add fields to its replies. The app reads an error body strictly: with a second key beside `error`, 403 `client_too_old` or `invitation_required` becomes an unknown error, so there is no notice and no field for the code, and a build that is out cannot be taught otherwise. Fix: one sentence: exactly this body, for good. By reading `ErrorBody` in api/errors.ts.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
