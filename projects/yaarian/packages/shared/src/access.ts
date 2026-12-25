@@ -57,7 +57,7 @@ export function readInvitationCode(typed: string): InvitationCode | null {
  *
  * The server NEVER refuses in this way what protects a person, ends something, or keeps what is there: a block, a report,
  * taking back a consent, switching off calls or practice, declining, cancelling or ending a call or a request, everything
- * that a running call needs, renewing the sign-in and ending it, and reading the own account's status. NOR does it refuse the
+ * that a running call needs, renewing the sign-in and ending it, deleting the account, and reading its status. NOR does it refuse the
  * reads by which a person gets there, also after a new start of the app: the own profile, call settings and practice state,
  * the friends with their chats and consents, the requests of both kinds, and the profile of one person. An app that is too old
  * must still be able to do these, and tries them although it has had this answer.
