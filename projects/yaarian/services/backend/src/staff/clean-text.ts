@@ -25,9 +25,10 @@ const COMBINING = /\p{M}|[\u1161-\u11ff\ud7b0-\ud7fb]/u;
 const UNSEEN = /^(?:\p{White_Space}|\u2800|\u200c|\u200d|\ufe0e|\ufe0f)*$/u;
 // Only signs that take no column in any terminal; every other sign counts.
 const NO_COLUMN = /[\u0300-\u036f\u064b-\u065f\u0670\u20d0-\u20f0\ufe20-\ufe2f]|\u200c|\u200d|\ufe0e/u;
-// Wide on the side of caution: counting too much only breaks a line earlier.
+// All from U+2000 up but plain punctuation and currency signs, so that no wide sign is forgotten:
+// counting too much only breaks a line earlier, too little lets a line be faked.
 const TWO_COLUMNS =
-  /\p{Emoji_Presentation}|[\u1100-\u115f\u2329\u232a\u2630-\u2637\u268a-\u268f\u2e80-\u{10ffff}]/u;
+  /[\u1100-\u115f]|(?![\u2010-\u2027\u2030-\u205e\u20a0-\u20cf])[\u2000-\u{10ffff}]/u;
 
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 
