@@ -7,9 +7,19 @@ import type { Barred } from "../src/session/authController";
 import { Button, Notice, Screen } from "../src/ui/kit";
 import { mountShimmed } from "../test-support/reactShim";
 
-jest.mock("react", () =>
-  (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
-);
+// Effects follow their dependencies here, so that "said again after a change, not at each drawing" is what is tested.
+jest.mock("react", () => {
+  const hooks = (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(
+    jest.requireActual("react"),
+  ) as unknown as typeof import("react");
+  const useEffect = (effect: () => unknown, deps: readonly unknown[]) => {
+    const last = hooks.useRef<readonly unknown[] | null>(null);
+    if (last.current !== null && deps.every((value, index) => value === last.current![index])) return;
+    last.current = deps;
+    effect();
+  };
+  return { ...hooks, useEffect };
+});
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({}));
 
@@ -31,12 +41,12 @@ let said: jest.SpyInstance;
 beforeEach(() => {
   jest.replaceProperty(Platform, "OS", "ios");
   said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+  said.mockClear(); // the preset's own mock keeps its calls over a restore
 });
 afterEach(() => jest.restoreAllMocks());
 
 function screen(barred: Barred) {
   const props: SuspendedScreenProps = { barred, onCheck: jest.fn(), onSignOut: jest.fn() };
-  // The shim runs effects once: what is said is read from the hook's calls on a fresh mount, changes are tested by the hook.
   const mount = mountShimmed(SuspendedScreen, props);
   const tree = () => elements(mount.render());
   const texts = () => tree().filter(({ type }) => type === Notice).map(({ props: found }) => found.text).filter((text) => text !== null);
@@ -70,6 +80,24 @@ it("scrolls as every screen does, and has its two buttons", () => {
   expect(t.labels()).toEqual(["Check again", "Sign out"]);
   t.press("Check again");
   expect(t.props.onCheck).toHaveBeenCalledTimes(1);
+});
+
+it("is said once, a changed state again, and the warning when it comes", () => {
+  const t = screen(suspended(null, "review"));
+  const heard = () => said.mock.calls.map(([text]) => text as string);
+  t.tree();
+  t.tree();
+  expect(heard()).toHaveLength(1);
+  t.props.barred = suspended(null, "review"); // "Check again" with the same answer
+  t.tree();
+  expect(heard()).toHaveLength(1);
+  t.props.barred = suspended(UNTIL, "spam");
+  t.tree();
+  expect(heard()[1]).toContain(WHEN);
+  t.press("Sign out");
+  t.tree();
+  expect(heard()[2]).toBe(WARNING);
+  expect(heard()).toHaveLength(3);
 });
 
 it("signs out in two steps, with the warning between them", () => {

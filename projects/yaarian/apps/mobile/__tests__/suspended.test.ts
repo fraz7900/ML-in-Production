@@ -4,11 +4,12 @@
  */
 import { AppState } from "react-native";
 
-import { AppRoot, SUSPENDED_TEXT } from "../App";
+import { AppRoot } from "../App";
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
+import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
@@ -277,14 +278,22 @@ describe("what happens then", () => {
 describe("what is shown, and the socket", () => {
   type Element = { type: unknown; props: { children?: unknown; text?: string; onOffline?: () => void } };
 
-  it("instead of the app a plain sentence, and nothing of the app", async () => {
+  it("instead of the app the one screen, and nothing of the app", async () => {
     const t = await phone();
     const root = mountShimmed(AppRoot as unknown as (p: object) => Element, { origins: ORIGINS, store: t.store, fetchImpl: t.fetchImpl });
     expect(root.render().type).toBe(SignedInApp);
     await t.refused();
     const screen = root.render();
-    expect(screen.type).not.toBe(SignedInApp);
-    expect((screen.props.children as Element).props.text).toBe(SUSPENDED_TEXT);
+    expect(screen.type).toBe(SuspendedScreen);
+    const buttons = screen.props as unknown as { onCheck: () => void; onSignOut: () => void };
+    const before = t.asked();
+    buttons.onCheck();
+    await flush();
+    expect(t.asked()).toBe(before + 1);
+    buttons.onSignOut();
+    await t.auth.settled();
+    await flush();
+    expect([t.view().state.kind, t.storage.data.has(KEY)]).toEqual(["signedOut", false]);
   });
 
   it("one question for each closing of an open socket, none for the failed reconnects", () => {

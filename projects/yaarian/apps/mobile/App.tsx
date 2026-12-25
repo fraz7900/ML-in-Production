@@ -8,6 +8,7 @@ import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { appOwnerFor, deviceSessionStore } from "./src/session/appOwner";
 import { STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
 import type { SessionStore } from "./src/session/sessionStore";
+import { SuspendedScreen } from "./src/screens/SuspendedScreen";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 
@@ -18,9 +19,6 @@ export interface AppRootProps {
   /** The build environment (null when unknown: call credentials then fail closed). */
   environment?: AppEnvironment | null;
 }
-
-/** T-053 S2a2 puts the whole screen here. */
-export const SUSPENDED_TEXT = "Your account is suspended.";
 
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
@@ -70,11 +68,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   }
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
-    return (
-      <Screen title="Yaarian">
-        <Notice text={SUSPENDED_TEXT} />
-      </Screen>
-    );
+    return <SuspendedScreen barred={view.barred} onCheck={() => void auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
   }
   const scope = scopes.current();
   return (

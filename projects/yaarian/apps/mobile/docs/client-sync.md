@@ -53,6 +53,13 @@ memory only, is emptied when a sign-out drain starts or the scope closes, and se
 (`SettingsScreen`) and the consent toggle are not mounted today; their failed writes need the same before they are
 switched on.
 
+**A suspension (T-053).** Our server's 403 `{"error":"suspended"}` to any signed-in request is recognised in one place in
+`ApiClient`, before the caller hears anything; the key stays. `AuthController` then suspends the scope: every owned object
+is closed but those with `hold` (the box of reports), nothing new is made, and `App` shows one screen instead of
+`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403,
+on "Check again", at a return to the app, after a renewal, and once when an open socket closes. Only `active` opens the
+app again, with new objects and fresh reads; no answer and a server without the route change nothing.
+
 ## 2. Resource state and ordering
 
 Each change produces a new immutable snapshot:
