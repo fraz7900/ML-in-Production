@@ -33,23 +33,26 @@ export async function pass(clock: FakeClock, ms: number, step = 100): Promise<vo
 
 interface Sent {
   line: string;
+  body: unknown;
   signal: AbortSignal | undefined;
   resolve: (value: unknown) => void;
   reject: (error: unknown) => void;
 }
 
-/** Every request waits for the test, but a POST of a request: answered at once with request n, or with a 409. */
-export function askWorld({ conflict = false } = {}) {
+/** Every request waits for the test, but a POST of a request: answered at once with request n, a 409 or a 503. */
+export function askWorld({ conflict = false, down = false } = {}) {
   const clock = new FakeClock();
   const bus = new EventBus();
   const media = new FakeMedia([]);
   const sent: Sent[] = [];
   let made = 0;
-  const send = (request: { method: string; path: string; signal?: AbortSignal }): Promise<unknown> =>
+  const send = (request: { method: string; path: string; body?: unknown; signal?: AbortSignal }): Promise<unknown> =>
     new Promise((resolve, reject) => {
       const line = `${request.method} ${request.path}`;
-      sent.push({ line, signal: request.signal, resolve, reject });
+      sent.push({ line, body: request.body, signal: request.signal, resolve, reject });
       request.signal?.addEventListener("abort", () => reject(new ApiError("network", 0)));
+      // A server in trouble: every create and every list is answered with 503.
+      if (down && request.path === PATHS.talkRequests) return reject(new ApiError("internal" as never, 503));
       if (line !== `POST ${PATHS.talkRequests}`) return;
       if (conflict) reject(new ApiError("conflict", 409));
       else resolve(req({ id: treq((made += 1)) }));
