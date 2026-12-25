@@ -1,17 +1,23 @@
 /**
- * Whether practice calls are open to me (`GET /v1/me/practice`, T-041 S7 P6b2), kept for the switch of P8. It is read at
- * the start, at each socket open, and when a create or an accept is refused with one of its two words.
+ * Whether practice calls are open to me and my switch "practice requests" (`/v1/me/practice`, T-041 S7 P6b2, P8c). It is
+ * read at the start, at each socket open, and when a create or an accept is refused with one of its two words.
  */
 import type { PracticeOwnState } from "@yaarian/shared";
 
 import { notify } from "../events/notify";
-import { practiceFailure } from "./practiceApi";
+import { practiceFailure, type OwnReply } from "./practiceApi";
 
 export type OwnStateWord = PracticeOwnState["state"];
 
 export interface OwnState {
   /** Null until one read has answered. A failed read keeps what there was. */
   get(): OwnStateWord | null;
+  /** The position of my switch, the new one while it is being saved. Null: unknown. */
+  requestsOn(): boolean | null;
+  /** A change of the switch is under way. */
+  saving(): boolean;
+  /** One change at a time. Null when it is saved or nothing was sent, else what stopped it. */
+  setRequests(requestsOn: boolean): Promise<unknown>;
   subscribe(listener: (state: OwnStateWord | null) => void): () => void;
   read(): void;
   /** Passes a create or an accept on unchanged, and reads again if its refusal is about my own state. */
@@ -19,35 +25,61 @@ export interface OwnState {
   close(): void;
 }
 
-export function createOwnState(ownState: () => Promise<OwnStateWord>): OwnState {
-  let state: OwnStateWord | null = null;
+export function createOwnState(ownState: () => Promise<OwnReply>, save: (requestsOn: boolean) => Promise<OwnReply>): OwnState {
+  let reply: OwnReply | null = null;
+  /** The position that is being saved, null while nothing is. */
+  let wanted: boolean | null = null;
   let listeners: readonly ((state: OwnStateWord | null) => void)[] = [];
   /** The newest good answer counts: an older one is dropped, and a failed newer read takes nothing away. */
   let asked = 0;
   let heard = 0;
   let closed = false;
 
-  const set = (next: OwnStateWord | null): void => {
-    if (next === state) return;
-    state = next;
-    // A screen that throws must not break off the sign-out, which sets null here (F-T-041-2463).
-    notify(listeners, (listener) => listener(state));
+  // A screen that throws must not break off the sign-out, which sets null here (F-T-041-2463).
+  const tell = (): void => notify(listeners, (listener) => listener(reply?.state ?? null));
+  const set = (next: OwnReply | null): void => {
+    if (next?.state === reply?.state && next?.requestsOn === reply?.requestsOn) return;
+    reply = next;
+    tell();
+  };
+  const take = (number: number, next: OwnReply): void => {
+    if (number < heard || closed) return;
+    heard = number;
+    set(next);
+  };
+  const readNow = (): Promise<void> => {
+    const mine = ++asked;
+    return ownState().then((next) => take(mine, next), () => undefined);
   };
   const read = (): void => {
-    if (closed) return;
-    const mine = ++asked;
-    void ownState().then(
-      (next) => {
-        if (mine < heard || closed) return;
-        heard = mine;
-        set(next);
-      },
-      () => undefined,
-    );
+    if (!closed) void readNow();
   };
 
   return {
-    get: () => state,
+    get: () => reply?.state ?? null,
+    requestsOn: () => wanted ?? reply?.requestsOn ?? null,
+    saving: () => wanted !== null,
+    setRequests: async (requestsOn) => {
+      // Unknown also after the session: `close` forgets the reply.
+      if (wanted !== null || (reply?.requestsOn ?? null) === null) return null;
+      wanted = requestsOn;
+      tell();
+      try {
+        // The reply to a change is newer than every read that was sent before it came.
+        const next = await save(requestsOn);
+        take(++asked, next);
+        return null;
+      } catch (error) {
+        const { kind } = practiceFailure(error);
+        if (kind !== "no_answer" && kind !== "unreadable") return error;
+        // No usable answer: it may be saved. The server says.
+        if (!closed) await readNow();
+        return reply?.requestsOn === requestsOn ? null : error;
+      } finally {
+        wanted = null;
+        tell();
+      }
+    },
     subscribe: (listener) => {
       listeners = [...listeners, listener];
       return () => {

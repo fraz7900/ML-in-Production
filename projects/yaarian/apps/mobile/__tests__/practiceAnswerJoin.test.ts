@@ -33,7 +33,7 @@ function world() {
   };
   const api: PracticeApi = {
     create: () => later("create"), one: () => later("one"), list: () => later("list"),
-    act: (_, action) => later(action), ownState: () => later("own"),
+    act: (_, action) => later(action), ownState: () => later("own"), setRequests: () => later("own"),
   };
   const calls: PracticeCallApi = {
     accept: (_, signal) => later("accept", signal), get: (_, signal) => later("get", signal), end: (_, signal) => later("end", signal),

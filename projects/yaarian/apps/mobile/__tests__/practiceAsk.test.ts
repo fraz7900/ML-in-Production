@@ -214,7 +214,7 @@ describe("where it stands", () => {
       return strings(mount.render());
     };
     expect([line("ready"), line(null), line("practice_off")]).toEqual([[], [], [texts.PRACTICE_OFF_TEXT]]);
-    const { own } = doorOf("email_not_confirmed").door;
+    const own = { ...doorOf("email_not_confirmed").door.own, requestsOn: () => null, saving: () => false, setRequests: jest.fn() };
     const settings = elements(mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render());
     expect(settings.find(({ type }) => type === PracticeStateLine)!.props.own).toBe(own);
   });

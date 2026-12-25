@@ -10,7 +10,7 @@ import type { Choice } from "../practice/askMachine";
 import { EMAIL_NOT_CONFIRMED_TEXT, languageName, PRACTICE_OFF_TEXT, promptSentence } from "./practiceTexts";
 
 /** What a screen may do with the session's practice object. Null while the screens are switched off. */
-export type PracticeDoor = Pick<PracticeSession, "ask" | "own" | "microphone">;
+export type PracticeDoor = Pick<PracticeSession, "ask" | "microphone"> & { own: Pick<PracticeSession["own"], "get" | "subscribe"> };
 
 /** The sentence about my own state, null if there is nothing to say. */
 export const ownStateText = (state: OwnStateWord | null): string | null =>

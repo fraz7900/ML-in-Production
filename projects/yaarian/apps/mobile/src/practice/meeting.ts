@@ -20,7 +20,7 @@ export type AnswerDoor = Pick<AnswerRuntime, "yes" | "notNow" | "cancel" | "dism
 export interface PracticeSession extends PracticeRuntime {
   readonly microphone: Microphone;
   readonly answer: AnswerDoor;
-  readonly own: Pick<OwnState, "get" | "subscribe">;
+  readonly own: Pick<OwnState, "get" | "requestsOn" | "saving" | "setRequests" | "subscribe">;
 }
 
 export interface Meeting {
@@ -52,7 +52,7 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
     ...asker,
     microphone,
     answer: { yes, notNow, cancel, dismiss, snapshot, subscribe, microphone },
-    own: { get: own.get, subscribe: own.subscribe },
+    own: { get: own.get, requestsOn: own.requestsOn, saving: own.saving, setRequests: own.setRequests, subscribe: own.subscribe },
     online: () => {
       asker.online();
       answer.online();

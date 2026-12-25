@@ -45,9 +45,15 @@ function world() {
   const posts = { conflict: false };
   /** What a read of the list brings; without it the read hangs like the rest. */
   const lists: { open: unknown[] | null } = { open: null };
-  const send = jest.fn((request: { method: string; path: string }): Promise<unknown> => {
+  /** My switch at the server; null: the own state hangs like the rest. */
+  const mine: { requestsOn: boolean | null } = { requestsOn: null };
+  const send = jest.fn((request: { method: string; path: string; body?: unknown }): Promise<unknown> => {
     const line = `${request.method} ${request.path}`;
     sent.push(line);
+    if (request.path === PATHS.myPractice && mine.requestsOn !== null) {
+      if (request.method === "PUT") mine.requestsOn = (request.body as { requestsOn: boolean }).requestsOn;
+      return Promise.resolve({ state: "ready", requestsOn: mine.requestsOn });
+    }
     if (line === `POST ${PATHS.talkRequests}`) {
       return posts.conflict ? Promise.reject(new ApiError("conflict", 409)) : Promise.resolve(req());
     }
@@ -67,7 +73,7 @@ function world() {
   const make = () => practiceRuntimeFor(scope, { selfId: ME, calls, now: clock.now, setTimer: clock.setTimer });
   const ends = () => sent.filter((line) => line === `POST /v1/calls/${CALL}/actions`);
   const made = () => sent.filter((line) => line === `POST ${PATHS.talkRequests}`);
-  return { clock, bus, media, sent, posts, lists, send, scope, controller, calls, make, ends, made, requestMicrophone };
+  return { clock, bus, media, sent, posts, lists, mine, send, scope, controller, calls, make, ends, made, requestMicrophone };
 }
 
 async function accepted(t: ReturnType<typeof world>) {
@@ -202,5 +208,22 @@ describe("asking a person whose request I put away (F-T-041-2417)", () => {
     t.runtime.foreground();
     await elapse(t.clock, 100);
     expect(t.runtime.answer.snapshot().card).toBeNull();
+  });
+});
+
+describe("my switch off and a card that is up (T-041 S7 P8c)", () => {
+  it("changes nothing about the card", async () => {
+    const t = world();
+    t.mine.requestsOn = true;
+    const runtime = t.make()!;
+    const theirs = req({ id: `treq_${"U".repeat(22)}`, requester: FRIEND, recipient: ME });
+    t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.received", request: theirs } as never);
+    await elapse(t.clock, 10_000);
+    const before = runtime.answer.snapshot();
+    expect(before.card?.id).toBe(theirs.id);
+    await expect(runtime.own.setRequests(false)).resolves.toBeNull();
+    await settle();
+    expect([t.mine.requestsOn, runtime.own.requestsOn()]).toEqual([false, false]);
+    expect(runtime.answer.snapshot()).toBe(before);
   });
 });

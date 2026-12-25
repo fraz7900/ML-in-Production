@@ -76,8 +76,8 @@ describe("requests", () => {
     const one = harness(() => jsonResponse(talkRequest));
     await expect(one.api.one(ID)).resolves.toEqual(talkRequest);
     expect(one.seen[0]).toMatchObject({ method: "GET", path: `/v1/talk-requests/${ID}` });
-    const own = harness(() => jsonResponse({ state: "email_not_confirmed" }));
-    await expect(own.api.ownState()).resolves.toBe("email_not_confirmed");
+    const own = harness(() => jsonResponse({ state: "email_not_confirmed", requestsOn: false }));
+    await expect(own.api.ownState()).resolves.toEqual({ state: "email_not_confirmed", requestsOn: false });
     expect(own.seen[0]).toMatchObject({ method: "GET", path: "/v1/me/practice" });
   });
 

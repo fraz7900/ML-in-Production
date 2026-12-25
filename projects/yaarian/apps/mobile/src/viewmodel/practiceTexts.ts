@@ -113,3 +113,7 @@ export const lengthText = (minutes: number): string => `This call ends by itself
 export const TWO_MINUTES_TEXT = "About two minutes left.";
 export const TIME_OVER_TEXT = "The time for this call is over.";
 export const CALL_ENDED_TEXT = "The call ended.";
+
+/** My switch in Settings (S7 P8c). */
+export const PRACTICE_REQUESTS_LABEL = "Practice requests";
+export const PRACTICE_REQUESTS_TEXT = "Others can ask you for a practice call. Friends can still call you when this is off.";

@@ -32,7 +32,7 @@ function world() {
     sent.push({ op, id, signal, answer });
     return answer.promise as Promise<T>;
   };
-  const api: PracticeApi = { create: () => later("create"), one: (id) => later("one", id), list: () => later("list"), act: (id, a) => later(a, id), ownState: () => later("own") };
+  const api: PracticeApi = { create: () => later("create"), one: (id) => later("one", id), list: () => later("list"), act: (id, a) => later(a, id), ownState: () => later("own"), setRequests: () => later("own") };
   const calls: PracticeCallApi = { accept: (id, s) => later("accept", id, s), get: (id, s) => later("get", id, s), end: (id, s) => later("end", id, s) };
   const controller = new CallController({ api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, practiceApi: calls, selfId: ME,
     now: clock.now, setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => later("block") });

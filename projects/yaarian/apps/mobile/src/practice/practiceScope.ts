@@ -36,7 +36,7 @@ export function practiceRuntimeFor(scope: SessionScope, options: PracticeScopeOp
     const { controller } = calls;
     const server = createPracticeCallApi(scope.api);
     const api = createPracticeApi(scope.api);
-    const own = createOwnState(api.ownState);
+    const own = createOwnState(api.ownState, api.setRequests);
     const answerJoiner = createAnswerJoiner({
       calls: controller,
       bus: scope.bus,
