@@ -179,8 +179,8 @@ export class AuthController {
   private renewalAnswered: Promise<boolean> = Promise.resolve(true);
   /** How many renewals have been sent; tells whether one went out after a given moment (F-T-048-441). */
   private renewalsSent = 0;
-  /** A success of this renewal, or of a later one, also asks how the account stands (F-T-053-352). Null: of none. */
-  private statusAfter: number | null = null;
+  /** The next success also asks how the account stands (F-T-053-352). */
+  private statusWanted = false;
   private readonly chance: () => number;
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
@@ -369,7 +369,7 @@ export class AuthController {
       return this.renewalAnswered.then(() => (this.renewalsSent === sent ? this.renewNow(token) : this.renewalAnswered));
     }
     this.lastRenewAttempt = null;
-    this.statusAfter = this.renewalsSent + 1;
+    this.statusWanted = true;
     void this.maybeRenew(true);
     return this.renewalAnswered;
   }
@@ -398,7 +398,7 @@ export class AuthController {
   private resetRenewal(): void {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
-    this.statusAfter = null;
+    this.statusWanted = false;
   }
 
   /**
@@ -438,7 +438,7 @@ export class AuthController {
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     const era = this.eraOfLife();
-    const number = (this.renewalsSent += 1);
+    this.renewalsSent += 1;
     let answered = false;
     let tell!: (value: boolean) => void;
     this.renewalAnswered = new Promise((resolve) => (tell = resolve));
@@ -453,9 +453,9 @@ export class AuthController {
       const { expiresAt } = result;
       this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
-      const wanted = this.statusAfter !== null && number >= this.statusAfter;
-      if (wanted) this.statusAfter = null;
-      if (wanted || this.view.barred !== null) void this.checkAccount();
+      const wanted = this.statusWanted || this.view.barred !== null;
+      this.statusWanted = false;
+      if (wanted) void this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)

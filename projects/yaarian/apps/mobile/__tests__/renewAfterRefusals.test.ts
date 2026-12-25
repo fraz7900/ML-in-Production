@@ -67,10 +67,11 @@ describe("441: three failed connections lead to one check that is sent after the
 
   it("the follow-up that gets no answer says so, and nothing loops", async () => {
     const t = await signedIn();
-    const asked = t.auth.renewNow(t.token);
+    const asked = [t.auth.renewNow(t.token), t.auth.renewNow(t.token)];
     await t.succeed(0);
     t.replies[1]!.reject(new ApiError("network", 0));
-    await expect(asked).resolves.toBe(false);
+    await expect(Promise.all(asked)).resolves.toEqual([false, false]);
+    await flush();
     expect(t.replies).toHaveLength(2);
   });
 });
@@ -84,6 +85,19 @@ describe("352: a renewal that the refused connections asked for also asks how th
     await t.succeed(1);
     expect(t.statuses).toHaveBeenCalledTimes(1);
     expect(t.auth.getView().barred).not.toBeNull();
+  });
+
+  it("a later renewal of another kind asks no more", async () => {
+    const t = await signedIn();
+    await t.succeed(0);
+    t.statuses.mockResolvedValue({ status: "active" } as never);
+    void t.auth.renewNow(t.token);
+    await t.succeed(1);
+    jest.spyOn(performance, "now").mockReturnValue(performance.now() + 2 * 60 * 60 * 1000); // past the hour
+    t.auth.checkSignIn(t.token);
+    await t.succeed(2);
+    expect(t.statuses).toHaveBeenCalledTimes(1);
+    jest.restoreAllMocks();
   });
 
   it("a renewal of another kind asks nothing", async () => {
