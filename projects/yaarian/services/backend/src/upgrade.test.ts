@@ -5,9 +5,9 @@ import { connect, type Socket } from "node:net";
 
 import { RegisterResponse } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { buildApp, startServer, UPGRADE_LIMIT_MS } from "./app.js";
+import { buildApp, REQUEST_TIMEOUT_MS, startServer, UPGRADE_LIMIT_MS } from "./app.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -42,6 +42,10 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     apps.push(app);
     return app;
   };
+  // Added from a later plugin, so that it runs after the `preClose` of @fastify/websocket (F-T-051-131).
+  const pauseLateInClose = (app: FastifyInstance) => {
+    void app.register(async () => { app.addHook("preClose", async () => pause(1_000)); });
+  };
   /** A client that reads (unless told not to) and never closes its side. */
   function client(port: number, text: string, reads = true) {
     let answer = "";
@@ -70,7 +74,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
 
   it("lets go of one that arrives while the server closes, and the server stops", async () => {
     const app = build();
-    app.addHook("preClose", async () => pause(1_000));
+    pauseLateInClose(app);
     const one = client(await startServer(app, 0), "");
     await new Promise((resolve) => one.socket.once("connect", resolve));
     const closed = app.close().then(() => "stopped");
@@ -175,13 +179,14 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
 
   it("stops when such a packet arrives while the server closes", async () => {
     const app = build();
-    app.addHook("preClose", async () => pause(1_000));
+    pauseLateInClose(app);
     const one = client(await startServer(app, 0), "");
     await new Promise((resolve) => one.socket.once("connect", resolve));
     const closed = app.close().then(() => "stopped");
     await pause(200);
     one.socket.write(plain + wants);
-    expect(await Promise.race([closed, pause(5_000).then(() => "still open")])).toBe("stopped");
+    expect([await Promise.race([closed, pause(5_000).then(() => "still open")]), one.status()])
+      .toEqual(["stopped", "HTTP/1.1 503 Service Unavailable"]);
   });
 
   it("opens a real WebSocket on a connection whose earlier request is answered", async () => {
@@ -213,6 +218,90 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     await new Promise((resolve) => one.socket.once("end", resolve));
     expect(bytes).toBeGreaterThan(24 * 1024 * 1024);
     expect(performance.now() - start).toBeGreaterThan(UPGRADE_LIMIT_MS);
+  });
+
+  const stops = (app: FastifyInstance, limit: number) =>
+    Promise.race([app.close().then(() => "stopped"), pause(limit).then(() => "still open")]);
+  const partial = "POST /v1/accounts HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{";
+
+  it("gives a whole request a limit, and says so to the client (F-T-051-135)", async () => {
+    const app = build();
+    expect(app.server.requestTimeout).toBe(REQUEST_TIMEOUT_MS);
+    app.server.requestTimeout = 1_000;
+    const one = client(await startServer(app, 0), partial);
+    await pause(300);
+    expect(await letGo(app, 4_000)).not.toBeNull();
+    expect(one.status()).toBe("HTTP/1.1 408 Request Timeout");
+  });
+
+  it("does not let that limit touch an answer under way", async () => {
+    const app = build();
+    app.server.requestTimeout = 1_000;
+    app.get("/v1/test-slow", async () => { await pause(3_000); return "done"; });
+    const one = client(await startServer(app, 0), "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n");
+    await pause(3_500);
+    expect(one.status()).toBe("HTTP/1.1 200 OK");
+  });
+
+  it("stops although a request never ends, for Node's own check stops at the close (F-T-051-135)", async () => {
+    const app = build();
+    app.server.requestTimeout = 1_000;
+    client(await startServer(app, 0), partial);
+    await pause(300);
+    expect(await stops(app, 4_000)).toBe("stopped");
+  });
+
+  it("stops soon after the last answer of a request that was under way (F-T-051-135)", async () => {
+    const app = build();
+    app.get("/v1/test-slow", async () => { await pause(1_000); return "done"; });
+    const one = client(await startServer(app, 0), "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n");
+    await pause(200);
+    expect([await stops(app, 5_000), one.status()]).toEqual(["stopped", "HTTP/1.1 200 OK"]);
+  });
+
+  const unknownExpect = "GET /v1/catalog HTTP/1.1\r\nHost: x\r\nExpect: foo\r\n\r\n";
+  it.each([
+    ["an unknown Expect header, then an upgrade (F-T-051-132)", "", unknownExpect + wants],
+    ["a bad URL and an upgrade (F-T-051-134)", "", "GET /v1/% HTTP/1.1\r\nHost: x\r\n\r\n" + wants],
+    ["an answered request, then a plain one and an upgrade (F-T-051-134)", plain, plain + wants],
+  ])("lets go at once of %s", async (_name, first, packet) => {
+    const app = build();
+    const one = client(await startServer(app, 0), first);
+    await new Promise((resolve) => one.socket.once("connect", resolve));
+    await pause(300);
+    one.socket.write(packet);
+    await pause(200);
+    expect(await letGo(app, 2_000)).not.toBeNull();
+  });
+
+  it("answers 417 to an unknown Expect header and 100 to the one it knows", async () => {
+    const app = build();
+    const port = await startServer(app, 0);
+    const known = client(port, "POST /v1/blocks HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\n");
+    const unknown = client(port, unknownExpect);
+    await pause(300);
+    expect([known.status(), unknown.status()]).toEqual(["HTTP/1.1 100 Continue", "HTTP/1.1 417 Expectation Failed"]);
+  });
+
+  it("forgets an answered request (F-T-051-133)", async () => {
+    const app = build();
+    const sockets: Socket[] = [];
+    app.server.on("connection", (socket) => sockets.push(socket));
+    const deleted = vi.spyOn(WeakMap.prototype, "delete");
+    client(await startServer(app, 0), plain);
+    await pause(300);
+    expect(deleted.mock.calls.some(([key]) => key === sockets[0])).toBe(true);
+    deleted.mockRestore();
+  });
+
+  it("keeps the later answer in mind when an earlier one is done", async () => {
+    const app = build();
+    app.get("/v1/test-slow", async () => { await pause(1_500); return "done"; });
+    const slow = "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n";
+    const one = client(await startServer(app, 0), plain + slow);
+    await pause(500);
+    one.socket.write(wants);
+    expect(await letGo(app, 500)).not.toBeNull();
   });
 
   // The guard for the plugin: app.ts closes these connections by wrapping `app.routing`, and counts on the plugin to
