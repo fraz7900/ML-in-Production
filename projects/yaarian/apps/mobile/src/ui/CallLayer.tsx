@@ -9,6 +9,7 @@ import type { ApiClient } from "../api/client";
 import type { SessionScope } from "../sync/sessionScope";
 import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
 import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
+import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
 import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
@@ -47,7 +48,9 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const peerLabel = peerHandle ?? (snapshot?.practice === undefined ? UNKNOWN_FRIEND : UNKNOWN_PERSON);
   const blockFailed = saidOnCall !== null && snapshot !== null && saidOnCall.gen === snapshot.gen && snapshot.phase === "ended";
   const model = runtime === null || snapshot === null ? null : callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
-  useSpoken(model?.status ?? null); // before every return: a hook
+  // A practice call was reached through a screen that has just said "Connecting…": it is not said again.
+  const saidBefore = snapshot?.practice !== undefined && model?.status === CONNECTING_TEXT;
+  useSpoken(saidBefore ? null : (model?.status ?? null)); // before every return: a hook
   if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 

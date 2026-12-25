@@ -1,26 +1,46 @@
-import { createContext, useCallback, useSyncExternalStore, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { createContext, useCallback, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Keyboard, StyleSheet, View } from "react-native";
 
 import type { CallController } from "../calls/CallController";
+import type { PracticeSession } from "../practice/meeting";
 import { overlayShown } from "../viewmodel/callUi";
+import { practiceFull } from "../viewmodel/practiceWait";
 
-/** Whether the call's screen lies over this part of the app, asked at the moment something would be said aloud. */
+/** Whether a full screen lies over this part of the app, asked at the moment something would be said aloud. */
 export const CoveredContext = createContext<() => boolean>(() => false);
 
 const noop = (): void => undefined;
+const never = () => noop;
 
-/** What the call's screen can lie over. While it does, the screen reader hears and finds nothing here (F-T-033-721). */
-export function Underneath({ calls, children }: { calls: Pick<CallController, "snapshot" | "subscribe"> | null; children: ReactNode }) {
-  const covered = () => calls !== null && overlayShown(calls.snapshot());
+export interface UnderneathProps {
+  calls: Pick<CallController, "snapshot" | "subscribe"> | null;
+  practice?: PracticeSession | null;
+  children: ReactNode;
+}
+
+/**
+ * What a call's screen or a practice screen can lie over. While one does, the screen reader hears and finds nothing here
+ * (F-T-033-721). Under a practice screen it is not drawn either, but stays mounted, and an open keyboard closes.
+ */
+export function Underneath({ calls, practice = null, children }: UnderneathProps) {
+  const covered = () => (calls !== null && overlayShown(calls.snapshot())) || practiceFull(practice);
   const subscribe = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
   const under = useSyncExternalStore(subscribe, covered);
+  const full = () => practiceFull(practice);
+  const asked = useSyncExternalStore(practice?.subscribe ?? never, full);
+  const answering = useSyncExternalStore(practice?.answer.subscribe ?? never, full);
+  const gone = asked || answering;
+  useEffect(() => {
+    if (gone) Keyboard.dismiss();
+  }, [gone]);
+  const hidden = under || gone;
   return (
     <CoveredContext.Provider value={covered}>
-      <View style={styles.all} accessibilityElementsHidden={under} importantForAccessibility={under ? "no-hide-descendants" : "auto"}>
+      <View style={gone ? styles.gone : styles.all} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>
         {children}
       </View>
     </CoveredContext.Provider>
   );
 }
 
-const styles = StyleSheet.create({ all: { flex: 1 } });
+const styles = StyleSheet.create({ all: { flex: 1 }, gone: { display: "none" } });

@@ -22,6 +22,7 @@ import { SettingsHome } from "./screens/NotYet";
 import type { StoredSession } from "./session/sessionStore";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
+import { PracticeLayer } from "./ui/PracticeLayer";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
@@ -100,6 +101,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const callLayer =
     scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
 
+  const calls = runtime?.controller ?? null;
+  // Under the call's screen, which is drawn after it. Nothing while switched off.
+  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} />;
+
   useEffect(
     () =>
       connectEvents({
@@ -160,7 +165,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
-        <Underneath calls={runtime?.controller ?? null}>
+        <Underneath calls={calls} practice={practice}>
           <ChatScreen
             api={api}
             me={session.accountId}
@@ -174,6 +179,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           />
           {banner}
         </Underneath>
+        {practiceLayer}
         {callLayer}
       </View>
     );
@@ -181,7 +187,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
 
   return (
     <View style={styles.root}>
-      <Underneath calls={runtime?.controller ?? null}>
+      <Underneath calls={calls} practice={practice}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -201,6 +207,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           ))}
         </Row>
       </Underneath>
+      {practiceLayer}
       {callLayer}
     </View>
   );
