@@ -1,0 +1,47 @@
+{"tenSecondsLeft":["sam","On a call with sam","About two minutes left.","Report","Block","End call"]}
+{"roomFirst":["sam","The call lost its connection.","Report","Block","Close"]}
+{"host":"View","style":{"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"backgroundColor":"#fff","padding":24,"paddingTop":72,"gap":16}}
+FAIL ../../../../data/t041-s7-p10b-opus-r1/copies/probe-time/__tests__/time.test.ts
+  ● OPEN (Android): timers rest while the app lies in the back; back at the front 10 s before the end it does not say two minutes
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "About two minutes left."
+    Received array:     ["sam", "On a call with sam", "About two minutes left.", "Report", "Block", "End call"]
+
+      90 |   t.front();
+      91 |   process.stdout.write(`${JSON.stringify({ tenSecondsLeft: t.seen() })}\n`);
+    > 92 |   expect(t.seen()).not.toContain(TWO);
+         |                        ^
+      93 | });
+      94 |
+      95 | it("OPEN: the server closes the room at the end of the time and the phone hears that before the event", async () => {
+
+      at Object.toContain (../../../../data/t041-s7-p10b-opus-r1/copies/probe-time/__tests__/time.test.ts:92:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● OPEN: the server closes the room at the end of the time and the phone hears that before the event
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "The time for this call is over."
+    Received array: ["sam", "The call lost its connection.", "Report", "Block", "Close"]
+
+      102 |   t.draw();
+      103 |   process.stdout.write(`${JSON.stringify({ roomFirst: t.seen() })}\n`);
+    > 104 |   expect(t.seen()).toContain(OVER);
+          |                    ^
+      105 | });
+      106 |
+      107 | it("where End call lies: distance from the lower edge and whether the screen knows the safe area", async () => {
+
+      at Object.toContain (../../../../data/t041-s7-p10b-opus-r1/copies/probe-time/__tests__/time.test.ts:104:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        0.97 s, estimated 6 s
+Ran all test suites.

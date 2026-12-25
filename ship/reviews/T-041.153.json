@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "6edba0a595bfe8f62baf0af7cb7144396eeee87d",
+  "base": "f1bfa0c65b89e5d6a15f5e6cef63f45506a4ea31",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "0b91c8df-53bf-45f1-9c31-76f281fe6636"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:08:08.035087+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, because of one MAJOR with a small repair. T-041 S7 P10b (f1bfa0c6..6edba0a5 without the merged cf308ab5 and 1cb09e69), read and run at 6edba0a5. No BLOCKER, 1 MAJOR (F-T-041-2598), 2 MINOR (2599, 2600). 2598: when the request's time runs out while the panel is open and no word of the server comes through, Close draws the card again without a read, with both answers; without a network it can stand there for almost a minute. The harm is small (a yes then ends in a text). It is MAJOR because point 4 of the brief says \"afterwards no dead card\", and F-T-041-2501, the same fault behind a text, was rated so. The block itself holds, in the whole drawn app on both platforms: it goes out once, the card is gone from the tap on, no yes and no join follow, a late \"pending\" of the server does not bring the card back, a failure under a friend's ring is said afterwards and lies in the box after Close, a failed report lies in the box with \"Try again\", and nothing is sent to the asker's request. Under the panel nothing can be reached, on the tabs and in a chat, and a half-written message is still there afterwards. 17 faults of my own: 9 noticed, 2 without any effect, 6 not noticed (2600). The 77 test files of the three slices and their neighbours pass (1181 tests), the app's typecheck is clean, and lint reports nothing in tracked files. Not verified: a real phone and screen reader, the real server, the places of the buttons (calculated by hand, 2599), and the slices below. Known and not counted again: the report reasons are less than 48 high (F-T-041-2526).",
+    "findings": [
+      {
+        "id": "F-T-041-2598",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 64,
+        "title": "After the panel is closed a card whose time has run out is drawn without a read, dead",
+        "evidence": "[missing context] Brief, point 4: \"The request may end while the panel is open … afterwards no dead card.\" The rule since F-T-041-2501 is that a card that comes into sight past its length is read before it is drawn. The answer machine does not know that the panel covers the card: for it the card is in sight all the time, so `uncoveredLate` never applies, and Close simply draws what the machine still holds. Shown in the whole app: the server has closed the request, no event came, and Close at 60.5 s draws the card with both answers; it goes when the machine's own read at 62 s answers. Without a network the reads fail, and Close draws the dead card up to 117 s after the request came in, 57 s past its end. After a friend's ring of the same length the machine offers no card at all, because it reads first. With an event that arrives, or a read that is through, it is right, and that is all the slice's test covers. Harm: a yes ends in a text, no call starts. Possible repair: tell the machine that the card is covered, as `callSlot` does, or mark the card as old when the panel closes and its length is over.",
+        "test": "data/t041-s7-p10b-opus-r1/whole.test.ts, \"OPEN: the request's length ends while the panel is open…\"; how long: data/t041-s7-p10b-opus-r1/dead.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2599",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeReport.tsx",
+        "line": 47,
+        "title": "The second tap of a quick double tap on \"Report or block\" can block the person at once",
+        "evidence": "[ordinary mistake] The panel takes the card's place in the same moment, and its \"Block\" acts at the first tap: no pause, no question, and the app has no way to take a block back. Shown: a tap on \"Block\" directly after the panel has come, with no time passed, sends the block. By calculation for a screen 390 wide with texts on one line, \"Report or block\" reaches over the whole width at y 71 to 119 below the safe area, and \"Block\" lies at x 101 to 170, y 50 to 98: they overlap. The two answers of the card have a pause of one second against exactly this (F-T-041-2479). MINOR: it needs a double tap in that part of the button, and the places are calculated, not measured on a phone. Possible repair: the same pause of one second for the panel's buttons, or another place for them.",
+        "test": "data/t041-s7-p10b-opus-r1/whole.test.ts, \"the second tap of a quick double tap on the link…\" (prints blockAtOnce: 1); the places by hand from the styles",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2600",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p10b.test.ts",
+        "line": 129,
+        "title": "Six promises of the panel are not held by a test",
+        "evidence": "[ordinary mistake] Each of these faults leaves the slice's tests and 865 tests of the neighbourhood green: (1) in an open chat the app no longer tells `Underneath` of the panel, so the chat below stays in reach; (2) `Underneath` no longer counts the panel when it is asked whether it may speak, so a text below would be read out over it; (3) the panel no longer hands its `covered` on, so it speaks under a friend's ring; (4) \"Close\" lies inside the scrolling part and can leave the screen at the largest type; (5) the name is not handed to the safety controls, so the box for a failed block no longer says whom it is about; (6) the title shows \"Someone\" in place of the name. The code itself is right in all six. Two more faults stayed green but change nothing a person could see.",
+        "test": "data/t041-s7-p10b-opus-r1/faults.mjs, set \"wide\"; results in data/t041-s7-p10b-opus-r1/faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+red   p8b discoveryDoor | Tests:       1 failed, 43 passed, 44 total | from the tap on a profile to Sending your request…
+red   p8b settingsOwn | Tests:       1 failed, 43 passed, 44 total | gives Settings my own state
+red   p8b underneathPractice | Tests:       1 failed, 43 passed, 44 total | the app puts the practice screens between what lies under and the call's screen, on the tabs and in a chat
+red   p11 warningNotStopped | Tests:       1 failed, 40 passed, 41 total | what is said of the time › nothing about two minutes in a call that is no longer than that, or after it was ended
+red   p11 warningNotTold | Tests:       1 failed, 40 passed, 41 total | what is said of the time › two minutes before the end by what the app has seen, and the screen is told
+red   p11 warningEarly | Tests:       1 failed, 40 passed, 41 total | what is said of the time › two minutes before the end by what the app has seen, and the screen is told
+red   p11 shortCallWarns | Tests:       1 failed, 40 passed, 41 total | what is said of the time › nothing about two minutes in a call that is no longer than that, or after it was ended
+red   p11 overOnAnyEnd | Tests:       1 failed, 40 passed, 41 total | what is said of the time › our own hang-up at the very end is not the time
+red   p11 endedNotAsked | Tests:       2 failed, 39 passed, 41 total | what is said of the time › nothing about two minutes in a call that is no longer than that, or after it was ended ; what is said of the time › ended by the server with the length nearly used up
+red   p11 notSpoken | Tests:       1 failed, 40 passed, 41 total | the call's screen hands the length and then the last two minutes to the one helper that says each once
+red   p11 notLive | Tests:       1 failed, 40 passed, 41 total | the call's screen › scrolls for a practice call, with End call outside the scrolling part and the time read out
+red   p11 timeWhileJoining | Tests:       1 failed, 40 passed, 41 total | what is said of the time › the length from the server's two times once we are in the room, nothing before
+red   p11 boxDropped | Tests:       1 failed, 40 passed, 41 total | the call's screen › scrolls for a practice call, with End call outside the scrolling part and the time read out
+red   p10b tabsReachable | Tests:       1 failed, 39 passed, 40 total | puts what lies under out of reach while it is open
+GREEN p10b chatReachable | Tests:       40 passed, 40 total
+GREEN p10b underSpeaks | Tests:       40 passed, 40 total
+red   p10b sessionNotAsked | Tests:       1 failed, 39 passed, 40 total | a panel does not outlive the session it was opened in
+red   p10b blockLeavesOpen | Tests:       1 failed, 39 passed, 40 total | Block: the card is gone before the server answers, and the panel closes on its yes
+GREEN p10b nameDropped | Tests:       40 passed, 40 total
+red   p10b outboxDropped | Tests:       1 failed, 39 passed, 40 total | a refused Block: the panel says so, the box after Close, and the card may come back
+red   p10b blockPeerDropped | Tests:       1 failed, 39 passed, 40 total | Block: the card is gone before the server answers, and the panel closes on its yes
+red   p10b contextWrong | Tests:       2 failed, 38 passed, 40 total | opens the profile's panel about the person who asks, in the card's place ; Report: sent as from a profile, and the card is there again after Close
+GREEN p10b speaksUnderCall | Tests:       40 passed, 40 total
+GREEN p10b closeScrolls | Tests:       40 passed, 40 total
+red   p10b backCancels | Tests:       1 failed, 39 passed, 40 total | Android's back button closes the panel
+GREEN p10b connectingUnderPanel | Tests:       40 passed, 40 total
+red   p10b waitSpeaks | Tests:       1 failed, 39 passed, 40 total | the waiting beneath is silent
+red   p10b notFull | Tests:       1 failed, 39 passed, 40 total | opens the profile's panel about the person who asks, in the card's place
+GREEN p10b titleGone | Tests:       40 passed, 40 total
+GREEN p10b keyShared | Tests:       40 passed, 40 total
+GREEN wide chatReachable | Tests:       865 passed, 865 total
+GREEN wide underSpeaks | Tests:       865 passed, 865 total
+GREEN wide nameDropped | Tests:       865 passed, 865 total
+GREEN wide speaksUnderCall | Tests:       865 passed, 865 total
+GREEN wide closeScrolls | Tests:       865 passed, 865 total
+GREEN wide titleGone | Tests:       865 passed, 865 total

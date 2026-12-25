@@ -1,0 +1,88 @@
+{"drawn":true,"afterRead":false}
+[["Harassment",null],["Hate",null],["Sexual content",null],["Someone under 18",null],["Threats or violence",null],["Self-harm",null],["Spam or scam",null],["Impersonation",null],["Other",null]]
+["Back","Hi! I'd like to connect","Salaam! Nice to meet you","I'm new here and happy to make a friend","Want to chat about culture and everyday life?","Up for a voice chat once we're friends?","Want to practise ur together?","Want to practise en together?","We both speak ur!","We both speak en!","Happy to help with ur if you help with yours","Happy to help with en if you help with yours","We share an interest in music","Would love your music recommendations","Send friend request","Urdu","Would you like to practise speaking Urdu together?","I am a beginner in Urdu. Would you practise with me?","Do you have a few minutes to practise Urdu?","Ask for a practice call","Report","Block","Friends","Find friends","Requests","Settings"]
+{"blockAtOnce":1}
+FAIL ../../../../data/t041-s7-p10b-opus-r1/copies/probe-whole/__tests__/whole.test.ts
+  ● OPEN: the request's length ends while the panel is open and no event comes: Close draws no card that may be dead
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      229 |   await t.pass(3_000);
+      230 |   process.stdout.write(`${JSON.stringify({ drawn, afterRead: t.seen().includes(ASKS) })}\n`);
+    > 231 |   expect(drawn).toBe(false);
+          |                 ^
+      232 | });
+      233 |
+      234 | it("OPEN: everything on the panel that can be pressed is 48 high", async () => {
+
+      at Object.toBe (../../../../data/t041-s7-p10b-opus-r1/copies/probe-whole/__tests__/whole.test.ts:231:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● OPEN: everything on the panel that can be pressed is 48 high
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 38
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "Harassment",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Hate",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Sexual content",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Someone under 18",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Threats or violence",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Self-harm",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Spam or scam",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Impersonation",
+    +     null,
+    +   ],
+    +   Array [
+    +     "Other",
+    +     null,
+    +   ],
+    + ]
+
+      239 |   const low = reachable(t.tree()).filter((h) => typeof h.props.onPress === "function" && !((styleOf(h).minHeight as number) >= 48)).map((h) => [textOf(h), styleOf(h).minHeight ?? null]);
+      240 |   process.stdout.write(`${JSON.stringify(low)}\n`);
+    > 241 |   expect(low).toEqual([]);
+          |               ^
+      242 | });
+      243 |
+      244 | it("a yes that waits for the microphone question is dropped when the panel opens, also after Close", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p10b-opus-r1/copies/probe-whole/__tests__/whole.test.ts:241:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 20 passed, 22 total
+Snapshots:   0 total
+Time:        1.74 s, estimated 14 s
+Ran all test suites.
