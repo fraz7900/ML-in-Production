@@ -1,0 +1,295 @@
+/** T-052 E9a: deleting one's own account: the request, what happens to the sign-in, and the words. */
+import { AccountId } from "@yaarian/shared";
+
+import { ApiClient } from "../src/api/client";
+import { appOwnerFor } from "../src/session/appOwner";
+import { SessionStore } from "../src/session/sessionStore";
+import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
+import { SESSION_ENDED_TEXT } from "../src/viewmodel/accountTexts";
+import * as words from "../src/viewmodel/deletionTexts";
+import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
+import { flush } from "../test-support/mediaFakes";
+import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
+
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
+
+const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
+const KEY = "yaarian.session";
+const DELETE = "DELETE /v1/account";
+const ERASE_BY = "2027-01-24T12:00:00.000Z";
+const DAY = 24 * 60 * 60 * 1000;
+
+const deleted = () => jsonResponse({ eraseBy: ERASE_BY });
+const ours401 = () => jsonResponse({ error: "unauthorized" }, 401);
+
+afterEach(() => jest.useRealTimers());
+
+/** The running app's owner with a stored sign-in. `remove` answers the deletion, `other` every other question. */
+async function phone() {
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify(sessionOf("A")) });
+  const store = new SessionStore(storage, () => INSTALL_ID);
+  const server = {
+    remove: deleted as () => Response | Promise<Response>,
+    other: null as null | (() => Response),
+    barred: false,
+  };
+  const sent: { line: string; init: RequestInit }[] = [];
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    const path = url.slice(ORIGINS.http.length);
+    sent.push({ line: `${init.method} ${path}`, init });
+    if (path === "/v1/account") return server.remove();
+    if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
+    if (path === "/v1/account/status") return jsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
+    return server.other === null ? jsonResponse({ items: [] }) : server.other();
+  }) as unknown as typeof fetch;
+  const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
+  owner.screenShown();
+  await flush();
+  const lines = () => sent.map(({ line }) => line);
+  const count = (line: string) => lines().filter((entry) => entry === line).length;
+  const state = () => owner.auth.getView().state.kind;
+  /** Another request of the app, answered as `reply` says. */
+  const elsewhere = async (reply: () => Response) => {
+    server.other = reply;
+    await owner.scopes.current()?.api.listFriends().catch(() => undefined);
+    await flush();
+  };
+  const remove = async () => {
+    await owner.auth.deleteAccount();
+    await owner.auth.settled();
+    await flush();
+  };
+  return { ...owner, storage, server, sent, lines, count, state, elsewhere, remove };
+}
+
+describe("the words", () => {
+  it("are those of the brief, word for word", () => {
+    const { deletedText, ...texts } = words;
+    expect(texts).toEqual({
+      DELETE_TITLE: "Delete your account?",
+      DELETE_SENTENCES: [
+        "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
+        "This can't be undone. We can't bring the account back.",
+        "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+        "To come back later you may need a new invitation code.",
+      ],
+      KEEP_ACCOUNT: "Keep my account",
+      DELETE_FOR_GOOD: "Delete for good",
+      DELETING_TEXT: "Deleting your account…",
+      DELETE_UNKNOWN_TEXT: "We don't know if your account was deleted. Please try again.",
+      DELETED_UNERASED_TEXT: "Your account is deleted, but this phone couldn't forget it. It can no longer be opened.",
+    });
+    const date = new Date(ERASE_BY).toLocaleDateString(undefined, { dateStyle: "long" });
+    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. What was in it is erased by ${date}.`);
+  });
+});
+
+describe("the request", () => {
+  const client = (reply: () => Response) => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => (sent.push({ url, init }), reply())) as unknown as typeof fetch;
+    return { api: new ApiClient({ baseUrl: ORIGINS.http, getToken: () => sessionOf("A").sessionToken, fetchImpl }), sent };
+  };
+
+  it("is one DELETE of the account without a body, signed in; the answer says until when", async () => {
+    const t = client(() => jsonResponse({ eraseBy: ERASE_BY, later: "field" }));
+    await expect(t.api.deleteAccount()).resolves.toEqual({ eraseBy: ERASE_BY });
+    expect(t.sent.map(({ url, init }) => [init.method, url, init.body])).toEqual([["DELETE", `${ORIGINS.http}/v1/account`, undefined]]);
+    expect((t.sent[0]!.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${sessionOf("A").sessionToken}`);
+  });
+
+  it.each<[string, () => Response]>([
+    ["a 204", () => new Response(null, { status: 204 })],
+    ["another 2xx", () => jsonResponse({ eraseBy: ERASE_BY }, 202)],
+    ["no time", () => jsonResponse({})],
+    ["a page", () => new Response("<html/>", { status: 200 })],
+  ])("takes %s for no answer about the deletion", async (_name, reply) => {
+    await expect(client(reply).api.deleteAccount()).rejects.toMatchObject({ code: "invalid_response" });
+  });
+});
+
+describe("after the 200", () => {
+  it("clears what the phone holds, sends nothing more and says until when it is erased", async () => {
+    const t = await phone();
+    const scope = t.scopes.current()!;
+    const outbox = safetyOutboxFor(scope)!;
+    outbox.keep({ kind: "block", accountId: AccountId.parse(sessionOf("B").accountId) }, "someone");
+    expect(outbox.getSnapshot()).toHaveLength(1);
+    await t.remove();
+    expect([t.state(), t.auth.getView().error, t.storage.data.has(KEY)]).toEqual(["signedOut", words.deletedText(ERASE_BY), false]);
+    expect([scope.state, t.scopes.current(), outbox.getSnapshot()]).toEqual(["closed", null, []]);
+    expect(t.lines().at(-1)).toBe(DELETE);
+    expect([t.count("DELETE /v1/session"), t.auth.getView().deletion]).toEqual([0, null]);
+  });
+
+  it("nothing is cleared or written before the answer, and no way signs out meanwhile", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const written = () => t.storage.log.filter((entry) => !entry.startsWith("get "));
+    const before = written().length;
+    const first = t.auth.deleteAccount();
+    await flush();
+    await t.auth.deleteAccount();
+    await t.auth.signOut();
+    await flush();
+    expect([t.state(), t.auth.getView().deletion, t.count(DELETE), t.count("DELETE /v1/session")]).toEqual(["signedIn", "sending", 1, 0]);
+    expect([written().length - before, t.scopes.current()!.state]).toEqual([0, "open"]);
+    reply.resolve(deleted());
+    await first;
+    expect(t.state()).toBe("signedOut");
+  });
+
+  it("when the phone cannot erase its data it says so, and `Try again` ends at the deleted account", async () => {
+    const t = await phone();
+    const erase = t.storage.deleteItem;
+    t.storage.deleteItem = async () => {
+      throw new Error("locked");
+    };
+    await t.remove();
+    expect(t.auth.getView()).toMatchObject({ state: { kind: "signingOut", failed: true }, error: words.DELETED_UNERASED_TEXT });
+    await t.auth.retrySignOut();
+    expect(t.auth.getView().error).toBe(words.DELETED_UNERASED_TEXT);
+    t.storage.deleteItem = erase;
+    await t.auth.retrySignOut();
+    expect([t.state(), t.auth.getView().error, t.storage.data.has(KEY)]).toEqual(["signedOut", words.deletedText(ERASE_BY), false]);
+  });
+
+  it("a suspended person may delete too", async () => {
+    const t = await phone();
+    t.server.barred = true;
+    t.auth.suspended(sessionOf("A").sessionToken);
+    await flush();
+    await t.remove();
+    expect([t.state(), t.auth.getView().barred, t.auth.getView().error]).toEqual(["signedOut", null, words.deletedText(ERASE_BY)]);
+  });
+
+  it("a later sign-out says nothing of a deletion", async () => {
+    const t = await phone();
+    await t.remove();
+    t.server.other = () => jsonResponse({ accountId: sessionOf("B").accountId, handle: "other_one", sessionToken: sessionOf("B").sessionToken, expiresAt: sessionOf("B").expiresAt });
+    await t.auth.register({ handle: "other_one", declaredAdult: true, acceptedTerms: true });
+    await t.auth.settled();
+    expect([t.state(), t.auth.getView().error]).toEqual(["signedIn", null]);
+    await t.auth.signOut();
+    expect(t.auth.getView().error).not.toBe(words.deletedText(ERASE_BY));
+  });
+});
+
+describe("without the 200", () => {
+  it.each<[string, () => Response | Promise<Response>]>([
+    ["no answer", () => Promise.reject(new TypeError("Network request failed"))],
+    ["a fetch that throws at once", () => {
+      throw new TypeError("Network request failed");
+    }],
+    ["a 503", () => new Response(null, { status: 503 })],
+    ["an unreadable 200", () => new Response("<html/>", { status: 200 })],
+    ["a proxy's 401", () => new Response("<html/>", { status: 401 })],
+  ])("after %s the sign-in stays, and a second try may succeed", async (_name, reply) => {
+    const t = await phone();
+    t.server.remove = reply;
+    await t.remove();
+    expect([t.state(), t.auth.getView().deletion, t.storage.data.has(KEY), t.scopes.current()!.state]).toEqual(["signedIn", "unknown", true, "open"]);
+    t.server.remove = deleted;
+    await t.remove();
+    expect([t.state(), t.count(DELETE)]).toEqual(["signedOut", 2]);
+  });
+
+  it("waits 10 seconds, no less, and then gives the request up", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const asked = t.auth.deleteAccount();
+    await jest.advanceTimersByTimeAsync(9_999);
+    expect(t.auth.getView().deletion).toBe("sending");
+    await jest.advanceTimersByTimeAsync(1);
+    await asked;
+    expect([t.auth.getView().deletion, t.sent.at(-1)!.init.signal!.aborted]).toEqual(["unknown", true]);
+    reply.resolve(deleted()); // too late: nothing changes
+    await flush();
+    expect([t.state(), t.storage.data.has(KEY)]).toEqual(["signedIn", true]);
+  });
+
+  it("our 401 ends the sign-in with today's words and claims no deletion", async () => {
+    const t = await phone();
+    t.server.remove = ours401;
+    await t.remove();
+    expect([t.state(), t.auth.getView().error, t.auth.getView().deletion, t.storage.data.has(KEY)]).toEqual(["signedOut", SESSION_ENDED_TEXT, null, false]);
+  });
+});
+
+describe("our 401 to another request while the deletion is out", () => {
+  async function held(answer: () => Response | Promise<Response>) {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const asked = t.auth.deleteAccount();
+    await flush();
+    await t.elsewhere(ours401);
+    expect([t.state(), t.auth.getView().deletion, t.storage.data.has(KEY)]).toEqual(["signedIn", "sending", true]);
+    reply.resolve(answer());
+    await asked;
+    await t.auth.settled();
+    await flush();
+    return t;
+  }
+
+  it("is held: the 200 says that the account is deleted", async () => {
+    const t = await held(deleted);
+    expect([t.state(), t.auth.getView().error]).toEqual(["signedOut", words.deletedText(ERASE_BY)]);
+  });
+
+  it.each<[string, () => Response]>([
+    ["a 503", () => new Response(null, { status: 503 })],
+    ["our own 401", ours401],
+    ["something unreadable", () => new Response("<html/>", { status: 200 })],
+  ])("counts after %s: the sign-in is over, with today's words", async (_name, answer) => {
+    const t = await held(answer);
+    expect([t.state(), t.auth.getView().error, t.auth.getView().deletion, t.storage.data.has(KEY)]).toEqual(["signedOut", SESSION_ENDED_TEXT, null, false]);
+  });
+
+  it("counts after no answer within the 10 seconds", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
+    const t = await phone();
+    t.server.remove = () => new Promise<Response>(() => undefined);
+    const asked = t.auth.deleteAccount();
+    await flush();
+    await t.elsewhere(ours401);
+    await jest.advanceTimersByTimeAsync(10_000);
+    await asked;
+    expect([t.state(), t.auth.getView().error]).toEqual(["signedOut", SESSION_ENDED_TEXT]);
+  });
+
+  it("a proxy's 401 counts for nothing", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const asked = t.auth.deleteAccount();
+    await flush();
+    await t.elsewhere(() => new Response("<html/>", { status: 401 }));
+    reply.resolve(new Response(null, { status: 503 }));
+    await asked;
+    expect([t.state(), t.auth.getView().deletion]).toEqual(["signedIn", "unknown"]);
+  });
+
+  it("a held 401 is forgotten with its request: the next try starts clean", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const asked = t.auth.deleteAccount();
+    await flush();
+    await t.elsewhere(ours401);
+    reply.resolve(deleted());
+    await asked;
+    await t.auth.settled();
+    t.server.other = () => jsonResponse({ accountId: sessionOf("B").accountId, handle: "other_one", sessionToken: sessionOf("B").sessionToken, expiresAt: sessionOf("B").expiresAt });
+    await t.auth.register({ handle: "other_one", declaredAdult: true, acceptedTerms: true });
+    await t.auth.settled();
+    t.server.other = null;
+    t.server.remove = () => new Response(null, { status: 503 });
+    await t.remove();
+    expect([t.state(), t.auth.getView().deletion]).toEqual(["signedIn", "unknown"]);
+  });
+});
