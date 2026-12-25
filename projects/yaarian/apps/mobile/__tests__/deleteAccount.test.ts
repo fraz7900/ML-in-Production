@@ -360,6 +360,21 @@ describe("our 401 to another request while the deletion is out", () => {
     expect(t.auth.getView().deletion).toBeNull();
   });
 
+  it("143: an `active` asked too early ends nothing, however late its answer comes", async () => {
+    jest.spyOn(performance, "now").mockReturnValue(1_000);
+    const t = await phone();
+    await unanswered(t);
+    later(29_999);
+    const status = deferred<Response>();
+    t.server.status = () => status.promise;
+    const checked = t.auth.checkAccount();
+    await flush();
+    later(1);
+    status.resolve(jsonResponse({ status: "active" }));
+    await checked;
+    expect(t.auth.getView().deletion).toBe("unknown");
+  });
+
   it("145: a status `suspended` does not end the doubt", async () => {
     const t = await phone();
     await unanswered(t);
