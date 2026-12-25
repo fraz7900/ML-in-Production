@@ -11,6 +11,7 @@ import { flush } from "../test-support/mediaFakes";
 import { DAY, iso, KEY } from "../test-support/pr200";
 import { mountShimmed } from "../test-support/reactShim";
 import { REGISTER_FORM } from "../test-support/scopeHarness";
+import { askSignOut } from "../test-support/signOut";
 import { deferred, memoryStorage, sessionOf, type MemoryStorage } from "../test-support/storageFakes";
 
 const mockCleanup: (() => void)[] = [];
@@ -200,7 +201,7 @@ test("R5 a sign-out pressed just before the unmount: the new copy shows registra
   const old = mount(store(), reply);
   await flush();
   storage.gates.set(`delete ${KEY}`, gate.promise);
-  (old.render().props.onSignOut as () => void)();
+  askSignOut(() => old.render().props)();
   takeCleanups().forEach((cleanup) => cleanup());
   const fresh = mount(store(), reply);
   await flush();

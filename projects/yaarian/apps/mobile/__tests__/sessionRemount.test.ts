@@ -13,6 +13,7 @@ import { flush } from "../test-support/mediaFakes";
 import { app, BASE, DAY, HOUR, iso, KEY } from "../test-support/pr200";
 import { mountShimmed } from "../test-support/reactShim";
 import { REGISTER_FORM } from "../test-support/scopeHarness";
+import { askSignOut } from "../test-support/signOut";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 const mockCleanup: (() => void)[] = [];
@@ -70,7 +71,7 @@ function phone(reply: Reply, stored?: StoredSession) {
     return {
       now,
       submit: () => (now().onSubmit as (form: typeof REGISTER_FORM) => void)(REGISTER_FORM),
-      signOut: () => (now().onSignOut as () => void)(),
+      signOut: () => askSignOut(now)(),
       leave: () => cleanups.forEach((cleanup) => cleanup()),
     };
   };

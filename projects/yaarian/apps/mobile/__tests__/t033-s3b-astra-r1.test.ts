@@ -14,6 +14,7 @@ import { app, BASE, DAY, iso, KEY, hangs } from "../test-support/pr200";
 import { sessionOf, memoryStorage } from "../test-support/storageFakes";
 
 import { REGISTER_FORM } from "../test-support/scopeHarness";
+import { askSignOut } from "../test-support/signOut";
 const mockCleanup: Array<() => void> = [];
 type Element = { props: { onSignOut: () => void; onSubmit: (form: typeof REGISTER_FORM) => void } };
 jest.mock("react", () => {
@@ -58,7 +59,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
   mockCleanup.splice(0).reverse().forEach(cleanup=>cleanup());
   jest.advanceTimersByTime(5000);
   const current=await mount();
-  current.element.props.onSignOut(); await flush();
+  askSignOut(() => current.root.render().props)(); await flush();
   expect(storage.data.has(KEY)).toBe(false);
   expect(deleted).toBe(true);
   online=true;

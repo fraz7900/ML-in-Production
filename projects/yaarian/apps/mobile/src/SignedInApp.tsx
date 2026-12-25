@@ -1,5 +1,5 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
@@ -55,6 +55,8 @@ export interface SignedInAppProps {
   onOnline?: () => void;
   /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
   onOffline?: () => void;
+  /** A question that lies over the whole app, which stays running under it (T-048). */
+  cover?: ReactNode;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -68,7 +70,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, cover = null }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -161,26 +163,36 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = <Notice text={notice} tone={noticeTone} />;
 
+  // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
+  const covered = cover !== null;
+  const question = covered ? <View style={StyleSheet.absoluteFill}>{cover}</View> : null;
+
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
     return (
       <View style={styles.root}>
-        {catalog.data === null ? (
-          <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
-        ) : (
-          <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
-        )}
-        {banner}
-        {notices}
+        <Underneath calls={null} panel={covered}>
+          {catalog.data === null ? (
+            <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
+          ) : (
+            <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+          )}
+          {banner}
+          {notices}
+        </Underneath>
+        {question}
       </View>
     );
   }
   if (profile.data === null) {
     return (
       <View style={styles.root}>
-        <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
-        {banner}
-        {notices}
+        <Underneath calls={null} panel={covered}>
+          <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
+          {banner}
+          {notices}
+        </Underneath>
+        {question}
       </View>
     );
   }
@@ -190,7 +202,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
-        <Underneath calls={calls} practice={practice} panel={reported !== null}>
+        <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
           <ChatScreen
             api={api}
             me={session.accountId}
@@ -206,13 +218,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         </Underneath>
         {practiceLayer}
         {callLayer}
+        {question}
       </View>
     );
   }
 
   return (
     <View style={styles.root}>
-      <Underneath calls={calls} practice={practice} panel={reported !== null}>
+      <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -234,6 +247,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
       </Underneath>
       {practiceLayer}
       {callLayer}
+      {question}
     </View>
   );
 }

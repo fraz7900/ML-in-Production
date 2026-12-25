@@ -1,12 +1,18 @@
-/** T-048 S5a: the words about keeping one's account, and the year a sign-in lasts. */
+/** T-048 S5a: signing out is a decision. The two-step questions, what closes them, their words, D-351 and the year. */
 import * as React from "react";
-import { AppState } from "react-native";
+import { AccessibilityInfo, AppState, Platform } from "react-native";
 
 import { AppRoot } from "../App";
+import { ConfirmScreen, type ConfirmScreenProps } from "../src/screens/ConfirmScreen";
 import { RegisterScreen } from "../src/screens/RegisterScreen";
+import { SignOutQuestion, type SignOutQuestionProps } from "../src/screens/SignOutQuestion";
+import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
-import { Notice } from "../src/ui/kit";
+import { SignedInApp } from "../src/SignedInApp";
+import { Button, Notice, Screen } from "../src/ui/kit";
+import { Underneath } from "../src/ui/Underneath";
+import { CALL_TAP_GUARD_MS } from "../src/ui/useCallArrival";
 import * as words from "../src/viewmodel/accountTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
@@ -18,13 +24,24 @@ jest.mock("react", () =>
 );
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
+const socket: { onStatus: (status: string) => void } = { onStatus: () => undefined };
+jest.mock("../src/events/eventSocket", () => ({
+  connectEvents: (options: { onStatus: (status: string) => void }) => ((socket.onStatus = options.onStatus), () => undefined),
+}));
+/** What every load of the app has given; null while it is still loading. */
+const mockLoaded: { data: unknown } = { data: null };
+jest.mock("../src/hooks/useLoader", () => ({
+  useLoader: () => ({ data: mockLoaded.data, loading: mockLoaded.data === null, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
+  messageFor: () => "failed",
+}));
 
 const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
 const KEY = "yaarian.session";
+const DELETE = "DELETE /v1/session";
 const RENEW = "POST /v1/session/renew";
 const DAY = 24 * 60 * 60 * 1000;
 
-interface Props { children?: unknown; text?: string | null }
+interface Props { children?: unknown; label?: string; text?: string | null; title?: string; live?: boolean; onPress?: () => void }
 function elements(node: unknown): { type: unknown; props: Props }[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!React.isValidElement(node)) return [];
@@ -32,8 +49,12 @@ function elements(node: unknown): { type: unknown; props: Props }[] {
   return [{ type: node.type, props }, ...elements(props.children)];
 }
 
+let said: jest.SpyInstance;
 beforeEach(() => {
   jest.spyOn(AppState, "addEventListener").mockImplementation(() => ({ remove: () => undefined }) as never);
+  jest.replaceProperty(Platform, "OS", "ios");
+  said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+  said.mockClear();
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -67,23 +88,213 @@ it("the registration says that only this phone can open the account", () => {
   expect(elements(screen).filter(({ type }) => type === Notice).map(({ props }) => props.text)).toContain(words.REGISTER_ADVICE);
 });
 
-/** The running app with a stored sign-in; the server renews for a year. */
-async function phone() {
+describe("a question that cannot be undone", () => {
+  function question() {
+    const clock = { ms: 1_000_000 };
+    const props: ConfirmScreenProps = {
+      title: "Really?",
+      text: "It is gone then.",
+      keepLabel: "Keep it",
+      onKeep: jest.fn(),
+      goLabel: "Delete it",
+      onGo: jest.fn(),
+      now: () => clock.ms,
+    };
+    const mount = mountShimmed(ConfirmScreen, props);
+    const tree = () => elements(mount.render());
+    const buttons = () => tree().filter(({ type }) => type === Button).map(({ props: found }) => found.label);
+    const press = (label: string) => tree().find(({ type, props: found }) => type === Button && found.label === label)!.props.onPress!();
+    const notice = () => tree().find(({ type }) => type === Notice)!.props;
+    return { clock, props, tree, buttons, press, notice };
+  }
+
+  it("has a title, and the button that keeps comes first", () => {
+    const t = question();
+    expect(t.tree()[0]).toMatchObject({ type: Screen, props: { title: "Really?" } });
+    expect(t.buttons()).toEqual(["Keep it", "Delete it"]);
+  });
+
+  it("is heard: on Android the words come into a live line that was there, on iOS they are said once", () => {
+    const t = question();
+    expect(t.notice()).toMatchObject({ live: true, text: null });
+    expect(t.notice()).toMatchObject({ live: true, text: "It is gone then." });
+    t.tree();
+    expect(said.mock.calls.map(([text]) => text)).toEqual(["It is gone then."]);
+  });
+
+  it("the button that cannot be undone takes no tap for half a second; the other takes one at once", () => {
+    const t = question();
+    t.tree();
+    t.press("Keep it");
+    expect(t.props.onKeep).toHaveBeenCalledTimes(1);
+    t.clock.ms += CALL_TAP_GUARD_MS - 1;
+    t.press("Delete it");
+    expect(t.props.onGo).not.toHaveBeenCalled();
+    t.clock.ms += 1;
+    t.press("Delete it");
+    expect(t.props.onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it("a clock set back leaves nothing dead", () => {
+    const t = question();
+    t.tree();
+    t.clock.ms -= 60_000;
+    t.press("Delete it");
+    expect(t.props.onGo).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("signing out asks with the design's words", () => {
+  const element = mountShimmed(SignOutQuestion, { onStay: jest.fn(), onSignOut: jest.fn() } as SignOutQuestionProps).render();
+  expect(element.type).toBe(ConfirmScreen);
+  expect(element.props).toMatchObject({ title: words.SIGN_OUT_TITLE, text: words.SIGN_OUT_TEXT, keepLabel: words.STAY_SIGNED_IN, goLabel: words.SIGN_OUT_FOR_GOOD });
+});
+
+interface Root {
+  type: unknown;
+  props: {
+    children?: unknown;
+    cover?: React.ReactElement<SignOutQuestionProps> | null;
+    onSignOut?: () => void;
+    onRefused?: () => void;
+    keepLabel?: string;
+    onKeep?: () => void;
+    goLabel?: string;
+    onGo?: () => void;
+    text?: string;
+  };
+}
+
+/** The running app with a stored sign-in; `status` is what the server says to everything but a sign-out. */
+async function phone(options: { broken?: boolean } = {}) {
   const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify(sessionOf("A")) });
+  const read = storage.getItem;
+  const fail = { read: options.broken === true };
+  storage.getItem = async (key: string) => {
+    if (fail.read) throw new Error("locked");
+    return read(key);
+  };
   const store = new SessionStore(storage, () => INSTALL_ID);
+  const server = { revoked: false, barred: false, lifted: false };
   const sent: string[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const path = url.slice(ORIGINS.http.length);
     sent.push(`${init.method} ${path}`);
-    return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
+    if (server.revoked) return jsonResponse({ error: "unauthorized" }, 401);
+    if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
+    if (path === "/v1/session") return new Response(null, { status: 204 });
+    if (path === "/v1/account/status") return jsonResponse(server.lifted ? { status: "active" } : { status: "suspended", until: null, reason: "spam" });
+    return server.barred ? jsonResponse({ error: "suspended" }, 403) : jsonResponse({ items: [] });
   }) as unknown as typeof fetch;
   const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
-  mountShimmed(AppRoot as unknown as (p: object) => unknown, { origins: ORIGINS, store, fetchImpl }).render();
+  const root = mountShimmed(AppRoot as unknown as (p: object) => Root, { origins: ORIGINS, store, fetchImpl });
+  root.render();
   owner.screenShown();
   await flush();
+  const show = () => root.render();
   const count = (line: string) => sent.filter((entry) => entry === line).length;
-  return { ...owner, count };
+  const button = (label: string): (() => void) => elements(show()).find(({ type, props }) => type === Button && props.label === label)!.props.onPress!;
+  return { ...owner, storage, server, sent, fail, show, count, button };
 }
+
+describe("signing out in the app", () => {
+  it("the button on a screen only asks; nothing is sent and the sign-in stays", async () => {
+    const t = await phone();
+    expect(t.show()).toMatchObject({ type: SignedInApp, props: { cover: null } });
+    t.show().props.onSignOut!();
+    await flush();
+    expect(t.show().props.cover!.type).toBe(SignOutQuestion);
+    expect([t.count(DELETE), t.storage.data.has(KEY), t.auth.getView().state.kind]).toEqual([0, true, "signedIn"]);
+  });
+
+  it("`Stay signed in` closes the question", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    t.show().props.cover!.props.onStay();
+    await flush();
+    expect([t.show().props.cover, t.count(DELETE), t.storage.data.has(KEY)]).toEqual([null, 0, true]);
+  });
+
+  it("the second tap signs out", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    t.show().props.cover!.props.onSignOut();
+    await t.auth.settled();
+    await flush();
+    expect([t.count(DELETE), t.storage.data.has(KEY), t.auth.getView().state.kind]).toEqual([1, false, "signedOut"]);
+  });
+
+  it("the suspended screen signs out after its own two steps, without this question", async () => {
+    const t = await phone();
+    t.auth.suspended(sessionOf("A").sessionToken);
+    await flush();
+    const screen = t.show() as unknown as { type: unknown; props: { onSignOut: () => void } };
+    expect(screen.type).toBe(SuspendedScreen);
+    screen.props.onSignOut();
+    await t.auth.settled();
+    await flush();
+    expect(t.auth.getView().state.kind).toBe("signedOut");
+  });
+});
+
+describe("a saved account that cannot be read", () => {
+  it("is given up in two steps only", async () => {
+    const t = await phone({ broken: true });
+    expect(t.show().type).toBe(Screen);
+    expect(elements(t.show()).filter(({ type }) => type === Notice).map(({ props }) => props.text)).toContain(words.STORAGE_READ_TEXT);
+    t.button(words.MAKE_NEW_ACCOUNT)();
+    await flush();
+    expect(t.show()).toMatchObject({
+      type: ConfirmScreen,
+      props: { text: words.STORAGE_READ_TEXT, keepLabel: words.TRY_AGAIN, goLabel: words.GIVE_UP },
+    });
+    expect([t.auth.getView().state.kind, t.storage.data.has(KEY)]).toEqual(["storageError", true]);
+    t.show().props.onGo!();
+    await t.auth.settled();
+    await flush();
+    expect([t.auth.getView().state.kind, t.storage.data.has(KEY)]).toEqual(["signedOut", false]);
+  });
+
+  it("`Try again` in the question reads again, and a late `Give up` does nothing", async () => {
+    const t = await phone({ broken: true });
+    t.button(words.MAKE_NEW_ACCOUNT)();
+    const question = t.show().props;
+    t.fail.read = false;
+    question.onKeep!();
+    await flush();
+    question.onGo!();
+    await flush();
+    expect([t.auth.getView().state.kind, t.storage.data.has(KEY), t.show().type]).toEqual(["signedIn", true, SignedInApp]);
+  });
+});
+
+describe("what lies under the question", () => {
+  const drawn = (cover: React.ReactElement | null) => {
+    const api = { forSession: () => api } as never;
+    const tree = elements(mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, cover }).render());
+    return { under: tree.find(({ type }) => type === Underneath), tree };
+  };
+
+  it("is hidden while the question is there, and not otherwise", () => {
+    expect(drawn(null).under!.props).toMatchObject({ panel: false });
+    const cover = React.createElement(Notice, { text: "the question" });
+    const open = drawn(cover);
+    expect(open.under!.props).toMatchObject({ panel: true });
+    expect(open.tree.filter(({ props }) => props.text === "the question")).toHaveLength(1);
+  });
+
+  it("also on the tabs, once the app has loaded", () => {
+    mockLoaded.data = { items: [] };
+    try {
+      const open = drawn(React.createElement(Notice, { text: "the question" }));
+      expect(open.tree.filter(({ props }) => props.label === "Requests")).toHaveLength(1);
+      expect(open.under!.props).toMatchObject({ panel: true });
+      expect(open.tree.filter(({ props }) => props.text === "the question")).toHaveLength(1);
+    } finally {
+      mockLoaded.data = null;
+    }
+  });
+});
 
 describe("a sign-in lasts a year", () => {
   it.each([

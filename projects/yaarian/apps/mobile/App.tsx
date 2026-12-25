@@ -4,14 +4,16 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { watchForeground } from "./src/calls/refreshTriggers";
 import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
+import { ConfirmScreen } from "./src/screens/ConfirmScreen";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
+import { SignOutQuestion } from "./src/screens/SignOutQuestion";
 import { appOwnerFor, deviceSessionStore } from "./src/session/appOwner";
-import { STORAGE_CLEAR_TEXT } from "./src/session/authController";
 import type { SessionStore } from "./src/session/sessionStore";
 import { SuspendedScreen } from "./src/screens/SuspendedScreen";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
-import { STORAGE_READ_TEXT } from "./src/viewmodel/accountTexts";
+import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
+import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };
@@ -32,6 +34,9 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
 
   useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
 
+  const leaving = useLeaveQuestion();
+  const { question } = leaving;
+
   const { state } = view;
   if (state.kind === "loading") {
     return (
@@ -41,11 +46,27 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   }
   if (state.kind === "storageError") {
+    if (question !== null) {
+      const tryAgain = () => {
+        leaving.close();
+        void retryLoad();
+      };
+      return (
+        <ConfirmScreen
+          title="Yaarian"
+          text={STORAGE_READ_TEXT}
+          keepLabel={TRY_AGAIN}
+          onKeep={tryAgain}
+          goLabel={GIVE_UP}
+          onGo={leaving.confirm(() => void auth.startOver())}
+        />
+      );
+    }
     return (
       <Screen title="Yaarian">
         <Notice text={STORAGE_READ_TEXT} tone="error" />
-        <Button label="Try again" onPress={retryLoad} />
-        <Button label="Sign in again" kind="secondary" onPress={() => void auth.startOver()} />
+        <Button label={TRY_AGAIN} onPress={retryLoad} />
+        <Button label={MAKE_NEW_ACCOUNT} kind="secondary" onPress={() => leaving.ask({ kind: "giveUp" })} />
       </Screen>
     );
   }
@@ -72,6 +93,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
   }
   const scope = scopes.current();
+  const { sessionToken } = state.session;
   return (
     <SignedInApp
       api={api}
@@ -79,9 +101,10 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       wsOrigin={origins.ws}
       notice={view.notice}
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
-      onSignOut={() => void auth.signOut()}
+      onSignOut={() => leaving.ask({ kind: "signOut", token: sessionToken })}
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
+      cover={question === null ? null : <SignOutQuestion onStay={leaving.close} onSignOut={leaving.confirm(() => void auth.signOut())} />}
       environment={environment}
       {...(scope === null ? {} : { scope })}
     />

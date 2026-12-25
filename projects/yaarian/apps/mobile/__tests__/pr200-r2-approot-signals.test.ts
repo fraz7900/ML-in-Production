@@ -7,6 +7,7 @@ import { SessionStore } from "../src/session/sessionStore";
 import { INSTALL_ID } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { askSignOut } from "../test-support/signOut";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -37,7 +38,7 @@ it("AppRoot: a hung renewal is aborted at 10 s and a hung DELETE at 5 s, and sig
     jest.advanceTimersByTime(10_000);
     await flush();
     expect(aborted).toEqual(["POST"]);
-    root.render().props.onSignOut!();
+    askSignOut(() => root.render().props)();
     await flush();
     jest.advanceTimersByTime(5_000);
     await flush();
