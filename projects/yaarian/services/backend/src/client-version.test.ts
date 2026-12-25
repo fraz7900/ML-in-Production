@@ -160,8 +160,8 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
     logs.length = 0;
     await old("GET", "/v1/friendships", undefined, undefined, { "client-version": "1.7.77" });
     await vi.waitFor(() => expect(logs.length).toBeGreaterThan(0));
-    const { duration, ...line } = JSON.parse(logs[0]!) as Record<string, unknown>;
-    expect(line).toEqual({ method: "GET", route: "/v1/friendships", status: 403, error: "client_too_old" });
+    expect(JSON.parse(logs[0]!)).toEqual({ method: "GET", route: "/v1/friendships", status: 403,
+      error: "client_too_old", duration: expect.any(Number) });
     expect(logs.join("")).not.toContain("1.7.77");
   });
 
