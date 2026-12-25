@@ -52,6 +52,17 @@ describe.skipIf(skipDbTests)("my switch for practice requests (requires compose)
     expect([await stored(a!), await stored(b!)]).toEqual([false, true]);
   });
 
+  it("is on again for an account that replaces another on the same phone", async () => {
+    const installId = randomUUID();
+    const register = async (handle: string) => (await s.send(s.role("read"), "POST", "/v1/accounts", undefined,
+      { installId, handle, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true })).json<User>();
+    const old = await register("phone_first");
+    await put(old, { requestsOn: false });
+    const replacing = await register("phone_second");
+    expect([await stored(old), (await read(replacing)).json()]).toMatchObject([false, { requestsOn: true }]);
+    expect((await read(old)).statusCode).toBe(401);
+  });
+
   it("can be changed while practice calls are not open to me, and the state says so", async () => {
     const [a, b] = await people(2);
     await run("INSERT INTO call_kind_restrictions (account_id, kind) VALUES ($1, 'practice')", a!.accountId);
