@@ -168,7 +168,9 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
       after = (await db.query(limits)).rows[0];
     });
     await vi.waitFor(async () => expect((await suite.pool.query(
-      "SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FROM calls%FOR UPDATE'")).rowCount).toBe(1));
+      // Only this suite's own connections (F-T-052-66): the view covers every suite of the shared database.
+      `SELECT 1 FROM pg_stat_activity WHERE application_name = current_setting('application_name')
+        AND wait_event_type = 'Lock' AND query LIKE '%FROM calls%FOR UPDATE'`)).rowCount).toBe(1));
     expect((await account(of.id)).status).toBe("active");
     await release();
     await closing;
@@ -179,6 +181,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
     ["5 s of a longer limit", "SELECT 1", 4_500, 8_000],
     ["no longer than a shorter lock_timeout", "SET LOCAL lock_timeout = '300ms'", 250, 2_000],
     ["no longer than a shorter statement_timeout", "SET LOCAL statement_timeout = '600ms'", 250, 2_000],
+    ["5 s where no limit is set", "SET LOCAL lock_timeout = 0; SET LOCAL statement_timeout = 0", 4_500, 8_000],
   ])("waits %s, then answers 503 with nothing stored", async (_, set, least, most) => {
     const of = await busy();
     await holdCall(of.call);
@@ -191,17 +194,100 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
       .toEqual(["active", 1, untouched, []]);
   });
 
-  it("refuses to wait under a lock budget that would outlast its own limit, and keeps a shorter one", async () => {
-    const of = await busy();
-    const under = (budget: number) => transactWithin(suite.pool, budget, async (db) => {
-      await lockAccountForStatus(db, of.id);
-      return close(db, Object.assign(() => undefined, { required: () => undefined }), of.id, waiting);
+  // F-T-052-64: whatever is left of the budget, and whether or not there is a call to wait for.
+  it.each([20_000, 5_400, 4_000, 600])("refuses at once to wait under a lock budget of %s ms", async (budget) => {
+    const { accountId } = await people.person();
+    await expect(transactWithin(suite.pool, budget, async (db) => {
+      await lockAccountForStatus(db, accountId);
+      return close(db, Object.assign(() => undefined, { required: () => undefined }), accountId, waiting);
+    })).rejects.toThrow("without a lock budget");
+    expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // F-T-052-62. A banned or lifted account, one with no end or a later one, and one closed meanwhile are left alone.
+  const over: Closing = { ...today, onlyIf: "suspension-over" };
+  const set = (id: string, status: string, until: string | null) => suite.pool.query(
+    "UPDATE accounts SET status = $2, suspended_until = now() + $3::interval WHERE id = $1", [id, status, until]);
+
+  it.each([
+    ["suspended, its end passed", "suspended", "-1 second", true],
+    ["suspended, its end to come", "suspended", "1 day", false],
+    ["suspended with no end", "suspended", null, false],
+    ["banned", "banned", null, false],
+    ["lifted", "active", null, false],
+  ])("at the end of a suspension, an account %s", async (_, status, until, closes) => {
+    const { accountId } = await people.person();
+    await set(accountId, status, until);
+    expect(await closed(accountId, over) !== undefined).toBe(closes);
+    expect((await account(accountId)).status).toBe(closes ? "closed" : status);
+    if (closes) expect(await closed(accountId, over)).toBeUndefined();
+  });
+
+  it("judges the end of a suspension by the clock in the closing statement", async () => {
+    const { accountId } = await people.person();
+    await set(accountId, "suspended", "0.3 seconds");
+    expect(await closed(accountId, over, (db) => db.query("SELECT pg_sleep(0.5)"))).toBeDefined();
+  });
+
+  it.each([["banned", "banned", null], ["prolonged", "suspended", "1 day"], ["closed", "active", null]])(
+    "leaves alone an account that is %s while the closing waits for its row", async (name, status, until) => {
+      const { accountId } = await people.person();
+      await set(accountId, "suspended", "-1 second");
+      const result = await people.whileHeld((db) => db.query(name === "closed"
+        ? `UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL, line_id = gen_random_uuid(),
+          suspended_until = NULL WHERE id = '${accountId}'`
+        : `UPDATE accounts SET status = '${status}', suspended_until = ${until ? "now() + interval '1 day'" : "NULL"}
+          WHERE id = '${accountId}'`), () => closed(accountId, over));
+      expect(result).toBeUndefined();
     });
-    await expect(under(20_000)).rejects.toThrow("without a lock budget");
-    expect(await states(of)).toEqual(untouched);
-    await holdCall(of.call);
-    await expect(under(600)).rejects.toMatchObject({ status: 503 });
-    expect((await account(of.id)).status).toBe("active");
+
+  // F-T-052-63: a row type may claim a column that its SELECT lacks.
+  it.each([undefined, null])("closes nothing for a profile_set of %s", async (missing) => {
+    for (const status of ["active", "suspended", "banned"]) {
+      const { accountId } = await people.person();
+      await set(accountId, status, null);
+      const onlyIf = { activeWithProfileSet: missing as unknown as boolean };
+      expect(await closed(accountId, { ...today, onlyIf })).toBeUndefined();
+      expect((await account(accountId)).status).toBe(status);
+    }
+  });
+
+  // F-T-052-65: five promises.
+  it("ends a ring that ran out during the wait as expired", async () => {
+    const of = await busy();
+    await suite.pool.query("UPDATE calls SET ring_expires_at = clock_timestamp() + interval '1 second' WHERE id = $1", [of.call]);
+    const release = await holdCall(of.call);
+    const closing = closed(of.id, waiting);
+    await vi.waitFor(async () => expect((await suite.pool.query(
+      "SELECT 1 FROM calls WHERE id = $1 AND ring_expires_at < clock_timestamp()", [of.call])).rowCount).toBe(1),
+    { timeout: 3_000 });
+    await release();
+    await closing;
+    expect((await states(of)).call).toBe("expired");
+  });
+
+  it("ends no request or call when no row matches", async () => {
+    const of = await busy();
+    expect(await closed(of.id, { ...today, onlyIf: { activeWithProfileSet: true } })).toBeUndefined();
+    expect([await states(of), sent]).toEqual([untouched, []]);
+  });
+
+  it("closes a banned account where any that is not closed is wanted", async () => {
+    const { accountId } = await people.person();
+    await set(accountId, "banned", null);
+    expect(await closed(accountId)).toBeDefined();
+    expect((await account(accountId)).status).toBe("closed");
+  });
+
+  it("passes on unchanged an error of the wait that is no timeout", async () => {
+    const { accountId } = await people.person();
+    const failure = Object.assign(new Error("serialization"), { code: "40001" });
+    await expect(change(suite.pool, async (db, deliver) => {
+      const failing = Object.create(db, { query: { value: (sql: string, args?: unknown[]) =>
+        sql.startsWith("SELECT * FROM calls") ? Promise.reject(failure) : db.query(sql, args) } }) as PoolClient;
+      await lockAccountForStatus(failing, accountId);
+      return close(failing, deliver, accountId, waiting);
+    })).rejects.toBe(failure);
   });
 
   // The act of the other person toward the account that is being closed, and the table its write is parked on.
