@@ -5,6 +5,7 @@
 import type { AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
+import { closeRow } from "../auth/close-account.js";
 import { dbNow, lockAccountForStatus, one, type AccountKey } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
@@ -127,13 +128,16 @@ export function ban(services: DecisionServices, staff: string, accountId: string
   });
 }
 
-// Nothing that ended comes back.
+// Nothing that ended comes back. An account that its person deleted while it was suspended or banned is closed instead of
+// made active: the suspension ends for the phone, and the deletion stays for good. The line says `lift` in both cases.
 export function lift(services: DecisionServices, staff: string, accountId: string): Promise<Decision> {
   return onAccount(services, {
     accountId,
     refuses: (status) => status === "active" ? "already" : undefined,
     write: async (db, key) => {
-      await setStatus(db, key, "active", null, null);
+      if (await one(db, "SELECT 1 FROM account_erasures WHERE account_id = $1", [key.accountId])) {
+        await closeRow(db, key, "not-closed");
+      } else await setStatus(db, key, "active", null, null);
       await writeStaffLog(db, { staff, action: "lift", accountId: key.accountId });
     },
   });

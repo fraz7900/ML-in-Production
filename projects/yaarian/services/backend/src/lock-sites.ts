@@ -664,13 +664,15 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("T-051 the code's row is taken before the account's insert", registration, registration.name));
     }
   }
-  // T-053 K2: a staff decision takes the account key through lockAccountForStatus, and no other key, lock helper or row lock.
-  const decisions = sources.get("staff/decide.ts");
-  if (decisions !== undefined) {
-    const code = stripComments(decisions);
+  // T-053 K2, T-052 E4: a staff decision and a deletion take the account key through lockAccountForStatus, and themselves no
+  // other key, lock helper or row lock (what they end is locked where it is ended).
+  for (const [file, rule] of [["staff/decide.ts", "T-053"], ["auth/delete-account.ts", "T-052"]] as const) {
+    const source = sources.get(file);
+    if (source === undefined) continue;
+    const code = stripComments(source);
     if (/\bpg_(?:try_)?advisory|\block(?!AccountForStatus\b|Living\b)[A-Z]\w*\s*\(/.test(code)
       || sqlStatements(code).some(({ text, start, end }) => /^LOCK\b/i.test(text) || rowLocks(text, start, end).length > 0)) {
-      out.push({ rule: "T-053 staff/decide.ts takes a lock besides the account key", file: "staff/decide.ts", line: 0, text: "staff/decide.ts" });
+      out.push({ rule: `${rule} ${file} takes a lock besides the account key`, file, line: 0, text: file });
     }
   }
   // T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing else: it runs the statements of

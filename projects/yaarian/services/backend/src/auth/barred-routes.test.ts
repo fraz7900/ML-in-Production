@@ -23,7 +23,7 @@ vi.mock("fastify", async (original) => {
 });
 
 const NO_SIGN_IN = ["GET /health", "GET /healthz", "GET /v1/catalog", "POST /v1/accounts"];
-const OPEN_TO_THE_BARRED = ["DELETE /v1/session", "GET /v1/account/status", "POST /v1/session/renew"];
+const OPEN_TO_THE_BARRED = ["DELETE /v1/account", "DELETE /v1/session","GET /v1/account/status", "POST /v1/session/renew"];
 const IDS: Record<string, string> = { callId: "call", accountId: "acct" };
 const path = (url: string) => url.replace(/:(\w+)/g, (_, name: string) => `${IDS[name] ?? (url.includes("talk") ? "treq"
   : url.includes("friend-requests") ? "freq" : "frnd")}_${"A".repeat(22)}`);
@@ -51,20 +51,23 @@ describe.skipIf(skipDbTests)("T-053 every route and a barred person (requires co
 
   it.each(["suspended", "banned"])("lets a %s person into renewal, sign-out and the own status, and nowhere else", async (status) => {
     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue(undefined);
-    const [who] = await s.users(1);
+    const [who, leaving] = await s.users(2);
     // Each app of the harness registers them again.
     const all = [...new Map(routes.map((route) => [`${route.method} ${route.url}`, route])).values()];
     const unsigned = await Promise.all(all.map(async (route) => ({ route, got: await ask(route) })));
     const signedIn = unsigned.filter(({ got }) => got[0] === 401).map(({ route }) => route);
     expect(unsigned.filter(({ got }) => got[0] !== 401).map(({ route }) => `${route.method} ${route.url}`).sort())
       .toEqual(NO_SIGN_IN);
-    await suite.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [who!.accountId, status]);
+    await suite.pool.query("UPDATE accounts SET status = $2 WHERE id = ANY($1)", [[who!.accountId, leaving!.accountId], status]);
     const open: string[] = [];
-    // Sign-out last: it ends the key that the others are asked with.
-    const inOrder = [...signedIn].sort((a, b) => Number(a.method === "DELETE") - Number(b.method === "DELETE"));
-    const answers = await Promise.all(inOrder.filter((route) => route.url !== "/v1/session").map(async (route) =>
+    // Sign-out and deletion last: each ends the key it is asked with, so the deletion has a person of its own.
+    const last = [["/v1/session", who], ["/v1/account", leaving]] as const;
+    const answers = await Promise.all(signedIn.filter((route) => !last.some(([url]) => route.url === url)).map(async (route) =>
       ({ route, got: await ask(route, who) })));
-    answers.push({ route: inOrder.at(-1)!, got: await ask(inOrder.at(-1)!, who) });
+    for (const [url, by] of last) {
+      const route = signedIn.find((one) => one.url === url)!;
+      answers.push({ route, got: await ask(route, by) });
+    }
     for (const { route, got } of answers) {
       if (got[0] !== 403 || got[1] !== "suspended") open.push(`${route.method} ${route.url}`);
     }

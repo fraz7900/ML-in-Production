@@ -75,19 +75,50 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const replies = [await people.send("GET", `/v1/talk-requests/${talk.id}`, viewer),
       await act("talk-requests", talk.id, talk.requester), await act("friend-requests", friend.id, friend.sender),
       await people.send("GET", "/v1/friend-requests", viewer), await people.send("GET", "/v1/talk-requests", viewer),
+      await people.send("GET", "/v1/friendships", viewer), await people.send("GET", `/v1/profiles/${gone.accountId}`, viewer),
       await askPractice(viewer, gone),
       await people.send("POST", "/v1/friend-requests", viewer, { to: gone.accountId, introPromptId: "new_here" })];
     return [friend.status, ...replies.map((reply) => [reply.statusCode, bareText(reply.body.replace(/freq_[\w-]+/g, "freq"))])];
   }
 
-  it.each(["the viewer asked", "the viewer was asked"])("looks to the other person as a block does: %s", async (direction) => {
-    const [[blockedView, blocker], [suspendedView, gone]] = [await two(), await two()];
-    for (const [viewer, other] of [[blockedView, blocker], [suspendedView, gone]] as const) {
-      await (direction === "the viewer asked" ? askBoth(viewer, other) : askBoth(other, viewer));
-    }
-    expect((await people.block(blocker, blockedView)).statusCode).toBe(204);
-    expect(await suspend(services, "s1", gone.accountId, RULES)).toEqual({ answer: "done" });
-    expect(await seen(suspendedView, gone)).toEqual(await seen(blockedView, blocker));
+  const leaves = {
+    "is suspended": async (gone: Person) => expect(await suspend(services, "s1", gone.accountId, RULES)).toEqual({ answer: "done" }),
+    // T-052 E4: the person deletes the account themselves.
+    "deletes": async (gone: Person) => expect((await people.send("DELETE", "/v1/account", gone)).statusCode).toBe(200),
+  };
+
+  it.each([["the viewer asked", "is suspended"], ["the viewer was asked", "is suspended"],
+    ["the viewer asked", "deletes"], ["the viewer was asked", "deletes"]] as const)(
+    "looks to the other person as a block does: %s, the other %s", async (direction, how) => {
+      const [[blockedView, blocker], [view, gone]] = [await two(), await two()];
+      for (const [viewer, other] of [[blockedView, blocker], [view, gone]] as const) {
+        await (direction === "the viewer asked" ? askBoth(viewer, other) : askBoth(other, viewer));
+      }
+      expect((await people.block(blocker, blockedView)).statusCode).toBe(204);
+      await leaves[how](gone);
+      expect(await seen(view, gone)).toEqual(await seen(blockedView, blocker));
+    });
+
+  // T-052 E4: the events too, for open requests and for the person in a ringing or running call.
+  it.each(["requests", "ringing", "accepted"] as const)("tells of a deletion as of a block: %s", async (what) => {
+    const pair = async (): Promise<[Person, Person]> => {
+      if (what !== "requests") {
+        const { caller, callee } = await people.friendCall(what);
+        return [callee, caller];
+      }
+      const [viewer, other] = await two();
+      await askBoth(viewer, other);
+      return [viewer, other];
+    };
+    const [[blockedView, blocker], [view, gone]] = [await pair(), await pair()];
+    const [blocked, deleted] = [await listen(blockedView, blocker), await listen(view, gone)];
+    await people.block(blocker, blockedView);
+    await leaves.deletes(gone);
+    await expect.poll(() => blocked.frames.length, { timeout: 5_000 }).toBeGreaterThan(what === "requests" ? 1 : 0);
+    await new Promise((resolve) => setTimeout(resolve, 300)); // nothing more comes
+    expect(deleted.frames.map((one) => one.frame)).toEqual(blocked.frames.map((one) => one.frame));
+    blocked.socket.terminate();
+    deleted.socket.terminate();
   });
 
   // The frames of `viewer`'s socket that tell of an end, without what differs from one pair to the next.
@@ -95,10 +126,11 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const frames: { at: number; frame: string }[] = [];
     const socket = await app.injectWS("/v1/events", { headers: { "sec-websocket-protocol": `yaarian.v1, ${viewer.sessionToken}` } });
     socket.on("message", (data: Buffer) => {
-      const body = JSON.parse(data.toString()) as { eventId: string; request?: { status: string } };
-      if (body.request?.status === "pending") return;
+      const body = JSON.parse(data.toString()) as { eventId: string; type: string; request?: { status: string } };
+      // Only what tells of an end: the event of a ring that is still being sent may arrive after the socket is open.
+      if (body.request?.status === "pending" || body.type === "call.ringing") return;
       frames.push({ at: Date.now(), frame: JSON.stringify({ ...body, eventId: undefined }).replaceAll(viewer.accountId, "VIEWER")
-        .replaceAll(other.accountId, "OTHER").replace(/(freq|treq)_[\w-]+/g, "$1")
+        .replaceAll(other.accountId, "OTHER").replace(/(freq|treq|call|fshp)_[\w-]+/g, "$1")
         .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time") });
     });
     return { frames, socket };

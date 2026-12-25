@@ -140,7 +140,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   it.each([
     ["registration that replaces", { heldCall: "skip", onlyIf: { activeWithProfileSet: false } }],
     ["recovery by email", { heldCall: "skip", onlyIf: { activeWithProfileSet: false } }],
-    ["deletion by the person", { heldCall: "wait", onlyIf: "not-closed" }],
+    // The deletion by the person waits within a budget: delete-account.test.ts.
     ["staff command", { heldCall: "wait", onlyIf: "not-closed" }],
     ["end of a suspension", { heldCall: "skip", onlyIf: "not-closed" }],
   ] as const)("%s: one act, the account and everything open ends", async (_, row) => {
@@ -253,6 +253,13 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
     await holdRows(accountId);
     await expect(transactWithin(suite.pool, budget, async (db) => close(db, unsent, await keyOf(db, accountId), waiting)))
       .rejects.toThrow("without a lock budget");
+    expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // T-052 E4: "within-budget" is the other way round.
+  it("refuses at once to close within a budget that is not there", async () => {
+    const { accountId } = await people.person();
+    await expect(closed(accountId, { ...today, heldCall: "within-budget" })).rejects.toThrow("needs a lock budget");
     expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
   });
 
