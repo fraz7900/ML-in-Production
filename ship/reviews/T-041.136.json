@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "a4797c88886ba8c3a14af3dac0a0dec19826fac9",
+  "base": "fecedcaa5b11ca384b85d1576cbd23e29cbde38a",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "efac73d1-6a93-4e0d-9c4f-d7e8c9cb178e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:45:29.978511+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P9a (fecedcaa..a4797c88), read and run at a4797c88. No BLOCKER, no MAJOR, 4 MINOR (F-T-041-2479 to 2482). Fix 2479 before P9b draws the card: a second request that arrives just before the tap moves the buttons, and a tap meant for \"Not now\" can become a yes. It is MINOR because the moment is very short, the card stays the same request, and Cancel follows; whoever reads \"never after a change under the finger\" to the letter may rate it higher. The tap itself is bound to the request it was drawn for and does nothing in the first second. 29 faults of my own: 19 noticed, 10 not; 8 of these are 2482, the other two change nothing that matters. Typecheck, lint and 64 suites (1103 tests) pass. Size: 419 lines added, a little over 400, as the builder said. Not verified: no phone and no real layout (heights computed by hand from the styles, a line of text taken as 17 high), no real screen reader, no largest type on a device, no full app run, no real server; the place in the layer is P9b's.",
+    "findings": [
+      {
+        "id": "F-T-041-2479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 67,
+        "title": "\"1 more request\" moves the answers down, and a tap meant for \"Not now\" becomes a yes",
+        "evidence": "[ordinary mistake] The line stands above the answers. When a second request arrives, both buttons move down by 25 (17 for the line, 8 for the gap). In my calculation \"Not now\" lies at 186 to 234; after the move \"Yes, start the call\" lies at 155 to 203, so a finger coming down at 198 says yes. The first second is not counted again, because the request is the same. The file's own words are that a tap meant for what lay there before is no yes. The line about another call (66) moves them in the same way. Fix: put both lines below the answers or keep their place free, or count the second again when one of them comes or goes (the test that keeps the second when only the count changes would then need to change).",
+        "test": "data/t041-s7-p9a-opus-r1/probes.test.ts (red); positions computed by hand, not measured on a phone",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2480",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 63,
+        "title": "Three things a screen reader never says",
+        "evidence": "[ordinary mistake] (a) \"Connecting\" is remembered by its words, so a second request from the same name is not said. (b) When the card comes back because I am in another call, the sentence that no yes is possible now is never said. (c) When one card follows another with the same words (two people without a name), `spoken` is the same string, and a hook that acts on a changed text says nothing. Also, line 14 says null for everything said before, but `spoken` stays filled as long as the view stays. All of it can still be reached by moving through the card. Fix: remember \"Connecting\" by its request, include the other-call sentence, and hand out a number with the text.",
+        "test": "data/t041-s7-p9a-opus-r1/probes.test.ts (3 cases, red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 86,
+        "title": "A finger held down while the card changes answers the next card",
+        "evidence": "[ordinary mistake] The buttons have no key, so React keeps the same button for the next request. React Native calls the handler of the moment the finger lifts: finger down on card A, card B comes, finger lifts more than a second later, and B is answered. A press that begins in the first second and ends after it counts too. Rare, since the finger must stay down for over a second. Fix: give the card `key={requestId}`, and note the request at press-in if the first second should count from there.",
+        "test": "data/t041-s7-p9a-opus-r1/probes.test.ts, the Pressability case (it passes and shows the behaviour: pressed is [\"B\"])",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2482",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 57,
+        "title": "Layout, look and the first card are not held by the tests",
+        "evidence": "[ordinary mistake] Tests only; the code is right today. Not noticed: the scrolling part no longer gives way or loses its style (then the answers can leave the 60 %), the answers stand side by side, large type is switched off, \"Yes\" looks like \"Not now\", a card already up at mounting is not said, a change between drawing and start is missed, `useSpoken` stands after a return. Fix: check these styles and the first card in the existing tests.",
+        "test": "data/t041-s7-p9a-opus-r1/faults.log: u-scroll-does-not-shrink, u-scroll-has-no-style, u-buttons-side-by-side, u-large-type-off, u-yes-looks-like-not-now, v-first-not-spoken, v-start-does-not-look, u-spoken-after-return",
+        "decision": null
+      }
+    ]
+  }
+}

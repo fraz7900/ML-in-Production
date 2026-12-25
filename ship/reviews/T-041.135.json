@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "fecedcaa5b11ca384b85d1576cbd23e29cbde38a",
+  "base": "429e3a63a2092d6bf5521ce5bd1c702bf48729e7",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "efac73d1-6a93-4e0d-9c4f-d7e8c9cb178e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:45:29.923976+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P7t (429e3a63..fecedcaa), read and run at a4797c88. No BLOCKER, no MAJOR, 2 MINOR (F-T-041-2471 and 2472). All 36 texts match the plan word for word, the user's three exactly. The texts for friends in errorText.ts are unchanged. Apart from the sentence the plan allows, no text tells one person something about the other. Names and languages are limited by the contract (at most 20 letters, digits or _; 2 or 3 letters), so strange or very long ones cannot arrive. 12 faults of my own: 4 noticed, 8 not (2471). Typecheck, lint and 64 suites (1103 tests) pass. Not verified: no full app run, no phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceTexts.ts",
+        "line": 1,
+        "title": "Eight wrong texts stay green",
+        "evidence": "[ordinary mistake] Tests only; the texts themselves are right today. Not noticed: three refusal words that get another word's text; two sentences that tell something about the other person but avoid the few forbidden words of the test; other words for the microphone and for the two minutes; and a changed text for friends (that last gap is older than this slice). Fix: one table with every sentence word for word. The case in my probes.test.ts can be taken as it is.",
+        "test": "data/t041-s7-p9a-opus-r1/faults.log: t-conflict-is-generic, t-open-request-is-conflict, t-failed-is-conflict, t-person-limit-tells-answers, t-not-available-tells, t-friend-text-changed, t-microphone-other-words, t-two-minutes-other-words",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceTexts.ts",
+        "line": 43,
+        "title": "Four texts are written a second time",
+        "evidence": "[ordinary mistake] END_CALL (line 43), CONNECTING_TEXT (110) and CALL_ENDED_TEXT (114) repeat what viewmodel/callUi.ts already writes for the call screen (lines 25, 73, 75), and nothing uses the new three yet. \"Someone\" also stands in viewmodel/peerLabel.ts:4. The plan wants no text written anywhere else. The words are the same today, so nothing is wrong on the screen. Fix: when the practice call screen is built, let both take them from one place.",
+        "test": "read; grep for the three names in apps/mobile/src",
+        "decision": null
+      }
+    ]
+  }
+}

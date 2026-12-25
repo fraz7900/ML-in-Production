@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "429e3a63a2092d6bf5521ce5bd1c702bf48729e7",
+  "base": "e99b82680532b79c3d2310cf3ba905b8e1ecd225",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "efac73d1-6a93-4e0d-9c4f-d7e8c9cb178e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:45:29.866500+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6c (e99b8268..429e3a63), read and run at a4797c88. No BLOCKER, no MAJOR, 3 MINOR (F-T-041-2461 to 2463; 2463 is older than this slice). All nine old points are closed: 2381, 2386, 2394, 2395, 2403, 2408, 2409, 2415, 2421. The change to today's code (2403) keeps the order of the listeners; the only thing now hidden is a listener's own error, and before it could stop the Block or the End. 3,000 strict random orders of both sides together: clean, 2415 holds. 3,000 random orders of the asked side: only 2461 shows. 15 faults of my own: 11 noticed, 4 not; 3 of these are 2462, the fourth changes nothing that can be seen. Typecheck, lint and 64 suites (1103 tests) pass. Not verified: no full app run, no phone, no real server. 2416 and 2417 stay open; they are not part of this slice.",
+    "findings": [
+      {
+        "id": "F-T-041-2461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 157,
+        "title": "An End that failed for good stays owed for the whole session, and sign-out sends it twice",
+        "evidence": "[ordinary mistake] Side effect of the fix for 2394. `end` puts the call back on `owed` after each failure without an answer or with a server error, also after the machine's third and last try. Nothing takes it off later: not `call.ended`, not time. At sign-out `finish` sends all of `owed`, and what fails there is back on `owed` and is sent again in the second round (line 274). So one call can get five Ends, two of them long after the server ended it, and an offline sign-out can wait for them up to the scope's 5 s. The comment says \"once more\"; plan section 10 leaves the call to the server after three tries. Harm is small: an End of an ended call changes nothing. Fix: forget the call at `call.ended` and once the machine has given up for good (or after the server's 30 s), and send in the second round only what was still on its way.",
+        "test": "data/t041-s7-p9a-opus-r1/ends.test.ts (2 cases, both red); also random1.test.ts, \"more than three Ends\": 8 of 3000 orders",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 157,
+        "title": "Three faults in the new code stay green",
+        "evidence": "[ordinary mistake] Tests only. No test notices when (a) `createShown.publish` in runtimeParts.ts tells its listeners without the protection of 2403, (b) an End that was refused with a 4xx is also put back on `owed`, (c) `finish` does not wait for the second round of Ends. Fix: one case for each.",
+        "test": "data/t041-s7-p9a-opus-r1/faults.log: c-shown-bare, c-owed-after-any-answer, c-second-round-not-awaited",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2463",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/ownState.ts",
+        "line": 32,
+        "title": "The own state still tells its listeners without protection, and a throw there breaks off the sign-out",
+        "evidence": "[ordinary mistake] 2403 protects the controller's and the runtimes' listeners, not this fourth list. When a listener throws as the own state goes to null at sign-out, `drain` breaks off and does not wait for the End of the asked side (measured: \"broken off\", End not finished). Nothing listens to the own state yet; P8 will. Fix: use `notify` here too, before P8.",
+        "test": "data/t041-s7-p9a-opus-r1/own.test.ts (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2381",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/runtimeParts.ts",
+        "line": 111,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Closed by the tests of 429e3a63.",
+        "test": "the slice's own tests",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2386",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 223,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Closed by five tests in 429e3a63.",
+        "test": "the slice's own tests",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2394",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 157,
+        "title": "Old point: closed, with the side effect F-T-041-2461",
+        "evidence": "[ordinary mistake] An End that had no answer just before sign-out, or was still on its way, goes out again and sign-out waits for it. The old probe is green.",
+        "test": "data/t041-s7-p9a-opus-r1/oldprobes1.test.ts, the case for 2394",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2395",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerJoiner.ts",
+        "line": 67,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Closed by four tests.",
+        "test": "the slice's own tests",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/notify.ts",
+        "line": 1,
+        "title": "Old point: closed",
+        "evidence": "[missing context] A listener that throws stops neither the Block nor the End, and the listeners after it are still told, in the same order as before. Four faults of mine against it are noticed; one more (c-shown-bare) is not, see F-T-041-2462. The own state has a list of its own that is not protected, see F-T-041-2463.",
+        "test": "data/t041-s7-p9a-opus-r1/faults.log: c-throw-passes, c-throw-stops-the-rest, c-emit-bare, c-block-bare",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2408",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/ownState.ts",
+        "line": 24,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] The newest good answer counts; an older one is dropped, and a failed newer read takes nothing away.",
+        "test": "data/t041-s7-p9a-opus-r1/faults.log: c-old-answer-wins, c-heard-not-kept (both noticed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2409",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceOwnAndName.test.ts",
+        "line": 1,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Closed by a case in another file: two words about one request while the profile is being read give one read.",
+        "test": "projects/yaarian/apps/mobile/__tests__/practiceMeeting.test.ts, \"reads one profile for two words about one request\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2415",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/meeting.ts",
+        "line": 37,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] While my own accepted request waits, no other card comes. Clean in 3,000 strict random orders with the real factory. Telling the two sides in the other order changes nothing that can be seen.",
+        "test": "data/t041-s7-p9a-opus-r1/random.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceMeeting.test.ts",
+        "line": 1,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] All eight holes named there have a test now.",
+        "test": "the slice's own tests",
+        "decision": null
+      }
+    ]
+  }
+}
