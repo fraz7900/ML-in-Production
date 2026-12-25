@@ -6315,3 +6315,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - The design of T-053 is read (kept locally); a fresh check runs before any slice. From its findings, in force at once: a suspended phone gets 401 today and the app then erases its key, so a suspension would cost the person the account for good. Until the repair (server and app) is on main, nobody suspends anybody, also not by SQL. A bar from practice calls is not affected.
 - It replaces the internal web route planned in `finish-on-ineligibility.md` section 1.4 (T-025, D-064): the running server already ends calls and closes sockets by itself when the status changes.
+
+## D-492 (2026-12-25, 01:20 EST): user, relayed by the operator session: four waiting jobs start now on two other seats, and go back later
+
+- The operator's question: "Do you want me to tell the orchestrator to start the four waiting jobs now on [the two seats of D-486]?" The user: "yes". Then, in the user's words: "and shift work to claude4 and claude5 when they're back".
+- So: the last practice review, the server packing (T-051 H1/H2), the app's suspended screen (T-053 S2a) and revision 2 of the deletion design (T-052) run on the two seats of D-486 until the others have room; then the rest and all new work go back there, handed over at a clean point. The stop rules stay (99 % for the two, 85 % for the others).
