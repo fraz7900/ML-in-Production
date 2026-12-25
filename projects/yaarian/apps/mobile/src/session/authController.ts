@@ -148,6 +148,8 @@ export class AuthController {
   private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
+  /** Whether the latest renewal gets an answer from our server: a new expiry or our 401. */
+  private renewalAnswered: Promise<boolean> = Promise.resolve(true);
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
@@ -320,12 +322,15 @@ export class AuthController {
 
   /**
    * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
-   * on the server (D-351). Asks our server now, also within the hour of the last success.
+   * on the server (D-351). Asks our server now, also within the hour of the last success; a renewal that is out
+   * already is the question. False: our server gave no answer, so it is worth asking again.
    */
-  renewNow(token: string): void {
-    if (this.token() !== token) return;
-    this.lastRenewAttempt = null;
+  renewNow(token: string): Promise<boolean> {
+    if (this.token() !== token) return Promise.resolve(true);
+    // Not while one is out: its success must still find its own attempt to hold for the hour.
+    if (this.renewAttempt === null) this.lastRenewAttempt = null;
     void this.maybeRenew(true);
+    return this.renewalAnswered;
   }
 
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
@@ -390,9 +395,13 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
+    let answered = false;
+    let tell!: (value: boolean) => void;
+    this.renewalAnswered = new Promise((resolve) => (tell = resolve));
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
       if (result === TIMEOUT) return;
+      answered = true;
       this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
@@ -419,9 +428,11 @@ export class AuthController {
       // captive portal, or one whose body never ends, is no useful answer. A dead session that lives on a little does
       // no harm; a live one that is erased is lost.
       if (isServerUnauthorized(failure)) {
+        answered = true;
         await this.sessionRejected(token);
       }
     } finally {
+      tell(answered);
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
         this.checkAgainLater();
