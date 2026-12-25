@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "c78c47bc2e8e028eb872ec4a17426e51a07d2bd8",
+  "base": "54abbd56758e77d96ae4673aebb5fae384eb9c5c",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "61039122-7705-417e-9ff1-d20b3681b774"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:04:13.251041+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 54abbd56..c78c47bc. Thresholds are inclusive 364–366 days, with a forced startup attempt and cooldown on success. The wording follows section 6. Four tests for the previously missed suspended screen cases landed in 3e94a3f9. Existing storage and error paths below can lose access independently of the new wording. No evidence that a released app wrote the hypothetical extra field or that a native write tears in the way modeled.",
+    "findings": [
+      {
+        "id": "F-T-048-421",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 189,
+        "title": "An unrecognised stored shape silently deletes even a usable token",
+        "evidence": "[missing context] SessionStore.load deletes on any strict parse failure. Adding ageAssurance to an otherwise valid disk object, or simulating a partial updateExpiry write followed by restart, yields no sign-in and no stored value, without a 401 or confirmation. The original four-field session and legacy singular ownerToken format are supported. Preserve unreadable data behind the storage warning and explicit give-up path.",
+        "test": "data/astra-a6/session.test.ts, 421 and 423",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-422",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 85,
+        "title": "An unreadable cleanup intent can erase a different valid session",
+        "evidence": "[missing context] On restart a malformed record is interpreted as erase any session. A truncated marker beside a valid session deletes it without checking the owner. A malformed record cannot establish intent for that particular session. Keep it inaccessible pending explicit cleanup instead of silently destroying the key.",
+        "test": "data/astra-a6/session.test.ts, 422",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-423",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 219,
+        "title": "Android can report a successful save when persistence failed",
+        "evidence": "[missing context] In the pinned Expo Android SecureStoreModule.kt:211, saveEncryptedItem returns SharedPreferences.commit() at 245, but the caller discards that boolean for non-null values. A false return with no exception looks like success to the app, which drops the warning. The installed library also returns null for some lost keystore entries. No real disk failure tested.",
+        "test": "Read expo-secure-store Android setItemImpl and saveEncryptedItem. data/astra-a6/phone.test.ts, 423 models a resolved write lost at restart.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-424",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 175,
+        "title": "A contradictory 401 body can be taken as a clear rejection",
+        "evidence": "[missing context] JSON.parse keeps the last error member. A 401 with two error members, internal followed by unauthorized, clears the key. Strict Zod validation only sees the latter. The normal backend serializer does not produce this, and an exact matching proxy response cannot be distinguished by shape alone.",
+        "test": "data/astra-a6/renew.test.ts, 424",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-425",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/accountTexts.ts",
+        "line": 23,
+        "title": "The one-year visibility warning omits continuing access by friends",
+        "evidence": "[missing context] Section 6 was followed exactly. The unconfirmed sign-out warning says other people may see the profile for up to a year. shownSql in backend db.ts also permits friends independently of any session expiry. Even the year for strangers depends on no further renewal. Clarify that the year concerns discovery and friends can keep seeing the profile. Setup may have no visible profile at all.",
+        "test": "Compare accountTexts.ts with db.ts shownSql, connectedSql and visibleProfileSql at f6128ce2.",
+        "decision": null
+      }
+    ]
+  }
+}

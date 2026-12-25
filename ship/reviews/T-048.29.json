@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "70485735aa854f3b854a9036d3dfa5f611d2c737",
+  "base": "b319dcf27d668a57b01032e43c87e7324e78a363",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "61039122-7705-417e-9ff1-d20b3681b774"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:04:13.462746+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. b319dcf2..70485735. A success from before revocation can consume the only check triggered by three later failures. Controlled React and timer run, no real load, device or service. See also the separate status gap on T-053.",
+    "findings": [
+      {
+        "id": "F-T-048-441",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 331,
+        "title": "A renewal sent before revocation can suppress the only check after three connection failures",
+        "evidence": "[ordinary mistake] D-351 and S5a point 4 call for a renewal after three failed connections so an idle phone finds a revoked sign-in. Hold a successful startup reply, revoke on the server, fail sockets at 0, 1 and 3 seconds, then release the old success. renewNow joins that earlier attempt. SignedInApp:156-159 now never resets its counter without a successful connection, which a revoked token cannot make. After 130 more refusals over 65 minutes the only renewal was the one before revocation, the phone still said signed in and kept the key. Queue one fresh check after any attempt that predates this failure streak, still single-flight.",
+        "test": "data/astra-a6/renew.test.ts, 441. From projects/yaarian/apps/mobile run timeout 180 ../../node_modules/.bin/jest --config ../../../../data/astra-a6/jest.config.js --runInBand data/astra-a6/renew.test.ts -t 441",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 156,
+        "title": "Clients with simultaneous failures retry renewal in lockstep",
+        "evidence": "[missing context] With a fresh year and immediate network failures the real socket timer made 2884 failed attempts and 961 forced renewals in 86401 seconds, first at 3, 31, 121 and 211 seconds. Recovery at 86401 gave a renewal at 86431. No random spread at the socket cap or the 16 second due retry. Equal start and failure times multiply these bursts by client count. Consider jitter, preserving the third-failure check and one in-flight request. No load limit claimed broken.",
+        "test": "data/astra-a6/renew.test.ts, 442, clock simulation of one client",
+        "decision": null
+      }
+    ]
+  }
+}

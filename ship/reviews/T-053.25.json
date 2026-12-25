@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "d1e6e04d54f811bb19a51cca01b7b593fd018749",
+  "base": "4a1b85ccff8c72806484118ba417013efc047c5f",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "61039122-7705-417e-9ff1-d20b3681b774"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:04:13.060728+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 4a1b85cc..d1e6e04d including the S9d changes. Two paths still start a fresh authenticated list read after suspension. The key stayed and the suspended screen remained visible. A separate offline gap can hide suspension. No new issue found in the report ordering or button changes. Probes on joined mobile sources with real React and controlled fetch, socket and storage. No device or server run.",
+    "findings": [
+      {
+        "id": "F-T-053-351",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+        "line": 85,
+        "title": "Old list callbacks send again after suspension",
+        "evidence": "[missing context] S2a brief point 3 and client-sync section 1 require the socket and lists to stop. suspend closes owned objects but leaves the pinned API usable by screen loaders. Accept a request, hold the success, receive another request's 403 and wait for the suspended screen. Releasing the success sends a fresh GET /v1/friendships from RequestsScreen.act via onFriendsChanged. Separately a queued block.applied delivered after close does the same via SignedInApp:139. RN WebSocket.js:240 still dispatches until native closure. Both are new sends, beyond the permitted status read. No data returned to the screen. Fence list reloads and socket callbacks by the generation at mount.",
+        "test": "data/astra-a6/session.test.ts, both 351 cases. Run from projects/yaarian/apps/mobile with timeout 180 ../../node_modules/.bin/jest --config ../../../../data/astra-a6/jest.config.js --runInBand data/astra-a6/session.test.ts -t 351",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-352",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 392,
+        "title": "A missed status read leaves a suspended account looking active even after renewal",
+        "evidence": "[missing context] Drop an open socket, lose its one status reply, suspend while disconnected and let REST recover. The server refuses upgrades before open but explicitly renews barred sessions. The renewal asks status only if already barred. At the join, twelve refused connections and one successful forced renewal left the friend list visible, with one status attempt total. Foreground alone also skips status. A further authenticated ordinary request can heal it. No 403 reached the client, so outside the explicit 403 trigger. Recheck after a successful renewal prompted by socket refusals.",
+        "test": "data/astra-a6/session.test.ts, 352 at the join with S5a4",
+        "decision": null
+      }
+    ]
+  }
+}

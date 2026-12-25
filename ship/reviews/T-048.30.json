@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "d913d17fd2319ae882a1d5814961dff6212918a2",
+  "base": "70485735aa854f3b854a9036d3dfa5f611d2c737",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "61039122-7705-417e-9ff1-d20b3681b774"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:04:13.536039+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 70485735..d913d17f. Joined React probes confirmed first-party conflict plus header asks, after two lost answers and a handle collision a different value asks anew, Back preserves the handle, and two roots do not share a yes. The earlier mutable form and conflicting taps are repaired by ec8b5a58. The backend at f6128ce2 owns the used decision and checks a specific current account in a transaction. A retry can replace an unused successor again by design. No real service, headers on a phone or invitation redemption tested.",
+    "findings": [
+      {
+        "id": "F-T-048-447",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 474,
+        "title": "Contradictory registration responses give definitive advice",
+        "evidence": "[ordinary mistake] The confirmation branch checks both status and code, but registerErrorText gets only the code. A 503 suspended says the phone cannot register, a 500 conflict says to change handle and a 400 rate_limited recommends waiting up to 30 days. No account is closed. These pairs are outside the normal server contract. Require matching statuses for the specific advice too.",
+        "test": "data/astra-a6/phone.test.ts, 447",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-448",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 456,
+        "title": "A registration that never settles disables Continue across screen rebuilds",
+        "evidence": "[missing context] With a valid confirmation and a fetch promise that neither resolves nor rejects, the shared controller stays busy for a simulated hour across a root replacement. The 401/403 body timer cannot help before headers. Two rejected attempts recover, but the app depends on native network timeouts for a silent connection. Add a bounded request with late-completion handling if this is to be guaranteed.",
+        "test": "data/astra-a6/phone.test.ts, 448",
+        "decision": null
+      }
+    ]
+  }
+}
