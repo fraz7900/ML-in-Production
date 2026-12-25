@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "ee828a18607b073c6a92107d3b7e36373d11e8ec",
+  "base": "5e8378fec4f720ae399f2435a5c902db0f31caff",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "59e49fb1-424d-4a46-aeae-9e0d4e68172d"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts"
+  ],
+  "written_at": "2026-12-25T17:35:33.240000+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H10 fix pass (5e8378fe..ee828a18, with the plain merge of 67f35029; its two contract files are the same as there), delta review. F-T-051-81 to 84 are fixed; no BLOCKER, no MAJOR, one new MINOR (112). In no order tried was a code gone without an account, or an account there with its code left: the first fails for its handle, dies, or runs out of its 5 s while the second waits; one phone with two codes; the same registration four times at once (six rounds); 24 phones with one code; a lost reply; a code withdrawn, taken away or prolonged during the wait. Checks: 44 files, 930 tests (auth, lock scans, config, reports, retention, migrations), access.test.ts, typecheck of the backend and lint of the changed files green. 12 faults of my own, each shown to have loaded: all 12 turn a test red. Not verified: no full server run; a crash of the whole database server in the middle of a commit; the database's files themselves (112 is shown through an older snapshot).",
+    "findings": [
+      {
+        "id": "F-T-051-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.ts",
+        "line": 35,
+        "title": "A code that runs out while its row is waited for still lets a phone in",
+        "evidence": "Two ordinary registrations, the first fails with 409 after the code's end: the second gets 403 and the code stays. The time put back into WHERE, or now() in its place, turns a test red.",
+        "test": "data/t053-k1-opus-r2/h10.probe.test.ts (A2, B)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/036_invitations.sql",
+        "line": 2,
+        "title": "The exact time of use leads from a code to its account",
+        "evidence": "The row of a used code is gone and used_at does not exist (D-502). What the deleted row itself still says is F-T-051-112.",
+        "test": "data/t053-k1-opus-r2/h10.probe.test.ts (R)",
+        "decision": "D-502"
+      },
+      {
+        "id": "F-T-051-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 630,
+        "title": "The scan does not see every way to take a code's row in another file",
+        "evidence": "All seven spellings of round 1 and the name put in from a constant are refused, the import of the file is not. It also refuses the word in a route or in an error text of another file, as the fix brief asked. A function name put together from pieces stays unseen.",
+        "test": "data/t053-k1-opus-r2/h10.probe.test.ts (L)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+        "line": 207,
+        "title": "Three promises that no test of the slice holds",
+        "evidence": "The same three faults of round 1, planted again on the new code, each turn a test red (time-of-the-start, long-code-said-otherwise, suspended-needs-a-code).",
+        "test": "data/t053-k1-opus-r2/h10.config.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 68,
+        "title": "'Nothing in the database leads from a code to an account' is not yet true of the deleted row",
+        "evidence": "[missing context] PostgreSQL keeps a deleted row until it is cleaned away, with the number of the transaction that deleted it, and that is the number of the transaction that made the account. Seen through a snapshot opened before the registration: xmax of the code's row found exactly the right account by its xmin, among seven registered one after the other. No ordinary query of a later connection shows it; it takes an older open snapshot, a superuser with a page reader, or a copy of the files. With few testers it can last: by default autovacuum starts at about 50 dead rows. It is the same kind of trace that README line 33 describes for the old plain ids. Proposal: say it in the README and the migration ('no query leads ...; the deleted row is in the files until VACUUM'), and either run VACUUM invitations now and then, or set autovacuum_vacuum_threshold = 0 and scale factor 0 on this small table in 036, which is on no server yet.",
+        "test": "data/t053-k1-opus-r2/h10.probe.test.ts (R)",
+        "decision": null
+      }
+    ]
+  }
+}

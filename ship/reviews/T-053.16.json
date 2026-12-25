@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "3fecd309c8841c383b3d4e090a1b8b227a05084a",
+  "base": "987ee4a79cd639bcf13c705784e47ce4adf5a7f1",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "59e49fb1-424d-4a46-aeae-9e0d4e68172d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T17:35:33.173280+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K1 fix pass (987ee4a7..3fecd309), delta review, round 2. All ten old points are fixed; no BLOCKER, no MAJOR, four new MINOR (226 to 229). No line can name an account and a report together: refused by the database for every action, also through COPY and in replica mode, and by the type. After retention the only trace of a report is its id in staff_log. Number and time come from the database for INSERT, several rows, MERGE, ON CONFLICT and COPY. A used-up or set-back sequence stops the decision together with its line. Checks: 45 files, 870 tests (staff, auth, lock scans, reports, retention, migrations), typecheck of the backend and lint of the changed files green. 22 faults of my own, each shown to have loaded: 18 turn a test red, 4 stay green (no-release does no harm; the other three are 229). Not verified: no full server run; F-T-053-206.test.ts of round 1 was not run as it stands, because its short ids no longer fit the table (its case is held by the slice's tests and by my COPY and retention probes); nothing tried with a role that does not own the tables, nor a real change of the system clock.",
+    "findings": [
+      {
+        "id": "F-T-053-206",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 33,
+        "title": "A line about an account may also name the report",
+        "evidence": "staff_log_ids_check refuses both ids for all actions, refused included; faults that open it for close_account, preserve and refused each turn a test red. COPY with both ids is refused in origin and in replica mode.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-207",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 44,
+        "title": "Time and number could be given by the writer",
+        "evidence": "15 lines with given or missing n and at, through COPY (both modes), five rows at once, ON CONFLICT and MERGE: 15 new numbers above the old ones, all timed now, never backwards.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-208",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 53,
+        "title": "The text did not say that the server owns the log",
+        "evidence": "Said in the migration, the README and the text; gaps too.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-209",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 87,
+        "title": "A report could not be closed before its opening time",
+        "evidence": "With the opening one hour ahead: closed, reopened, opened, closed again.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-210",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 47,
+        "title": "The error carried the whole report",
+        "evidence": "Nine kinds of failure: own keys are stack, message and name only; no word of the row in any of them, in cause, inspect with hidden properties, or JSON.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-211",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 27,
+        "title": "Free characters in the ids, a reason on any action",
+        "evidence": "Exactly 24 characters, which is what newOpaqueId makes and has made for every account and report in the source; a line break or a letter outside the alphabet is refused.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-212",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 43,
+        "title": "Without a transaction a decision could stay without its line",
+        "evidence": "The savepoint is refused outside a transaction and nothing has happened; without it a test turns red. What is left is F-T-053-227.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-213",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.test.ts",
+        "line": 141,
+        "title": "Eleven faults that no test noticed",
+        "evidence": "Read against the eleven: each has its test, the words from one list in the code. Three small new gaps are F-T-053-229.",
+        "test": "data/t053-k1-opus-r2/k1.faults.config.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-214",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 77,
+        "title": "The scan missed plain spellings",
+        "evidence": "All five named spellings are refused, also with a schema, ONLY, a star, four tables, a line break and inside DO. The rewriting opened F-T-053-226.",
+        "test": "data/t053-k1-opus-r2/scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-215",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 304,
+        "title": "The README did not mention result, note and log",
+        "evidence": "Described, with how long each stays and what an older server does.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-226",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 640,
+        "title": "The rewritten scan rule lets locks in the store through that round 1 refused",
+        "evidence": "[ordinary mistake] The search for pg_advisory in the whole file is gone, and a text is judged only if it BEGINS with an SQL word. Now passing in staff/store.ts, refused at 987ee4a7: UPDATE reports SET note = pg_advisory_xact_lock(1)::text WHERE id = $1; /* k */ SELECT pg_advisory_xact_lock($1); /* x */ UPDATE accounts SET status = status. Also passing, as before: UPDATE reports ... FROM accounts a WHERE id = $1, /* x */ TRUNCATE reports, UPDATE reports SET preserved = false WHERE id = $1. The other way round it now refuses plain words in that file that begin with do, set or call (an error text 'do not close twice'), and a read of a report without a lock; strict, and easy to go round. No such code exists. Proposal: keep the old pg_advisory search beside the new list, strip SQL comments first (stripSqlComments is there), refuse FROM in the UPDATE.",
+        "test": "data/t053-k1-opus-r2/scanold.probe.test.ts, scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 39,
+        "title": "'Nothing of this function can be committed' does not hold for a failure on the driver's side",
+        "evidence": "[missing context] The savepoint is set but never gone back to. If the line's INSERT fails in the client and not in the database (the driver's own time-out), the transaction is not aborted. With a client that began its transaction by hand, a caller that swallows the error and commits keeps the closed report without its line (seen). Through transact it cannot happen: after a time-out it throws the connection away (seen). Proposal: ROLLBACK TO SAVEPOINT staff_store in the catch, its own failure ignored; or say in the comment that callers use transact.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts, 'a client error between the change and its line'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 49,
+        "title": "One fixed word for every failure: staff cannot tell a note that is too long from a database that is down",
+        "evidence": "[missing context] A note of 501 characters, an empty note, a wrong staff name, a wrong outcome, an earlier error, a deadlock or a time-out all give staff_store_failed, and the SQLSTATE is lost, also for whoever looks for the cause. Nothing leaks. For the command that comes next: check staff, outcome and note before the first statement and answer with a word of its own; or keep the five characters of the SQLSTATE, which hold nothing of the row.",
+        "test": "data/t053-k1-opus-r2/k1log.probe.test.ts, 'the fixed error holds nothing of the row'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-229",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.test.ts",
+        "line": 196,
+        "title": "Three faults that the new tests do not notice",
+        "evidence": "[ordinary mistake] Each was loaded, and all tests stayed green: (1) the trigger keeps a number that is given if it is above zero (the test gives only -5), which is exactly the number taken in advance of 207; (2) a reason may stand on refused; (3) in the scan the end of a statement is not held, so more text may follow a permitted INSERT. A given n of 1,000,000, a refused line with a reason, and 'INSERT INTO staff_log (...) VALUES (...) ON CONFLICT ...' in the scan test close them.",
+        "test": "data/t053-k1-opus-r2/k1.faults.config.mjs (number-kept-if-above-zero, reason-on-refused, scan-end-open)",
+        "decision": null
+      }
+    ]
+  }
+}
