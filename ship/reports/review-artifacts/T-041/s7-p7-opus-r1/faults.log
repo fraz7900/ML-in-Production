@@ -1,0 +1,94 @@
+red   p7b none | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b card-silent | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b card-gone | Tests:       2 failed, 772 passed, 774 total | the layer › holds the waiting below the card, takes the whole place, and lets touches through without a screen ; Test suite failed to run
+red   p7b report-does-yes | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b wait-under-card-hidden | Tests:       2 failed, 772 passed, 774 total | the layer › is out of a screen reader's reach under a call's screen, and silent under it or under Connecting ; Test suite failed to run
+red   p7b touches-blocked | Tests:       2 failed, 772 passed, 774 total | the layer › holds the waiting below the card, takes the whole place, and lets touches through without a screen ; Test suite failed to run
+red   p7b ios-not-hidden-under-call | Tests:       2 failed, 772 passed, 774 total | the layer › is out of a screen reader's reach under a call's screen, and silent under it or under Connecting ; Test suite failed to run
+red   p7b back-not-again | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b back-lets-through | Tests:       4 failed, 770 passed, 774 total | the layer › Android's back button is Cancel or Close at sending, never Cancel it ; the layer › Android's back button is Cancel or Close at the ending, never Cancel it
+red   p7b wait-text-not-scroll | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b wait-ios-reachable | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b wait-android-reachable | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b wait-not-full | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b wait-see-through | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b conflict-without-text | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b limit-can-retry | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b close-is-cancelOpen | Tests:       2 failed, 772 passed, 774 total | what the screen says in each phase › each button does its own thing ; Test suite failed to run
+red   p7b full-forgets-connecting | Tests:       2 failed, 772 passed, 774 total | what lies under a practice screen › Connecting: not drawn but kept, out of reach, and the keyboard closes ; Test suite failed to run
+red   p7b under-forgets-answer | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b covered-context-off | Tests:       3 failed, 771 passed, 774 total | what lies under a practice screen › the waiting: not drawn but kept, out of reach, and the keyboard closes ; what lies under a practice screen › Connecting: not drawn but kept, out of reach, and the keyboard closes
+red   p7b app-hands-no-practice-to-chat | Tests:       2 failed, 772 passed, 774 total | the app puts the practice screens between what lies under and the call's screen, on the tabs and in a chat ; Test suite failed to run
+red   p7b layer-key-differs | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b practice-active-silent | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+red   p7b friend-connecting-silent | Tests:       1 failed, 773 passed, 774 total | Test suite failed to run ; discovery surface › keeps those words out of every product source file
+GREEN p7b none | Tests:       797 passed, 797 total
+GREEN p7b card-silent | Tests:       797 passed, 797 total
+GREEN p7b report-does-yes | Tests:       797 passed, 797 total
+GREEN p7b back-not-again | Tests:       797 passed, 797 total
+GREEN p7b wait-text-not-scroll | Tests:       797 passed, 797 total
+GREEN p7b wait-ios-reachable | Tests:       797 passed, 797 total
+GREEN p7b wait-android-reachable | Tests:       797 passed, 797 total
+GREEN p7b wait-not-full | Tests:       797 passed, 797 total
+GREEN p7b wait-see-through | Tests:       797 passed, 797 total
+GREEN p7b conflict-without-text | Tests:       797 passed, 797 total
+GREEN p7b limit-can-retry | Tests:       797 passed, 797 total
+GREEN p7b under-forgets-answer | Tests:       797 passed, 797 total
+GREEN p7b layer-key-differs | Tests:       797 passed, 797 total
+GREEN p7b practice-active-silent | Tests:       797 passed, 797 total
+GREEN p7b friend-connecting-silent | Tests:       797 passed, 797 total
+GREEN p8 none | 322 tests, 0 red
+red   p8 unknown-shows | 322 tests, 2 red | when the part is there is nothing while my state is unknown ; when the part is there is brought by the state when it becomes known
+red   p8 no-shared-shows | 322 tests, 4 red | when the part is there is nothing while we share no language ; when the part is there is nothing while my own profile is unknown
+red   p8 off-can-ask | 322 tests, 2 red | when the part is there says only why not with practice_off ; when the part is there says only why not with email_not_confirmed
+red   p8 first-language-chosen | 322 tests, 2 red | choosing and asking shows the sentences only once a language is chosen, and both are needed ; choosing and asking asks once, with the open profile's name, and then has nothing chosen
+red   p8 first-sentence-chosen | 322 tests, 3 red | choosing and asking shows the sentences only once a language is chosen, and both are needed ; choosing and asking chooses a single shared language by itself, also after asking
+red   p8 my-languages | 322 tests, 6 red | when the part is there is nothing while we share no language ; when the part is there is nothing while barred and no shared language
+GREEN p8 language-not-named-by-user | 322 tests, 0 red
+red   p8 twice | 322 tests, 2 red | choosing and asking asks once, with the open profile's name, and then has nothing chosen ; choosing and asking asks the phone's question first: nothing goes out without a yes, or after the profile was left
+red   p8 after-left | 322 tests, 1 red | choosing and asking asks the phone's question first: nothing goes out without a yes, or after the profile was left
+GREEN p8 busy-for-ever | 322 tests, 0 red
+red   p8 keeps-choice | 322 tests, 2 red | choosing and asking asks once, with the open profile's name, and then has nothing chosen ; choosing and asking chooses a single shared language by itself, also after asking
+GREEN p8 never-started | 322 tests, 0 red
+red   p8 ask-always-on | 322 tests, 2 red | choosing and asking shows the sentences only once a language is chosen, and both are needed ; choosing and asking asks once, with the open profile's name, and then has nothing chosen
+red   p8 part-without-key | 322 tests, 1 red | where it stands is on a profile under its account's key, below the friend request
+red   p8 not-passed-on | 322 tests, 1 red | where it stands comes through the list of found people
+red   p8 settings-line-gone | 322 tests, 1 red | where it stands has one line in Settings, and none while all is well or unknown
+red   p8 settings-ready-line | 322 tests, 7 red | choosing and asking shows the sentences only once a language is chosen, and both are needed ; choosing and asking asks once, with the open profile's name, and then has nothing chosen
+red   p8 off-hint-gone | 322 tests, 1 red | choosing and asking shows the sentences only once a language is chosen, and both are needed
+GREEN p8 no-radiogroup | 322 tests, 0 red
+GREEN p8 looks-not-chosen | 322 tests, 0 red
+red   p8 probe-ask | 9 tests, 1 red | OPEN: a tap that could not be taken says something
+GREEN p7a none | 332 tests, 0 red
+red   p7a banner-outside-chat | 332 tests, 1 red | the tabs lie under a call's screen (F-T-033-704) in a chat: the banner is inside
+red   p7a tabs-outside | 332 tests, 1 red | the tabs lie under a call's screen (F-T-033-704) on the tabs: the four tabs and the banner are inside
+GREEN p7a update-notice-gone | 332 tests, 0 red
+red   p7a android-says-too | 332 tests, 1 red | the call's screen says its status on iOS (F-T-041-784) says nothing by itself on Android, where the live region reads it
+red   p7a said-at-each-drawing | 332 tests, 2 red | the call's screen says its status on iOS (F-T-041-784) says each new status once, not at each drawing, and again for the next call ; the call's screen says its status on iOS (F-T-041-784) with a number, says each new number also with the same words, and nothing for no words
+red   p7a call-silent | 332 tests, 1 red | the call's screen says its status on iOS (F-T-041-784) says each new status once, not at each drawing, and again for the next call
+red   p7a spoken-interrupts | 332 tests, 1 red | the call's screen says its status on iOS (F-T-041-784) says each new status once, not at each drawing, and again for the next call
+red   p7a button-46 | 332 tests, 1 red | a button is at least 48 high
+GREEN p7a button-text-at-top | 332 tests, 0 red
+GREEN p7a status-not-live | 332 tests, 0 red
+red   p7a probe-today | 7 tests, 7 red | ios tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring ; ios the box for a failed Block can be reached on the tabs, in a chat and beside a ring ; ios a Block on the ring: what is said, and in which order ; android tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring ; android the box for a failed Block can be reached on the tabs, in a chat and beside a ring ; android a Block on the ring: what is said, and in which order ; OPEN: every button of the app is at least 48 high
+GREEN p7a update-notice-gone | Tests:       349 passed, 349 total
+GREEN p7a button-text-at-top | Tests:       349 passed, 349 total
+red   p7a status-not-live | Tests:       1 failed, 348 passed, 349 total | T-041 S4e: what the app says when the other person is not in the call › the status line is a live region, so a change is read out
+red   p7a update-notice-gone | Tests:       1 failed, 373 passed, 374 total | Test suite failed to run ; SignedInApp wires the socket status to the call refresh › the socket status is still shown (update_required notice) after the wiring change
+red   p7a none | Tests:       374 passed, 374 total | Test suite failed to run
+red   p7a update-notice-outside | Tests:       374 passed, 374 total | Test suite failed to run
+red   p7a button-text-at-top | Tests:       374 passed, 374 total | Test suite failed to run
+red   p7bmore none | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore card-silent | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore report-does-yes | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore back-not-again | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore wait-text-not-scroll | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore wait-ios-reachable | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore wait-android-reachable | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore wait-not-full | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore wait-see-through | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore conflict-without-text | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore limit-can-retry | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore layer-key-differs | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore practice-active-silent | 514 tests, 1 red | clientSync.acceptance.test.ts did not run
+red   p7bmore friend-connecting-silent | 514 tests, 1 red | clientSync.acceptance.test.ts did not run

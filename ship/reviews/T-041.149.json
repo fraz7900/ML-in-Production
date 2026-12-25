@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "87280c213b5cd1197b3f8aff274c1fb6d281200f",
+  "base": "59b6443f1c65097921d9eca6c541db79809eb5c6",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "9c332671-09c9-448d-90a7-a70694a4d836"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:55:20.721895+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-041 S7 P7b (with P9b) read and run at 87280c21 (diff 59b6443f..87280c21 without the merged 8194c503). No BLOCKER. One MAJOR: on Android a screen reader is told nothing of the asked person's side, neither the card nor 'Connecting to ...' nor any of its texts (F-T-041-2534, reproduced). Two MINOR. Right, by reading and by drawing the whole signed-in app with the real practice object and call controller, the switch on: every phase of the asker has its screen, text and buttons; the user's sentences are kept letter by letter; no countdown; nothing about the other person but the agreed 'may be busy' and 'may not see this right now'; the back button is Cancel or Close and never 'Cancel it', and is left alone under a call; a friend's ring lies over the waiting and the waiting comes back; text typed in a chat is still there afterwards; the box for a failed Block stays below and can be used; 'Report or block' does nothing yet, as the text says. The slice's tests and their neighbours: 797 of 797 at the head; typecheck and lint green. Faults of my own: 23, of which 9 noticed and 14 not; one of the 14 changes nothing (under-forgets-answer), the other 13 are in F-T-041-2536. Not verified: a phone, a real screen reader, how the screens look, whether scroll places survive display:none (read in React Native's source only), the largest type, the whole app suite.",
+    "findings": [
+      {
+        "id": "F-T-041-2534",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 57,
+        "title": "On Android a screen reader is told nothing of a card, of \"Connecting to ...\" or of the texts after a yes",
+        "evidence": "[ordinary mistake] The layer gives the card P7a's useSpoken, which speaks on iOS only and leaves Android to 'the text's own live region' (useSpoken.ts). PracticeCard.tsx has no accessibilityLiveRegion on any of its texts, and the layer adds none. Drawn as a whole app with the switch on, as Android: the card 'kite_runner asks for a practice call' is there, 'Connecting to kite_runner...' is there, 'This request is no longer open.' is there, and in each case no reachable live region and no announcement holds the words; the same three cases pass as iOS. The focus is not moved (by plan), so a person who uses TalkBack is not told of a request that is open for 60 seconds, nor that their yes came too late. It breaks the plan, section 4 ('Android reads a changed text through accessibilityLiveRegion', 'A card is announced once'), and the slice's text that the card speaks through useSpoken; the text's limits do not name it. Fix: polite live regions for the card's spoken text, 'Connecting' and the texts, best one node that is always there (as SafetyNotices does, so that Android reads the first text too), holding view.spoken; or announce on Android too where a screen has no live region, and never both. With a test for each of the three on Android.",
+        "test": "data/t041-s7-p7-opus-r1/layer.test.ts (the three cases 'OPEN' under '(android)'); run: node data/t041-s7-p7-opus-r1/run.mjs probe layer; output in layer.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2535",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 57,
+        "title": "Under a friend's call the asked person's texts are still spoken, and not said again when they are seen",
+        "evidence": "[ordinary mistake] PracticeWait gets covered={underCall || connecting}; the card gets nothing. Steps: a card, 'Yes, start the call', a friend rings while the yes is without an answer, 10 seconds pass. iOS then says 'The call could not be set up.' over the friend's ring; when the ring is over and the text is seen, nothing is said. The plan decided that under a friend's call a practice screen is silent, and the slice's text says so of 'the practice screens'. MINOR because it needs a ring inside those seconds. Fix: pass useSpoken a null text while underCall is true (a wrapper in the layer), so that it is said when it is seen; watch that a card that was already said is not said twice for the same number.",
+        "test": "data/t041-s7-p7-opus-r1/layer.test.ts ('OPEN: under a friend's ring ...'); output in layer.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2536",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p7b.test.ts",
+        "line": 107,
+        "title": "Thirteen faults in what the text promises pass all tests",
+        "evidence": "[ordinary mistake] 797 tests stay green with each of these: the card gets no useSpoken at all (silent on iOS too); 'Report or block' accepts the request; the back handler is not renewed when the top screen changes (back under Connecting would cancel the waiting); the waiting's words are not in a scrolling part (the test finds no scroll part and then counts no buttons in it); a waiting that is covered stays in reach, on iOS and on Android; the waiting does not fill the place, or has no background; 'conflict' shows the general text; the limit for one person offers 'Try again'; the layer has another key in a chat, so the card starts anew when a chat is opened; the call's screen says no status of a practice call at all; the call's screen does not say 'Connecting...' of a friend's call, which is today's app. The other test files that name a changed part (514 tests) do not notice them either; one of those files, clientSync.acceptance, cannot run in my copy. The code itself is right in all of them. Fix first: card speech, 'Report or block', the back button after a change of screen, a friend's 'Connecting...', and an expect that the scroll part is there; the rest as is cheap.",
+        "test": "data/t041-s7-p7-opus-r1/faults.mjs, sets p7b and p7bmore; results in faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

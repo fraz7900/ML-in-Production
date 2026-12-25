@@ -1,0 +1,51 @@
+ios tabs {"words":["Friends","sam","Your sign-in could not be saved.","Friends","Find friends","Requests","Settings"],"buttons":["sam","Friends","Find friends","Requests","Settings"],"live":[]}
+ios chat {"words":["Back","sam","Call settings for this friend aren't available yet. Voice calls are coming soon.","Message","Send","Report","Block","Your sign-in could not be saved."],"buttons":["Back","Send","Report","Block"],"live":[]}
+ios ring {"words":["sam","sam is calling you","Answering calls isn't available in this version yet.","Decline","Report","Block"],"buttons":["Decline","Report","Block"],"live":["sam is calling you"],"said":["sam is calling you [queue true]"]}
+ios ended {"words":["sam","The call was cancelled.","Close","Report","Block"],"buttons":["Close","Report","Block"],"live":["The call was cancelled."],"said":["sam is calling you [queue true]","The call was cancelled. [queue true]"]}
+ios block box [1,1,1]
+ios ring buttons ["Decline","Report","Block"]
+ios after Block {"words":["sam","This call can't continue.","Close"],"buttons":["Close"],"live":["This call can't continue."],"said":["sam is calling you [queue true]","This call can't continue. [queue true]"],"asked":["block [{\"accountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}]"]}
+android tabs {"words":["Friends","sam","Your sign-in could not be saved.","Friends","Find friends","Requests","Settings"],"buttons":["sam","Friends","Find friends","Requests","Settings"],"live":[]}
+android chat {"words":["Back","sam","Call settings for this friend aren't available yet. Voice calls are coming soon.","Message","Send","Report","Block","Your sign-in could not be saved."],"buttons":["Back","Send","Report","Block"],"live":[]}
+android ring {"words":["sam","sam is calling you","Answering calls isn't available in this version yet.","Decline","Report","Block"],"buttons":["Decline","Report","Block"],"live":["sam is calling you"],"said":[]}
+android ended {"words":["sam","The call was cancelled.","Close","Report","Block"],"buttons":["Close","Report","Block"],"live":["The call was cancelled."],"said":[]}
+android block box [1,1,1]
+android ring buttons ["Decline","Report","Block"]
+android after Block {"words":["sam","This call can't continue.","Close"],"buttons":["Close"],"live":["This call can't continue."],"said":[],"asked":["block [{\"accountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}]"]}
+lower than 48 or no minimum {"friends":["sam"],"Find friends":["music","ur","en"],"Requests":[],"Settings":[],"found":["music","ur","en","sanaur · music"]}
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/probe-today/__tests__/today.test.ts
+  ● OPEN: every button of the app is at least 48 high
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+    - Array []
+    + Array [
+    +   "sam",
+    +   "music",
+    +   "ur",
+    +   "en",
+    +   "music",
+    +   "ur",
+    +   "en",
+    +   "sanaur · music",
+    + ]
+
+      124 |   low.found = t.low();
+      125 |   show("lower than 48 or no minimum", low);
+    > 126 |   expect(Object.values(low).flat()).toEqual([]);
+          |                                     ^
+      127 | });
+      128 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/probe-today/__tests__/today.test.ts:126:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        1.229 s, estimated 7 s
+Ran all test suites.

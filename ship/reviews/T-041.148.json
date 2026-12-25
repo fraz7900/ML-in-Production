@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "59b6443f1c65097921d9eca6c541db79809eb5c6",
+  "base": "84e4263d3b349051b2b3a3c3a07f007e4d9e1a23",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "9c332671-09c9-448d-90a7-a70694a4d836"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:55:20.588050+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P7a read and run at 59b6443f (diff 84e4263d..59b6443f). No BLOCKER, no MAJOR, two MINOR. Right, by reading and by drawing today's whole signed-in app on both platforms with every switch as it is: tabs, banner and chat are there in the old order; under a friend's ring the tabs, the banner and the chat are out of a screen reader's reach and come back when the call's screen is closed; text typed in a chat is still there after a ring; nothing is built anew; the ring's status and its end are announced once on iOS and stand in one live region on Android, never both; the box for a failed Block can be used on the tabs, in a chat and beside a ring; Report and Block are on the ring, and a Block there goes out and ends it. The slice's tests and their neighbours: 374 of 374 that could run in my copy (one file outside the slice cannot run there, also without a fault); typecheck and lint green. Faults of my own: 11, of which 9 noticed and 2 not (F-T-041-2527). Not verified: a phone, a real screen reader, how the taller buttons look, a real keyboard, sign-in and registration drawn whole (only their shared Button by reading), an answered friend's call (answering is off in this version), the order of the call's status and a failed Block's warning (named as a limit in the slice's text), the whole app suite.",
+    "findings": [
+      {
+        "id": "F-T-041-2526",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 80,
+        "title": "\"Every button is at least 48 high\" is not true of the chips and of the rows of people",
+        "evidence": "[ordinary mistake] Only kit's Button got minHeight 48. Drawn as today's app, these have role button or can be pressed and have no minimum: every Chip (languages and interests in Find friends; by reading also the friend request's sentences, the reasons of a report and the choices at profile setup; paddingVertical 6, so about 31 high), a friend's row in Friends (paddingVertical 10) and a found person's row (paddingVertical 8). The plan (section 10, decision 5) and the slice's text say every button of the app. MINOR: they were so before, and nothing that worked is lost; no height was measured on a phone. Fix: minHeight 48 with centred content for Chip and the two rows, and a test over the drawn app and not over Button alone; or say in the text and the plan that chips and rows are left out.",
+        "test": "data/t041-s7-p7-opus-r1/today.test.ts ('OPEN: every button of the app is at least 48 high'); run: node data/t041-s7-p7-opus-r1/run.mjs probe today; output in today.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2527",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p7a.test.ts",
+        "line": 1,
+        "title": "No test holds that the update notice lies inside Underneath",
+        "evidence": "[ordinary mistake] P7a moves 'Please update Yaarian to keep receiving live updates.' into Underneath, so that it is out of reach under a call. With that line put back below Underneath every test stays green; that the notice is shown at all is held (callRefreshWiring). The same goes for a button's text that is no longer centred in its new height. The code is right. Fix: in the test that finds the four tabs and the banner inside, also give the socket the state update_required and expect the notice there.",
+        "test": "data/t041-s7-p7-opus-r1/faults.mjs, set p7a (update-notice-outside, button-text-at-top); results in faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

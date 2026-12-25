@@ -1,0 +1,1740 @@
+FAIL settings-ready-line ../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+      Array [
+        "Practice call",
+    -   "Urdu",
+    -   "English",
+    -   "They get this sentence and your handle.",
+    -   "Ask for a practice call",
+    +   "Practice calls are on.",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:107:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:119:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › keeps the choice when nothing was taken
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:143:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 5
+    Received length: 0
+    Received array:  []
+
+      151 |     const t = part("ready", { ...PROFILE, languages: ["ur"] });
+      152 |     const pressables = t.tree().filter(({ props }) => typeof props.onPress === "function");
+    > 153 |     expect(pressables).toHaveLength(5);
+          |                        ^
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+      156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:153:24)
+
+  ● choosing and asking › never says anything about whether the person can be reached
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:161:7)
+
+  ● where it stands › has one line in Settings, and none while all is well or unknown
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "Practice calls are on.",
+    +   ],
+        Array [],
+        Array [
+          "Practice calls are not available to you right now.",
+        ],
+      ]
+
+      202 |       return strings(mount.render());
+      203 |     };
+    > 204 |     expect([line("ready"), line(null), line("practice_off")]).toEqual([[], [], [texts.PRACTICE_OFF_TEXT]]);
+          |                                                               ^
+      205 |     const { own } = doorOf("email_not_confirmed").door;
+      206 |     const settings = elements(mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render());
+      207 |     expect(settings.find(({ type }) => type === PracticeStateLine)!.props.own).toBe(own);
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:204:63)
+
+FAIL off-hint-gone ../../../../data/t041-s7-p7-opus-r1/copies/p8-off-hint-gone/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "Practice call",
+        "Urdu",
+        "English",
+    -   "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-hint-gone/__tests__/practiceAsk.test.ts:96:23)
+
+FAIL settings-line-gone ../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-line-gone/__tests__/practiceAsk.test.ts
+  ● where it stands › has one line in Settings, and none while all is well or unknown
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      205 |     const { own } = doorOf("email_not_confirmed").door;
+      206 |     const settings = elements(mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render());
+    > 207 |     expect(settings.find(({ type }) => type === PracticeStateLine)!.props.own).toBe(own);
+          |                                                                   ^
+      208 |   });
+      209 |
+      210 |   it("with the switch off there is no door: no request goes out and no text exists", async () => {
+
+      at Object.<anonymous> (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-line-gone/__tests__/practiceAsk.test.ts:207:67)
+
+FAIL ask-always-on ../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+       95 |     const t = part("ready");
+       96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+    >  97 |     expect(t.askButton().props.disabled).toBe(true);
+          |                                          ^
+       98 |     t.choose("Urdu");
+       99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+      100 |     expect(t.askButton().props.disabled).toBe(true);
+
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts:97:42)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+    -   true,
+    +   undefined,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL keeps-choice ../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 5
+
+      Array [
+    -   Array [],
+    -   true,
+    +   Array [
+    +     "English",
+    +     "I am a beginner in English. Would you practise with me?",
+    +   ],
+    +   false,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Urdu",
+    +   "Would you like to practise speaking Urdu together?",
+      ]
+
+      120 |     t.press("button", texts.ASK_BUTTON);
+      121 |     await settle();
+    > 122 |     expect(t.checked()).toEqual(["Urdu"]);
+          |                         ^
+      123 |   });
+      124 |
+      125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts:122:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL part-without-key ../../../../data/t041-s7-p7-opus-r1/copies/p8-part-without-key/__tests__/practiceAsk.test.ts
+  ● where it stands › is on a profile under its account's key, below the friend request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Array [
+    -   "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   null,
+        Object {
+          "door": Object {
+            "ask": [Function mockConstructor],
+            "own": Object {
+              "get": [Function get],
+
+      178 |     const tree = profileScreen(door);
+      179 |     const at = tree.findIndex(({ type }) => type === PracticePart);
+    > 180 |     expect([tree[at]!.key, tree[at]!.props]).toEqual([FRIEND, { door, profile: PROFILE, own: OWN }]);
+          |                                              ^
+      181 |     expect(tree.findIndex(({ props }) => props.label === "Send friend request")).toBeLessThan(at);
+      182 |   });
+      183 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-part-without-key/__tests__/practiceAsk.test.ts:180:46)
+
+FAIL not-passed-on ../../../../data/t041-s7-p7-opus-r1/copies/p8-not-passed-on/__tests__/practiceAsk.test.ts
+  ● where it stands › comes through the list of found people
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  -  4
+    + Received  + 19
+
+      Object {
+        "props": Object {
+    -     "practice": Object {
+    -       "ask": [Function mockConstructor],
+    +     "api": Object {
+    +       "discover": [Function discover],
+    +     },
+    +     "onBack": [Function onBack],
+    +     "outbox": null,
+          "own": Object {
+    -         "get": [Function get],
+    -         "subscribe": [Function subscribe],
+    +       "interests": Array [],
+    +       "languages": Array [
+    +         "en",
+    +         "ur",
+    +         "pa",
+    +       ],
+          },
+    +     "profile": Object {
+    +       "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "handle": "sana",
+    +       "interests": Array [],
+    +       "languages": Array [
+    +         "ur",
+    +         "en",
+    +       ],
+          },
+        },
+        "type": [Function ProfileScreen],
+      }
+
+      193 |     return settle().then(() => {
+      194 |       (tree().find(({ props }) => props.accessibilityRole === "button" && strings(props.children).includes("sana"))!.props.onPress as () => void)();
+    > 195 |       expect(tree()[0]).toMatchObject({ type: ProfileScreen, props: { practice: door } });
+          |                         ^
+      196 |     });
+      197 |   });
+      198 |
+
+      at toMatchObject (../../../../data/t041-s7-p7-opus-r1/copies/p8-not-passed-on/__tests__/practiceAsk.test.ts:195:25)
+
+FAIL after-left ../../../../data/t041-s7-p7-opus-r1/copies/p8-after-left/__tests__/practiceAsk.test.ts
+  ● choosing and asking › asks the phone's question first: nothing goes out without a yes, or after the profile was left
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      135 |     leave();
+      136 |     allow(true);
+    > 137 |     await expect(first).resolves.toBe(false);
+          |                                  ^
+      138 |     expect(ask).not.toHaveBeenCalled();
+      139 |   });
+      140 |
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-after-left/__tests__/practiceAsk.test.ts:137:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL my-languages ../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while we share no language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="Punjabi" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while barred and no shared language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><Text>Practice calls are not available to you right now.</Text></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › has the languages both have, in theirs' order
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    +   "en",
+        "ur",
+    -   "en",
+    +   "pa",
+      ]
+
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+    > 80 |     expect(sharedLanguages(OWN as never, { languages: ["fr", "ur", "en"] } as never)).toEqual(["ur", "en"]);
+         |                                                                                       ^
+      81 |   });
+      82 |
+      83 |   it("is brought by the state when it becomes known", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:80:87)
+
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+        "Practice call",
+    +   "English",
+        "Urdu",
+    -   "English",
+    +   "Punjabi",
+        "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:119:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 5
+    Received length: 4
+    Received array:  [{"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>English</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>Urdu</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>Punjabi</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "button", "accessibilityState": {"disabled": true}, "children": <Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text>, "disabled": true, "onPress": [Function onPress], "style": [{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}]
+
+      151 |     const t = part("ready", { ...PROFILE, languages: ["ur"] });
+      152 |     const pressables = t.tree().filter(({ props }) => typeof props.onPress === "function");
+    > 153 |     expect(pressables).toHaveLength(5);
+          |                        ^
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+      156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:153:24)
+
+FAIL first-sentence-chosen ../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |     t.choose("Urdu");
+       99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+    > 100 |     expect(t.askButton().props.disabled).toBe(true);
+          |                                          ^
+      101 |     t.choose("Do you have a few minutes to practise Urdu?");
+      102 |     expect([t.askButton().props.disabled, t.checked()]).toEqual([false, ["Urdu", "Do you have a few minutes to practise Urdu?"]]);
+      103 |   });
+
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:100:42)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Urdu",
+    +   "Do you have a few minutes to practise Urdu?",
+      ]
+
+      120 |     t.press("button", texts.ASK_BUTTON);
+      121 |     await settle();
+    > 122 |     expect(t.checked()).toEqual(["Urdu"]);
+          |                         ^
+      123 |   });
+      124 |
+      125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:122:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "disabled": true,
+    +   "disabled": false,
+      }
+
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+    > 156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+          |                                                    ^
+      157 |   });
+      158 |
+      159 |   it("never says anything about whether the person can be reached", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:156:52)
+
+FAIL no-shared-shows ../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while we share no language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}} /><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while my own profile is unknown
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}} /><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while barred and no shared language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><Text>Practice calls are not available to you right now.</Text></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● choosing and asking › is not shown in the states of askPart that have no languages
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Object {
+    -   "kind": "none",
+    +   "chosen": null,
+    +   "kind": "ask",
+    +   "languages": Array [],
+    +   "sentences": Array [],
+      }
+
+      164 |
+      165 |   it("is not shown in the states of askPart that have no languages", () => {
+    > 166 |     expect(askPart("ready", [], { language: "ur", promptId: null })).toEqual({ kind: "none" });
+          |                                                                      ^
+      167 |   });
+      168 | });
+      169 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:166:70)
+
+FAIL first-language-chosen ../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 3
+
+      Array [
+        "Practice call",
+        "Urdu",
+        "English",
+    +   "Would you like to practise speaking Urdu together?",
+    +   "I am a beginner in Urdu. Would you practise with me?",
+    +   "Do you have a few minutes to practise Urdu?",
+        "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "Urdu",
+    +   ],
+        true,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL off-can-ask ../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts
+  ● when the part is there › says only why not with practice_off
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Array [
+        "Practice call",
+    -   "Practice calls are not available to you right now.",
+    +   "Urdu",
+    +   "English",
+    +   "They get this sentence and your handle.",
+    +   "Ask for a practice call",
+      ]
+
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+      75 |     "says only why not with %s", (state, sentence) => {
+    > 76 |       expect(part(state).texts()).toEqual([texts.PART_TITLE, sentence]);
+         |                                   ^
+      77 |     });
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+
+      at toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts:76:35)
+
+  ● when the part is there › says only why not with email_not_confirmed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Array [
+        "Practice call",
+    -   "Confirm your email to ask for practice calls and to be asked.",
+    +   "Urdu",
+    +   "English",
+    +   "They get this sentence and your handle.",
+    +   "Ask for a practice call",
+      ]
+
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+      75 |     "says only why not with %s", (state, sentence) => {
+    > 76 |       expect(part(state).texts()).toEqual([texts.PART_TITLE, sentence]);
+         |                                   ^
+      77 |     });
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+
+      at toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts:76:35)
+
+FAIL unknown-shows ../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while my state is unknown
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is brought by the state when it becomes known
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      85 |     const door: PracticeDoor = { ask: jest.fn(), own: { get: () => state, subscribe: () => () => undefined } };
+      86 |     const mount = mountShimmed(PracticePart, { door, profile: PROFILE as never, own: OWN as never });
+    > 87 |     expect(mount.render()).toBeNull();
+         |                            ^
+      88 |     state = "ready";
+      89 |     expect(strings(mount.render())).toContain(texts.PART_TITLE);
+      90 |   });
+
+      at Object.toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts:87:28)
+
+FAIL twice ../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts (5.386 s)
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 8
+
+    @@ -5,6 +5,14 @@
+            "name": "sana",
+            "promptId": "practice_beginner",
+            "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        ],
+    +   Array [
+    +     Object {
+    +       "language": "en",
+    +       "name": "sana",
+    +       "promptId": "practice_beginner",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +   ],
+      ]
+
+      111 |     tap();
+      112 |     await settle();
+    > 113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+          |                              ^
+      114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+      115 |   });
+      116 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:113:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › asks the phone's question first: nothing goes out without a yes, or after the profile was left
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          123 |   });
+          124 |
+        > 125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+              |   ^
+          126 |     const choice = { to: FRIEND, name: "sana", language: "ur", promptId: "practice_short" } as never;
+          127 |     const ask = jest.fn(() => true);
+          128 |     await expect(createAsking({ ask }, () => Promise.resolve(false)).tap(choice)).resolves.toBe(false);
+
+          at it (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:125:3)
+          at Object.describe (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:93:1)
+
+FAIL probe-ask ../../../../data/t041-s7-p7-opus-r1/copies/p8-probe-ask/__tests__/ask.test.ts (7.878 s)
+  ● OPEN: a tap that could not be taken says something
+
+    expect(received).not.toEqual(expected) // deep equality
+
+    Expected: not ["none", ["Back", "sana", "ur · en · music", "Choose an intro", "Hi! I'd like to connect", "Salaam! Nice to meet you", "I'm new here and happy to make a friend", "Want to chat about culture and everyday life?", "Up for a voice chat once we're friends?", "Want to practise ur together?", …]]
+
+      118 |   await t.press("Ask for a practice call");
+      119 |   expect(t.posts()).toEqual([]);
+    > 120 |   expect([t.practice.snapshot().phase, t.words()]).not.toEqual(["none", before]);
+          |                                                        ^
+      121 | });
+      122 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-probe-ask/__tests__/ask.test.ts:120:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+      Array [
+        "Practice call",
+    -   "Urdu",
+    -   "English",
+    -   "They get this sentence and your handle.",
+    -   "Ask for a practice call",
+    +   "Practice calls are on.",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:107:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:119:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › keeps the choice when nothing was taken
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:143:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 5
+    Received length: 0
+    Received array:  []
+
+      151 |     const t = part("ready", { ...PROFILE, languages: ["ur"] });
+      152 |     const pressables = t.tree().filter(({ props }) => typeof props.onPress === "function");
+    > 153 |     expect(pressables).toHaveLength(5);
+          |                        ^
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+      156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:153:24)
+
+  ● choosing and asking › never says anything about whether the person can be reached
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:161:7)
+
+  ● where it stands › has one line in Settings, and none while all is well or unknown
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "Practice calls are on.",
+    +   ],
+        Array [],
+        Array [
+          "Practice calls are not available to you right now.",
+        ],
+      ]
+
+      202 |       return strings(mount.render());
+      203 |     };
+    > 204 |     expect([line("ready"), line(null), line("practice_off")]).toEqual([[], [], [texts.PRACTICE_OFF_TEXT]]);
+          |                                                               ^
+      205 |     const { own } = doorOf("email_not_confirmed").door;
+      206 |     const settings = elements(mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render());
+      207 |     expect(settings.find(({ type }) => type === PracticeStateLine)!.props.own).toBe(own);
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-ready-line/__tests__/practiceAsk.test.ts:204:63)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-off-hint-gone/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "Practice call",
+        "Urdu",
+        "English",
+    -   "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-hint-gone/__tests__/practiceAsk.test.ts:96:23)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-line-gone/__tests__/practiceAsk.test.ts
+  ● where it stands › has one line in Settings, and none while all is well or unknown
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      205 |     const { own } = doorOf("email_not_confirmed").door;
+      206 |     const settings = elements(mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render());
+    > 207 |     expect(settings.find(({ type }) => type === PracticeStateLine)!.props.own).toBe(own);
+          |                                                                   ^
+      208 |   });
+      209 |
+      210 |   it("with the switch off there is no door: no request goes out and no text exists", async () => {
+
+      at Object.<anonymous> (../../../../data/t041-s7-p7-opus-r1/copies/p8-settings-line-gone/__tests__/practiceAsk.test.ts:207:67)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+       95 |     const t = part("ready");
+       96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+    >  97 |     expect(t.askButton().props.disabled).toBe(true);
+          |                                          ^
+       98 |     t.choose("Urdu");
+       99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+      100 |     expect(t.askButton().props.disabled).toBe(true);
+
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts:97:42)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+    -   true,
+    +   undefined,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-ask-always-on/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 5
+
+      Array [
+    -   Array [],
+    -   true,
+    +   Array [
+    +     "English",
+    +     "I am a beginner in English. Would you practise with me?",
+    +   ],
+    +   false,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Urdu",
+    +   "Would you like to practise speaking Urdu together?",
+      ]
+
+      120 |     t.press("button", texts.ASK_BUTTON);
+      121 |     await settle();
+    > 122 |     expect(t.checked()).toEqual(["Urdu"]);
+          |                         ^
+      123 |   });
+      124 |
+      125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-keeps-choice/__tests__/practiceAsk.test.ts:122:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-part-without-key/__tests__/practiceAsk.test.ts
+  ● where it stands › is on a profile under its account's key, below the friend request
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Array [
+    -   "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   null,
+        Object {
+          "door": Object {
+            "ask": [Function mockConstructor],
+            "own": Object {
+              "get": [Function get],
+
+      178 |     const tree = profileScreen(door);
+      179 |     const at = tree.findIndex(({ type }) => type === PracticePart);
+    > 180 |     expect([tree[at]!.key, tree[at]!.props]).toEqual([FRIEND, { door, profile: PROFILE, own: OWN }]);
+          |                                              ^
+      181 |     expect(tree.findIndex(({ props }) => props.label === "Send friend request")).toBeLessThan(at);
+      182 |   });
+      183 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-part-without-key/__tests__/practiceAsk.test.ts:180:46)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-not-passed-on/__tests__/practiceAsk.test.ts
+  ● where it stands › comes through the list of found people
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  -  4
+    + Received  + 19
+
+      Object {
+        "props": Object {
+    -     "practice": Object {
+    -       "ask": [Function mockConstructor],
+    +     "api": Object {
+    +       "discover": [Function discover],
+    +     },
+    +     "onBack": [Function onBack],
+    +     "outbox": null,
+          "own": Object {
+    -         "get": [Function get],
+    -         "subscribe": [Function subscribe],
+    +       "interests": Array [],
+    +       "languages": Array [
+    +         "en",
+    +         "ur",
+    +         "pa",
+    +       ],
+          },
+    +     "profile": Object {
+    +       "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "handle": "sana",
+    +       "interests": Array [],
+    +       "languages": Array [
+    +         "ur",
+    +         "en",
+    +       ],
+          },
+        },
+        "type": [Function ProfileScreen],
+      }
+
+      193 |     return settle().then(() => {
+      194 |       (tree().find(({ props }) => props.accessibilityRole === "button" && strings(props.children).includes("sana"))!.props.onPress as () => void)();
+    > 195 |       expect(tree()[0]).toMatchObject({ type: ProfileScreen, props: { practice: door } });
+          |                         ^
+      196 |     });
+      197 |   });
+      198 |
+
+      at toMatchObject (../../../../data/t041-s7-p7-opus-r1/copies/p8-not-passed-on/__tests__/practiceAsk.test.ts:195:25)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-after-left/__tests__/practiceAsk.test.ts
+  ● choosing and asking › asks the phone's question first: nothing goes out without a yes, or after the profile was left
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      135 |     leave();
+      136 |     allow(true);
+    > 137 |     await expect(first).resolves.toBe(false);
+          |                                  ^
+      138 |     expect(ask).not.toHaveBeenCalled();
+      139 |   });
+      140 |
+
+      at Object.toBe (../../node_modules/expect/build/index.js:2140:20)
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-after-left/__tests__/practiceAsk.test.ts:137:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while we share no language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="Punjabi" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while barred and no shared language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><Text>Practice calls are not available to you right now.</Text></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › has the languages both have, in theirs' order
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    +   "en",
+        "ur",
+    -   "en",
+    +   "pa",
+      ]
+
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+    > 80 |     expect(sharedLanguages(OWN as never, { languages: ["fr", "ur", "en"] } as never)).toEqual(["ur", "en"]);
+         |                                                                                       ^
+      81 |   });
+      82 |
+      83 |   it("is brought by the state when it becomes known", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:80:87)
+
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+        "Practice call",
+    +   "English",
+        "Urdu",
+    -   "English",
+    +   "Punjabi",
+        "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      53 |   const pressable = (role: string, label: string) =>
+      54 |     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
+    > 55 |   const press = (role: string, label: string) => (pressable(role, label)!.props.onPress as () => void)();
+         |                                                                         ^
+      56 |   const choose = (label: string) => press("radio", label);
+      57 |   const askButton = () => pressable("button", texts.ASK_BUTTON)!;
+      58 |   const checked = () =>
+
+      at press (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:55:73)
+      at Object.press [as choose] (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:56:37)
+      at Object.choose (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:119:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 5
+    Received length: 4
+    Received array:  [{"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>English</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>Urdu</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "radio", "accessibilityState": {"checked": false}, "children": <Text>Punjabi</Text>, "onPress": [Function onPress], "style": [{"borderColor": "#c8ced3", "borderRadius": 16, "borderWidth": 1, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 12, "paddingVertical": 6}, false]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}, {"key": null, "props": {"accessibilityRole": "button", "accessibilityState": {"disabled": true}, "children": <Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text>, "disabled": true, "onPress": [Function onPress], "style": [{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}, "type": {"$$typeof": Symbol(react.memo), "compare": null, "type": [Function Pressable]}}]
+
+      151 |     const t = part("ready", { ...PROFILE, languages: ["ur"] });
+      152 |     const pressables = t.tree().filter(({ props }) => typeof props.onPress === "function");
+    > 153 |     expect(pressables).toHaveLength(5);
+          |                        ^
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+      156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p7-opus-r1/copies/p8-my-languages/__tests__/practiceAsk.test.ts:153:24)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |     t.choose("Urdu");
+       99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+    > 100 |     expect(t.askButton().props.disabled).toBe(true);
+          |                                          ^
+      101 |     t.choose("Do you have a few minutes to practise Urdu?");
+      102 |     expect([t.askButton().props.disabled, t.checked()]).toEqual([false, ["Urdu", "Do you have a few minutes to practise Urdu?"]]);
+      103 |   });
+
+      at Object.toBe (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:100:42)
+
+  ● choosing and asking › chooses a single shared language by itself, also after asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Urdu",
+    +   "Do you have a few minutes to practise Urdu?",
+      ]
+
+      120 |     t.press("button", texts.ASK_BUTTON);
+      121 |     await settle();
+    > 122 |     expect(t.checked()).toEqual(["Urdu"]);
+          |                         ^
+      123 |   });
+      124 |
+      125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:122:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › is read out as choices with their state, everything at least 48 high
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "disabled": true,
+    +   "disabled": false,
+      }
+
+      154 |     for (const { props } of pressables) expect((props.style as { minHeight?: number }[])[0]!.minHeight).toBeGreaterThanOrEqual(48);
+      155 |     expect(t.tree().filter(({ props }) => props.accessibilityRole === "radio")).toHaveLength(4);
+    > 156 |     expect(t.askButton().props.accessibilityState).toEqual({ disabled: true });
+          |                                                    ^
+      157 |   });
+      158 |
+      159 |   it("never says anything about whether the person can be reached", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-sentence-chosen/__tests__/practiceAsk.test.ts:156:52)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while we share no language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}} /><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while my own profile is unknown
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}} /><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is nothing while barred and no shared language
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><Text>Practice calls are not available to you right now.</Text></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● choosing and asking › is not shown in the states of askPart that have no languages
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Object {
+    -   "kind": "none",
+    +   "chosen": null,
+    +   "kind": "ask",
+    +   "languages": Array [],
+    +   "sentences": Array [],
+      }
+
+      164 |
+      165 |   it("is not shown in the states of askPart that have no languages", () => {
+    > 166 |     expect(askPart("ready", [], { language: "ur", promptId: null })).toEqual({ kind: "none" });
+          |                                                                      ^
+      167 |   });
+      168 | });
+      169 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-no-shared-shows/__tests__/practiceAsk.test.ts:166:70)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts
+  ● choosing and asking › shows the sentences only once a language is chosen, and both are needed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 3
+
+      Array [
+        "Practice call",
+        "Urdu",
+        "English",
+    +   "Would you like to practise speaking Urdu together?",
+    +   "I am a beginner in Urdu. Would you practise with me?",
+    +   "Do you have a few minutes to practise Urdu?",
+        "They get this sentence and your handle.",
+        "Ask for a practice call",
+      ]
+
+      94 |   it("shows the sentences only once a language is chosen, and both are needed", () => {
+      95 |     const t = part("ready");
+    > 96 |     expect(t.texts()).toEqual([texts.PART_TITLE, "Urdu", "English", texts.PART_HINT, texts.ASK_BUTTON]);
+         |                       ^
+      97 |     expect(t.askButton().props.disabled).toBe(true);
+      98 |     t.choose("Urdu");
+      99 |     expect(t.texts()).toContain("Do you have a few minutes to practise Urdu?");
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts:96:23)
+
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "Urdu",
+    +   ],
+        true,
+      ]
+
+      112 |     await settle();
+      113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+    > 114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+          |                                                         ^
+      115 |   });
+      116 |
+      117 |   it("chooses a single shared language by itself, also after asking", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-first-language-chosen/__tests__/practiceAsk.test.ts:114:57)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts
+  ● when the part is there › says only why not with practice_off
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Array [
+        "Practice call",
+    -   "Practice calls are not available to you right now.",
+    +   "Urdu",
+    +   "English",
+    +   "They get this sentence and your handle.",
+    +   "Ask for a practice call",
+      ]
+
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+      75 |     "says only why not with %s", (state, sentence) => {
+    > 76 |       expect(part(state).texts()).toEqual([texts.PART_TITLE, sentence]);
+         |                                   ^
+      77 |     });
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+
+      at toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts:76:35)
+
+  ● when the part is there › says only why not with email_not_confirmed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+      Array [
+        "Practice call",
+    -   "Confirm your email to ask for practice calls and to be asked.",
+    +   "Urdu",
+    +   "English",
+    +   "They get this sentence and your handle.",
+    +   "Ask for a practice call",
+      ]
+
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+      75 |     "says only why not with %s", (state, sentence) => {
+    > 76 |       expect(part(state).texts()).toEqual([texts.PART_TITLE, sentence]);
+         |                                   ^
+      77 |     });
+      78 |
+      79 |   it("has the languages both have, in theirs' order", () => {
+
+      at toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-off-can-ask/__tests__/practiceAsk.test.ts:76:35)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts
+  ● when the part is there › is nothing while my state is unknown
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      69 |     ["barred and no shared language", "practice_off", { ...PROFILE, languages: ["fr"] }, OWN],
+      70 |   ] as const)("is nothing while %s", (_, state, profile, own) => {
+    > 71 |     expect(part(state, profile as typeof PROFILE, own as typeof OWN | null).mount.render()).toBeNull();
+         |                                                                                             ^
+      72 |   });
+      73 |
+      74 |   it.each([["practice_off", texts.PRACTICE_OFF_TEXT], ["email_not_confirmed", texts.EMAIL_NOT_CONFIRMED_TEXT]] as const)(
+
+      at toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts:71:93)
+
+  ● when the part is there › is brought by the state when it becomes known
+
+    expect(received).toBeNull()
+
+    Received: <View style={{"gap": 8}}><Text accessibilityRole="header" style={{"fontWeight": "600"}}>Practice call</Text><React.Fragment><View accessibilityRole="radiogroup" style={{"flexDirection": "row", "flexWrap": "wrap", "gap": 8}}><ChoiceButton label="Urdu" onPress={[Function onPress]} selected={false} /><ChoiceButton label="English" onPress={[Function onPress]} selected={false} /></View><View accessibilityRole="radiogroup" style={{"gap": 8}} /><Text>They get this sentence and your handle.</Text><Memo(Pressable) accessibilityRole="button" accessibilityState={{"disabled": true}} disabled={true} onPress={[Function onPress]} style={[{"alignItems": "center", "backgroundColor": "#0b6e4f", "borderRadius": 10, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 16, "paddingVertical": 12}, {"opacity": 0.4}]}><Text style={{"color": "#fff", "fontWeight": "600"}}>Ask for a practice call</Text></Memo(Pressable)></React.Fragment></View>
+
+      85 |     const door: PracticeDoor = { ask: jest.fn(), own: { get: () => state, subscribe: () => () => undefined } };
+      86 |     const mount = mountShimmed(PracticePart, { door, profile: PROFILE as never, own: OWN as never });
+    > 87 |     expect(mount.render()).toBeNull();
+         |                            ^
+      88 |     state = "ready";
+      89 |     expect(strings(mount.render())).toContain(texts.PART_TITLE);
+      90 |   });
+
+      at Object.toBeNull (../../../../data/t041-s7-p7-opus-r1/copies/p8-unknown-shows/__tests__/practiceAsk.test.ts:87:28)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts (5.386 s)
+  ● choosing and asking › asks once, with the open profile's name, and then has nothing chosen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 8
+
+    @@ -5,6 +5,14 @@
+            "name": "sana",
+            "promptId": "practice_beginner",
+            "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        ],
+    +   Array [
+    +     Object {
+    +       "language": "en",
+    +       "name": "sana",
+    +       "promptId": "practice_beginner",
+    +       "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     },
+    +   ],
+      ]
+
+      111 |     tap();
+      112 |     await settle();
+    > 113 |     expect(t.ask.mock.calls).toEqual([[{ to: FRIEND, name: "sana", language: "en", promptId: "practice_beginner" }]]);
+          |                              ^
+      114 |     expect([t.checked(), t.askButton().props.disabled]).toEqual([[], true]);
+      115 |   });
+      116 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:113:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● choosing and asking › asks the phone's question first: nothing goes out without a yes, or after the profile was left
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          123 |   });
+          124 |
+        > 125 |   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
+              |   ^
+          126 |     const choice = { to: FRIEND, name: "sana", language: "ur", promptId: "practice_short" } as never;
+          127 |     const ask = jest.fn(() => true);
+          128 |     await expect(createAsking({ ask }, () => Promise.resolve(false)).tap(choice)).resolves.toBe(false);
+
+          at it (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:125:3)
+          at Object.describe (../../../../data/t041-s7-p7-opus-r1/copies/p8-twice/__tests__/practiceAsk.test.ts:93:1)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p8-probe-ask/__tests__/ask.test.ts (7.878 s)
+  ● OPEN: a tap that could not be taken says something
+
+    expect(received).not.toEqual(expected) // deep equality
+
+    Expected: not ["none", ["Back", "sana", "ur · en · music", "Choose an intro", "Hi! I'd like to connect", "Salaam! Nice to meet you", "I'm new here and happy to make a friend", "Want to chat about culture and everyday life?", "Up for a voice chat once we're friends?", "Want to practise ur together?", …]]
+
+      118 |   await t.press("Ask for a practice call");
+      119 |   expect(t.posts()).toEqual([]);
+    > 120 |   expect([t.practice.snapshot().phase, t.words()]).not.toEqual(["none", before]);
+          |                                                        ^
+      121 | });
+      122 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p8-probe-ask/__tests__/ask.test.ts:120:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 16 failed, 468 passed, 484 total
+Tests:       38 failed, 6733 passed, 6771 total
+Snapshots:   0 total
+Time:        76.923 s
+Ran all test suites in 22 projects.
+Test results written to: ../../../../data/t041-s7-p7-opus-r1/batch-p8.result.json

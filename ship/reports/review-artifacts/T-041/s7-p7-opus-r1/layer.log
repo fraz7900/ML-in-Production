@@ -1,0 +1,92 @@
+["Sending your request…","Waiting for sam. They may not see this right now. You can cancel at any time.","sam is calling you","The call was cancelled.","Waiting for sam. They may not see this right now. You can cancel at any time.","No practice call this time. sam may be busy."]
+{"under":["kite_runner asks for a practice call.","Connecting to kite_runner…","sam is calling you","The call could not be set up."],"after":["The call was cancelled."]}
+["sam"]
+{"words":["Waiting for sam. They may not see this right now. You can cancel at any time.","Cancel","kite_runner asks for a practice call","Do you have a few minutes to practise Urdu?","Report or block","Yes, start the call","Not now"],"buttons":["Cancel","Report or block","Yes, start the call","Not now"],"live":["Waiting for sam. They may not see this right now. You can cancel at any time."]}
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/probe-layer/__tests__/layer.test.ts (9.182 s)
+  ● a screen reader hears the asked person's side (android) › OPEN: a card that arrives
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "kite_runner asks for a practice call"
+    Received string:    ""
+
+      169 |     await t.publish({ type: "talk.request.received", request: CARD });
+      170 |     expect(words(reachable(t.tree()))).toContain("kite_runner asks for a practice call");
+    > 171 |     expect(heard(t).join(" ")).toContain("kite_runner asks for a practice call");
+          |                                ^
+      172 |   });
+      173 |   it(`${mark}Connecting after the yes`, async () => {
+      174 |     const t = await app(platform);
+
+      at Object.toContain (../../../../data/t041-s7-p7-opus-r1/copies/probe-layer/__tests__/layer.test.ts:171:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a screen reader hears the asked person's side (android) › OPEN: Connecting after the yes
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Connecting to kite_runner…"
+    Received string:    ""
+
+      178 |     await t.press("Yes, start the call");
+      179 |     expect(words(reachable(t.tree()))).toContain("Connecting to kite_runner…");
+    > 180 |     expect(heard(t).join(" ")).toContain("Connecting to kite_runner…");
+          |                                ^
+      181 |   });
+      182 |   it(`${mark}a yes that came too late`, async () => {
+      183 |     const t = await app(platform);
+
+      at Object.toContain (../../../../data/t041-s7-p7-opus-r1/copies/probe-layer/__tests__/layer.test.ts:180:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a screen reader hears the asked person's side (android) › OPEN: a yes that came too late
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "This request is no longer open."
+    Received string:    ""
+
+      188 |     await t.press("Yes, start the call");
+      189 |     expect(words(reachable(t.tree()))).toContain("This request is no longer open.");
+    > 190 |     expect(heard(t).join(" ")).toContain("This request is no longer open.");
+          |                                ^
+      191 |   });
+      192 | });
+      193 |
+
+      at Object.toContain (../../../../data/t041-s7-p7-opus-r1/copies/probe-layer/__tests__/layer.test.ts:190:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● OPEN: under a friend's ring the asked person's text is not said, but when it is seen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   false,
+        true,
+    +   false,
+      ]
+
+      208 |   expect(words(reachable(t.tree()))).toContain("The call could not be set up.");
+      209 |   process.stdout.write(`${JSON.stringify({ under, after: said.slice(under.length) })}\n`);
+    > 210 |   expect([under.includes("The call could not be set up."), said.slice(under.length).includes("The call could not be set up.")]).toEqual([false, true]);
+          |                                                                                                                                 ^
+      211 | });
+      212 |
+      213 | it("everything that can be pressed on the practice screens is 48 high", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/probe-layer/__tests__/layer.test.ts:210:129)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 8 passed, 12 total
+Snapshots:   0 total
+Time:        9.467 s
+Ran all test suites.

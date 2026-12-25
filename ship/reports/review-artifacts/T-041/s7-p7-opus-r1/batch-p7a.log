@@ -1,0 +1,940 @@
+FAIL button-46 ../../../../data/t041-s7-p7-opus-r1/copies/p7a-button-46/__tests__/t041-s7-p7a.test.ts
+  ● a button is at least 48 high
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "minHeight": 48,
+    +   "minHeight": 46,
+      }
+
+      151 | it("a button is at least 48 high", () => {
+      152 |   const drawn = Button({ label: "Back", kind: "link", onPress: jest.fn() }) as React.ReactElement<{ style: unknown }>;
+    > 153 |   expect(StyleSheet.flatten(drawn.props.style as never)).toMatchObject({ minHeight: 48 });
+          |                                                          ^
+      154 | });
+      155 |
+
+      at Object.toMatchObject (../../../../data/t041-s7-p7-opus-r1/copies/p7a-button-46/__tests__/t041-s7-p7a.test.ts:153:58)
+
+FAIL spoken-interrupts ../../../../data/t041-s7-p7-opus-r1/copies/p7a-spoken-interrupts/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "sam is calling you",
+          Object {
+    -       "queue": true,
+    +       "queue": false,
+          },
+        ],
+      ]
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-spoken-interrupts/__tests__/t041-s7-p7a.test.ts:112:33)
+
+FAIL call-silent ../../../../data/t041-s7-p7-opus-r1/copies/p7a-call-silent/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "sam is calling you",
+    -     Object {
+    -       "queue": true,
+    -     },
+    -   ],
+    - ]
+    + Array []
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-call-silent/__tests__/t041-s7-p7a.test.ts:112:33)
+
+FAIL said-at-each-drawing ../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "sam is calling you",
+    -     Object {
+    -       "queue": true,
+    -     },
+    -   ],
+    - ]
+    + Array []
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts:112:33)
+
+  ● the call's screen says its status on iOS (F-T-041-784) › with a number, says each new number also with the same words, and nothing for no words
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "Waiting.",
+    - ]
+    + Array []
+
+      134 |       return t.spoken.mock.calls.map((said) => said[0]);
+      135 |     };
+    > 136 |     expect(draw({})).toEqual(["Waiting."]);
+          |                      ^
+      137 |     expect(draw({})).toEqual(["Waiting."]);
+      138 |     expect(draw({ text: "Other words." })).toEqual(["Waiting."]); // the same number is the same saying
+      139 |     expect(draw({ text: "Waiting.", number: 2 })).toEqual(["Waiting.", "Waiting."]);
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts:136:22)
+
+FAIL android-says-too ../../../../data/t041-s7-p7-opus-r1/copies/p7a-android-says-too/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says nothing by itself on Android, where the live region reads it
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "sam is calling you", {"queue": true}
+
+      145 |     t.ring();
+      146 |     t.draw();
+    > 147 |     expect(t.spoken).not.toHaveBeenCalled();
+          |                          ^
+      148 |   });
+      149 | });
+      150 |
+
+      at Object.toHaveBeenCalled (../../../../data/t041-s7-p7-opus-r1/copies/p7a-android-says-too/__tests__/t041-s7-p7a.test.ts:147:26)
+
+FAIL tabs-outside ../../../../data/t041-s7-p7-opus-r1/copies/p7a-tabs-outside/__tests__/t041-s7-p7a.test.ts
+  ● the tabs lie under a call's screen (F-T-033-704) › on the tabs: the four tabs and the banner are inside
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+      Object {
+        "inside": Array [
+    -     "Friends",
+    -     "Find friends",
+    -     "Requests",
+    -     "Settings",
+          "not saved",
+        ],
+    -   "outside": 0,
+    +   "outside": 4,
+      }
+
+      67 |
+      68 |   it("on the tabs: the four tabs and the banner are inside", () => {
+    > 69 |     expect(outsideAndInside(app().render())).toEqual({ inside: ["Friends", "Find friends", "Requests", "Settings", "not saved"], outside: 0 });
+         |                                              ^
+      70 |   });
+      71 |
+      72 |   it("in a chat: the banner is inside", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-tabs-outside/__tests__/t041-s7-p7a.test.ts:69:46)
+
+FAIL banner-outside-chat ../../../../data/t041-s7-p7-opus-r1/copies/p7a-banner-outside-chat/__tests__/t041-s7-p7a.test.ts
+  ● the tabs lie under a call's screen (F-T-033-704) › in a chat: the banner is inside
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 2
+
+      Object {
+    -   "inside": Array [
+    -     "not saved",
+    -   ],
+    -   "outside": 0,
+    +   "inside": Array [],
+    +   "outside": 1,
+      }
+
+      74 |     const friends = elements(mounted.render()).find((element) => element.type === FriendsScreen)!;
+      75 |     (friends.props.onOpen as (friendship: typeof sam) => void)(sam);
+    > 76 |     expect(outsideAndInside(mounted.render())).toEqual({ inside: ["not saved"], outside: 0 });
+         |                                                ^
+      77 |   });
+      78 | });
+      79 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-banner-outside-chat/__tests__/t041-s7-p7a.test.ts:76:48)
+
+FAIL probe-today ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts (6.471 s)
+  ● ios › tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:64:2)
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● ios › the box for a failed Block can be reached on the tabs, in a chat and beside a ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:94:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● ios › a Block on the ring: what is said, and in which order
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:107:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › the box for a failed Block can be reached on the tabs, in a chat and beside a ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:94:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › a Block on the ring: what is said, and in which order
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:107:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● OPEN: every button of the app is at least 48 high
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:118:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-button-46/__tests__/t041-s7-p7a.test.ts
+  ● a button is at least 48 high
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "minHeight": 48,
+    +   "minHeight": 46,
+      }
+
+      151 | it("a button is at least 48 high", () => {
+      152 |   const drawn = Button({ label: "Back", kind: "link", onPress: jest.fn() }) as React.ReactElement<{ style: unknown }>;
+    > 153 |   expect(StyleSheet.flatten(drawn.props.style as never)).toMatchObject({ minHeight: 48 });
+          |                                                          ^
+      154 | });
+      155 |
+
+      at Object.toMatchObject (../../../../data/t041-s7-p7-opus-r1/copies/p7a-button-46/__tests__/t041-s7-p7a.test.ts:153:58)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-spoken-interrupts/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "sam is calling you",
+          Object {
+    -       "queue": true,
+    +       "queue": false,
+          },
+        ],
+      ]
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-spoken-interrupts/__tests__/t041-s7-p7a.test.ts:112:33)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-call-silent/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "sam is calling you",
+    -     Object {
+    -       "queue": true,
+    -     },
+    -   ],
+    - ]
+    + Array []
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-call-silent/__tests__/t041-s7-p7a.test.ts:112:33)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says each new status once, not at each drawing, and again for the next call
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "sam is calling you",
+    -     Object {
+    -       "queue": true,
+    -     },
+    -   ],
+    - ]
+    + Array []
+
+      110 |     const first = t.draw()!.props.model.status;
+      111 |     t.draw();
+    > 112 |     expect(t.spoken.mock.calls).toEqual([[first, { queue: true }]]);
+          |                                 ^
+      113 |     t.controller.handleEvent(endedEvent());
+      114 |     const second = t.draw()!.props.model.status;
+      115 |     t.draw();
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts:112:33)
+
+  ● the call's screen says its status on iOS (F-T-041-784) › with a number, says each new number also with the same words, and nothing for no words
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "Waiting.",
+    - ]
+    + Array []
+
+      134 |       return t.spoken.mock.calls.map((said) => said[0]);
+      135 |     };
+    > 136 |     expect(draw({})).toEqual(["Waiting."]);
+          |                      ^
+      137 |     expect(draw({})).toEqual(["Waiting."]);
+      138 |     expect(draw({ text: "Other words." })).toEqual(["Waiting."]); // the same number is the same saying
+      139 |     expect(draw({ text: "Waiting.", number: 2 })).toEqual(["Waiting.", "Waiting."]);
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-said-at-each-drawing/__tests__/t041-s7-p7a.test.ts:136:22)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-android-says-too/__tests__/t041-s7-p7a.test.ts
+  ● the call's screen says its status on iOS (F-T-041-784) › says nothing by itself on Android, where the live region reads it
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "sam is calling you", {"queue": true}
+
+      145 |     t.ring();
+      146 |     t.draw();
+    > 147 |     expect(t.spoken).not.toHaveBeenCalled();
+          |                          ^
+      148 |   });
+      149 | });
+      150 |
+
+      at Object.toHaveBeenCalled (../../../../data/t041-s7-p7-opus-r1/copies/p7a-android-says-too/__tests__/t041-s7-p7a.test.ts:147:26)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-tabs-outside/__tests__/t041-s7-p7a.test.ts
+  ● the tabs lie under a call's screen (F-T-033-704) › on the tabs: the four tabs and the banner are inside
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+      Object {
+        "inside": Array [
+    -     "Friends",
+    -     "Find friends",
+    -     "Requests",
+    -     "Settings",
+          "not saved",
+        ],
+    -   "outside": 0,
+    +   "outside": 4,
+      }
+
+      67 |
+      68 |   it("on the tabs: the four tabs and the banner are inside", () => {
+    > 69 |     expect(outsideAndInside(app().render())).toEqual({ inside: ["Friends", "Find friends", "Requests", "Settings", "not saved"], outside: 0 });
+         |                                              ^
+      70 |   });
+      71 |
+      72 |   it("in a chat: the banner is inside", () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-tabs-outside/__tests__/t041-s7-p7a.test.ts:69:46)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-banner-outside-chat/__tests__/t041-s7-p7a.test.ts
+  ● the tabs lie under a call's screen (F-T-033-704) › in a chat: the banner is inside
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 2
+
+      Object {
+    -   "inside": Array [
+    -     "not saved",
+    -   ],
+    -   "outside": 0,
+    +   "inside": Array [],
+    +   "outside": 1,
+      }
+
+      74 |     const friends = elements(mounted.render()).find((element) => element.type === FriendsScreen)!;
+      75 |     (friends.props.onOpen as (friendship: typeof sam) => void)(sam);
+    > 76 |     expect(outsideAndInside(mounted.render())).toEqual({ inside: ["not saved"], outside: 0 });
+         |                                                ^
+      77 |   });
+      78 | });
+      79 |
+
+      at Object.toEqual (../../../../data/t041-s7-p7-opus-r1/copies/p7a-banner-outside-chat/__tests__/t041-s7-p7a.test.ts:76:48)
+
+FAIL ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts (6.471 s)
+  ● ios › tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:64:2)
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● ios › the box for a failed Block can be reached on the tabs, in a chat and beside a ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:94:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● ios › a Block on the ring: what is said, and in which order
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:107:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › tabs, banner and chat: all there, in the old order; the typed text outlives a friend's ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › the box for a failed Block can be reached on the tabs, in a chat and beside a ring
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:94:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● android › a Block on the ring: what is said, and in which order
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:107:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● OPEN: every button of the app is at least 48 high
+
+    TypeError: api.lateSuccess?.add is not a function
+
+      87 |     });
+      88 |     const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    > 89 |     api.lateSuccess?.add(late);
+         |                      ^
+      90 |     this.stopLate = () => void api.lateSuccess?.delete(late);
+      91 |   }
+      92 |
+
+      at new add (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:89:22)
+      at ../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:50
+      at SessionScope.create [as owned] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/sync/sessionScope.ts:72:21)
+      at owned (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/viewmodel/safetyOutbox.ts:290:16)
+      at SignedInApp (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/src/SignedInApp.tsx:93:62)
+      at type (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:82:19)
+      at Object.walk [as render] (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/mini.ts:99:14)
+      at render (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:50:13)
+      at draw (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:51:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:33:19)
+      at Object.app (../../../../data/t041-s7-p7-opus-r1/copies/p7a-probe-today/__tests__/today.test.ts:118:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 8 failed, 268 passed, 276 total
+Tests:       15 failed, 3644 passed, 3659 total
+Snapshots:   0 total
+Time:        30.212 s
+Ran all test suites in 12 projects.
+Test results written to: ../../../../data/t041-s7-p7-opus-r1/batch-p7a.result.json
