@@ -5,9 +5,14 @@
  * sees the person any more. To everybody else it looks as after a block, and nobody is told. The app clears its own data only
  * after this answer.
  *
- * Other answers: 401 `unauthorized`, this sign-in is over, by this deletion or otherwise; the app says so and does not claim
- * that the account was deleted. 503: nothing was changed. No answer: the app does not know, keeps its sign-in, and may ask
- * again; for 24 hours after a deletion the same sign-in gets the same 200 again, so a lost answer costs nothing.
+ * For 24 hours the sign-in that deleted the account gets the same 200 again from this route, and 401 from every other one. So:
+ * - 401 here: the sign-in is over and this route knows nothing of a deletion by it. The app says that the sign-in has ended and
+ *   does not claim that the account was deleted.
+ * - 503 or 429: THIS request changed nothing. An earlier one, whose answer was lost, may have deleted the account.
+ * - Anything else, or no answer: nobody knows. The app keeps its sign-in, says so, and lets the person ask again.
+ * - While a deletion is out or its end is not known, a 401 to ANOTHER request may be the deletion's own effect. Before the app
+ *   forgets its key it asks this route once more with the same key; a key that has got a 401 can delete nothing.
+ * An app that was closed before it had the answer, and is started again, learns only that its sign-in is over.
  *
  * A suspended or banned person may delete too and gets no 403 here; the suspension or ban goes on for the phone. An app that is
  * too old is not refused either (`access.ts`). A deletion cannot be taken back.
@@ -18,8 +23,10 @@ import { UtcTimestamp } from "./common.js";
 
 /**
  * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system. The server chooses it,
- * and an app shows this time and no number of its own. A report that somebody sent, with the message it is about, is kept for
- * the time of reports. The answer carries no id and no name.
+ * and an app shows this time and no number of its own. What stays longer: reports by and about the person, each with the message
+ * it is about, for the time of reports, and one that must be preserved for longer; the handle for a while, so that nobody else takes it; after a
+ * suspension or ban what is needed to refuse the phone; and encrypted backups until they are overwritten. The answer carries no
+ * id and no name. This field stays for good; a later one may come beside it.
  */
 export const AccountDeleted = z.strictObject({ eraseBy: UtcTimestamp });
 export type AccountDeleted = z.infer<typeof AccountDeleted>;
