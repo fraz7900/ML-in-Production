@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "e4cf629868e41fcfb4dbba6f125bea44e8ad6f41",
+  "base": "7c7fb6df4a4b54d3bc5dd03b2a5cbe85fe5b627a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "531ef969-69b6-41a3-8c86-afa6740c450b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-25T21:13:39.848290+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K2c (7c7fb6df..e4cf6298), round 1, fresh Opus. No BLOCKER, no MAJOR, four new MINOR (286 to 289). 236, 237, 239 and 257 are fixed. In every relation tried (friend, friend with a practice request, asked and was asked, both kinds of request, stranger) and in every kind of call from both sides, a suspension, a second one, a ban, and a suspension followed by a ban give the same events, pushes and answers as a block. A friendship that is not yet warm stays silent at the end of its first day during a bar, on v1, v2 and v3 sockets and with v3 consent on; after a lift it warms within one turn, once; 12 active pairs warmed in 0.7 s, one event for each person. What is still different is small: the room of an ended call closes up to 1 s later, and there are about 15 ms (rarely up to 3 s) between the decision and the end of the call. Checks, on a database of my own: 101 files, 1,792 tests passed, 3 skipped (staff, auth, consent, delivery, friends, talk, calls, safety, lock scans); typecheck of the backend and lint of the changed files green. 17 faults of my own in K2c, each shown to have loaded: 14 turn a test red, 3 stay green (289). Not verified: no full server run, no real LiveKit (the room's closing was measured at a stand-in), no phone, one server only.",
+    "findings": [
+      {
+        "id": "F-T-053-236",
+        "severity": "MAJOR",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 81,
+        "title": "A friend got consent.updated about a barred person at the end of the friendship's first day",
+        "evidence": "No event, no push and the answers of a block on v1, v2 and v3, with v3 consent off and on. After a lift the pair warms within one turn, once. Without the second look under the keys, or with only one side looked at, tests turn red.",
+        "test": "data/t053-k2c-opus-r1/warm.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-237",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 97,
+        "title": "The person in a call could tell by the time of its end",
+        "evidence": "Time from the act to the event, 12 each: accepted call, block 19 to 32 ms, suspension 26 to 52 ms; ringing call, 18 to 36 ms and 20 to 43 ms. What is left is 286 and 287.",
+        "test": "data/t053-k2c-opus-r1/calls.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-239",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 68,
+        "title": "A stored request that the contract refuses made a person impossible to bar",
+        "evidence": "A block, a ban and a closing succeed and end the request; the other people are told of theirs. The log gets a fixed word only: no id, handle, token or prompt in any line.",
+        "test": "data/t053-k2c-opus-r1/channel.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-257",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/tell.ts",
+        "line": 53,
+        "title": "Events of a decision were lost while the maintenance pool was busy",
+        "evidence": "Pool busy for 4 s: both events and the end of a call came 13 to 41 ms after it was free again; a sign-out meanwhile closed its socket in 7 ms. Pool busy for good: given up after 8.7 s with delivery_dropped, the next decision was told in 23 ms, and the list read over REST is right.",
+        "test": "data/t053-k2c-opus-r1/channel.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-286",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 48,
+        "title": "After a decision the room of the call closes up to 1 s after its end, after a block at once",
+        "evidence": "[missing context] A block ends the call with closeRoom \"now\", the must-end pass with \"later\", which leaves the room to the maintenance turn of every second. From the act to the closing of the room, 12 each: block 20 to 34 ms, suspension 65 to 970 ms. The app leaves the room by itself on call.ended, so its user notices nothing. Somebody with a changed client who stays in the room can tell the two apart by the time between the event and the closing, mostly at the first try; a closed account looks like the suspension here. Proposal: after a pass that was started by a decision, start the room clean-up at once, outside the pass, so that the pass still does not wait for LiveKit.",
+        "test": "data/t053-k2c-opus-r1/calls.probe.test.ts, 'is told as soon as after a block, and the room closes as soon'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-287",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/must-end.ts",
+        "line": 68,
+        "title": "Between the decision and the pass the friendship is gone and the call still goes on; with a held call row that lasts until the ordinary turn",
+        "evidence": "[missing context] A block takes both away in one transaction. After a decision GET /v1/friendships is already empty while GET /v1/calls/:id still says ringing or accepted (seen in all six cases when asked at once). Normally that is about 15 ms and needs luck. If somebody holds the row of the call for more than 250 ms at that moment, the pass skips it and does not come back before the ordinary turn: with a row held for 600 ms the call ended after 838 ms by a block and after 2,549 ms by a suspension, up to 3 s in the worst case. Nothing seen lets the other person hold the row that long on purpose. Proposal: one more pass shortly after, if a pass started by a decision has skipped a held row.",
+        "test": "data/t053-k2c-opus-r1/calls.probe.test.ts, 'ends a call whose row is held at that moment as a block does' and 'hears the same' (answers at once)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-288",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 193,
+        "title": "A refused friend request is logged as talk_event_failed",
+        "evidence": "[ordinary mistake] friends.ts uses the warning made for talk requests, so the one line in the log sends whoever looks to the wrong table; the comment at delivery.ts:141 says 'a talk request' too. The line goes out at most once a minute, so it can also hide the other kind. Nothing personal is in it. Proposal: a word of its own, or a neutral one for both.",
+        "test": "data/t053-k2c-opus-r1/channel.probe.test.ts, 'logs nothing of a person when a stored request is unknown to the contract'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-289",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts",
+        "line": 174,
+        "title": "Three planted faults of K2c leave the tests green",
+        "evidence": "[ordinary mistake] Each was loaded: (1) a refused friend request that is not logged at all (refused-row-silent); (2) the word 'decided' acted on before the events said ahead of it, so a call could end before the request's event, unlike after a block (decided-out-of-order); (3) the status filter only under the keys and not in the list (warm-list-free), which the builder has named: it costs only work, a barred pair would be locked and looked at every second. The code is right in all three.",
+        "test": "data/t053-k2c-opus-r1/faults.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

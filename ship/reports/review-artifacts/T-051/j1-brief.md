@@ -26,3 +26,6 @@ If all that passes 350 changed lines, cut: the join and the first two points fir
 
 The rules for commands and the way to finish are those of `T-053/k2c-brief.md`: files only with your write or edit tool, no heredoc, no `git checkout` of files (a conflict is solved with the edit tool), short single steps; deliberate faults for the new points, with proof that each has loaded. No package, no lockfile change except what the image line itself brings, no change in `packages/shared`. Push every step. Text `data/pr-t051-j1-body.md`. Open cases: collect while reading, then stop once with options and your recommendation.
 Finish with: head, a table of what was joined at which commit, conflicts and how solved, results, what you are not sure of.
+
+## Added on 2026-12-25 (after the review of K2c to K2e, all PASS)
+Points for the second branch (`agent/T-051-j1b-points`), from `data/reviews/t053-k2c-opus-r1.json`, `t053-k2d-opus-r1.json`, `t053-k2e-opus-r1.json`: F-T-053-288 (the log word for a refused friend request), 289 and 301 (missing tests, each red with the reviewer's fault; the blank at `store.ts:16`), 316 (a test database's name ends in `_test` or names a slice, never `production` or `staging`). F-T-053-286 and 287 (differences in time that only a changed app could see) are known and stay.

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "e0d998a5f47e1c24a32b37db01ab740c98009d3c",
+  "base": "4ed532f9a87e447ff91e3e28299a4ad3113860d8",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "531ef969-69b6-41a3-8c86-afa6740c450b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T21:13:39.957040+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K2e (4ed532f9..e0d998a5), round 1, fresh Opus. No BLOCKER, no MAJOR, one new MINOR (316). The name goes into CREATE DATABASE as it stands and cannot carry anything: 21 names with quotes, semicolons, spaces, line breaks, a zero character, capitals, other alphabets, a slash or more than 63 characters are refused, also an empty one. Without the variable everything is as before (yaarian_t009_test). The three places that made the database by themselves now use the one helper; the only other mentions of the old name are the README and the name's own test. All my runs, 1,792 tests among them, used a database of their own made by this helper. Six of seven faults of my own turn the test red; the seventh was badly chosen and says nothing. Not verified: two whole suites side by side in two databases.",
+    "findings": [
+      {
+        "id": "F-T-053-316",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 16,
+        "title": "The form does not say 'test': yaarian_production or yaarian_staging would be taken",
+        "evidence": "[missing context] The test says that the name 'must not reach a database that is not a test one of ours'. The form refuses the local development database yaarian, but takes yaarian_production, yaarian_staging and yaarian_prod. It needs somebody to set both this variable and DATABASE_URL so, and the tests then work in schemas of their own (suite_...) and leave two small objects in public, so no data of others is touched. No such database exists today. The other half: test-db-name.test.ts tests the name only, not that testDatabaseUrl uses it (read, not planted). Proposal: refuse names with prod, staging or live, or ask for an ending in _test; or say in the comment what is really promised.",
+        "test": "data/t053-k2c-opus-r1/name.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
