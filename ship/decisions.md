@@ -6339,3 +6339,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - Nine questions about where and how the first small test runs, who handles reports, and the order of the remaining work. The full text with options and recommendations is kept locally (`data/mvp/questions-19-28.md`), because it has costs and details of the test. Question 19 is D-490.
 - Nothing is bought, opened, deployed or sent before the answers. Work that does not depend on them goes on (E2, the reviews of T-051 and T-053).
+
+## D-496 (2026-12-25, 02:58 EST): orchestrator (owner of the contract): invitation code and "too old" (T-051 H10-0)
+
+- Contract `a1255c39` (`agent/T-051-h10-0-access-contract`, `packages/shared/src/access.ts`): two request headers, `Invitation-Code` and `Client-Version`, and two refusals with 403, `invitation_required` and `client_too_old`. No request body changes, and a server can run without either.
+- A code is needed by every phone without a living account (F-T-052-51, the safe side). A missing, wrong, used, expired or withdrawn code gets one and the same answer, before anything is said about the handle; a registration that fails does not use the code up.
+- "Too old" never stops what protects or ends something, nor a running call, nor the sign-in.
+- Order: H12a (server) now; H10 after E2, because both change the registration; H11 and H12b (app) after S2a3. The contract is reviewed together with H12a and H10, by both reviewers.
