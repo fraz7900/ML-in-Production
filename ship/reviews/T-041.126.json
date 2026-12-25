@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "fc0c5bf7912beb8252d0d669773a78ecc50ead9a",
+  "base": "440e7041aff607470da945e433b540b7c7367519",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "337158be-b6d6-4a32-9003-daa7b74b1acb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:03:17.769317+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6a1 (440e7041..fc0c5bf7), read and run at e99b8268. No BLOCKER, no MAJOR, 1 MINOR (F-T-041-2386, tests only). Every point of the machine's list that belongs here is kept: one answer for each effect that wants one, 10 s for accept, readCall and End, timers by name and request, the accept not broken off after Cancel, one clock. A yes goes out only for a card that was tapped. 26,000 random runs of the real runtime, joiner and call controller against a stand-in server (about 103,000 yeses, lost and late replies, 503, rings, blocks, Cancel, sign-out): no accept without a yes, no two Ends at once, none after an answered one. 18 faults of my own: 11 noticed, 7 not; 5 of these are 2386, two change nothing that matters (a limit of 9 s; any timer of the same yes breaking off an accept). P6b2 later changed `view`, `publish`, `finish` and `close` (the name, `done`). Tests (53 suites, 916), typecheck and lint pass. Not verified: no full app run, no real server, no phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2386",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 223,
+        "title": "Five faults in promises of the list for P6 leave all tests green",
+        "evidence": "[ordinary mistake] The code is right in all five. (1) A timer named without its request (point 3): two clean-ups in their pauses, only one is repeated. The existing test checks `createTimers`, not the name the runtime gives. (2) The `limit` timer also breaks off the accept of a yes that was cancelled (point 2): a call taken late is then found only by way of the decline. (3) A list that fails is taken as empty: the card disappears without network. (4) A failed read after a 409 is not told: it is not repeated, and the person waits for the 10 s. (5) After close the snapshot still says `connecting` and names the request.",
+        "test": "data/t041-s7-p6-opus-r1/faults.mjs: a1-timer-without-request, a1-limit-aborts-a-left-yes, a1-failed-list-is-empty, a1-read-failure-untold, a1-close-shows-on (GREEN with the slices' tests; faults.log). Fix: holds.test.ts there has one test for each, green on the code and red with its fault.",
+        "decision": null
+      }
+    ]
+  }
+}

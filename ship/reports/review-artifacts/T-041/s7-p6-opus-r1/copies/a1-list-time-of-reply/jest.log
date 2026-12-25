@@ -1,0 +1,46 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-list-time-of-reply/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › takes a later list also when the phone's clock was set back
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      100 |     t.runtime.foreground();
+      101 |     await t.answer("list", []);
+    > 102 |     expect(t.shown().card).toBeNull();
+          |                            ^
+      103 |   });
+      104 |
+      105 |   it("declines at Not now, and tells each change once", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-list-time-of-reply/__tests__/practiceAnswerRuntime.test.ts:102:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-list-time-of-reply/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › takes a later list also when the phone's clock was set back
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      100 |     t.runtime.foreground();
+      101 |     await t.answer("list", []);
+    > 102 |     expect(t.shown().card).toBeNull();
+          |                            ^
+      103 |   });
+      104 |
+      105 |   it("declines at Not now, and tells each change once", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-list-time-of-reply/__tests__/practiceAnswerRuntime.test.ts:102:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.744 s
+Ran all test suites.

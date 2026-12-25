@@ -1,0 +1,124 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts
+  ● the join › says that it could not be set up when the controller gives the join up
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "setup_failed",
+    +   null,
+        Array [
+          1,
+          0,
+        ],
+      ]
+
+      114 |     t.media.joins[0]!.reject(new Error("no room"));
+      115 |     await settle();
+    > 116 |     expect([t.runtime.snapshot().text, t.counts()]).toEqual(["setup_failed", [1, 0]]);
+          |                                                     ^
+      117 |   });
+      118 |
+      119 |   it("Cancel while connecting takes the join back: the controller's one End, and no text", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts:116:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        Array [],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts
+  ● the join › says that it could not be set up when the controller gives the join up
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "setup_failed",
+    +   null,
+        Array [
+          1,
+          0,
+        ],
+      ]
+
+      114 |     t.media.joins[0]!.reject(new Error("no room"));
+      115 |     await settle();
+    > 116 |     expect([t.runtime.snapshot().text, t.counts()]).toEqual(["setup_failed", [1, 0]]);
+          |                                                     ^
+      117 |   });
+      118 |
+      119 |   it("Cancel while connecting takes the join back: the controller's one End, and no text", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts:116:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        Array [],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-always-silent/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       2 failed, 635 passed, 637 total
+Snapshots:   0 total
+Time:        5.549 s
+Ran all test suites.

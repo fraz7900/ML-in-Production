@@ -1,0 +1,31 @@
+{"ring":1512,"yes":1551,"cancel":1010,"end":1309,"block":298,"quiet":194,"join":944,"connected":164,"finish":206}
+a card of a blocked person: 5 (103,118,191,307,358)
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-5xx-is-refused/__tests__/random.test.ts
+  ● random orders
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "a card of a blocked person: 5 (103,118,191,307,358)",
+    + ]
+
+      256 |   const lines = Object.entries(found).map(([what, seeds]) => `${what}: ${seeds.length} (${seeds.slice(0, 6).join(",")})`);
+      257 |   process.stdout.write(`${JSON.stringify(seen)}\n${lines.join("\n")}\n`);
+    > 258 |   expect(lines).toEqual([]);
+          |                 ^
+      259 | }, 600_000);
+      260 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-5xx-is-refused/__tests__/random.test.ts:258:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        4.196 s
+Ran all test suites.

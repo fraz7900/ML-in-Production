@@ -1,0 +1,62 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-said-still-held/__tests__/practiceAnswerJoiner.test.ts
+  ● a word of the join before it returns › connected at once: nothing is held, and there is nothing to take back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+        Array [
+          "joined",
+    +     "held",
+        ],
+    -   null,
+    +   Promise {},
+      ]
+
+      46 |       return true;
+      47 |     });
+    > 48 |     expect([t.words, t.joiner.stop(CALL)]).toEqual([["joined"], null]);
+         |                                            ^
+      49 |   });
+      50 | });
+      51 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-said-still-held/__tests__/practiceAnswerJoiner.test.ts:48:44)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-said-still-held/__tests__/practiceAnswerJoiner.test.ts
+  ● a word of the join before it returns › connected at once: nothing is held, and there is nothing to take back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+        Array [
+          "joined",
+    +     "held",
+        ],
+    -   null,
+    +   Promise {},
+      ]
+
+      46 |       return true;
+      47 |     });
+    > 48 |     expect([t.words, t.joiner.stop(CALL)]).toEqual([["joined"], null]);
+         |                                            ^
+      49 |   });
+      50 | });
+      51 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-said-still-held/__tests__/practiceAnswerJoiner.test.ts:48:44)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.101 s
+Ran all test suites.

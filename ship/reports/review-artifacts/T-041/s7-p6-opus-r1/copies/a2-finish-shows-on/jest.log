@@ -1,0 +1,62 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-shows-on/__tests__/practiceOwnAndName.test.ts
+  ● the name on a card › shows nothing when the name comes after finish
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   null,
+    -   null,
+    +   "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +   "chai_lover",
+      ]
+
+      100 |     void t.runtime[end]();
+      101 |     await t.answer("chai_lover");
+    > 102 |     expect(t.seen()).toEqual([null, null]);
+          |                      ^
+      103 |   });
+      104 | });
+      105 |
+
+      at toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-shows-on/__tests__/practiceOwnAndName.test.ts:102:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-shows-on/__tests__/practiceOwnAndName.test.ts
+  ● the name on a card › shows nothing when the name comes after finish
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   null,
+    -   null,
+    +   "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +   "chai_lover",
+      ]
+
+      100 |     void t.runtime[end]();
+      101 |     await t.answer("chai_lover");
+    > 102 |     expect(t.seen()).toEqual([null, null]);
+          |                      ^
+      103 |   });
+      104 | });
+      105 |
+
+      at toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-shows-on/__tests__/practiceOwnAndName.test.ts:102:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.831 s
+Ran all test suites.

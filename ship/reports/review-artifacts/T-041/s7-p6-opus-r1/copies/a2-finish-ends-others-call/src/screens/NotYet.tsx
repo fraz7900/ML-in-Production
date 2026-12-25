@@ -1,0 +1,15 @@
+import { Button, Notice, Screen } from "../ui/kit";
+
+/** Consent, call settings and quiet hours return with the client state-sync work (T-018); calling with T-015. */
+export const FRIEND_CALLS_NOT_YET_TEXT = "Call settings for this friend aren't available yet. Voice calls are coming soon.";
+export const CALL_SETTINGS_NOT_YET_TEXT = "Call settings and quiet hours aren't available yet. Voice calls are coming soon.";
+
+/** The Settings tab for now: nothing to change, but signing out stays reachable. */
+export function SettingsHome({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <Screen title="Settings">
+      <Notice text={CALL_SETTINGS_NOT_YET_TEXT} />
+      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+    </Screen>
+  );
+}

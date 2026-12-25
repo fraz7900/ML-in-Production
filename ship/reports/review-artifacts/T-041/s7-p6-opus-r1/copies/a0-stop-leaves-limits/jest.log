@@ -1,0 +1,48 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-stop-leaves-limits/__tests__/practiceAnswerRuntime.test.ts
+  ● after close: nothing is sent, told or timed, and a late answer does nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      230 |   expect(t.clock.pendingTimers()).toBeGreaterThan(0);
+      231 |   t.runtime.close();
+    > 232 |   expect(t.clock.pendingTimers()).toBe(0);
+          |                                   ^
+      233 |   const count = t.sent.length;
+      234 |   await t.answer("accept", MINE);
+      235 |   await t.carded();
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a0-stop-leaves-limits/__tests__/practiceAnswerRuntime.test.ts:232:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-stop-leaves-limits/__tests__/practiceAnswerRuntime.test.ts
+  ● after close: nothing is sent, told or timed, and a late answer does nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      230 |   expect(t.clock.pendingTimers()).toBeGreaterThan(0);
+      231 |   t.runtime.close();
+    > 232 |   expect(t.clock.pendingTimers()).toBe(0);
+          |                                   ^
+      233 |   const count = t.sent.length;
+      234 |   await t.answer("accept", MINE);
+      235 |   await t.carded();
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a0-stop-leaves-limits/__tests__/practiceAnswerRuntime.test.ts:232:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        3.826 s
+Ran all test suites.

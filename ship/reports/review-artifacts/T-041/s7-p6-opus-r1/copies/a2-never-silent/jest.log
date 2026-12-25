@@ -1,0 +1,31 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-never-silent/__tests__/holds.test.ts
+  ● a2-never-silent: my own End call while connecting shows no text
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   null,
+    +   "setup_failed",
+        1,
+      ]
+
+      59 |   t.controller.hangUp(t.controller.snapshot().gen, CALL);
+      60 |   await settle();
+    > 61 |   expect([t.runtime.snapshot().text, t.of("end").length]).toEqual([null, 1]);
+         |                                                           ^
+      62 | });
+      63 |
+      64 | it("a2-ended-still-owed: a call already ended here is not ended again by sign-out", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-never-silent/__tests__/holds.test.ts:61:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.708 s
+Ran all test suites.

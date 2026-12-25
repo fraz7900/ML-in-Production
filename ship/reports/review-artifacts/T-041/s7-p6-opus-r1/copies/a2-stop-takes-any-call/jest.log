@@ -1,0 +1,31 @@
+{"ring":1507,"yes":1554,"cancel":1014,"end":1308,"block":299,"quiet":196,"join":950,"connected":165,"finish":204}
+End after an answered End: 3 (89,100,161)
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-stop-takes-any-call/__tests__/random.test.ts
+  ● random orders
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "End after an answered End: 3 (89,100,161)",
+    + ]
+
+      256 |   const lines = Object.entries(found).map(([what, seeds]) => `${what}: ${seeds.length} (${seeds.slice(0, 6).join(",")})`);
+      257 |   process.stdout.write(`${JSON.stringify(seen)}\n${lines.join("\n")}\n`);
+    > 258 |   expect(lines).toEqual([]);
+          |                 ^
+      259 | }, 600_000);
+      260 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-stop-takes-any-call/__tests__/random.test.ts:258:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        4.018 s
+Ran all test suites.

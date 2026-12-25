@@ -1,0 +1,208 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts
+  ● the join › breaks off the repeated accept when the yes is given up, also before its own 10 s are over
+
+    TypeError: Cannot read properties of undefined (reading 'signal')
+
+      165 |     await settle();
+      166 |     await elapse(t.clock, 1_000);
+    > 167 |     const second = () => t.of("accept")[1]!.signal!.aborted;
+          |                                           ^
+      168 |     await elapse(t.clock, 8_000);
+      169 |     expect(second()).toBe(false);
+      170 |     await elapse(t.clock, 1_000);
+
+      at second (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts:167:43)
+      at Object.second (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts:169:12)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts
+  ● Meeting › that yes fails while my request still lives: the waiting goes on
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "no_call",
+    +   null,
+        "waiting",
+      ]
+
+      169 |     t.practice.answer.yes(CARD.id);
+      170 |     await t.refuse(t.accept, new ApiError("not_available", 409));
+    > 171 |     expect([t.wordOf(), t.practice.snapshot().phase]).toEqual(["no_call", "waiting"]);
+          |                                                       ^
+      172 |   });
+      173 |
+      174 |   const MY_CALL = `call_${"F".repeat(22)}`;
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts:171:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › and if that yes fails, my accepted request is joined
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      196 |     const t = await both();
+      197 |     await t.refuse(t.accept, new ApiError("not_available", 409));
+    > 198 |     expect(t.mine()).toBe(1);
+          |                      ^
+      199 |   });
+      200 |
+      201 |   it("tells the asked side that the phone is busy while my own call connects", async () => {
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts:198:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts
+  ● the yes and its requests › repeats on its timer, and says a text that stays until Close
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": "treq_TTTTTTTTTTTTTTTTTTTTTT", "op": "accept", "signal": {Symbol(kEvents): undefined, Symbol(events.maxEventTargetListeners): 0, Symbol(events.maxEventTargetListenersWarned): false, Symbol(kHandlers): undefined, Symbol(kAborted): false, Symbol(kReason): undefined, Symbol(kComposite): false}}]
+
+      143 |     await t.fail("accept");
+      144 |     await elapse(t.clock, 1_000);
+    > 145 |     expect(t.of("accept")).toHaveLength(2);
+          |                            ^
+      146 |     await t.fail("accept", new ApiError("not_found", 404));
+      147 |     expect(t.shown()).toMatchObject({ text: "no_longer_open", connecting: false, answering: ID });
+      148 |     t.runtime.dismiss(ID);
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts:145:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the yes and its requests › reads after a 409: still open, the card says that a call is in the way
+
+    TypeError: Cannot read properties of undefined (reading 'args')
+
+      154 |     await t.tapped();
+      155 |     await t.fail("accept", conflict());
+    > 156 |     expect(t.of("one")[0]!.args).toBe(ID);
+          |                          ^
+      157 |     await t.answer("one", CARD);
+      158 |     expect(t.shown()).toMatchObject({ card: CARD, inCall: true, connecting: false });
+      159 |   });
+
+      at Object.<anonymous> (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts:156:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts
+  ● the join › breaks off the repeated accept when the yes is given up, also before its own 10 s are over
+
+    TypeError: Cannot read properties of undefined (reading 'signal')
+
+      165 |     await settle();
+      166 |     await elapse(t.clock, 1_000);
+    > 167 |     const second = () => t.of("accept")[1]!.signal!.aborted;
+          |                                           ^
+      168 |     await elapse(t.clock, 8_000);
+      169 |     expect(second()).toBe(false);
+      170 |     await elapse(t.clock, 1_000);
+
+      at second (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts:167:43)
+      at Object.second (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerJoin.test.ts:169:12)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts
+  ● Meeting › that yes fails while my request still lives: the waiting goes on
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "no_call",
+    +   null,
+        "waiting",
+      ]
+
+      169 |     t.practice.answer.yes(CARD.id);
+      170 |     await t.refuse(t.accept, new ApiError("not_available", 409));
+    > 171 |     expect([t.wordOf(), t.practice.snapshot().phase]).toEqual(["no_call", "waiting"]);
+          |                                                       ^
+      172 |   });
+      173 |
+      174 |   const MY_CALL = `call_${"F".repeat(22)}`;
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts:171:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › and if that yes fails, my accepted request is joined
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      196 |     const t = await both();
+      197 |     await t.refuse(t.accept, new ApiError("not_available", 409));
+    > 198 |     expect(t.mine()).toBe(1);
+          |                      ^
+      199 |   });
+      200 |
+      201 |   it("tells the asked side that the phone is busy while my own call connects", async () => {
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceMeeting.test.ts:198:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts
+  ● the yes and its requests › repeats on its timer, and says a text that stays until Close
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": "treq_TTTTTTTTTTTTTTTTTTTTTT", "op": "accept", "signal": {Symbol(kEvents): undefined, Symbol(events.maxEventTargetListeners): 0, Symbol(events.maxEventTargetListenersWarned): false, Symbol(kHandlers): undefined, Symbol(kAborted): false, Symbol(kReason): undefined, Symbol(kComposite): false}}]
+
+      143 |     await t.fail("accept");
+      144 |     await elapse(t.clock, 1_000);
+    > 145 |     expect(t.of("accept")).toHaveLength(2);
+          |                            ^
+      146 |     await t.fail("accept", new ApiError("not_found", 404));
+      147 |     expect(t.shown()).toMatchObject({ text: "no_longer_open", connecting: false, answering: ID });
+      148 |     t.runtime.dismiss(ID);
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts:145:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the yes and its requests › reads after a 409: still open, the card says that a call is in the way
+
+    TypeError: Cannot read properties of undefined (reading 'args')
+
+      154 |     await t.tapped();
+      155 |     await t.fail("accept", conflict());
+    > 156 |     expect(t.of("one")[0]!.args).toBe(ID);
+          |                          ^
+      157 |     await t.answer("one", CARD);
+      158 |     expect(t.shown()).toMatchObject({ card: CARD, inCall: true, connecting: false });
+      159 |   });
+
+      at Object.<anonymous> (../../../../data/t041-s7-p6-opus-r1/copies/a1-accept-failure-untold/__tests__/practiceAnswerRuntime.test.ts:156:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 37 passed, 40 total
+Tests:       5 failed, 632 passed, 637 total
+Snapshots:   0 total
+Time:        5.781 s
+Ran all test suites.

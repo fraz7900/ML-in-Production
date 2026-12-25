@@ -1,0 +1,106 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceMeeting.test.ts
+  ● put together › reads my own state at the start, at a socket open and after a refusal about it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   1,
+    +   0,
+      ]
+
+      231 |     const lists = t.of(t.lists).length;
+      232 |     t.practice.online();
+    > 233 |     expect([t.of(t.own).length, t.of(t.lists).length - lists]).toEqual([2, 1]);
+          |                                                                ^
+      234 |     t.practice.ask(CHOICE);
+      235 |     await settle();
+      236 |     await t.refuse(t.creates, new ApiError("practice_off", 409));
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceMeeting.test.ts:233:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": undefined, "op": "list"}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": undefined, "op": "list"}]
+
+      85 |     t.runtime.online();
+      86 |     t.runtime.foreground();
+    > 87 |     expect(t.of("list")).toHaveLength(3);
+         |                          ^
+      88 |     await t.answer("list", [CARD]);
+      89 |     expect(t.shown()).toEqual({ card: CARD, name: "chai_lover", more: 0, inCall: false, answering: null, connecting: false, text: null });
+      90 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "cancelled" } });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceAnswerRuntime.test.ts:87:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceMeeting.test.ts
+  ● put together › reads my own state at the start, at a socket open and after a refusal about it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   1,
+    +   0,
+      ]
+
+      231 |     const lists = t.of(t.lists).length;
+      232 |     t.practice.online();
+    > 233 |     expect([t.of(t.own).length, t.of(t.lists).length - lists]).toEqual([2, 1]);
+          |                                                                ^
+      234 |     t.practice.ask(CHOICE);
+      235 |     await settle();
+      236 |     await t.refuse(t.creates, new ApiError("practice_off", 409));
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceMeeting.test.ts:233:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": undefined, "op": "list"}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "args": undefined, "op": "list"}]
+
+      85 |     t.runtime.online();
+      86 |     t.runtime.foreground();
+    > 87 |     expect(t.of("list")).toHaveLength(3);
+         |                          ^
+      88 |     await t.answer("list", [CARD]);
+      89 |     expect(t.shown()).toEqual({ card: CARD, name: "chai_lover", more: 0, inCall: false, answering: null, connecting: false, text: null });
+      90 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "cancelled" } });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/a1-online-does-nothing/__tests__/practiceAnswerRuntime.test.ts:87:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       2 failed, 635 passed, 637 total
+Snapshots:   0 total
+Time:        3.694 s
+Ran all test suites.

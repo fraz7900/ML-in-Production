@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "87b08d9f5e785cfdb5b2901007dbf26c2fe31da4",
+  "base": "fc0c5bf7912beb8252d0d669773a78ecc50ead9a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "337158be-b6d6-4a32-9003-daa7b74b1acb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:03:17.878281+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6a2 (fc0c5bf7..87b08d9f), read and run at e99b8268. No BLOCKER, no MAJOR, 2 MINOR (F-T-041-2394 and 2395). In 26,000 random runs (about 61,500 joins, 12,500 connected calls, 13,000 sign-outs in every phase): one side sends the End, never beside another one or after an answered one, never for a connected call that was not hung up; no room or microphone stays open; after sign-out began only Ends go out, and after close nothing is sent or told. With a perfect network every accepted call was joined or ended; with losses 13 were left to the server's 30 seconds, as decided (plan section 10, asked person's runtime, point 2). 28 faults of my own: 20 noticed, 8 not; 4 of these are 2395, the others change nothing that can be seen with today's server and controller. Two faults (a2-stop-not-held, a2-said-still-held) are noticed only by practiceAnswerJoiner.test.ts, which came after this slice; answerJoiner.ts itself did not change later. Tests (53 suites, 916), typecheck and lint pass. Not verified: no full app run, no real server, no phone; the 5 s limit is the scope's, read there and imitated in the runs.",
+    "findings": [
+      {
+        "id": "F-T-041-2394",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 149,
+        "title": "An End that failed just before sign-out is not sent again",
+        "evidence": "[ordinary mistake] `end` takes the call off `owed` when it sends, not when it is answered. If that End gets no answer, the machine would repeat it after 1 or 2 s; a sign-out in this pause closes the inbox, finds nothing owed and settles at once. The call that this session accepted and never joined stays open until the server ends it after 30 s, and the asker waits that long. MINOR: a window of a few seconds after a lost connection, and the server ends the call.",
+        "test": "data/t041-s7-p6-opus-r1/probes.test.ts, `OPEN: an End that failed is not sent again by sign-out` (red: 1 End, settled at once). Fix: put the call back on `owed` when its End fails without an answer.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2395",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerJoiner.ts",
+        "line": 67,
+        "title": "Four faults in the join, the take-back and sign-out leave all tests green",
+        "evidence": "[ordinary mistake] The code is right in all four. (1) `silent` is never passed on: after my own End call while connecting, `The call could not be set up.` appears (the point of F-T-041-2296). (2) A call stays owed after its End: sign-out sends a second one. (3) Sign-out does not wait for an End on its way: the session may close under it. (4) `stop` does not compare the call: the End of a call left behind takes back the join of the next one.",
+        "test": "data/t041-s7-p6-opus-r1/faults.mjs: a2-never-silent, a2-ended-still-owed, a2-finish-does-not-wait-for-end, a2-stop-takes-any-call (GREEN with the slices' tests; faults.log). Fix: holds.test.ts there has one test for each, green on the code and red with its fault.",
+        "decision": null
+      }
+    ]
+  }
+}

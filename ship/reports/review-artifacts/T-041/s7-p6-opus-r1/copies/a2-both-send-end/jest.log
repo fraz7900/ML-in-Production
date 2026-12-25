@@ -1,0 +1,35 @@
+{"ring":1517,"yes":1577,"cancel":1017,"end":1931,"block":300,"quiet":207,"join":960,"finish":193,"connected":170}
+two Ends at once: 287 (2,4,6,8,9,11)
+End after an answered End: 37 (18,27,50,53,56,79)
+more than three Ends: 15 (27,56,79,133,140,165)
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-both-send-end/__tests__/random.test.ts
+  ● random orders
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "two Ends at once: 287 (2,4,6,8,9,11)",
+    +   "End after an answered End: 37 (18,27,50,53,56,79)",
+    +   "more than three Ends: 15 (27,56,79,133,140,165)",
+    + ]
+
+      256 |   const lines = Object.entries(found).map(([what, seeds]) => `${what}: ${seeds.length} (${seeds.slice(0, 6).join(",")})`);
+      257 |   process.stdout.write(`${JSON.stringify(seen)}\n${lines.join("\n")}\n`);
+    > 258 |   expect(lines).toEqual([]);
+          |                 ^
+      259 | }, 600_000);
+      260 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-both-send-end/__tests__/random.test.ts:258:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        4.242 s
+Ran all test suites.

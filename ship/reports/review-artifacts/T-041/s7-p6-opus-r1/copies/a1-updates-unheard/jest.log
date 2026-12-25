@@ -1,0 +1,120 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts
+  ● Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it
+
+    expect(received).toBeNull()
+
+    Received: "treq_UUUUUUUUUUUUUUUUUUUUUU"
+
+      119 |     await t.hangUp();
+      120 |     await t.closeScreen();
+    > 121 |     expect(t.card()).toBeNull();
+          |                      ^
+      122 |   });
+      123 |
+      124 |   it("a friend rings while I wait and I say no: the waiting goes on", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts:121:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › two of my phones: the yes of the other one takes the card
+
+    expect(received).toBeNull()
+
+    Received: "treq_UUUUUUUUUUUUUUUUUUUUUU"
+
+      212 |     await t.carded();
+      213 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "accepted", callId: CALL } });
+    > 214 |     expect(t.card()).toBeNull();
+          |                      ^
+      215 |   });
+      216 |
+      217 |   it("two requests crossing: the 409 leads to the card", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts:214:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      89 |     expect(t.shown()).toEqual({ card: CARD, name: "chai_lover", more: 0, inCall: false, answering: null, connecting: false, text: null });
+      90 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "cancelled" } });
+    > 91 |     expect(t.shown().card).toBeNull();
+         |                            ^
+      92 |   });
+      93 |
+      94 |   it("takes a later list also when the phone's clock was set back", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceAnswerRuntime.test.ts:91:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts
+  ● Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it
+
+    expect(received).toBeNull()
+
+    Received: "treq_UUUUUUUUUUUUUUUUUUUUUU"
+
+      119 |     await t.hangUp();
+      120 |     await t.closeScreen();
+    > 121 |     expect(t.card()).toBeNull();
+          |                      ^
+      122 |   });
+      123 |
+      124 |   it("a friend rings while I wait and I say no: the waiting goes on", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts:121:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › two of my phones: the yes of the other one takes the card
+
+    expect(received).toBeNull()
+
+    Received: "treq_UUUUUUUUUUUUUUUUUUUUUU"
+
+      212 |     await t.carded();
+      213 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "accepted", callId: CALL } });
+    > 214 |     expect(t.card()).toBeNull();
+          |                      ^
+      215 |   });
+      216 |
+      217 |   it("two requests crossing: the 409 leads to the card", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceMeeting.test.ts:214:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      89 |     expect(t.shown()).toEqual({ card: CARD, name: "chai_lover", more: 0, inCall: false, answering: null, connecting: false, text: null });
+      90 |     await t.publish({ type: "talk.request.updated", request: { ...CARD, status: "cancelled" } });
+    > 91 |     expect(t.shown().card).toBeNull();
+         |                            ^
+      92 |   });
+      93 |
+      94 |   it("takes a later list also when the phone's clock was set back", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a1-updates-unheard/__tests__/practiceAnswerRuntime.test.ts:91:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       3 failed, 634 passed, 637 total
+Snapshots:   0 total
+Time:        3.634 s
+Ran all test suites.

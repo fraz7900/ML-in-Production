@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "24e25e02ee0ac95e0ca2d2c0cc1f2772ee1e2d75",
+  "base": "87b08d9f5e785cfdb5b2901007dbf26c2fe31da4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "337158be-b6d6-4a32-9003-daa7b74b1acb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:03:17.977130+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6b1 (87b08d9f..24e25e02), read and run at e99b8268; no later slice changed blockWatch.ts or CallController.ts. No BLOCKER, no MAJOR, 1 MINOR (F-T-041-2403). F-T-041-2336 is fixed: `blocked` comes at the tap, before the call is given up; only a clear 4xx with no other Block out, none stored or unknown, and no `block.applied` brings the cards back. `blockPeer` still answers `ok` or `failed`; its callers and texts are unchanged, and the border at 4xx is the one of viewmodel/block.ts. About 21,000 blocks in 26,000 random runs (stored, refused, answer lost, 503): never a card of somebody whose Block was stored or perhaps stored. 12 faults of my own: 9 noticed; the 3 others change nothing that can be seen (`stored` or `unknown` not told at all: the person stays away just the same; the listener kept after close: the inbox is closed). Tests (53 suites, 916), typecheck and lint pass. Not verified: no full app run, no real server, no phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 322,
+        "title": "An error in a listener of the cards stops the Block itself",
+        "evidence": "[missing context] The listeners run before the call is given up and before the request, without protection. If the cards' side throws (a screen that subscribes to the snapshot, from P9 on), `blockPeer` rejects: the request is not sent and a call with this person goes on. Safety should not depend on the cards. MINOR: no listener throws today; the same holds for the older snapshot listeners during `retire`.",
+        "test": "data/t041-s7-p6-opus-r1/probes.test.ts, `OPEN: a listener that throws stops the Block itself` (red: no request). Fix: catch around each listener.",
+        "decision": null
+      }
+    ]
+  }
+}

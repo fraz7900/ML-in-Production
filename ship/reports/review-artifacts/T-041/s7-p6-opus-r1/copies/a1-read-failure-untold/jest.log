@@ -1,0 +1,26 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-read-failure-untold/__tests__/holds.test.ts
+  ● a1-read-failure-untold: the read after a 409 is repeated when it fails
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "op": "one", "signal": undefined}]
+
+      112 |   await t.say("one", 0, offline());
+      113 |   await elapse(t.clock, 1_000);
+    > 114 |   expect(t.of("one")).toHaveLength(2);
+          |                       ^
+      115 | });
+      116 |
+      117 | it("a1-limit-aborts-a-left-yes: after Cancel the repeated accept is not broken off by the yes's own limit, and a late yes is ended", async () => {
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/a1-read-failure-untold/__tests__/holds.test.ts:114:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.678 s
+Ran all test suites.

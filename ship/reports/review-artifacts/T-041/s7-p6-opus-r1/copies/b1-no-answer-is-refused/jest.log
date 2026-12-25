@@ -1,0 +1,46 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-no-answer-is-refused/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › keeps the person away after a Block without an answer
+
+    expect(received).toBeNull()
+
+    Received: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      219 |     await t.tap();
+      220 |     await t.say(0, error);
+    > 221 |     expect(await t.list()).toBeNull();
+          |                            ^
+      222 |   });
+      223 |
+      224 |   it("waits for every Block of the person that is out before it lifts them", async () => {
+
+      at toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/b1-no-answer-is-refused/__tests__/practiceAnswerJoin.test.ts:221:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-no-answer-is-refused/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › keeps the person away after a Block without an answer
+
+    expect(received).toBeNull()
+
+    Received: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      219 |     await t.tap();
+      220 |     await t.say(0, error);
+    > 221 |     expect(await t.list()).toBeNull();
+          |                            ^
+      222 |   });
+      223 |
+      224 |   it("waits for every Block of the person that is out before it lifts them", async () => {
+
+      at toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/b1-no-answer-is-refused/__tests__/practiceAnswerJoin.test.ts:221:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.395 s
+Ran all test suites.

@@ -1,0 +1,48 @@
+import { useSyncExternalStore } from "react";
+import { ScrollView, StyleSheet, Text } from "react-native";
+
+import { reportsOf, unsentText, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
+import { Button, Row } from "./kit";
+
+/**
+ * The box for a block or a report that failed out of sight. It takes its own room below what it follows and covers
+ * nothing, at most a third of the height and scrolling inside (F-T-033-590). Only the newest person is shown, with
+ * their newest report, and the number of what else is held.
+ */
+export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blockPeer?: BlockPeer }) {
+  const people = useSyncExternalStore(outbox.subscribe, outbox.getSnapshot);
+  const reportOnWay = useSyncExternalStore(outbox.subscribe, outbox.getReportOnWay);
+  const newest = people[people.length - 1];
+  const reports = newest === undefined ? 0 : reportsOf(newest).length;
+  const more = people.length - 1 + Math.max(0, reports - 1);
+  // Grey only with nothing to send: neither holds up the other (F-T-033-861).
+  const noBlock = newest?.sending === true || reports === newest?.requests.length;
+  const noReport = reportOnWay || reports === 0;
+  return (
+    <ScrollView
+      style={[styles.room, newest === undefined ? null : styles.box]}
+      contentContainerStyle={newest === undefined ? undefined : styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
+      {/* Always there, so that Android reads a new text out once; iOS has no live region and needs its own announcement. */}
+      <Text accessibilityLiveRegion="polite" style={styles.text}>
+        {newest === undefined ? "" : unsentText(newest)}
+      </Text>
+      {newest === undefined ? null : (
+        <Row>
+          <Button label="Try again" disabled={noBlock && noReport} onPress={() => void outbox.retry(newest.accountId, blockPeer)} />
+          <Button label="Close" kind="secondary" onPress={() => outbox.dismiss(newest.accountId)} />
+        </Row>
+      )}
+      {more > 0 ? <Text>{`and ${more} more`}</Text> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  room: { flexGrow: 0, flexShrink: 1, maxHeight: "33%" },
+  // The smallest height keeps the message readable where the screen is full; the box then ends below the lower edge.
+  box: { minHeight: 96, borderWidth: 1, borderColor: "#b3261e", borderRadius: 10, margin: 8, backgroundColor: "#fff" },
+  content: { padding: 12, gap: 8 },
+  text: { color: "#b3261e" },
+});

@@ -1,0 +1,46 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-close-keeps-joiner/__tests__/practiceAnswerRuntime.test.ts
+  ● after close: nothing is sent, told or timed, and a late answer does nothing
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      238 |   expect([t.sent.length, t.joins, t.clock.pendingTimers(), listener.mock.calls.length]).toEqual([count, [], 0, 1]);
+      239 |   expect(t.shown().card).toBeNull();
+    > 240 |   expect(t.joiner.close).toHaveBeenCalledTimes(1);
+          |                          ^
+      241 | });
+      242 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/t041-s7-p6-opus-r1/copies/a2-close-keeps-joiner/__tests__/practiceAnswerRuntime.test.ts:240:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-close-keeps-joiner/__tests__/practiceAnswerRuntime.test.ts
+  ● after close: nothing is sent, told or timed, and a late answer does nothing
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      238 |   expect([t.sent.length, t.joins, t.clock.pendingTimers(), listener.mock.calls.length]).toEqual([count, [], 0, 1]);
+      239 |   expect(t.shown().card).toBeNull();
+    > 240 |   expect(t.joiner.close).toHaveBeenCalledTimes(1);
+          |                          ^
+      241 | });
+      242 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/t041-s7-p6-opus-r1/copies/a2-close-keeps-joiner/__tests__/practiceAnswerRuntime.test.ts:240:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.897 s
+Ran all test suites.

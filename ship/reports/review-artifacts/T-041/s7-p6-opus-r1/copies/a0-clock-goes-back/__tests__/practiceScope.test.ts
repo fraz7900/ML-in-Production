@@ -1,0 +1,138 @@
+// T-041 S7 P4c: the factory. The real scope, API builders, joiner, runtime and call controller; a stand-in server and room.
+import { PATHS } from "../src/api/endpoints";
+import { ApiError } from "../src/api/errors";
+import { createPracticeCallApi, type CallApi } from "../src/calls/callApi";
+import { CallController } from "../src/calls/CallController";
+import type { CallRuntime } from "../src/calls/callRuntime";
+import { EventBus } from "../src/events/bus";
+import { practiceRuntimeFor } from "../src/practice/practiceScope";
+import { SessionScope } from "../src/sync/sessionScope";
+import { CALL, req, yes } from "../test-support/askHarness";
+import { CONNECTED_STATE, elapse, FakeApi, FakeClock, FakeMedia, incoming, ringing, settle } from "../test-support/callFakes";
+import { FRIEND, ME } from "../test-support/fixtures";
+
+const mockSwitch = { on: true };
+jest.mock("../src/calls/rollout", () =>
+  Object.defineProperty({ ...jest.requireActual<object>("../src/calls/rollout") }, "PRACTICE_SCREENS_ENABLED", { get: () => mockSwitch.on }),
+);
+jest.mock("expo-crypto", () => ({ randomUUID: () => "11111111-1111-4111-8111-111111111111" }));
+jest.mock("expo-secure-store", () => ({}));
+
+const VIEW = {
+  call: {
+    id: CALL, kind: "practice", requestId: yes.id, caller: ME, callee: FRIEND, language: "ur", state: "accepted",
+    createdAt: "2026-12-16T12:00:00.000Z", endsAt: "2026-12-16T12:30:00.000Z",
+  },
+};
+const CHOICE = { to: FRIEND, name: "chai_lover", language: "ur", promptId: "practice_short" } as const;
+
+let hanging: (() => void)[] = [];
+/** The real request timers are cleared only by an answer. */
+afterEach(async () => {
+  for (const fail of hanging) fail();
+  hanging = [];
+  await settle();
+});
+
+function world() {
+  const clock = new FakeClock();
+  const bus = new EventBus();
+  const media = new FakeMedia([]);
+  const sent: string[] = [];
+  const posts = { conflict: false };
+  const send = jest.fn((request: { method: string; path: string }): Promise<unknown> => {
+    const line = `${request.method} ${request.path}`;
+    sent.push(line);
+    if (line === `POST ${PATHS.talkRequests}`) {
+      return posts.conflict ? Promise.reject(new ApiError("conflict", 409)) : Promise.resolve(req());
+    }
+    if (line === `GET /v1/calls/${CALL}`) return Promise.resolve(VIEW);
+    // "End" and every read of a request hang, until the test is over.
+    return new Promise((_, reject) => hanging.push(() => reject(new ApiError("network", 0))));
+  });
+  const scope = new SessionScope({ api: { send } as never, bus, schedule: clock.setTimer });
+  const controller = new CallController({
+    api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, practiceApi: createPracticeCallApi(scope.api),
+    selfId: ME, now: clock.now, setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => Promise.resolve(),
+  });
+  bus.subscribe((event) => controller.handleEvent(event));
+  const calls = { controller } as CallRuntime;
+  const make = () => practiceRuntimeFor(scope, { selfId: ME, calls, now: clock.now, setTimer: clock.setTimer });
+  const ends = () => sent.filter((line) => line === `POST /v1/calls/${CALL}/actions`);
+  const made = () => sent.filter((line) => line === `POST ${PATHS.talkRequests}`);
+  return { clock, bus, media, sent, posts, send, scope, controller, calls, make, ends, made };
+}
+
+async function accepted(t: ReturnType<typeof world>) {
+  const runtime = t.make()!;
+  runtime.ask(CHOICE);
+  await settle();
+  t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.updated", request: yes } as never);
+  await settle();
+  return runtime;
+}
+
+beforeEach(() => {
+  mockSwitch.on = true;
+});
+
+describe("the switch", () => {
+  it("off: nothing is created, asked, timed or listened to", () => {
+    mockSwitch.on = false;
+    const t = world();
+    const spies = [jest.spyOn(t.scope, "owned"), jest.spyOn(t.bus, "subscribe"), jest.spyOn(t.controller, "subscribe")];
+    const setTimer = jest.fn(() => () => undefined);
+    expect(practiceRuntimeFor(t.scope, { selfId: ME, calls: t.calls, setTimer })).toBeNull();
+    expect([...spies, setTimer, t.send].map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("on: one runtime per session, and none without calls or after the session", () => {
+    const t = world();
+    expect(t.make()).toBe(t.make());
+    expect(practiceRuntimeFor(t.scope, { selfId: ME, calls: null })).toBeNull();
+    t.scope.close();
+    expect(t.make()).toBeNull();
+  });
+});
+
+describe("put together", () => {
+  it("asks, reads the call and joins it, with no End", async () => {
+    const t = world();
+    const runtime = await accepted(t);
+    expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, practice: { peerName: "chai_lover" } });
+    t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+    await settle();
+    expect([runtime.snapshot().phase, t.ends()]).toEqual(["none", []]);
+  });
+
+  it.each(["before", "after"])("hears a friend's ring that came %s it was made, and reads no call under it", async (when) => {
+    const t = world();
+    const ring = () => t.controller.handleEvent(ringing(incoming(t.clock)) as never);
+    if (when === "before") ring();
+    t.make();
+    if (when === "after") ring();
+    const runtime = await accepted(t);
+    expect([runtime.snapshot().phase, t.sent.filter((line) => line.startsWith("GET /v1/calls/"))]).toEqual(["joining", []]);
+  });
+
+  it("Cancel while connecting takes the join back: the controller's one End, and no ended screen", async () => {
+    const t = world();
+    const runtime = await accepted(t);
+    runtime.cancel();
+    await settle();
+    expect([t.ends().length, t.controller.snapshot().overlay, runtime.snapshot().phase]).toEqual([1, false, "none"]);
+  });
+
+  it("F-T-041-2252: a 409 while the failed join's End is still out is asked once more after 2 s", async () => {
+    const t = world();
+    const runtime = await accepted(t);
+    t.media.joins[0]!.reject(new Error("no room"));
+    await settle();
+    t.posts.conflict = true;
+    runtime.ask(CHOICE);
+    await settle();
+    expect([t.ends().length, t.made().length, runtime.snapshot().phase]).toEqual([1, 2, "sending"]);
+    await elapse(t.clock, 2_000);
+    expect(t.made()).toHaveLength(3);
+  });
+});

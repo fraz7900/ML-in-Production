@@ -1,0 +1,46 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-applied-not-kept/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › does not lift a person the server says is blocked
+
+    expect(received).toBeNull()
+
+    Received: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      246 |     await t.publish({ type: "block.applied", accountId: FRIEND });
+      247 |     await t.say(0, refused());
+    > 248 |     expect(await t.list()).toBeNull();
+          |                            ^
+      249 |   });
+      250 |
+      251 |   it("with a join out: no next card of theirs in between, no text, and the controller's one End", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/b1-applied-not-kept/__tests__/practiceAnswerJoin.test.ts:248:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-applied-not-kept/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › does not lift a person the server says is blocked
+
+    expect(received).toBeNull()
+
+    Received: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      246 |     await t.publish({ type: "block.applied", accountId: FRIEND });
+      247 |     await t.say(0, refused());
+    > 248 |     expect(await t.list()).toBeNull();
+          |                            ^
+      249 |   });
+      250 |
+      251 |   it("with a join out: no next card of theirs in between, no text, and the controller's one End", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/b1-applied-not-kept/__tests__/practiceAnswerJoin.test.ts:248:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.457 s
+Ran all test suites.

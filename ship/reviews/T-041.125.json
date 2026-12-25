@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "440e7041aff607470da945e433b540b7c7367519",
+  "base": "34c5e892ce478737288ade0707361b5812819a41",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "337158be-b6d6-4a32-9003-daa7b74b1acb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:03:17.688637+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6a0 (34c5e892..440e7041), read line by line and run at e99b8268. The move keeps the asker's behaviour: same order of inputs, same clock, same timers, one End with the same 10 s; `ended` now comes one promise step later, which nothing depends on. No BLOCKER, no MAJOR, 1 MINOR that was there before the move (F-T-041-2381). 8 faults of my own in the shared parts: 6 noticed; one of the two others changes nothing (a closed inbox that still queues), the other is 2381. A later slice (P6b2/P6b3) added `stamp` to the inbox; nothing else in these lines changed. Tests of practice, calls, safety and SignedInApp (53 suites, 916 tests), typecheck and lint pass. Not verified: no full app run, no phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2381",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/runtimeParts.ts",
+        "line": 111,
+        "title": "No test notices when a ringing friend is reported as `talking`",
+        "evidence": "[ordinary mistake] The code is right. For the asker the two words differ (plan section 10, point 2: closed during `ringing` shows the ending once the ring is declined; closed during `talking` is silent). With `ringing` replaced by `talking` in `otherCallSlot` all 637 practice and call-controller tests stay green. The line and its tests came unchanged from askJoiner.ts (P4).",
+        "test": "data/t041-s7-p6-opus-r1/faults.mjs: a0-ring-is-talking (GREEN; faults.log).",
+        "decision": null
+      }
+    ]
+  }
+}

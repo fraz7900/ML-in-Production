@@ -1,0 +1,25 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-limit-aborts-a-left-yes/__tests__/holds.test.ts
+  ● a1-limit-aborts-a-left-yes: after Cancel the repeated accept is not broken off by the yes's own limit, and a late yes is ended
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      122 |   t.runtime.cancel();
+      123 |   await elapse(t.clock, 9_000);
+    > 124 |   expect(t.of("accept")[1]!.signal!.aborted).toBe(false);
+          |                                              ^
+      125 |   await t.say("accept", 1, MINE);
+      126 |   expect(t.of("end").map((c) => c.id)).toEqual([CALL]);
+      127 | });
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a1-limit-aborts-a-left-yes/__tests__/holds.test.ts:124:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.801 s
+Ran all test suites.

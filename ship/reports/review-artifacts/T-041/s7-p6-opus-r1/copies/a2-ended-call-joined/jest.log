@@ -1,0 +1,114 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-ended-call-joined/__tests__/practiceAnswerJoin.test.ts
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 24
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +       "gen": 4,
+    +       "reject": [Function anonymous],
+    +       "resolve": [Function anonymous],
+    +       "signal": AbortSignal {
+    +         "aborted": false,
+    +         "addEventListener": [Function addEventListener],
+    +         "dispatchEvent": [Function dispatchEvent],
+    +         "onabort": null,
+    +         "removeEventListener": [Function removeEventListener],
+    +         Symbol(kEvents): undefined,
+    +         Symbol(events.maxEventTargetListeners): 0,
+    +         Symbol(events.maxEventTargetListenersWarned): false,
+    +         Symbol(kHandlers): undefined,
+    +         Symbol(kAborted): false,
+    +         Symbol(kReason): undefined,
+    +         Symbol(kComposite): false,
+    +       },
+    +       "token": [Function anonymous],
+    +     },
+    +   ],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-ended-call-joined/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-ended-call-joined/__tests__/practiceAnswerJoin.test.ts
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 24
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +       "gen": 4,
+    +       "reject": [Function anonymous],
+    +       "resolve": [Function anonymous],
+    +       "signal": AbortSignal {
+    +         "aborted": false,
+    +         "addEventListener": [Function addEventListener],
+    +         "dispatchEvent": [Function dispatchEvent],
+    +         "onabort": null,
+    +         "removeEventListener": [Function removeEventListener],
+    +         Symbol(kEvents): undefined,
+    +         Symbol(events.maxEventTargetListeners): 0,
+    +         Symbol(events.maxEventTargetListenersWarned): false,
+    +         Symbol(kHandlers): undefined,
+    +         Symbol(kAborted): false,
+    +         Symbol(kReason): undefined,
+    +         Symbol(kComposite): false,
+    +       },
+    +       "token": [Function anonymous],
+    +     },
+    +   ],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-ended-call-joined/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.523 s
+Ran all test suites.

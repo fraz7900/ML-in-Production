@@ -1,0 +1,142 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceAnswerJoin.test.ts
+  ● sign-out › takes the card off at once and declines nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+      Array [
+    -   null,
+    +   Object {
+    +     "createdAt": "2026-12-16T12:00:00.000Z",
+    +     "expiresAt": "2026-12-16T12:01:00.000Z",
+    +     "id": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "kind": "practice",
+    +     "language": "ur",
+    +     "promptId": "practice_short",
+    +     "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "status": "pending",
+    +   },
+        Array [
+          0,
+          0,
+        ],
+      ]
+
+      295 |     expect(t.runtime.snapshot().card).not.toBeNull();
+      296 |     await t.runtime.finish();
+    > 297 |     expect([t.runtime.snapshot().card, t.counts()]).toEqual([null, [0, 0]]);
+          |                                                     ^
+      298 |   });
+      299 |
+      300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceAnswerJoin.test.ts:297:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceMeeting.test.ts
+  ● put together › sign-out cancels my request, declines no card and shows nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "POST /v1/talk-requests/treq_TTTTTTTTTTTTTTTTTTTTTT/actions cancel",
+        ],
+    -   null,
+    +   "treq_UUUUUUUUUUUUUUUUUUUUUU",
+      ]
+
+      269 |     await settle();
+      270 |     const posts = t.sent.filter((call) => call.line.startsWith("POST ")).map((call) => call.line);
+    > 271 |     expect([posts.slice(1), t.card()]).toEqual([[`POST ${PATHS.talkRequestAction(ID)} cancel`], null]);
+          |                                        ^
+      272 |   });
+      273 | });
+      274 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceMeeting.test.ts:271:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceAnswerJoin.test.ts
+  ● sign-out › takes the card off at once and declines nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+      Array [
+    -   null,
+    +   Object {
+    +     "createdAt": "2026-12-16T12:00:00.000Z",
+    +     "expiresAt": "2026-12-16T12:01:00.000Z",
+    +     "id": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+    +     "kind": "practice",
+    +     "language": "ur",
+    +     "promptId": "practice_short",
+    +     "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "status": "pending",
+    +   },
+        Array [
+          0,
+          0,
+        ],
+      ]
+
+      295 |     expect(t.runtime.snapshot().card).not.toBeNull();
+      296 |     await t.runtime.finish();
+    > 297 |     expect([t.runtime.snapshot().card, t.counts()]).toEqual([null, [0, 0]]);
+          |                                                     ^
+      298 |   });
+      299 |
+      300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceAnswerJoin.test.ts:297:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceMeeting.test.ts
+  ● put together › sign-out cancels my request, declines no card and shows nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "POST /v1/talk-requests/treq_TTTTTTTTTTTTTTTTTTTTTT/actions cancel",
+        ],
+    -   null,
+    +   "treq_UUUUUUUUUUUUUUUUUUUUUU",
+      ]
+
+      269 |     await settle();
+      270 |     const posts = t.sent.filter((call) => call.line.startsWith("POST ")).map((call) => call.line);
+    > 271 |     expect([posts.slice(1), t.card()]).toEqual([[`POST ${PATHS.talkRequestAction(ID)} cancel`], null]);
+          |                                        ^
+      272 |   });
+      273 | });
+      274 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-not-hidden/__tests__/practiceMeeting.test.ts:271:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       2 failed, 635 passed, 637 total
+Snapshots:   0 total
+Time:        4.92 s
+Ran all test suites.

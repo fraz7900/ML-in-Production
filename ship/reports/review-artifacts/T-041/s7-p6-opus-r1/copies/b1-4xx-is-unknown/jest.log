@@ -1,0 +1,88 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › takes the card off at the tap, and a refused one brings it back with a new list
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "op": "list"}]
+
+      206 |     const lists = t.of("list").length;
+      207 |     await t.say(0, refused());
+    > 208 |     expect(t.of("list")).toHaveLength(lists + 1);
+          |                          ^
+      209 |     await t.answer("list", [CARD]);
+      210 |     expect([t.up(), await t.results[0]]).toEqual([ID, "failed"]);
+      211 |   });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts:208:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a Block tapped on this phone › waits for every Block of the person that is out before it lifts them
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+    Received: null
+
+      229 |     expect(await t.list()).toBeNull();
+      230 |     await t.say(1, refused());
+    > 231 |     expect(await t.list()).toBe(ID);
+          |                            ^
+      232 |   });
+      233 |
+      234 |   it("does not lift a person one of whose Blocks was stored", async () => {
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts:231:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › takes the card off at the tap, and a refused one brings it back with a new list
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "op": "list"}]
+
+      206 |     const lists = t.of("list").length;
+      207 |     await t.say(0, refused());
+    > 208 |     expect(t.of("list")).toHaveLength(lists + 1);
+          |                          ^
+      209 |     await t.answer("list", [CARD]);
+      210 |     expect([t.up(), await t.results[0]]).toEqual([ID, "failed"]);
+      211 |   });
+
+      at Object.toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts:208:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a Block tapped on this phone › waits for every Block of the person that is out before it lifts them
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+    Received: null
+
+      229 |     expect(await t.list()).toBeNull();
+      230 |     await t.say(1, refused());
+    > 231 |     expect(await t.list()).toBe(ID);
+          |                            ^
+      232 |   });
+      233 |
+      234 |   it("does not lift a person one of whose Blocks was stored", async () => {
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/b1-4xx-is-unknown/__tests__/practiceAnswerJoin.test.ts:231:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       2 failed, 635 passed, 637 total
+Snapshots:   0 total
+Time:        4.649 s
+Ran all test suites.

@@ -1,0 +1,55 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts (5.306 s)
+  ● sign-out › leaves a join that the controller has to the calls' own sign-out
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          298 |   });
+          299 |
+        > 300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+              |   ^
+          301 |     const t = world();
+          302 |     await t.tapped();
+          303 |     await t.answer("accept", MINE);
+
+          at it (../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts:300:3)
+          at Object.describe (../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts:265:1)
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts (5.306 s)
+  ● sign-out › leaves a join that the controller has to the calls' own sign-out
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          298 |   });
+          299 |
+        > 300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+              |   ^
+          301 |     const t = world();
+          302 |     await t.tapped();
+          303 |     await t.answer("accept", MINE);
+
+          at it (../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts:300:3)
+          at Object.describe (../../../../data/t041-s7-p6-opus-r1/copies/a2-joined-still-owed/__tests__/practiceAnswerJoin.test.ts:265:1)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        7.209 s
+Ran all test suites.

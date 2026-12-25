@@ -1,0 +1,62 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-busy-not-refreshed/__tests__/practiceAnswerJoin.test.ts
+  ● the join › waits for a busy phone without declining its ring, reads it again once, and joins when it is free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "incomingRinging",
+    -   1,
+    +   0,
+        Array [],
+      ]
+
+      133 |     await t.answer("accept", MINE);
+      134 |     await elapse(t.clock, 3_000);
+    > 135 |     expect([t.controller.snapshot().phase, t.refresh.mock.calls.length, t.media.joins]).toEqual(["incomingRinging", 1, []]);
+          |                                                                                         ^
+      136 |     await t.free();
+      137 |     await elapse(t.clock, 1_000);
+      138 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL });
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-busy-not-refreshed/__tests__/practiceAnswerJoin.test.ts:135:89)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-busy-not-refreshed/__tests__/practiceAnswerJoin.test.ts
+  ● the join › waits for a busy phone without declining its ring, reads it again once, and joins when it is free
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "incomingRinging",
+    -   1,
+    +   0,
+        Array [],
+      ]
+
+      133 |     await t.answer("accept", MINE);
+      134 |     await elapse(t.clock, 3_000);
+    > 135 |     expect([t.controller.snapshot().phase, t.refresh.mock.calls.length, t.media.joins]).toEqual(["incomingRinging", 1, []]);
+          |                                                                                         ^
+      136 |     await t.free();
+      137 |     await elapse(t.clock, 1_000);
+      138 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL });
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-busy-not-refreshed/__tests__/practiceAnswerJoin.test.ts:135:89)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.383 s
+Ran all test suites.

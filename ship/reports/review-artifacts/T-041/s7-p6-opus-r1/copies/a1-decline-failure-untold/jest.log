@@ -1,0 +1,54 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts
+  ● requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+
+    TypeError: Cannot read properties of undefined (reading 'answer')
+
+      51 |   const of = (op: Op) => sent.filter((call) => call.op === op);
+      52 |   const answer = async (op: Op, value: unknown) => {
+    > 53 |     of(op).at(-1)!.answer.resolve(value);
+         |                  ^
+      54 |     await settle();
+      55 |   };
+      56 |   const fail = async (op: Op, error: unknown = offline()) => {
+
+      at Object.<anonymous> (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:53:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as answer] (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:52:15)
+      at Object.answer (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:181:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts
+  ● requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+
+    TypeError: Cannot read properties of undefined (reading 'answer')
+
+      51 |   const of = (op: Op) => sent.filter((call) => call.op === op);
+      52 |   const answer = async (op: Op, value: unknown) => {
+    > 53 |     of(op).at(-1)!.answer.resolve(value);
+         |                  ^
+      54 |     await settle();
+      55 |   };
+      56 |   const fail = async (op: Op, error: unknown = offline()) => {
+
+      at Object.<anonymous> (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:53:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as answer] (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:52:15)
+      at Object.answer (../../../../data/t041-s7-p6-opus-r1/copies/a1-decline-failure-untold/__tests__/practiceAnswerRuntime.test.ts:181:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        5.613 s
+Ran all test suites.

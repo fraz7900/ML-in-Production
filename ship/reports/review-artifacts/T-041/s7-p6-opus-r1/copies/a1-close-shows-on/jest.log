@@ -1,0 +1,32 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-close-shows-on/__tests__/holds.test.ts
+  ● a1-close-shows-on: nothing of a yes is left in the snapshot after close
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "answering": null,
+    +   "answering": "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        "card": null,
+    -   "connecting": false,
+    +   "connecting": true,
+      }
+
+      145 |   await t.tapped();
+      146 |   t.runtime.close();
+    > 147 |   expect(t.runtime.snapshot()).toMatchObject({ connecting: false, answering: null, card: null });
+          |                                ^
+      148 | });
+      149 |
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a1-close-shows-on/__tests__/holds.test.ts:147:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.753 s
+Ran all test suites.

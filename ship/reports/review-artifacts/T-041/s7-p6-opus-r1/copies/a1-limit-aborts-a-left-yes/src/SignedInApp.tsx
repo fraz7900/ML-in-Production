@@ -1,0 +1,210 @@
+import type { AccountId, Friendship } from "@yaarian/shared";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppState, StyleSheet, View } from "react-native";
+
+import type { ApiClient } from "./api/client";
+import { PATHS } from "./api/endpoints";
+import { callRuntimeFor, startCallHandler } from "./calls/callScope";
+import { refreshOnSocketStatus, watchForeground } from "./calls/refreshTriggers";
+import { CALL_START_ENABLED } from "./calls/rollout";
+import type { AppEnvironment } from "./config";
+import { EventBus } from "./events/bus";
+import { connectEvents, type SocketStatus } from "./events/eventSocket";
+import { eventsUrl } from "./events/serverEvents";
+import { useLoader, type Loaded } from "./hooks/useLoader";
+import { practiceRuntimeFor } from "./practice/practiceScope";
+import { ChatScreen } from "./screens/ChatScreen";
+import { DiscoveryScreen } from "./screens/DiscoveryScreen";
+import { FriendsScreen } from "./screens/FriendsScreen";
+import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
+import { RequestsScreen } from "./screens/RequestsScreen";
+import { SettingsHome } from "./screens/NotYet";
+import type { StoredSession } from "./session/sessionStore";
+import type { SessionScope } from "./sync/sessionScope";
+import { CallLayer } from "./ui/CallLayer";
+import { Button, Notice, Row, Screen } from "./ui/kit";
+import { SafetyNotices } from "./ui/SafetyNotices";
+import { Underneath } from "./ui/Underneath";
+import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
+
+type Tab = "friends" | "discover" | "requests" | "settings";
+const TABS: readonly { key: Tab; label: string }[] = [
+  { key: "friends", label: "Friends" },
+  { key: "discover", label: "Find friends" },
+  { key: "requests", label: "Requests" },
+  { key: "settings", label: "Settings" },
+];
+
+export interface SignedInAppProps {
+  api: ApiClient;
+  session: StoredSession;
+  /** The validated `ws(s)://` backend origin (derived from the validated https origin in production). */
+  wsOrigin: string;
+  onSignOut: () => void;
+  /** A storage problem to show (e.g. the session could not be saved on this phone). */
+  notice?: string | null;
+  /** `info` while the save is still pending; `error` (the default) when it failed. */
+  noticeTone?: "info" | "error";
+  /** The app owner's session scope (its pinned client and event bus); without one the app pins its own. */
+  scope?: SessionScope;
+  /** The build environment for call credentials (null or absent: they fail closed). */
+  environment?: AppEnvironment | null;
+  /** Called each time the event socket opens: the moment the phone is really online. */
+  onOnline?: () => void;
+}
+
+function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
+  return (
+    <Screen title={title}>
+      <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
+      {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
+      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+    </Screen>
+  );
+}
+
+/** Simple state-based navigation (the pinned dependencies have no navigation library). */
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline }: SignedInAppProps) {
+  // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
+  // registration can only ever reach the old (now invalid) account, never the new one.
+  const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
+  const [tab, setTab] = useState<Tab>("friends");
+  const [chatWith, setChatWith] = useState<Friendship | null>(null);
+  const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
+  const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
+  const friends = useLoader(() => api.listFriends());
+  const catalog = useLoader(() => api.getCatalog());
+  const profile = useLoader(() => api.getMyProfile());
+  const { reload: reloadFriends } = friends;
+  // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
+  const callOptions = { selfId: session.accountId, environment };
+  const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
+  const runtimeRef = useRef(runtime);
+  runtimeRef.current = runtime;
+  // The asker's side of practice calls, after the call runtime so that it hears events second. Null while switched off.
+  const practice = scope === undefined ? null : practiceRuntimeFor(scope, { selfId: session.accountId, calls: runtime });
+  const practiceRef = useRef(practice);
+  practiceRef.current = practice;
+  useEffect(() => (practice === null ? undefined : watchForeground(AppState, () => practice.foreground())), [practice]);
+  const onOnlineRef = useRef(onOnline);
+  onOnlineRef.current = onOnline;
+  const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
+  const outbox = scope === undefined ? null : safetyOutboxFor(scope);
+  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+  useEffect(
+    () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
+    [outbox, reloadFriends],
+  );
+  // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
+  const callLayer =
+    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
+
+  useEffect(
+    () =>
+      connectEvents({
+        url: eventsUrl(wsOrigin, PATHS.events),
+        token: session.sessionToken,
+        onEvent: (event) => {
+          bus.publish(event);
+          // Friendship changes are handled here, not by whichever screen happens to be mounted.
+          const accepted = event.type === "friend.request.updated" && event.request.status === "accepted";
+          if (accepted || event.type === "block.applied") reloadFriends();
+        },
+        onStatus: (status) => {
+          setSocketStatus(status);
+          refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "open") {
+            practiceRef.current?.online();
+            onOnlineRef.current?.();
+          }
+        },
+      }),
+    [bus, session.sessionToken, wsOrigin, reloadFriends],
+  );
+
+  const leaveChat = () => {
+    setChatWith(null);
+    reloadFriends();
+  };
+
+  // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
+  const banner = <Notice text={notice} tone={noticeTone} />;
+
+  // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
+  if (profile.errorCode === "not_found") {
+    return (
+      <View style={styles.root}>
+        {catalog.data === null ? (
+          <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
+        ) : (
+          <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+        )}
+        {banner}
+        {notices}
+      </View>
+    );
+  }
+  if (profile.data === null) {
+    return (
+      <View style={styles.root}>
+        <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
+        {banner}
+        {notices}
+      </View>
+    );
+  }
+
+  // No confirmed consent state reaches this screen yet (the consent UI is parked), so no Call button is offered until it does.
+  const onCall = chatWith === null ? undefined : startCallHandler(runtime, chatWith, CALL_START_ENABLED, null);
+  if (chatWith !== null) {
+    return (
+      <View style={styles.root}>
+        <Underneath calls={runtime?.controller ?? null}>
+          <ChatScreen
+            api={api}
+            me={session.accountId}
+            friendship={chatWith}
+            bus={bus}
+            onBack={leaveChat}
+            onBlocked={leaveChat}
+            outbox={outbox}
+            {...(blockPeer === undefined ? {} : { blockPeer })}
+            {...(onCall === undefined ? {} : { onCall })}
+          />
+        </Underneath>
+        {banner}
+        {callLayer}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <Underneath calls={runtime?.controller ?? null}>
+        {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
+        {tab === "discover" ? (
+          catalog.data === null ? (
+            <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
+          ) : (
+            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />
+          )
+        ) : null}
+        {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
+        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
+      </Underneath>
+      {banner}
+      {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
+      <Row>
+        {TABS.map((item) => (
+          <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
+        ))}
+      </Row>
+      {callLayer}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#fff" },
+});

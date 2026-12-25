@@ -1,0 +1,92 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-told-after-the-call/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    @@ -1,7 +1,19 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "createdAt": "2026-12-16T12:00:30.000Z",
+    +       "expiresAt": "2026-12-16T12:01:00.000Z",
+    +       "id": "treq_UUUUUUUUUUUUUUUUUUUUUU",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "status": "pending",
+    +     },
+    +   ],
+        null,
+        Array [
+          1,
+          0,
+        ],
+
+      259 |     t.of("block")[0]!.answer.reject(refused());
+      260 |     await settle();
+    > 261 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().text, t.counts()]).toEqual([[], null, [1, 0]]);
+          |                                                                                            ^
+      262 |   });
+      263 | });
+      264 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-told-after-the-call/__tests__/practiceAnswerJoin.test.ts:261:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-told-after-the-call/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    @@ -1,7 +1,19 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "createdAt": "2026-12-16T12:00:30.000Z",
+    +       "expiresAt": "2026-12-16T12:01:00.000Z",
+    +       "id": "treq_UUUUUUUUUUUUUUUUUUUUUU",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "status": "pending",
+    +     },
+    +   ],
+        null,
+        Array [
+          1,
+          0,
+        ],
+
+      259 |     t.of("block")[0]!.answer.reject(refused());
+      260 |     await settle();
+    > 261 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().text, t.counts()]).toEqual([[], null, [1, 0]]);
+          |                                                                                            ^
+      262 |   });
+      263 | });
+      264 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-told-after-the-call/__tests__/practiceAnswerJoin.test.ts:261:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.397 s
+Ran all test suites.

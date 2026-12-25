@@ -1,0 +1,25 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-does-not-wait-for-end/__tests__/holds.test.ts
+  ● a2-finish-does-not-wait-for-end: sign-out waits for an End that is on its way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      82 |   void t.runtime.finish().then(() => (settled = true));
+      83 |   await settle();
+    > 84 |   expect(settled).toBe(false);
+         |                   ^
+      85 |   await t.say("end", 0, MINE);
+      86 |   expect(settled).toBe(true);
+      87 | });
+
+      at Object.toBe (../../../../data/t041-s7-p6-opus-r1/copies/a2-finish-does-not-wait-for-end/__tests__/holds.test.ts:84:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.622 s
+Ran all test suites.

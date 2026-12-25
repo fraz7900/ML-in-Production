@@ -1,0 +1,79 @@
+/**
+ * Where the two sides of a practice call meet (T-041 S7 P6b3): one call slot and two machines, and one owned object for
+ * the session. While a yes is on its way or connecting, the asker's side hears `talking`; while the asker's side is
+ * connecting and no yes is out, the asked side does. A yes that fails gives the slot back: an open request of mine goes on
+ * waiting, and one accepted meanwhile is joined then.
+ */
+import type { AnswerRuntime } from "./AnswerRuntime";
+import type { CallSlotState } from "./askMachine";
+import type { OwnState } from "./ownState";
+import type { PracticeRuntime } from "./PracticeRuntime";
+
+/** What the card of P9 can do. */
+export type AnswerDoor = Pick<AnswerRuntime, "yes" | "notNow" | "cancel" | "dismiss" | "snapshot" | "subscribe">;
+
+export interface PracticeSession extends PracticeRuntime {
+  readonly answer: AnswerDoor;
+  readonly own: Pick<OwnState, "get" | "subscribe">;
+}
+
+export interface Meeting {
+  session: PracticeSession;
+  /** Each side's joiner says which other call holds the phone, as it sees it. */
+  askerSlot(slot: CallSlotState): void;
+  answerSlot(slot: CallSlotState): void;
+}
+
+export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own: OwnState): Meeting {
+  let forAsker: CallSlotState = "free";
+  let forAnswer: CallSlotState = "free";
+  const tellAsker = (): void =>
+    asker.callSlot(forAsker === "free" && answer.snapshot().connecting ? "talking" : forAsker);
+  // A yes that is already out keeps the slot: told "talking" back, both joins would wait for each other and fail.
+  const tellAnswer = (): void => {
+    const asking = asker.snapshot().phase === "joining" && !answer.snapshot().connecting;
+    answer.callSlot(forAnswer === "free" && asking ? "talking" : forAnswer);
+  };
+  answer.subscribe(tellAsker);
+  asker.subscribe(tellAnswer);
+
+  const { yes, notNow, cancel, dismiss, snapshot, subscribe } = answer;
+  const session: PracticeSession = {
+    ...asker,
+    answer: { yes, notNow, cancel, dismiss, snapshot, subscribe },
+    own: { get: own.get, subscribe: own.subscribe },
+    online: () => {
+      asker.online();
+      answer.online();
+      own.read();
+    },
+    foreground: () => {
+      asker.foreground();
+      answer.foreground();
+    },
+    finish: () => {
+      // The asker first: it has given up its request before the asked side lets go of the slot.
+      const done = Promise.all([asker.finish(), answer.finish()]);
+      own.close();
+      return done.then(() => undefined);
+    },
+    close: () => {
+      asker.close();
+      answer.close();
+      own.close();
+    },
+  };
+  own.read();
+
+  return {
+    session,
+    askerSlot: (slot) => {
+      forAsker = slot;
+      tellAsker();
+    },
+    answerSlot: (slot) => {
+      forAnswer = slot;
+      tellAnswer();
+    },
+  };
+}

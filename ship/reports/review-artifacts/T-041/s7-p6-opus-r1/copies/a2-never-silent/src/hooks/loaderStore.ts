@@ -1,0 +1,85 @@
+import { ApiError, type ApiErrorCode } from "../api/errors";
+import { errorText } from "../viewmodel/errorText";
+
+export function messageFor(error: unknown): string {
+  return error instanceof ApiError ? errorText(error.code) : errorText("internal");
+}
+
+export interface LoaderSnapshot<T> {
+  data: T | null;
+  error: string | null;
+  /** The API error code behind `error` (e.g. `not_found`), or null. */
+  errorCode: ApiErrorCode | null;
+  loading: boolean;
+}
+
+export type Merge<T> = (loaded: T, current: T | null) => T;
+
+/**
+ * Framework-free loading state (the `useLoader` hook is a thin wrapper). Only the newest request counts (a
+ * superseded response is ignored), a snapshot is merged with data a live event already put there, errors
+ * become friendly text, and `set` (a live event or a saved edit) clears any earlier load error.
+ */
+export class LoaderStore<T> {
+  private snapshot: LoaderSnapshot<T> = { data: null, error: null, errorCode: null, loading: true };
+  private latest = 0;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private load: () => Promise<T>,
+    private merge?: Merge<T>,
+  ) {}
+
+  /** The latest `load`/`merge` closures (a component passes new ones on every render). */
+  configure(load: () => Promise<T>, merge?: Merge<T>): void {
+    this.load = load;
+    this.merge = merge;
+  }
+
+  getSnapshot = (): LoaderSnapshot<T> => this.snapshot;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  private update(patch: Partial<LoaderSnapshot<T>>): void {
+    this.snapshot = { ...this.snapshot, ...patch };
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  /** Starts a request; any earlier one that is still in flight is superseded. */
+  reload = (): void => {
+    const request = ++this.latest;
+    this.update({ loading: true });
+    this.load().then(
+      (value) => {
+        if (request !== this.latest) return;
+        this.update({
+          data: this.merge === undefined ? value : this.merge(value, this.snapshot.data),
+          error: null,
+          errorCode: null,
+          loading: false,
+        });
+      },
+      (failure: unknown) => {
+        if (request !== this.latest) return;
+        this.update({
+          error: messageFor(failure),
+          errorCode: failure instanceof ApiError ? failure.code : "internal",
+          loading: false,
+        });
+      },
+    );
+  };
+
+  set = (next: T | ((current: T | null) => T)): void => {
+    const value = typeof next === "function" ? (next as (current: T | null) => T)(this.snapshot.data) : next;
+    this.update({ data: value, error: null, errorCode: null });
+  };
+
+  /** Ignores anything still in flight (unmount). */
+  dispose = (): void => {
+    this.latest += 1;
+  };
+}

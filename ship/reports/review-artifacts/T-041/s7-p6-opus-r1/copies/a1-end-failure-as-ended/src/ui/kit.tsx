@@ -1,0 +1,98 @@
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+
+export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        {onBack === undefined ? null : <Button label="Back" onPress={onBack} kind="link" />}
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+      </View>
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+export interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  /** Told to a screen reader only; the caller also disables the button. */
+  busy?: boolean;
+  kind?: "primary" | "secondary" | "danger" | "link";
+}
+
+export function Button({ label, onPress, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled, busy }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.button, styles[kind], disabled && styles.disabled]}
+    >
+      <Text style={[styles.buttonText, kind === "link" && styles.linkText]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Field(props: TextInputProps & { label: string }) {
+  const { label, ...input } = props;
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput {...input} accessibilityLabel={label} style={styles.input} autoCapitalize="none" autoCorrect={false} />
+    </View>
+  );
+}
+
+/** `live`: always there, so that Android reads a new text out; iOS has no live region and needs an announcement. */
+export function Notice({ text, tone = "info", live = false }: { text: string | null; tone?: "info" | "error"; live?: boolean }) {
+  if (text === null && !live) return null;
+  return (
+    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
+      {text ?? ""}
+    </Text>
+  );
+}
+
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[styles.chip, selected && styles.chipOn]}>
+      <Text>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Row({ children }: { children: ReactNode }) {
+  return <View style={styles.row}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fff" },
+  header: { paddingTop: 56, paddingHorizontal: 16, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { fontSize: 22, fontWeight: "700" },
+  body: { padding: 16, gap: 12 },
+  button: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center" },
+  primary: { backgroundColor: "#0b6e4f" },
+  secondary: { backgroundColor: "#5b6770" },
+  danger: { backgroundColor: "#b3261e" },
+  link: { backgroundColor: "transparent", paddingHorizontal: 0 },
+  disabled: { opacity: 0.4 },
+  buttonText: { color: "#fff", fontWeight: "600" },
+  linkText: { color: "#0b6e4f" },
+  field: { gap: 4 },
+  label: { fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: "#c8ced3", borderRadius: 8, padding: 10 },
+  notice: { color: "#33414a" },
+  // Out of the layout, so no line and no gap, but still a view that Android watches (F-T-033-705).
+  silent: { position: "absolute", width: 1, height: 1 },
+  error: { color: "#b3261e" },
+  chip: { borderWidth: 1, borderColor: "#c8ced3", borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
+  chipOn: { backgroundColor: "#d7efe6", borderColor: "#0b6e4f" },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
+});

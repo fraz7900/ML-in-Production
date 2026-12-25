@@ -1,0 +1,475 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts
+  ● Meeting › somebody's card while I wait: yes joins them, and my own request ends without a text
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      158 |     await t.answer(t.accept, ACCEPTED);
+      159 |     await t.publish({ type: "talk.request.updated", request: { ...MINE, status: "closed" } });
+    > 160 |     t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+          |                       ^
+      161 |     await settle();
+      162 |     expect([t.controller.snapshot().peerId, t.practice.snapshot().phase]).toEqual([OTHER, "none"]);
+      163 |   });
+
+      at Object.resolve (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:160:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "peerId": "acct_EEEEEEEEEEEEEEEEEEEEEE",
+    -   "phase": "joining",
+    +   "callId": null,
+    +   "peerId": null,
+    +   "phase": "idle",
+      }
+
+      188 |     const t = await both();
+      189 |     await t.answer(t.accept, ACCEPTED);
+    > 190 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, peerId: OTHER });
+          |                                     ^
+      191 |     await elapse(t.clock, 10_000);
+      192 |     expect([t.practice.snapshot().phase, t.mine()]).toEqual(["none", 0]);
+      193 |   });
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:190:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● put together › joins with the name read for the card
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  -  3
+    + Received  + 11
+
+      Object {
+    -   "practice": Object {
+    -     "peerName": "kite_runner",
+    -   },
+    +   "callId": null,
+    +   "connected": false,
+    +   "endedReason": null,
+    +   "friendshipId": null,
+    +   "gen": 0,
+    +   "overlay": false,
+    +   "peerAbsence": null,
+    +   "peerId": null,
+    +   "phase": "idle",
+    +   "ringExpiresAtMs": null,
+    +   "role": null,
+      }
+
+      249 |     t.practice.answer.yes(CARD.id);
+      250 |     await t.answer(t.accept, ACCEPTED);
+    > 251 |     expect(t.controller.snapshot()).toMatchObject({ practice: { peerName: "kite_runner" } });
+          |                                     ^
+      252 |   });
+      253 |
+      254 |   it("reads both sides again at the foreground", async () => {
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:251:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts (5.368 s)
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 5
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "phase": "joining",
+    -   "practice": Object {
+    -     "peerName": "chai_lover",
+    -   },
+    +   "callId": null,
+    +   "phase": "idle",
+      }
+
+      89 |     await t.tapped();
+      90 |     await t.answer("accept", MINE);
+    > 91 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, practice: { peerName: "chai_lover" } });
+         |                                     ^
+      92 |     const cards: unknown[] = [];
+      93 |     t.runtime.subscribe((snapshot) => cards.push(snapshot.card));
+      94 |     // Its own call is no "other call" while the join is out, and is one as soon as it is connected.
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:91:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › tries again after the pause when the controller does not take the join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   "joining",
+    +   "idle",
+        Array [
+          0,
+          0,
+        ],
+      ]
+
+      105 |     await t.answer("accept", MINE);
+      106 |     await elapse(t.clock, 1_000);
+    > 107 |     expect([join.mock.calls.length, t.controller.snapshot().phase, t.counts()]).toEqual([2, "joining", [0, 0]]);
+          |                                                                                 ^
+      108 |   });
+      109 |
+      110 |   it("says that it could not be set up when the controller gives the join up", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:107:81)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › says that it could not be set up when the controller gives the join up
+
+    TypeError: Cannot read properties of undefined (reading 'reject')
+
+      112 |     await t.tapped();
+      113 |     await t.answer("accept", MINE);
+    > 114 |     t.media.joins[0]!.reject(new Error("no room"));
+          |                       ^
+      115 |     await settle();
+      116 |     expect([t.runtime.snapshot().text, t.counts()]).toEqual(["setup_failed", [1, 0]]);
+      117 |   });
+
+      at Object.reject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:114:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › waits for a busy phone without declining its ring, reads it again once, and joins when it is free
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "phase": "joining",
+    +   "callId": null,
+    +   "phase": "idle",
+      }
+
+      136 |     await t.free();
+      137 |     await elapse(t.clock, 1_000);
+    > 138 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL });
+          |                                     ^
+      139 |   });
+      140 |
+      141 |   it("after 10 s with a busy phone ends the call it took, once", async () => {
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:138:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        Array [],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out › leaves a join that the controller has to the calls' own sign-out
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          298 |   });
+          299 |
+        > 300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+              |   ^
+          301 |     const t = world();
+          302 |     await t.tapped();
+          303 |     await t.answer("accept", MINE);
+
+          at it (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:300:3)
+          at Object.describe (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:265:1)
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts
+  ● Meeting › somebody's card while I wait: yes joins them, and my own request ends without a text
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      158 |     await t.answer(t.accept, ACCEPTED);
+      159 |     await t.publish({ type: "talk.request.updated", request: { ...MINE, status: "closed" } });
+    > 160 |     t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+          |                       ^
+      161 |     await settle();
+      162 |     expect([t.controller.snapshot().peerId, t.practice.snapshot().phase]).toEqual([OTHER, "none"]);
+      163 |   });
+
+      at Object.resolve (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:160:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "peerId": "acct_EEEEEEEEEEEEEEEEEEEEEE",
+    -   "phase": "joining",
+    +   "callId": null,
+    +   "peerId": null,
+    +   "phase": "idle",
+      }
+
+      188 |     const t = await both();
+      189 |     await t.answer(t.accept, ACCEPTED);
+    > 190 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, peerId: OTHER });
+          |                                     ^
+      191 |     await elapse(t.clock, 10_000);
+      192 |     expect([t.practice.snapshot().phase, t.mine()]).toEqual(["none", 0]);
+      193 |   });
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:190:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● put together › joins with the name read for the card
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  -  3
+    + Received  + 11
+
+      Object {
+    -   "practice": Object {
+    -     "peerName": "kite_runner",
+    -   },
+    +   "callId": null,
+    +   "connected": false,
+    +   "endedReason": null,
+    +   "friendshipId": null,
+    +   "gen": 0,
+    +   "overlay": false,
+    +   "peerAbsence": null,
+    +   "peerId": null,
+    +   "phase": "idle",
+    +   "ringExpiresAtMs": null,
+    +   "role": null,
+      }
+
+      249 |     t.practice.answer.yes(CARD.id);
+      250 |     await t.answer(t.accept, ACCEPTED);
+    > 251 |     expect(t.controller.snapshot()).toMatchObject({ practice: { peerName: "kite_runner" } });
+          |                                     ^
+      252 |   });
+      253 |
+      254 |   it("reads both sides again at the foreground", async () => {
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceMeeting.test.ts:251:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts (5.368 s)
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 5
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "phase": "joining",
+    -   "practice": Object {
+    -     "peerName": "chai_lover",
+    -   },
+    +   "callId": null,
+    +   "phase": "idle",
+      }
+
+      89 |     await t.tapped();
+      90 |     await t.answer("accept", MINE);
+    > 91 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, practice: { peerName: "chai_lover" } });
+         |                                     ^
+      92 |     const cards: unknown[] = [];
+      93 |     t.runtime.subscribe((snapshot) => cards.push(snapshot.card));
+      94 |     // Its own call is no "other call" while the join is out, and is one as soon as it is connected.
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:91:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › tries again after the pause when the controller does not take the join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   "joining",
+    +   "idle",
+        Array [
+          0,
+          0,
+        ],
+      ]
+
+      105 |     await t.answer("accept", MINE);
+      106 |     await elapse(t.clock, 1_000);
+    > 107 |     expect([join.mock.calls.length, t.controller.snapshot().phase, t.counts()]).toEqual([2, "joining", [0, 0]]);
+          |                                                                                 ^
+      108 |   });
+      109 |
+      110 |   it("says that it could not be set up when the controller gives the join up", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:107:81)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › says that it could not be set up when the controller gives the join up
+
+    TypeError: Cannot read properties of undefined (reading 'reject')
+
+      112 |     await t.tapped();
+      113 |     await t.answer("accept", MINE);
+    > 114 |     t.media.joins[0]!.reject(new Error("no room"));
+          |                       ^
+      115 |     await settle();
+      116 |     expect([t.runtime.snapshot().text, t.counts()]).toEqual(["setup_failed", [1, 0]]);
+      117 |   });
+
+      at Object.reject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:114:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › waits for a busy phone without declining its ring, reads it again once, and joins when it is free
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "phase": "joining",
+    +   "callId": null,
+    +   "phase": "idle",
+      }
+
+      136 |     await t.free();
+      137 |     await elapse(t.clock, 1_000);
+    > 138 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL });
+          |                                     ^
+      139 |   });
+      140 |
+      141 |   it("after 10 s with a busy phone ends the call it took, once", async () => {
+
+      at Object.toMatchObject (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:138:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the join › does not join a call that the server ended while it waited, and sends it no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,7 +2,7 @@
+        Array [],
+        Array [
+          0,
+          0,
+        ],
+    -   "setup_failed",
+    +   null,
+      ]
+
+      156 |     await t.free();
+      157 |     await elapse(t.clock, 1_000);
+    > 158 |     expect([t.media.joins, t.counts(), t.runtime.snapshot().text]).toEqual([[], [0, 0], "setup_failed"]);
+          |                                                                    ^
+      159 |   });
+      160 |
+      161 |   it("breaks off the repeated accept when the yes is given up, also before its own 10 s are over", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:158:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out › leaves a join that the controller has to the calls' own sign-out
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          298 |   });
+          299 |
+        > 300 |   it("leaves a join that the controller has to the calls' own sign-out", async () => {
+              |   ^
+          301 |     const t = world();
+          302 |     await t.tapped();
+          303 |     await t.answer("accept", MINE);
+
+          at it (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:300:3)
+          at Object.describe (../../../../data/t041-s7-p6-opus-r1/copies/a2-peer-mixed-up/__tests__/practiceAnswerJoin.test.ts:265:1)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       9 failed, 628 passed, 637 total
+Snapshots:   0 total
+Time:        7.31 s
+Ran all test suites.

@@ -1,0 +1,100 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › keeps its clock from going back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   2,
+    -   0,
+    +   1,
+    +   1,
+      ]
+
+      131 |     await t.fail("create");
+      132 |     await elapse(t.clock, 2_000);
+    > 133 |     expect([t.of("create").length, t.of("list").length]).toEqual([2, 0]);
+          |                                                          ^
+      134 |   });
+      135 |
+      136 |   it("takes the server's events: a request it says is closed gets the usual ending", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceRuntime.test.ts:133:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › takes a later list also when the phone's clock was set back
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      100 |     t.runtime.foreground();
+      101 |     await t.answer("list", []);
+    > 102 |     expect(t.shown().card).toBeNull();
+          |                            ^
+      103 |   });
+      104 |
+      105 |   it("declines at Not now, and tells each change once", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceAnswerRuntime.test.ts:102:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › keeps its clock from going back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   2,
+    -   0,
+    +   1,
+    +   1,
+      ]
+
+      131 |     await t.fail("create");
+      132 |     await elapse(t.clock, 2_000);
+    > 133 |     expect([t.of("create").length, t.of("list").length]).toEqual([2, 0]);
+          |                                                          ^
+      134 |   });
+      135 |
+      136 |   it("takes the server's events: a request it says is closed gets the usual ending", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceRuntime.test.ts:133:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceAnswerRuntime.test.ts
+  ● the card › takes a later list also when the phone's clock was set back
+
+    expect(received).toBeNull()
+
+    Received: {"createdAt": "2026-12-16T12:00:00.000Z", "expiresAt": "2026-12-16T12:01:00.000Z", "id": "treq_TTTTTTTTTTTTTTTTTTTTTT", "kind": "practice", "language": "ur", "promptId": "practice_short", "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA", "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB", "status": "pending"}
+
+      100 |     t.runtime.foreground();
+      101 |     await t.answer("list", []);
+    > 102 |     expect(t.shown().card).toBeNull();
+          |                            ^
+      103 |   });
+      104 |
+      105 |   it("declines at Not now, and tells each change once", async () => {
+
+      at Object.toBeNull (../../../../data/t041-s7-p6-opus-r1/copies/a0-clock-goes-back/__tests__/practiceAnswerRuntime.test.ts:102:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       2 failed, 635 passed, 637 total
+Snapshots:   0 total
+Time:        3.623 s
+Ran all test suites.

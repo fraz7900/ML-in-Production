@@ -1,0 +1,69 @@
+GREEN none | Tests:       637 passed, 637 total
+red   a0-clock-goes-back | Tests:       2 failed, 635 passed, 637 total | requests, reads and the yes › keeps its clock from going back ; the card › takes a later list also when the phone's clock was set back
+red   a0-stop-leaves-limits | Tests:       1 failed, 636 passed, 637 total | after close: nothing is sent, told or timed, and a late answer does nothing
+red   a0-limit-without-abort | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+red   a0-answered-limit-stays | Tests:       2 failed, 635 passed, 637 total | requests without a limit of their own get one of 10 s › an answered request leaves no limit behind ; after close: nothing is sent, told or timed, and a late answer does nothing
+red   a0-own-call-is-other | Tests:       1 failed, 636 passed, 637 total | the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+GREEN a0-ring-is-talking | Tests:       637 passed, 637 total
+red   a0-publish-always | Tests:       23 failed, 614 passed, 637 total | requests, reads and the yes › gives every subscriber each change once ; Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it ; Meeting › a friend rings while I wait and I say no: the waiting goes on ; Meeting › my request accepted while a friend rings is not joined under the ring
+GREEN a0-closed-inbox-hears | Tests:       637 passed, 637 total
+red   a1-list-time-of-reply | Tests:       1 failed, 636 passed, 637 total | the card › takes a later list also when the phone's clock was set back
+GREEN a1-failed-list-is-empty | Tests:       637 passed, 637 total
+red   a1-readafter-as-read | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+GREEN a1-read-failure-untold | Tests:       637 passed, 637 total
+red   a1-decline-failure-untold | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+red   a1-accept-failure-untold | Tests:       5 failed, 632 passed, 637 total | the join › breaks off the repeated accept when the yes is given up, also before its own 10 s are over ; Meeting › that yes fails while my request still lives: the waiting goes on ; Meeting › and if that yes fails, my accepted request is joined ; the yes and its requests › repeats on its timer, and says a text that stays until Close
+red   a1-callread-unlimited | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+red   a1-callread-failure-untold | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+red   a1-end-unlimited | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+red   a1-end-failure-as-ended | Tests:       1 failed, 636 passed, 637 total | requests without a limit of their own get one of 10 s › Cancel on the way: the accept is waited for, then declined, and the calls' reads and End are limited too
+GREEN a1-limit-9s | Tests:       637 passed, 637 total
+GREEN a1-timer-without-request | Tests:       637 passed, 637 total
+GREEN a1-limit-aborts-a-left-yes | Tests:       637 passed, 637 total
+GREEN a1-any-timer-aborts | Tests:       637 passed, 637 total
+red   a1-foreground-does-nothing | Tests:       3 failed, 634 passed, 637 total | put together › reads both sides again at the foreground ; the card › reads the list at start, at the socket's opening and in front, and draws what an event brings ; the card › takes a later list also when the phone's clock was set back
+red   a1-online-does-nothing | Tests:       2 failed, 635 passed, 637 total | put together › reads my own state at the start, at a socket open and after a refusal about it ; the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+red   a1-updates-unheard | Tests:       3 failed, 634 passed, 637 total | Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it ; Meeting › two of my phones: the yes of the other one takes the card ; the card › reads the list at start, at the socket's opening and in front, and draws what an event brings
+GREEN a1-close-shows-on | Tests:       637 passed, 637 total
+red   a2-limit-does-not-abort | Tests:       1 failed, 636 passed, 637 total | the join › breaks off the repeated accept when the yes is given up, also before its own 10 s are over
+red   a2-signal-not-passed | Tests:       1 failed, 636 passed, 637 total | the join › breaks off the repeated accept when the yes is given up, also before its own 10 s are over
+red   a2-held-still-owed | Tests:       1 failed, 636 passed, 637 total | sign-out › leaves a join that the controller has to the calls' own sign-out
+red   a2-joined-still-owed | Tests:       1 failed, 636 passed, 637 total | sign-out › leaves a join that the controller has to the calls' own sign-out
+GREEN a2-over-still-owed | Tests:       637 passed, 637 total
+GREEN a2-ended-still-owed | Tests:       637 passed, 637 total
+red   a2-never-owed | Tests:       1 failed, 636 passed, 637 total | sign-out › ends the call it accepted and could not join yet, declines nothing, and settles with that End
+red   a2-finish-hears-on | Tests:       1 failed, 636 passed, 637 total | sign-out › ends the call it accepted and could not join yet, declines nothing, and settles with that End
+red   a2-finish-shows-on | Tests:       1 failed, 636 passed, 637 total | the name on a card › shows nothing when the name comes after finish
+red   a2-finish-not-hidden | Tests:       2 failed, 635 passed, 637 total | sign-out › takes the card off at once and declines nothing ; put together › sign-out cancels my request, declines no card and shows nothing
+red   a2-finish-ignores-late-accept | Tests:       1 failed, 636 passed, 637 total | sign-out › waits for an accept on its way and ends what it gives
+GREEN a2-finish-does-not-wait-for-end | Tests:       637 passed, 637 total
+GREEN a2-finish-ends-others-call | Tests:       637 passed, 637 total
+red   a2-end-after-close | Tests:       1 failed, 636 passed, 637 total | sign-out › sends nothing once closed, also for an accept that answers late
+red   a2-close-keeps-timers | Tests:       1 failed, 636 passed, 637 total | after close: nothing is sent, told or timed, and a late answer does nothing
+red   a2-close-keeps-joiner | Tests:       1 failed, 636 passed, 637 total | after close: nothing is sent, told or timed, and a late answer does nothing
+red   a2-word-before-slot | Tests:       1 failed, 636 passed, 637 total | the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+GREEN a2-never-silent | Tests:       637 passed, 637 total
+red   a2-always-silent | Tests:       2 failed, 635 passed, 637 total | the join › says that it could not be set up when the controller gives the join up ; the join › does not join a call that the server ended while it waited, and sends it no End
+red   a2-ended-call-joined | Tests:       1 failed, 636 passed, 637 total | the join › does not join a call that the server ended while it waited, and sends it no End
+red   a2-busy-not-refreshed | Tests:       1 failed, 636 passed, 637 total | the join › waits for a busy phone without declining its ring, reads it again once, and joins when it is free
+GREEN a2-refused-slot-untold | Tests:       637 passed, 637 total
+GREEN a2-stop-takes-any-call | Tests:       637 passed, 637 total
+GREEN a2-stop-twice | Tests:       637 passed, 637 total
+red   a2-stop-not-held | Tests:       1 failed, 636 passed, 637 total | a word of the join before it returns › connected at once: nothing is held, and there is nothing to take back
+red   a2-said-still-held | Tests:       1 failed, 636 passed, 637 total | a word of the join before it returns › connected at once: nothing is held, and there is nothing to take back
+red   a2-peer-mixed-up | Tests:       9 failed, 628 passed, 637 total | Meeting › somebody's card while I wait: yes joins them, and my own request ends without a text ; Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text ; put together › joins with the name read for the card ; the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+red   a2-both-send-end | Tests:       2 failed, 635 passed, 637 total | the join › Cancel while connecting takes the join back: the controller's one End, and no text ; requests without a limit of their own get one of 10 s › End goes by the controller when it holds the join, and only then
+red   b1-5xx-is-refused | Tests:       1 failed, 636 passed, 637 total | a Block tapped on this phone › keeps the person away after a Block answered with a 5xx
+red   b1-no-answer-is-refused | Tests:       1 failed, 636 passed, 637 total | a Block tapped on this phone › keeps the person away after a Block without an answer
+red   b1-4xx-is-unknown | Tests:       2 failed, 635 passed, 637 total | a Block tapped on this phone › takes the card off at the tap, and a refused one brings it back with a new list ; a Block tapped on this phone › waits for every Block of the person that is out before it lifts them
+red   b1-told-after-the-call | Tests:       1 failed, 636 passed, 637 total | a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+GREEN b1-stored-untold | Tests:       637 passed, 637 total
+GREEN b1-signed-out-untold | Tests:       637 passed, 637 total
+red   b1-first-refusal-lifts | Tests:       1 failed, 636 passed, 637 total | a Block tapped on this phone › waits for every Block of the person that is out before it lifts them
+red   b1-stored-forgotten | Tests:       2 failed, 635 passed, 637 total | a Block tapped on this phone › does not lift a person one of whose Blocks was stored ; a Block tapped on this phone › does not lift a person the server says is blocked
+red   b1-applied-not-kept | Tests:       1 failed, 636 passed, 637 total | a Block tapped on this phone › does not lift a person the server says is blocked
+red   b1-applied-untold | Tests:       1 failed, 636 passed, 637 total | the card › is hidden while another call holds the phone, and gone after a block
+GREEN b1-close-hears-blocks | Tests:       637 passed, 637 total
+red   b1-end-after-refusal-gone | Tests:       3 failed, 634 passed, 637 total | the call ends before this phone joined › a Block on the Connecting screen that the server refuses still sends the one End ; one word for each join that was taken: connected, or over › Block is pressed, and refused: over, once, and no call screen ; a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+
+[exited with code 0]

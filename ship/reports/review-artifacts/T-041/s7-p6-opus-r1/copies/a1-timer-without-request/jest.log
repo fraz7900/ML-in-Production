@@ -1,0 +1,32 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a1-timer-without-request/__tests__/holds.test.ts
+  ● a1-timer-without-request: two clean-ups in their pauses are both repeated
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        "treq_UUUUUUUUUUUUUUUUUUUUUU",
+    -   "treq_TTTTTTTTTTTTTTTTTTTTTT",
+        "treq_UUUUUUUUUUUUUUUUUUUUUU",
+      ]
+
+      138 |   await t.say("decline", 1, offline());
+      139 |   await elapse(t.clock, 1_000);
+    > 140 |   expect(t.of("decline").map((c) => c.id)).toEqual([ID, ID2, ID, ID2]);
+          |                                            ^
+      141 | });
+      142 |
+      143 | it("a1-close-shows-on: nothing of a yes is left in the snapshot after close", async () => {
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a1-timer-without-request/__tests__/holds.test.ts:140:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.863 s
+Ran all test suites.

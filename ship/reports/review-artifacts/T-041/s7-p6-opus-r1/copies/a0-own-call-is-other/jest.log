@@ -1,0 +1,58 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-own-call-is-other/__tests__/practiceAnswerJoin.test.ts
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Set {
+    -   "free",
+    +   "talking",
+      }
+
+      93 |     t.runtime.subscribe((snapshot) => cards.push(snapshot.card));
+      94 |     // Its own call is no "other call" while the join is out, and is one as soon as it is connected.
+    > 95 |     expect(new Set(t.slots)).toEqual(new Set(["free"]));
+         |                              ^
+      96 |     await t.connect();
+      97 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().connecting, t.counts()]).toEqual([[], false, [0, 0]]);
+      98 |     expect(t.slots.at(-1)).toBe("talking");
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a0-own-call-is-other/__tests__/practiceAnswerJoin.test.ts:95:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a0-own-call-is-other/__tests__/practiceAnswerJoin.test.ts
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Set {
+    -   "free",
+    +   "talking",
+      }
+
+      93 |     t.runtime.subscribe((snapshot) => cards.push(snapshot.card));
+      94 |     // Its own call is no "other call" while the join is out, and is one as soon as it is connected.
+    > 95 |     expect(new Set(t.slots)).toEqual(new Set(["free"]));
+         |                              ^
+      96 |     await t.connect();
+      97 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().connecting, t.counts()]).toEqual([[], false, [0, 0]]);
+      98 |     expect(t.slots.at(-1)).toBe("talking");
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a0-own-call-is-other/__tests__/practiceAnswerJoin.test.ts:95:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        3.699 s
+Ran all test suites.

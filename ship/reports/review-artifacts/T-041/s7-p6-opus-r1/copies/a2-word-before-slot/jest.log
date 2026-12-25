@@ -1,0 +1,92 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-word-before-slot/__tests__/practiceAnswerJoin.test.ts
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    @@ -1,7 +1,19 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "createdAt": "2026-12-16T12:00:30.000Z",
+    +       "expiresAt": "2026-12-16T12:01:00.000Z",
+    +       "id": "treq_UUUUUUUUUUUUUUUUUUUUUU",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "status": "pending",
+    +     },
+    +   ],
+        false,
+        Array [
+          0,
+          0,
+        ],
+
+       95 |     expect(new Set(t.slots)).toEqual(new Set(["free"]));
+       96 |     await t.connect();
+    >  97 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().connecting, t.counts()]).toEqual([[], false, [0, 0]]);
+          |                                                                                                  ^
+       98 |     expect(t.slots.at(-1)).toBe("talking");
+       99 |   });
+      100 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-word-before-slot/__tests__/practiceAnswerJoin.test.ts:97:98)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/a2-word-before-slot/__tests__/practiceAnswerJoin.test.ts
+  ● the join › joins the accepted call with the asker's name; connected, the next card stays hidden and no End goes out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    @@ -1,7 +1,19 @@
+      Array [
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "createdAt": "2026-12-16T12:00:30.000Z",
+    +       "expiresAt": "2026-12-16T12:01:00.000Z",
+    +       "id": "treq_UUUUUUUUUUUUUUUUUUUUUU",
+    +       "kind": "practice",
+    +       "language": "ur",
+    +       "promptId": "practice_short",
+    +       "recipient": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +       "requester": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       "status": "pending",
+    +     },
+    +   ],
+        false,
+        Array [
+          0,
+          0,
+        ],
+
+       95 |     expect(new Set(t.slots)).toEqual(new Set(["free"]));
+       96 |     await t.connect();
+    >  97 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().connecting, t.counts()]).toEqual([[], false, [0, 0]]);
+          |                                                                                                  ^
+       98 |     expect(t.slots.at(-1)).toBe("talking");
+       99 |   });
+      100 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/a2-word-before-slot/__tests__/practiceAnswerJoin.test.ts:97:98)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 39 passed, 40 total
+Tests:       1 failed, 636 passed, 637 total
+Snapshots:   0 total
+Time:        4.867 s
+Ran all test suites.

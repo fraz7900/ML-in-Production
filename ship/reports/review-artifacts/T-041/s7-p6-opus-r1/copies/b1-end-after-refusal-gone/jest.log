@@ -1,0 +1,160 @@
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › a Block on the Connecting screen that the server refuses still sends the one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   1,
+    +   0,
+        "idle",
+      ]
+
+      190 |     expect(t.ends).toHaveLength(0); // a block that is accepted ends the call by itself
+      191 |     await expect(result).resolves.toBe("failed");
+    > 192 |     expect([t.ends.length, t.phase()]).toEqual([1, "idle"]);
+          |                                        ^
+      193 |   });
+      194 | });
+      195 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts:192:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed, and refused: over, once, and no call screen
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      243 |     await settle();
+      244 |     expect(t.over.mock.calls).toEqual([[silent]]);
+    > 245 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      246 |     expect(t.phase()).toBe("idle");
+      247 |     t.controller.handleEvent(endedEvent());
+      248 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts:245:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+        null,
+        Array [
+    -     1,
+    +     0,
+          0,
+        ],
+      ]
+
+      259 |     t.of("block")[0]!.answer.reject(refused());
+      260 |     await settle();
+    > 261 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().text, t.counts()]).toEqual([[], null, [1, 0]]);
+          |                                                                                            ^
+      262 |   });
+      263 | });
+      264 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceAnswerJoin.test.ts:261:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts
+  ● the call ends before this phone joined › a Block on the Connecting screen that the server refuses still sends the one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   1,
+    +   0,
+        "idle",
+      ]
+
+      190 |     expect(t.ends).toHaveLength(0); // a block that is accepted ends the call by itself
+      191 |     await expect(result).resolves.toBe("failed");
+    > 192 |     expect([t.ends.length, t.phase()]).toEqual([1, "idle"]);
+          |                                        ^
+      193 |   });
+      194 | });
+      195 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts:192:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one word for each join that was taken: connected, or over › Block is pressed, and refused: over, once, and no call screen
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      243 |     await settle();
+      244 |     expect(t.over.mock.calls).toEqual([[silent]]);
+    > 245 |     expect(t.ends).toHaveLength(ends);
+          |                    ^
+      246 |     expect(t.phase()).toBe("idle");
+      247 |     t.controller.handleEvent(endedEvent());
+      248 |     t.controller.handleEvent(blockEvent(FRIEND));
+
+      at toHaveLength (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceJoin.test.ts:245:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceAnswerJoin.test.ts
+  ● a Block tapped on this phone › with a join out: no next card of theirs in between, no text, and the controller's one End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [],
+        null,
+        Array [
+    -     1,
+    +     0,
+          0,
+        ],
+      ]
+
+      259 |     t.of("block")[0]!.answer.reject(refused());
+      260 |     await settle();
+    > 261 |     expect([cards.filter((card) => card !== null), t.runtime.snapshot().text, t.counts()]).toEqual([[], null, [1, 0]]);
+          |                                                                                            ^
+      262 |   });
+      263 | });
+      264 |
+
+      at Object.toEqual (../../../../data/t041-s7-p6-opus-r1/copies/b1-end-after-refusal-gone/__tests__/practiceAnswerJoin.test.ts:261:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 38 passed, 40 total
+Tests:       3 failed, 634 passed, 637 total
+Snapshots:   0 total
+Time:        4.511 s
+Ran all test suites.

@@ -1,0 +1,64 @@
+/**
+ * Whether practice calls are open to me (`GET /v1/me/practice`, T-041 S7 P6b2), kept for the switch of P8. It is read at
+ * the start, at each socket open, and when a create or an accept is refused with one of its two words.
+ */
+import type { PracticeOwnState } from "@yaarian/shared";
+
+import { practiceFailure } from "./practiceApi";
+
+export type OwnStateWord = PracticeOwnState["state"];
+
+export interface OwnState {
+  /** Null until one read has answered. A failed read keeps what there was. */
+  get(): OwnStateWord | null;
+  subscribe(listener: (state: OwnStateWord | null) => void): () => void;
+  read(): void;
+  /** Passes a create or an accept on unchanged, and reads again if its refusal is about my own state. */
+  watching<T>(sent: Promise<T>): Promise<T>;
+  close(): void;
+}
+
+export function createOwnState(ownState: () => Promise<OwnStateWord>): OwnState {
+  let state: OwnStateWord | null = null;
+  let listeners: readonly ((state: OwnStateWord | null) => void)[] = [];
+  /** Only the latest read counts. */
+  let asked = 0;
+  let closed = false;
+
+  const set = (next: OwnStateWord | null): void => {
+    if (next === state) return;
+    state = next;
+    for (const listener of listeners) listener(state);
+  };
+  const read = (): void => {
+    if (closed) return;
+    const mine = ++asked;
+    void ownState().then(
+      (next) => (mine === asked && !closed ? set(next) : undefined),
+      () => undefined,
+    );
+  };
+
+  return {
+    get: () => state,
+    subscribe: (listener) => {
+      listeners = [...listeners, listener];
+      return () => {
+        listeners = listeners.filter((item) => item !== listener);
+      };
+    },
+    read,
+    watching: (sent) => {
+      void sent.catch((error: unknown) => {
+        const failure = practiceFailure(error);
+        if (failure.kind === "refused" && (failure.word === "practice_off" || failure.word === "email_not_confirmed")) read();
+      });
+      return sent;
+    },
+    close: () => {
+      closed = true;
+      set(null);
+      listeners = [];
+    },
+  };
+}
