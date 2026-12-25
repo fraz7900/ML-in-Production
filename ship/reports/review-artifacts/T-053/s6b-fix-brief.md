@@ -1,0 +1,10 @@
+# T-053 S6b fix pass: a line can still be faked with wide signs (F-T-053-176, 178, 179, 177)
+
+Result: `data/reviews/t053-s6b-opus-r1.json` in the main checkout; reproduction `ship/reports/review-artifacts/T-053/s6b-opus-r1/fake-line.mts` and `terminal.py`. Same branch, `agent/T-053-s6b-clean-text`, on top of `4da742cd`. First commit: the cases as red tests.
+
+1. **176 (MAJOR):** the count errs on the wide side; that only breaks a line earlier. Two columns: everything from U+2E80 up (after the check for no column), U+1100 to U+115F, U+2329, U+232A, U+2630 to U+2637, U+268A to U+268F, and `Emoji_Presentation`. A sign counted as none must really take none in every terminal; in doubt it counts. **The test must not repeat the rule of the code:** put in a short fixed table, one or two signs from every range that Unicode calls wide (take the ranges from the finding and from Python's `unicodedata.east_asian_width`, which is on this computer), and the reviewer's line of 39 x U+FE50.
+2. **178:** a line without any visible sign (white space of every kind, U+2800, the four kept invisible signs) counts as empty, for the count of empty lines and for "no text".
+3. **179:** U+1161 to U+11FF and U+D7B0 to U+D7FB pile up like combining signs (at most 8 on one letter), and count at least one column for the width. What is left out behind the 8th mark, joiners too, is in the number.
+4. **177:** two sentences in the header: the promise holds for a terminal that keeps the left edge; one that orders right-to-left text itself can move the mark, so the terminal that staff will use is tried before the command is used. No code.
+
+At most about 60 lines of change. Checks: your test file, typecheck, lint, `bash scripts/check.sh` once. If the typecheck fails in other files, run `npm run build:shared` first. Update `data/pr-t053-s6b-body.md`. The rules for commands of `s6b-brief.md` hold; every script has `timeout 60`. One test run at a time. Finish with: head, each point with its test, results, in a few lines.

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "4da742cdacb2ca497bcfdf7cd4a07d3e4c57c86d",
+  "base": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "9f25bcc8-4e03-4385-9fa3-8a2ed8381666"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T10:00:06.103018+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 S6b (4ff6e61c..4da742cd), full review. 1 MAJOR (176: about 8,400 wide East Asian signs are counted as one column, so the terminal itself breaks the line and a person's words stand at the start of a screen line without the mark; shown in a real 80-column tmux pane), 3 MINOR (177 to 179). Otherwise the function holds: every code point alone, and the risky blocks in pairs with 14 dangerous signs in both orders, gave no unmarked line, no control, no lone half, no direction sign and no invisible sign outside the four kept ones. Urdu with joiners, Arabic number signs, Devanagari, Telugu, Thai, Tibetan, joined emoji with selectors and skin tones, flags, keycaps and a 15,000-letter word come out unchanged. 14 worst kinds of 100,000 characters take at most 1.3 s and grow in line with the length. The 16 tests pass, lint of the two files is clean. Typecheck of the backend fails in this folder, in other files only, because its built shared package is older than the source; no error names the two files. Faults: one of seven planned was proved to load (count line without the mark) and two tests notice it; the rest were not run, because dcg blocked the batch (heredoc.posix:pipeline-consumer). Not verified: the six other faults, a terminal that turns right-to-left lines round, Windows Terminal, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-053-176",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 24,
+        "title": "Wide signs missing from TWO_COLUMNS let a person write a screen line without the mark",
+        "evidence": "[ordinary mistake] Breaks points 1 (no line of theirs can look like a line of the command) and 6 (every line fits; East Asian wide signs count as two) of the brief. 8,403 code points that Unicode 16 calls wide are counted as one column, among them FE10-FE19 and FE50-FE6B (small punctuation), 4DC0-4DFF, A960-A97C, 17000-18D08, 1AFF0-1B2FB, 1D300-1D376, 1F200-1F265, 2329-232A, 2630-2637, 268A-268F. 39 times U+FE50 and then 'no open reports' at width 80 is given as ONE line, counted as 56 columns with the mark but 95 wide on the screen; the terminal breaks it after column 80, and 'no open reports' stands alone at the left edge without the mark. The control with U+4E00 is broken by the function and marked. The sentence in the file about close counts names emoji, ambiguous width and Indic scripts, not these. The tests cannot notice: their own column rule knows only four wide signs. Fix: err on the wide side, which only breaks a line earlier: count everything from U+2E80 up as two (after the check for no column), plus 1100-115F, 2329-232A, 2630-2637, 268A-268F and Emoji_Presentation; test one sign of each range.",
+        "test": "data/t053-s6b-opus-r1/terminal.py with fake-line.mts (tmux 3.6, 80 columns: small, hexagram and tangut UNMARKED, control marked); ranges: probe.mts, then widths.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-177",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 116,
+        "title": "In a terminal that orders right-to-left text itself, plain Urdu letters can move the mark and turn the order of words",
+        "evidence": "[missing context] By reading, not reproduced. The mark has no direction of its own. A terminal that takes a line's direction from its first letter makes a line that starts with an Urdu letter right-to-left: the mark goes to the right, and English words behind that letter are drawn to its left, so they may be the first thing at the left edge. No hidden sign is needed. A terminal that does not reorder (tmux here) keeps the mark at the left, but shows Urdu letters in reverse. Fix: say in the header that the promise holds for terminals that keep the left edge, and try the terminal the staff will use before the command ships; or let the function itself put a left-to-right mark before the frame and an isolate around the person's words.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-178",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 111,
+        "title": "Lines that only look empty are not counted together, and a text of joiners only gives a bare mark",
+        "evidence": "[missing context] Only the empty string counts as an empty line. A line with one space, a tab, U+2800 or a joiner looks the same but is printed each time: 100,000 characters of line break and space give 50,001 lines, which push the real words off the screen. A text of joiners only prints a mark and nothing visible, not '(no text)' or a hint. Fix: treat a line without any visible sign (white space, U+2800, the four kept invisible signs) as empty for the count.",
+        "test": "data/t053-s6b-opus-r1/probe.mts, 'blank lines with a space', 'braille blank lines', 'joiners only', time kind 'break and space'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-179",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 21,
+        "title": "The limit of 8 marks starts again behind a sign without a column of its own, and joiners behind the 9th mark go without a word",
+        "evidence": "[missing context] The C library gives the Hangul vowels and finals 1161-11FF and D7B0-D7FB no column, so a terminal following it draws them on the letter before; they are not combining signs by category, so 8 more marks are allowed behind each. By reading; the painting itself was not seen in a terminal. Also, 'a', 9 marks, a joiner and an Urdu letter lose the joiner, and '<+1 marks>' does not say so; no real word has this. Fix: add those two ranges to PILE and to NO_COLUMN's neighbours only if the count stays on the wide side; keep or count the joiners.",
+        "test": "data/t053-s6b-opus-r1/widths.py (signs without a column) and probe.mts, 'joiner behind the 9th mark'",
+        "decision": null
+      }
+    ]
+  }
+}
