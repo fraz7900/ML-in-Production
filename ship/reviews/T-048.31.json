@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ec8b5a58155bd1dfa13600564427def4099789c7",
+  "base": "ac9dcc2f2961f692c9de6b38fd3d600a892573e0",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "36fc78f1-ac89-4129-a5c2-8530cc2ba7d7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:12:57.568664+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5c ac9dcc2f..ec8b5a58. The submitted form and invitation are kept with the question. Back followed immediately by a late Yes sent no confirmation, a retry retained the code, and a replacement store started clean. Back on the sign-out question over a pending update stayed signed in, the next Back lifted the update and Back on the joined deletion screen kept the account. Final sign-out sent one DELETE. The revised active-call test follows the brief. Opus 411 addressed in a5ccee79 and 412 in 3b527d90. No new finding. React probes in data/astra-a7a/register.test.ts and update.test.ts used synthetic hardware events. No device, screen reader, real call or server.",
+    "findings": []
+  }
+}

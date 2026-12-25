@@ -6471,3 +6471,8 @@ six are the recommended options"). The operator's message, quoted:
 - The orchestrator did not try to get round the filter. The script was finished, had been read before it was allowed, and touches only its own test database and its own labelled connections; the orchestrator ran it once, at `f6128ce2`: a registration was cut at each of its 11 statements, inside the COMMIT and after it, with seven other phones waiting for the same code. In every case exactly one phone got in, or the original one was stored whole; no code was used twice and none was lost; a proof of the lock was worthless after the connection had gone (exit 0; script `T-051/astra-a1/crash.mts`).
 - Not done by Astra: closings in every order beside a registration, migrations on aged data. The Opus reviews of E2, E4 and J1 tried both. The five verdicts are recorded as Astra gave them.
 - From now on tests that kill connections or processes on purpose are given to Opus reviewers; Astra gets the thinking, the reading and ordinary tests. No request to widen the provider's safeguards is made; that would be the user's decision.
+
+## D-519 (2026-12-25, 18:13 EST): orchestrator: Astra's groups A6 and A7a
+
+- Of eleven app slices Astra passed seven and failed four, each on one MAJOR that no Opus review had seen: a late answer starts a request after a suspension (F-T-053-351), an old renewal uses up the only check (F-T-048-441), a late report answer speaks through the "please update" cover (F-T-051-236), the invitation code is asked for after other answers than 403 (F-T-051-246). All are repaired in small slices on top of the joined version (A6a1, A6a2, A6b, A7), and each gets its own reviews.
+- For the server's list: the public catalog must not be cached (F-T-051-237).

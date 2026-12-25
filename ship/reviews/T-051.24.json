@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "ac9dcc2f2961f692c9de6b38fd3d600a892573e0",
+  "base": "89bfbe1aefb03efd63f99178005170c74df03643",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "36fc78f1-ac89-4129-a5c2-8530cc2ba7d7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:12:57.492913+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 H11 89bfbe1a..ac9dcc2f. The new invitation branch violates the explicit status requirement, independently of the old registration advice in A6. Opus 51–54 repaired by b4df189f. Controlled registration preserved the code through handle conflict, account confirmation, lost reply and retry. A new store over the same storage started without the code. No app persistence, error echo or explicit logging found. The app requests no autocorrect, spell checking or autofill. No native keyboard, snapshots, crash reporter or live redemption tested.",
+    "findings": [
+      {
+        "id": "F-T-051-246",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 477,
+        "title": "Registration asks for a secret on responses other than 403",
+        "evidence": "[ordinary mistake] H11 point 1 says only after 403 invitation_required. In AppRoot reply to the first POST with exactly that error word but status 400, 409, 500 or 503. The field appears in every case. ApiClient parses the body on other failures too and the new branch checks only the word. A proxy changing the status or a later server returning that word on another failure would solicit a code. Require the pair before prompting or calling a code wrong. The current server normally sends 403.",
+        "test": "data/astra-a7a/register.test.ts, 246 (four rows)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-247",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 99,
+        "title": "An unused code remains in plain view in the background",
+        "evidence": "[ordinary mistake] The React field retains the exact unmasked text when the app backgrounds. Autofill hints do not cover task previews or screenshots. No snapshot cover found. Consider masking the field while inactive. This is exposure potential only. No evidence the OS actually saved it.",
+        "test": "data/astra-a7a/register.test.ts, 247",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "b4df189fcf7bbe5fd2e296b49caf31b3686bc271",
+  "base": "ec8b5a58155bd1dfa13600564427def4099789c7",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "36fc78f1-ac89-4129-a5c2-8530cc2ba7d7"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts"
+  ],
+  "written_at": "2026-12-25T23:12:57.658435+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H11b ec8b5a58..b4df189f including 67f35029. Opus 101–104 addressed in a5ccee79 and 105 in 3b527d90. The fix for practice does not extend to an ordinary chat, charged to H12b. Reload is for refused reads only. The six affected suites passed (166 tests). Test with separate owners found one minor isolation issue. No physical device, server, microphone or native accessibility run.",
+    "findings": [
+      {
+        "id": "F-T-051-256",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/updateNotice.ts",
+        "line": 7,
+        "title": "Clearing one owner's notice reloads a different owner's catalog",
+        "evidence": "[ordinary mistake] The module-level whenGone set connects all loaders to all notices. Mount two roots with distinct stores, both refused. Clear only the first owner's notice and the second issues another GET /v1/catalog while still covered. The shipping app uses one store. No key crossed accounts. Scope listeners to the notice they follow.",
+        "test": "data/astra-a7a/update.test.ts, 256",
+        "decision": null
+      }
+    ]
+  }
+}

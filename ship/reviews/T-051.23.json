@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "89bfbe1aefb03efd63f99178005170c74df03643",
+  "base": "d913d17fd2319ae882a1d5814961dff6212918a2",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "36fc78f1-ac89-4129-a5c2-8530cc2ba7d7"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T23:12:57.413047+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 H12b d913d17f..89bfbe1a including a1255c39. A chat report can still speak under the notice on the joined sources. Other points 41–43 were addressed by b4df189f. The client pins APP_VERSION on the shared HTTP path, including scoped requests, outbox retries, registration and session deletion. The exact 403 is recognised before endpoint-specific parsing. WebSocket is separate. Keep the public catalog and protection reads backward compatible. A simulated 200 catalog with 201 entries did not clear a notice. The six related suites passed (166 tests). React with controlled transport and iOS announcement spy, no device, proxy or live backend.",
+    "findings": [
+      {
+        "id": "F-T-051-236",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 241,
+        "title": "Chat report replies speak through the update cover",
+        "evidence": "[ordinary mistake] H12b point 3 requires silence underneath. Send a report in chat, hold the reply, then send a message that receives 403 client_too_old. Only Not now is reachable. Resolve the report with 204 or 500 and the app still calls the iOS announcement API with thanks or a failure. ReportPanel.tsx:127 retains the earlier Underneath.tsx callback, which captured panel=false. Read the current cover flag when announcing, as H11b does for practice. Both cases fail at f6128ce2.",
+        "test": "data/astra-a7a/update.test.ts, 236 (204 and 500)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-237",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/profiles.tsservices/backend/src/profiles.ts",
+        "line": 26,
+        "title": "A cached public catalog can clear the notice for the wrong version",
+        "evidence": "[ordinary mistake] The catalog GET at f6128ce2 has neither no-store nor Vary on Client-Version. The app makes an ordinary GET. Simulating a cache returning an earlier 200 on foreground clears the notice and a subsequent refused request brings it back. Cache behaviour depends on deployment. Prefer no-store and forward Client-Version unchanged. No real cache tested.",
+        "test": "data/astra-a7a/update.test.ts, 237",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/errorText.ts",
+        "line": 51,
+        "title": "After rollback the failed action still tells the person to update",
+        "evidence": "[ordinary mistake] After a refused message or registration and an ordinary catalog on return the full notice clears but the form still says Please update Yaarian. In the joined registration it reappears as the cover text goes. H11b reloads reads only. Clear the obsolete action error without replaying the write. The draft survives.",
+        "test": "data/astra-a7a/update.test.ts, 238 and register.test.ts, registration forgets",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-239",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 71,
+        "title": "A rebuilt root can keep a lifted notice after a successful catalog read",
+        "evidence": "[ordinary mistake] After Not now, remove AppRoot and mount again with the same store and no intervening active event. The successful startup catalog loads but the line remains. screenShown treats this as a return only for auth. A later active event recovers. Consider using the new startup catalog result for the version check.",
+        "test": "data/astra-a7a/update.test.ts, 239",
+        "decision": null
+      }
+    ]
+  }
+}
