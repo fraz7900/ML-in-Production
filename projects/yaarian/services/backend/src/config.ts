@@ -1,5 +1,5 @@
 import {
-  CALL_RING_TIMEOUT_SECONDS, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
+  CALL_RING_TIMEOUT_SECONDS, ClientVersion, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
   liveKitServerUrlSchema, MAX_PRACTICE_CALL_MINUTES, MAX_TALK_REQUEST_TTL_SECONDS, PRACTICE_CALL_MINUTES, TALK_REQUEST_TTL_SECONDS,
 } from "@yaarian/shared";
 import { z } from "zod";
@@ -88,6 +88,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     TALK_REQUEST_RETENTION_HOURS: integer(24, 48).default(24),
     // Whether a new phone needs an invitation code (T-051 H10). Staging and production must say it (see below).
     INVITATION_REQUIRED: z.enum(["true", "false"]).optional(),
+    // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
+    MIN_CLIENT_VERSION: ClientVersion.optional(),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
     // The listener reserves its port only when it is enabled (F-T-019-2302).

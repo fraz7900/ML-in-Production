@@ -115,6 +115,14 @@ Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake s
 
 Postgres serializes pair state transitions and token issuance with advisory locks keyed on the two accounts (the pair keys), not with account row locks. The one order of locks is: account keys, pair key, talk keys (`lockTalkKeys`: one exclusive key for each of two people, ascending; only a request to talk takes them, from `talk/`), `friend_requests`, `talk_requests`, the call row, `room_cleanup`. The call key stands where the talk keys stand, and no path takes both. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
 
+### An app that is too old
+
+`MIN_CLIENT_VERSION` (`MAJOR.MINOR.PATCH`, unset by default) is the oldest app that the server lets in. Unset, nobody is refused and the `Client-Version` header is not looked at. A malformed value stops the start (`startup_failed`). **Raise it only when the newer app is with the testers**: every older app is refused from the restart on.
+
+With it set, a request whose `Client-Version` is older, missing, malformed or sent twice gets 403 `client_too_old`, before the sign-in, the database and the rate limits. The log line has the word and the route, never the version. This holds for every route under `/v1`, `/v2`, `/v3` and later, except the list in `src/client-version.ts`: block and report; everything under a running call (not starting one); answering a friend request or a request to talk; writing a call consent; call settings and practice; renewing and ending the sign-in; the own account status; and the WebSocket, which carries no version. The reads that lead there are on the list too, so that an app started anew gets there: the own profile, call settings and practice state; the friendships, their messages and their consents; the friend requests; the requests to talk; and the profile of one person. Some listed routes can also start something (accepting, switching on): the body is not looked at. The health routes and the LiveKit webhook listener are not concerned.
+
+Refused is what begins something new: a registration, a change of the profile, discovery, a friend request, a message, a call, a request to talk. `GET /v1/catalog` is refused too and needs no sign-in: it is how an app asks whether it is still too old.
+
 Settings for practice calls (server configuration; the defaults are hypotheses to test):
 
 - `PRACTICE_CALL_MINUTES`: how long a practice call may run (default 30, at most 60).
