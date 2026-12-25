@@ -45,6 +45,9 @@ export const END_CALL = "End call";
 // The asker: the profile, then the full screens.
 export const PART_TITLE = "Practice call";
 export const PART_HINT = "They get this sentence and your handle.";
+/** The names of the two groups of choices, for a screen reader (F-T-041-2550). */
+export const LANGUAGE_GROUP = "Language";
+export const SENTENCE_GROUP = "Sentence";
 export const ASK_BUTTON = "Ask for a practice call";
 export const MICROPHONE_TEXT = "To talk, Yaarian needs your microphone. You can allow it in your phone's settings.";
 export const SENDING_TEXT = "Sending your request…";

@@ -1,12 +1,15 @@
 /** "Practice call" on a profile, and the line about my own state (T-041 S7 P8). */
 import type { ProfileCard } from "@yaarian/shared";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   askPart, createAsking, NOTHING_PICKED, ownStateText, sharedLanguages, type PracticeDoor,
 } from "../viewmodel/practiceAsk";
-import { ASK_BUTTON, MICROPHONE_TEXT, PART_HINT, PART_TITLE } from "../viewmodel/practiceTexts";
+import {
+  ASK_BUTTON, GENERIC_TEXT, LANGUAGE_GROUP, MICROPHONE_TEXT, PART_HINT, PART_TITLE, SENTENCE_GROUP,
+} from "../viewmodel/practiceTexts";
+import { CoveredContext } from "./Underneath";
 
 const nothing = (): (() => void) => () => undefined;
 const unknown = (): null => null;
@@ -39,7 +42,9 @@ export interface PracticePartProps {
 export function PracticePart({ door, profile, own }: PracticePartProps) {
   const state = useOwnState(door.own);
   const [picked, setPicked] = useState(NOTHING_PICKED);
-  const [denied, setDenied] = useState(false);
+  /** Why the last tap sent nothing. */
+  const [problem, setProblem] = useState<string | null>(null);
+  const covered = useContext(CoveredContext);
   const [asking] = useState(() => createAsking(door));
   useEffect(() => asking.start(), [asking]);
   const part = askPart(state, sharedLanguages(own, profile), picked);
@@ -50,10 +55,11 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
     if (chosen === null) return;
     const tapped = await asking.tap({ to: profile.accountId, name: profile.handle, ...chosen });
     if (tapped === "nothing") return;
-    // Refused, the choices stay. Sent: back on this profile after an ending, nothing is chosen for the person.
-    setDenied(tapped === "denied");
-    if (tapped === "denied") AccessibilityInfo.announceForAccessibility(MICROPHONE_TEXT);
-    else setPicked(NOTHING_PICKED);
+    // Not sent, the choices stay. Sent: back on this profile after an ending, nothing is chosen for the person.
+    const text = tapped === "denied" ? MICROPHONE_TEXT : tapped === "failed" ? GENERIC_TEXT : null;
+    setProblem(text);
+    if (text === null) setPicked(NOTHING_PICKED);
+    else if (!covered()) AccessibilityInfo.announceForAccessibility(text);
   };
   return (
     <View style={styles.part}>
@@ -64,16 +70,18 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
         <Text>{part.text}</Text>
       ) : (
         <>
-          <View accessibilityRole="radiogroup" style={styles.row}>
+          <View accessibilityRole="radiogroup" accessibilityLabel={LANGUAGE_GROUP} style={styles.row}>
             {part.languages.map(({ code, label, selected }) => (
               <ChoiceButton key={code} label={label} selected={selected} onPress={() => setPicked((now) => ({ ...now, language: code }))} />
             ))}
           </View>
-          <View accessibilityRole="radiogroup" style={styles.column}>
-            {part.sentences.map(({ promptId, label, selected }) => (
-              <ChoiceButton key={promptId} label={label} selected={selected} onPress={() => setPicked((now) => ({ ...now, promptId }))} />
-            ))}
-          </View>
+          {part.sentences.length === 0 ? null : (
+            <View accessibilityRole="radiogroup" accessibilityLabel={SENTENCE_GROUP} style={styles.column}>
+              {part.sentences.map(({ promptId, label, selected }) => (
+                <ChoiceButton key={promptId} label={label} selected={selected} onPress={() => setPicked((now) => ({ ...now, promptId }))} />
+              ))}
+            </View>
+          )}
           <Text>{PART_HINT}</Text>
           <Pressable
             accessibilityRole="button"
@@ -84,7 +92,7 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
           >
             <Text style={styles.askText}>{ASK_BUTTON}</Text>
           </Pressable>
-          {denied ? <Text>{MICROPHONE_TEXT}</Text> : null}
+          {problem === null ? null : <Text>{problem}</Text>}
         </>
       )}
     </View>

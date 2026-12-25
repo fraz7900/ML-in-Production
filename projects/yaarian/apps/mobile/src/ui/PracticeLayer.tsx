@@ -13,7 +13,7 @@ import { runWaitAction, waitModel } from "../viewmodel/practiceWait";
 import { PracticeCard } from "./PracticeCard";
 import { PracticeReport, type PracticeReporting } from "./PracticeReport";
 import { PracticeWait } from "./PracticeWait";
-import { useSpoken } from "./useSpoken";
+import { usePracticeSpoken } from "./usePracticeSpoken";
 
 export interface PracticeLayerProps {
   /** Null while practice calls are switched off: then nothing is drawn. */
@@ -68,7 +68,7 @@ export function PracticeLayer({ practice, calls, reporting = null }: PracticeLay
           onReport={(request) =>
             reporting?.set({ requestId: request.id, accountId: request.requester, name: practice.answer.snapshot().name })
           }
-          useSpoken={useSpoken}
+          useSpoken={(text, number) => usePracticeSpoken(text, number, underCall)}
         />
       ) : (
         <PracticeReport
