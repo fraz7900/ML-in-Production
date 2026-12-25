@@ -82,18 +82,22 @@ function safeStatusCode(error: unknown): number {
 // Longer than a sign-in of the events socket may take.
 export const UPGRADE_LIMIT_MS = 10_000;
 
-// Node takes an upgraded connection out of its own time limits, and @fastify/websocket closes it only if its hook has run, so
-// every upgrade that gets an HTTP answer, or none, is closed here (F-T-051-71, 111). A real WebSocket never ends the response,
-// and `ws` takes the time limit off.
+// Node takes an upgraded connection out of its own time limits, and @fastify/websocket closes it only if its hook has run.
+// Three jobs (F-T-051-71, 111, 121): (1) an upgrade that gets an HTTP answer is closed once the answer is out; (2) one that
+// gets none, or whose answer stops moving, is closed after UPGRADE_LIMIT_MS (`ws` takes that limit off a real WebSocket);
+// (3) one sent while an earlier answer is still owed is closed at once, for the plugin then fails before `app.routing`.
 function endRefusedUpgrades(app: FastifyInstance): void {
+  const latest = new WeakMap<Socket, ServerResponse>();
+  app.server.on("request", (request: IncomingMessage, response: ServerResponse) => { latest.set(request.socket, response); });
+  // Registered before the plugin's own `upgrade` listener, and kept during the close.
+  app.server.on("upgrade", (_request: IncomingMessage, socket: Socket) => {
+    // `injectWS` has no real connection.
+    socket.setTimeout?.(UPGRADE_LIMIT_MS, () => socket.destroy());
+    if (latest.get(socket)?.writableFinished === false) socket.destroy();
+  });
   const routing = app.routing;
   app.routing = function (this: FastifyInstance, request: IncomingMessage, response: ServerResponse) {
-    // `injectWS` has no connection.
-    const socket = request.socket as Socket | undefined;
-    if (request.headers.upgrade !== undefined && socket !== undefined) {
-      response.once("finish", () => socket.destroy());
-      socket.setTimeout(UPGRADE_LIMIT_MS, () => socket.destroy());
-    }
+    if (request.headers.upgrade !== undefined) response.once("finish", () => request.socket?.destroy());
     return routing.call(this, request, response);
   } as typeof app.routing;
 }

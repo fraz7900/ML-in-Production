@@ -173,7 +173,50 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(await Promise.race([closed, pause(3_000).then(() => "still open")])).toBe("stopped");
   });
 
-  // The guard for the plugin: app.ts closes these connections by wrapping `app.routing`.
+  it("stops when such a packet arrives while the server closes", async () => {
+    const app = build();
+    app.addHook("preClose", async () => pause(1_000));
+    const one = client(await startServer(app, 0), "");
+    await new Promise((resolve) => one.socket.once("connect", resolve));
+    const closed = app.close().then(() => "stopped");
+    await pause(200);
+    one.socket.write(plain + wants);
+    expect(await Promise.race([closed, pause(5_000).then(() => "still open")])).toBe("stopped");
+  });
+
+  it("opens a real WebSocket on a connection whose earlier request is answered", async () => {
+    const app = build();
+    const port = await startServer(app, 0);
+    const made = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(),
+      handle: "upgrade_used", clientVersion: "2.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
+    const { sessionToken } = RegisterResponse.parse(made.json());
+    const one = client(port, plain);
+    await pause(300);
+    one.socket.write(upgradeRequest("/v1/events").replace("\r\n\r\n",
+      `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
+    await pause(1_000);
+    expect([one.answer().includes("HTTP/1.1 101 "), await held(app)]).toEqual([true, 1]);
+  });
+
+  it("sends the whole of a long answer to a slow reader, past the time limit", async () => {
+    const app = build();
+    app.get("/v1/test-long", async () => "x".repeat(24 * 1024 * 1024));
+    let bytes = 0;
+    const start = performance.now();
+    const one = client(await startServer(app, 0), upgradeRequest("/v1/test-long"), false);
+    one.socket.on("data", (chunk) => {
+      bytes += chunk.length;
+      one.socket.pause();
+      setTimeout(() => one.socket.resume(), 40);
+    });
+    one.socket.resume();
+    await new Promise((resolve) => one.socket.once("end", resolve));
+    expect(bytes).toBeGreaterThan(24 * 1024 * 1024);
+    expect(performance.now() - start).toBeGreaterThan(UPGRADE_LIMIT_MS);
+  });
+
+  // The guard for the plugin: app.ts closes these connections by wrapping `app.routing`, and counts on the plugin to
+  // fail before it where an earlier answer is owed.
   it("still gets every upgrade through app.routing", async () => {
     const app = build();
     const seen: string[] = [];
