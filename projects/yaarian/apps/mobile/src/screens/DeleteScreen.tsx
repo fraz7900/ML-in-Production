@@ -5,6 +5,7 @@ import type { AuthView } from "../session/authController";
 import { Button, Notice, Screen } from "../ui/kit";
 import { CONTACT_ADDRESS, contactLine } from "../viewmodel/contact";
 import { useBackButton } from "../ui/useBackButton";
+import { elapsed, useTapGuard } from "../ui/tapGuard";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
 import { overlayShown } from "../viewmodel/callUi";
@@ -24,7 +25,7 @@ export interface DeleteScreenProps {
 }
 
 /** "Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
-export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, barred = false, now = Date.now }: DeleteScreenProps) {
+export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, barred = false, now = elapsed }: DeleteScreenProps) {
   const came = useRef(now());
   const sentences = barred ? DELETE_SENTENCES.slice(0, -1) : DELETE_SENTENCES; // the last one is about the code
   // Android reads words that come into a live line that was there before (F-T-053-151), so they come after the screen.
@@ -52,10 +53,10 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
       up = next;
     });
   }, [calls, sending]); // also when a request has ended: a call that is up then wins, whoever sent it (F-T-052-141)
-  // No second tap of a double tap deletes; a clock that was set back leaves nothing dead.
+  // No second tap of a double tap deletes.
+  const guard = useTapGuard(now, came, CALL_TAP_GUARD_MS);
   const remove = () => {
-    const at = now();
-    if (at - came.current >= CALL_TAP_GUARD_MS || at < came.current) onDelete();
+    if (guard()) onDelete();
   };
 
   return (
@@ -65,7 +66,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
       ))}
       <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
       <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
-      <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} disabled={sending} busy={sending} />
+      <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} onPressIn={guard.pressIn} disabled={sending} busy={sending} />
       <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
     </Screen>
   );

@@ -144,10 +144,11 @@ describe("a question that cannot be undone", () => {
     expect(t.props.onGo).toHaveBeenCalledTimes(1);
   });
 
-  it("a clock set back leaves nothing dead", () => {
+  it("the phone's time set back leaves nothing dead: the guard counts elapsed time, which goes on", () => {
     const t = question();
     t.tree();
-    t.clock.ms -= 60_000;
+    jest.spyOn(Date, "now").mockReturnValue(0);
+    t.clock.ms += CALL_TAP_GUARD_MS;
     t.press("Delete it");
     expect(t.props.onGo).toHaveBeenCalledTimes(1);
   });

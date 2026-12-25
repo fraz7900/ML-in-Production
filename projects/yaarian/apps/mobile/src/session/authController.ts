@@ -98,6 +98,8 @@ const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 /** A registration without an answer is given up then; the server ends its own work after 5 seconds. */
 const REGISTER_TIMEOUT_MS = 10_000;
 const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
+/** A phone that is still clearing after this long after a deletion shows the server's date meanwhile (F-T-052-253). */
+const ERASE_WAIT_MS = 10_000;
 /** A sign of life asked sooner than this after a deletion was given up may have overtaken it (F-T-052-143). */
 const DELETION_DOUBT_MS = 30_000;
 
@@ -158,6 +160,9 @@ export class AuthController {
   private givenUpAt = 0;
   /** The sign-in that our server refused while the person wished to delete: `Not now` gives it up (F-T-052-144). */
   private refused: string | null = null;
+  /** How often `Not now` was said: each screen that shows the question closes it then (F-T-052-272). */
+  private forgettings = 0;
+  forgottenCount = (): number => this.forgettings;
   /** `eraseBy` of an account that the server deleted: the first screen says it once the phone is clear of it. */
   private farewell: string | null = null;
   /** The questions about the account, numbered as asked. */
@@ -619,6 +624,7 @@ export class AuthController {
   /** "Keep my account" after no answer: the sentence that nobody knows is done with. */
   forgetDeletion(): void {
     if (this.view.deletion !== "unknown") return;
+    this.forgettings += 1;
     this.update({ deletion: null });
     // Our 401 was heard: the key is dead, and no app is shown with it (F-T-052-144).
     if (this.refused !== null) void this.sessionRejected(this.refused);
@@ -641,8 +647,12 @@ export class AuthController {
   /** `draining`: the session whose scope drains now (null: none, or already drained). Not ordered against the erase. */
   private async eraseStoredSession(draining: StoredSession | null): Promise<void> {
     this.update({ state: { kind: "signingOut", failed: false }, barred: null, error: null, notice: null, saveStatus: "none", deletion: null });
+    this.refused = null; // nothing of the ending sign-in stays (F-T-052-281)
     const serverSignOut = draining === null ? Promise.resolve(false) : this.drainAndDeleteOnServer(draining);
+    const { farewell } = this;
+    const stopWaiting = farewell === null ? undefined : this.schedule(() => this.update({ error: deletedText(farewell), goodNews: true }), ERASE_WAIT_MS);
     const [erased, unconfirmed] = await Promise.allSettled([this.track(this.store.clear(this.ending)), serverSignOut]);
+    stopWaiting?.();
     if (draining !== null && unconfirmed.status === "fulfilled" && unconfirmed.value) {
       this.signOutUnconfirmed = true;
     }
@@ -656,7 +666,7 @@ export class AuthController {
       this.farewell = null;
       this.update({ state: { kind: "signedOut" }, goodNews, ...(said === null ? {} : { error: said }) });
     } else {
-      this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell === null ? STORAGE_CLEAR_TEXT : DELETED_UNERASED_TEXT });
+      this.update({ state: { kind: "signingOut", failed: true }, goodNews: false, error: this.farewell === null ? STORAGE_CLEAR_TEXT : DELETED_UNERASED_TEXT });
     }
   }
 
@@ -705,6 +715,7 @@ export class AuthController {
     if (this.view.deletion === "unknown") return this.deleteAccount();
     this.cancelCheck();
     this.sessionEpoch += 1;
+    this.refused = null;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
     this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none", deletion: null });

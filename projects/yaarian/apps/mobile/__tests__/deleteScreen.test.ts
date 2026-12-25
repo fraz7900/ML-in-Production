@@ -122,9 +122,10 @@ describe("the screen", () => {
     expect(t.props.onDelete).toHaveBeenCalledTimes(1);
   });
 
-  it("a clock set back leaves nothing dead", () => {
+  it("the phone's time set back leaves nothing dead: the guard counts elapsed time, which goes on", () => {
     const t = screen();
-    t.clock.ms -= 60_000;
+    jest.spyOn(Date, "now").mockReturnValue(0);
+    t.clock.ms += CALL_TAP_GUARD_MS;
     t.press(words.DELETE_FOR_GOOD);
     expect(t.props.onDelete).toHaveBeenCalledTimes(1);
   });
@@ -381,9 +382,9 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
 
   it("121: a suspended person reads nothing of an invitation code, and after a failure the first button says `Not now`", () => {
     const own = screen({ barred: true, deletion: "unknown" });
-    expect(texts(own.tree()).filter((text) => words.DELETE_SENTENCES.includes(text!))).toEqual(words.DELETE_SENTENCES.slice(0, 3));
+    expect(texts(own.tree()).filter((text) => words.DELETE_SENTENCES.includes(text!))).toEqual(words.DELETE_SENTENCES.slice(0, -1));
     expect(buttons(own.tree())[0]!.label).toBe(words.NOT_NOW_INSTEAD);
-    expect(texts(screen().tree())).toContain(words.DELETE_SENTENCES[3]);
+    expect(texts(screen().tree())).toContain(words.DELETE_SENTENCES.at(-1));
   });
 
   it("115: the sentence about a phone that could not forget comes into a live line and is said, on iOS", () => {

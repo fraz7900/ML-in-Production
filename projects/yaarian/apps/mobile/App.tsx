@@ -47,7 +47,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     [auth, update],
   );
 
-  const leaving = useLeaveQuestion(view, auth.getView);
+  const leaving = useLeaveQuestion(view, auth.getView, auth.forgottenCount);
   const { question } = leaving;
 
   const { state } = view;
@@ -85,6 +85,15 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   }
   if (state.kind === "signingOut") {
     if (!state.failed) {
+      // A slow clearing does not keep the good news back; registration waits for its end (F-T-052-253).
+      if (view.error !== null) {
+        return (
+          <Screen title="Yaarian">
+            <SaidError text={view.error} good />
+            <ActivityIndicator />
+          </Screen>
+        );
+      }
       return (
         <View style={{ flex: 1, justifyContent: "center" }}>
           <ActivityIndicator />
@@ -160,7 +169,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       if (auth.token() === sessionToken && auth.getView().barred !== null) void auth.signOut();
     };
     return over(
-      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={signOutBarred} onDelete={askDelete} /> : null,
+      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={signOutBarred} onDelete={askDelete} unknown={view.deletion === "unknown"} /> : null,
     );
   }
   const unknown = view.deletion === "unknown";

@@ -2,8 +2,6 @@
  * T-052 A7b2: the half second and a touch that began inside it, what lies beneath a cover, and the points of a deletion
  * (F-T-052-251, 253, 261, 262, 263, 266, 271 to 273, 281; F-T-053-441).
  */
-import { AccessibilityInfo, Platform } from "react-native";
-
 import { ConfirmScreen } from "../src/screens/ConfirmScreen";
 import { DeleteScreen } from "../src/screens/DeleteScreen";
 import { RegisterScreen } from "../src/screens/RegisterScreen";
@@ -12,6 +10,7 @@ import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { Button, Notice } from "../src/ui/kit";
+import { SaidError } from "../src/ui/SaidError";
 import { CALL_TAP_GUARD_MS, useCallArrival } from "../src/ui/useCallArrival";
 import { useLeaveQuestion } from "../src/ui/useLeaveQuestion";
 import { DELETE_FOR_GOOD, DELETE_SENTENCES, DELETE_UNKNOWN_TEXT, deletedText } from "../src/viewmodel/deletionTexts";
@@ -78,8 +77,9 @@ describe("261 and 262: the half second is elapsed time, and a touch begun inside
     const props = { hidden: false };
     const shown = { phase: "incomingRinging", callId: "c", overlay: true };
     const controller = { snapshot: () => shown, subscribe: () => () => undefined };
-    const host = mount((p: typeof props) => useCallArrival(controller as never, () => ms, false, p.hidden), props);
-    const ready = () => host.render() as ReturnType<typeof useCallArrival>;
+    const host = mountShimmed((p: typeof props) => useCallArrival(controller as never, () => ms, false, p.hidden), props, { followDeps: true });
+    const ready = () => host.render();
+    ready(); // the call's screen comes now
     ms += CALL_TAP_GUARD_MS - 1;
     ready().pressIn();
     ms += 1;
@@ -103,11 +103,9 @@ describe("261 and 262: the half second is elapsed time, and a touch begun inside
 });
 
 it("271: a suspended person reads that nobody knows whether the account was deleted", () => {
-  Platform.OS = "ios";
-  const said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
   const props = { barred: BARRED, onCheck: jest.fn(), onSignOut: jest.fn(), unknown: true };
-  expect(lines(mount(SuspendedScreen, props).render())).toContain(DELETE_UNKNOWN_TEXT);
-  expect(said.mock.calls.map(([text]) => text)).toContain(DELETE_UNKNOWN_TEXT);
+  const tree = mount(SuspendedScreen, props).render(); // `SaidError` draws and says it
+  expect(elements(tree).filter((element) => element.type === SaidError).map((element) => element.props["text"])).toEqual([DELETE_UNKNOWN_TEXT]);
 });
 
 /** A controller signed in as A, with the timers it sets and our server's answers to a deletion. */
@@ -119,9 +117,8 @@ async function deleting() {
   const auth = new AuthController(new SessionStore(storage, () => INSTALL_ID), quiet, undefined, undefined, {
     api: api as never,
     schedule: (run, ms) => {
-      const timer = { run, ms };
-      timers.push(timer);
-      return () => void timers.splice(timers.indexOf(timer) >>> 0, timers.includes(timer) ? 1 : 0);
+      timers.push({ run, ms });
+      return () => undefined;
     },
   });
   await auth.load();
@@ -136,7 +133,7 @@ it("253: a phone that is slow to clear shows the date after a limit, and registr
   const gone = t.auth.deleteAccount();
   await flush();
   expect(t.auth.getView()).toMatchObject({ state: { kind: "signingOut" }, error: null });
-  t.timers.find((timer) => timer.ms === 10_000)!.run();
+  t.timers.filter((timer) => timer.ms === 10_000).at(-1)!.run(); // the newest: the wait for the clearing
   expect(t.auth.getView()).toMatchObject({ state: { kind: "signingOut", failed: false }, error: deletedText(ERASE_BY), goodNews: true });
   release();
   await gone;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Notice, Screen } from "../ui/kit";
+import { elapsed, useTapGuard } from "../ui/tapGuard";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useBackButton } from "../ui/useBackButton";
 import { useSpoken } from "../ui/useSpoken";
@@ -20,24 +21,24 @@ export interface ConfirmScreenProps {
 }
 
 /** The second step before something that cannot be undone (T-048). */
-export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, other, now = Date.now }: ConfirmScreenProps) {
+export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, other, now = elapsed }: ConfirmScreenProps) {
   const came = useRef(now());
   // Android reads words that come into a live line that was there before (F-T-053-151), so they come after the screen.
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
   useSpoken(text);
   useBackButton(onKeep);
-  // No second tap of a double tap goes on; a clock that was set back leaves nothing dead.
+  // No second tap of a double tap goes on.
+  const guard = useTapGuard(now, came, CALL_TAP_GUARD_MS);
   const go = () => {
-    const at = now();
-    if (at - came.current >= CALL_TAP_GUARD_MS || at < came.current) onGo();
+    if (guard()) onGo();
   };
 
   return (
     <Screen title={title}>
       <Notice text={shown ? text : null} live />
       <Button label={keepLabel} onPress={onKeep} />
-      <Button label={goLabel} kind="danger" onPress={go} />
+      <Button label={goLabel} kind="danger" onPress={go} onPressIn={guard.pressIn} />
       {other === undefined ? null : <Button label={other.label} kind="link" onPress={other.onPress} />}
     </Screen>
   );

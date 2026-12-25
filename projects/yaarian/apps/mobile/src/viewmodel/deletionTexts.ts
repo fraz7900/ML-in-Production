@@ -6,9 +6,15 @@ export const DELETE_INSTEAD = "Delete it instead";
 export const DELETE_TITLE = "Delete your account?";
 /** Each one is an element of its own on the screen. */
 export const DELETE_SENTENCES: readonly string[] = [
-  "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
-  "This can't be undone. We can't bring the account back.",
-  "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+  "Your profile disappears at once, and you are signed out.",
+  "Your friends are not told, and your chats disappear for them too.",
+  "After that we erase your profile, chats, calls and requests, and tell you by when.",
+  "This can't be undone.",
+  "We can't bring the account back.",
+  "If somebody reported you, we keep that report and the message it is about for a limited time.",
+  "Reports you sent stay too, for a limited time.",
+  "A report that we must keep, such as one passed to the police, stays longer.",
+  "A suspension or ban stays.",
   "To come back later you may need a new invitation code.",
 ];
 export const KEEP_ACCOUNT = "Keep my account";
@@ -31,4 +37,4 @@ function dateOf(eraseBy: string): string {
 }
 
 /** The date is the server's. */
-export const deletedText = (eraseBy: string): string => `Your account is deleted. What was in it is erased by ${dateOf(eraseBy)}.`;
+export const deletedText = (eraseBy: string): string => `Your account is deleted. Your profile, chats, calls and requests are erased by ${dateOf(eraseBy)}.`;

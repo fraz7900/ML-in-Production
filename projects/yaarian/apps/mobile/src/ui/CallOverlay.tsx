@@ -13,7 +13,7 @@ export interface CallOverlayProps {
   /** The box for failed blocks and reports, last, so that it pushes neither the call's buttons nor "Send report" away. */
   notices?: ReactNode;
   /** While this says no, the call's buttons take no tap: a screen that has just come under a finger. */
-  ready?: () => boolean;
+  ready?: (() => boolean) & { pressIn?: () => void };
   /** Something that goes first lies over it: a screen reader finds nothing of it (F-T-052-135). */
   unreachable?: boolean;
 }
@@ -26,7 +26,7 @@ export function CallOverlay({ model, onAction, safety, notices = null, ready = (
   const actions = (
     <Row>
       {model.actions.map((action) => (
-        <Button key={action.key} label={action.label} kind={action.kind} onPress={() => press(action.key)} />
+        <Button key={action.key} label={action.label} kind={action.kind} onPress={() => press(action.key)} onPressIn={() => ready.pressIn?.()} />
       ))}
     </Row>
   );

@@ -81,9 +81,15 @@ describe("the words", () => {
       DELETE_INSTEAD: "Delete it instead",
       DELETE_TITLE: "Delete your account?",
       DELETE_SENTENCES: [
-        "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
-        "This can't be undone. We can't bring the account back.",
-        "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+        "Your profile disappears at once, and you are signed out.",
+        "Your friends are not told, and your chats disappear for them too.",
+        "After that we erase your profile, chats, calls and requests, and tell you by when.",
+        "This can't be undone.",
+        "We can't bring the account back.",
+        "If somebody reported you, we keep that report and the message it is about for a limited time.",
+        "Reports you sent stay too, for a limited time.",
+        "A report that we must keep, such as one passed to the police, stays longer.",
+        "A suspension or ban stays.",
         "To come back later you may need a new invitation code.",
       ],
       KEEP_ACCOUNT: "Keep my account",
@@ -94,7 +100,7 @@ describe("the words", () => {
       NOT_NOW_INSTEAD: "Not now",
     });
     const date = new Date(ERASE_BY).toLocaleDateString(undefined, { dateStyle: "long" });
-    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. What was in it is erased by ${date}.`);
+    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. Your profile, chats, calls and requests are erased by ${date}.`);
   });
 });
 

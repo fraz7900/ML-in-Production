@@ -101,14 +101,12 @@ describe("a call's screen that has just come takes no tap for half a second (97)
     expect(CALL_TAP_GUARD_MS).toBe(500);
   });
 
-  it("a clock that was set back leaves no button dead", () => {
+  it("the phone's time set back leaves no button dead: the guard counts elapsed time, which goes on", () => {
     const t = app();
-    let back = 0;
-    const layer = mountShimmed(CallLayer, { scope: t.scope, api: t.scope.api, friends: [], selfId: ME, environment: "test" as const, now: () => t.clock.now() - back });
-    layer.render();
     t.scope.bus.publish(ringing(incoming(t.clock)));
-    back = 60_000;
-    expect((layer.render() as React.ReactElement<OverlayProps>).props.ready()).toBe(true);
+    jest.spyOn(Date, "now").mockReturnValue(0);
+    t.clock.advance(CALL_TAP_GUARD_MS);
+    expect(t.shown().ready!()).toBe(true);
   });
 });
 

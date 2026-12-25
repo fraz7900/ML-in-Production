@@ -50,7 +50,9 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
   const aboutCode = error === CODE_REFUSED_TEXT || error === CODE_MISSING_TEXT;
   // "Please update" once, with the notice (F-T-051-103); without the notice it is not true any more (238).
   const lineOfNotice = error === UPDATE_LINE;
-  const answered = dropped || lineOfNotice || (aboutCode && !asSent) ? null : error;
+  // On a form built anew the empty field still gets its line: it is true of what is there (F-T-053-441).
+  const ofOtherCode = aboutCode && !asSent && !(error === CODE_MISSING_TEXT && code === "");
+  const answered = dropped || lineOfNotice || ofOtherCode ? null : error;
   // Out of front, the field is empty: the picture that the task switcher keeps shows no code (F-T-051-247).
   const [away, setAway] = useState(false);
   useEffect(() => {
