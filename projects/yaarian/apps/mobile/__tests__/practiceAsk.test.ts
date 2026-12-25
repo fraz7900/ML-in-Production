@@ -26,7 +26,7 @@ jest.mock("expo-secure-store", () => ({}));
 const PROFILE = { accountId: FRIEND, handle: "sana", languages: ["ur", "en"], interests: [] as string[] };
 const OWN = { languages: ["en", "ur", "pa"], interests: [] as string[] };
 
-interface Element { type: unknown; props: Record<string, unknown> }
+interface Element { type: unknown; key: string | null; props: Record<string, unknown> }
 
 function elements(node: unknown): Element[] {
   if (Array.isArray(node)) return node.flatMap(elements);
@@ -34,7 +34,7 @@ function elements(node: unknown): Element[] {
   const { type } = node;
   const props = node.props as Record<string, unknown>;
   if (typeof type === "function" && type.name === "ChoiceButton") return elements((type as (p: unknown) => unknown)(props));
-  return [{ type, props }, ...elements(props.children)];
+  return [{ type, key: node.key, props }, ...elements(props.children)];
 }
 
 const strings = (tree: unknown): string[] =>
@@ -177,7 +177,7 @@ describe("where it stands", () => {
     const { door } = doorOf("ready");
     const tree = profileScreen(door);
     const at = tree.findIndex(({ type }) => type === PracticePart);
-    expect(tree[at]!.props).toEqual({ door, profile: PROFILE, own: OWN });
+    expect([tree[at]!.key, tree[at]!.props]).toEqual([FRIEND, { door, profile: PROFILE, own: OWN }]);
     expect(tree.findIndex(({ props }) => props.label === "Send friend request")).toBeLessThan(at);
   });
 
