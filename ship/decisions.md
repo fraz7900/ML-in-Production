@@ -6334,3 +6334,8 @@ six are the recommended options"). The operator's message, quoted:
 - Of 62 planned slices 14 are needed before friends and chat are tested outside, seven of them only in part; the others come before practice calls or later. The list, its reasons and eight rules for the test are kept locally. What makes the small set safe is a gate for registration: a phone without a living account gets in only with a code.
 - Taken over whole. Order: the reviews of what is built (T-053 S0 to S2a2, S9), E2 (one function closes an account), the gate (T-051 H10, H11, contract by the orchestrator), a small staff command with a log that nobody can change, the cleaned text of a report, the procedure.
 - In force at once: an account is suspended or closed only by that command when it exists, never by plain SQL, because plain SQL leaves open requests behind that tell the other person something (tried).
+
+## D-495 (PENDING, 2026-12-25, 02:55 EST): questions 20 to 28 to the user, about the first outside test
+
+- Nine questions about where and how the first small test runs, who handles reports, and the order of the remaining work. The full text with options and recommendations is kept locally (`data/mvp/questions-19-28.md`), because it has costs and details of the test. Question 19 is D-490.
+- Nothing is bought, opened, deployed or sent before the answers. Work that does not depend on them goes on (E2, the reviews of T-051 and T-053).
