@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "7b46196b3a77f404e5d3a2fee22ed81921fc418e",
+  "base": "a4797c88886ba8c3a14af3dac0a0dec19826fac9",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "3ad805fb-5ec3-4d74-b8d1-7de45edb2f56"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:35:11.647668+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P9c (a4797c88..7b46196b), read and run at 8194c503. No BLOCKER, no MAJOR, 1 MINOR (F-T-041-2491, tests only). All nine old points are closed: 2461, 2462, 2463, 2471, 2472, 2479, 2480, 2481, 2482. Nothing I found can still move the two answers under a finger, or let a press answer another card. 19 new faults of my own: 16 noticed, 3 not (2491). 16 faults for 2462, 2471 and 2482, after those of the last review: all noticed now. 4,500 random orders of the asked side: never more than three Ends plus the planned one at sign-out. Typecheck and lint pass; 35 suites (611 tests) of the practice screens and their neighbours pass. Size: 374 changed lines, as the text says. Not verified: no phone, no real layout or largest type, no real screen reader, no full app run; the held press is judged by the key and the handler, not by a real React Native renderer.",
+    "findings": [
+      {
+        "id": "F-T-041-2491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceCard.test.ts",
+        "line": 151,
+        "title": "Three faults in the new code stay green",
+        "evidence": "[ordinary mistake] Tests only; the code is right. Not noticed: (a) the line for \"1 more request\" may wrap (`numberOfLines={1}` removed); with very large type on a full card that would move the answers again, which is 2479; (b) the 30 s of an End are counted from the last End instead of from the yes; (c) the second round at sign-out no longer asks whether the call is still young. Fix: check `numberOfLines` in the case for 2479, and in the case for 2461 let the 30 s run out counted from the yes, not from the last End.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: c-more-two-lines, c-age-from-last-end, c-second-round-old",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/AnswerRuntime.ts",
+        "line": 294,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] After three tries sign-out sends one more End, only while the call is younger than 30 s and not reported as ended. In 4,500 random orders a fourth End came four times, each time in the moment of sign-out, never a fifth and never one for an old call.",
+        "test": "data/t041-s7-p5a2-opus-r1/ends.test.ts (2 cases, green), random1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerJoin.test.ts",
+        "line": 355,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] All three faults are noticed now.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: o-shown-bare, o-owed-after-any-answer, o-second-round-not-awaited",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2463",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/ownState.ts",
+        "line": 34,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] The own state tells its listeners through `notify`; a listener that throws no longer cuts the sign-out short. The old probe is green, and the fault that takes `notify` away is noticed (the test file breaks off).",
+        "test": "data/t041-s7-p5a2-opus-r1/own.test.ts (green); faults.mjs: c-own-bare",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceTexts.test.ts",
+        "line": 32,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Every sentence, every refusal and the friends' text are held word for word. Five of the eight old faults tried again, all noticed; the other three fall under the same two tables.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: o-conflict-is-generic, o-person-limit-tells, o-microphone-words, o-two-minutes-words, o-friend-text-changed",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
+        "line": 4,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] \"The call ended.\", \"Connecting…\", \"End call\" and \"Someone\" are written once each, and the imports make no circle. The words on the friends' call screen are unchanged. \"Cancel\" and \"Close\" are still written in callUi.ts too; they were not part of this point.",
+        "test": "read; the tests of callUi and peerLabel pass",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 91,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] The count stands below the answers on one line that is always there. With the finger at the old place, \"Not now\" stays at 186 to 234 when a second request arrives. A change of the request, the title, the sentence or the line about another call starts the second anew. Heights computed by hand, not measured on a phone.",
+        "test": "data/t041-s7-p5a2-opus-r1/p9aprobes.test.ts (green); faults.mjs: c-more-above, c-more-above-answers, c-incall-moves, c-title-moves, c-request-moves",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2480",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 70,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] All three are said now, each once per request. The description says exactly what P7a's helper must do: say the text each time the number changes and the text is not null, also with the same words.",
+        "test": "data/t041-s7-p5a2-opus-r1/p9aprobes.test.ts (3 cases, green); faults.mjs: c-number-stands, c-number-always, c-incall-not-said",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 60,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] Each request and each kind has buttons of its own, and the handler of an old button names the old request, which the view model refuses. A press that begins in the first second of a card and ends after it still counts for that same card; the brief asks only that it never answers another one.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: c-no-key, c-key-by-kind, c-key-by-request",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2482",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceCard.test.ts",
+        "line": 104,
+        "title": "Old point: closed",
+        "evidence": "[ordinary mistake] All eight faults of the last review are noticed now.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: the eight names from o-scroll-does-not-shrink to o-spoken-after-return",
+        "decision": null
+      }
+    ]
+  }
+}

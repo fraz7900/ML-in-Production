@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "8194c503e0897a788be512d96cce884b75553b75",
+  "base": "7b46196b3a77f404e5d3a2fee22ed81921fc418e",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "3ad805fb-5ec3-4d74-b8d1-7de45edb2f56"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:35:11.711328+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, because of one MAJOR with a small repair. T-041 S7 P5a2 (7b46196b..8194c503), read and run at 8194c503. No BLOCKER, 1 MAJOR (F-T-041-2501), 2 MINOR (2502 tests; 2503 older than this slice). 2501: a card whose time runs out while it waits behind a text or behind \"Connecting\" is shown without a read. Without a network it stood there dead for 52 s with both answers. The harm is small (a yes then ends in a text); it is MAJOR because rule 2 of the brief forbids exactly this (\"not even for a moment\") and it is reproduced. A trial repair of two lines closes all three cases and breaks no test. Everything else holds: 4,500 random orders of both sides together with new questions about dead and lost cards, and 4,500 of the asked side, are clean; they do not meet 2501, because their texts are closed soon. 31 faults of my own: 24 noticed, 7 not; 3 of these change nothing, 4 are 2502. Typecheck and lint pass; 35 suites (611 tests) pass. Size: 380 changed lines. Not verified: no phone, no real server, no full app run.",
+    "findings": [
+      {
+        "id": "F-T-041-2501",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 217,
+        "title": "A card whose time ran out behind a text or behind \"Connecting\" is shown dead, without a read",
+        "evidence": "[ordinary mistake] `tend` asks whether the length is over only in the moment a request becomes the front one (`id !== before.shownId`). After my yes to card A, card B becomes the front one while A's text or \"Connecting\" is still up. If B's length runs out behind it, nothing marks B, and at \"Close\" or \"Cancel\" it is drawn at once; the first read comes 2 s later. Measured: (1) A's text stays up for three minutes, the event about B is lost: B is drawn at Close, is still there after the first second, and a yes to it is sent. (2) \"Cancel\" 15 s into connecting: B is drawn although the server has closed it. (3) The likely way: the network goes, my yes fails with \"The call could not be set up.\", I close it 25 s later: dead B stands for 52 s with both answers. It needs two requests at the same time and a lost event or no network. Broken: s7-p5a2-brief.md rule 2 (\"whose length is over when it comes to the front, is read first ... Nobody sees a dead card, not even for a moment\"), plan section 10 point 10, and the slice's own text (\"So does a card that waited behind another until its time was over\"). Repair tried: also when the front card comes into sight (`inSight(state) === id && inSight(before) !== id`), mark it as not to be drawn if its length is over, except when the read after a 409 has just said `pending`. With it all three cases are green and all practice tests pass.",
+        "test": "data/t041-s7-p5a2-opus-r1/probes.test.ts, the three cases that begin with \"OPEN:\" (red); the repair: faults.mjs, f-repair",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerReads.test.ts",
+        "line": 87,
+        "title": "Four promises are not held by a test",
+        "evidence": "[ordinary mistake] Tests only; the code is right. Not noticed: (a) after a call only the front card is marked, so the second one would come without a read; (b) a card that comes back after a 409 gets no timer and would stand for ever; (c) a failed read of a hidden card that still has time is not repeated after 10 s but only at its end, so a living request would stay away; (d) the count of six does not start again after a call. Fix: one case for each.",
+        "test": "data/t041-s7-p5a2-opus-r1/faults.mjs: m-only-front-stale, m-no-timer-after-yes, m-stale-waits-to-end, m-reads-not-reset-call",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2503",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 256,
+        "title": "After the phone was asleep, an old card stands there until the list has answered",
+        "evidence": "[missing context] A card is up, the app is stopped for ten minutes, the request ends. On return the card is there at once, with its first second long past, until the list answers: usually a moment, on a bad network up to 10 s and longer. A tap gives \"This request is no longer open.\" It was so before this slice, and the plan says only that the card goes when the server says so; the brief's rule names a call, a ring and coming to the front. To decide: at `foreground`, treat a card whose length is over like one that comes back from a call. It fits into the repair of 2501.",
+        "test": "data/t041-s7-p5a2-opus-r1/probes.test.ts, the case that begins with \"OPEN?:\" (red)",
+        "decision": null
+      }
+    ]
+  }
+}
