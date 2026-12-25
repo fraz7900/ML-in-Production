@@ -265,10 +265,21 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
   }
 
   it("131: `Keep my account` and back, tapped before React has drawn again, do nothing", async () => {
-    const { t, shown } = await out();
+    const { t, shown, fail } = await out();
     shown.onKeep();
     shown.onCall!();
     expect([t.question()?.props.deletion, t.auth.getView().deletion]).toEqual(["sending", "sending"]);
+    // Nothing was closed: a call that rings is still put on top after the failure.
+    t.ringing();
+    await fail();
+    expect(t.question()).toBeNull();
+  });
+
+  it("121: the app tells the screen of a suspended person", async () => {
+    const t = await phone();
+    await t.suspend();
+    (t.parts()[0]!.props.onDelete as () => void)();
+    expect(t.question()!.props.barred).toBe(true);
   });
 
   it.each([false, true])("132: a screen built anew shows it, while it runs and after it (suspended: %s)", async (barred) => {
@@ -287,6 +298,31 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     await t.suspend();
     expect([place().key, t.parts()[0], before]).toEqual([before, null, "delete"]);
     expect(t.question()).not.toBeNull();
+  });
+
+  it("after a call took the screen's place, a new request brings it back; both lines show", async () => {
+    const { t, fail } = await out();
+    t.ringing();
+    await fail();
+    expect(t.question()).toBeNull();
+    t.storage.setItem = async () => {
+      throw new Error("full");
+    };
+    await t.auth.renewNow(sessionOf("A").sessionToken).catch(() => undefined);
+    expect(t.question()).toBeNull(); // still unknown or settled, but never over the call
+    t.server.remove = () => new Promise<Response>(() => undefined);
+    void t.auth.deleteAccount();
+    expect(t.question()?.props.deletion).toBe("sending");
+  });
+
+  it("133: what is not known does not hide what the phone could not save", async () => {
+    const t = await phone();
+    t.server.remove = () => new Response(null, { status: 503 });
+    const view = t.auth.getView;
+    jest.spyOn(t.auth, "getView").mockImplementation(() => ({ ...view(), notice: "not saved" }));
+    await t.auth.deleteAccount();
+    await t.settle();
+    expect((t.rebuilt()().props.children as Root[])[0]!.props.notice).toBe(`${words.DELETE_UNKNOWN_TEXT}\nnot saved`);
   });
 
   it("135: the hidden call is out of reach while the request is out, and only then", async () => {
