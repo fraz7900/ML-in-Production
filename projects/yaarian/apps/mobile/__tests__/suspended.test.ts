@@ -318,3 +318,83 @@ describe("what is shown, and the socket", () => {
     expect([t.asked(), t.view().barred !== null]).toEqual([before + 1, true]);
   });
 });
+
+describe("F-T-053-137: only an answer makes an older question's answer count for nothing", () => {
+  const active = () => jsonResponse({ status: "active" });
+  const trouble = () => jsonResponse({ error: "internal" }, 503);
+
+  /** Barred, with two questions out, each answered when the test says so. */
+  async function twoQuestions() {
+    const t = await phone();
+    await t.refused();
+    const answers = [deferred<Response>(), deferred<Response>()] as const;
+    const queue = [...answers];
+    t.server.status = () => queue.shift()!.promise;
+    const asked = [t.auth.checkAccount(), t.auth.checkAccount()] as const;
+    const settle = async (which: 0 | 1, response: Response) => {
+      answers[which].resolve(response);
+      await asked[which];
+    };
+    return { ...t, settle };
+  }
+
+  it("the first says active and the second fails, in either order: the app opens", async () => {
+    for (const firstComes of [true, false]) {
+      const t = await twoQuestions();
+      if (firstComes) await t.settle(0, active());
+      await t.settle(1, trouble());
+      if (!firstComes) await t.settle(0, active());
+      expect([firstComes, t.view().barred]).toEqual([firstComes, null]);
+    }
+  });
+
+  it("a newer answer wins over an older one, whatever comes first", async () => {
+    for (const olderFirst of [true, false]) {
+      const t = await twoQuestions();
+      if (olderFirst) await t.settle(0, active());
+      await t.settle(1, jsonResponse(suspendedUntil(UNTIL)));
+      if (!olderFirst) await t.settle(0, active());
+      expect([olderFirst, t.view().barred?.status]).toEqual([olderFirst, suspendedUntil(UNTIL)]);
+    }
+  });
+
+  it("an answer from before the 403 opens nothing, also when the question after it fails", async () => {
+    const t = await phone();
+    const late = deferred<Response>();
+    t.server.status = () => late.promise;
+    const first = t.auth.checkAccount();
+    t.server.status = trouble;
+    await t.refused();
+    late.resolve(active());
+    await first;
+    expect(t.view().barred).toEqual({ status: null, unanswered: true });
+  });
+});
+
+describe("F-T-053-138: faults that no test saw", () => {
+  it("the one screen stands while the first question has no answer yet", async () => {
+    const t = await phone();
+    const root = mountShimmed(AppRoot as unknown as (p: object) => { type: unknown }, { origins: ORIGINS, store: t.store, fetchImpl: t.fetchImpl });
+    root.render();
+    t.server.status = () => new Promise<Response>(() => undefined);
+    await t.refused();
+    expect([t.view().barred!.status, root.render().type]).toEqual([null, SuspendedScreen]);
+  });
+
+  it("an answer about a sign-in that is gone bars nothing", async () => {
+    const t = await phone();
+    const late = deferred<Response>();
+    t.server.status = () => late.promise;
+    const question = t.auth.checkAccount();
+    await t.auth.signOut();
+    late.resolve(jsonResponse(suspendedUntil(UNTIL)));
+    await question;
+    expect([t.view().state.kind, t.view().barred]).toEqual(["signedOut", null]);
+  });
+
+  it("a late 403 of an earlier account bars nobody", async () => {
+    const t = await phone();
+    t.auth.suspended("s".repeat(43));
+    expect([t.view().barred, t.scopes.current()!.state, t.asked()]).toEqual([null, "open", 0]);
+  });
+});
