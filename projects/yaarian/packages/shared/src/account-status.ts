@@ -13,17 +13,24 @@ import { z } from "zod";
 import { UtcTimestamp } from "./common.js";
 
 /**
- * Why, in broad words. `rules` is what staff get as the preset, for every kind of case: a word that is only used for grave
- * cases would itself be a warning. `review`: somebody is still looking into it. An app that does not know a word shows it as
- * `rules`, so a word added later never breaks an older app. The words never say that somebody has reported the person.
+ * Why, in broad words:
+ * - `rules`: our rules were broken, nothing more is said. The preset for every kind of case, and the ONLY word for a grave
+ *   one (danger to a child or to life): a word that is used only for grave cases would itself be a warning.
+ * - `review`: somebody is still looking into it.
+ * - `harassment`: insults or harassment. `spam`: advertising, or writing to many people without being asked.
+ * - `adults_only`: the account may belong to somebody under 18. Yaarian is for adults.
+ *
+ * The words never say that somebody has reported the person. An app must show a word that it does not know as `rules`; this
+ * schema refuses such a word, so the app reads the reason with `AccountStatusReason.catch("rules")` and not through the view
+ * alone. Otherwise a word added later would make the whole answer unreadable for an older app.
  */
 export const AccountStatusReason = z.enum(["rules", "review", "harassment", "spam", "adults_only"]);
 export type AccountStatusReason = z.infer<typeof AccountStatusReason>;
 
 /**
  * `GET /v1/account/status`. `until` is null for a suspension without a set end: it lasts until somebody lifts it. A time that
- * has just passed is possible, because the server ends a suspension some seconds after its time: the app then asks again and
- * never opens by its own clock.
+ * has just passed is possible: the end is written by a loop of the server (T-053 S3), some seconds late, and before that loop
+ * exists by nobody. The app then asks again and never opens by its own clock.
  */
 export const AccountStatusView = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("active") }),

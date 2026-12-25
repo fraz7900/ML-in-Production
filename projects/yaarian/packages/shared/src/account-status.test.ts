@@ -33,6 +33,12 @@ describe("a person's own account status (T-053)", () => {
     expect([...AccountStatusReason.options].sort()).toEqual(["adults_only", "harassment", "review", "rules", "spam"]);
   });
 
+  it("an app can read a reason that it does not know as `rules`, as the comment asks for", () => {
+    expect(AccountStatusView.safeParse({ status: "banned", reason: "a_later_word" }).success).toBe(false);
+    expect(AccountStatusReason.catch("rules").parse("a_later_word")).toBe("rules");
+    expect(AccountStatusReason.catch("rules").parse("spam")).toBe("spam");
+  });
+
   it("the consent confirmation can say `suspended` like every other signed-in request", () => {
     expect(CallConsentConfirmError.parse({ error: "suspended" })).toEqual({ error: "suspended" });
     expect(CallConsentConfirmError.safeParse({ error: "suspended", until }).success).toBe(false);
