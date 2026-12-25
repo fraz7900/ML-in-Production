@@ -193,11 +193,11 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />
+            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
-        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
+        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} practiceOwn={practice?.own ?? null} /> : null}
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
