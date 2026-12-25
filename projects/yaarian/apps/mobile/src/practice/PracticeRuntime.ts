@@ -10,6 +10,7 @@ import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
 import { ASK_IDLE, next, type AskEffect, type AskInput, type AskState, type AskTimer, type CallSlotState, type Choice } from "./askMachine";
 import { practiceFailure, type PracticeApi } from "./practiceApi";
+import { createInbox, createShown, createTimers, type Unstamped } from "./runtimeParts";
 
 /** An "End" without an answer counts as ended after this long. */
 const END_ANSWER_LIMIT_MS = 10_000;
@@ -70,21 +71,17 @@ export interface PracticeRuntime extends ScopeOwned {
   callSlot(slot: CallSlotState): void;
 }
 
-type Input = AskInput extends infer I ? (I extends AskInput ? Omit<I, "now"> : never) : never;
+type Input = Unstamped<AskInput>;
 
 function view({ phase, attempt, refusal, offline }: AskState): AskSnapshot {
   const canRetry = phase === "notSent" || (phase === "refused" && refusal === "rate_limited");
   return { phase, to: attempt?.to ?? null, name: attempt?.name ?? null, refusal, offline, canRetry };
 }
 
-const same = (a: AskSnapshot, b: AskSnapshot): boolean => (Object.keys(a) as (keyof AskSnapshot)[]).every((key) => a[key] === b[key]);
-
 export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntime {
   const { api, joiner } = deps;
   let state = ASK_IDLE(deps.selfId);
-  let shown = view(state);
-  let listeners: readonly ((snapshot: AskSnapshot) => void)[] = [];
-  let clock = 0;
+  const shown = createShown(view(state));
   let closed = false;
   let signingOut = false;
   let signedOut: (() => void) | null = null;
@@ -92,61 +89,31 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
   let held: string | null = null;
   /** The delay of the machine's net, kept until the controller holds the join. */
   let netDelayMs = 0;
-  const timers = new Map<AskTimer, () => void>();
-  const endLimits = new Set<() => void>();
-  const queue: Input[] = [];
-  let working = false;
+  const timers = createTimers(deps.setTimer);
 
-  /** Inputs are taken one after the other, also those a step brings about itself. */
-  function feed(input: Input): void {
-    if (closed) return;
-    queue.push(input);
-    if (working) return;
-    working = true;
-    for (let item = queue.shift(); item !== undefined && !closed; item = queue.shift()) {
-      clock = Math.max(clock, deps.now()); // never back
-      const step = next(state, { ...item, now: clock } as AskInput);
+  const inbox = createInbox<Input>(
+    deps.now,
+    (input, now) => {
+      const step = next(state, { ...input, now } as AskInput);
       state = step.state;
       step.effects.forEach(run);
-    }
-    working = false;
-    publish();
-    if (state.leaving === null) signedOut?.();
-  }
-
-  function publish(): void {
-    const now = view(state);
-    if (same(shown, now)) return;
-    shown = now;
-    for (const listener of listeners) listener(shown);
-  }
+    },
+    () => {
+      shown.publish(view(state));
+      if (state.leaving === null) signedOut?.();
+    },
+  );
+  const { feed } = inbox;
 
   function arm(timer: AskTimer, delayMs: number): void {
-    timers.get(timer)?.();
-    timers.set(timer, deps.setTimer(() => {
-      timers.delete(timer);
-      feed({ type: "timer", timer });
-    }, delayMs));
+    timers.arm(timer, delayMs, () => feed({ type: "timer", timer }));
   }
 
   /** Any answer or failure of "End" counts as ended, and so does none for 10 s. */
   function awaitEnd(callId: string): void {
-    const abort = new AbortController();
-    let told = false;
-    const ended = (): void => {
-      if (told) return;
-      told = true;
-      stopLimit();
-      endLimits.delete(stopLimit);
-      feed({ type: "ended", callId });
-    };
-    const stopLimit = deps.setTimer(() => {
-      abort.abort();
-      ended();
-    }, END_ANSWER_LIMIT_MS);
-    endLimits.add(stopLimit);
+    const ended = (): void => feed({ type: "ended", callId });
     // One side sends "End": the controller if it holds the join, else this one.
-    (joiner.stop(callId) ?? deps.endCall(callId, abort.signal)).then(ended, ended);
+    void timers.within(END_ANSWER_LIMIT_MS, (signal) => joiner.stop(callId) ?? deps.endCall(callId, signal)).then(ended, ended);
   }
 
   const port = (callId: string): JoinPort => ({
@@ -211,14 +178,12 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     if (closed) return;
     closed = true;
     unsubscribe();
-    for (const stop of [...timers.values(), ...endLimits]) stop();
-    timers.clear();
-    endLimits.clear();
-    queue.length = 0;
+    inbox.close();
+    timers.stopAll();
     joiner.close();
     state = ASK_IDLE(deps.selfId); // names and keys are forgotten with the session
-    publish();
-    listeners = [];
+    shown.publish(view(state));
+    shown.clear();
     signedOut?.();
   };
   const tap = (input: Input): void => {
@@ -239,13 +204,8 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
       const key = signingOut || closed ? null : deps.newKey();
       if (key !== null) feed({ type: "retry", key });
     },
-    snapshot: () => shown,
-    subscribe: (listener) => {
-      listeners = [...listeners, listener];
-      return () => {
-        listeners = listeners.filter((item) => item !== listener);
-      };
-    },
+    snapshot: shown.get,
+    subscribe: shown.subscribe,
     online: () => feed({ type: "online" }),
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),

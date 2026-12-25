@@ -2,6 +2,7 @@ import type { Call } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import type { BusEvent } from "../events/bus";
+import { notify } from "../events/notify";
 import { CallReads } from "./callReads";
 import type { CallApi, CallView, PracticeCallApi, PracticeCallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, matchesPracticeIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
@@ -24,6 +25,10 @@ export const PRACTICE_JOIN_LIMIT_MS = 20_000;
 export const TAKE_BACK_WAIT_MS = 10_000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
+
+/** `refused`: a clear no (4xx), so nothing was stored. `unknown`: no answer or a 5xx, it may have been. */
+export type BlockOutcome = "stored" | "refused" | "unknown";
+export type BlockListener = (peerId: string, outcome: Promise<BlockOutcome>) => void;
 
 export interface CallControllerDeps {
   /** The session-pinned call adapter. Every dispatch goes through `send`, which refuses after `destroy`. */
@@ -143,6 +148,7 @@ export class CallController {
   /** The pending "they are gone" timer; cleared when they return and on every teardown. */
   private cancelPeerTimer: () => void = noop;
   private listeners: readonly ((snapshot: CallSnapshot) => void)[] = [];
+  private blockListeners: readonly BlockListener[] = [];
   /** Call ids remembered until their ring window is over (id -> epoch ms), so a replayed ring cannot re-enter. */
   private readonly retired = new Map<string, number>();
   private readonly declined = new Map<string, number>();
@@ -302,15 +308,33 @@ export class CallController {
     if (isLive(slot)) slot.reads?.trigger();
   }
 
+  /** Told of every Block tapped here, before anything is given up; `outcome` follows with the server's answer. */
+  subscribeBlocks(listener: BlockListener): () => void {
+    this.blockListeners = [...this.blockListeners, listener];
+    return () => {
+      this.blockListeners = this.blockListeners.filter((item) => item !== listener);
+    };
+  }
+
   /** Every Block control goes through here: a same-peer Block stops media before the request is made. */
   async blockPeer(peerId: string): Promise<"ok" | "failed"> {
+    let tell: (outcome: BlockOutcome) => void = noop;
+    const outcome = new Promise<BlockOutcome>((resolve) => (tell = resolve));
+    notify(this.blockListeners, (listener) => listener(peerId, outcome));
     const slot = isLive(this.slot) && this.slot.peerId === peerId ? this.slot : null;
     if (slot !== null) this.retire("blocked");
     const request = this.send(() => this.deps.blockPeer(peerId));
-    if (request === null) return "failed";
+    if (request === null) {
+      tell("unknown");
+      return "failed";
+    }
     return await request.then(
-      () => "ok" as const,
       () => {
+        tell("stored");
+        return "ok" as const;
+      },
+      (error: unknown) => {
+        tell(error instanceof ApiError && error.status >= 400 && error.status < 500 ? "refused" : "unknown");
         // A block ends a call by itself; one that failed did not, and the join is over all the same.
         if (slot !== null && unjoinedPractice(slot)) this.dispatchAction(slot.callId, "end", undefined, true);
         return "failed" as const;
@@ -755,6 +779,6 @@ export class CallController {
 
   private emit(): void {
     const snapshot = this.snapshot();
-    for (const listener of this.listeners) listener(snapshot);
+    notify(this.listeners, (listener) => listener(snapshot));
   }
 }

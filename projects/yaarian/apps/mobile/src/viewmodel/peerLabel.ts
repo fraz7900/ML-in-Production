@@ -1,7 +1,9 @@
+import { UNKNOWN_HANDLE } from "./handleBook";
+
 /** Neutral fallback when the peer's handle is not in the friend list yet. */
 export const UNKNOWN_FRIEND = "Your friend";
 /** The same for a practice call, whose other person need not be a friend. */
-export const UNKNOWN_PERSON = "Someone";
+export const UNKNOWN_PERSON = UNKNOWN_HANDLE;
 
 export interface PeerLabel {
   readonly peerId: string;

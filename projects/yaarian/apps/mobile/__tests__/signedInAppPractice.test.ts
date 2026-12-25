@@ -3,7 +3,7 @@ import { AppState } from "react-native";
 
 import { EventBus } from "../src/events/bus";
 import * as practiceScope from "../src/practice/practiceScope";
-import type { PracticeRuntime } from "../src/practice/PracticeRuntime";
+import type { PracticeSession } from "../src/practice/meeting";
 import { SignedInApp } from "../src/SignedInApp";
 import { SessionScope } from "../src/sync/sessionScope";
 import { ME } from "../test-support/callFakes";
@@ -53,7 +53,7 @@ it("with the switch off makes no practice runtime and watches nothing for it", (
 
 it("tells the runtime when the socket opens and when the app returns to the front", () => {
   const runtime = { online: jest.fn(), foreground: jest.fn() };
-  const made = jest.spyOn(practiceScope, "practiceRuntimeFor").mockReturnValue(runtime as unknown as PracticeRuntime);
+  const made = jest.spyOn(practiceScope, "practiceRuntimeFor").mockReturnValue(runtime as unknown as PracticeSession);
   const t = mountApp();
   expect(made.mock.calls[0]![1]).toMatchObject({ selfId: ME, calls: { controller: expect.anything() } });
 

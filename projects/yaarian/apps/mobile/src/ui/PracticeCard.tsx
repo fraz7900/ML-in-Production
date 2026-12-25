@@ -1,0 +1,117 @@
+/**
+ * The card of the person who is asked, its texts and "Connecting" (T-041 S7 P9a). The card lies over the top of the app,
+ * takes at most 60 % of its height and leaves the rest usable; its place in the layer comes with P9b.
+ */
+import type { TalkRequest } from "@yaarian/shared";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import type { AnswerDoor } from "../practice/meeting";
+import { defaultSchedule } from "../sync/resource";
+import { createPracticeCard } from "../viewmodel/practiceCard";
+import { CANCEL, CLOSE, NOT_NOW_BUTTON, REPORT_OR_BLOCK, YES_BUTTON } from "../viewmodel/practiceTexts";
+
+export interface PracticeCardProps {
+  door: AnswerDoor;
+  /** "Report or block": the panel is P10's. */
+  onReport: (request: TalkRequest) => void;
+  setTimer?: (run: () => void, delayMs: number) => () => void;
+  /**
+   * Says a text to a screen reader without moving the focus; P9b gives P7a's `useSpoken`. It says `text` each time
+   * `number` changes and `text` is not null, also when the words are the ones of the time before.
+   */
+  useSpoken?: (text: string | null, number: number) => void;
+}
+
+const silent = (): void => undefined;
+
+function CardButton({ label, onPress, quiet = false }: { label: string; onPress: () => void; quiet?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, quiet ? styles.quiet : styles.loud]}>
+      <Text style={quiet ? styles.quietText : styles.loudText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A new session brings a new door: give the component that session's key. */
+export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSpoken = silent }: PracticeCardProps) {
+  const [model] = useState(() => createPracticeCard(door, setTimer));
+  useEffect(() => model.start(), [model]);
+  const view = useSyncExternalStore(model.subscribe, model.get);
+  useSpoken(view.spoken, view.spokenNumber);
+
+  if (view.kind === "none") return null;
+  if (view.kind === "connecting") {
+    return (
+      <SafeAreaView style={styles.full}>
+        <ScrollView contentContainerStyle={styles.middle}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {view.title}
+          </Text>
+        </ScrollView>
+        <CardButton label={CANCEL} onPress={model.cancel} quiet />
+      </SafeAreaView>
+    );
+  }
+  const { requestId } = view;
+  return (
+    // A card and a text of their own for each request: a finger that is down never answers the next one (F-T-041-2481).
+    <SafeAreaView key={`${view.kind}:${requestId}`} edges={["top"]} style={styles.card}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+        {view.kind === "text" ? (
+          <Text style={styles.title}>{view.text}</Text>
+        ) : (
+          <>
+            <Text accessibilityRole="header" style={styles.title}>
+              {view.title}
+            </Text>
+            <Text>{view.sentence}</Text>
+            {view.inCall === null ? null : <Text>{view.inCall}</Text>}
+            <CardButton
+              label={REPORT_OR_BLOCK}
+              quiet
+              onPress={() => {
+                const request = model.reported(requestId);
+                if (request !== null) onReport(request);
+              }}
+            />
+          </>
+        )}
+      </ScrollView>
+      {view.kind === "text" ? (
+        <View style={styles.buttons}>
+          <CardButton label={CLOSE} onPress={() => model.close(requestId)} />
+        </View>
+      ) : (
+        // One below the other, so that the largest type has room; outside the scrolling part, so that both stay in sight.
+        <View style={styles.buttons}>
+          <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} />
+          <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet />
+          {/* Below the answers, and its line is kept also when empty: nothing moves them (F-T-041-2479). */}
+          <Text numberOfLines={1} accessible={view.more !== null}>
+            {view.more ?? " "}
+          </Text>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    position: "absolute", top: 0, left: 0, right: 0, maxHeight: "60%", backgroundColor: "#fff", borderBottomWidth: 1,
+    borderColor: "#c8ced3",
+  },
+  full: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#fff" },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  body: { padding: 16, gap: 8 },
+  middle: { flexGrow: 1, justifyContent: "center", padding: 16 },
+  title: { fontSize: 18, fontWeight: "700" },
+  buttons: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
+  button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  loud: { backgroundColor: "#0b6e4f" },
+  quiet: { backgroundColor: "transparent" },
+  loudText: { color: "#fff", fontWeight: "600" },
+  quietText: { color: "#0b6e4f", fontWeight: "600" },
+});
