@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "da8182d67973d83dccf8ae2cfe062ff2797b0746",
+  "base": "7b1f33c0013b45f50fe33a9637190d9557b1c31e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c3268867-2804-4b6f-900b-b36a0b558457"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T20:32:48.694654+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9c (7b1f33c0..da8182d6), round 2, delta only. No BLOCKER, no MAJOR, 6 new MINOR (141 to 146). F-T-052-111 is fixed: the reproductions of round 1 are green in the real app root. Also fixed: 113, 114, 115, 121, 131, 132, 133, 135 and F-T-053-271 (no full stop behind the address, in both places; the blank in ui/kit.tsx). 112 is closed by the contract (D-510), nothing was built. 134 is NOT fixed on iOS: the screen now stays the same one, but leaving out the invitation sentence (121) changes the text, so iOS says all of it again; it stays MINOR as in round 1. A deletion that nobody wants: none found. 3000 random orders of 60 steps (tap, `Not now`, 401, 403, 503, lost answers, status, renewal, sign-out, new registration, time) sent 18801 deletion requests, every one after a tap for that sign-in that was not taken back; one at a time, never 'deleted' without our 200, never waiting longer than two times 10 seconds, no loop. The same run turns red when `Not now` keeps the wish or when every 401 asks. An account that is gone while the deletion always answers 503: 2 further requests in 100 seconds of an open app. Clear first: a store that fails twice still ends at the date, and nothing is sent for it. 34 faults of my own, each with its own cache folder, each loaded: 27 noticed by a test, 1 only by a test that hangs (a16, an older gap), 6 not (a5, a10, a11, b5 are 145; a8 and b17 change nothing that a person or the server could notice). Tests changed on purpose: the changes are right; one kept test has lost its bite (145). 92 test files with 1571 tests of the slice and its neighbours pass; typecheck and lint clean. Size: 420 added and 84 removed lines, above the 400 of the protocol and below the 600 at which it asks for a split. Not verified: the real server, a phone, a real screen reader, a full app run, scripts/check.sh. [Ledger copy: F-T-052-112 is 'deferred' instead of the reviewer's word 'accepted', which the ledger does not know (D-510: nothing is built); F-T-053-271, fixed, is left out because it belongs to T-053. Nothing else differs.]",
+    "findings": [
+      {
+        "id": "F-T-052-111",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 539,
+        "title": "The account was deleted and only the answer is lost: the app throws the key away, and the second try that the contract promises cannot be made",
+        "evidence": "With an open socket and without one the person reads 'We don't know', the key stays, and the second try tells the date. A 401 that was held, or that comes later, asks once more with the same key: 200 is the good news, 401 ends the sign-in, 503 and no answer leave 'We don't know' and the key.",
+        "test": "data/t052-e9c-opus-r2/lost.probe.test.ts, again.probe.test.ts, order.probe.test.ts",
+        "decision": "D-510"
+      },
+      {
+        "id": "F-T-052-112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "deferred",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 254,
+        "title": "Closed while the request is out and started again: the app says only that the phone can no longer open the account",
+        "evidence": "Unchanged on purpose; the contract says so now. The probe of round 1 for it is red as expected.",
+        "test": "data/t052-e9c-opus-r2/lost.probe.test.ts ('started again')",
+        "decision": "D-510"
+      },
+      {
+        "id": "F-T-052-113",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 610,
+        "title": "If the date cannot be written, the app says 'Deleting your account...' for good and nothing is erased",
+        "evidence": "The phone is cleared first and the sentence is made afterwards; with a formatter that throws, the plain date stands there.",
+        "test": "data/t052-e9c-opus-r2/acts.probe.test.ts ('the date cannot be written')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-114",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/deleteAccount.test.ts",
+        "line": 370,
+        "title": "No test holds that the erase after the 200 names the account",
+        "evidence": "The new case with a failed save and a quiet-hours entry notices the fault (a12).",
+        "test": "data/t052-e9c-opus-r2/faults.js (a12)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-115",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/SaidError.tsx",
+        "line": 10,
+        "title": "'Your account is deleted, but this phone couldn't forget it' is not said aloud",
+        "evidence": "Said once at each failure on iOS, and put into a live line that was there empty for Android.",
+        "test": "data/t052-e9c-opus-r2/acts.probe.test.ts ('the phone cannot erase'); again.probe.test.ts ('store fails')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 29,
+        "title": "Two sentences promise a little too much to some people",
+        "evidence": "Suspended and banned people read nothing of a code; after a failure the first button says 'Not now'.",
+        "test": "data/t052-e9c-opus-r2/again.probe.test.ts ('a person whose failure stands')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-131",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 123,
+        "title": "'Delete for good' and 'Keep my account' (or back) in one moment: the screen closes as if kept, and the account is deleted",
+        "evidence": "Both probes are green, also for 'Not now' in the step in which a 401 starts the second request.",
+        "test": "data/t052-e9c-opus-r2/acts.probe.test.ts ('in one moment'); again.probe.test.ts ('drawn and tapped in the step')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-132",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useLeaveQuestion.ts",
+        "line": 37,
+        "title": "The app's screen is built anew while the request is out: nothing says that it runs, and a suspended person never reads that nobody knows",
+        "evidence": "The new screen shows the running deletion and, after a failure, 'We don't know', also to a suspended person. One case beside it is F-T-052-141.",
+        "test": "data/t052-e9c-opus-r2/acts.probe.test.ts ('built anew' and 'the same for a suspended person')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-133",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 573,
+        "title": "After a call the line 'We don't know if your account was deleted' stays, and takes the place of the storage notice",
+        "evidence": "`active` and a renewal that were asked after the failure end it, older ones do not; both lines stand together. Too early a good answer is F-T-052-143.",
+        "test": "data/t052-e9c-opus-r2/order.probe.test.ts; faults.js (a6, a7, a9, b6)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-134",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 37,
+        "title": "A suspension that comes or goes while the request is out: iOS reads the sentences a second time",
+        "evidence": "[ordinary mistake] NOT FIXED on iOS. The screen is no longer built anew, but `useSpoken(sentences.join())` says every new text, and the text changes with `barred` because the invitation sentence is left out (121). So the three or four sentences are said again when a suspension comes or is lifted, while the request is out and after a failure. The builder's test looks at the key of the element, not at what is said. Kept at MINOR as in round 1: nothing is lost, and no second request goes out. Fix, tried: `useSpoken(sentences.join(\"\\n\"), 0)`, which says it once for each coming of the screen.",
+        "test": "data/t052-e9c-opus-r2/more.probe.test.ts ('how often is the first sentence said', both red); the repair: faults.js, fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-135",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 38,
+        "title": "While the request is out a ringing call lies unseen under the delete screen, but a screen reader reaches its buttons",
+        "evidence": "While the request is out only the delete screen's two dead buttons are in reach, on both systems.",
+        "test": "data/t052-e9c-opus-r2/acts.probe.test.ts ('a call that rings while the request is out')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-141",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 42,
+        "title": "A call that is up when a request ends stays hidden under the delete screen, unless this very screen's tap sent the request",
+        "evidence": "[missing context] 'The call goes on top after a failure' hangs on the `.then` of the tap (App.tsx line 143). Two ways past it, both seen: (1) the app's screen is built anew while the request is out, a friend rings, 503; (2) a ringing call is on top of 'We don't know', the status question of the closing socket gets our 401, the second request brings the delete screen back over the call, 503. The person sees 'Not now' and 'Delete for good', the call rings unseen until it runs out, and a screen reader reaches the buttons of both. 'Not now' shows the call. It needs two rare things at once, so MINOR. Fix, tried: the effect in DeleteScreen also looks when the request has ended (`[calls, sending]`); the `.then` is then not needed.",
+        "test": "data/t052-e9c-opus-r2/again.probe.test.ts ('a new screen of the app'); more.probe.test.ts ('the closing socket's question gets 401'); the repair: faults.js, fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 539,
+        "title": "Between the first and the second request 'We don't know if your account was deleted. Please try again.' is drawn and said",
+        "evidence": "[ordinary mistake] `askDeletion` publishes `unknown` before `deleteAccount` looks at the held 401, and React draws in between. In the ordinary course of a lost answer iOS says 'Deleting...', 'We don't know... Please try again.', 'Deleting...', 'Your account is deleted...'. All four are queued, so the wrong one is heard in full while the app is already asking. Fix, tried: decide about the second request before `unknown` is published.",
+        "test": "data/t052-e9c-opus-r2/again.probe.test.ts ('what is said in between'); the repair: faults.js, fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 573,
+        "title": "An `active` that is asked too early takes 'We don't know' away, and the next 401 ends the sign-in without asking again",
+        "evidence": "[missing context] The builder's own doubt, confirmed. The line vanishes without a word, 'Not now' turns back into 'Keep my account', and after the deletion is carried out the person reads only 'This phone can no longer open your account...'. Rare: the app gives up after 10 seconds, the server works at most 5, so the request must arrive late or wait on the way, and in the same seconds an open socket must close (the only thing that asks for the status of somebody who is not suspended) or a renewal must be due. Safe for privacy, no unwanted deletion; what is lost is the good news with its date. Smallest right rule, tried: an answer 'active' or a renewal counts only when it was asked at least 30 seconds after the request was given up; until then the line stays and 'Not now' ends it. Two builder's cases ('since') then need a clock.",
+        "test": "data/t052-e9c-opus-r2/again.probe.test.ts ('the early `active`'); the repair: faults.js, fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 578,
+        "title": "After our own 401 was heard, 'Not now' shows the app as if the person were still signed in",
+        "evidence": "[missing context] Our 401 came, the second request got 503 or no answer, the person taps 'Not now': the wish is gone, the refusal is forgotten too, and the app opens with a key that is known to be dead. The probe sees 3 seconds without any request; the next one (a tap on 'Requests') ends the sign-in. By reading, the socket asks nothing more by itself either: its one question was answered. Before E9c the 401 ended the sign-in at once. No harm to data, but the person may believe that the account was kept. Fix, tried: remember the refused key, and let `forgetDeletion` end the sign-in when it is the present one.",
+        "test": "data/t052-e9c-opus-r2/more.probe.test.ts ('does the app go on as if signed in'); the repair: faults.js, fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-145",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/deleteAccount.test.ts",
+        "line": 388,
+        "title": "Four faults that no test notices, one of them through a kept test that lost its bite",
+        "evidence": "[ordinary mistake] Tests only; the code is right. (b5) the app beneath the delete screen is in a screen reader's reach again (the empty cover in App.tsx line 186 is taken out): the most important one, my probe sees it. (a5) `while` instead of `if`: the app asks again for as long as 401s are held; 'no loop' is a promise of the brief. (a11) `rejectionHeld` is not set back: one tap for the next account sends two requests; 'a held 401 is forgotten with its request' was there for this, but both ways now end at 'unknown', so it must count the requests. (a10) an answer 'suspended' also ends the doubt.",
+        "test": "data/t052-e9c-opus-r2/faults.js (b5, a5, a10, a11), faults.config.js, faults.log; probes3.log for b5",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-146",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 67,
+        "title": "Style: two blanks are missing",
+        "evidence": "[ordinary mistake] `KEEP_ACCOUNT}onPress=` in line 67 and `/**\"Delete` in line 26. Nothing changes for the person.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

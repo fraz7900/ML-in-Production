@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "6bf614ae2729e1e36c6d0884c1535e7285ee570a",
+  "base": "7e1bdb9753a09b22e462b9eb234cabb48e592e6c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c3268867-2804-4b6f-900b-b36a0b558457"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T20:32:34.267703+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E0a-2 (7e1bdb97..6bf614ae), round 2, delta only, read and tried at da8182d6. F-T-052-106, 107 and 108 are fixed. No BLOCKER, no MAJOR, 1 new MINOR (156, one sentence that is missing). Every sentence was held against the app at da8182d6 and nothing contradicts it: 401 to the deletion ends the sign-in without a claim, 503 and 429 count as no answer, a 401 to another request asks this route once more with the same key, an app that was closed learns only that its sign-in is over. Tests of deletion, account status and access pass (17); typecheck and lint clean. Not verified: the server's half (the same 200 for 24 hours, 401 from every other route), which is not in this branch.",
+    "findings": [
+      {
+        "id": "F-T-052-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 13,
+        "title": "'A lost answer costs nothing' is not true together with account-status.ts",
+        "evidence": "The sentence is gone. Both files now say that the app asks the deletion once more before it forgets its key, and line 15 names the app that was closed meanwhile.",
+        "test": "data/t052-e9c-opus-r2/lost.probe.test.ts",
+        "decision": "D-510"
+      },
+      {
+        "id": "F-T-052-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 11,
+        "title": "'503: nothing was changed' can be wrong after a lost answer, and 429 is not named",
+        "evidence": "503 and 429 now speak of THIS request only, and an earlier one is named. Everything else counts as no answer.",
+        "test": null,
+        "decision": "D-510"
+      },
+      {
+        "id": "F-T-052-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 26,
+        "title": "The list of what stays is not whole",
+        "evidence": "Preserved reports, the handle, what refuses the phone after a suspension or ban, and the backups are named; `eraseBy` is said to stay for good.",
+        "test": null,
+        "decision": "D-510"
+      },
+      {
+        "id": "F-T-052-156",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 13,
+        "title": "Not said: what ends the doubt, and that an early `active` or a renewal does not",
+        "evidence": "[missing context] The contract says what a 401 means while the end is not known, but not what a good answer of another route means. The app takes `active` and a renewal as the end of the doubt (point 5 of the brief). That holds only if the given-up request can no longer be carried out: it may arrive late or still be at work. F-T-052-143 is what follows in the app. Fix: one line, for example 'A good answer to another request ends the doubt only when it was asked at least 30 seconds after the deletion was given up.'",
+        "test": "data/t052-e9c-opus-r2/again.probe.test.ts ('the early `active`')",
+        "decision": null
+      }
+    ]
+  }
+}
