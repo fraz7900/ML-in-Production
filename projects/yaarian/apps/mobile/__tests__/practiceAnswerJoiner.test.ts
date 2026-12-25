@@ -1,6 +1,7 @@
 // T-041 S7: points 4 and 9 of the list for P6, a join whose word comes before `joinPractice` has returned.
 import type { PracticeJoin } from "../src/calls/CallController";
 import { createAnswerJoiner } from "../src/practice/answerJoiner";
+import { otherCallSlot } from "../src/practice/runtimeParts";
 import { CALL, ID } from "../test-support/askHarness";
 import { FRIEND, ME } from "../test-support/fixtures";
 
@@ -30,6 +31,15 @@ function join(joinPractice: (given: PracticeJoin) => boolean) {
   );
   return { words, joiner };
 }
+
+it.each([
+  ["incomingRinging", "ringing"],
+  ["outgoingRinging", "talking"],
+  ["active", "talking"],
+  ["ended", "talking"],
+])("F-T-041-2381: another call in %s counts as %s", (phase, slot) => {
+  expect(otherCallSlot({ callId: CALL, phase, overlay: true } as never, null)).toBe(slot);
+});
 
 describe("a word of the join before it returns", () => {
   it("a call read as ended: over is reported before the refusal", () => {

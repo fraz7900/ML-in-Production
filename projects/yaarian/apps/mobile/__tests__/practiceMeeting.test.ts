@@ -31,7 +31,7 @@ const ACCEPTED = {
   acceptedByThisSession: true,
 };
 
-interface Sent { line: string; answer: ReturnType<typeof deferred<unknown>> }
+interface Sent { line: string; signal?: AbortSignal | undefined; answer: ReturnType<typeof deferred<unknown>> }
 
 let open: Sent[] = [];
 /** The real request timers are cleared only by an answer. */
@@ -46,16 +46,18 @@ function world() {
   const bus = new EventBus();
   const media = new FakeMedia([]);
   const sent: Sent[] = [];
-  const send = (request: { method: string; path: string; body?: { action?: string } }): Promise<unknown> => {
+  const profiles: string[] = [];
+  const send = (request: { method: string; path: string; body?: { action?: string }; signal?: AbortSignal }): Promise<unknown> => {
     const answer = deferred<unknown>();
     const action = request.body?.action === undefined ? "" : ` ${request.body.action}`;
-    const entry = { line: `${request.method} ${request.path}${action}`, answer };
+    const entry = { line: `${request.method} ${request.path}${action}`, signal: request.signal, answer };
     sent.push(entry);
     open.push(entry);
     return answer.promise;
   };
   const scope = new SessionScope({
-    api: { send, getProfile: () => Promise.resolve({ handle: "kite_runner" }) } as never, bus, schedule: clock.setTimer,
+    api: { send, getProfile: (id: string) => (profiles.push(id), Promise.resolve({ handle: "kite_runner" })) } as never,
+    bus, schedule: clock.setTimer,
   });
   const controller = new CallController({
     api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, practiceApi: createPracticeCallApi(scope.api),
@@ -105,7 +107,7 @@ function world() {
   const wordOf = () => practice.answer.snapshot().text;
   return {
     clock, media, sent, of, creates, lists, own, accept, answer, refuse, publish, card, carded, waiting, ring, hangUp,
-    closeScreen, wordOf, practice, controller,
+    closeScreen, wordOf, practice, controller, scope, bus, profiles,
   };
 }
 
@@ -251,6 +253,75 @@ describe("put together", () => {
     t.practice.answer.yes(CARD.id);
     await t.refuse(t.accept, new ApiError("email_not_confirmed", 409));
     expect(t.of(t.own)).toHaveLength(4);
+  });
+
+  it("a Block tapped on this phone takes the card away at once", async () => {
+    const t = world();
+    await t.carded();
+    void t.controller.blockPeer(OTHER);
+    expect(t.card()).toBeNull();
+    await settle();
+  });
+
+  it("closed without a sign-out (401): both sides and the own state are empty, and nothing more is sent", async () => {
+    const t = world();
+    await t.answer(t.own, { state: "ready" });
+    await t.waiting();
+    await t.carded();
+    t.scope.close();
+    const before = t.sent.length;
+    expect([t.practice.snapshot().phase, t.card(), t.practice.own.get()]).toEqual(["none", null, null]);
+    t.practice.online();
+    t.practice.foreground();
+    await t.publish({ type: "talk.request.received", request: { ...CARD, id: `treq_${"V".repeat(22)}` } });
+    await elapse(t.clock, 20_000);
+    expect([t.sent.length - before, t.card()]).toEqual([0, null]);
+  });
+
+  it("forgets my own state when sign-out begins", async () => {
+    const t = world();
+    await t.answer(t.own, { state: "ready" });
+    void t.practice.finish();
+    expect(t.practice.own.get()).toBeNull();
+  });
+
+  it("reads my waiting request at a socket open", async () => {
+    const t = world();
+    await t.waiting();
+    const line = `GET ${PATHS.talkRequest(ID)}`;
+    const before = t.of(line).length;
+    t.practice.online();
+    await settle();
+    expect(t.of(line).length - before).toBe(1);
+  });
+
+  it("keeps a request that came after the asker's list was asked for", async () => {
+    const t = world();
+    t.practice.ask(CHOICE);
+    await settle();
+    await t.refuse(t.creates, new ApiError("conflict", 409));
+    await elapse(t.clock, 1_000);
+    await t.carded();
+    await elapse(t.clock, 1_000);
+    await t.answer(t.lists, { items: [] });
+    expect(t.card()).toBe(CARD.id);
+  });
+
+  it("breaks off the accept itself at its limit", async () => {
+    const t = world();
+    await t.carded();
+    t.practice.answer.yes(CARD.id);
+    await elapse(t.clock, 10_000);
+    expect(t.of(t.accept)[0]!.signal!.aborted).toBe(true);
+  });
+
+  it("reads one profile for two words about one request", async () => {
+    const t = world();
+    for (const type of ["talk.request.received", "talk.request.updated"]) {
+      t.bus.publish({ v: 1, eventId: "evt", type, request: CARD } as unknown as BusEvent);
+    }
+    await settle();
+    expect(t.profiles).toEqual([OTHER]);
   });
 
   it("joins with the name read for the card", async () => {
