@@ -1,16 +1,38 @@
-/** T-052 E9b: "Delete your account?" and what closes it. */
+/** T-052 E9b: "Delete your account?", its three entrances, and what closes it. */
 import * as React from "react";
-import { AccessibilityInfo, BackHandler, Platform } from "react-native";
+import { AccessibilityInfo, AppState, BackHandler, Platform } from "react-native";
 
+import { AppRoot } from "../App";
+import { callRuntimeFor } from "../src/calls/callScope";
 import { DeleteScreen, type DeleteScreenProps } from "../src/screens/DeleteScreen";
+import { SettingsHome } from "../src/screens/NotYet";
+import { SignOutQuestion } from "../src/screens/SignOutQuestion";
+import { SuspendedScreen } from "../src/screens/SuspendedScreen";
+import { appOwnerFor } from "../src/session/appOwner";
+import { SessionStore } from "../src/session/sessionStore";
+import { SignedInApp } from "../src/SignedInApp";
 import { Button, Notice, Screen } from "../src/ui/kit";
 import { CALL_TAP_GUARD_MS } from "../src/ui/useCallArrival";
 import * as words from "../src/viewmodel/deletionTexts";
+import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
+import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
 );
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
+jest.mock("../src/events/eventSocket", () => ({ connectEvents: () => () => undefined }));
+jest.mock("../src/hooks/useLoader", () => ({
+  useLoader: () => ({ data: null, loading: true, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
+  messageFor: () => "failed",
+}));
+
+const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
+const DELETE = "DELETE /v1/account";
+const ERASE_BY = "2027-01-24T12:00:00.000Z";
 
 interface Props {
   children?: unknown;
@@ -35,6 +57,7 @@ let said: jest.SpyInstance;
 let back: (() => boolean)[] = [];
 beforeEach(() => {
   back = [];
+  jest.spyOn(AppState, "addEventListener").mockImplementation(() => ({ remove: () => undefined }) as never);
   jest.spyOn(BackHandler, "addEventListener").mockImplementation(((_: string, handler: () => boolean) => {
     back.push(handler);
     return { remove: () => void (back = back.filter((item) => item !== handler)) };
@@ -152,5 +175,224 @@ describe("the screen", () => {
     screen({ calls: calls.controller as never, onCall, deletion: "sending" });
     calls.ring();
     expect(onCall).not.toHaveBeenCalled();
+  });
+});
+
+interface Root {
+  type: unknown;
+  props: Props & {
+    cover?: React.ReactElement<Record<string, () => void> & { deletion?: unknown }> | null;
+    onSignOut?: () => void;
+    onDelete?: () => void;
+    onKeep?: () => void;
+    onCall?: () => void;
+    deletion?: unknown;
+    notice?: string | null;
+    noticeTone?: string;
+  };
+}
+
+/** The running app with a stored sign-in; `remove` answers the deletion. */
+async function phone() {
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, "yaarian.session": JSON.stringify(sessionOf("A")) });
+  const store = new SessionStore(storage, () => INSTALL_ID);
+  const server = { remove: (() => jsonResponse({ eraseBy: ERASE_BY })) as () => Response | Promise<Response>, barred: false };
+  const sent: string[] = [];
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    const path = url.slice(ORIGINS.http.length);
+    sent.push(`${init.method} ${path}`);
+    if (path === "/v1/account") return server.remove();
+    if (path === "/v1/session/renew") return jsonResponse({ expiresAt: "2099-01-01T00:00:00.000Z" });
+    if (path === "/v1/account/status") return jsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
+    return jsonResponse({ items: [] });
+  }) as unknown as typeof fetch;
+  const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
+  const root = mountShimmed(AppRoot as unknown as (p: object) => Root, { origins: ORIGINS, store, fetchImpl });
+  root.render();
+  owner.screenShown();
+  await flush();
+  const show = () => root.render();
+  const count = (line: string) => sent.filter((entry) => entry === line).length;
+  const settle = async () => {
+    await flush();
+    await owner.auth.settled();
+    await flush();
+  };
+  /** The delete screen as the app shows it now, over the signed-in app or in place of the suspended screen. */
+  const question = (): React.ReactElement<DeleteScreenProps> | null => {
+    const tree = show();
+    const element = (tree.type === SignedInApp ? tree.props.cover : tree) as React.ReactElement<DeleteScreenProps> | null | undefined;
+    return element?.type === DeleteScreen ? element : null;
+  };
+  const suspend = async () => {
+    server.barred = true;
+    owner.auth.suspended(sessionOf("A").sessionToken);
+    await flush();
+  };
+  const ringing = () => {
+    const runtime = callRuntimeFor(owner.scopes.current()!, { selfId: sessionOf("A").accountId, environment: null })!;
+    jest.spyOn(runtime.controller, "snapshot").mockReturnValue({ phase: "ringing", overlay: true, gen: 1 } as never);
+  };
+  return { ...owner, storage, server, sent, count, show, settle, question, suspend, ringing };
+}
+
+describe("the three ways to the screen", () => {
+  it("`Delete my account` is the last thing in Settings", () => {
+    const onDelete = jest.fn();
+    const found = buttons(mountShimmed(SettingsHome, { onSignOut: jest.fn(), onDelete }).render());
+    expect(found.map(({ label }) => label)).toEqual(["Sign out on this phone", words.DELETE_ENTRY]);
+    found.at(-1)!.onPress!();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("Settings in the app asks; nothing is sent yet", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    expect(t.question()).not.toBeNull();
+    await flush();
+    expect([t.count(DELETE), t.auth.getView().state.kind]).toEqual([0, "signedIn"]);
+    t.question()!.props.onKeep();
+    expect(t.question()).toBeNull();
+  });
+
+  it("`Delete it instead` on the sign-out question opens it in the question's place", async () => {
+    const t = await phone();
+    t.show().props.onSignOut!();
+    expect(t.show().props.cover!.type).toBe(SignOutQuestion);
+    t.show().props.cover!.props.onDelete!();
+    expect(t.question()).not.toBeNull();
+    expect([t.count("DELETE /v1/session"), t.count(DELETE)]).toEqual([0, 0]);
+  });
+
+  it("the sign-out question has it below its two buttons", () => {
+    const element = mountShimmed(SignOutQuestion, { calls: null, onStay: jest.fn(), onSignOut: jest.fn(), onDelete: jest.fn() }).render();
+    expect((element.props as { other?: { label: string } }).other?.label).toBe(words.DELETE_INSTEAD);
+  });
+
+  it("the suspended screen has it below everything else", async () => {
+    const t = await phone();
+    await t.suspend();
+    const suspended = t.show() as unknown as React.ReactElement<Parameters<typeof SuspendedScreen>[0]>;
+    expect(suspended.type).toBe(SuspendedScreen);
+    const drawn = mountShimmed(SuspendedScreen, suspended.props);
+    const last = () => buttons(drawn.render()).at(-1)!;
+    expect(last().label).toBe(words.DELETE_ENTRY);
+    buttons(drawn.render()).find(({ label }) => label === "Sign out")!.onPress!();
+    expect(last().label).toBe(words.DELETE_ENTRY);
+    last().onPress!();
+    expect(t.question()).not.toBeNull();
+  });
+});
+
+describe("the screen in the app", () => {
+  it("`Delete for good` sends the one request; the screen stays and waits, then the account is gone", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    t.show().props.onDelete!();
+    t.question()!.props.onDelete();
+    t.question()!.props.onDelete();
+    await flush();
+    expect([t.count(DELETE), t.question()!.props.deletion]).toEqual([1, "sending"]);
+    reply.resolve(jsonResponse({ eraseBy: ERASE_BY }));
+    await t.settle();
+    expect([t.auth.getView().state.kind, t.auth.getView().error]).toEqual(["signedOut", words.deletedText(ERASE_BY)]);
+  });
+
+  it("the same way from the suspended screen", async () => {
+    const t = await phone();
+    await t.suspend();
+    (t.show().props.onDelete as () => void)();
+    t.question()!.props.onDelete();
+    await t.settle();
+    expect([t.count(DELETE), t.auth.getView().state.kind]).toEqual([1, "signedOut"]);
+  });
+
+  it("our 401 closes it, and a late tap sends nothing", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    const late = t.question()!.props.onDelete;
+    await t.auth.sessionRejected(sessionOf("A").sessionToken);
+    late();
+    await flush();
+    expect([t.question(), t.count(DELETE)]).toEqual([null, 0]);
+  });
+
+  it("a button that was tapped before sends nothing", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    const late = t.question()!.props.onDelete;
+    t.question()!.props.onKeep();
+    late();
+    await flush();
+    expect(t.count(DELETE)).toBe(0);
+  });
+
+  it("a suspension before the tap closes it, and it does not come back", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    await t.suspend();
+    expect(t.show().type).toBe(SuspendedScreen);
+    expect(t.question()).toBeNull();
+  });
+
+  it("a suspension after the tap leaves it: it waits, and then says what came of it", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    t.show().props.onDelete!();
+    t.question()!.props.onDelete();
+    await t.suspend();
+    expect(t.question()!.props.deletion).toBe("sending");
+    reply.resolve(new Response(null, { status: 503 }));
+    await t.settle();
+    expect(t.question()!.props.deletion).toBe("unknown");
+  });
+
+  it("`Keep my account` after no answer closes it and drops the sentence", async () => {
+    const t = await phone();
+    t.server.remove = () => new Response(null, { status: 503 });
+    t.show().props.onDelete!();
+    t.question()!.props.onDelete();
+    await t.settle();
+    expect(t.question()!.props.deletion).toBe("unknown");
+    t.question()!.props.onKeep();
+    expect([t.question(), t.auth.getView().deletion, t.show().props.notice]).toEqual([null, null, null]);
+  });
+
+  it("is not opened over a call's screen", async () => {
+    const t = await phone();
+    const open = t.show().props.onDelete!;
+    t.ringing();
+    open();
+    expect(t.question()).toBeNull();
+  });
+
+  it("a call that rings while it waits is on top at once after a failure, and the app says that nobody knows", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    t.show().props.onDelete!();
+    t.question()!.props.onDelete();
+    t.ringing();
+    expect(t.question()).not.toBeNull();
+    reply.resolve(new Response(null, { status: 503 }));
+    await t.settle();
+    expect(t.question()).toBeNull();
+    expect(t.show().props).toMatchObject({ notice: words.DELETE_UNKNOWN_TEXT, noticeTone: "error" });
+  });
+
+  it("a call that closes it before the tap leaves no sentence", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    t.question()!.props.onCall!();
+    expect([t.question(), t.show().props.notice]).toEqual([null, null]);
+  });
+
+  it("asks the session's call controller about calls", async () => {
+    const t = await phone();
+    t.show().props.onDelete!();
+    const runtime = callRuntimeFor(t.scopes.current()!, { selfId: sessionOf("A").accountId, environment: null });
+    expect(t.question()!.props.calls).toBe(runtime!.controller);
   });
 });
