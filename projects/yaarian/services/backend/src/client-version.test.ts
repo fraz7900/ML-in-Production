@@ -32,6 +32,17 @@ const OPEN = [
   "GET /v1/account/status",
   "GET /v1/calls/:callId",
   "GET /v1/events",
+  "GET /v1/friend-requests",
+  "GET /v1/friendships",
+  "GET /v1/friendships/:id/call-consent",
+  "GET /v1/friendships/:id/messages",
+  "GET /v1/me/call-settings",
+  "GET /v1/me/practice",
+  "GET /v1/me/profile",
+  "GET /v1/profiles/:accountId",
+  "GET /v1/talk-requests",
+  "GET /v1/talk-requests/:id",
+  "GET /v2/friendships/:id/call-consent",
   "GET /v3/friendships/:id/call-consent",
   "POST /v1/blocks",
   "POST /v1/calls/:callId/actions",
@@ -160,9 +171,9 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
 
   it("logs the word and the route, and never the version", async () => {
     logs.length = 0;
-    await old("GET", "/v1/friendships", undefined, undefined, { "client-version": "1.7.77" });
+    await old("GET", "/v1/discovery", undefined, undefined, { "client-version": "1.7.77" });
     await vi.waitFor(() => expect(logs.length).toBeGreaterThan(0));
-    expect(JSON.parse(logs[0]!)).toEqual({ method: "GET", route: "/v1/friendships", status: 403,
+    expect(JSON.parse(logs[0]!)).toEqual({ method: "GET", route: "/v1/discovery", status: 403,
       error: "client_too_old", duration: expect.any(Number) });
     expect(logs.join("")).not.toContain("1.7.77");
   });
@@ -180,7 +191,7 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
     await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [me!.accountId]);
     const status = await old("GET", "/v1/account/status", me!);
     expect([status.statusCode, status.json()]).toMatchObject([200, { status: "suspended" }]);
-    expect(word(await old("GET", "/v1/me/profile", me!))).toBe(true);
+    expect(word(await old("GET", "/v1/discovery", me!))).toBe(true);
   });
 
   const consentOf = async (id: string, who: User) => (await suite.pool.query(
@@ -217,5 +228,63 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
       writeSeq: high + 1, base: offer.ownVersion, era: offer.era });
     expect([off.statusCode, await consentOf(id, me)]).toEqual([200, 0]);
     expect((await old("POST", `${path}/confirm`, me, { receipt: off.json().offer.receipt })).statusCode).toBe(200);
+  });
+
+  // F-T-051-61: what protects is no use without the reads that lead to it. Every id below comes from a reply.
+  it("lets an old app, started anew, read its way to a block, a report, a decline and every switch", async () => {
+    const [me, friend, suitor, asker] = await setup.users(4);
+    await suite.pool.query("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
+    await suite.pool.query("UPDATE accounts SET profile_set = true, languages = '{en}', email_confirmed_at = now() WHERE id = ANY($1)",
+      [[me!.accountId, friend!.accountId, asker!.accountId]]);
+    await setup.callEnabled(me!, friend!);
+    const make = (url: string, who: User, body: object) => setup.send(plain, "POST", url, who, body);
+    expect((await make("/v1/friend-requests", suitor!, { to: me!.accountId, introPromptId: "new_here" })).statusCode).toBe(201);
+    expect((await make("/v1/talk-requests", asker!, { kind: "practice", language: "en", promptId: "practice_short",
+      to: me!.accountId, idempotencyKey: randomUUID() })).statusCode).toBe(201);
+
+    const later = buildApp({ ...suite, config: { ...suite.config, CONSENT_V3_ENABLED: true, MIN_CLIENT_VERSION: LOWEST } });
+    try {
+      const base = `http://127.0.0.1:${await startServer(later, 0)}`;
+      const http = async (method: string, url: string, body?: object, signedIn = true) => {
+        const reply = await fetch(base + url, { method, body: body ? JSON.stringify(body) : null, headers: {
+          "client-version": "2.10.2", "consent-writer": randomUUID(), ...(body && { "content-type": "application/json" }),
+          ...(signedIn && { authorization: `Bearer ${me!.sessionToken}` }) } });
+        return { status: reply.status, body: await reply.text() };
+      };
+      const read = async (url: string) => {
+        const reply = await http("GET", url);
+        expect([url, reply.status]).toEqual([url, 200]);
+        return JSON.parse(reply.body);
+      };
+      const done = async (method: string, url: string, body: object, status = 200) =>
+        expect([url, (await http(method, url, body)).status]).toEqual([url, status]);
+
+      // It asks whether it is still too old, and reads the whole answer.
+      expect(await http("GET", "/v1/catalog", undefined, false)).toEqual({ status: 403, body: '{"error":"client_too_old"}' });
+      for (const url of ["/v1/me/profile", "/v1/me/call-settings", "/v1/me/practice"]) await read(url);
+      const [friendship] = (await read("/v1/friendships")).items;
+      const [message] = (await read(`/v1/friendships/${friendship.id}/messages`)).items
+        .filter((item: { from: string }) => item.from === friendship.friend);
+      for (const version of ["v1", "v2", "v3"]) await read(`/${version}/friendships/${friendship.id}/call-consent`);
+      await read(`/v1/profiles/${friendship.friend}`);
+      const [friendRequest] = (await read("/v1/friend-requests")).items
+        .filter((item: { status: string }) => item.status === "pending");
+      const [listed] = (await read("/v1/talk-requests")).items;
+      await read(`/v1/talk-requests/${listed.id}`);
+
+      await done("POST", `/v1/friend-requests/${friendRequest.id}/actions`, { requestId: friendRequest.id, action: "decline" });
+      await done("POST", `/v1/talk-requests/${listed.id}/actions`, { requestId: listed.id, action: "decline" });
+      await done("PUT", `/v1/friendships/${friendship.id}/call-consent`, { friendshipId: friendship.id, enabled: false });
+      await done("PUT", "/v1/me/call-settings", { receiveCalls: false, quietHours: null });
+      await done("PUT", "/v1/me/practice", { requestsOn: false });
+      await done("POST", "/v1/reports", { targetAccountId: friendship.friend, context: "chat", category: "harassment",
+        messageId: message.id }, 204);
+      await done("POST", "/v1/blocks", { accountId: friendship.friend }, 204);
+      expect((await read("/v1/friendships")).items).toEqual([]);
+      expect((await suite.pool.query("SELECT 1 FROM reports WHERE reporter = $1 AND message_id = $2",
+        [me!.accountId, message.id])).rowCount).toBe(1);
+    } finally {
+      await later.close();
+    }
   });
 });

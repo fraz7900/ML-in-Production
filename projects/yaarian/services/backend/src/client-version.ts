@@ -13,13 +13,25 @@ import { HttpError } from "./http.js";
 export const OPEN_TO_OLD_APPS: ReadonlySet<string> = new Set([
   "POST /v1/blocks",
   "POST /v1/reports",
+  // The reads that lead there, also after a new start of the app (F-T-051-61).
+  "GET /v1/me/profile",
+  "GET /v1/me/call-settings",
+  "GET /v1/me/practice",
+  "GET /v1/friendships",
+  "GET /v1/friendships/:id/messages",
+  "GET /v1/friendships/:id/call-consent",
+  "GET /v2/friendships/:id/call-consent",
+  "GET /v1/friend-requests",
+  "GET /v1/talk-requests",
+  "GET /v1/talk-requests/:id",
+  "GET /v1/profiles/:accountId",
   // Everything that a running call needs. Not `POST /v1/calls`, which starts one.
   "GET /v1/calls/:callId",
   "POST /v1/calls/:callId/actions",
   "POST /v1/calls/:callId/token",
   "POST /v1/friend-requests/:id/actions",
   "POST /v1/talk-requests/:id/actions",
-  // Every write of a call consent, and the one read that a v3 write needs (it gives the era and the writer's high).
+  // Every write of a call consent. The v3 read also gives what a v3 write needs: the era and the writer's high.
   "PUT /v1/friendships/:id/call-consent",
   "PUT /v2/friendships/:id/call-consent",
   "POST /v2/friendships/:id/call-consent/confirm",
