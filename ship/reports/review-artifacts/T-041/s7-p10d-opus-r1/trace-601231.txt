@@ -1,0 +1,101 @@
+0.00 send GET /v1/talk-requests  quiet=false
+0.00    state ["none",null,false,"idle"]
+2.75 send POST /v1/talk-requests  quiet=false
+2.75    state ["sending",null,false,"idle"]
+3.25    state ["refused","email_not_confirmed",false,"idle"]
+3.25 send GET /v1/talk-requests  quiet=false
+4.75 send GET /v1/talk-requests  quiet=false
+5.25 send GET /v1/talk-requests  quiet=false
+8.75 send POST /v1/talk-requests  quiet=false
+8.75    state ["sending",null,false,"idle"]
+9.00    state ["refused","email_not_confirmed",false,"idle"]
+9.25 send POST /v1/talk-requests  quiet=false
+9.25    state ["sending",null,false,"idle"]
+10.25    state ["refused","email_not_confirmed",false,"idle"]
+10.75    state ["refused","email_not_confirmed",false,"incomingRinging"]
+11.50    state ["refused","email_not_confirmed",false,"accepting"]
+11.75    state ["refused","email_not_confirmed",false,"joining"]
+11.90 LOST {"kind":"practice","requester":"acct_3333333333333333333333","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:01:08.750Z","id":"treq_0000000000000000000002","status":"closed","createdAt":"2026-12-16T12:00:08.750Z"}
+13.75    state ["refused","email_not_confirmed",false,"active"]
+14.00    state ["refused","email_not_confirmed",false,"ended"]
+15.50 send GET /v1/talk-requests/treq_0000000000000000000002  quiet=false
+15.50    state ["refused","email_not_confirmed",false,"idle"]
+16.00 send GET /v1/talk-requests  quiet=false
+20.00 send GET /v1/talk-requests  quiet=false
+25.75 send GET /v1/talk-requests  quiet=false
+27.75 send POST /v1/talk-requests/treq_0000000000000000000004/actions accept quiet=false
+27.75    state ["refused","email_not_confirmed",true,"idle"]
+28.00    state ["refused","email_not_confirmed",false,"idle"]
+30.75 send POST /v1/talk-requests  quiet=false
+30.75    state ["sending",null,false,"idle"]
+30.75 send GET /v1/talk-requests  quiet=false
+31.25    state ["refused","email_not_confirmed",false,"idle"]
+34.50    state ["refused","email_not_confirmed",false,"incomingRinging"]
+129.63 LOST {"kind":"practice","requester":"acct_2222222222222222222222","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:01:35.750Z","id":"treq_0000000000000000000008","status":"pending","createdAt":"2026-12-16T12:00:35.750Z"}
+129.63 send GET /v1/talk-requests  quiet=false
+129.63    state ["refused","email_not_confirmed",false,"ended"]
+130.85 LOST {"kind":"practice","requester":"acct_2222222222222222222222","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:01:35.750Z","id":"treq_0000000000000000000008","status":"closed","createdAt":"2026-12-16T12:00:35.750Z"}
+137.88 send GET /v1/talk-requests  quiet=false
+139.88    state ["refused","email_not_confirmed",false,"idle"]
+140.63 send POST /v1/talk-requests  quiet=false
+140.63    state ["sending",null,false,"idle"]
+141.63 send GET /v1/talk-requests  quiet=false
+143.63 send POST /v1/talk-requests  quiet=false
+148.38 send POST /v1/talk-requests  quiet=false
+148.88    state ["refused","email_not_confirmed",false,"idle"]
+150.63 DEAD treq_0000000000000000000008 closed 130.9 last word 130.6 first heard 130.6 by its end
+151.13 send POST /v1/talk-requests  quiet=false
+151.13    state ["sending",null,false,"idle"]
+151.38    state ["refused","email_not_confirmed",false,"idle"]
+152.38 send POST /v1/talk-requests  quiet=false
+152.38    state ["sending",null,false,"idle"]
+152.88    state ["refused","email_not_confirmed",false,"idle"]
+153.38 send POST /v1/talk-requests/treq_0000000000000000000008/actions accept quiet=false
+153.38    state ["refused","email_not_confirmed",true,"idle"]
+153.88 send GET /v1/talk-requests/treq_0000000000000000000008  quiet=false
+154.88    state ["refused","email_not_confirmed",false,"idle"]
+155.38    state ["refused","email_not_confirmed",false,"incomingRinging"]
+155.63 send GET /v1/talk-requests  quiet=false
+157.13 send GET /v1/talk-requests  quiet=false
+163.63    state ["refused","email_not_confirmed",false,"ended"]
+163.88 send GET /v1/talk-requests  quiet=false
+170.13    state ["refused","email_not_confirmed",false,"idle"]
+174.13 send GET /v1/talk-requests  quiet=true
+193.13 send GET /v1/talk-requests/treq_0000000000000000000009  quiet=true
+204.13 send GET /v1/talk-requests/treq_0000000000000000000009  quiet=true
+215.13 send GET /v1/talk-requests/treq_0000000000000000000009  quiet=true
+226.13 send GET /v1/talk-requests/treq_0000000000000000000009  quiet=true
+227.13 send GET /v1/talk-requests/treq_0000000000000000000010  quiet=true
+238.13 send GET /v1/talk-requests/treq_0000000000000000000010  quiet=true
+238.15 send GET /v1/talk-requests/treq_0000000000000000000011  quiet=true
+{"question":10,"ask through the microphone":7,"create":9,"tap: sent":7,"card drawn after nothing":4,"ring":3,"friend's call":1,"join":1,"card reads":9,"tap: nothing":1,"yes through the microphone":2,"yes":2,"asleep":1,"card drawn after a text":2,"tap in the first second":1,"a yes for a request long dead":1,"quiet":1,"an old card drawn":3}
+a dead card drawn after a text: 1 (601231)
+FAIL __tests__/random2.test.ts
+  ● random orders
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "a dead card drawn after a text: 1 (601231)",
+    + ]
+
+      557 |   const lines = Object.entries(found).map(([what, seeds]) => `${what}: ${seeds.length} (${seeds.slice(0, 6).join(",")})`);
+      558 |   process.stdout.write(`${JSON.stringify(seen)}\n${lines.join("\n")}\n`);
+    > 559 |   expect(lines).toEqual([]);
+          |                 ^
+      560 | }, 600_000);
+      561 |
+
+      at Object.toEqual (__tests__/random2.test.ts:559:17)
+      at asyncGeneratorStep (../../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.317 s, estimated 4 s
+Ran all test suites matching __tests__/random2.

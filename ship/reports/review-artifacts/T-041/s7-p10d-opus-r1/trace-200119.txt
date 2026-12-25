@@ -1,0 +1,43 @@
+0.00 send GET /v1/talk-requests  quiet=false
+0.00    state ["none",null,false,"idle"]
+2.25 send POST /v1/talk-requests  quiet=false
+2.25    state ["sending",null,false,"idle"]
+2.50 send GET /v1/talk-requests  quiet=false
+2.50    state ["unsure",null,false,"idle"]
+4.75 send POST /v1/talk-requests/treq_0000000000000000000001/actions accept quiet=false
+4.75    state ["unsure",null,true,"idle"]
+6.00    state ["unsure",null,true,"joining"]
+7.50    state ["unsure",null,false,"active"]
+11.00 send GET /v1/talk-requests  quiet=false
+12.25 send GET /v1/talk-requests  quiet=false
+12.50    state ["refused","conflict",false,"active"]
+163.10 send GET /v1/talk-requests  quiet=false
+169.35 send GET /v1/talk-requests  quiet=false
+321.00 send GET /v1/talk-requests  quiet=false
+325.00 send POST /v1/calls/call_0000000000000000000002/actions end quiet=false
+325.00    state ["refused","conflict",false,"ended"]
+325.50 send GET /v1/talk-requests  quiet=false
+325.64 LOST {"type":"call.ended","callId":"call_0000000000000000000002","reason":"ended"}
+456.44 send GET /v1/talk-requests  quiet=false
+471.69 send GET /v1/talk-requests  quiet=false
+474.44 send GET /v1/talk-requests  quiet=false
+481.44 send GET /v1/talk-requests  quiet=false
+482.44 send GET /v1/talk-requests/treq_0000000000000000000008  quiet=false
+482.44    state ["refused","conflict",false,"idle"]
+486.19 send POST /v1/talk-requests/treq_0000000000000000000008/actions accept quiet=false
+486.19    state ["refused","conflict",true,"idle"]
+486.71 LOST {"kind":"practice","requester":"acct_3333333333333333333333","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:09:04.944Z","id":"treq_0000000000000000000010","status":"closed","createdAt":"2026-12-16T12:08:04.944Z"}
+487.19    state ["refused","conflict",true,"joining"]
+493.94 send GET /v1/calls/call_0000000000000000000011  quiet=false
+493.94 send GET /v1/talk-requests  quiet=false
+505.69 send POST /v1/calls/call_0000000000000000000011/actions end quiet=false
+505.69 send GET /v1/talk-requests/treq_0000000000000000000010  quiet=false
+505.69    state ["refused","conflict",false,"idle"]
+512.19 send GET /v1/talk-requests  quiet=true
+{"card drawn after nothing":2,"question":4,"ask through the microphone":1,"create":1,"tap: sent":1,"yes through the microphone":2,"yes":2,"theirs accepted":2,"join":2,"connected theirs":1,"my request refused under a call":1,"asleep":3,"end":2,"card reads":2,"tap: nothing":1,"quiet":1}
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.818 s, estimated 1 s
+Ran all test suites matching __tests__/random2.

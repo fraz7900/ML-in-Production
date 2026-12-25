@@ -1,0 +1,209 @@
+#810574 0.00 send GET /v1/talk-requests  quiet=false
+#810574 0.00    state ["none",null,false,"idle"]
+#810005 0.00 send GET /v1/talk-requests  quiet=false
+#810574 7.19 send GET /v1/talk-requests  quiet=false
+#810005 0.00    state ["none",null,false,"idle"]
+#810574 15.69 QUESTION 1
+#810574 15.70 ANSWER 1 granted
+#810005 9.75 send GET /v1/talk-requests  quiet=false
+#810574 15.94 send POST /v1/talk-requests  quiet=false
+#810574 15.94    state ["sending",null,false,"idle"]
+#810574 15.94 QUESTION 2
+#810005 10.00 QUESTION 1
+#810005 11.75 send POST /v1/talk-requests/treq_0000000000000000000001/actions decline quiet=false
+#810574 16.19    state ["waiting",null,false,"idle"]
+#810005 23.50    state ["none",null,false,"incomingRinging"]
+#810005 23.75 send GET /v1/talk-requests  quiet=false
+#810574 21.19 send GET /v1/talk-requests/treq_0000000000000000000004  quiet=false
+#810005 24.00    state ["none",null,false,"ended"]
+#810005 36.25    state ["none",null,false,"idle"]
+#810005 37.00 send GET /v1/talk-requests  quiet=false
+#810574 21.94 send POST /v1/talk-requests/treq_0000000000000000000004/actions cancel quiet=false
+#810574 21.94    state ["none",null,false,"idle"]
+#810005 38.75 send GET /v1/talk-requests  quiet=false
+#810574 29.11 ANSWER 2 denied
+#810574 30.44 QUESTION 3
+#810574 30.45 ANSWER 3 granted
+#810574 30.69 send POST /v1/talk-requests/treq_0000000000000000000003/actions accept quiet=false
+#810574 30.69    state ["none",null,true,"idle"]
+#810005 39.25 send GET /v1/talk-requests  quiet=false
+#810574 30.94    state ["none",null,true,"joining"]
+#810005 40.50    state ["none",null,false,"incomingRinging"]
+#810574 30.94 send POST /v1/calls/call_0000000000000000000006/actions end quiet=false
+#810574 30.94 send GET /v1/talk-requests/treq_0000000000000000000005  quiet=false
+#810574 30.94    state ["none",null,false,"idle"]
+#810005 43.75    state ["none",null,false,"accepting"]
+#810005 44.25    state ["none",null,false,"joining"]
+#810005 44.50    state ["none",null,false,"ended"]
+#810574 31.69    state ["none",null,false,"incomingRinging"]
+#810005 51.00 send GET /v1/talk-requests/treq_0000000000000000000005  quiet=false
+#810005 51.00    state ["none",null,false,"idle"]
+#810005 52.50 QUESTION 2
+#810005 53.25 send POST /v1/talk-requests/treq_0000000000000000000005/actions decline quiet=false
+#810005 53.25 send GET /v1/talk-requests/treq_0000000000000000000006  quiet=false
+#810574 35.94    state ["none",null,false,"accepting"]
+#810574 36.94    state ["none",null,false,"joining"]
+#810005 54.41 ANSWER 2 granted
+#810574 38.19    state ["none",null,false,"active"]
+#810574 39.44 send GET /v1/talk-requests  quiet=false
+#810005 54.50 send POST /v1/talk-requests  quiet=false
+#810005 54.50    state ["sending",null,false,"idle"]
+#810005 55.00    state ["refused","practice_off",false,"idle"]
+#810005 56.75 QUESTION 3
+#810005 56.76 ANSWER 3 granted
+#810005 57.00 send POST /v1/talk-requests/treq_0000000000000000000006/actions accept quiet=false
+#810005 57.00    state ["refused","practice_off",true,"idle"]
+#810574 46.94 send GET /v1/talk-requests  quiet=false
+#810005 58.00    state ["refused","practice_off",false,"idle"]
+#810574 47.94 send GET /v1/talk-requests  quiet=false
+#810005 59.00 QUESTION 4
+#810005 59.94 ANSWER 4 granted
+#810005 63.92 ANSWER 1 granted
+#810005 64.50 QUESTION 5
+#810005 64.50 ANSWER 5 granted
+#810005 64.75 QUESTION 6
+#810005 69.34 ANSWER 6 granted
+#810005 71.00 QUESTION 7
+#810005 82.25 send GET /v1/talk-requests  quiet=false
+#810005 85.25 send GET /v1/talk-requests  quiet=false
+#810005 95.75 send GET /v1/talk-requests  quiet=true
+#810574 52.69    state ["none",null,false,"ended"]
+#810005 137.34 ANSWER 7 granted
+#810574 62.19 send GET /v1/talk-requests  quiet=false
+#810005 {"card drawn after nothing":4,"question":7,"not now":2,"ring":2,"tap: denied":1,"friend's call":1,"join":1,"card reads":2,"asked anew while one was out":3,"ask through the microphone":1,"create":1,"tap: sent":1,"tap in the first second":1,"yes through the microphone":1,"yes":1,"tap: nothing":4,"quiet":1,"card drawn after a text":2}
+
+#810574 194.18 send GET /v1/talk-requests  quiet=false
+#810574 198.93 send GET /v1/talk-requests  quiet=false
+#810574 199.18 send GET /v1/talk-requests  quiet=false
+#810574 200.68 send GET /v1/talk-requests/treq_0000000000000000000012  quiet=false
+#810574 200.68    state ["none",null,false,"idle"]
+#810574 202.68 QUESTION 4
+#810574 204.68 send GET /v1/talk-requests  quiet=false
+#810574 207.43 send POST /v1/talk-requests/treq_0000000000000000000012/actions decline quiet=false
+#810574 208.93 QUESTION 5
+#810574 208.94 ANSWER 5 granted
+#810574 209.12 ANSWER 4 denied
+#810574 209.18 send POST /v1/talk-requests/treq_0000000000000000000013/actions accept quiet=false
+#810574 209.18    state ["none",null,true,"idle"]
+#810574 210.43    state ["none",null,false,"idle"]
+#810574 210.68 send POST /v1/calls/call_0000000000000000000014/actions end quiet=false
+#810574 212.12 LOST {"type":"call.ended","callId":"call_0000000000000000000014","reason":"ended"}
+#810754 0.00 send GET /v1/talk-requests  quiet=false
+#810754 0.00    state ["none",null,false,"idle"]
+#810574 {"asleep":2,"card drawn after nothing":4,"question":5,"ask through the microphone":1,"create":1,"tap: sent":1,"cancel mine":1,"tap: denied":2,"yes through the microphone":2,"yes":2,"theirs accepted":2,"join":2,"end":2,"card reads":2,"ring":1,"friend's call":1,"tap in the first second":2,"not now":1,"asked anew while one was out":1,"sign-out":1}
+a yes without the microphone: 1 (810574)
+#810754 3.75 send GET /v1/talk-requests  quiet=false
+#810754 6.00 send GET /v1/talk-requests  quiet=false
+#810754 6.50 QUESTION 1
+#810754 10.50 send GET /v1/talk-requests  quiet=false
+#810754 10.75 QUESTION 2
+#810754 10.76 ANSWER 2 granted
+#810754 11.00 send POST /v1/talk-requests/treq_0000000000000000000001/actions accept quiet=false
+#810754 11.00    state ["none",null,true,"idle"]
+#810754 11.25    state ["none",null,false,"idle"]
+#810754 13.00 QUESTION 3
+#810754 14.03 ANSWER 3 fails
+#810754 14.83 ANSWER 1 granted
+#810754 17.25 QUESTION 4
+#810754 20.75 send GET /v1/talk-requests  quiet=false
+#810754 23.50 QUESTION 5
+#810754 25.25 send GET /v1/talk-requests  quiet=false
+#810754 38.50 ANSWER 5 granted
+#810754 38.50 send POST /v1/talk-requests/treq_0000000000000000000002/actions accept quiet=false
+#810754 38.50 send POST /v1/talk-requests  quiet=false
+#810754 38.50    state ["sending",null,true,"idle"]
+#810754 38.75    state ["none",null,true,"joining"]
+#810754 39.25 send POST /v1/calls/call_0000000000000000000004/actions end quiet=false
+#810754 39.25 send GET /v1/talk-requests/treq_0000000000000000000003  quiet=false
+#810754 39.25    state ["none",null,false,"idle"]
+#810754 43.75 send POST /v1/talk-requests/treq_0000000000000000000005/actions decline quiet=false
+#810754 51.00 QUESTION 6
+#810754 58.25 send GET /v1/talk-requests  quiet=false
+#810754 58.76 ANSWER 6 granted
+#810754 59.50 send POST /v1/talk-requests/treq_0000000000000000000006/actions accept quiet=false
+#810754 59.50    state ["none",null,true,"idle"]
+#810754 60.00    state ["none",null,true,"joining"]
+#810754 60.25    state ["none",null,false,"active"]
+#810754 64.00 send POST /v1/calls/call_0000000000000000000009/actions end quiet=false
+#810754 64.00    state ["none",null,false,"ended"]
+#810754 69.75    state ["none",null,false,"idle"]
+#810754 75.00 QUESTION 7
+#810754 78.00 send GET /v1/talk-requests  quiet=false
+#810754 78.25 send GET /v1/talk-requests  quiet=false
+#810754 78.54 ANSWER 7 denied
+#810754 80.75 QUESTION 8
+#810754 80.75 ANSWER 8 granted
+#810754 81.00 send POST /v1/talk-requests/treq_0000000000000000000012/actions accept quiet=false
+#810754 81.00    state ["none",null,true,"idle"]
+#810754 81.50    state ["none",null,true,"joining"]
+#810754 201.85 send POST /v1/calls/call_0000000000000000000013/actions end quiet=false
+#810754 201.85 send GET /v1/talk-requests  quiet=false
+#810754 201.85    state ["none",null,false,"idle"]
+#810754 202.85 send GET /v1/talk-requests  quiet=false
+#810754 208.60 send GET /v1/talk-requests  quiet=false
+#810754 214.10 send GET /v1/talk-requests  quiet=true
+#810754 {"question":8,"card drawn after nothing":5,"tap in the first second":2,"asked anew while one was out":6,"yes through the microphone":4,"yes":4,"tap: nothing":2,"question never answered":1,"tap: denied":1,"ask through the microphone":1,"create":1,"tap: sent":1,"theirs accepted":3,"join":3,"cancel theirs":1,"end":3,"card reads":1,"not now":1,"connected theirs":1,"asleep":1,"quiet":1}
+
+#810507 0.00 send GET /v1/talk-requests  quiet=false
+#810507 0.00 QUESTION 1
+#810507 0.00    state ["none",null,false,"idle"]
+#810507 0.61 ANSWER 1 granted
+#810507 1.00 send POST /v1/talk-requests  quiet=false
+#810507 1.00    state ["sending",null,false,"idle"]
+#810507 1.25    state ["refused","not_available",false,"idle"]
+#810507 6.25 QUESTION 2
+#810507 8.75 send GET /v1/talk-requests  quiet=false
+#810507 9.50 QUESTION 3
+#810507 9.51 ANSWER 3 granted
+#810507 9.75 send POST /v1/talk-requests  quiet=false
+#810507 9.75    state ["sending",null,false,"idle"]
+#810507 10.25 send GET /v1/talk-requests  quiet=false
+#810507 10.25    state ["unsure",null,false,"idle"]
+#810507 10.75    state ["none",null,false,"idle"]
+#810507 10.75 QUESTION 4
+#810507 10.76 ANSWER 4 granted
+#810507 11.00 send POST /v1/talk-requests  quiet=false
+#810507 11.00    state ["sending",null,false,"idle"]
+#810507 12.00 send GET /v1/talk-requests  quiet=false
+#810507 12.00    state ["unsure",null,false,"idle"]
+#810507 12.00 QUESTION 5
+#810507 12.01 ANSWER 5 granted
+#810507 12.25 send POST /v1/talk-requests/treq_0000000000000000000001/actions accept quiet=false
+#810507 12.25    state ["none",null,true,"idle"]
+#810507 12.49 LOST {"kind":"practice","requester":"acct_1111111111111111111111","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:01:09.000Z","id":"treq_0000000000000000000002","status":"closed","createdAt":"2026-12-16T12:00:09.000Z"}
+#810507 13.25    state ["none",null,true,"joining"]
+#810507 14.25    state ["none",null,false,"active"]
+#810507 16.50 send POST /v1/calls/call_0000000000000000000003/actions end quiet=false
+#810507 16.50    state ["none",null,false,"ended"]
+#810507 19.25 send GET /v1/talk-requests  quiet=false
+#810507 28.25 send GET /v1/talk-requests  quiet=false
+#810507 31.75 send GET /v1/talk-requests  quiet=false
+#810507 38.15 ANSWER 2 denied
+#810507 51.25 send GET /v1/talk-requests/treq_0000000000000000000005  quiet=false
+#810507 51.25    state ["none",null,false,"idle"]
+#810507 52.75 send GET /v1/talk-requests  quiet=false
+#810507 58.25 QUESTION 6
+#810507 59.25 send GET /v1/talk-requests  quiet=false
+#810507 61.75 send GET /v1/talk-requests  quiet=false
+#810507 62.25 send GET /v1/talk-requests  quiet=false
+#810507 62.35 ANSWER 6 denied
+#810507 62.50 send POST /v1/talk-requests/treq_0000000000000000000006/actions decline quiet=false
+#810507 63.00 QUESTION 7
+#810507 63.01 ANSWER 7 granted
+#810507 63.25 send POST /v1/talk-requests  quiet=false
+#810507 63.25    state ["sending",null,false,"idle"]
+#810507 64.25 send GET /v1/talk-requests  quiet=false
+#810507 65.00    state ["refused","practice_off",false,"idle"]
+#810507 66.25    state ["refused","practice_off",false,"incomingRinging"]
+#810507 71.00    state ["refused","practice_off",false,"accepting"]
+#810507 71.25    state ["refused","practice_off",false,"joining"]
+#810507 72.50    state ["refused","practice_off",false,"active"]
+#810507 79.75 send GET /v1/talk-requests  quiet=false
+#810507 82.00    state ["refused","practice_off",false,"ended"]
+#810507 85.25 send GET /v1/talk-requests  quiet=false
+#810507 94.04 LOST {"kind":"practice","requester":"acct_1111111111111111111111","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:02:24.000Z","id":"treq_0000000000000000000010","status":"cancelled","createdAt":"2026-12-16T12:01:24.000Z"}
+#810507 95.50 send GET /v1/talk-requests/treq_0000000000000000000010  quiet=true
+#810507 96.50    state ["refused","practice_off",false,"idle"]
+#810507 100.50 send GET /v1/talk-requests  quiet=true
+#810507 {"question":7,"ask through the microphone":4,"create":4,"tap: sent":4,"card drawn after nothing":3,"asked anew while one was out":3,"yes through the microphone":1,"yes":1,"theirs accepted":1,"join":2,"connected theirs":1,"end":1,"card reads":2,"tap in the first second":1,"tap: denied":1,"not now":1,"ring":1,"friend's call":1,"quiet":1}
+

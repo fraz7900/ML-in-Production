@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "1495165e6cb927a0ac7c61d4ef93865dc0c3d09f",
+  "base": "05c115219ec6034d893046a5491165847533ce96",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "fb4d8e84-73e6-4212-a697-6206099bd05b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:38:41.453461+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL by the rubric, on one point of layout. T-041 S7 P10d (open points of the microphone question and of the cards), round 1, 05c11521..1495165e. 0 BLOCKER, 1 MAJOR (F-T-041-2706), 2 MINOR (2707, 2708), rated as if the switches were on. Old points: 2561, 2563, 2575 and 2576 fixed; 2562 fixed as asked (the title keeps its room), but its repair brings 2706. Run at 1495165e: tests of practice/**, callRuntime, callRefreshWiring, the card, the profile, signedInApp, surface, callUi and liveKitMedia (40 suites, 674 tests, pass); typecheck and lint of apps/mobile clean. The earlier probes mic.test.ts and uncover.test.ts: 22 of 22 green, also the three OPEN cases. Own probes: p10d.test.ts, 17 cases, 16 green, 1 red (2706). Own faults: 29 (microphone 11, 2 missed; machine 10, 2 missed; screens 8, 0 missed). Random orders with fresh seeds at this head: 8000 (1600 each from 810001, 910001, 1010001, 1210001, 1310001): no living request hidden over 13 s on a good network, never over 25 reads of one request, no yes or ask without permission, over 60 s after the tap or for another card, no second question of the phone without a reason (60 s over, or the app at the front since). Two of them drew a dead card (910473, 1010803): both were traced and are a lost last word of the asker's cancel, within the card's length, so allowed. Three reports of the driver (811555, 910714, 1010387: a yes or an ask without the microphone) are the driver's own doing: two questions answered against each other within one step of its clock; the first two were traced, the third went away when that check was corrected. Size: 305 changed lines (287+/18-), over the brief's 260. No switch is changed and packages/shared is untouched. Not verified: no phone and no real permission dialog; what iOS reports when the phone is locked and unlocked under the dialog is not in React Native's source; heights of text are assumed in the layout check; a repair for 2706 was not measured, because dcg blocked the rebuild (heredoc.posix:pipeline-consumer, code 084517) and that step was stopped; no full app run, scripts/check.sh not run.",
+    "findings": [
+      {
+        "id": "F-T-041-2706",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 72,
+        "title": "The microphone sentence now pushes both answers down when it comes; the brief and the slice's text say they do not move",
+        "evidence": "[ordinary mistake] The brief, point 4: 'the answers do not move (F-T-041-2479)'; the slice's text says the same. The card is as high as its content (at most 60 %), and the sentence now stands above the answers. Laid out with React Native's own layout engine and the styles of the file (line height assumed 17): at normal type on 360x800, 390x844 and 360x640 'Yes' goes from 176-224 to 218-266 and 'Not now' from 232-280 to 274-322, 42 lower; at type 1.3, 74 lower. On the base, with the sentence under the answers, neither moved at these sizes; they moved only once the card was at its 60 %. What it does: 'Yes' now lies over most of the old place of 'Not now'. The first second counts anew, so a quick tap there does nothing, and without the permission no yes goes out. But 'Report or block' (now 154-202) lies over the upper half of the old 'Yes' and is not held for that second: when the permission was refused for good, the phone answers at once, and the second tap of a double tap on 'Yes' opens the report panel. The harm is small; it is MAJOR because a written criterion is broken and it is reproduced. Two ways out: (a) the sentence under the answers in a small scrolling part of its own that gives way first (not measured), or (b) a decision that the answers may move here, with 'Report or block' held for the same second and the text of the slice corrected.",
+        "test": "data/t041-s7-p10d-opus-r1/layout.cpp (positions); p10d.test.ts, the OPEN case and the case about 'Report or block'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2707",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 72,
+        "title": "At the largest type the sentence comes outside the visible part: a tap on Yes seems to do nothing",
+        "evidence": "[missing context] The other side of 2562. In the same layout check at type 3.1 (390x844) the visible part of the scrolling text ends at 219 and the sentence begins at 466; at type 2 (360x800) about 57 of its 136 are visible. A screen reader says it; a person who sees sees no change until they scroll. Repair: scroll to the sentence when it comes, or solve it together with 2706.",
+        "test": "data/t041-s7-p10d-opus-r1/layout.cpp",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2708",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceOpenPoints.test.ts",
+        "line": 44,
+        "title": "Two promises of the repair for 2575 are held by no test",
+        "evidence": "[ordinary mistake] Tests only; the code is right in both. These faults leave the tests of the branch green: (a) s-front-only: only the next card is marked to be read, not all others, so with three requests the third would be drawn on its old word; (b) s-old-word-enough: a read that left before the yes was taken counts as good enough. Both cases are written out in p10d.test.ts and can be taken over. Two more missed faults change nothing a person can see and need no test: m-limit-forgets-any (the limit of an older caller also forgets a newer question) and m-waiting-kept (who has been answered stays in the list of those who wait).",
+        "test": "data/t041-s7-p10d-opus-r1/faults2.mjs, groups machine and mic; p10d.test.ts, 'with three' and 'a read of B that left before'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/microphone.ts",
+        "line": 56,
+        "title": "If the phone never answers one microphone question, every later Ask and Yes of the session waits 60 s in silence and sends nothing",
+        "evidence": "[missing context] After 60 s, and as soon as the app is at the front, the next tap asks anew; the late end of an old question leaves the new one alone. Read in React Native 0.88.2 for Android: AppStateModule reports 'active' only from onHostResume, the dialog is an activity of its own over ours, and ReactActivityDelegate.onResume first reports the resume and then at once hands over the answer. So an ordinary first question cannot run into the 2 s, however long the person thinks. iOS: RCTAppState says 'inactive' when the dialog comes and 'active' only when iOS says the app has become active; whether iOS says that under a dialog that is still up (for example after locking and unlocking) is not in the source. If it does, one tap is lost and the next goes out at once (probe). iOS has no way to the microphone in the app at this head.",
+        "test": "data/t041-s7-p10d-opus-r1/mic.test.ts; p10d.test.ts, 'the phone's question'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 72,
+        "title": "The new microphone sentence lies outside the scrolling part of the card",
+        "evidence": "[ordinary mistake] It is in the scrolling part, once. In the layout check the visible part for the title at type 2 and 3.1 is as large with the sentence as without it (it ends at 301 and 219; on the base it shrank to 157 and 24). The new place brings 2706 and 2707.",
+        "test": "data/t041-s7-p10d-opus-r1/layout.cpp",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceMicrophone.test.ts",
+        "line": 1,
+        "title": "Five promises of the slice are held by no test",
+        "evidence": "[ordinary mistake] The faults for (a), (b), (c) and (e) were put in again and are noticed now. (d), the place of the sentence, is held too, but now for the new place.",
+        "test": "data/t041-s7-p10d-opus-r1/faults2.mjs, group screen",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2575",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 282,
+        "title": "After a yes that the server took but that led to no call, another request that it closed can be drawn with both answers until its length is over",
+        "evidence": "[missing context] For every way tried in which a taken yes brings no call (join over, cancel, block, the 25 s net, a call already over, accepted by another phone, accepted found by the read after a 409) the next card is read once and only then drawn. A living one is not lost: a failed read is repeated after 10 s, and a list brings it back. A yes that the server refused leads to no read. A late word about the taken yes hides a card already drawn until one read; it comes back as new, with its first second.",
+        "test": "data/t041-s7-p10d-opus-r1/p10d.test.ts; uncover.test.ts, the OPEN case",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2576",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerReads.test.ts",
+        "line": 212,
+        "title": "No test notices when the return to the front no longer reads the list while the shown card is past its length",
+        "evidence": "[ordinary mistake] The fault m-front-no-list is noticed now.",
+        "test": "data/t041-s7-p10d-opus-r1/faults2.mjs, group machine",
+        "decision": null
+      }
+    ]
+  }
+}

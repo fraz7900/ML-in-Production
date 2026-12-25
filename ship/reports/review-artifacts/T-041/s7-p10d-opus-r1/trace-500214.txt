@@ -1,0 +1,40 @@
+0.00 send GET /v1/talk-requests  quiet=false
+0.00    state ["none",null,false,"idle"]
+0.75 send GET /v1/talk-requests  quiet=false
+3.50 send POST /v1/talk-requests/treq_0000000000000000000001/actions accept quiet=false
+3.50    state ["none",null,true,"idle"]
+4.50    state ["none",null,true,"joining"]
+6.50    state ["none",null,false,"active"]
+6.50 send GET /v1/calls/call_0000000000000000000002  quiet=false
+6.50 send GET /v1/talk-requests  quiet=false
+13.00 send GET /v1/talk-requests  quiet=false
+14.25 send GET /v1/calls/call_0000000000000000000002  quiet=false
+14.25 send GET /v1/talk-requests  quiet=false
+16.50 send GET /v1/calls/call_0000000000000000000002  quiet=false
+16.50 send GET /v1/talk-requests  quiet=false
+17.00 send POST /v1/calls/call_0000000000000000000002/actions end quiet=false
+17.00    state ["none",null,false,"ended"]
+19.50 send GET /v1/talk-requests  quiet=false
+20.00 send GET /v1/talk-requests  quiet=false
+21.25 send GET /v1/talk-requests  quiet=false
+57.00    state ["none",null,false,"idle"]
+59.25    state ["none",null,false,"incomingRinging"]
+61.00    state ["none",null,false,"accepting"]
+62.00    state ["none",null,false,"joining"]
+62.75    state ["none",null,false,"active"]
+65.00 send GET /v1/talk-requests  quiet=false
+70.25    state ["none",null,false,"ended"]
+72.25    state ["none",null,false,"idle"]
+74.25    state ["none",null,false,"incomingRinging"]
+78.25    state ["none",null,false,"accepting"]
+78.50    state ["none",null,false,"joining"]
+80.50 send GET /v1/talk-requests  quiet=false
+90.00 send GET /v1/talk-requests  quiet=true
+97.00    state ["none",null,false,"active"]
+{"card drawn after nothing":1,"question":3,"asked anew while one was out":1,"tap: denied":1,"yes through the microphone":1,"yes":1,"theirs accepted":1,"join":3,"connected theirs":1,"end":1,"ring":2,"friend's call":2,"quiet":1,"tap: nothing":1}
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        3.552 s
+Ran all test suites matching __tests__/random2.

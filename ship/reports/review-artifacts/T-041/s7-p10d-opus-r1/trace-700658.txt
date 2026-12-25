@@ -1,0 +1,60 @@
+0.00 send GET /v1/talk-requests  quiet=false
+0.00    state ["none",null,false,"idle"]
+3.50 send POST /v1/talk-requests  quiet=false
+3.50    state ["sending",null,false,"idle"]
+3.89 LOST {"kind":"practice","requester":"acct_3333333333333333333333","recipient":"acct_AAAAAAAAAAAAAAAAAAAAAA","language":"ur","promptId":"practice_short","expiresAt":"2026-12-16T12:01:00.750Z","id":"treq_0000000000000000000002","status":"cancelled","createdAt":"2026-12-16T12:00:00.750Z"}
+4.50    state ["waiting",null,false,"idle"]
+6.00 send POST /v1/talk-requests/treq_0000000000000000000001/actions accept quiet=false
+6.00    state ["waiting",null,true,"idle"]
+6.50    state ["none",null,true,"joining"]
+16.00 send POST /v1/calls/call_0000000000000000000004/actions end quiet=false
+16.00 send GET /v1/talk-requests/treq_0000000000000000000002  quiet=false
+16.00    state ["none",null,false,"idle"]
+18.00 send POST /v1/talk-requests  quiet=false
+18.00    state ["sending",null,false,"idle"]
+18.25    state ["waiting",null,false,"idle"]
+19.28 send GET /v1/calls/call_0000000000000000000007  quiet=false
+20.00    state ["joining",null,false,"joining"]
+21.00 send POST /v1/calls/call_0000000000000000000007/actions end quiet=false
+21.00    state ["none",null,false,"idle"]
+30.25 send POST /v1/talk-requests  quiet=false
+30.25    state ["sending",null,false,"idle"]
+34.00 send GET /v1/talk-requests  quiet=false
+34.00    state ["unsure",null,false,"idle"]
+34.25    state ["refused","conflict",false,"idle"]
+63.50 send POST /v1/talk-requests  quiet=false
+63.50    state ["sending",null,false,"idle"]
+64.00    state ["waiting",null,false,"idle"]
+65.25    state ["waiting",null,false,"incomingRinging"]
+69.00 send GET /v1/talk-requests/treq_0000000000000000000011  quiet=false
+77.25    state ["joining",null,false,"incomingRinging"]
+78.50    state ["joining",null,false,"ended"]
+80.75 send GET /v1/calls/call_0000000000000000000014  quiet=false
+80.75    state ["joining",null,false,"idle"]
+81.25    state ["joining",null,false,"joining"]
+83.50    state ["none",null,false,"active"]
+85.00 send POST /v1/calls/call_0000000000000000000014/actions end quiet=false
+85.00    state ["none",null,false,"ended"]
+86.75 send GET /v1/talk-requests  quiet=false
+86.76 LOST {"type":"call.ended","callId":"call_0000000000000000000014","reason":"ended"}
+88.50 send GET /v1/talk-requests/treq_0000000000000000000015  quiet=false
+88.50    state ["none",null,false,"idle"]
+90.00 send POST /v1/talk-requests/treq_0000000000000000000015/actions accept quiet=false
+90.00    state ["none",null,true,"idle"]
+90.25    state ["none",null,false,"idle"]
+91.00 send GET /v1/talk-requests  quiet=false
+102.50 send GET /v1/talk-requests  quiet=false
+104.00 send GET /v1/talk-requests  quiet=false
+108.00 send GET /v1/talk-requests  quiet=false
+113.25 send GET /v1/talk-requests  quiet=true
+152.82 send GET /v1/talk-requests/treq_0000000000000000000016  quiet=true
+163.25 send GET /v1/talk-requests/treq_0000000000000000000016  quiet=true
+174.25 send GET /v1/talk-requests/treq_0000000000000000000016  quiet=true
+185.25 send GET /v1/talk-requests/treq_0000000000000000000016  quiet=true
+{"card drawn after nothing":2,"tap in the first second":2,"question":6,"ask through the microphone":4,"create":4,"tap: sent":4,"yes through the microphone":2,"yes":2,"theirs accepted":1,"join":3,"end":3,"card reads":6,"mine accepted":2,"ring":1,"connected mine":1,"quiet":1,"card drawn after a text":1}
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.743 s, estimated 2 s
+Ran all test suites matching __tests__/random2.
