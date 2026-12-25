@@ -59,6 +59,7 @@ interface Props {
   silenced?: boolean;
   covered?: () => boolean;
   onPress?: () => void;
+  onNotNow?: () => void;
   onChangeText?: (text: string) => void;
   onValueChange?: (on: boolean) => void;
   [name: string]: unknown;

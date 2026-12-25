@@ -137,7 +137,8 @@ describe("the field", () => {
     expect(drawn(false)).toMatchObject({ autoCapitalize: "none", autoCorrect: false });
   });
 
-  it.each(["", "ABCD-EFGH", "ABCD-EFGH-JKMN-PQRU", `${CODE}A`])("'%s' is no code: it is not sent, and the person reads why", async (typed) => {
+  // An empty field is no wrong code since T-051 H11b (`h11bPoints.test.ts`, 53).
+  it.each(["ABCD-EFGH","ABCD-EFGH-JKMN-PQRU", `${CODE}A`])("'%s' is no code: it is not sent, and the person reads why", async (typed) => {
     const t = await app(invitationRequired);
     await t.proceed();
     t.type(typed);

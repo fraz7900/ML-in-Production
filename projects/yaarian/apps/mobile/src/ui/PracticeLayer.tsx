@@ -3,7 +3,7 @@
  * "Connecting", the card, the asker's waiting or ending, and the app. A full screen here is no overlay: `Underneath` is
  * not drawn while it is up, so it takes that place and the box for failed blocks stays below it.
  */
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
 
 import type { CallController } from "../calls/CallController";
@@ -35,6 +35,9 @@ export function PracticeLayer({ practice, calls, reporting = null, silenced = fa
   const subscribeCalls = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
   const called = useSyncExternalStore(subscribeCalls, () => calls !== null && overlayShown(calls.snapshot()));
   const underCall = silenced || called;
+  // The report panel asks this after an answer has come, from a closure that may be older than the cover (F-T-051-43).
+  const silencedNow = useRef(silenced);
+  silencedNow.current = silenced;
   const model = ask === null ? null : waitModel(ask);
 
   // Android's back button is "Cancel" or "Close" of the screen on top, never a silent way out. Under a call: not ours.
@@ -84,7 +87,7 @@ export function PracticeLayer({ practice, calls, reporting = null, silenced = fa
           key={`report:${reported.requestId}`}
           reporting={reporting!}
           reported={reported}
-          covered={() => calls !== null && overlayShown(calls.snapshot())}
+          covered={() => silencedNow.current || (calls !== null && overlayShown(calls.snapshot()))}
         />
       )}
     </View>

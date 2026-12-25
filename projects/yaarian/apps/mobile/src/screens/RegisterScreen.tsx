@@ -41,9 +41,12 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
   // The code lives here and nowhere else: it is gone with the screen.
   const [code, setCode] = useState("");
   const [unreadable, setUnreadable] = useState(false);
-  const shownError = unreadable ? CODE_UNREADABLE_TEXT : error;
+  // Whether the field still holds what went out: "This code doesn't work" is about that code only (F-T-051-52).
+  const [asSent, setAsSent] = useState(false);
+  const answered = error === CODE_REFUSED_TEXT && !asSent ? null : error;
+  const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
   useSpoken(invited ? INVITATION_TEXT : null);
-  useSpoken(shownError === CODE_UNREADABLE_TEXT || shownError === CODE_REFUSED_TEXT ? shownError : null);
+  useSpoken(shownError);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
   // In memory only, and gone with the screen: the account the server named, with the registration that was asked about,
   // and the account that the person said yes to.
@@ -60,8 +63,10 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
     setAsked(open.current);
   };
   const submit = () => {
-    const invitation = invited ? readInvitationCode(code) : undefined;
+    // An empty field is no wrong code: it goes without one, and the server answers for itself (F-T-051-53).
+    const invitation = invited && code.trim() !== "" ? readInvitationCode(code) : undefined;
     if (invitation === null) return setUnreadable(true); // not a code: it is not sent
+    setAsSent(true);
     void send({ form, invitation }, confirmed);
   };
   const answer = (question: Asked, yes: boolean) => () => {
@@ -122,6 +127,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
           onChangeText={(typed) => {
             setCode(typed);
             setUnreadable(false);
+            setAsSent(false);
           }}
           capitals
           editable={!busy}
@@ -131,7 +137,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
           importantForAutofill="no"
         />
       ) : null}
-      <Notice text={shownError} tone="error" />
+      <Notice text={shownError} tone="error" live />
       <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );

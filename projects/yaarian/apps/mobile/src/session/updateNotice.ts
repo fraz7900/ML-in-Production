@@ -4,6 +4,14 @@
  */
 export type UpdateState = "none" | "shown" | "lifted";
 
+const whenGone = new Set<() => void>();
+
+/** Told when the notice goes, for whatever was refused while it was there (F-T-051-41). Returns the way to stop. */
+export function onNoticeGone(listener: () => void): () => void {
+  whenGone.add(listener);
+  return () => void whenGone.delete(listener);
+}
+
 export class UpdateNotice {
   private state: UpdateState = "none";
   private refusals = 0;
@@ -46,5 +54,6 @@ export class UpdateNotice {
     if (this.state === state) return;
     this.state = state;
     for (const listener of [...this.listeners]) listener();
+    if (state === "none") for (const listener of [...whenGone]) listener();
   }
 }
