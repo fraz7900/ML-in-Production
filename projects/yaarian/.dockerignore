@@ -1,0 +1,16 @@
+# For services/backend/Dockerfile. Everything is left out unless named here: no .git, no secret, no local build.
+**
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.base.json
+!apps/mobile/package.json
+!packages/shared/package.json
+!packages/shared/tsconfig*.json
+!packages/shared/src/**
+!services/backend/package.json
+!services/backend/tsconfig*.json
+!services/backend/src/**
+!services/backend/migrations/**
+**/.env*
+**/*.test.ts
