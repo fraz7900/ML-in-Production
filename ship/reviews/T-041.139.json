@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "e5bf6643c7ed8b25a803827b6a46d6a71bf8ae1c",
+  "base": "00a94fb6d91b1e4ac3031ae8fc8471e9dc882c20",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "133271d0-155f-4808-8946-fc4e14725791"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/shown-a-day.test.ts"
+  ],
+  "written_at": "2026-12-25T01:19:41.031473+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 1 (Opus) of T-041 S6e2, 00a94fb6..e5bf6643 without the merged 10470d80, read at the joined head d4d34c3b. The number is exact: it is counted in the storing statement under the asked person's talk key, only shown requests count, by account, over the last 24 hours. Own probe: 28 already shown, eight askers at once, two deletions running beside: exactly 2 more shown in each of 5 rounds, all eight answered 201 with the same reply keys. Own faults, each red: without the asked person's key (1 test), counted by the end instead of the beginning (3), the limit told to the asker (4 facts, 2 reads, 5 shown-a-day), deletion after half the time (1). Count and deletion do not disturb each other: deletion is at least 24 hours after a request's END, so no request made within the last 24 hours is gone. The asker's reply, event, reads and second try are the same; the documented exception (the asked person asks back while a request is held) stays. Old points: 2237, 2241, 2242 and 2238 fixed. One new MINOR point.",
+    "findings": [
+      {
+        "id": "F-T-041-2446",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 62,
+        "title": "The README has two recipes for a rollback, and one lacks the check that no practice call is still running",
+        "evidence": "[ordinary mistake] Line 62 (past migration 032): switch off, wait as long as a request lives, stop the newer server. Line 215 (before a rollback to a server without these requests) also requires that the count of accepted practice calls is 0. An operator who finds line 62 first does not learn of the check. The two texts came from different slices and meet at the joined head.",
+        "test": "By reading. Fix: line 62 refers to 'Before a rollback' and adds only what is special about 032.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2237",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 99,
+        "title": "\"The asker cannot tell it from no answer\" has one exception that the comment does not name",
+        "evidence": "Fixed: the comment now names it. If I ask the asker myself while their request to me is held, mine is stored (201), where a shown one would have been a conflict (409).",
+        "test": "By reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/talk.ts",
+        "line": 101,
+        "title": "The comment does not tell the app that no event follows a change",
+        "evidence": "Fixed: 'No event tells my other devices of a change: they see it at their next GET /v1/me/practice.' The side remark of the old point is unchanged: the list of what `ready` leaves out (lines 86 and 87) still does not name this switch. The field comment at line 91 says it is independent of `state`, which is enough.",
+        "test": "By reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 62,
+        "title": "The step before a rollback past 032 is not in the README",
+        "evidence": "The order for a rollback past migration 032 and its reason are now in the README. See F-T-041-2446 for the second recipe beside it.",
+        "test": "By reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/settings.test.ts",
+        "line": 55,
+        "title": "No test holds that an account which replaces another on the same phone starts with on",
+        "evidence": "The test 'is on again for an account that replaces another on the same phone' was added and is green. The fault that showed the gap in round 1 was not repeated by me.",
+        "test": "talk/** green.",
+        "decision": null
+      }
+    ]
+  }
+}

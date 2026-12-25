@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "9b0e0573679f9a9286395e04d2248930b2ec0a33",
+  "base": "2d2ae30ba8109d00dab8ac6486d67a6dcdeb1740",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "133271d0-155f-4808-8946-fc4e14725791"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T01:19:40.926991+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL by the computed gate, for one point that needs only one sentence of text. Round 1 (Opus) of T-041 S6d2, 2d2ae30b..9b0e0573, read at the joined head d4d34c3b. The README's list of what must hold before practice calls are switched on says 'all of this must hold' and leaves out the legal and age work and the human's separate yes (rows 20 and 21 of design section 11, D-276). Nobody is harmed today: practice is off, and nothing outside tests and the script's own yaarian_e2e_* database switches it on. If the orchestrator rates a gap in operator text as MINOR, as F-T-041-2241 was, nothing else stands against a PASS. The measurement table matches the raw logs and carries D-481 (10 and 3) for one server, 50 people and one slow connection: requests pool 10 of 10 used, longest wait 132/95/181 ms; maintenance 3 of 3, 40/55/208 ms; no failed checkout. Limits of the numbers: LiveKit was a stand-in of 100 ms, they were taken before S6e2 added its count to every ask, and to repeat the load script at this head TALK_SHOWN_PER_RECIPIENT_PER_DAY must be raised. Not run: the script against a real LiveKit (the author's log shows 28 PASS), the measurement.",
+    "findings": [
+      {
+        "id": "F-T-041-2439",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 209,
+        "title": "The list of what must hold before switching on omits the legal and age work and the human's separate yes",
+        "evidence": "[ordinary mistake] The paragraph says 'all of this must hold (design t041-s6, section 11, by title)' and then names the other conditions, but not row 20 (legal and age work) and row 21 (the human's separate yes, last). D-276 requires both: 'The feature stays off until S1 to S6 are merged AND the human gives a separate yes. The plan's legal and age-signal work comes before that yes.' The S6d2 brief, item 3, asks for this list. An operator who follows only the README can tick off every item and run the UPDATE without either. Severity: it breaks a written acceptance point of the slice and has a reproduction, hence MAJOR; no person is affected while the switch is off.",
+        "test": "Reproduction (red twice): data/t041-s6-end-opus-r1/end.probe.test.ts, 'README against design section 11'. Fix: add 'the legal and age work is done; and, last, the human has given a separate yes (D-276)'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2440",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 207,
+        "title": "The command that bars a person fails when an old, run-out bar is still stored",
+        "evidence": "[ordinary mistake] call_kind_restrictions has the primary key (account_id, kind) (migration 026, line 71) and nothing in src deletes a bar that has run out. Somebody barred for a week and barred again later meets the old row: the plain INSERT ends with a duplicate-key error and the new bar is not stored. The operator sees the error, but the README does not say what to do, at a moment when somebody should be stopped quickly.",
+        "test": "By reading; not run. Fix: INSERT ... ON CONFLICT (account_id, kind) DO UPDATE SET restricted_until = EXCLUDED.restricted_until.",
+        "decision": null
+      }
+    ]
+  }
+}

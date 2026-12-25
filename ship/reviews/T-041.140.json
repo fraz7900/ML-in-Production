@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d4d34c3b4822c4e6902a155592c0e2ea5af1444f",
+  "base": "9b0e0573679f9a9286395e04d2248930b2ec0a33",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "133271d0-155f-4808-8946-fc4e14725791"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/shown-a-day.test.ts"
+  ],
+  "written_at": "2026-12-25T01:19:41.134822+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 1 (Opus) of T-041 S6d3, 9b0e0573..d4d34c3b, and of the joined head. The merges d4d34c3b, 52fcc515 and bd3e0fa0 have an empty remerge-diff: nothing was resolved by hand and nothing was lost. Checks at the head: talk/**, lock scans, schema, log words, config and migration tests 946 passed, a second run with the remaining migration files 58 passed (some files in both), 64 lock sites without a violation; shared package 377 passed; typecheck of all workspaces clean. When the limit of a repeated yes strikes nothing is left: own probe with the call row held gives 503, call and request unchanged, no event, no connection kept or waiting, and the next yes is 200 with the same call. All eight old points are fixed, 2188 with a reservation (F-T-041-2453). Three new MINOR points. The authors' own faults were not repeated.",
+    "findings": [
+      {
+        "id": "F-T-041-2453",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 142,
+        "title": "Running a half again after any 503 hides a fault of the server that comes in two of three cases",
+        "evidence": "[ordinary mistake] unlessGivenUp repeats a half up to three times whenever a yes answered 503, whatever the cause. It is meant for the database-wide key that other test files hold. Own fault: the yes answers 503 when a closing already waits behind it, in two of three cases. All 32 tests of the file stay green. The same fault in every case turns 3 tests red, and a deadlock (500) is still seen, so the loop hides only faults that come and go.",
+        "test": "data/t041-s6-end-opus-r1/faults.mjs, 'retry-hides-two-of-three' (green) and 'retry-sees-always' (red); results in faults.log. Fix: repeat only when pg_locks shows the foreign key (0,0) held by somebody outside this test, and fail otherwise.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2454",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 21,
+        "title": "The comment promises one time limit for all waits of a yes, but a yes can use it twice",
+        "evidence": "[ordinary mistake] The comment says 'The longest a yes may take, the first one and a repeat, all its waits together'. A yes that arrives while the first one is still being stored runs the first transaction and then the one for a repeat, each with its own 3 s, so it can take about 6 s plus the time for the room. Nothing is held between the two, so only the sentence is wrong.",
+        "test": "By reading; not timed. Fix: say 'each of its two transactions', or pass the remaining time on.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2455",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/T-041/pr-t041-s6d3-body.md",
+        "line": 25,
+        "title": "The text of the pull request still has the placeholder RESULTS where the results belong",
+        "evidence": "[ordinary mistake] Line 25 reads RESULTS. The slice therefore states no test results of its own.",
+        "test": "By reading. Fix: put the results in before the pull request is opened.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2176",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 21,
+        "title": "The comment and the README say that a yes past its limit stores nothing; in the COMMIT it can be stored",
+        "evidence": "Fixed in both: 'Nothing is stored then, unless the time ran out in the COMMIT: rarely a 503 hides a stored yes, and the repeat gives the same call.' F-T-041-2454 is about another sentence of the same comment.",
+        "test": "By reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2177",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 86,
+        "title": "A repeated yes has no limit: at a held call row it takes 12 s and holds up a block as long",
+        "evidence": "The repeat now has the same 3 s, and a test (accept.test.ts:423) holds it, with a block behind it that is stored. My own probe agrees: 503, nothing changed, nothing left behind, the next yes gets the same call.",
+        "test": "data/t041-s6-end-opus-r1/end.probe.test.ts (green on unchanged code).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2178",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 415,
+        "title": "A limit of 4.5 s instead of 3 s leaves the tests green",
+        "evidence": "The yes alone is now timed and must take 2.5 to 4 s, so 4.5 s would be red. By reading; the fault was not run again.",
+        "test": "talk/** green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2188",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 142,
+        "title": "Three closing tests fail on right code when another suite holds the key of all closings for about 3 s",
+        "evidence": "Fixed by running the half again with new people. Reservation: F-T-041-2453.",
+        "test": "Green in both of my runs.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2189",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 219,
+        "title": "Behind a block or a closing the tests do not say what the yes waits for, so a wrong lock order is found by chance only",
+        "evidence": "The tests now assert `waits` (advisory for a block and a closing, transactionid for a row).",
+        "test": "talk/** green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2190",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 196,
+        "title": "The tightest window is 1 s, not the 3 s that the text names",
+        "evidence": "The request is now stored 58 s old, which gives the yes 2 s instead of 1 s, as proposed.",
+        "test": "talk/** green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2191",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 306,
+        "title": "The create first and the late yes behind it is not forced",
+        "evidence": "Now forced, for a create of either person: the yes waits for the create's row and answers 409.",
+        "test": "talk/** green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2192",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 41,
+        "title": "The set-up of accept.test.ts has 30 s, and all suites build their schema one after another",
+        "evidence": "The set-up now has 60 s in the tests of accept, routes, end and the closing after a block.",
+        "test": "talk/** green.",
+        "decision": null
+      }
+    ]
+  }
+}

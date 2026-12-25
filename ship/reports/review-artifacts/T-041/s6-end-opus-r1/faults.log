@@ -1,0 +1,1035 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED must-end-too-seldom calls/must-end.ts
+APPLIED restriction-of-the-caller-only calls/must-end.ts
+APPLIED deleted-after-half-the-time talk/retention.ts
+APPLIED retry-hides-two-of-three talk/accept.ts
+ ❯ |deleted-after-half-the-time| src/talk/shown-a-day.test.ts (10 tests | 1 failed) 8494ms
+   ❯ how many requests a person is shown in a day (requires compose) (9)
+     × counts ones of almost 24 hours ago: { age: '23 hours 59 minutes' } true 311ms
+APPLIED retry-sees-always talk/accept.ts
+ ❯ |probe| ../../../../data/t041-s6-end-opus-r1/end.probe.test.ts (4 tests | 2 failed) 10209ms
+   ❯ README against design section 11 (2)
+     × REPRODUCTION names the legal and age work (row 20, D-276) 3ms
+     × REPRODUCTION names the user's separate yes (row 21, D-276) 0ms
+APPLIED shown-by-its-end talk/facts.ts
+ ❯ |shown-by-its-end| src/talk/shown-a-day.test.ts (10 tests | 3 failed) 5499ms
+   ❯ how many requests a person is shown in a day (requires compose) (9)
+     × shows the 30th and holds the 31st, whatever became of the earlier ones 512ms
+     × counts ones made 24 hours ago, ended since: { age: '24 hours 1 minute', …(1) } false 281ms
+     × shows only one of two that ask at the same moment for the last place 471ms
+APPLIED shown-told-to-the-asker talk/facts.ts
+ ❯ |shown-told-to-the-asker| src/talk/facts.test.ts (49 tests | 4 failed) 8859ms
+   ❯ the decision about two people (2)
+     × tells the asker only what they can see, for every pair of reasons 6ms
+   ❯ the facts in the database (requires compose) (47)
+     × holds a request: B was shown thirty requests today 285ms
+     × holds a request: B has five open requests 92ms
+     × does not count held, overdue or ended requests among the five open ones 312ms
+ ❯ |restriction-of-the-caller-only| src/talk/whole-way.test.ts (20 tests | 1 failed) 38488ms
+   ❯ T-041 S6d1 the whole way of a practice call (requires compose) (20)
+     × ends by a restriction within 5 s as staff, and both can call again 5294ms
+APPLIED shown-without-their-key talk/routes.ts
+ ❯ |must-end-too-seldom| src/talk/whole-way.test.ts (20 tests | 2 failed) 45681ms
+   ❯ T-041 S6d1 the whole way of a practice call (requires compose) (20)
+     × ends by a ban within 5 s as staff, and both can call again 5315ms
+     × ends by the switch within 5 s as staff, and both can call again 5802ms
+ ❯ |retry-sees-always| src/talk/accept-beside.test.ts (32 tests | 3 failed) 37794ms
+   ❯ a yes beside everything else (requires compose) (32)
+     × a yes beside a closing of the asker, both ways round 450ms
+     × a yes beside a closing of the person asked, both ways round 930ms
+     × keeps three closings behind a yes in line: each is stored, and no call is left 1790ms
+ ❯ |shown-told-to-the-asker| src/talk/reads.test.ts (35 tests | 2 failed) 21390ms
+   ❯ reading practice requests (requires compose) (35)
+     × lets the asker read the same as after no answer when B was shown thirty requests today 1102ms
+     × lets the asker read the same as after no answer when B has five open requests 1315ms
+ ❯ |shown-told-to-the-asker| src/talk/shown-a-day.test.ts (10 tests | 5 failed) 10107ms
+   ❯ how many requests a person is shown in a day (requires compose) (9)
+     × shows the 30th and holds the 31st, whatever became of the earlier ones 997ms
+     × counts ones of almost 24 hours ago: { age: '23 hours 59 minutes' } true 217ms
+     × counts friends like anybody, and holds a friend's request too 329ms
+     × leaves the asker's own numbers as they are 213ms
+     × shows only one of two that ask at the same moment for the last place 358ms
+ ❯ |shown-without-their-key| src/talk/shown-a-day.test.ts (10 tests | 1 failed) 8042ms
+   ❯ how many requests a person is shown in a day (requires compose) (9)
+     × shows only one of two that ask at the same moment for the last place 226ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe| ../../../../data/t041-s6-end-opus-r1/end.probe.test.ts > README against design section 11 > REPRODUCTION names the legal and age work (row 20, D-276)
+AssertionError: expected '**Before they are switched on**, all …' to match /legal|age (work|signal)/i
+
+- Expected:
+/legal|age (work|signal)/i
+
++ Received:
+"**Before they are switched on**, all of this must hold (design t041-s6, section 11, by title): asking, yes and not now work, also two at once; a personal switch for practice requests and a daily limit of shown ones; old requests are deleted; a decision on how long calls and their records are kept; calls end after a block, closing, suspension, bar or switch-off; the end of a call with one person in it, measured on real phones; two real phones hear each other; both people have confirmed an email address; the app screens, and the app knows the new refusal words; the screen reader and block notices in a call; a phone with a slightly wrong clock can join; one stuck call record holds up no other; the database connections measured; a new account on the same phone keeps blocks and bars; both strict reviews for this code; `PROJECT.md` says there is no push; and somebody reads reports and can bar or suspend quickly."
+
+ ❯ ../../../../data/t041-s6-end-opus-r1/end.probe.test.ts:20:88
+     18| describe("README against design section 11", () => {
+     19|   const list = readFileSync(README, "utf8").split("\n").find((line) =>…
+     20|   it("REPRODUCTION names the legal and age work (row 20, D-276)", () =…
+       |                                                                                        ^
+     21|   it("REPRODUCTION names the user's separate yes (row 21, D-276)", () …
+     22| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  |probe| ../../../../data/t041-s6-end-opus-r1/end.probe.test.ts > README against design section 11 > REPRODUCTION names the user's separate yes (row 21, D-276)
+AssertionError: expected '**Before they are switched on**, all …' to match /separate yes|user's yes|human/i
+
+- Expected:
+/separate yes|user's yes|human/i
+
++ Received:
+"**Before they are switched on**, all of this must hold (design t041-s6, section 11, by title): asking, yes and not now work, also two at once; a personal switch for practice requests and a daily limit of shown ones; old requests are deleted; a decision on how long calls and their records are kept; calls end after a block, closing, suspension, bar or switch-off; the end of a call with one person in it, measured on real phones; two real phones hear each other; both people have confirmed an email address; the app screens, and the app knows the new refusal words; the screen reader and block notices in a call; a phone with a slightly wrong clock can join; one stuck call record holds up no other; the database connections measured; a new account on the same phone keeps blocks and bars; both strict reviews for this code; `PROJECT.md` says there is no push; and somebody reads reports and can bar or suspend quickly."
+
+ ❯ ../../../../data/t041-s6-end-opus-r1/end.probe.test.ts:21:89
+     19|   const list = readFileSync(README, "utf8").split("\n").find((line) =>…
+     20|   it("REPRODUCTION names the legal and age work (row 20, D-276)", () =…
+     21|   it("REPRODUCTION names the user's separate yes (row 21, D-276)", () …
+       |                                                                                         ^
+     22| });
+     23|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  |retry-sees-always| src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  |retry-sees-always| src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+AssertionError: expected [ [ 'advisory' ], …(1) ] to deeply equal [ [ 'advisory' ], [ 200, 201 ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "advisory",
+    ],
+    [
+-     200,
++     "503 internal",
+      201,
+    ],
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:234:44
+    232|         return { ...await behind(yes(b!, ab), await closing(gone(a!, b…
+    233|       });
+    234|       expect([first.waits, first.replies]).toEqual([["advisory"], [200…
+       |                                            ^
+    235|       expect([await callsOf(first.ab), await live(first.a), await live…
+    236|       const [c, d] = await people(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  |retry-sees-always| src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left
+AssertionError: expected [ '503 internal', 201, 201, 201 ] to deeply equal [ 200, 201, 201, 201 ]
+
+- Expected
++ Received
+
+  [
+-   200,
++   "503 internal",
+    201,
+    201,
+    201,
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:266:25
+    264|       return { replies, id };
+    265|     });
+    266|     expect(got.replies).toEqual([200, 201, 201, 201]);
+       |                         ^
+    267|     expect(await callsOf(got.id)).toEqual(["ended"]);
+    268|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  |shown-without-their-key| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > shows only one of two that ask at the same moment for the last place
+Error: other request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ src/talk/shown-a-day.test.ts:121:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  |shown-by-its-end| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > shows the 30th and holds the 31st, whatever became of the earlier ones
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/shown-a-day.test.ts:70:45
+     68|     expect(await isHeld(await ask(a!, b!))).toBe(false); // the 30th
+     69|     await run("UPDATE talk_requests SET status = 'cancelled', closed_a…
+     70|     expect(await isHeld(await ask(a!, b!))).toBe(true);
+       |                                             ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  |shown-by-its-end| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > counts ones made 24 hours ago, ended since: { age: '24 hours 1 minute', …(1) } false
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/talk/shown-a-day.test.ts:79:45
+     77|     await rows(c!, b!, 1, over);
+     78|     await deleteOldTalkRequests(suite.pool, 24); // what S6f deletes b…
+     79|     expect(await isHeld(await ask(a!, b!))).toBe(counts);
+       |                                             ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  |shown-by-its-end| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > shows only one of two that ask at the same moment for the last place
+AssertionError: expected [ false, false ] to deeply equal [ false, true ]
+
+- Expected
++ Received
+
+  [
+    false,
+-   true,
++   false,
+  ]
+
+ ❯ src/talk/shown-a-day.test.ts:127:85
+    125|     expect(waits.rows).toEqual([{ first: seq, second: 0 }]); // B's ta…
+    126|     await holder.release();
+    127|     expect([await isHeld(await first.promise), await isHeld(await seco…
+       |                                                                                     ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/facts.test.ts > the decision about two people > tells the asker only what they can see, for every pair of reasons
+AssertionError: eitherRestricted + withinLimits: expected { kind: 'refuse', …(2) } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "code": "not_available",
++   "kind": "refuse",
++   "logCode": "restricted",
+  }
+
+ ❯ src/talk/facts.test.ts:37:12
+     35|         const seen = SEEN.includes(first) || SEEN.includes(second);
+     36|         expect(judgePair(pair), `${first} + ${second}`)
+     37|           .toEqual(seen ? { kind: "refuse", code: "not_available", log…
+       |            ^
+     38|       }
+     39|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B was shown thirty requests today
+ FAIL  |shown-told-to-the-asker| src/talk/facts.test.ts > the facts in the database (requires compose) > holds a request: B has five open requests
+AssertionError: expected { kind: 'refuse', …(2) } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "code": "not_available",
++   "kind": "refuse",
++   "logCode": "over_limit",
+  }
+
+ ❯ src/talk/facts.test.ts:137:32
+    135|     const [a, b] = [await person(), await person()];
+    136|     await arrange(a, b);
+    137|     expect(await answer(a, b)).toEqual({ kind: "held" });
+       |                                ^
+    138|   });
+    139|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/facts.test.ts > the facts in the database (requires compose) > does not count held, overdue or ended requests among the five open ones
+AssertionError: expected { kind: 'refuse', …(2) } to deeply equal { kind: 'held' }
+
+- Expected
++ Received
+
+  {
+-   "kind": "held",
++   "code": "not_available",
++   "kind": "refuse",
++   "logCode": "over_limit",
+  }
+
+ ❯ src/talk/facts.test.ts:259:45
+    257|     }
+    258|     await request(await person(), b);
+    259|     expect(await answer(await person(), b)).toEqual({ kind: "held" });
+       |                                             ^
+    260|   });
+    261|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B was shown thirty requests today
+ FAIL  |shown-told-to-the-asker| src/talk/reads.test.ts > reading practice requests (requires compose) > lets the asker read the same as after no answer when B has five open requests
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ seenByAsker src/talk/reads.test.ts:78:28
+     76|       promptId: "practice_short", to: b!.accountId, idempotencyKey: ra…
+     77|     const made = await ask();
+     78|     const id = TalkRequest.parse(made.json()).id;
+       |                            ^
+     79|     const reads = async () => [await one(id, a!), await get("/v1/talk-…
+     80|     const before = [made, ...await reads(), await ask()];
+ ❯ src/talk/reads.test.ts:88:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > shows the 30th and holds the 31st, whatever became of the earlier ones
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ isHeld src/talk/shown-a-day.test.ts:59:76
+     57|     { kind: "practice", language: "en", promptId: "practice_short", to…
+     58|   const isHeld = async (reply: Awaited<ReturnType<typeof ask>>) =>
+     59|     (await run("SELECT held FROM talk_requests WHERE id = $1", TalkReq…
+       |                                                                            ^
+     60|
+     61|   it("shows the 30th and holds the 31st, whatever became of the earlie…
+ ❯ src/talk/shown-a-day.test.ts:70:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > counts ones of almost 24 hours ago: { age: '23 hours 59 minutes' } true
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ isHeld src/talk/shown-a-day.test.ts:59:76
+     57|     { kind: "practice", language: "en", promptId: "practice_short", to…
+     58|   const isHeld = async (reply: Awaited<ReturnType<typeof ask>>) =>
+     59|     (await run("SELECT held FROM talk_requests WHERE id = $1", TalkReq…
+       |                                                                            ^
+     60|
+     61|   it("shows the 30th and holds the 31st, whatever became of the earlie…
+ ❯ src/talk/shown-a-day.test.ts:79:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > counts friends like anybody, and holds a friend's request too
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ isHeld src/talk/shown-a-day.test.ts:59:76
+     57|     { kind: "practice", language: "en", promptId: "practice_short", to…
+     58|   const isHeld = async (reply: Awaited<ReturnType<typeof ask>>) =>
+     59|     (await run("SELECT held FROM talk_requests WHERE id = $1", TalkReq…
+       |                                                                            ^
+     60|
+     61|   it("shows the 30th and holds the 31st, whatever became of the earlie…
+ ❯ src/talk/shown-a-day.test.ts:87:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > leaves the asker's own numbers as they are
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ isHeld src/talk/shown-a-day.test.ts:59:76
+     57|     { kind: "practice", language: "en", promptId: "practice_short", to…
+     58|   const isHeld = async (reply: Awaited<ReturnType<typeof ask>>) =>
+     59|     (await run("SELECT held FROM talk_requests WHERE id = $1", TalkReq…
+       |                                                                            ^
+     60|
+     61|   it("shows the 30th and holds the 31st, whatever became of the earlie…
+ ❯ src/talk/shown-a-day.test.ts:109:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  |shown-told-to-the-asker| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > shows only one of two that ask at the same moment for the last place
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice"
+    ],
+    "path": [
+      "kind"
+    ],
+    "message": "Invalid input: expected \"practice\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "language"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "practice_together",
+      "practice_beginner",
+      "practice_short"
+    ],
+    "path": [
+      "promptId"
+    ],
+    "message": "Invalid option: expected one of \"practice_together\"|\"practice_beginner\"|\"practice_short\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requester"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "recipient"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "pending",
+      "accepted",
+      "cancelled",
+      "closed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"pending\"|\"accepted\"|\"cancelled\"|\"closed\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "createdAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ isHeld src/talk/shown-a-day.test.ts:59:76
+     57|     { kind: "practice", language: "en", promptId: "practice_short", to…
+     58|   const isHeld = async (reply: Awaited<ReturnType<typeof ask>>) =>
+     59|     (await run("SELECT held FROM talk_requests WHERE id = $1", TalkReq…
+       |                                                                            ^
+     60|
+     61|   it("shows the 30th and holds the 31st, whatever became of the earlie…
+ ❯ src/talk/shown-a-day.test.ts:127:54
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  |deleted-after-half-the-time| src/talk/shown-a-day.test.ts > how many requests a person is shown in a day (requires compose) > counts ones of almost 24 hours ago: { age: '23 hours 59 minutes' } true
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/talk/shown-a-day.test.ts:79:45
+     77|     await rows(c!, b!, 1, over);
+     78|     await deleteOldTalkRequests(suite.pool, 24); // what S6f deletes b…
+     79|     expect(await isHeld(await ask(a!, b!))).toBe(counts);
+       |                                             ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  |restriction-of-the-caller-only| src/talk/whole-way.test.ts > T-041 S6d1 the whole way of a practice call (requires compose) > ends by a restriction within 5 s as staff, and both can call again
+AssertionError: a restriction: expected { state: 'accepted', end_kind: null } to deeply equal { state: 'ended', end_kind: 'staff' }
+
+- Expected
++ Received
+
+  {
+-   "end_kind": "staff",
+-   "state": "ended",
++   "end_kind": null,
++   "state": "accepted",
+  }
+
+ ❯ ends src/talk/whole-way.test.ts:163:8
+    161|     await cause(made);
+    162|     await expect.poll(() => row(made.id), { timeout: 5_000 - (Date.now…
+    163|       .toEqual({ state: "ended", end_kind: endKind });
+       |        ^
+    164|     await expect.poll(() => frames[other].slice(from).some((frame) => …
+    165|     for (const who of [made.caller, made.callee]) {
+ ❯ src/talk/whole-way.test.ts:209:28
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ ends src/talk/whole-way.test.ts:162:5
+ ❯ src/talk/whole-way.test.ts:209:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  |must-end-too-seldom| src/talk/whole-way.test.ts > T-041 S6d1 the whole way of a practice call (requires compose) > ends by a ban within 5 s as staff, and both can call again
+AssertionError: a ban: expected { state: 'accepted', end_kind: null } to deeply equal { state: 'ended', end_kind: 'staff' }
+
+- Expected
++ Received
+
+  {
+-   "end_kind": "staff",
+-   "state": "ended",
++   "end_kind": null,
++   "state": "accepted",
+  }
+
+ ❯ ends src/talk/whole-way.test.ts:163:8
+    161|     await cause(made);
+    162|     await expect.poll(() => row(made.id), { timeout: 5_000 - (Date.now…
+    163|       .toEqual({ state: "ended", end_kind: endKind });
+       |        ^
+    164|     await expect.poll(() => frames[other].slice(from).some((frame) => …
+    165|     for (const who of [made.caller, made.callee]) {
+ ❯ src/talk/whole-way.test.ts:209:28
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ ends src/talk/whole-way.test.ts:162:5
+ ❯ src/talk/whole-way.test.ts:209:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  |must-end-too-seldom| src/talk/whole-way.test.ts > T-041 S6d1 the whole way of a practice call (requires compose) > ends by the switch within 5 s as staff, and both can call again
+AssertionError: the switch: expected { state: 'accepted', end_kind: null } to deeply equal { state: 'ended', end_kind: 'staff' }
+
+- Expected
++ Received
+
+  {
+-   "end_kind": "staff",
+-   "state": "ended",
++   "end_kind": null,
++   "state": "accepted",
+  }
+
+ ❯ ends src/talk/whole-way.test.ts:163:8
+    161|     await cause(made);
+    162|     await expect.poll(() => row(made.id), { timeout: 5_000 - (Date.now…
+    163|       .toEqual({ state: "ended", end_kind: endKind });
+       |        ^
+    164|     await expect.poll(() => frames[other].slice(from).some((frame) => …
+    165|     for (const who of [made.caller, made.callee]) {
+ ❯ src/talk/whole-way.test.ts:209:28
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ ends src/talk/whole-way.test.ts:162:5
+ ❯ src/talk/whole-way.test.ts:209:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  10 failed | 1 passed (11)
+      Tests  24 failed | 208 passed (232)
+   Start at  20:14:01
+   Duration  50.40s (tests 97%, transform 2%, import 1%)
+

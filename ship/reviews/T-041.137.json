@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "2d2ae30ba8109d00dab8ac6486d67a6dcdeb1740",
+  "base": "10470d80fe279e41b0adc27968b3416129131d10",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "133271d0-155f-4808-8946-fc4e14725791"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.ts",
+    "projects/yaarian/services/backend/src/talk/retention.test.ts",
+    "projects/yaarian/services/backend/src/talk/retention.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/whole-way.test.ts"
+  ],
+  "written_at": "2026-12-25T01:19:40.823021+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Round 1 (Opus) of T-041 S6d1, 10470d80..2d2ae30b without the merged 00a94fb6, read at the joined head d4d34c3b. Every one of the eight endings starts from a call that was asked and accepted through the real routes, with both sockets and both room tokens, and each checks the end kind, the tokens, the recorded room clean-up, the refused joins and that both people can call again; what the other person sees is compared with the same side's ordinary hang-up where it must be the same. Own faults: a bar that is only looked up for the caller turns exactly the restriction row red; a must-end pass every 9 s turns the ban and the switch rows red. talk/** is green (part of 946 passed). One MINOR point, by reading. Not compared because they differ by design: the profile (404) and a new ask (409) after a block, suspension or closing. The one-person ending (30 s alone) is not among the eight; it has its own tests outside this slice.",
+    "findings": [
+      {
+        "id": "F-T-041-2431",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/whole-way.test.ts",
+        "line": 228,
+        "title": "The rows about a still open request do not say why the yes was refused",
+        "evidence": "[ordinary mistake] Each row accepts 401 or 409 and then only checks that no call was made. The error code and the stored status of the request are not asserted. A row therefore stays green when its own cause is no longer checked but another layer still refuses, and when the refusal has the wrong reason. The author's text already admits that faults in a single layer stay green here.",
+        "test": "By reading; no fault of mine was run against these rows. Fix: expect the exact status and code per ending, and the request's status afterwards.",
+        "decision": null
+      }
+    ]
+  }
+}
