@@ -251,6 +251,24 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(await stops(app, 4_000)).toBe("stopped");
   });
 
+  // A timer left behind would hold the process of a clean stop for its whole time.
+  it("takes the timer of the cut away after the close (F-T-051-144)", async () => {
+    const app = build();
+    app.server.requestTimeout = 123_456;
+    await startServer(app, 0);
+    const set = vi.spyOn(globalThis, "setTimeout");
+    const cleared = vi.spyOn(globalThis, "clearTimeout");
+    try {
+      await app.close();
+      const cut = set.mock.calls.findIndex((call) => call[1] === 123_456);
+      expect(cut).toBeGreaterThanOrEqual(0);
+      expect(cleared).toHaveBeenCalledWith(set.mock.results[cut]!.value);
+    } finally {
+      set.mockRestore();
+      cleared.mockRestore();
+    }
+  });
+
   it("stops soon after the last answer of a request that was under way (F-T-051-135)", async () => {
     const app = build();
     app.get("/v1/test-slow", async () => { await pause(1_000); return "done"; });
