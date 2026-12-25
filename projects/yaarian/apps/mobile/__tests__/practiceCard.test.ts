@@ -72,7 +72,7 @@ describe("the card", () => {
     const t = world();
     expect(t.texts()).toEqual([
       "chai_lover asks for a practice call", "Do you have a few minutes to practise Urdu?", "Report or block",
-      "Yes, start the call", "Not now",
+      "Yes, start the call", "Not now", " ",
     ]);
   });
 

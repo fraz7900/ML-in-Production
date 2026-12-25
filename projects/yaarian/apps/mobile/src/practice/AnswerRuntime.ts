@@ -19,6 +19,8 @@ import { createInbox, createShown, createTimers, type Schedule, type Unstamped }
 
 /** `accept`, `readCall` and `end` have no limit of their own (point 1 of the machine's list). */
 const CALL_REQUEST_LIMIT_MS = 10_000;
+/** The server ends a call that one person alone is in 30 s after the yes: an older "End" of ours is not needed. */
+const SERVER_ENDS_AFTER_MS = 30_000;
 
 export type AnswerJoin = Extract<AnswerEffect, { type: "join" }>;
 
@@ -117,8 +119,16 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   const taken = new Map<string, PracticeCallView["call"]>();
   /** Those of them that nobody has joined or ended, and that the controller does not have. */
   const owed = new Set<string>();
+  /** When this session first had each call, from the accept or from its first "End". */
+  const hadSince = new Map<string, number>();
+  /** The calls the server has reported as ended. */
+  const reportedOver = new Set<string>();
+  const young = (callId: string): boolean =>
+    !reportedOver.has(callId) && deps.now() - (hadSince.get(callId) ?? deps.now()) < SERVER_ENDS_AFTER_MS;
+  const had = (callId: string): void => void (hadSince.has(callId) || hadSince.set(callId, deps.now()));
   const accepting = new Map<string, { abort: AbortController; reply: Promise<PracticeCallView> }>();
-  const ending = new Set<Promise<unknown>>();
+  /** The "Ends" on their way, with their call. */
+  const ending = new Map<Promise<unknown>, string>();
   const timers = createTimers(deps.setTimer);
   /** Signed out: nothing is shown any more, whatever still answers. */
   let done = false;
@@ -148,8 +158,9 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   function end(callId: string): Promise<unknown> {
     owed.delete(callId);
     if (closed) return Promise.resolve();
+    had(callId);
     const sent = joiner.stop(callId) ?? limited((signal) => calls.end(callId, signal));
-    ending.add(sent);
+    ending.set(sent, callId);
     void sent.then(() => ending.delete(sent), (error: unknown) => {
       ending.delete(sent);
       // Without an answer the call may still be open: sign-out sends it once more (2394).
@@ -172,6 +183,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       if (view.acceptedByThisSession === true && view.call.state === "accepted") {
         taken.set(requestId, view.call);
         owed.add(view.call.id);
+        had(view.call.id);
       }
       feed({ type: "accepted", requestId, view });
     }, (error: unknown) => {
@@ -242,6 +254,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
   const unsubscribe = deps.bus.subscribe((event) => {
     if (event.type === "talk.request.received" || event.type === "talk.request.updated") feed({ type: "event", request: event.request });
     if (event.type === "block.applied") blocks.applied(event.accountId);
+    if (event.type === "call.ended") reportedOver.add(event.callId);
   });
   feed({ type: "start" });
 
@@ -270,8 +283,11 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       shown.publish(view(ANSWER_IDLE(deps.selfId), names));
       const late = [...accepting.values()].map(({ reply }) => reply.then(({ call, acceptedByThisSession }) =>
         (acceptedByThisSession === true && call.state === "accepted" ? end(call.id) : undefined)));
-      return Promise.allSettled([...[...owed].map(end), ...ending, ...late])
-        .then(() => Promise.allSettled([...owed].map(end)))
+      // What was on its way gets one more try after it has failed; what is sent here is sent once (F-T-041-2461).
+      const onTheWay = new Set(ending.values());
+      const running = [...ending.keys()];
+      return Promise.allSettled([...[...owed].filter(young).map(end), ...running, ...late])
+        .then(() => Promise.allSettled([...owed].filter((id) => onTheWay.has(id) && young(id)).map(end)))
         .then(() => undefined);
     },
     close: () => {

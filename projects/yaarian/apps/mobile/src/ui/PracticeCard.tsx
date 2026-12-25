@@ -17,8 +17,11 @@ export interface PracticeCardProps {
   /** "Report or block": the panel is P10's. */
   onReport: (request: TalkRequest) => void;
   setTimer?: (run: () => void, delayMs: number) => () => void;
-  /** Says a new text to a screen reader without moving the focus; P9b gives P7a's `useSpoken`. */
-  useSpoken?: (text: string | null) => void;
+  /**
+   * Says a text to a screen reader without moving the focus; P9b gives P7a's `useSpoken`. It says `text` each time
+   * `number` changes and `text` is not null, also when the words are the ones of the time before.
+   */
+  useSpoken?: (text: string | null, number: number) => void;
 }
 
 const silent = (): void => undefined;
@@ -36,7 +39,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
   const [model] = useState(() => createPracticeCard(door, setTimer));
   useEffect(() => model.start(), [model]);
   const view = useSyncExternalStore(model.subscribe, model.get);
-  useSpoken(view.spoken);
+  useSpoken(view.spoken, view.spokenNumber);
 
   if (view.kind === "none") return null;
   if (view.kind === "connecting") {
@@ -53,7 +56,8 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
   }
   const { requestId } = view;
   return (
-    <SafeAreaView edges={["top"]} style={styles.card}>
+    // A card and a text of their own for each request: a finger that is down never answers the next one (F-T-041-2481).
+    <SafeAreaView key={`${view.kind}:${requestId}`} edges={["top"]} style={styles.card}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
         {view.kind === "text" ? (
           <Text style={styles.title}>{view.text}</Text>
@@ -64,7 +68,6 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
             </Text>
             <Text>{view.sentence}</Text>
             {view.inCall === null ? null : <Text>{view.inCall}</Text>}
-            {view.more === null ? null : <Text>{view.more}</Text>}
             <CardButton
               label={REPORT_OR_BLOCK}
               quiet
@@ -85,6 +88,10 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
         <View style={styles.buttons}>
           <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} />
           <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet />
+          {/* Below the answers, and its line is kept also when empty: nothing moves them (F-T-041-2479). */}
+          <Text numberOfLines={1} accessible={view.more !== null}>
+            {view.more ?? " "}
+          </Text>
         </View>
       )}
     </SafeAreaView>

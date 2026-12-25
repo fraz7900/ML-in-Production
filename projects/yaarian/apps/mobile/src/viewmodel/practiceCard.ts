@@ -1,7 +1,8 @@
 /**
- * What the card of the person who is asked shows, and what its taps do (T-041 S7 P9a). It reads only the snapshot and the
- * door of the runtime. Each tap names the request it was drawn for; both answers do nothing in the first second of a card,
- * also when it comes back after a call, so that a tap meant for what lay there before is no yes.
+ * What the card of the person who is asked shows, and what its taps do (T-041 S7 P9a, P9c). It reads only the snapshot
+ * and the door of the runtime. Each tap names the request it was drawn for; both answers do nothing in the first second
+ * of a card, also when it comes back after a call, and the second counts anew whenever something above the answers
+ * changes (F-T-041-2479), so that a tap meant for what lay there before is no yes.
  */
 import type { TalkRequest } from "@yaarian/shared";
 
@@ -11,19 +12,23 @@ import { cardSpoken, cardTitle, connectingToText, moreText, promptSentence, said
 
 export const CARD_GUARD_MS = 1_000;
 
-/** `spoken`: to be said aloud once, null for everything that was said before. */
-export type CardView = { spoken: string | null } & (
+/**
+ * `spoken` is for the screen reader, and `spokenNumber` goes up with every new thing to say. The helper (P7a's
+ * `useSpoken`) says `spoken` each time the number changes and `spoken` is not null, also when the words are the same as
+ * before (the next card of another person without a name); the same number is the same saying. Null: nothing new.
+ */
+export type CardView = { spoken: string | null; spokenNumber: number } & (
   | { kind: "none" }
   | { kind: "card"; requestId: string; title: string; sentence: string; inCall: string | null; more: string | null }
   | { kind: "text"; requestId: string; text: string }
-  | { kind: "connecting"; title: string }
+  | { kind: "connecting"; requestId: string; title: string }
 );
 
-type Drawn = CardView extends infer V ? (V extends CardView ? Omit<V, "spoken"> : never) : never;
+type Drawn = CardView extends infer V ? (V extends CardView ? Omit<V, "spoken" | "spokenNumber"> : never) : never;
 
 function draw(snapshot: AnswerSnapshot): Drawn {
   const name = snapshot.name ?? SOMEONE;
-  if (snapshot.connecting) return { kind: "connecting", title: connectingToText(name) };
+  if (snapshot.connecting) return { kind: "connecting", requestId: snapshot.answering!, title: connectingToText(name) };
   if (snapshot.text !== null) return { kind: "text", requestId: snapshot.answering!, text: saidText(snapshot.text) };
   const { card, inCall, more } = snapshot;
   if (card === null) return { kind: "none" };
@@ -32,6 +37,10 @@ function draw(snapshot: AnswerSnapshot): Drawn {
     inCall: inCall ? IN_A_CALL_TEXT : null, more: more > 0 ? moreText(more) : null,
   };
 }
+
+/** What the answers' place depends on: null if there are none. */
+const above = (of: Drawn): string | null =>
+  of.kind === "card" ? JSON.stringify([of.requestId, of.title, of.sentence, of.inCall]) : null;
 
 export interface PracticeCardModel {
   get(): CardView;
@@ -51,40 +60,54 @@ export function createPracticeCard(
   setTimer: (run: () => void, delayMs: number) => () => void,
 ): PracticeCardModel {
   let listeners: readonly (() => void)[] = [];
-  /** The card that has been up for its first second. */
-  let ready: string | null = null;
+  /** The answers have lain where they are for a second. */
+  let ready = false;
   let stopGuard: () => void = () => undefined;
   const said = new Set<string>();
+  let spokenNumber = 0;
 
-  /** The words to say for this view: each card, text and "Connecting" once, however often it comes back. */
+  /** What of this view was never said: each card, reason, text and "Connecting" once per request. */
   function aloud(drawn: Drawn, name: string): string | null {
     if (drawn.kind === "none") return null;
-    const words = drawn.kind === "card" ? cardSpoken(name) : drawn.kind === "text" ? drawn.text : drawn.title;
-    const key = `${drawn.kind}:${drawn.kind === "connecting" ? words : drawn.requestId}`;
-    if (said.has(key)) return null;
-    said.add(key);
-    return words;
+    const parts: [string, string][] =
+      drawn.kind === "card"
+        ? [["card", cardSpoken(name)], ...(drawn.inCall === null ? [] : [["inCall", drawn.inCall] as [string, string]])]
+        : [[drawn.kind, drawn.kind === "text" ? drawn.text : drawn.title]];
+    const fresh = parts.filter(([part]) => !said.has(`${part}:${drawn.requestId}`));
+    for (const [part] of fresh) said.add(`${part}:${drawn.requestId}`);
+    return fresh.length === 0 ? null : fresh.map(([, words]) => words).join(" ");
   }
 
-  const first = draw(door.snapshot());
-  let view: CardView = { ...first, spoken: aloud(first, door.snapshot().name ?? SOMEONE) };
-  const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
-  const guard = (requestId: string | null): void => {
-    stopGuard();
-    ready = null;
-    stopGuard = requestId === null ? () => undefined : setTimer(() => (ready = requestId), CARD_GUARD_MS);
+  const spokenFor = (drawn: Drawn): Pick<CardView, "spoken" | "spokenNumber"> => {
+    const spoken = aloud(drawn, door.snapshot().name ?? SOMEONE);
+    if (spoken !== null) spokenNumber += 1;
+    return { spoken, spokenNumber };
   };
+
+  const first = draw(door.snapshot());
+  let view: CardView = { ...first, ...spokenFor(first) };
+  const drawnNow = (): Drawn => {
+    const { spoken: _spoken, spokenNumber: _number, ...drawn } = view;
+    return drawn;
+  };
+  const guard = (place: string | null): void => {
+    stopGuard();
+    ready = false;
+    stopGuard = place === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
+  };
+  /** Words stay until there are new ones, the same request and kind stay on screen. */
   const update = (): void => {
     const drawn = draw(door.snapshot());
-    const { spoken: before, ...shown } = view;
+    const shown = drawnNow();
     if (JSON.stringify(drawn) === JSON.stringify(shown)) return;
     const same = drawn.kind === shown.kind && "requestId" in drawn && "requestId" in shown && drawn.requestId === shown.requestId;
-    const was = cardId(view);
-    view = { ...drawn, spoken: same ? before : aloud(drawn, door.snapshot().name ?? SOMEONE) };
-    if (cardId(view) !== was) guard(cardId(view));
+    const fresh = spokenFor(drawn);
+    view = { ...drawn, ...(same && fresh.spoken === null ? { spoken: view.spoken, spokenNumber } : fresh) };
+    if (above(drawn) !== above(shown)) guard(above(drawn));
     for (const listener of listeners) listener();
   };
-  const answered = (requestId: string): boolean => ready === requestId && cardId(view) === requestId;
+  const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
+  const answered = (requestId: string): boolean => ready && cardId(view) === requestId;
 
   return {
     get: () => view,
@@ -97,7 +120,7 @@ export function createPracticeCard(
     start: () => {
       const unsubscribe = door.subscribe(update);
       update();
-      guard(cardId(view));
+      guard(above(drawnNow()));
       return () => {
         unsubscribe();
         guard(null);

@@ -4,6 +4,7 @@
  */
 import type { PracticeOwnState } from "@yaarian/shared";
 
+import { notify } from "../events/notify";
 import { practiceFailure } from "./practiceApi";
 
 export type OwnStateWord = PracticeOwnState["state"];
@@ -29,7 +30,8 @@ export function createOwnState(ownState: () => Promise<OwnStateWord>): OwnState 
   const set = (next: OwnStateWord | null): void => {
     if (next === state) return;
     state = next;
-    for (const listener of listeners) listener(state);
+    // A screen that throws must not break off the sign-out, which sets null here (F-T-041-2463).
+    notify(listeners, (listener) => listener(state));
   };
   const read = (): void => {
     if (closed) return;
