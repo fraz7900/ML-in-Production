@@ -85,6 +85,8 @@ export interface AnswerRuntime {
   online(): void;
   foreground(): void;
   callSlot(slot: CallSlotState): void;
+  /** The card's report and block panel opened or closed. */
+  covered(covered: boolean): void;
   /** The asker's name kept for this request, null if there is none to give. */
   nameOf(requestId: string): string | null;
   /** A list the asker's side is about to ask for: what it brings is given back here. */
@@ -281,6 +283,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     online: () => feed({ type: "online" }),
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
+    covered: (covered) => feed({ type: "covered", covered }),
     nameOf: (requestId) => names.handle(requestId) ?? null,
     askedAgain: (request) => feed({ type: "askedAgain", request }),
     listStarted: () => {

@@ -29,6 +29,8 @@ export const TWO_MINUTES_MS = 120_000;
  * moment to arrive. Twice that.
  */
 export const NEARLY_OVER_MS = 60_000;
+/** With this much left or less, "About two minutes left." is not said any more (F-T-041-2591). */
+export const LATE_WARNING_MS = 90_000;
 /** How long a join that was taken back waits for the answer to its End. */
 export const TAKE_BACK_WAIT_MS = 10_000;
 
@@ -79,6 +81,8 @@ function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin, now
   const stopWarning =
     lengthMs > TWO_MINUTES_MS
       ? setTimer(() => {
+          // A timer rests while the app is in the back and runs late: said only while it is still about true (2591).
+          if (lengthMs - (now() - seenAtMs) <= LATE_WARNING_MS) return;
           time = "twoMinutesLeft";
           changed();
         }, lengthMs - TWO_MINUTES_MS)
@@ -93,10 +97,14 @@ function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin, now
     get facts(): PracticeFacts {
       return { createdAt: call.createdAt, endsAt: call.endsAt, peerName, ...(time === undefined ? {} : { time }) };
     },
-    /** The call is over: its time was used up only if the server ended it with nearly all of it gone. */
+    /**
+     * The call is over: its time was used up only if, with nearly all of it gone, the server ended it or the room was
+     * lost. At the end the server closes the room too, and that may be heard before the event (F-T-041-2590).
+     */
     ended: (reason: EndedReason): void => {
       stopWarning();
-      if (reason === "ended" && now() - seenAtMs >= lengthMs - NEARLY_OVER_MS) time = "timeOver";
+      const byServer = reason === "ended" || reason === "connection_error";
+      if (byServer && now() - seenAtMs >= lengthMs - NEARLY_OVER_MS) time = "timeOver";
     },
     wasConnected: (): boolean => told === "connected",
     connected: () => once("connected", onConnected),

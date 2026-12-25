@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { CallActionKey, CallOverlayModel } from "../viewmodel/callUi";
 import { Button, Notice, Row } from "./kit";
@@ -25,7 +26,8 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
   // A practice call's screen scrolls, and its button stays in sight at the largest type (T-041 S7 P11).
   if (model.time !== undefined) {
     return (
-      <View accessibilityViewIsModal style={styles.overlay}>
+      // The button lies at the lower edge: clear of the system's bar there (F-T-041-2592).
+      <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={styles.overlay}>
         <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={styles.title}>
             {model.title}
@@ -39,7 +41,7 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
           {notices}
         </ScrollView>
         {actions}
-      </View>
+      </SafeAreaView>
     );
   }
   return (
