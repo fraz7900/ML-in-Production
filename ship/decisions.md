@@ -6292,3 +6292,10 @@ six are the recommended options"). The operator's message, quoted:
 - Practice calls need a confirmed email on both sides (D-252, D-276; row 9 of the launch list); nothing writes it yet. The task takes over what T-048 left for it (D-341, D-349, D-352). T-049 is not used.
 - First a design only (brief `T-050/design-brief.md`): storage, confirming, recovery, abuse, the app, slices; questions for the user, among them the kind and cost of a mail service. No account is opened, nothing is bought or sent.
 - Critical area (`auth/**`): the design gets a fresh check before any slice; the contract is written by the orchestrator.
+
+## D-488 (2026-12-24, 22:45 EST): user, relayed by the operator session: the order of work for the first small test
+
+- The user's words, typed to the operator's session: "Start the plan". The plan itself is kept locally, not in this public ledger.
+- What it changes here: after the running reviews the order is: the remaining groups to main (with their second reviews), the first phone test, email (T-050), then three new tasks, design first: **T-051** where the server runs, so that somebody outside can reach it; **T-052** deleting one's account, in the app and on a web page; **T-053** a way for staff to read reports and to bar or suspend a person quickly, with a written procedure (T-025 and F-T-033-207).
+- Friends and chat come before practice calls; every call switch stays off until its own conditions and the user's separate yes (D-276 is unchanged).
+- Nothing is bought, no account is opened, nothing is deployed and no email is sent without the user's own yes. Review, merge, billing and deletion rules are unchanged.
