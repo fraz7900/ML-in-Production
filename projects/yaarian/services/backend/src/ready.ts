@@ -1,0 +1,49 @@
+// GET /readyz (T-051 H2): can this instance serve now? Postgres and Redis must both answer, after the migrations.
+import { Pool } from "pg";
+
+// Far above a healthy answer on one machine (milliseconds), and below the 1.5 s and 2.5 s that people's own requests
+// wait for Redis and for a connection, so a probe learns of the trouble before they do.
+export const READY_LIMIT_MS = 1_000;
+export const READY_RESULT_MS = 1_000;
+
+// One connection of its own, so that a slow database never costs the pools that serve people one.
+export function createReadyPool(connectionString: string): Pool {
+  const pool = new Pool({
+    connectionString, max: 1, application_name: "yaarian_ready", connectionTimeoutMillis: READY_LIMIT_MS,
+    statement_timeout: READY_LIMIT_MS, query_timeout: READY_LIMIT_MS,
+  });
+  pool.on("error", () => undefined); // the next look reports it
+  return pool;
+}
+
+interface Checks {
+  migrated(): boolean;
+  postgres(): Promise<unknown>;
+  redis(): Promise<unknown>;
+}
+
+export function createReadiness(checks: Checks, changed: (ready: boolean) => void, now = () => performance.now()) {
+  let last = { ready: true, at: -Infinity };
+  let asking: Promise<boolean> | undefined;
+  let pending: Promise<boolean> | undefined; // stays set while a check is unanswered, also past the limit
+
+  async function look(): Promise<boolean> {
+    if (!checks.migrated()) return false;
+    pending ??= Promise.allSettled([checks.postgres(), checks.redis()])
+      .then((results) => results.every((result) => result.status === "fulfilled"))
+      .finally(() => { pending = undefined; });
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<boolean>((resolve) => { timer = setTimeout(resolve, READY_LIMIT_MS, false); });
+    return Promise.race([pending, late]).finally(() => clearTimeout(timer));
+  }
+
+  return async (): Promise<boolean> => {
+    if (now() - last.at < READY_RESULT_MS) return last.ready;
+    asking ??= look().then((ready) => {
+      if (ready !== last.ready) changed(ready);
+      last = { ready, at: now() };
+      return ready;
+    }).finally(() => { asking = undefined; });
+    return asking;
+  };
+}

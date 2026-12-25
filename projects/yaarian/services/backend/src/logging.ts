@@ -8,7 +8,7 @@ import { ERROR_CODES } from "./http.js";
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed", "block_room_close_failed",
-  "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
+  "not_ready", "ready_again", "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
   ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed", "talk_event_failed",
   "talk_delete_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
@@ -84,6 +84,8 @@ export function createLogging(write: (line: string) => void) {
       lastNoticeWarning.set(code, now);
       logger.warn({ [key]: { error: code } });
     },
+    /** When /readyz changes its answer; a good look logs nothing. */
+    warnReady(ready: boolean) { logger.warn({ [key]: { error: ready ? "ready_again" : "not_ready" } }); },
     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
     warnAttendanceUnwritten() { logger.warn({ [key]: { error: "attendance_unwritten" } }); },
     /** Fixed code and fixed reason only: never a call, account, handle or language. */

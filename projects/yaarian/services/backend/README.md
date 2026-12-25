@@ -85,6 +85,14 @@ Two limits are accepted. A request that somebody sent before signing out can sti
 
 The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or nobody would see them.
 
+## Alive and ready
+
+`GET /healthz` answering 200 means that the process lives, nothing more.
+
+`GET /readyz` answering 200 means that the migrations are done and that Postgres and Redis both answered within 1 s. Otherwise it answers 503 `{"error":"not_ready"}`; it does not say which of them failed. It asks over one database connection of its own, never more than one question at a time, and an answer may be 1 s old. The log says `not_ready` when the answer turns bad and `ready_again` when it turns good, as seen by whoever asks. While migrations run at the start, the server does not listen yet, so there is no answer at all.
+
+`/readyz` is for the machine itself: the front door must never pass it on.
+
 ## HTTP and signaling
 
 REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
@@ -92,6 +100,7 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/health`, `/healthz` | Health status |
+| GET | `/readyz` | Ready or not (see "Alive and ready") |
 | POST | `/v1/accounts` | Registration and session |
 | POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
 | DELETE | `/v1/session` | Empty 204 response; ends only the current session |

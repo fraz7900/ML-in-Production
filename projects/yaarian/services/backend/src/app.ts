@@ -28,6 +28,7 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
+import { createReadiness, createReadyPool } from "./ready.js";
 import { closeUnknownAttendance } from "./rooms/attendance.js";
 import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
@@ -219,7 +220,7 @@ export function buildApp(options: Options = {}) {
   if (config.MIN_CLIENT_VERSION !== undefined) app.addHook("onRequest", refuseOldApps(config.MIN_CLIENT_VERSION));
   app.addHook("onResponse", async (request, reply) => {
     const route = request.is404 ? "unknown" : request.routeOptions.url ?? "unknown";
-    if (route === "/health" || route === "/healthz") return;
+    if (route === "/health" || route === "/healthz" || route === "/readyz") return;
     const error = errorCodes.get(request);
     logging.request({ method: request.method, route, status: reply.statusCode, duration: reply.elapsedTime,
       ...(error ? { error } : {}) });
@@ -265,6 +266,15 @@ export function buildApp(options: Options = {}) {
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
+  let migrated = false;
+  const readyPool = createReadyPool(config.DATABASE_URL);
+  const ready = createReadiness({
+    migrated: () => migrated,
+    postgres: () => readyPool.query("SELECT 1"),
+    redis: () => redis.ping(),
+  }, logging.warnReady);
+  app.get("/readyz", async (_request, reply) =>
+    await ready() ? { ok: true } : reply.code(503).send({ error: "not_ready" }));
   let closing = false;
   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
   let occupancyClosed: Promise<void> | undefined;
@@ -332,6 +342,7 @@ export function buildApp(options: Options = {}) {
       await migrate(maintenancePool);
       if (closing) return; // a closed app must not go on to the irreversible consent reset (F-T-019-2502)
       await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
+      migrated = true;
     }
     if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;
     await startWebhook();
@@ -406,6 +417,7 @@ export function buildApp(options: Options = {}) {
     await webhook?.close();
     await removals.close();
     redis.disconnect();
+    await readyPool.end();
     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
   });
 
