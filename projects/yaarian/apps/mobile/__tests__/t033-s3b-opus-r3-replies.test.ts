@@ -78,7 +78,7 @@ test("the word itself from somebody else is not told apart (limit)", async () =>
 
 // S3c repairs 425: the reviewer's test showed the old behaviour (no notice).
 test("425 sign-out: a proxy's 401 to the DELETE does not count as confirmed", async () => {
-  const h = app({ seed, reply: async (sent) => (sent.method === "DELETE" ? raw("<html/>")() : jsonResponse({ expiresAt: iso(BASE + 30 * DAY) }, 200)) });
+  const h = app({ seed, reply: async (sent) => (sent.method === "DELETE" ? raw("<html/>")() : jsonResponse({ expiresAt: iso(BASE + 365 * DAY) }, 200)) });
   await h.auth.load();
   await flush();
   await h.auth.signOut();
@@ -86,8 +86,8 @@ test("425 sign-out: a proxy's 401 to the DELETE does not count as confirmed", as
   expect(h.auth.getView().error).toBe(SIGN_OUT_UNCONFIRMED_TEXT);
 });
 
-test("a longer sign-in from the server (one year): attempts while the app is used for eight hours, a trigger a minute", async () => {
-  const h = app({ seed, reply: async () => jsonResponse({ expiresAt: iso(h.clock.nowMs + 365 * DAY) }, 200) });
+test("a longer sign-in from the server (two years): attempts while the app is used for eight hours, a trigger a minute", async () => {
+  const h = app({ seed, reply: async () => jsonResponse({ expiresAt: iso(h.clock.nowMs + 730 * DAY) }, 200) });
   await h.auth.load();
   await flush();
   for (let minute = 0; minute < 480; minute += 1) {

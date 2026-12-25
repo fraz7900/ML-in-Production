@@ -116,7 +116,7 @@ test("481: two enabled submissions before either screen draws again send one reg
 });
 
 test("482: \"Try again\" tapped on a second screen during a failing erase brings nothing back", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem, setItem, deleteItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -150,7 +150,7 @@ test("482: \"Try again\" tapped on a second screen during a failing erase brings
 // S3d, turned (501): it expected the erase to win. The read under way can give the sign-in back, and a sign-in given up
 // is an account lost for good (D-341), so "Sign in again" does nothing while it runs.
 test("501: \"Sign in again\" while another screen's \"Try again\" is still reading leaves the sign-in to be restored", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -182,7 +182,7 @@ function foreground(): () => void {
 
 test("502: back on the \"couldn't read your saved sign-in\" screen, the app reads again by itself", async () => {
   const comeBack = foreground();
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   let reads = 0;
@@ -203,7 +203,7 @@ test("502: back on the \"couldn't read your saved sign-in\" screen, the app read
 });
 
 test("482: a \"Sign in again\" button that is out of date does not sign out a sign-in that was restored since", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -224,7 +224,7 @@ test("482: a \"Sign in again\" button that is out of date does not sign out a si
 // Point 4 (461): the third screen now reads again by itself, so the two taps that follow come from buttons drawn before
 // it appeared, and do nothing. What is asserted is unchanged: two reads in all, one renewal, one shared session.
 test("a slow restore with overlapping screens, and a retry after its failure, reads twice and renews once", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const gate = deferred<void>();
   p.storage.gates.set(`get ${KEY}`, gate.promise);
   const one = await p.show();
@@ -250,7 +250,7 @@ test("two sign-outs and a new screen during a slow erase that fails, then retry"
   const p = phone(async (_url, init) => {
     if (init.method === "DELETE") deletes += 1;
     return unanswered();
-  }, signedInAs(30));
+  }, signedInAs(365));
   const one = await p.show();
   const two = await p.show();
   const left = one.now().onSignOut as () => void;

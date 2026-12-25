@@ -11,7 +11,7 @@ jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: j
 type Harness = ReturnType<typeof app>;
 const gone = () => new Response(null, { status: 204 });
 const unanswered = () => new Response(null, { status: 503 });
-const renewed = () => jsonResponse({ expiresAt: iso(BASE + 30 * DAY) }, 200);
+const renewed = () => jsonResponse({ expiresAt: iso(BASE + 365 * DAY) }, 200);
 
 const pendingTimers = (h: Harness): number => (h.clock as unknown as { timers: Map<number, unknown> }).timers.size;
 
@@ -81,8 +81,8 @@ test.each([429, 403, 401])("a %d that is not our server's word is followed by a 
   await h.auth.signOut();
 });
 
-test("30 days left: one attempt at the start, no repeats and no timer", async () => {
-  const h = await started(unanswered, 30 * DAY);
+test("365 days left: one attempt at the start, no repeats and no timer", async () => {
+  const h = await started(unanswered, 365 * DAY);
   expect(pendingTimers(h)).toBe(0);
   await leftOpen(h, 600);
   expect(h.renewals()).toBe(1);

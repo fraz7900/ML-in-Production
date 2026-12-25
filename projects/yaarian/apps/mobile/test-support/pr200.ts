@@ -40,7 +40,7 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
   const storage = options.storage ?? memoryStorage({ "yaarian.installId": INSTALL_ID, ...(options.seed === undefined ? {} : { [KEY]: JSON.stringify(options.seed) }) });
   const store = new SessionStore(storage, () => INSTALL_ID);
   const sent: Sent[] = [];
-  const reply = options.reply ?? (async (request: Sent) => (request.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: iso(clock.nowMs + 30 * DAY) }, 200)));
+  const reply = options.reply ?? (async (request: Sent) => (request.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: iso(clock.nowMs + 365 * DAY) }, 200)));
   const fetchImpl = ((url: string, init: RequestInit) => {
     const request = { method: init.method ?? "GET", url, init };
     sent.push(request);

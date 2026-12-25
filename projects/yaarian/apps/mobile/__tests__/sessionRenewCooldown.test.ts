@@ -7,7 +7,8 @@ import { sessionOf } from "../test-support/storageFakes";
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
-const YEAR = 365 * DAY;
+/** Longer than a sign-in lasts, so that a date set back by it leaves the sign-in due too. */
+const YEAR = 400 * DAY;
 const seed = { ...sessionOf("A"), expiresAt: iso(BASE + DAY) };
 const offline = async () => new Response(null, { status: 503 });
 

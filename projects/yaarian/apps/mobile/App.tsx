@@ -6,11 +6,12 @@ import { watchForeground } from "./src/calls/refreshTriggers";
 import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { appOwnerFor, deviceSessionStore } from "./src/session/appOwner";
-import { STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
+import { STORAGE_CLEAR_TEXT } from "./src/session/authController";
 import type { SessionStore } from "./src/session/sessionStore";
 import { SuspendedScreen } from "./src/screens/SuspendedScreen";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
+import { STORAGE_READ_TEXT } from "./src/viewmodel/accountTexts";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };

@@ -12,7 +12,7 @@ import { deferred, memoryStorage, sessionOf, tokenFor } from "../test-support/st
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
-const NEW = iso(BASE + 30 * DAY);
+const NEW = iso(BASE + 365 * DAY);
 const A: StoredSession = { ...sessionOf("A"), expiresAt: iso(BASE + 10 * DAY) };
 const B = sessionOf("B");
 const tokenOnDisk = (data: Map<string, string>) => (data.has(KEY) ? (JSON.parse(data.get(KEY)!) as StoredSession).sessionToken : null);
@@ -271,8 +271,8 @@ describe("sign-out and renewal limits", () => {
     expect(h.renewals()).toBe(2);
     expect(h.auth.token()).toBe(A.sessionToken);
   });
-  it("S4 exact limits on foreground (after start always tries once, F-T-033-204): 29 d no, 29 d - 1 ms yes, 31 d no, 31 d + 1 ms yes", async () => {
-    for (const [left, count] of [[29 * DAY, 0], [29 * DAY - 1, 1], [31 * DAY, 0], [31 * DAY + 1, 1]] as const) {
+  it("S4 exact limits on foreground (after start always tries once, F-T-033-204): 364 d no, 364 d - 1 ms yes, 366 d no, 366 d + 1 ms yes", async () => {
+    for (const [left, count] of [[364 * DAY, 0], [364 * DAY - 1, 1], [366 * DAY, 0], [366 * DAY + 1, 1]] as const) {
       const h = app({ seed: { ...A, expiresAt: iso(BASE + HOUR + left) }, clock: new Clock(), reply: async () => new Response(null, { status: 503 }) });
       await h.auth.load();
       await flush();

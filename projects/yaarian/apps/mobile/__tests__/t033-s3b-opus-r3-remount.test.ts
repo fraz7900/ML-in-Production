@@ -61,7 +61,7 @@ function server() {
   const late: { release: () => void }[] = [];
   let hold = false;
   const reply: Reply = async (url, init) => {
-    if (url.endsWith("/v1/session/renew")) return jsonResponse({ expiresAt: iso(Date.now() + 30 * DAY) }, 200);
+    if (url.endsWith("/v1/session/renew")) return jsonResponse({ expiresAt: iso(Date.now() + 365 * DAY) }, 200);
     if (!url.endsWith("/v1/accounts")) return new Response(null, { status: 503 });
     const { installId } = JSON.parse(String(init.body)) as { installId: string };
     if (accounts.has(installId)) return jsonResponse({ error: "conflict" }, 409);
@@ -139,7 +139,7 @@ test("R2 control: without the unmount the late answer signs the person in", asyn
 const seeded = () =>
   memoryStorage({
     "yaarian.installId": INSTALL_ID,
-    [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }),
+    [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 365 * DAY) }),
   });
 
 test("R3 a consent switched off while an earlier write is under way: the unmount does not lose the switch-off", async () => {
@@ -176,7 +176,7 @@ test("R4 the new copy is built BEFORE the old one is taken down: the old one's e
   const storage = seeded();
   const store = stores(storage);
   const reply: Reply = async (url) =>
-    url.endsWith("/renew") ? jsonResponse({ expiresAt: iso(Date.now() + 30 * DAY) }, 200) : new Response(null, { status: 204 });
+    url.endsWith("/renew") ? jsonResponse({ expiresAt: iso(Date.now() + 365 * DAY) }, 200) : new Response(null, { status: 204 });
   const old = mount(store(), reply);
   const endOld = takeCleanups();
   await flush();
@@ -196,7 +196,7 @@ test("R5 a sign-out pressed just before the unmount: the new copy shows registra
   const store = stores(storage);
   const gate = deferred<void>();
   const reply: Reply = async (_url, init) =>
-    init.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: iso(Date.now() + 30 * DAY) }, 200);
+    init.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: iso(Date.now() + 365 * DAY) }, 200);
   const old = mount(store(), reply);
   await flush();
   storage.gates.set(`delete ${KEY}`, gate.promise);

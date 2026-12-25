@@ -125,7 +125,7 @@ test("444: a screen shown during a registration waits for it, and shows its fail
 
 test("442: a sign-out the server did not confirm is told to the next screen", async () => {
   const late = deferred<Response>();
-  const app1 = phone(async (_url, init) => (init.method === "DELETE" ? late.promise : unanswered()), signedInAs(30));
+  const app1 = phone(async (_url, init) => (init.method === "DELETE" ? late.promise : unanswered()), signedInAs(365));
   const first = await app1.show();
   first.signOut();
   await flush();
@@ -157,7 +157,7 @@ test("424/441: six screens within 45 seconds of an outage give at most four atte
 });
 
 test("422: taking the screen down closes nothing: the next screen shows the same open session", async () => {
-  const app1 = phone(async () => unanswered(), signedInAs(30));
+  const app1 = phone(async () => unanswered(), signedInAs(365));
   const first = await app1.show();
   const scope = first.now().scope as SessionScope;
   first.leave();
@@ -166,8 +166,8 @@ test("422: taking the screen down closes nothing: the next screen shows the same
 });
 
 test.each([
-  ["a success", false, () => jsonResponse({ expiresAt: iso(Date.now() + 30 * DAY) }, 200)],
-  ["a success", true, () => jsonResponse({ expiresAt: iso(Date.now() + 30 * DAY) }, 200)],
+  ["a success", false, () => jsonResponse({ expiresAt: iso(Date.now() + 365 * DAY) }, 200)],
+  ["a success", true, () => jsonResponse({ expiresAt: iso(Date.now() + 365 * DAY) }, 200)],
   ["our 401", false, () => jsonResponse({ error: "unauthorized" }, 401)],
   ["our 401", true, () => jsonResponse({ error: "unauthorized" }, 401)],
 ])("D-338: signed out, then a second screen, then the old answer (%s) arrives: nobody comes back (registered again: %s)", async (_n, again, answer) => {
@@ -193,7 +193,7 @@ test.each([
 
 test.each([
   ["due", 25, 2],
-  ["not due", 30, 1],
+  ["not due", 365, 1],
 ])("the first screen after hours without one counts as a return to the app (renewal %s)", async (_name, daysGiven, renewals) => {
   fakeTime();
   const app1 = phone(async () => jsonResponse({ expiresAt: iso(Date.now() + daysGiven * DAY) }, 200), signedInAs(5));
@@ -206,7 +206,7 @@ test.each([
 });
 
 test("445: a screen that goes takes its foreground listener with it", async () => {
-  const app1 = phone(async () => unanswered(), signedInAs(30));
+  const app1 = phone(async () => unanswered(), signedInAs(365));
   const first = await app1.show();
   expect(removed).not.toHaveBeenCalled();
   first.leave();
