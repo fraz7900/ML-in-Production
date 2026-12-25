@@ -6310,3 +6310,8 @@ six are the recommended options"). The operator's message, quoted:
 - For T-051 H1 the backend becomes a container image. Building it needs the official Node image from Docker Hub (exact version, pinned by its digest, at least 14 days old, about 80 MB) on the user's computer. The rules for packages (D of 2026-12-17) do not name container images, so the orchestrator does not decide it.
 - a (recommended): yes, for this one official image, pinned by digest; a newer version is a new pull request. b: no; the image is built only on GitHub.
 - Until the answer the Docker files are written but nothing is pulled, built or started. The work on the build and on `/readyz` goes on.
+
+## D-491 (2026-12-24, late evening EST): orchestrator (owner of T-053): nobody is suspended before F-T-033-207 is repaired
+
+- The design of T-053 is read (kept locally); a fresh check runs before any slice. From its findings, in force at once: a suspended phone gets 401 today and the app then erases its key, so a suspension would cost the person the account for good. Until the repair (server and app) is on main, nobody suspends anybody, also not by SQL. A bar from practice calls is not affected.
+- It replaces the internal web route planned in `finish-on-ineligibility.md` section 1.4 (T-025, D-064): the running server already ends calls and closes sockets by itself when the status changes.
