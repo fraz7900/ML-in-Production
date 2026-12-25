@@ -6449,3 +6449,8 @@ six are the recommended options"). The operator's message, quoted:
 - The server's deletion (T-052 E4) passed; with it every piece of friends and chat for the first test has its Opus review, except the staff command (K3) and the last checks of K2c to K2e. They are joined now into `agent/T-051-first-test-trunk` and tried as a whole, with a real deletion from end to end.
 - F-T-052-161 is the finding of D-504 seen from the deletion; its repair (K2c) is in the joined version. F-T-052-162 stays MINOR and is repaired in the join.
 - Nothing goes to `main` by this: every slice still needs its Astra review, and the user merges.
+
+## D-515 (2026-12-25, 16:50 EST): orchestrator (owner of T-053): the reader does not learn who blocked them
+
+- The review of K3a pointed out what follows from an answer of mine: the question "You know one of these two people" is also asked when one of the two has blocked the reader, and so tells them. A block is never told to anybody (D-345), also not to staff about themselves. The question is asked only for friends, now or earlier, and for people whom the reader has blocked.
+- K3a passed, K3a2 failed with two MAJOR: after a new registration under the same name an account id stood in place of the handle (F-T-053-336), and a deletion was not named when the newer account was the deleted one (F-T-053-337). Both are repaired before any screen is built on them (K3a3).

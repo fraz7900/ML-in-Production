@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "627afc35103f15d1c40681c8935a568c7a3f944d",
+  "base": "0a823f975c7c4c4b560160dfb750c0333a53e6a7",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "69580081-309b-4410-8830-fd6806fdec88"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T21:50:38.609278+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K3a (0a823f97..627afc35), round 1, fresh Opus. No BLOCKER, no MAJOR, eight new MINOR (321 to 328). The two merges under it are plain. Nothing about a report about the reader comes out but the number of open ones: list, three opened reports and in force now were byte for byte the same before and after 45 such reports (urgent, preserved, closed, by the same reporters, about both accounts of the reader's phone); only the number went from 0 to 43. No list was given without its committed line in 18 connection faults (17 hit; the other had no such statement). With 10,000 reports the list takes about 60 to 130 ms. Checks at 3e2a2b42: 49 files, 715 tests passed; typecheck and lint green; at 627afc35 alone 27 tests and typecheck. 20 faults of my own in this slice, each shown to have loaded: 8 turn a test red, 12 do not (322, 323). Not verified: no full server run; the command itself does not exist; one local database, no real server load.",
+    "findings": [
+      {
+        "id": "F-T-053-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 86,
+        "title": "Opened and preserved on a flood line are those of one report only",
+        "evidence": "Two reports of one person about one other, the older opened, the newer preserved and of another category: the line says count 2, opened true, preserved false. A new unread report behind an opened one looks read. Say how many of the line are unopened, and whether any is preserved.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read-shape.test.ts",
+        "line": 11,
+        "title": "The marker test cannot see the line id come out",
+        "evidence": "line_id is in KEPT, so it gets no marker, and it is empty for all four people of the test. With the line id added to the query and the shape of in force now, every test stays green. The brief names the line id among what must never come out. Give the people real line ids and look for them. The other kept columns that are not shown (friendships.removed_at, staff_log.n, blocks) and true/false columns are not covered either; the text says so for the last only. New columns and tables are covered, and an unknown column type fails loudly.",
+        "test": "data/t053-k3a-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.test.ts",
+        "line": 13,
+        "title": "Eleven more faults of the lists that no test notices",
+        "evidence": "Green although loaded: minor_safety no longer urgent; threats_or_violence no longer urgent; opened always false; preserved always false; closed reports counted as about the reader; a flood counted by account, not by person; in force: always the first page, reports of one account only, the block of one of the reporter's accounts only, anybody's block taken for a reporter's, deleted by the person always false.",
+        "test": "data/t053-k3a-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 68,
+        "title": "A reader's account that was deleted still passes the check, and the protection is off without a word",
+        "evidence": "The reader deletes the account and registers again: the new account has no link to the old one. checkReader only asks whether the row exists, so the old id is accepted, the report about the new account is opened with its words, and aboutYou is 0. Refuse an account with no living account in its line, or say it at the start. With no account set, aboutYou is also 0, which reads as none.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-325",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 1,
+        "title": "Nothing in the code says that text and handles come out raw",
+        "evidence": "Neither read.ts nor report.ts names framed or clean-text.ts; it stands only in the K3 brief. Direction marks, terminal control codes and line breaks come out as they were stored (seen). Say it at ReportView (words, message.text, handles) and at the lists, or give these fields a type that only framed takes.",
+        "test": "data/t053-k3a-opus-r1/between.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-326",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 104,
+        "title": "Later pages of in force now are busy for good when many people are barred",
+        "evidence": "With 20,000 people, 10,000 reports and 60,000 blocks: last page with 60 barred people about 0.4 to 0.7 s, with 200 about 1.3 s, with 400 and 800 busy each time after 2 s; first page always about 0.1 s. The time grows with the page number, as if the counts were also worked out for the skipped people. The people on those pages could not be found for a lift. Choose the ten first, then count.",
+        "test": "data/t053-k3a-opus-r1/load.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-327",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 24,
+        "title": "How long the reports about the reader are kept is not in the answer",
+        "evidence": "The brief says that such a report is shown as a number, with how long it is kept. The answer has the number only, and no other function gives a time. The setting for the days would do for ordinary ones, but not for a preserved one. Read from the code.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-328",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 108,
+        "title": "No reporter has blocked them is also said when the reports are gone",
+        "evidence": "reporterBlocked is worked out from the reports that are still kept. After retention it is false with reports 0, although the person who reported may have blocked. It is read before a lift. Give null when there is no report left, or let the command say it. Read from the code.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

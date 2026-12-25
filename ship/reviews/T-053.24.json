@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "3e2a2b422f7b9bc9c49b2db009ef3150ad348ce7",
+  "base": "627afc35103f15d1c40681c8935a568c7a3f944d",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "69580081-309b-4410-8830-fd6806fdec88"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T21:50:38.724199+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3a2 (627afc35..3e2a2b42), round 1, fresh Opus. No BLOCKER, two new MAJOR (336, 337), five new MINOR (338 to 342). After a reinstallation under the same name the report shows closed.acct_... instead of the handle, for the reporter too, whose account id then comes out; and deleted by the person is false when the newer account of the phone was the one deleted. Good: no text was given without its committed line in nine connection faults at the opening and nine at the no (one of these had no such statement); a report about the reader is refused, open or closed, confirmed or not, with no line; a report that is gone gives not_found, never another one; in 25 races with the retention job text never came without a line (the deletion won each time). The routes for reporting, blocking and deleting do not wait for an open report. One of 2,000 by one person, or of 1,500 people about one, opens in 27 to 49 ms. Checks: 49 files, 715 tests passed; typecheck and lint green. 25 faults of my own in this slice, each shown to have loaded: 15 turn a test red, 10 do not (341). Not verified: no full server run; the command itself does not exist; the erasing job does not exist, so what a report shows after an erasure is not known.",
+    "findings": [
+      {
+        "id": "F-T-053-336",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 68,
+        "title": "After a reinstallation under the same name the report shows closed.acct_... instead of the handle, and so the reporter's account id",
+        "evidence": "Registering again with the same handle renames the closed account to closed. plus its id (auth/replace.ts line 141). The report reads the handle of the account named in it. Through the real routes: reporter.handle was closed.acct_ and 24 signs, and the same for the reported person (line 41). It breaks two points of the brief: no account id except where the command needs it to act, and the reader must see who the two are. It is the ordinary case of a lost or reinstalled phone. The shape test cannot see it: its people were never replaced. Show the living account's handle when the stored one is such a name, and a fixed word when there is none.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-337",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 42,
+        "title": "Deleted by the person is false when the newer account of the phone was the one deleted",
+        "evidence": "The status comes from the living account of the line, but deletedByPerson only from the account named in the report. Through the real routes: reported, registered again, deleted: closed, no newer account, not deleted by the person. Reported, registered again, suspended, deleted: suspended, not deleted by the person, while in force now says deleted for the same person; a lift would close that account for good (D-509) and the reader is not told. The brief asks for this fact. Rare, but false where a decision is made. Existing test: it puts the deletion on the older account beside a living newer one, which the routes do not make. Ask over all accounts of the line, or for the account whose status is shown.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-338",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 49,
+        "title": "Earlier reports count this reporter's own again as one person",
+        "evidence": "Seven reports of one person about one other: earlier says 6 reports by 1 person, which reads as somebody else also reported. Nothing says that it is the same reporter. Three reports closed as false_report count the same as open ones, and later reports count as earlier (the builder says this last one). Give the number from other people apart, and how many were closed as no_breach or false_report.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-339",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 38,
+        "title": "Friends since: nothing after a block, and an old friendship with a closed account counts as one now",
+        "evidence": "A person who reports a friend and blocks them: friendsSince is null, as for two strangers, although the ended friendship and its times are stored. The other way: friend of both accounts of one phone, the newer one blocked: still friends since 90 days ago, together with blocked. With two friendships the one taken is not fixed (no ORDER BY). Give since and until, and take the friendship with the living account first.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-340",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 35,
+        "title": "A report whose call row is gone can never be opened",
+        "evidence": "The report points to call_refs, not to calls, so a call row may go while the report stays. Then the call is undefined, the shape refuses it, and the answer is not_shown each time, with no line. Nothing deletes calls today; an erasing or clean-up job might. Take a missing row as null.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.test.ts",
+        "line": 13,
+        "title": "Ten faults of one report that no test notices",
+        "evidence": "Green although loaded: the question asked for the named accounts only, not all of the phone; a call always answered; a block by the reported person taken for one by the reporter; different people counted by account for earlier reports, and for the reporter's; the reporter's numbers of one account only; bans and lifts missing from the decisions; the end of a suspension never shown; the result of a closed report never shown; preserved always false.",
+        "test": "data/t053-k3a-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 106,
+        "title": "A no is written down for a report that does not exist",
+        "evidence": "declineReport with a made-up id answers noted and stores a refused line for good, in a log that nobody can change. By the code the same holds for a report about the reader. store.ts says that no line is written for what did not happen. Look whether the report is there and is one that raises the question.",
+        "test": "data/t053-k3a-opus-r1/truth.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
