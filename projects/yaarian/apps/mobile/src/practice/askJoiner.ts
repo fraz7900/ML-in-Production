@@ -16,6 +16,8 @@ import { otherCallSlot } from "./runtimeParts";
 
 const READ_PAUSES_MS = [1_000, 2_000, 4_000] as const;
 const READ_LIMIT_MS = 8_000;
+/** A read that hangs this long is broken off and sent again. */
+const READ_TRY_MS = 3_000;
 const BUSY_PAUSE_MS = 1_000;
 const BUSY_LIMIT_MS = 10_000;
 
@@ -43,12 +45,15 @@ interface Attempt {
   /** A word was said, or the join was stopped: nothing more happens for it. */
   done: boolean;
   busy: boolean;
+  /** Breaks off the read that is out, or the pause before the next one, and reads again; null once the call is read. */
+  again: (() => void) | null;
   abort: AbortController;
   timers: (() => void)[];
 }
 
 export function createAskJoiner(deps: AskJoinerDeps): Joiner {
   let current: Attempt | null = null;
+  const endsOut = new Set<Promise<unknown>>();
 
   const observe = (snapshot: CallSnapshot): void =>
     deps.report(otherCallSlot(snapshot, current !== null && !current.done ? current.effect.callId : null));
@@ -63,6 +68,7 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
     attempt.done = true;
     for (const cancel of attempt.timers) cancel();
     attempt.abort.abort();
+    if (current === attempt) current = null; // the name and the ids are forgotten (F-T-041-2367)
   }
 
   /** The one word. The slot is told first: what was this call a moment ago counts as a call from now on. */
@@ -77,12 +83,17 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
   /** The join ends before the controller has it. `ownEnd` is false when the server has ended the call already. */
   function giveUp(attempt: Attempt, ownEnd: boolean): void {
     if (attempt.done) return;
-    if (ownEnd) void deps.end(attempt.effect.callId).catch(() => undefined);
+    if (ownEnd) {
+      const sent: Promise<unknown> = deps.end(attempt.effect.callId).catch(() => undefined).then(() => endsOut.delete(sent));
+      endsOut.add(sent);
+    }
     say(attempt, { silent: false });
   }
 
   function handOver(attempt: Attempt, call: PracticeCallView["call"]): void {
     const { requestId, to, name } = attempt.effect;
+    // The controller tells its listeners before it returns: a "Cancel" from there must find it holding the join.
+    attempt.held = true;
     const taken = deps.calls.joinPractice({
       call,
       request: { id: requestId, requester: deps.selfId, recipient: to },
@@ -91,11 +102,8 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
       onOver: (silent) => say(attempt, { silent }),
     });
     if (attempt.done) return; // a word came before the return, or the call was read as ended
-    if (taken) {
-      attempt.held = true;
-      attempt.port.held();
-      return;
-    }
+    if (taken) return attempt.port.held();
+    attempt.held = false;
     // Another call holds the phone: again each second, for 10 s. A ring is never declined for this.
     if (!attempt.busy) {
       attempt.busy = true;
@@ -105,19 +113,46 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
     after(attempt, BUSY_PAUSE_MS, () => handOver(attempt, call));
   }
 
+  /** One try at reading the call. A hang or the network's return replaces it without using up a pause. */
   function read(attempt: Attempt, tries: number, stopLimit: () => void): void {
-    void deps.read(attempt.effect.callId, attempt.abort.signal).then(
+    const abort = new AbortController();
+    const breakOff = (): void => abort.abort();
+    attempt.abort.signal.addEventListener("abort", breakOff);
+    let over = false;
+    /** True once: what comes of this try later counts for nothing. */
+    const finish = (): boolean => {
+      if (over || attempt.done) return false;
+      over = true;
+      attempt.again = null;
+      stopHang();
+      attempt.abort.signal.removeEventListener("abort", breakOff);
+      return true;
+    };
+    const retry = (): void => {
+      if (!finish()) return;
+      abort.abort();
+      read(attempt, tries, stopLimit);
+    };
+    const stopHang = after(attempt, READ_TRY_MS, retry);
+    attempt.again = retry;
+    void deps.read(attempt.effect.callId, abort.signal).then(
       ({ call }) => {
-        if (attempt.done) return;
+        if (!finish()) return;
         stopLimit();
         handOver(attempt, call);
       },
       (error: unknown) => {
-        if (attempt.done) return;
+        if (!finish()) return;
         const refused = error instanceof ApiError && (error.status === 403 || error.status === 404);
         const pause = READ_PAUSES_MS[tries];
         if (refused || pause === undefined) return giveUp(attempt, !refused);
-        after(attempt, pause, () => read(attempt, tries + 1, stopLimit));
+        const next = (): void => {
+          stopPause();
+          attempt.again = null;
+          read(attempt, tries + 1, stopLimit);
+        };
+        const stopPause = after(attempt, pause, next);
+        attempt.again = next;
       },
     );
   }
@@ -132,7 +167,7 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
     observe,
     join: (effect, port) => {
       if (current !== null) settle(current);
-      const attempt: Attempt = { effect, port, held: false, done: false, busy: false, abort: new AbortController(), timers: [] };
+      const attempt: Attempt = { effect, port, held: false, done: false, busy: false, again: null, abort: new AbortController(), timers: [] };
       current = attempt;
       observe(deps.calls.snapshot()); // from now on this call is not an "other" one
       read(attempt, 0, after(attempt, READ_LIMIT_MS, () => giveUp(attempt, true)));
@@ -143,6 +178,8 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
       settle(attempt);
       return attempt.held ? deps.takeBack(callId) : null;
     },
+    online: () => current?.again?.(),
+    ends: () => Promise.all(endsOut),
     close: () => {
       if (current !== null) settle(current);
       unsubscribe();

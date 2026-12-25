@@ -31,12 +31,15 @@ export function PracticeLayer({ practice, calls }: PracticeLayerProps) {
   const model = ask === null ? null : waitModel(ask);
 
   // Android's back button is "Cancel" or "Close" of the screen on top, never a silent way out. Under a call: not ours.
-  const top = underCall || practice === null ? "none" : connecting ? "connecting" : model !== null ? "wait" : "none";
+  // What is drawn decides: an ending's "Close" must not cancel a join that began since.
+  const wait = model === null ? "none" : model.actions.some((action) => action.key === "close") ? "ending" : "wait";
+  const top = underCall || practice === null ? "none" : connecting ? "connecting" : wait;
   useEffect(() => {
     if (practice === null || top === "none") return undefined;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (top === "connecting") practice.answer.cancel();
-      else practice.cancel(); // also "Close": at an ending it sends nothing, and never "Cancel it"
+      else if (top === "ending") practice.dismiss(); // "Close", never "Cancel it"
+      else practice.cancel();
       return true;
     });
     return () => back.remove();

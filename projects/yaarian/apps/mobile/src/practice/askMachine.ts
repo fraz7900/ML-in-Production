@@ -228,9 +228,17 @@ function nextRead(state: AskState, now: number): Step {
   return to({ ...state, afterEndReads: state.afterEndReads + 1 }, after("read", delay));
 }
 
+/** The phases in which a tap on "Ask" is taken. */
+export const takesAsk = (phase: AskState["phase"]): boolean => phase === "none" || phase === "noCall" || phase === "refused";
+/** The phases that show an ending, with its "Close". */
+export const isEnding = (phase: AskState["phase"]): boolean => phase === "noCall" || phase === "refused" || phase === "notSent";
+
 function createFailed(state: AskState, failure: PracticeFailure, now: number): Step {
   const unclear = failure.kind === "no_answer" || failure.kind === "server" || failure.kind === "unreadable";
-  const attempt = { ...state.attempt!, posting: false, unclear: state.attempt!.unclear || unclear };
+  // The server looks for the key before these refusals, so after 503s alone (no reply lost, which may still be on its
+  // way) they prove that nothing is stored. A 429 does not: the rate limit answers before the key is looked for.
+  const proven = (failure.kind === "conflict" || failure.kind === "refused") && state.attempt!.lost === 0;
+  const attempt = { ...state.attempt!, posting: false, unclear: !proven && (state.attempt!.unclear || unclear) };
   const old = keyIsOld(attempt, now);
   const failed: AskState = { ...state, attempt, offline: failure.kind === "no_answer" };
   const refused = (refusal: AskState["refusal"]): Step => to({ ...failed, phase: "refused", refusal });
@@ -241,13 +249,15 @@ function createFailed(state: AskState, failure: PracticeFailure, now: number): S
     case "server":
       if (old) return unsure(failed, "lost");
       // After a POST without an answer only the list can say "not sent".
-      if (attempt.repeatedBusy) return attempt.lost > 0 ? unsure(failed, "lost") : to({ ...failed, phase: "notSent" });
+      if (attempt.repeatedBusy) return unsure(failed, "lost");
       return to({ ...failed, attempt: { ...attempt, repeatedBusy: true } }, after("retry", BUSY_PAUSE_MS));
     case "unreadable":
       return unsure(failed, "unreadable");
     case "refused":
       return refused(failure.word);
     case "conflict":
+      // I am in a call: nothing is to be said about this request, now or afterwards.
+      if (state.slot === "talking") return to(idle(failed));
       // It may be the call whose join has just failed: once more, before anything is said.
       if (state.justOver && !attempt.repeatedConflict) {
         return to({ ...failed, attempt: { ...attempt, repeatedConflict: true } }, after("retry", BUSY_PAUSE_MS));
@@ -309,7 +319,8 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
     case "list":
       return phase === "unsure" && !reading ? readList({ ...state, reading: true }) : to(state);
     case "slot":
-      return phase === "joining" && !state.joinSent ? ending(state) : to(state);
+      // The phone stayed busy: the call is ended, once, so that the other person does not wait alone.
+      return phase === "joining" && !state.joinSent ? end(ending(state).state, state.request!.callId!, now) : to(state);
     case "join": {
       if (phase !== "joining" || !state.joinSent) return to(state);
       // This run sent the request and never joined: the call is ended, once.
@@ -375,7 +386,7 @@ function current(state: AskState, input: AskInput): Step {
   const { phase, attempt } = state;
   switch (input.type) {
     case "ask": {
-      if (phase !== "none" && phase !== "noCall" && phase !== "refused") return to(state);
+      if (!takesAsk(phase)) return to(state);
       const { to: recipient, name, language, promptId, key } = input;
       const fresh: Attempt = { to: recipient, name, language, promptId, key, nextKey: key, sentAt: null, old: false,
         posting: false, lost: 0, repeatedBusy: false, repeatedConflict: false, unclear: false, before: [] };

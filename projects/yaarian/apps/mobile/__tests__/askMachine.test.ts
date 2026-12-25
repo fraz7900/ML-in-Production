@@ -25,9 +25,10 @@ describe("rule 1: one key for one tap, old after 60 s", () => {
 });
 
 describe("rule 2: 503", () => {
-  const twice = [ask, failedCreate("server"), timer("retry", 2), failedCreate("server")];
+  // F-T-041-2328: the list is read after the second 503, and only a list without it says "not sent".
+  const twice = [ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), listed()];
 
-  it("repeats once after 2 s by itself, then says it was not sent; no waiting before", () => {
+  it("repeats once after 2 s by itself, then, after the list, says it was not sent", () => {
     expect(delays(run([ask, failedCreate("server")]).all, "retry")).toEqual([2]);
     const done = run(twice);
     expect(done.state.phase).toBe("notSent");

@@ -8,7 +8,7 @@ import type { AccountId } from "@yaarian/shared";
 
 import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
-import { ASK_IDLE, next, type AskEffect, type AskInput, type AskState, type AskTimer, type CallSlotState, type Choice } from "./askMachine";
+import { ASK_IDLE, isEnding, next, takesAsk, type AskEffect, type AskInput, type AskState, type AskTimer, type CallSlotState, type Choice } from "./askMachine";
 import { practiceFailure, type PracticeApi } from "./practiceApi";
 import { createInbox, createShown, createTimers, type Unstamped } from "./runtimeParts";
 
@@ -30,6 +30,10 @@ export interface AskJoiner {
   join(effect: JoinEffect, port: JoinPort): void;
   /** Stops a join still being tried. The promise of the controller's "End" if it holds the join, else null. */
   stop(callId: string): Promise<unknown> | null;
+  /** The network is back: a read that hangs is sent again. */
+  online(): void;
+  /** Settles when no "End" of the joiner's own is without an answer. */
+  ends(): Promise<unknown>;
   close(): void;
 }
 
@@ -56,11 +60,11 @@ export interface AskSnapshot {
 }
 
 export interface PracticeRuntime extends ScopeOwned {
-  /** False when nothing can be sent: no key, or the session is ending. */
+  /** False when the tap is not taken: a request is under way, there is no key, or the session is ending. */
   ask(choice: Choice): boolean;
   /** "Cancel" while sending, waiting or connecting. */
   cancel(): void;
-  /** "Close" at an ending (`close` is the scope's, and ends the runtime). */
+  /** "Close" at an ending, and nothing anywhere else (`close` is the scope's, and ends the runtime). */
   dismiss(): void;
   cancelOpen(): void;
   retry(): void;
@@ -161,6 +165,7 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
       case "endCall":
         return awaitEnd(effect.callId);
       case "join":
+        timers.cancel("join"); // the net of the join before this one (F-T-041-2355)
         held = null;
         return joiner.join(effect, port(effect.callId));
       case "setTimer":
@@ -192,13 +197,14 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
 
   return {
     ask: (choice) => {
-      const key = signingOut || closed ? null : deps.newKey();
+      const key = signingOut || closed || !takesAsk(state.phase) ? null : deps.newKey();
       if (key === null) return false;
       feed({ type: "ask", key, ...choice });
       return true;
     },
     cancel: () => tap({ type: "cancel" }),
-    dismiss: () => tap({ type: "cancel" }),
+    // A late yes may have turned the ending into a join since "Close" was drawn: that is not to be cancelled.
+    dismiss: () => (isEnding(state.phase) ? tap({ type: "cancel" }) : undefined),
     cancelOpen: () => tap({ type: "cancelOpen" }),
     retry: () => {
       const key = signingOut || closed ? null : deps.newKey();
@@ -206,7 +212,10 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
     },
     snapshot: shown.get,
     subscribe: shown.subscribe,
-    online: () => feed({ type: "online" }),
+    online: () => {
+      joiner.online();
+      feed({ type: "online" });
+    },
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
     // Sign-out, bounded by the scope's 5 s: "Cancel", then wait until nothing is left behind. A join the controller
@@ -215,10 +224,11 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
       if (closed) return Promise.resolve();
       signingOut = true;
       if (!(state.phase === "joining" && state.request?.callId === held)) feed({ type: "cancel" });
-      return new Promise<void>((resolve) => {
+      const left = new Promise<void>((resolve) => {
         signedOut = resolve;
         if (state.leaving === null) resolve();
       });
+      return left.then(() => joiner.ends()).then(() => undefined);
     },
     close,
   };

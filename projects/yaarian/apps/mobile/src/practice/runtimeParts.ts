@@ -54,6 +54,10 @@ export function createTimers(setTimer: Schedule) {
         run();
       }, delayMs));
     },
+    cancel(name: string): void {
+      named.get(name)?.();
+      named.delete(name);
+    },
     /** Runs a request that has no limit of its own: after `limitMs` it is aborted and counts as no answer. */
     within<T>(limitMs: number, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
       const abort = new AbortController();

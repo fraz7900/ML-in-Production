@@ -83,7 +83,8 @@ describe("leaving and conflicts (2165)", () => {
     expect(count([ask, cancel, failedCreate(kind)], "readList")).toBe(1);
   });
   it("looks at the list at 'Close' of 'not sent', and not while the POST is under way", () => {
-    expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), cancel], "readList")).toBe(1);
+    // One look after the second 503 (F-T-041-2328), one at "Close".
+    expect(count([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), listed(), cancel], "readList")).toBe(2);
     expect(count([ask, cancel, online], "readList")).toBe(0);
   });
   it("tries a cancel again after a 429, and after a 409 that left it pending", () => {

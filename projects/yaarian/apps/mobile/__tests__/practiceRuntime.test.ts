@@ -38,6 +38,8 @@ function world(keys: (string | null)[] = [INSTALL_ID, KEY2]) {
       stops.push(callId);
       return taken;
     },
+    online: jest.fn(),
+    ends: () => Promise.resolve(),
     close: jest.fn(),
   };
   let wall = 0;
@@ -118,6 +120,7 @@ describe("requests, reads and the yes", () => {
     await t.fail("create", new ApiError("internal", 503));
     await elapse(t.clock, 2_000);
     await t.fail("create", new ApiError("internal", 503));
+    await t.answer("list", []); // F-T-041-2328: only a list without it says "not sent"
     expect(t.runtime.snapshot()).toMatchObject({ phase: "notSent", canRetry: true });
     t.runtime.retry();
     expect(t.of("create")[2]!.args).toMatchObject({ idempotencyKey: INSTALL_ID });

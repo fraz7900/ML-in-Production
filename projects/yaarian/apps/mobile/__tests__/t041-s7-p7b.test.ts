@@ -181,16 +181,17 @@ describe("the layer", () => {
     return { handlers, remove, unmount: mounted.unmount };
   }
 
-  it.each<[string, Partial<AskSnapshot>]>([
-    ["sending", { phase: "sending" }],
-    ["the ending", { phase: "noCall" }],
-    ["an open request", { phase: "refused", refusal: "open_request" }],
-  ])("Android's back button is Cancel or Close at %s, never Cancel it", (_name, changes) => {
+  it.each<[string, Partial<AskSnapshot>, number[]]>([
+    ["sending", { phase: "sending" }, [0, 1, 0]],
+    ["the ending", { phase: "noCall" }, [1, 0, 0]],
+    ["an open request", { phase: "refused", refusal: "open_request" }, [1, 0, 0]],
+  ])("Android's back button is Cancel or Close at %s, never Cancel it", (_name, changes, calls) => {
     const practice = practiceOf(snap(changes));
     const t = back(practice);
     expect(t.handlers).toHaveLength(1);
     expect(t.handlers[0]!()).toBe(true);
-    expect([practice.cancel.mock.calls.length, practice.cancelOpen.mock.calls.length]).toEqual([1, 0]);
+    // "Close", not "Cancel": a late yes since the drawing must not have its call ended.
+    expect([practice.dismiss, practice.cancel, practice.cancelOpen].map((fn) => fn.mock.calls.length)).toEqual(calls);
     t.unmount();
     expect(t.remove).toHaveBeenCalledTimes(1);
   });
