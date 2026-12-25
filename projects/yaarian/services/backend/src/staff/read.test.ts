@@ -18,7 +18,7 @@ describe.skipIf(skipDbTests)("the lists staff see", () => {
     const oldest = await t.report(c, b, { created_at: ago(10) });
     await t.report(c, a, { closed_at: new Date(), opened_at: ago(1), closed_by: "s1", outcome: "no_breach" });
     const view = await t.shown(listReports(t.pool, staff));
-    expect(view).toMatchObject({ lines: 2, reports: 4, aboutYou: 0, page: 0 });
+    expect(view).toMatchObject({ lines: 2, reports: 4, aboutYou: { reports: 0, keptUntil: null }, page: 0 });
     expect(view.list.map((line) => [line.reportId, line.count, line.urgent])).toEqual([[urgent, 3, true], [oldest, 1, false]]);
     expect(await t.lines()).toEqual([{ action: "list", report_id: null }]);
     // Closing the line's report brings the next of the pair, the oldest.
@@ -39,14 +39,14 @@ describe.skipIf(skipDbTests)("the lists staff see", () => {
     await t.report(a, before, { category: "threats_or_violence" });
     const id = await t.report(a, b);
     const list = await t.shown(listReports(t.pool, { staff: "s1", account: me.id }));
-    expect(list).toMatchObject({ lines: 1, reports: 1, aboutYou: 1 });
+    expect(list).toMatchObject({ lines: 1, reports: 1, aboutYou: { reports: 1, keptUntil: expect.any(Date) } });
     expect(list.list.map((line) => line.reportId)).toEqual([id]);
   });
 
   it("refuses a reader's account that does not exist, so that the protection is never silently off", async () => {
     const me = await t.account();
     const reader = { staff: "s1", account: newOpaqueId("acct") };
-    expect([await checkReader(t.pool, me.id), await checkReader(t.pool, reader.account)]).toEqual([true, false]);
+    expect([await checkReader(t.pool, me.id), await checkReader(t.pool, reader.account)]).toEqual(["ok", "no_account"]);
     expect(await listReports(t.pool, reader)).toEqual({ answer: "not_shown" });
   });
 
@@ -60,7 +60,7 @@ describe.skipIf(skipDbTests)("the lists staff see", () => {
     await t.block(reporter, a);
     const view = await t.shown(inForce(t.pool, { staff: "s1", account: me.id }));
     expect(view.total).toBe(3);
-    expect(view.list.find((line) => line.accountId === a.id)).toMatchObject({ handle: a.handle, status: "suspended",
+    expect(view.list.find((line) => line.accountId === a.id)).toMatchObject({ handle: { unframed: a.handle }, status: "suspended",
       until: expect.any(Date), reason: "spam", own: false, deletedByPerson: false, reports: 1, reporterBlocked: true });
     expect(view.list.find((line) => line.accountId === b.id)).toMatchObject({ status: "banned", reason: "rules", reports: 0,
       reporterBlocked: null });

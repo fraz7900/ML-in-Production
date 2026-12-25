@@ -76,7 +76,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
     const id = await report(a, b);
     const [again, newer] = [await reinstall(a, a.handle), await reinstall(b, b.handle)];
     const seen = await view(id);
-    expect([seen.reporter.handle, seen.reported.handle]).toEqual([a.handle, b.handle]);
+    expect([seen.reporter.handle, seen.reported.handle]).toEqual([{ unframed: a.handle }, { unframed: b.handle }]);
     expect(JSON.stringify(seen)).not.toContain(a.accountId);
     // With no account left, there is no handle to show.
     await remove(again);
@@ -128,7 +128,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
         const reported = (await view(id)).reported;
         const where = `history ${history}: ${steps.join(", ")}`;
         expect.soft(reported, where).toMatchObject({ status: state, deletedByPerson: deleted,
-          handle: state === "closed" ? null : living.handle });
+          handle: state === "closed" ? null : { unframed: living.handle } });
         const line = await barred(living.accountId);
         expect.soft(line?.status, where).toBe(state === "suspended" ? "suspended" : undefined);
         if (line) {

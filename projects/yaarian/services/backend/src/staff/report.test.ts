@@ -30,11 +30,12 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
 
     const view = await t.shown(readReport(t.pool, staff, id));
     expect(view).toMatchObject({
-      reportId: id, category: "harassment", context: "call", words: "rude words", message: null, preserved: false,
+      reportId: id, category: "harassment", context: "call", words: { unframed: "rude words" }, message: null, preserved: false,
       openedBefore: false, result: null, youKnowThem: false, reporterBlocked: true,
       call: { kind: "friend", by: "reported", answered: true }, friendship: { since: expect.any(Date), until: null },
-      reporter: { handle: reporter.handle, reports: 2, people: 2, noBreach: 0, falseReports: 1 },
-      reported: { accountId: before.id, handle: newer.handle, interests: ["music"], languages: ["en"],
+      reporter: { handle: { unframed: reporter.handle }, reports: 2, people: 2, noBreach: 0, falseReports: 1 },
+      reported: { accountId: before.id, handle: { unframed: newer.handle }, interests: [{ unframed: "music" }],
+        languages: [{ unframed: "en" }],
         status: "suspended", until: null, reason: "rules", newerAccount: true, deletedByPerson: true },
       others: { reports: 2, otherPeople: 1, byThisReporter: 0, categories: [{ category: "spam_or_scam", reports: 2, people: 1 }] },
       decisions: [{ action: "suspend", reason: "spam", until: null }],
@@ -50,7 +51,7 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     await t.sql("INSERT INTO messages VALUES ($1, $2, $3, 'now changed', now())", [message, friendship, b.id]);
     const id = await t.report(a, b, { context: "chat", message_id: message, evidence_text: "as sent", evidence_sent_at: ago(2) });
     expect(await t.shown(readReport(t.pool, staff, id))).toMatchObject({
-      message: { text: "as sent", sentAt: expect.any(Date) }, words: null, call: null,
+      message: { text: { unframed: "as sent" }, sentAt: expect.any(Date) }, words: null, call: null,
       friendship: { since: expect.any(Date), until: expect.any(Date) },
       reporterBlocked: false, reported: { status: "active", until: null, reason: null, newerAccount: false, deletedByPerson: false },
       others: { reports: 0, otherPeople: 0, categories: [] }, decisions: [],

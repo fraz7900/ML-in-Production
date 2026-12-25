@@ -76,7 +76,7 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     const started = Date.now();
     const last = await t.shown(inForce(t.pool, staff, 79));
     expect(Date.now() - started).toBeLessThan(500);
-    expect([last.total, last.list.length]).toEqual([800, 10]);
+    expect([last.total, last.list.length, last.list[0]!.handle]).toEqual([800, 10, { unframed: "load_00791" }]);
   });
 
   it("tells of one report over every account of the phones, with what was decided and found", async () => {
@@ -96,6 +96,8 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     const thirdNow = await t.account(OTHER_PHONE.replace("4", "6"));
     for (const by of [third, thirdNow]) await t.report(by, person);
     await t.report(sender, await t.account());
+    // Two accounts of one phone are one person that the reporter has reported.
+    await t.report(sender, mate);
     const until = new Date("2030-01-01T00:00:00Z");
     await t.sql(`INSERT INTO staff_log (staff, action, account_id, reason, suspended_until)
       VALUES ('s1', 'suspend', $1, 'spam', $2)`, [mate.id, until]);
@@ -110,8 +112,8 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
       preserved: true, reporterBlocked: false, call: { answered: false, by: "reporter" },
       result: { outcome: "passed_on", by: "s2", note: { unframed: "seen" } },
       reported: { until },
-      others: { reports: 2, otherPeople: 1, byThisReporter: 0 },
-      reporter: { reports: 2, people: 2 },
+      others: { reports: 3, otherPeople: 1, byThisReporter: 1 },
+      reporter: { reports: 3, people: 2 },
       decisions: [{ action: "suspend", until }, { action: "ban" }, { action: "lift" }],
     });
   });

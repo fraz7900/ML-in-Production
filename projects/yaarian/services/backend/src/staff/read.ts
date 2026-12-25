@@ -20,14 +20,20 @@ export interface Reader { staff: string; account?: string }
 export const count = z.int().nonnegative();
 export const reason = z.string().nullable();
 export const until = z.date().nullable();
+// A text of a person (clean-text.ts `Theirs`): only `framed` prints it.
+export const theirs = z.strictObject({ unframed: z.string() });
+export const wrap = (text: string | null) => text === null ? null : { unframed: text };
 const ReportList = z.strictObject({
-  page: count, lines: count, reports: count, aboutYou: count,
+  page: count, lines: count, reports: count,
+  // Reports about the reader: their number, and until when the longest of them is kept.
+  aboutYou: z.strictObject({ reports: count, keptUntil: until }),
+  // Of the reports of one line: how many there are, how many nobody has opened, and whether any is preserved.
   list: z.array(z.strictObject({ reportId: z.string(), category: z.string(), context: z.string(), at: z.date(),
-    urgent: z.boolean(), opened: z.boolean(), preserved: z.boolean(), count })),
+    urgent: z.boolean(), unopened: count, preserved: z.boolean(), count })),
 });
 const InForce = z.strictObject({
   page: count, total: count,
-  list: z.array(z.strictObject({ accountId: z.string(), handle: z.string().nullable(), status: z.string(), until, reason,
+  list: z.array(z.strictObject({ accountId: z.string(), handle: theirs.nullable(), status: z.string(), until, reason,
     own: z.boolean(), deletedByPerson: z.boolean(), reports: count.nullable(), reporterBlocked: z.boolean().nullable() })),
 });
 export type ReportList = z.infer<typeof ReportList>;
@@ -76,13 +82,19 @@ export const between = (a: string, b: string) =>
 // An account that is set and not there would leave the protection off without a word.
 export async function ownIds(db: PoolClient, { account }: Reader): Promise<string[]> {
   if (account === undefined) return [];
-  const ids = await lineOf(db, account);
-  if (ids.length === 0) throw new Error("staff_account_unknown");
-  return ids;
+  if (await readerState(db, account) !== "ok") throw new Error("staff_account_unknown");
+  return lineOf(db, account);
 }
 
-export async function checkReader(pool: Pool, account: string): Promise<boolean> {
-  return (await pool.query("SELECT 1 FROM accounts WHERE id = $1", [account])).rowCount === 1;
+// `account_gone`: there is no living account on its phone, so a reader who registered anew would not be hidden.
+export async function checkReader(db: Pool | PoolClient, account: string): Promise<"ok" | "no_account" | "account_gone"> {
+  return readerState(db, account);
+}
+async function readerState(db: Pool | PoolClient, account: string) {
+  const found = await one<{ living: boolean }>(db, `SELECT EXISTS (SELECT 1 FROM accounts b
+      WHERE (b.id = a.id OR b.line_id = a.line_id) AND b.status <> 'closed') AS living FROM accounts a WHERE a.id = $1`,
+  [account]);
+  return !found ? "no_account" : found.living ? "ok" : "account_gone";
 }
 
 const OPEN = `WITH open AS (
@@ -97,16 +109,19 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
     await writeStaffLog(db, { staff: reader.staff, action: "list" });
     // A line stands for one person's reports about one other: the most urgent of them, then the oldest.
     const list = (await db.query(`${OPEN}, lines AS (
-        SELECT DISTINCT ON (by_person, about_person) *, count(*) OVER (PARTITION BY by_person, about_person)::int AS count
-        FROM open ORDER BY by_person, about_person, urgent DESC, created_at, id)
-      SELECT id AS "reportId", category, context, created_at AS at, urgent, opened_at IS NOT NULL AS opened, preserved, count
+        SELECT DISTINCT ON (by_person, about_person) *, count(*) OVER pair::int AS count,
+          count(*) FILTER (WHERE opened_at IS NULL) OVER pair::int AS unopened, bool_or(preserved) OVER pair AS any_preserved
+        FROM open WINDOW pair AS (PARTITION BY by_person, about_person)
+        ORDER BY by_person, about_person, urgent DESC, created_at, id)
+      SELECT id AS "reportId", category, context, created_at AS at, urgent, unopened, any_preserved AS preserved, count
       FROM lines ORDER BY urgent DESC, created_at, id LIMIT $3 OFFSET $4`,
     [mine, URGENT, PAGE_SIZE, page * PAGE_SIZE])).rows;
     const totals = await one(db, `${OPEN} SELECT count(*)::int AS reports,
-        count(DISTINCT (by_person, about_person))::int AS lines,
-        (SELECT count(*)::int FROM reports WHERE closed_at IS NULL AND target = ANY($1)) AS "aboutYou"
+        count(DISTINCT (by_person, about_person))::int AS lines
       FROM open`, [mine, URGENT]);
-    return { answer: "shown" as const, view: ReportList.parse({ page, ...totals, list }) };
+    const aboutYou = await one(db, `SELECT count(*)::int AS reports, max(retain_until) AS "keptUntil"
+      FROM reports WHERE closed_at IS NULL AND target = ANY($1)`, [mine]);
+    return { answer: "shown" as const, view: ReportList.parse({ page, ...totals, aboutYou, list }) };
   });
 }
 
@@ -134,7 +149,7 @@ export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InF
     for (const { id } of chosen) {
       const person = await standing(db, id);
       const own = mine.includes(id);
-      list.push({ accountId: id, handle: person.handle, status: person.status, until: person.until, reason: person.reason,
+      list.push({ accountId: id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
         own, deletedByPerson: person.deletedByPerson,
         ...own ? { reports: null, reporterBlocked: null } : await reportsAbout(db, await lineOf(db, id)) });
     }
