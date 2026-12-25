@@ -6411,3 +6411,8 @@ six are the recommended options"). The operator's message, quoted:
 - 30. May agents download the official image of the front-door program (Caddy, fixed version and digest), only to try the whole server set on this computer (T-051 H3)? (a) (recommended) yes. (b) No.
 - 31 and 32 are about the server's web address and the app's permanent technical name; the text with costs stays local (`data/mvp/questions-19-28.md`). Both are needed before the first app build that leaves the house, not today.
 - Nothing is bought or downloaded before the answers. Everything else goes on.
+
+## D-508 (PENDING, 2026-12-25, 14:43 EST): question 33 to the user: may one unused script of ours be removed?
+
+- `projects/yaarian/scripts/prune-runtime.mjs` was written today for the server's image (T-051 H1d, branch only, not on `main`). npm itself does the same (F-T-051-153), and the script would remove development packages if somebody started it in a checkout (F-T-051-151). The orchestrator's brief told the builder to remove it; the request was refused, because deletions are the user's to approve.
+- Question 33. May the builder remove this one file from its branch with `git rm`? It stays in the history. (a) (recommended) yes. (b) No; it stays there unused.
