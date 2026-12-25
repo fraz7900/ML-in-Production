@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "054c3a05efc4e023645dd7f682419c94186f2292",
+  "base": "d1e6e04d54f811bb19a51cca01b7b593fd018749",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "0b652b99-dc73-4feb-9287-0ce97fbc0734"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T07:48:59.586685+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 S2a2 (d1e6e04d..054c3a05), full review. 1 MAJOR (151: on Android the sign-out warning is not said, and the button that signs out is the one just tapped, with the same label), 3 new MINOR (152 to 154). Every sentence is as in the brief, for every reason, with and without an end, banned, no answer; the date is in the phone's language, zone and time; nothing hints that somebody reported the person; somebody else with the phone sees the state and the reason, but no handle and no other person. Sign-out from the screen sends one DELETE, erases the key and leads to the first screen. All buttons are at least 48 high, no text has a line limit or a fixed size, everything is in the scroll view. On iOS the state is said once, a changed one again, and the warning when it comes. 57 tests of the two suspended files pass. 11 faults of my own: 10 noticed; the one that is not (the empty place of the contact address left out) changes nothing today. Not verified: no phone, emulator or real screen reader, so 151 rests on the missing live region and announcement and on React keeping the same view; the date on the phone's own engine (tests run in Node); the look at the largest type.",
+    "findings": [
+      {
+        "id": "F-T-053-151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 27,
+        "title": "On Android the sign-out warning is not said, and a second tap on the same button signs out",
+        "evidence": "[ordinary mistake] Breaks points 6 (sign-out warns) and 7 (a changed state is said again) of the brief. `useSpoken` speaks on iOS only and leaves Android to the text's live region, but the warning's Notice has no `live`, so no live region holds it and nothing is announced. React also keeps the same view for 'Sign out' in both steps, with the same label and no hint, so for a screen reader the focus stays on a button that reads as before. A person who cannot see the screen taps 'Sign out', hears nothing, taps again and is signed out; the account may be lost with it, which the warning is there to prevent. Fix: keep the Notice always there with `live` and give it the warning or null, and give the second button a label or a hint of its own; add a test for Android.",
+        "test": "data/t053-s2a-opus-r1/screen.probe.test.ts, 'the sign-out warning is said before a second tap can sign out: android' (red; ios green), and 'the button that signs out is the very one that was tapped first' (same view: true)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-152",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 34,
+        "title": "A double tap on Sign out goes through both steps",
+        "evidence": "[missing context] The second 'Sign out' takes a tap as soon as it is drawn. By reading, it stands a little higher than the first (the warning takes the place of 'Check again'), so the two overlap in part. The call's screen has half a second for this case (F-T-053-97). Fix: the same half second here, or 'Cancel' where 'Sign out' was.",
+        "test": "data/t053-s2a-opus-r1/screen.probe.test.ts, 'a double tap goes through both steps' (onSignOut called once after two taps milliseconds apart; the places on the screen are not measured)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-153",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 33,
+        "title": "Check again with the same answer shows and says nothing",
+        "evidence": "[missing context] The brief wants a changed state said again, so this breaks nothing written. But while the question is under way (up to 15 s) the button does not say that it is busy, and with the same answer, or again none, nothing on the screen changes and nothing is said: it looks and sounds as if the button did not work. Fix: `busy` while asking, and the text said once more after a tap (`useSpoken` takes a number for that; Android needs its own way).",
+        "test": "data/t053-s2a-opus-r1/screen.probe.test.ts, 'Check again with the same answer' (heard: nothing, busy: false)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-154",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/suspendedTexts.ts",
+        "line": 28,
+        "title": "When the end has passed, the open screen goes on saying 'suspended until' a time that is over",
+        "evidence": "[missing context] Rightly the phone's clock opens nothing. But a screen that stays open does not ask by itself either (two minutes past the end: no question), and until the server's loop of S3 ends suspensions, 'Check again' brings the same past time. Not against the brief. Fix, with S3: one question when the end passes while the screen is open, and the server's loop before anybody gets a suspension with an end.",
+        "test": "data/t053-s2a-opus-r1/key.probe.test.ts, last test",
+        "decision": null
+      }
+    ]
+  }
+}

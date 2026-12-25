@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "base": "1f5cc9e93f62237edcc11c227761d2d33230b4f0",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "0b652b99-dc73-4feb-9287-0ce97fbc0734"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-25T07:48:59.456757+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S1c (1f5cc9e9..4ff6e61c), full review, run at 054c3a05. 121 to 126 are fixed. No BLOCKER, no MAJOR, 1 new MINOR (131, a test's scan). Auth, schema and lock scans pass (695 tests), migrations, schemas and accounts pass (71 tests); typecheck and lint of the server are clean. 12 faults of my own: 11 noticed, 1 not (131). The merge 4a1b85cc is a plain merge: merging its two parents again gives the same tree. Not verified: no full server run; no database that had already run the old text of migration 035.",
+    "findings": [
+      {
+        "id": "F-T-053-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/035_account_status_detail.sql",
+        "line": 37,
+        "title": "The database took an end of a suspension that the contract cannot say",
+        "evidence": "Every end the check lets in is answered 200 by GET /v1/account/status: both edges, microseconds (up to 9999-12-31T23:59:59.999999Z), a time given with an offset, and a time written from a connection in another time zone. Faults without the lower bound, without the upper bound and with the upper bound a second early are each noticed.",
+        "test": "data/t053-s2a-opus-r1/s1c.probe.test.ts, first test",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 284,
+        "title": "The README did not say that a ban must clear the end",
+        "evidence": "I ran the README's three statements from every status. From active, suspended and banned each one works and the status route then says the right thing; a closed account refuses all three (23514) and stays closed. Faults (the ban keeps the end; lifting keeps the reason) are noticed by the builder's test, which runs the README's own text. Cosmetic, no finding: the sentence after the SQL block starts with a stray space.",
+        "test": "data/t053-s2a-opus-r1/s1c.probe.test.ts, second test",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 68,
+        "title": "A comment said that renewal and sign-out are all a suspended person may do",
+        "evidence": "The comment now names the status route too, and agrees with the code. By reading.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 151,
+        "title": "The scan for places that answer 401 missed some spellings",
+        "evidence": "A 401 behind an address, a name in capitals and the second look's line in another file are each found when planted in the sources. One more spelling is still missed: 131.",
+        "test": "data/t053-s2a-opus-r1/vitest.config.mjs, projects scan-*",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+        "line": 75,
+        "title": "No test held the time of the second look",
+        "evidence": "A second look with 30 seconds and one with half a second are both noticed.",
+        "test": "data/t053-s2a-opus-r1/vitest.config.mjs, projects look-has-*",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 182,
+        "title": "The cases of a ringing call depended on the speed of the run",
+        "evidence": "The ring's end is set a day ahead in the database, so it no longer passes during the cases. By reading; the file passed in each of my runs, also next to other suites.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-131",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 151,
+        "title": "The scan drops a whole line of code that begins with a block comment",
+        "evidence": "[ordinary mistake] A planted `/* why */ return reply.code(401).send();` in a route is not noticed: the first alternative of the pattern removes everything after a leading `/*`, also code behind the `*/`. The scan's head names two things it cannot find, and this is not one of them. No such line is in the sources today, so nothing is wrong on the server; the promise of the comment is a little too wide. Either remove only the comment itself or name the case.",
+        "test": "data/t053-s2a-opus-r1/vitest.config.mjs, project scan-comment-first",
+        "decision": null
+      }
+    ]
+  }
+}

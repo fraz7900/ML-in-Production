@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "d1e6e04d54f811bb19a51cca01b7b593fd018749",
+  "base": "4a1b85ccff8c72806484118ba417013efc047c5f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "0b652b99-dc73-4feb-9287-0ce97fbc0734"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T07:48:59.526960+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S2a (4a1b85cc..d1e6e04d), full review, run at 054c3a05. 79, 106, 107, 108 and 109 are fixed. No BLOCKER, no MAJOR, 3 new MINOR (136 to 138). With the real controllers and the media stand-in, in 14 states of a call and 13 of a practice request, on the asker's and the asked side: in the step in which the caller hears the 403 the microphone is off and the room is left, once; afterwards the only request is the question about the account; no request, yes, End, join or socket comes back, and a late answer changes nothing. With the real app root and React's own effects: a chat with typed words, a report and a block (each as the request that meets the 403, and on its way while another meets it) leave only the one screen, nothing else is announced, and after the lift the box says what is open and sends nothing by itself. The key stays at our 403, a proxy's 403 and 401, a 503 and a 403 whose body never ends; our own 401 ends the sign-in. A person who is not suspended notices nothing: one more question for each closing of an open socket. Tests: 121 suites with 2542 tests in three parts, all pass; typecheck and lint clean; 61 probe tests pass. 36 faults of my own in this slice: 27 noticed, 9 not (138). Remark, no finding: words typed in a chat and not sent are gone after a suspension; nothing promised to keep them. Not verified: no phone, emulator or real screen reader; no real LiveKit room; no full app run. My runner ended the four probes together with a non-zero exit although all 61 tests passed; the reason was not looked into, because the command for it was blocked (dcg core.filesystem:redirect-truncate-dynamic-path) and I stopped there.",
+    "findings": [
+      {
+        "id": "F-T-053-79",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/errorText.ts",
+        "line": 24,
+        "title": "The app read the 403 of a suspended person as a call that cannot be made, and a call went on",
+        "evidence": "The 403 closes call, practice and socket before the caller hears it, and the one screen stands instead of the app; the old sentence is neither shown nor announced, also when a report or a block is the request that meets the 403.",
+        "test": "data/t053-s2a-opus-r1/call.probe.test.ts (28 tests), practice.probe.test.ts (13), app.probe.test.ts (10)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useCallArrival.ts",
+        "line": 29,
+        "title": "The half second also started when the button did not change",
+        "evidence": "It starts for another call and when the row of buttons changes. Both faults (at every phase; only for another call) are noticed.",
+        "test": "data/t053-s2a-opus-r1/faults.js: guardEveryPhase, guardOnlyNewCall",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 263,
+        "title": "Close on an ended call left the words of a failed report in memory",
+        "evidence": "`read` takes the marks of what it drops and the box does not hold. The fault that keeps them is noticed twice.",
+        "test": "data/t053-s2a-opus-r1/faults.js: readKeepsMarks",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 387,
+        "title": "A report closed during Try again lost its order",
+        "evidence": "The order and the open fate are set again when it comes back. Both faults are noticed.",
+        "test": "data/t053-s2a-opus-r1/faults.js: orderLost, openFateLost",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsCall.test.ts",
+        "line": 278,
+        "title": "Seven faults turned no test red, one of which would lose a report",
+        "evidence": "The one that loses a report (arrivedAnyReport) is noticed now, which is what the recommendation asked for at least. The other six (dismissAtId, notAtMount, retryNoAttempt, retryNotSettled, flyingStays, signOutFlying) are still not noticed, over the same tests as then. Tests only.",
+        "test": "data/t053-s2a-opus-r1/faults.js, first seven, with run-faults.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-136",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 272,
+        "title": "A 403 from before the lift that arrives after it closes the app and a new call once more",
+        "evidence": "[missing context] A request is on its way, another meets the 403, the account is lifted and the app opens, the person starts a call; then the first request's 403 arrives. The token is the same, so the app is barred again: the call is gone and the one screen shows until the question is answered 'active' a moment later. It heals by itself and needs a request that is still open across the whole suspension and lift, so it is rare. Fix, if wanted: remember for each request whether it began before the last opening, or ask first when the last answer was 'active' and is younger than the request.",
+        "test": "data/t053-s2a-opus-r1/key.probe.test.ts, 'a 403 of a request from before the lift comes after it' (prints the phases: outgoingStarting, then idle)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-137",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 295,
+        "title": "The answer 'active' is thrown away when a later question gets no answer",
+        "evidence": "[ordinary mistake] A return to the app asks, and a renewal that succeeds at the same time asks a second time (also 'Check again' tapped twice). If the first is answered 'active' after the second was sent, and the second fails, the app stays on the suspended screen and says 'We can't load the details right now', although the server has just said that all is well. One more tap opens it. Fix: let only an answer, not a failure, make an earlier question's answer count for nothing.",
+        "test": "data/t053-s2a-opus-r1/key.probe.test.ts, 'two questions at one return' (prints the state that is left)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-138",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/suspended.test.ts",
+        "line": 152,
+        "title": "Nine faults turn no test red, three of them against a promise of the slice",
+        "evidence": "[ordinary mistake] Tests only; the code is right. The three: appStaysTillAnswer (the old screens stay until the status is answered), goneSession (the answer about an earlier account bars or opens the next one), otherToken (a late 403 of an earlier account bars the next one). Also askEvery403 (each further 403 empties the text and asks again), noLimit403 (a 403 whose body never ends), questionNoDeadline, generationSame, readUnmarksHeld (Close on a panel takes the marks of a report that the box holds), and shownFirst, which does no visible harm. Fix: at least the first three.",
+        "test": "data/t053-s2a-opus-r1/faults.js with run-faults.js; app.probe.test.ts notices appStaysTillAnswer and key.probe.test.ts noLimit403",
+        "decision": null
+      }
+    ]
+  }
+}
