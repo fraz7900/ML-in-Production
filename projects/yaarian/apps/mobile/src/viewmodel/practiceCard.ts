@@ -86,10 +86,8 @@ export function createPracticeCard(
 
   const first = draw(door.snapshot());
   let view: CardView = { ...first, ...spokenFor(first) };
-  const drawnNow = (): Drawn => {
-    const { spoken: _spoken, spokenNumber: _number, ...drawn } = view;
-    return drawn;
-  };
+  /** What `view` was drawn from, without its words. */
+  let shown: Drawn = first;
   const guard = (place: string | null): void => {
     stopGuard();
     ready = false;
@@ -98,12 +96,13 @@ export function createPracticeCard(
   /** Words stay until there are new ones, the same request and kind stay on screen. */
   const update = (): void => {
     const drawn = draw(door.snapshot());
-    const shown = drawnNow();
-    if (JSON.stringify(drawn) === JSON.stringify(shown)) return;
-    const same = drawn.kind === shown.kind && "requestId" in drawn && "requestId" in shown && drawn.requestId === shown.requestId;
+    const before = shown;
+    if (JSON.stringify(drawn) === JSON.stringify(before)) return;
+    const same = drawn.kind === before.kind && "requestId" in drawn && "requestId" in before && drawn.requestId === before.requestId;
     const fresh = spokenFor(drawn);
+    shown = drawn;
     view = { ...drawn, ...(same && fresh.spoken === null ? { spoken: view.spoken, spokenNumber } : fresh) };
-    if (above(drawn) !== above(shown)) guard(above(drawn));
+    if (above(drawn) !== above(before)) guard(above(drawn));
     for (const listener of listeners) listener();
   };
   const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
@@ -120,7 +119,7 @@ export function createPracticeCard(
     start: () => {
       const unsubscribe = door.subscribe(update);
       update();
-      guard(above(drawnNow()));
+      guard(above(shown));
       return () => {
         unsubscribe();
         guard(null);

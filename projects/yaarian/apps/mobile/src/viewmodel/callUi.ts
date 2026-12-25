@@ -1,6 +1,7 @@
 import type { CallController } from "../calls/CallController";
 import type { CallSnapshot, EndedReason } from "../calls/callTypes";
 import { BLOCK_FAILED_TEXT } from "./block";
+import { CALL_ENDED_TEXT, CONNECTING_TEXT, END_CALL } from "./practiceTexts";
 
 export type CallActionKey = "accept" | "decline" | "cancel" | "hangup" | "dismiss";
 
@@ -22,7 +23,7 @@ export interface CallOverlayModel {
   showSafety: boolean;
 }
 
-const NEUTRAL_END = "The call ended.";
+const NEUTRAL_END = CALL_ENDED_TEXT;
 const FRIEND_SIDE = "This friend can't take calls right now.";
 const CANNOT_CONTINUE = "This call can't continue.";
 
@@ -70,13 +71,13 @@ function statusAndActions(snapshot: CallSnapshot, peer: string, acceptEnabled: b
       return { status: `${peer} is calling you`, actions: acceptEnabled ? [accept, decline] : [decline], note: acceptEnabled ? null : DECLINE_NOTE };
     }
     case "accepting":
-      return { status: "Connecting…", actions: [{ key: "decline", label: "Cancel", kind: "danger" }], note: null };
+      return { status: CONNECTING_TEXT, actions: [{ key: "decline", label: "Cancel", kind: "danger" }], note: null };
     case "joining":
-      return { status: "Connecting…", actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
+      return { status: CONNECTING_TEXT, actions: [{ key: "hangup", label: END_CALL, kind: "danger" }], note: null };
     case "active":
-      return { status: activeStatus(snapshot, peer), actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
+      return { status: activeStatus(snapshot, peer), actions: [{ key: "hangup", label: END_CALL, kind: "danger" }], note: null };
     default: {
-      const status = snapshot.endedReason === "peerAbsent" ? `${peer} is not connected. The call ended.` : endedText(snapshot.endedReason);
+      const status = snapshot.endedReason === "peerAbsent" ? `${peer} is not connected. ${CALL_ENDED_TEXT}` : endedText(snapshot.endedReason);
       return { status, actions: [{ key: "dismiss", label: "Close", kind: "secondary" }], note: null };
     }
   }

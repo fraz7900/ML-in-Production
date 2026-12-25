@@ -6,6 +6,7 @@ import { createAnswerRuntime } from "../src/practice/AnswerRuntime";
 import { createAskerNames } from "../src/practice/askerNames";
 import { createOwnState, type OwnStateWord } from "../src/practice/ownState";
 import type { PracticeApi } from "../src/practice/practiceApi";
+import { createShown } from "../src/practice/runtimeParts";
 import { req } from "../test-support/askHarness";
 import { elapse, FakeClock, settle } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
@@ -148,6 +149,31 @@ describe("my own practice state", () => {
     const refusal = new ApiError(word, 409);
     await expect(t.state.watching(Promise.reject(refusal))).rejects.toBe(refusal);
     expect(t.reads).toHaveLength(reads);
+  });
+
+  it("F-T-041-2463: a screen that throws keeps nobody else from the state and does not break off the sign-out", async () => {
+    const t = own();
+    const later: unknown[] = [];
+    t.state.subscribe(() => {
+      throw new Error("screen");
+    });
+    t.state.subscribe((word) => later.push(word));
+    t.state.read();
+    t.reads[0]!.resolve("ready");
+    await settle();
+    expect(() => t.state.close()).not.toThrow();
+    expect(later).toEqual(["ready", null]);
+  });
+
+  it("F-T-041-2462: a runtime's screen that throws keeps the next one from nothing", () => {
+    const shown = createShown({ word: "one" });
+    const heard: unknown[] = [];
+    shown.subscribe(() => {
+      throw new Error("screen");
+    });
+    shown.subscribe((snapshot) => heard.push(snapshot.word));
+    shown.publish({ word: "two" });
+    expect(heard).toEqual(["two"]);
   });
 
   it("forgets and reads nothing once closed", async () => {

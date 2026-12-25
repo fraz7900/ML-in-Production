@@ -318,6 +318,7 @@ describe("sign-out", () => {
     let settled = false;
     void t.runtime.finish().then(() => (settled = true));
     for (const nth of [0, 1]) {
+      expect(settled).toBe(false);
       t.of("end")[nth]!.answer.reject(new ApiError("internal", 503));
       await settle();
     }
@@ -350,6 +351,17 @@ describe("sign-out", () => {
       await settle();
       expect(t.of("end")).toHaveLength(3 + more);
     });
+
+  it("F-T-041-2462: an End that the server refused is not sent again at sign-out", async () => {
+    const t = world();
+    await t.tapped();
+    t.runtime.cancel();
+    await t.answer("accept", MINE);
+    t.of("end")[0]!.answer.reject(new ApiError("invalid_request", 400));
+    await settle();
+    await t.runtime.finish();
+    expect(t.of("end")).toHaveLength(1);
+  });
 
   it("F-T-041-2461: a call that the server has reported as ended is not ended again", async () => {
     const t = await givenUp();

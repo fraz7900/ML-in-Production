@@ -4,6 +4,7 @@ import * as React from "react";
 import type { AnswerSnapshot } from "../src/practice/AnswerRuntime";
 import type { AnswerDoor } from "../src/practice/meeting";
 import { PracticeCard } from "../src/ui/PracticeCard";
+import { createPracticeCard } from "../src/viewmodel/practiceCard";
 import { req } from "../test-support/askHarness";
 import { FakeClock } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
@@ -94,6 +95,43 @@ describe("the card", () => {
     const inside = elements(scroll.props.children).map(({ props }) => props.children);
     expect([inside.includes("Report or block"), inside.includes("Yes, start the call"), inside.includes("Not now")])
       .toEqual([true, false, false]);
+  });
+
+  it("F-T-041-2482: the scrolling part gives way, the answers stand one below the other, large type stays", () => {
+    const t = world();
+    const tree = t.tree();
+    const scroll = tree.find(({ props }) => "contentContainerStyle" in props)!;
+    expect(scroll.props.style).toEqual({ flexGrow: 0, flexShrink: 1 });
+    const answers = tree.find(({ props }) => elements(props.children).some(({ props: one }) => one.children === "Not now")
+      && !elements(props.children).some(({ props: one }) => one.children === "Report or block"))!;
+    expect((answers.props.style as { flexDirection?: string }).flexDirection).toBeUndefined();
+    expect(tree.filter(({ props }) => props.allowFontScaling === false || props.maxFontSizeMultiplier !== undefined)).toEqual([]);
+    const look = (label: string) => JSON.stringify(t.button(label).props.style);
+    expect(look("Yes, start the call")).not.toBe(look("Not now"));
+  });
+
+  it("F-T-041-2482: says a card that is already up, and sees one that came before it started to follow", () => {
+    expect(world().spoken).toEqual(["chai_lover asks for a practice call."]);
+    const clock = new FakeClock();
+    let snapshot = IDLE;
+    const door = {
+      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => snapshot,
+      subscribe: () => () => undefined,
+    };
+    const model = createPracticeCard(door, clock.setTimer);
+    snapshot = CARD;
+    model.start();
+    expect(model.get()).toMatchObject({ kind: "card", requestId: A.id });
+  });
+
+  it("F-T-041-2482: asks the reader's hook also while there is nothing", () => {
+    const useSpoken = jest.fn();
+    const door: AnswerDoor = {
+      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => IDLE,
+      subscribe: () => () => undefined,
+    };
+    mountShimmed(PracticeCard, { door, onReport: jest.fn(), setTimer: new FakeClock().setTimer, useSpoken }).render();
+    expect(useSpoken).toHaveBeenCalledWith(null, 0);
   });
 
   it("has buttons at least 48 high", () => {
