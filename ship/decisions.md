@@ -6247,3 +6247,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - The Opus review gives S6e1-0 (`6dce19fb`, my contract commit) a FAIL as a head of its own: `requestsOn` is required, but the server sends it only from S6e1 on, so `GET /v1/me/practice` answers 500 at that commit (F-T-041-2236). At `00a94fb6` it is right, and that head has a PASS.
 - S6e1-0 and S6e1 are therefore one step: they go to main only together, in one group, never the contract alone. The same rule for a later contract change that makes a field required: contract and server in one slice.
+
+## D-481 (2026-12-24): orchestrator (spec owner): the database connections stay at 10 and 3 (closes the measurement of D-422)
+
+- Measured by the builder of S6d2 with everything running at once: 50 simulated people, ten asking the same person, yeses, friends' rings, joins, all loops, closings, 90 s, three runs. No connection was refused; all 314 to 322 joins were allowed, none undecided; the longest wait for a connection was 0.21 s, although both pools were full at times. With one slow maintenance connection the longest join check took 3.5 of its 5 s.
+- Decision: the requests' pool keeps 10 connections, the maintenance pool 3; no connections of their own for the join checks. To be measured again before more than one server or clearly more than 50 people at once.
+- Known: with a slow requests connection one closing answered 503 (the person can try again); a database that is slow from the start keeps the server from starting (it then stops with an error instead of running badly).
+- Evidence: `ship/reports/review-artifacts/T-041/s6d2-author/`, `pr-t041-s6d2-body.md`. The reviewer of S6d2 checks the numbers.

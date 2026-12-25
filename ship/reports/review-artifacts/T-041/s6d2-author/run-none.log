@@ -1,0 +1,76 @@
+RESULT slow=none run_ms=90000
+{
+ "pools": {
+  "foreground": {
+   "size": 10,
+   "highest": 10,
+   "inLine": 11,
+   "longestWaitMs": 132,
+   "checkoutsFailed": 0
+  },
+  "maintenance": {
+   "size": 3,
+   "highest": 3,
+   "inLine": 5,
+   "longestWaitMs": 40,
+   "checkoutsFailed": 0
+  },
+  "delivery": {
+   "size": 6,
+   "highest": 1,
+   "inLine": 2,
+   "longestWaitMs": 15,
+   "checkoutsFailed": 0
+  },
+  "preAuth": {
+   "size": 3,
+   "highest": 3,
+   "inLine": 18,
+   "longestWaitMs": 60,
+   "checkoutsFailed": 0
+  }
+ },
+ "requests": {
+  "ask 201": 480,
+  "not now 200": 147,
+  "yes 200": 49,
+  "ring 201": 164,
+  "token 200": 314,
+  "accept ring 200": 108,
+  "closing 201": 24,
+  "hang-up 200": 156,
+  "ask 409 practice_off": 10,
+  "hang-up 503 internal": 1,
+  "closing 429 rate_limited": 21
+ },
+ "failures": {
+  "hang-up 503": 1
+ },
+ "longest": {
+  "ms": 1329,
+  "what": "ring"
+ },
+ "joins": {
+  "total": 314,
+  "allowed": 314,
+  "medianMs": 131,
+  "p95Ms": 161,
+  "longestMs": 1115
+ },
+ "did": {
+  "rounds_with_requests": 49,
+  "practice_calls": 49,
+  "rings_left_to_run_out": 56,
+  "friend_calls": 108,
+  "closings": 24,
+  "restrictions": 13
+ },
+ "frames": 1862,
+ "logged": {},
+ "left": {
+  "inbox_pending": 0,
+  "cleanups_pending": 0,
+  "calls_live": 0,
+  "requests_kept": 49
+ }
+}
