@@ -1,8 +1,10 @@
 // Run by the Dockerfile after `npm ci --omit=dev` (T-051 H1d). With --workspace, npm also follows the backend's dev
 // tools and installs what the lockfile does not mark as dev-only (typescript, postcss and more). This removes every
 // package that no chain of runtime dependencies reaches.
+import console from "node:console";
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import process from "node:process";
 
 const root = realpathSync(resolve(process.argv[2] ?? "."));
 const manifest = (folder) => JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));

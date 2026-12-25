@@ -2,7 +2,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { createServer, type Socket } from "node:net";
+import { connect, createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -104,6 +104,40 @@ describe.skipIf(skipDbTests)("the built server", () => {
     expect((await fetch(`http://127.0.0.1:${port}/readyz`)).status).toBe(200);
     const exit = once(child, "exit", { signal: AbortSignal.timeout(8_000) });
     child.kill("SIGTERM");
+    expect(await exit).toEqual([0, null]);
+  }, 30_000);
+
+  async function refused(port: number): Promise<boolean> {
+    const probe = connect(port, "127.0.0.1");
+    return new Promise((resolve) => {
+      probe.once("connect", () => { probe.destroy(); resolve(false); });
+      probe.once("error", () => resolve(true));
+    });
+  }
+
+  // F-T-051-31: only the ordinary close lets an open request finish; the handler of the start would cut it, with code 0 too.
+  it("still answers a request that is open at the SIGTERM", async () => {
+    const port = await freePort();
+    child = spawn(process.execPath, [join(backend, "dist/index.js")], {
+      cwd: empty, stdio: "ignore",
+      env: { DEPLOY_ENV: "test", DATABASE_URL: databaseUrl(database), REDIS_URL: readConfig().REDIS_URL, PORT: String(port) },
+    });
+    expect(await healthy(`http://127.0.0.1:${port}`, child)).toBe(true);
+
+    const socket = connect(port, "127.0.0.1");
+    let answer = "";
+    socket.setEncoding("utf8").on("data", (chunk: string) => { answer += chunk; }).on("error", () => undefined);
+    const ended = once(socket, "close", { signal: AbortSignal.timeout(8_000) });
+    // "100 Continue" says that the server has the request; its body stays away until the close has begun.
+    socket.write("POST /v1/accounts HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n"
+      + "Content-Length: 2\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n");
+    await expect.poll(() => answer).toContain("100 Continue");
+    const exit = once(child, "exit", { signal: AbortSignal.timeout(8_000) });
+    child.kill("SIGTERM");
+    await expect.poll(() => refused(port)).toBe(true);
+    socket.write("{}");
+    await ended;
+    expect(answer).toContain("HTTP/1.1 400");
     expect(await exit).toEqual([0, null]);
   }, 30_000);
 
