@@ -72,6 +72,8 @@ describe("the words", () => {
   it("are those of the brief, word for word", () => {
     const { deletedText, ...texts } = words;
     expect(texts).toEqual({
+      DELETE_ENTRY: "Delete my account",
+      DELETE_INSTEAD: "Delete it instead",
       DELETE_TITLE: "Delete your account?",
       DELETE_SENTENCES: [
         "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
