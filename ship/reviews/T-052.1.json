@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "fa3b50b80dce98d15165a8c04d7cf475cd958852",
+  "base": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "3afe6fbf-796f-4e79-8e14-eab58271a976"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-25T12:32:12.093270+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2 at fa3b50b8 (diff 4ff6e61c..fa3b50b8): no BLOCKER, no MAJOR, six MINOR. Run side by side, the old and the new replacement give the same statements, locks, events, pushes, answers and rows in every case compared. The findings are about the later callers and the tests, not about today's behaviour.",
+    "findings": [
+      {
+        "id": "F-T-052-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 2,
+        "title": "Nothing refuses a caller that closes an account without its account key",
+        "evidence": "[missing context] 'Every caller holds the account key exclusive' stands only in the header comment. The function does not check it, and lock-sites.ts:613-626 only refuses (0, 0) and an exclusive key taken outside lockAccountForStatus; it has no rule for who calls closeAccount. Probe A of callers.probe.test.ts, results in callers-results.txt lines 1 to 4: without the key, a friend request under way stays 'pending' and a ring stays 'ringing' toward the closed account; with the key both end as 'declined'. Today's one caller holds the key. Proposal, before the first later caller: a scan rule that whoever calls closeAccount has reached lockAccountForStatus for that account first, with a planted caller that lacks it.",
+        "test": "data/t052-e2-opus-r1/callers.probe.test.ts (A)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 33,
+        "title": "The row 'End of a suspension' cannot say 'still suspended, and its end has passed'",
+        "evidence": "[missing context] onlyIf knows an active account or any account that is not closed. The loop of the table's last row needs a third form. Probe B (callers-results.txt line 5): the loop judges a suspended account, plain SQL bans it (README.md:284-296, which takes no key), and 'not-closed' then closes the banned account. Its phone hash is gone and the banned phone registers again (403 before, 201 after). F-T-048-121 closed the same gap for the replacement. No caller does this today. Proposal: say in the table that this row needs its own onlyIf, and add it in the slice that adds the loop.",
+        "test": "data/t052-e2-opus-r1/callers.probe.test.ts (B)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 60,
+        "title": "A missing profile_set closes any account, where the old statement closed none",
+        "evidence": "[ordinary mistake] SQL null stands for 'not-closed'. A caller whose row type claims profile_set while its SELECT lacks the column passes undefined, which pg sends as null. Probe C (callers-results.txt lines 6 to 8): onlyIf { activeWithProfileSet: undefined } closes an active, a suspended and a banned account. In the old code a null matched no row. The type checker cannot see it, because one<T>() takes the caller's word for the row. Today's caller selects the column. Proposal: send 'not-closed' as its own boolean parameter, so that null matches nothing.",
+        "test": "data/t052-e2-opus-r1/callers.probe.test.ts (C)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 95,
+        "title": "With a budget a little above 5 s, the refusal depends on how fast the transaction was",
+        "evidence": "[ordinary mistake] The guard compares what is left of the budget with 5 s. Probe G (callers-results.txt lines 18 to 23): a 5.4 s budget is refused at once, but accepted when 700 ms were already spent. A slow test can therefore pass where a fast server answers with a plain error. Budgets of 10 s are refused on the first try even without a live call, and budgets up to 5 s never are, so only this narrow band is affected, and it fails closed. Proposal: one sentence in the comment of heldCall: a budget of at most CALL_WAIT_MS, or none.",
+        "test": "data/t052-e2-opus-r1/callers.probe.test.ts (G)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 102,
+        "title": "Five promises of the function have no test that notices when they break",
+        "evidence": "[ordinary mistake] 34 faults planted, each reported as loaded (faults.log, faults-b.log). These five pass every test they were run against (close-account.test.ts for all; also replace.test.ts, calls-closing.test.ts and talk/block-closing.test.ts for the first; also replace.test.ts for the second and third). (1) time-before-the-wait: the time is that of the transaction's start, so a ring that ran out during the wait is no longer 'expired' (lines 80-81). (2) b-nothing-matched-goes-on: with no row matched, the requests and the call are ended all the same (lines 48-49). (3) b-not-closed-leaves-banned: 'not-closed' does not close a banned account. (4) b-every-error-is-a-503: any error of the wait is answered as 503 (line 101). (5) b-zero-means-shortest: a limit of 0 (none) stays 0, so with statement_timeout = 0 nothing limits the wait (line 87). The code itself is right in 1 and 5 (callers-results.txt lines 14, 17 and 25). Two more unnoticed faults are not counted: closed_at = now() concerns a choice taken over unchanged, and declared_adult = false is a foreign write no one would make.",
+        "test": "data/t052-e2-opus-r1/vitest.config.mjs (projects fault-time-before-the-wait, fault-b-nothing-matched-goes-on, fault-b-not-closed-leaves-banned, fault-b-every-error-is-a-503, fault-b-zero-means-shortest)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-66",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 170,
+        "title": "The wait test counts waiting queries of every suite in the shared test database",
+        "evidence": "[missing context] The query on pg_stat_activity filters by database and text only. The note in test-db.ts (F-T-019-1927) gives each suite pool its own application_name because that view covers the whole database. By reading: one other suite waiting for a call row satisfies the count before this closing waits, and two make the expected 1 fail. Run beside one such neighbour (neighbour.probe.test.ts, own database), the test passed; no failure was seen. Proposal: add the suite's application_name to the condition.",
+        "test": "data/t052-e2-opus-r1/neighbour.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
