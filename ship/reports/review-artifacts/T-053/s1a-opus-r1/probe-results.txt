@@ -1,0 +1,59 @@
+P1 routes seen by the hook 5 printRoutes lines 31
+P1 routes tried 32 wrong []
+P1 table ├── /health (GET)
+P1 table │   └── z (GET)
+P1 table ├── /v1/accounts (POST)
+P1 table ├── /v1/session (DELETE)
+P1 table │   └── /renew (POST)
+P1 table ├── /v1/catalog (GET)
+P1 table ├── /v1/calls (POST)
+P1 table │   └── /:callId (GET)
+P1 table │       ├── /actions (POST)
+P1 table │       └── /token (POST)
+P1 table ├── /v1/me/profile (GET, PUT)
+P1 table ├── /v1/me/practice (PUT, GET)
+P1 table ├── /v1/me/call-settings (GET, PUT)
+P1 table ├── /v1/profiles/:accountId (GET)
+P1 table ├── /v1/discovery (GET)
+P1 table ├── /v1/friend-requests (GET, POST)
+P1 table │   └── /:id/actions (POST)
+P1 table ├── /v1/friendships (GET)
+P1 table │   ├── /:id/messages (GET, POST)
+P1 table │   └── /:id/call-consent (GET, PUT)
+P1 table ├── /v1/blocks (POST)
+P1 table ├── /v1/reports (POST)
+P1 table ├── /v1/talk-requests (POST, GET)
+P1 table │   └── /:id (GET)
+P1 table │       └── /actions (POST)
+P1 table ├── /v1/events (GET)
+P1 table ├── /v2/friendships/:id/call-consent (GET, PUT)
+P1 table │   └── /confirm (POST)
+P1 table └── /v3/friendships/:id/call-consent (GET, PUT)
+P1 table └── /confirm (POST)
+P2 ["v2","suspended",403,"suspended",12]
+P2 ["v3","suspended",400,"invalid_request",2001]
+P2 ["v2","closed",401,"unauthorized",10]
+P2 ["v3","closed",400,"invalid_request",2001]
+P2 ["v2","signed out",401,"unauthorized",14]
+P2 ["v3","signed out",400,"invalid_request",2002]
+P3 [200,"body"] waited true
+P4 locked table [503,"internal"] 1019 ms
+P4 full pool [503,"internal"] 5080 ms (checkout limit of this test pool: 5000)
+P5 [["other 403 suspended",211],["renew 200 ",60],["other 200 ",97],["other 404 not_found",25],["other 503 internal",27]]
+P6 accept 200
+P6 accepted true [403,"suspended"] 200 accepted true
+P8 found  "throw new HttpError(401, \"unauthorized\");"
+P8 MISSED "throw new HttpError(\n  401, \"unauthorized\");"
+P8 MISSED "return reply.code(401).send({ error: \"unauthorized\" });"
+P8 MISSED "const SIGNED_OUT = 401;\nthrow new HttpError(SIGNED_OUT, \"unauthorized\");"
+P8 MISSED "throw new HttpError(code === \"x\" ? 409 : 401, code);"
+P8 MISSED "const STATUS = { signed_out: 401 };"
+P2 ["v2","suspended",403,"suspended",19]
+P2 ["v3","suspended",503,"internal",2003]
+P2 ["v2","closed",401,"unauthorized",11]
+P2 ["v3","closed",503,"internal",2001]
+P2 ["v2","signed out",401,"unauthorized",13]
+P2 ["v3","signed out",503,"internal",2002]
+P3 [503,"internal"] waited true
+P1 routes seen by the hook 5 printRoutes lines 31
+P1 routes tried 32 wrong [["GET","/v1/friendships",403,[200,"body"]],["GET","/v1/friendships",403,[200,"body"]]]

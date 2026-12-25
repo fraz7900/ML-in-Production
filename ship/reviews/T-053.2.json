@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "67d8a90f8b74c7c0cce37becde79554a74d4e2b6",
+  "base": "650adb59efe176018c4a3eb7c9b7ca709925d6b7",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "9df40cde-4822-42dc-a048-4635ba0661ee"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+    "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/whole-way.test.ts"
+  ],
+  "written_at": "2026-12-25T04:46:03.646430+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S1a, 650adb59..67d8a90f: no BLOCKER, no MAJOR, 4 MINOR findings (F-T-053-76 to 79). Run at the head: auth/**, the changed old tests and the lock scans (31 files, 759 tests, green), typecheck clean. Own probes on the unchanged code: all 32 signed-in HTTP routes, v3 included, answer 403 `suspended` to a suspended and a banned account and 401 to a closed one; only renewal and sign-out let a barred person in, and both change nothing in the account row. 420 requests while the account was suspended, banned and made active again every few milliseconds: no 401, no 500, and all 60 renewals got 200. An accepted call keeps its marker over a suspension, a renewal and its end. The second look with `sessions` locked answered 503 after 1.0 s, with a full pool 503 after the checkout limit. Ten planted faults: 6 red in the new tests, 1 more red in backend.test.ts, 3 noticed by no test that was run (76, 77). Each changed expectation of an old test is right. By reading only: the app's behaviour, the equal time of answers, the socket beyond the author's test. Not run: the full backend suite, check.sh, test:e2e, lint, a real LiveKit, a phone.",
+    "findings": [
+      {
+        "id": "F-T-053-76",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/barred.ts",
+        "line": 29,
+        "title": "On the v3 consent routes the second look never has time: always 503, never 403 or 401",
+        "evidence": "[missing context] The second look uses the request's own deadline of 2 s. A v3 route holds every reply, errors included, until that deadline (consent/v3.ts:55), so the look starts with nothing left and fails. Measured on GET /v3/.../call-consent, changed right after the sign-in: suspended, closed and signed out all gave 503 `internal` after 2.0 s; v2 gave 403, 401 and 401. A v2 request that waited 2.2 s before it found the suspension gave 503 too. No key is lost, and the next request gets the right word at the sign-in. MINOR because a look that fails is promised to be 503, and v3 is refused outside local development (config.ts:119). The README sentence (403, or 503 when active again or not to be read) does not say this.",
+        "test": "data/t053-s1a-opus-r1/barred.probe.test.ts P2 and P3, probe-results.txt; planted fault look-without-deadline stays green in auth/suspended.test.ts. Recommendation: one sentence in the README now; before v3 is switched on, take the look inside the held time. A look with fresh time after the release would break the fixed answer time of v3.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-77",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 274,
+        "title": "No test notices when another route lets a suspended person in",
+        "evidence": "[ordinary mistake] The test counts `whileSuspended: true` in four named files only, and it asks two routes with a suspended key. Planted: GET /v1/friendships, and separately GET /v1/friend-requests, sign in with whileSuspended. auth/suspended.test.ts and backend.test.ts stayed green for both, and with the first a suspended and a banned person got 200 and the list. The code at the head is right on all 32 routes.",
+        "test": "data/t053-s1a-opus-r1/vitest.config.mjs (suspended-reads-friends, suspended-reads-friend-requests); probe P1 is red with the first of them (check-p1.log) and can be taken over. Recommendation: count over all source files as the 401 scan does, and take over P1. S1b adds a third route that is allowed, so this matters then.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-78",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 24,
+        "title": "The scan for places that answer 401 knows three spellings only",
+        "evidence": "[ordinary mistake] It reads every source file, new ones included, line by line. Of six spellings tried it found `HttpError(401` and missed five: a line break after the bracket, `reply.code(401)`, a named constant, `? 409 : 401`, and a table with another key. `reply.code(401).send(...)` matters most: such a reply passes by the error handler, so it gets no second look either and the app would erase the key. A search of the sources found no such place today, except the webhook listener, where no account signs in.",
+        "test": "data/t053-s1a-opus-r1/barred.probe.test.ts P8. Recommendation: list every line that holds the number 401 outside comments, with the known exceptions by name.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-79",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/errorText.ts",
+        "line": 24,
+        "title": "For the app's half: today's app reads the 403 as a call that cannot be made, and a call it is in goes on until the server ends it",
+        "evidence": "[missing context] By reading, not run. (1) errorText maps `suspended` to \"This call can't be made right now\", so profile, friends and settings show that sentence. The PR text names a general error for one route only. (2) Before, the first 401 closed the session's scope and with it the call and the microphone at once. Now the read of the call gets 403, which an active call ignores, so the phone leaves only when the server's loop has ended the call and the room is closed (about 3 s, README line 127), and during a LiveKit outage not before that. Nobody may be suspended until the app's half is on main (D-491), so nobody meets this now.",
+        "test": "apps/mobile/src/viewmodel/errorText.ts:23-28; CallController.ts:782-795 (reads), session/authController.ts:477-483 (what a 401 did). Recommendation: put both into the brief of the app's half: own words for 403 `suspended`, and on it the app stops its microphone and leaves the room.",
+        "decision": null
+      }
+    ]
+  }
+}

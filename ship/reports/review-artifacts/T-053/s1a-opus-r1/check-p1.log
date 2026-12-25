@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+APPLIED suspended-reads-friends friends.ts
+ ❯ |check_p1| ../../../../data/t053-s1a-opus-r1/barred.probe.test.ts (8 tests | 1 failed | 7 skipped) 19014ms
+   ❯ T-053 S1a probes (8)
+     × P1: every route of the app, with the key of a suspended, a banned and a closed account 18226ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |check_p1| ../../../../data/t053-s1a-opus-r1/barred.probe.test.ts > T-053 S1a probes > P1: every route of the app, with the key of a suspended, a banned and a closed account
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   [
++     "GET",
++     "/v1/friendships",
++     403,
++     [
++       200,
++       "body",
++     ],
++   ],
++   [
++     "GET",
++     "/v1/friendships",
++     403,
++     [
++       200,
++       "body",
++     ],
++   ],
++ ]
+
+ ❯ ../../../../data/t053-s1a-opus-r1/barred.probe.test.ts:97:19
+     95|     }
+     96|     say("P1 routes tried", all.length, "wrong", JSON.stringify(wrong));
+     97|     expect(wrong).toEqual([]);
+       |                   ^
+     98|     for (const line of table.split("\n")) if (/\((GET|POST|PUT|DELETE|…
+     99|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  23:43:45
+   Duration  19.61s (tests 97%, transform 2%, import 1%)
+

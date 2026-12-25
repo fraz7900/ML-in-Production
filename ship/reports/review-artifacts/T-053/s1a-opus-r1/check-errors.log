@@ -1,0 +1,476 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+APPLIED every-error-is-looked-at auth/barred.ts
+ ❯ |check_errors| src/backend.test.ts (86 tests | 22 failed) 62755ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (86)
+     × registers an adult pseudonymous account, hashes the session, and authenticates via headers 43ms
+     × seeds 32 profiles and filters stable discovery pages by catalog, blockers and self 151ms
+     × authenticates discovery cursors against the viewer, filters and position 99ms
+     × validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness 57ms
+     × rejects shared write objects whose body IDs differ from the path 82ms
+     × warms exactly once, keeps individual toggles private and allows friend chat with contact details 42ms
+     × enforces global call settings and only rings the eligible callee with a live window 99ms
+     × mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically 93ms
+     × expires rings on request even with maintenance disabled, and never expires accepted calls 105ms
+     × serializes concurrent rings and rejects every mint after a concurrent block commits 71ms
+     × refuses tokens for old accepted calls and allows the pair to ring again 107ms
+     × persists failed media cleanup and retries it after the block commits 164ms
+     × retries cleanup after a control-plane outage returning 404 184ms
+     × retries cleanup after a control-plane outage returning 502 216ms
+     × fences a held accept CreateRoom and sends it only once 263ms
+     × suppresses ringing when the recipient session lock outlasts the deadline 2174ms
+     × ends the call when a participant-mapping lock wait crosses the mint deadline 1176ms
+     × declines the blocked sender’s pending request and hides the block 53ms
+     × returns the same 404 for removed, suspended and unknown friendships 136ms
+     × returns the same token 404 for real and fake calls without locking their account rows 81ms
+     × rechecks warm-up, consent, suspension and declared adulthood from storage at mint time 31ms
+     × validates reports and retains preserved rows both before and after their retention date 92ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'not_found' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_found",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:281:67
+    279|     expect((await send("POST", "/v1/accounts", undefined, requestBody(…
+    280|     expect((await send("GET", `/v1/me/profile?sessionToken=${account.s…
+    281|     expect((await send("GET", "/v1/me/profile", account)).json()).toEq…
+       |                                                                   ^
+    282|     const updated = await profile(account, [], ["en"]);
+    283|     expect(ProfileCard.parse(updated.json())).toEqual({ accountId: acc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'not_found' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_found",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:448:78
+    446|       interests: expect.arrayContaining(["cricket"]), languages: expec…
+    447|     });
+    448|     expect((await send("GET", `/v1/profiles/${unset.accountId}`, a)).j…
+       |                                                                              ^
+    449|     for (const invalid of [
+    450|       { interests: [], languages: ["en"], accountId: a.accountId },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ src/backend.test.ts:505:33
+    503|       await send("GET", `/v1/discovery?languages=en&cursor=${newOpaque…
+    504|     ]) {
+    505|       expect(result.statusCode).toBe(400);
+       |                                 ^
+    506|       expect(result.json()).toEqual({ error: "invalid_request" });
+    507|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ src/backend.test.ts:518:104
+    516|       { introPromptId: "shared_interest", introInterest: "cricket" },
+    517|       { introPromptId: "new_here", text: "hello" },
+    518|     ]) expect((await send("POST", "/v1/friend-requests", a, { to: b.ac…
+       |                                                                                                        ^
+    519|     expect((await profile(a, ["cricket"], ["en"])).statusCode).toBe(20…
+    520|     const incoming = await send("POST", "/v1/friend-requests", a, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ src/backend.test.ts:561:33
+    559|     ]);
+    560|     for (const result of [requestMismatch, ...results]) {
+    561|       expect(result.statusCode).toBe(400);
+       |                                 ^
+    562|       expect(result.json()).toEqual({ error: "invalid_request" });
+    563|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'not_warmed_up' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_warmed_up",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:608:48
+    606|     const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(…
+    607|     const id = await friends(a, b);
+    608|     expect((await toggle(a, id, true)).json()).toEqual({ error: "not_w…
+       |                                                ^
+    609|     expect((await ring(a, id)).json()).toEqual({ error: "not_warmed_up…
+    610|     expect((await chat(c, id)).statusCode).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'receiving_off' }
+
+- Expected
++ Received
+
+  {
+-   "error": "receiving_off",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:655:40
+    653|     const id = await callEnabled(a, b);
+    654|     await send("PUT", "/v1/me/call-settings", b, { receiveCalls: false…
+    655|     expect((await ring(a, id)).json()).toEqual({ error: "receiving_off…
+       |                                        ^
+    656|     const now = new Date();
+    657|     const min = now.getUTCHours() * 60 + now.getUTCMinutes();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically
+AssertionError: expected 503 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 503
+
+ ❯ src/backend.test.ts:687:35
+    685|       for (const id of [call.id, newOpaqueId("call")]) {
+    686|         const denied = await token(c, id);
+    687|         expect(denied.statusCode).toBe(404);
+       |                                   ^
+    688|         expect(denied.json()).toEqual({ error: "not_found" });
+    689|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'not_accepted' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_accepted",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:751:51
+    749|     const cancelled = await registeredCall(a, id);
+    750|     expect((await action(a, cancelled.id, "cancel")).json()).toMatchOb…
+    751|     expect((await token(b, cancelled.id)).json()).toEqual({ error: "no…
+       |                                                   ^
+    752|     const expired = await registeredCall(a, id);
+    753|     const wait = Date.parse(expired.ringExpiresAt) - Date.now() + 30;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits
+AssertionError: expected [ 201, 503 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   409,
++   503,
+  ]
+
+ ❯ src/backend.test.ts:770:65
+    768|     const id = await callEnabled(a, b);
+    769|     const rings = await Promise.all([ring(a, id), ring(b, id)]);
+    770|     expect(rings.map((response) => response.statusCode).sort()).toEqua…
+       |                                                                 ^
+    771|     const call = Call.parse(rings.find((response) => response.statusCo…
+    772|     const callee = call.callee === a.accountId ? a : b;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again
+AssertionError: expected 503 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 503
+
+ ❯ src/backend.test.ts:797:31
+    795|       accepted_at = accepted_at - interval '3 days' WHERE id = $1`, [c…
+    796|     const denied = await token(a, call.id);
+    797|     expect(denied.statusCode).toBe(403);
+       |                               ^
+    798|     expect(denied.json()).toEqual({ error: "not_accepted" });
+    799|     const next = await registeredCall(a, id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits
+AssertionError: expected 503 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 503
+
+ ❯ src/backend.test.ts:898:52
+    896|     try {
+    897|       expect((await block(a, b)).statusCode).toBe(204);
+    898|       expect((await token(b, call.id)).statusCode).toBe(403);
+       |                                                    ^
+    899|       const { rows } = await db.pool.query("SELECT attempts FROM room_…
+    900|       expect(rows).toEqual([{ attempts: 1 }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502
+AssertionError: expected 503 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 503
+
+ ❯ src/backend.test.ts:962:50
+    960|       fault.mockRestore();
+    961|     }
+    962|     expect((await token(a, call.id)).statusCode).toBe(403);
+       |                                                  ^
+    963|     expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+    964|     await db.pool.query("UPDATE room_cleanup SET retry_at = clock_time…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once
+AssertionError: expected 503 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 503
+
+ ❯ src/backend.test.ts:1574:52
+    1572|       expect(await cleanupRows(call.id)).toBe(0);
+    1573|       expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    1574|       expect((await token(a, call.id)).statusCode).toBe(403);
+       |                                                    ^
+    1575|     } finally {
+    1576|       fault.restore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline
+AssertionError: expected { error: 'internal' } to deeply equal { error: 'ring_expired' }
+
+- Expected
++ Received
+
+  {
+-   "error": "ring_expired",
++   "error": "internal",
+  }
+
+ ❯ src/backend.test.ts:1882:59
+    1880|       // T-029 S3a: the GET above is a projection and writes nothing; …
+    1881|       // and emits call.expired, as the old GET did.
+    1882|       expect((await action(a, call.id, "cancel")).json()).toEqual({ er…
+       |                                                           ^
+    1883|       await expect.poll(() => watcher.events.some((event) => event.typ…
+    1884|       expect(watcher.events.map((event) => event.type)).not.toContain(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline
+AssertionError: expected 503 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 503
+
+ ❯ src/backend.test.ts:1909:35
+    1907|       await lock.release();
+    1908|       const response = await pending;
+    1909|       expect(response.statusCode).toBe(403);
+       |                                   ^
+    1910|       expect(response.json()).toEqual({ error: "not_accepted" });
+    1911|       expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block
+AssertionError: expected 503 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 503
+
+ ❯ src/backend.test.ts:1969:69
+    1967|     const incoming = await requestFriend(a, b);
+    1968|     expect((await block(b, a)).statusCode).toBe(204);
+    1969|     expect((await requestAction(incoming, b, "accept")).statusCode).to…
+       |                                                                     ^
+    1970|     expect((await send("GET", "/v1/friend-requests", a)).json<{ items:…
+    1971|       id: incoming.id, status: "declined",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships
+AssertionError: expected 503 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 503
+
+ ❯ src/backend.test.ts:1987:35
+    1985|     for (const id of [removed, suspended, newOpaqueId("fshp")]) {
+    1986|       const response = await ring(a, id);
+    1987|       expect(response.statusCode).toBe(404);
+       |                                   ^
+    1988|       expect(response.json()).toEqual({ error: "not_found" });
+    1989|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows
+AssertionError: expected [ Array(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
++     503,
+      {
+-       "error": "not_found",
++       "error": "internal",
+      },
+    ],
+    [
+-     404,
++     503,
+      {
+-       "error": "not_found",
++       "error": "internal",
+      },
+    ],
+  ]
+
+ ❯ src/backend.test.ts:2003:81
+    2001|         new Promise<null>((resolve) => setTimeout(() => resolve(null),…
+    2002|       ]);
+    2003|       expect(denied?.map((response) => [response.statusCode, response.…
+       |                                                                                 ^
+    2004|         [404, { error: "not_found" }], [404, { error: "not_found" }],
+    2005|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time
+AssertionError: expected [ 503, { error: 'internal' } ] to deeply equal [ 403, { error: 'not_accepted' } ]
+
+- Expected
++ Received
+
+  [
+-   403,
++   503,
+    {
+-     "error": "not_accepted",
++     "error": "internal",
+    },
+  ]
+
+ ❯ expectRefusedToken src/backend.test.ts:180:52
+    178|     logged.skip();
+    179|     const response = await token(from, id);
+    180|     expect([response.statusCode, response.json()]).toEqual([403, { err…
+       |                                                    ^
+    181|     expect(await logged.refusals()).toEqual([reason]);
+    182|   }
+ ❯ refused src/backend.test.ts:2021:7
+ ❯ src/backend.test.ts:2026:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  |check_errors| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+AssertionError: expected 503 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 503
+
+ ❯ src/backend.test.ts:2057:90
+    2055|     });
+    2056|     const reportText = "he threatened to find me in Karachi";
+    2057|     expect((await report(a, { context: "profile", text: "x".repeat(100…
+       |                                                                                          ^
+    2058|     expect((await report(a, { context: "profile", callId: call.id })).…
+    2059|     expect((await report(c, { context: "call", callId: call.id })).sta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  22 failed | 64 passed (86)
+   Start at  23:44:05
+   Duration  63.54s (tests 99%, transform 1%)
+
