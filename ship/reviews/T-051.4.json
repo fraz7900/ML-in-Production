@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "6094e934b4cef452240807a909c70bc9dbef7093",
+  "base": "0e56bef741dfa472716ecf6e7d9119aa1d7b8e50",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "289c1a12-f326-4d6c-a9b5-819dc6ecb7f0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T09:11:25.150857+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H1c, 0e56bef7..6094e934, delta review: no BLOCKER, no MAJOR, 1 MINOR finding (F-T-051-31, new). F-T-051-1, 2, 3, 11, 12, 21, 22 and 23 are closed. Stop during the start, by reading and by the tests: the early handler ends the process where the signal ended an ordinary process before; each migration and the consent barrier run in a transaction, so Postgres rolls back what was not committed; the advisory lock of the migrations belongs to its transaction; the change from the early to the ordinary handler is one uninterrupted step, so both never run. A start that hangs is ended (silent database, as an ordinary process and as process 1; the process 1 test ran here, it was not skipped). A start that fails by itself still ends with code 1; code 0 comes only when a stop was asked for. Docker: unless-stopped does not look at the code, and on-failure starts again after code 1 and not after a stop that was asked for. /readyz: still one question over the one connection with the same limits; a standby answers 'on' (by reading), a connection set to read-only gives 503 (test). The empty dist: the exact step of build:server run in 6 arranged folders (from the package, its src, -w, --prefix, dist as a link, no dist): only dist goes, a link is removed and its target stays, also a link inside dist. Image rules: 21 rules, each with its own bad path; none of the 5,865 paths of the 92 runtime packages, dist, migrations and shared is refused. e2e-built.ts, by reading and by its stand-in: the first error is thrown on, a failed database drop is only reported and makes the run red; docker kill gets only the random name of this run. Faults: noTimeouts, the missing query limit alone and poolNeverClosed each turn a test red; an early handler that stays after the start leaves all green (F-T-051-31). Green: build and ready tests (11), ready three times more, app tests, test:built (exit 0), typecheck, lint of scripts and services/backend. No docker command that changes anything was run, only a list of the running containers. No full suite.",
+    "previous": {
+      "F-T-051-1": "closed",
+      "F-T-051-2": "closed",
+      "F-T-051-3": "closed",
+      "F-T-051-11": "closed",
+      "F-T-051-12": "closed",
+      "F-T-051-21": "closed",
+      "F-T-051-22": "closed, shown by the stand-in only",
+      "F-T-051-23": "closed"
+    },
+    "findings": [
+      {
+        "id": "F-T-051-31",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/build.test.ts",
+        "line": 107,
+        "title": "No test notices when the early stop handler stays and cuts the ordinary close",
+        "evidence": "[ordinary mistake] The code is right. The early handler ends the process with code 0, the same code as an ordinary close, and the tests look only at the code. Without the line process.off(\"SIGTERM\", endStart) in index.ts, a stop of the running server would end it at once, without app.close(): open requests and running work are cut. build.test.ts and app.test.ts stay green with that fault (16 of 16). By reading, the check in e2e-built.ts would not see it either, because it too asks only for code 0. Before this slice a missing ordinary handler gave [null, SIGTERM] and turned the test red.",
+        "test": "data/t051-h1c-opus-r2/copy.mjs, fault earlyHandlerStays, then build.test.ts and app.test.ts in that copy. Fix: in build.test.ts let something only the ordinary close does be seen, for example a request that is open at the SIGTERM and still gets its answer.",
+        "decision": null
+      }
+    ]
+  }
+}
