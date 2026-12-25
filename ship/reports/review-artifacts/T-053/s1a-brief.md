@@ -1,0 +1,18 @@
+# T-053 S1a: a suspended person keeps the sign-in (server half of F-T-033-207)
+
+Today the server answers 401 to an account that is suspended or banned. The app reads our own 401 as "this key is dead" and erases it, so a suspension of a day costs the person the account for good. From now on such a request gets 403 `suspended`, and 401 only means: this sign-in is over.
+
+**Read:** `services/backend/src/auth/` (session look-up, `authenticate()`, renewal, sign-out, `accept-session.ts` in `calls/`), `src/app.ts` (error handler), `src/http.ts`, `src/delivery.ts` (its two direct calls and the socket's sign-in), every place that answers 401 inside a request (about 19: `friends.ts`, `profiles.ts`, `calls/`, `consent/`, `rooms/`, `safety/`, `talk/`); `packages/shared/src` for the error word `suspended` (it exists; read only); the app's reading of 401 and 403 (`apps/mobile/src/api/client*`, `api/errors.ts`, `session/`; read only); `docs/threat-model.md`; D-407, D-444, D-491 in `ship/decisions.md`; T-048's closing (`auth/replace.ts`).
+
+**Your folder** stays (`t-041-205-review-opus`; files of others in `data/`, among them designs, stay as they are). **Branch:** `agent/T-053-s1a-suspended-keeps-key` from `650adb59` (the last joined trunk). `npm run build:shared` first.
+
+1. **`authenticate()`:** a valid key of a suspended or banned account gets 403 `{ "error": "suspended" }`, nothing else in the body; a wrong, ended or run-out key and a closed account get 401 as today.
+2. **One place for all later checks:** before a 401 leaves for a request that had passed `authenticate()` (also through `accept-session.ts` and `delivery.ts`), the server looks once more: 401 goes out only if the session row is gone or has run out, or the account is closed; suspended or banned: 403; everything else, "active again" and a failed look included: 503. The 19 places themselves are not changed.
+3. **Allowed while suspended or banned:** `POST /v1/session/renew` and `DELETE /v1/session`. Nothing else; the new status route comes with S1b.
+4. **The WebSocket:** refused or closed as today; say in the text what an app sees. A closed socket never erases the key.
+5. Nobody else learns anything new: to other people a suspended account looks as before; the log has a fixed word and no id; the time of the answer does not depend on a reason.
+6. README: what 401 and 403 mean; "no suspension by SQL" until S1 to S3 and the app's half are on main (D-491); going back to a server before this change while somebody is suspended costs that person the account.
+7. **Tests, red first:** for each of the 19 places, found by a scan so that a new one is noticed: stop the request after `authenticate()`, suspend, go on: 403; suspended and lifted in between: 503; the look fails: 503; closed account, ended session: 401. Renewal and sign-out while suspended. An accepted call's session. One deliberate fault for each promise.
+
+CRITICAL (`auth/**`). About 330 lines; past 400 stop with the cut; count BEFORE the last tests. No change in `packages/shared` and in the app; if one is needed, stop and tell me. Checks: the touched files, `auth/**`, the lock scans, typecheck, lint, `check.sh`, `test:e2e` once; the full backend suite once at the end when no other runs (`pgrep -af "maxWorkers=3"`). Commands: no heredoc, no `sed`, no variable in a redirect, short single steps; if dcg blocks a command: stop that step, report code and command, no other way. Text `data/pr-t053-s1a-body.md`. The repository is public: no personal details. An account limit may be near: commit and push every step.
+Open cases: collect while reading, then stop once with options and your recommendation.
