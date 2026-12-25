@@ -1,0 +1,18 @@
+# Review: T-051 H15b (how long a stranger can hold a connection, how soon the server stops), fresh Opus, a delta review of about 145 lines
+
+Yaarian is a friends-first calling app; its server will soon be reachable from outside for a small test. H15 passed with five MINOR points about connections that are held and a close that takes long; this slice closes them. You wrote none of it.
+
+**Read** (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only): `ship/reports/review-artifacts/T-051/h15b-brief.md`; `data/reviews/t051-h15-opus-r1.json` (131 to 135); probes `h15-*.probe.test.ts` with `h15.config.mjs` in `ship/reports/review-artifacts/T-052/e2b-opus-r1/` (use them again); the rubric in `docs/review-protocol.md`; the builder's text `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/pr-t051-h15b-body.md` (claims to be checked).
+**Diff:** `aecfa7a5..af4b4985`. **Your folder** is in my message: `git switch --detach af4b4985`, `npm run build:shared` in `projects/yaarian`. Status of F-T-051-131 to 135; new findings F-T-051-141 to 150.
+
+**Look hardest at**
+1. **The limit of 30 s for a whole request:** who meets it? A slow phone with our largest real bodies (say what they are), a long answer on its way, a request that waits in the server (keys, slots, budgets), many requests on one connection, a WebSocket: is anybody cut who should not be? What does the app get and do (408, a closed connection)?
+2. **The close:** every order of requests under way, idle connections, WebSockets, late upgrades, a body that never ends; how long it takes at most, and that nothing stored is cut in the middle (a registration, a decision in its COMMIT). What stops the process if something still hangs? A supervisor that kills after 10 s: what would be lost? Say what waiting time the operator must give.
+3. **`Expect`:** `100-continue` as before; an unknown one with a body behind it.
+4. **The raw kinds of round 1 again:** is any connection held longer than about 30 s now, by whatever a stranger sends? Say which are left and how long.
+5. The map: entries go; memory of 1,000 idle connections as before H15.
+6. Three or four faults of your own, `--fsModuleCache=false`; prove that each has loaded.
+
+**Checks:** `upgrade.test.ts`, `client-version.test.ts`, events, closing, start and stop, typecheck, lint of the changed files. No full run (clean: 2725). `--maxWorkers=3 --testTimeout=15000 --hookTimeout=30000`; one other agent runs server tests.
+**Commands:** short plain ones, one step each; read with your read tool, not `sed` or `awk`; tools only from `node_modules/.bin`, never `npx`; no heredoc, no backtick, no `xargs`, no variable in a redirect, no `git checkout` of files, no `rm`/`mv`; every probe with a time limit. One test run at a time. If dcg blocks a command: stop that step, report code and command, do not reach the same thing in another way; nobody uses `dcg allow-once`. Scratch only in `data/t051-h15b-opus-r1/` at the ROOT of your folder, without links; give tools an output path inside it; leave it until I write that my copy is made. Databases and schemas that you make are dropped by you, by full name. No tracked file is changed; no fetch, install, container, push or pull request. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public: no personal details in result files.
+A BLOCKER or MAJOR needs a saved reproduction. Result file `data/t051-h15b-opus-r1.json` in the form of `data/reviews/t051-h15-opus-r1.json`. No read-back: start, and finish with the verdict, the status of the old points, new findings in one line each, your answers in short, what you did not verify.
