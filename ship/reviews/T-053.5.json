@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "e68091c550ff444363fb114c3cf962ecff948917",
+  "base": "7f0efd174019c8dd0bea1f30e035c1b7b4f099f1",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "edbec014-60f9-4104-86b4-21170d9040e2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T05:17:04.492840+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S9d (7f0efd17..e68091c5), round 2, delta only, run at e68091c5. 61, 62, 63, 64, 65, 96, 97 and 98 are fixed. No BLOCKER, no MAJOR, 4 new MINOR (106 to 109). 52 suites of the form, safety, the call layer, SignedInApp and practice screens pass (545 tests); typecheck and lint of the app are clean. 21 faults: the 8 that stayed green last time are all caught now; of 13 new ones 6 are caught, 7 not (109). Not verified: no phone, emulator, real keyboard or screen reader; no full app run; that the first commit's tests were red there was not run again.",
+    "findings": [
+      {
+        "id": "F-T-053-96",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useCallArrival.ts",
+        "line": 31,
+        "title": "A friend rings while somebody types in a request's report panel: the keyboard stays over the call's buttons",
+        "evidence": "The call layer itself closes the keyboard when the screen comes. Seen with React's own effects and the real call runtime: from a chat and from the card's panel, once each. Also seen: a ring after a timed-out ring, and after an outgoing call that never got an id. Not closed without a call, nor when the call on screen moves on.",
+        "test": "data/t053-s9d-opus-r2/real.test.ts; s9d.test.ts, '1: the keyboard'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-97",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 21,
+        "title": "The call's buttons now come where people type and where the tabs are, with no guard",
+        "evidence": "All four buttons take no tap for 500 ms after the screen or a new state came, for friends' and practice calls alike. A side effect: F-T-053-106.",
+        "test": "reportWordsCall.test.ts, (97)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 238,
+        "title": "The box now remembers the words of every sent report until sign-out",
+        "evidence": "After a report was sent, the box's lists and maps hold none of its words, also after a late arrival during Try again. By reading, neither the panel nor the API client keeps them. Not sent but closed on a call: F-T-053-107.",
+        "test": "reportWordsCall.test.ts, (61, 65); data/t053-s9d-opus-r2/s9d.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 308,
+        "title": "After the thanks the form can say again that the report failed",
+        "evidence": "Fixed for the form and for the box's Try again. A changed report, and the same words sent again on purpose later, still say their own failure: none is lost.",
+        "test": "reportWordsCall.test.ts, (62); data/t053-s9d-opus-r2/s9d.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 87,
+        "title": "The first row of the Close table is not true when the form was shut before the call ended",
+        "evidence": "The place is the call's id. The one case left, an outgoing call without an id, is named in the text: the words stay in that person's form only, and in no notice.",
+        "test": "reportWordsCall.test.ts, (63, 65); data/t053-s9d-opus-r2/s9d.test.ts, '4'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 13,
+        "title": "The written rule of the box no longer matches what it does",
+        "evidence": "Both texts now name the two cases.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsCall.test.ts",
+        "line": 115,
+        "title": "Two faults that bring finding 41 back turn no test red, and four others",
+        "evidence": "All six are caught now, each by one new test.",
+        "test": "data/t053-s9d-opus-r2/faults.js, faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsCall.test.ts",
+        "line": 251,
+        "title": "Two parts of the one call layout can go without a test noticing",
+        "evidence": "Both are caught now.",
+        "test": "data/t053-s9d-opus-r2/faults.js, faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/useCallArrival.ts",
+        "line": 29,
+        "title": "The half second also starts when the button does not change: End call is dead as the microphone opens",
+        "evidence": "[missing context] It starts at every new phase. From joining to active the button is 'End call' before and after, and the microphone starts with active: a real End call in that half second does nothing and nothing says so. The same for 'Cancel' from calling to ringing. Phases that follow each other quickly add up: accept, joining, active can keep the way out dead for up to 1.5 s. MINOR because it follows the words of the decision ('a new state of it') and a second tap works; not reachable while accepting, starting and practice calls are off. Fix: start it only when the screen comes or its buttons change. Before Accept is switched on.",
+        "test": "data/t053-s9d-opus-r2/s9d.test.ts, 'End call stands unchanged from joining to active' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 263,
+        "title": "Close on an ended call leaves the words of a failed report in memory",
+        "evidence": "[ordinary mistake] A report from the call's own form fails, the person taps Close on the ended call: the words leave the form and the box, but 'written' and 'refused' hold the whole text until sign-out. The slice's text says that this goes when a report is sent, dropped or closed; `read` does not call `unmark`, `dismiss` does. Not the decided case (sent), and memory only: nothing shows, stores, logs or sends it. Fix: unmark in `read` what it drops and the box does not hold.",
+        "test": "data/t053-s9d-opus-r2/s9d.test.ts, 'then Close on the ended call' (red, two cases)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 344,
+        "title": "A report closed during Try again loses its order and is not called an earlier version",
+        "evidence": "[missing context] Try again is under way, the person taps Close, it fails and comes back to the box; then a changed report is sent. The box says 'Your report may not have been sent' although the newer one was, instead of 'An earlier version': Close now takes the mark in 'written' away, and the return does not set it again. By reading, S9c kept the mark. Rare, nothing is lost. Fix: set the mark again in `keep`, or unmark only when nothing of it is on its way.",
+        "test": "data/t053-s9d-opus-r2/s9d.test.ts, 'closed in the box while Try again is under way' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsCall.test.ts",
+        "line": 261,
+        "title": "Seven faults in the new code turn no test red, one of which would lose a report",
+        "evidence": "[ordinary mistake] Tests only; the code is right. First: arrivedAnyReport (any late arrival counts for every report on its way: a changed report that then fails gets thanks and is gone). Also dismissAtId (the keyboard closes when an outgoing call gets its id), notAtMount (nothing happens when the layer is built during a call), retryNoAttempt (62 again through the box's Try again), and three that only leave words in memory longer: retryNotSettled, flyingStays (hardly visible, the answer removes it), signOutFlying. Fix: at least the first; the probe for it can be taken over.",
+        "test": "data/t053-s9d-opus-r2/faults.js, faults.log; s9d.test.ts, 'an older version arrives late while the changed one is on its way'",
+        "decision": null
+      }
+    ]
+  }
+}
