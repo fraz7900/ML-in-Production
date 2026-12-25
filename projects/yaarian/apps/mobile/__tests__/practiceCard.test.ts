@@ -46,9 +46,11 @@ function world(first: AnswerSnapshot = CARD) {
   const onReport = jest.fn();
   const spoken: string[] = [];
   let last: string | null = null;
-  const useSpoken = (text: string | null) => {
-    if (text !== last && text !== null) spoken.push(text);
-    last = text;
+  // What P7a's helper does: a new number is said, also with the same words as before.
+  const useSpoken = (text: string | null, number?: number) => {
+    const now = number === undefined ? text : String(number);
+    if (now !== last && text !== null) spoken.push(text);
+    last = now;
   };
   const mount = mountShimmed(PracticeCard, { door, onReport, setTimer: clock.setTimer, useSpoken });
   const tree = () => elements(mount.render());
@@ -155,6 +157,73 @@ describe("taps", () => {
     const t = world();
     t.mount.unmount();
     expect([t.listening(), t.clock.pendingTimers()]).toEqual([false, 0]);
+  });
+});
+
+describe("nothing moves the answers under a finger", () => {
+  const order = ["Report or block", "Yes, start the call", "Not now"];
+
+  it("F-T-041-2479: the count of the others stands below the answers, and its line is there also without others", () => {
+    const t = world();
+    const scroll = () => elements(t.tree().find(({ props }) => "contentContainerStyle" in props)!.props.children);
+    const before = scroll().length;
+    expect(t.texts()).toEqual(expect.arrayContaining([" "]));
+    t.show({ ...CARD, more: 1 });
+    expect(t.texts().slice(2)).toEqual([...order, "1 more request"]);
+    expect(scroll()).toHaveLength(before);
+  });
+
+  it.each([
+    ["the sentence that no yes is possible comes", { ...CARD, inCall: true }],
+    ["the title gets another name", { ...CARD, name: "a_much_longer_name_than_before" }],
+  ])("F-T-041-2479: counts the second anew when %s", (_, next) => {
+    const t = world();
+    t.clock.advance(1_000);
+    t.show(next);
+    t.tap("Not now");
+    expect(t.door.notNow).not.toHaveBeenCalled();
+    t.clock.advance(1_000);
+    t.tap("Not now");
+    expect(t.door.notNow).toHaveBeenCalledWith(A.id);
+  });
+
+  it("F-T-041-2481: every card and every text has buttons of its own, so a press stays on the card it began on", () => {
+    const t = world();
+    const key = () => (t.mount.render() as { key: string | null }).key;
+    const first = key();
+    t.show({ ...CARD, card: B });
+    const second = key();
+    t.show({ ...IDLE, answering: B.id, name: "chai_lover", text: "setup_failed" });
+    expect(new Set([first, second, key(), null]).size).toBe(4);
+  });
+});
+
+describe("what is said aloud", () => {
+  const connecting = (id: string): AnswerSnapshot => ({ ...IDLE, answering: id, name: "chai_lover", connecting: true });
+
+  it("F-T-041-2480: Connecting again for the next request of the same person", () => {
+    const t = world();
+    t.show(connecting(A.id));
+    t.show(IDLE);
+    t.show({ ...CARD, card: B });
+    t.show(connecting(B.id));
+    expect(t.spoken.filter((text) => text === "Connecting to chai_lover…")).toHaveLength(2);
+  });
+
+  it("F-T-041-2480: why no yes is possible, once, on the card that comes back and on the card that is up", () => {
+    const reason = "You can't accept while you are in another call.";
+    const t = world();
+    t.show(connecting(A.id));
+    t.show({ ...CARD, inCall: true });
+    t.show(CARD);
+    t.show({ ...CARD, inCall: true });
+    expect(t.spoken.filter((text) => text.includes(reason))).toEqual([reason]);
+  });
+
+  it("F-T-041-2480: the next card with the same words", () => {
+    const t = world({ ...CARD, name: null });
+    t.show({ ...CARD, name: null, card: B });
+    expect(t.spoken).toEqual(["Someone asks for a practice call.", "Someone asks for a practice call."]);
   });
 });
 

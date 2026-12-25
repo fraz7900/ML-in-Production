@@ -324,6 +324,40 @@ describe("sign-out", () => {
     expect([t.of("end").length, settled]).toEqual([2, true]);
   });
 
+  /** A yes taken and cancelled at once, and no End ever gets an answer: three tries, then it is given up. */
+  async function givenUp() {
+    const t = world();
+    await t.tapped();
+    t.runtime.cancel();
+    await t.answer("accept", MINE);
+    for (const pause of [1_000, 2_000, 0]) {
+      t.of("end").at(-1)!.answer.reject(new ApiError("network", 0));
+      await settle();
+      await elapse(t.clock, pause);
+    }
+    expect(t.of("end")).toHaveLength(3);
+    return t;
+  }
+
+  it.each([["younger", 0, 1], ["older", 30_000, 0]])(
+    "F-T-041-2461: an End given up, %s than the server's 30 s, goes out at sign-out that often", async (_, wait, more) => {
+      const t = await givenUp();
+      await elapse(t.clock, wait);
+      void t.runtime.finish();
+      await settle();
+      expect(t.of("end")).toHaveLength(3 + more);
+      t.of("end").at(-1)!.answer.reject(new ApiError("network", 0));
+      await settle();
+      expect(t.of("end")).toHaveLength(3 + more);
+    });
+
+  it("F-T-041-2461: a call that the server has reported as ended is not ended again", async () => {
+    const t = await givenUp();
+    await t.publish({ type: "call.ended", callId: CALL });
+    await t.runtime.finish();
+    expect(t.of("end")).toHaveLength(3);
+  });
+
   it("F-T-041-2403: a screen that throws stops neither the Block nor the End", async () => {
     const t = world();
     await t.tapped();
