@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e79eaed1879249bad57ab44093d3c08b31ad12b3",
+  "base": "7c7fb6df4a4b54d3bc5dd03b2a5cbe85fe5b627a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6382322b-bd08-4568-b2f8-4e6903801fce"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts"
+  ],
+  "written_at": "2026-12-25T20:05:28.479684+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2c, 7c7fb6df..e79eaed1: no BLOCKER, no MAJOR, 4 MINOR (F-T-052-96 to 99). F-T-052-81 to 85 are fixed. Under transact and transactWithin a key is good while the operation runs and is refused, with no statement sent, after a commit, a plain error, an error that commits, a statement error, an error in COMMIT and a killed connection; also on a second BEGIN, on the next transaction of the same connection, beside another transaction and after a retry. No good key was refused. For all callers of transact and transactWithin one marking of about 0.3 microseconds is added and nothing else: a replacement in 18 situations (a 19th, two at once, by its end state only) sends the same statements in the same order with the same answers and rows, old against new; the one lock list that differed in the first run also differs between two runs of the old code, and in the second run old and new were the same. The budget mark is on the client object of the one transaction, a wrapper inherits it, the raw connection never has it. The words for 83 are right. 12 faults of mine loaded (APPLIED lines): 11 turn close-account.test.ts red, one stays green (96). Tests: auth, staff, lock scans, budget, delivery and database, 51 files: 975 passed, 3 skipped, 1 failed in test-db.test.ts. That file is not in the diff: alone it failed once more in another test (a timeout), then passed 8 of 8 with the old and with the new code in 31 and 32 s, so I put it down to load on the shared machine. Backend typecheck and lint of the changed files are clean. No full backend run.",
+    "previous": {
+      "F-T-052-81": "fixed (A2 to A6 of the old probe are refused; what is left is 97)",
+      "F-T-052-82": "fixed (literal, spread, clone, Object.create and Proxy are refused at run time; the scan names the angle form, the line break and the renamed import; what is left is 98)",
+      "F-T-052-83": "fixed, by words; probe C still shows the lost sign-ins when a caller commits, as the header says",
+      "F-T-052-84": "fixed (a wrapper round a budgeted client is refused for 'wait')",
+      "F-T-052-85": "fixed (both late checks now turn the two tests red: 4 and 2 failures)"
+    },
+    "findings": [
+      {
+        "id": "F-T-052-96",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 364,
+        "title": "No test ends a transaction by an error and asks the key afterwards",
+        "evidence": "[ordinary mistake] The brief wants a key refused after COMMIT or ROLLBACK. The code does it, but the fault 'end-noted-only-on-success' (the finally in whileRunning replaced, so that a transaction that ended by an error keeps its mark) was loaded and all 50 tests stay green. Fix: a third and fourth row in this it.each, whose operation throws.",
+        "test": "data/t052-e2c-opus-r1/vitest.config.mjs (fault-end-noted-only-on-success), faults.log; ends.probe.test.ts covers seven ends for both functions",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-97",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 61,
+        "title": "A closing that nobody awaits begins with a good key and goes on after COMMIT",
+        "evidence": "[ordinary mistake] The key is asked once, on entry. When a caller forgets the await, the transaction commits while the closing is still running, and its later statements go to the connection after it was given back: the probe ends with the account closed and its sign-ins gone, outside the transaction and without the key. This was so before E2c and holds for every function that takes a client; the lint has no rule for promises that are not awaited. No caller does it today. Proposal, for a slice of its own: the clients of transact and transactWithin refuse query() once their operation has ended (both end the transaction by another way), or the lint rule no-floating-promises for the backend.",
+        "test": "data/t052-e2c-opus-r1/ends.probe.test.ts ('a closing that nobody awaits'), ends-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 236,
+        "title": "The comment promises more than keyHolds does: a real key gives away its class",
+        "evidence": "[ordinary mistake] 'keyHolds refuses an object made any other way, however it was cast.' An object made with the constructor of a real key, Reflect.construct(key.constructor, [otherId, db]), passes. It takes intent, so nothing needs to be stopped today, but the sentence is not true as it stands. Fix: say 'but for one made with the class of a real key', or let lockAccountForStatus enter each key in a WeakSet that keyHolds asks, as the brief suggested. The line is also about 180 characters long.",
+        "test": "data/t052-e2c-opus-r1/ends.probe.test.ts ('objects that are no key'), ends-results.txt, 'same class called again'",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-99",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 73,
+        "title": "A copy of a client's properties keeps the running mark for ever and loses the budget mark",
+        "evidence": "[ordinary mistake] Object.create(client) inherits both marks rightly. Object.assign(Object.create(raw), db, { query }) does not: the running mark is an ordinary property and is copied as true, so a key taken on the copy is still good after the end; the budget mark cannot be listed and is not copied, so 'wait' would be accepted under a budget. No server code copies a client this way; it builds clients with Object.assign in one place, from the raw one, which is right. Fix, if wanted: define the running mark as a property that is not listed and holds one shared object { running }, which is set to false at the end.",
+        "test": "data/t052-e2c-opus-r1/ends.probe.test.ts ('wrappers'), ends-results.txt, 'copy after true'",
+        "decision": null
+      }
+    ]
+  }
+}

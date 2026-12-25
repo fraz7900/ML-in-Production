@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "422b29834215af9fa13034ffe77b54244551956e",
+  "base": "a3d5e412ecbda4054331e2b363bfbc2631c17ed9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6382322b-bd08-4568-b2f8-4e6903801fce"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T20:05:28.543437+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H1e, a3d5e412..422b2983: no BLOCKER, no MAJOR, 4 MINOR (F-T-051-171 to 174). F-T-051-153 and 154 are fixed; 151 and 152 no longer concern the image and stay open only for somebody who starts the unused script by hand (D-508). The prune, tried with the image's own npm 11.21.3, without network, in memory, from the 119 package folders that the lockfile gives for the Dockerfile's npm ci: it removes 27 packages, and the 114 package.json paths and all 5213 files below node_modules are the same, byte for byte, as in the image. A second run changes nothing. It is bound to the lockfile: with a runtime package missing or in another version it asks the registry for exactly the locked file, and stops with an error when it cannot have it. It runs offline only when npm ci left everything whole, which it does. `rm -r apps` has to come first, as it does: with the folder there, prune wants to install the app's packages. npm is fixed by the digest of the base image; another npm would come only with another digest, and check:image names packages too many or missing. check:image passes and reads the image's real list; the packages per lockfile are 92, by my own script too. Compared with H1d the image has only two empty folders more (@types, @jridgewell) and 8134 bytes. Run once, read-only, no capabilities, no new privileges, 512 MB: healthz and readyz 200, registration 201, idle stop exit 0 in 0.1 s. End to end against the image: 24 PASS lines, exit 0. build.test.ts and ready.test.ts 12 of 12; typecheck of scripts and lint of check-image.ts clean. jsdom and parse5 are development packages in the lockfile and are not in the image; the advisories themselves were not looked up.",
+    "previous": {
+      "F-T-051-151": "open for the script alone, which nothing starts any more; its removal waits for the user (D-508)",
+      "F-T-051-152": "open for the script alone, as 151",
+      "F-T-051-153": "fixed",
+      "F-T-051-154": "fixed (one too many and one missing are named, also nested, scoped and in the workspace folders)"
+    },
+    "findings": [
+      {
+        "id": "F-T-051-171",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 27,
+        "title": "Optional packages for other platforms would be called missing",
+        "evidence": "[missing context] runtimePackages keeps every optional dependency that the lockfile has and does not look at os, cpu or libc. No runtime package has any today. The first one with native parts lists them for all platforms, npm installs the one that fits, and the check is red for the others: in a changed copy of the lockfile, darwin-arm64 and win32-x64 are named as missing in a right image. It fails loudly, so nothing wrong gets through. Fix: do not call a package missing when its lockfile entry is optional and its os, cpu or libc is not the image's.",
+        "test": "data/t052-e2c-opus-r1/image-lists.mjs, image-lists.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-172",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 39,
+        "title": "The check compares folder names, not versions, and looks in three places only",
+        "evidence": "[missing context] Green in changed copies: another version of pg in the lockfile than in the image; the folder of fastify there but empty; packages below /app/apps/mobile/node_modules; node_modules/.bin/tsx, which the old rules refused. A new build cannot have the wrong version, because npm ci and prune are bound to the lockfile. But an image that was built before a security update of a package passes the check of today's lockfile. Fix: read name and version from each package.json in the image and compare them with the lockfile, and refuse /app/apps and node_modules/.bin.",
+        "test": "data/t052-e2c-opus-r1/image-lists.mjs, image-lists.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-173",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 77,
+        "title": "Four parts of the comparison can be taken out and its own list stays green",
+        "evidence": "[ordinary mistake] Of nine faults in copies, five turn the made-up list red. Four do not: needed peers forgotten, optional dependencies forgotten, packages/shared not walked, and the workspace folders not read from the image. With the real image only the second is noticed (pg-cloudflare is then one too many). Fix: give the made-up lockfile a needed peer, an optional dependency, a dependency of shared alone, and one extra path below services/backend/node_modules.",
+        "test": "data/t052-e2c-opus-r1/check-faults.mjs, check-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-174",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 37,
+        "title": "The README still describes the check as it was before",
+        "evidence": "[ordinary mistake] It says that check:image fails for a .env, .git, tsx, or a test file or helper of our own. It does not say that the packages are compared with package-lock.json, so somebody who meets 'the packages in the image are not the runtime packages of the lockfile' finds no word about it. Fix: replace 'tsx' by 'a package too many or one missing against package-lock.json'.",
+        "test": "reading",
+        "decision": null
+      }
+    ]
+  }
+}
