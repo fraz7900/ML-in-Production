@@ -195,7 +195,10 @@ describe("T-041 S4e: what the app says when the other person is not in the call"
   test("the status line is a live region, so a change is read out", () => {
     const model = { gen: 1, callId: null, peerId: null, title: "Sana", status: GONE, note: null, actions: [], showSafety: false };
     const tree = CallOverlay({ model, onAction: () => undefined, safety: null });
-    const children = (tree.props as { children: { props?: { children?: unknown; accessibilityLiveRegion?: string } }[] }).children;
+    // Since T-053 S9c the line is in the part of the screen that scrolls, two views further down.
+    type Node = { props?: { children?: unknown; accessibilityLiveRegion?: string } };
+    const below = (node: Node) => [node.props?.children].flat() as Node[];
+    const children = below(below(below(tree as Node)[0]!)[0]!);
     expect(children.find((child) => child?.props?.children === GONE)?.props?.accessibilityLiveRegion).toBe("polite");
   });
 });

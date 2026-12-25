@@ -1,6 +1,6 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Platform, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, Platform, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
@@ -82,7 +82,6 @@ export function SafetyPanel({
   outbox = null,
   blockFailureSeen,
   blockReady,
-  scrolls = false,
   place,
 }: {
   api: ApiClient;
@@ -102,8 +101,6 @@ export function SafetyPanel({
   blockFailureSeen?: () => boolean;
   /** While this says no, "Block" does nothing: a panel that came under the finger. */
   blockReady?: () => boolean;
-  /** Where the screen around it does not scroll (a friend's call). */
-  scrolls?: boolean;
   /** Given where a "Close" around the panel gives words up: only those typed or shown here (F-T-053-41). */
   place?: string;
 }) {
@@ -253,8 +250,8 @@ export function SafetyPanel({
     return run({ kind: "report", report }, () => api.report(report), REPORT_THANKS_TEXT, close).finally(() => outbox?.reportUnderWay(false));
   };
 
-  const body = (
-    <>
+  return (
+    <View style={{ gap: 8 }}>
       <Row>
         <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />
         <Button
@@ -289,13 +286,6 @@ export function SafetyPanel({
       ) : null}
       <Notice text={lines.block.text} live />
       <Notice text={lines.report.text} live />
-    </>
-  );
-  return scrolls ? (
-    <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
-      {body}
-    </ScrollView>
-  ) : (
-    <View style={{ gap: 8 }}>{body}</View>
+    </View>
   );
 }

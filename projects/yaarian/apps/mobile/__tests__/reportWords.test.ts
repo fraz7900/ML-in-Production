@@ -1,7 +1,7 @@
 // T-053 S9: a person can say in words what happened when they report somebody.
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
-import { AccessibilityInfo, BackHandler, KeyboardAvoidingView, ScrollView, TextInput } from "react-native";
+import { AccessibilityInfo, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, TextInput } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
 import { ApiClient } from "../src/api/client";
@@ -9,6 +9,7 @@ import { ApiError } from "../src/api/errors";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
+import { Underneath } from "../src/ui/Underneath";
 import { CallLayer } from "../src/ui/CallLayer";
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { Screen } from "../src/ui/kit";
@@ -40,8 +41,9 @@ interface Props {
   children?: unknown;
   label?: string;
   behavior?: string;
-  scrolls?: boolean;
   place?: string;
+  style?: unknown;
+  keyboardShouldPersistTaps?: string;
   value?: string;
   maxLength?: number;
   multiline?: boolean;
@@ -68,10 +70,8 @@ function world() {
   const api = { report, block: jest.fn() };
   const outbox = new SafetyOutbox(api as never, new EventBus());
   /** A form: every mount is a screen that has just come. */
-  const form = (scrolls = false) => {
-    const mount = mountShimmed(SafetyPanel, {
-      api: api as never, target: { accountId: FRIEND, context: "profile" as const }, onBlocked: jest.fn(), outbox, scrolls,
-    });
+  const form = () => {
+    const mount = mountShimmed(SafetyPanel, { api: api as never, target: { accountId: FRIEND, context: "profile" as const }, onBlocked: jest.fn(), outbox });
     const tree = () => elements(mount.render());
     const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
     const field = () => tree().find(({ type }) => type === TextInput);
@@ -273,12 +273,11 @@ describe("on a call's screen", () => {
     return { render, outbox, peer };
   }
 
-  it("the words are gone at Close, and the panel scrolls a friend's call", () => {
+  it("the words are gone at Close", () => {
     const t = ended();
     const shown = t.render();
     t.outbox.setDraft(t.peer, WORDS);
     t.outbox.draftShownAt(t.peer, shown.safety.props.place!);
-    expect(shown.safety.props.scrolls).toBe(true);
     shown.onAction("dismiss");
     expect(t.outbox.draft(t.peer)).toBe("");
   });
@@ -300,10 +299,28 @@ describe("the keyboard does not lie over Send report", () => {
     expect(avoids(elements(CallOverlay({ model: practice, onAction: () => undefined, safety: null })))).toHaveLength(1);
   });
 
-  it("the panel scrolls where its screen does not, and only there", () => {
-    const t = world();
-    const scrollers = (scrolls: boolean) => t.form(scrolls).tree().filter(({ type }) => type === ScrollView).length;
-    expect([scrollers(true), scrollers(false)]).toEqual([1, 0]);
+  it("a call's screen keeps its room around it, and its buttons stay below what scrolls, also with the keyboard up", () => {
+    const actions = [{ key: "decline", label: "Decline", kind: "danger" }];
+    const tree = elements(CallOverlay({ model: { ...(model as object), actions } as never, onAction: () => undefined, safety: null }));
+    // The keyboard's view sets its own lower padding: the room of 24 has to be outside it (F-T-053-42).
+    expect([tree[0]!.type, StyleSheet.flatten(tree[0]!.props.style as never)]).toEqual(["SafeAreaView", expect.objectContaining({ padding: 24 })]);
+    // It fills the screen, so that the buttons lie at the lower edge and what is above them takes the rest.
+    expect(StyleSheet.flatten(avoids(tree)[0]!.props.style as never)).toMatchObject({ flex: 1 });
+    const [scroll, buttons] = React.Children.toArray(avoids(tree)[0]!.props.children as React.ReactNode) as React.ReactElement<Props>[];
+    expect([scroll!.type, scroll!.props.keyboardShouldPersistTaps]).toEqual([ScrollView, "handled"]);
+    expect(elements(scroll!.props.children).filter(({ props }) => props.label === "Decline")).toHaveLength(0);
+    expect(elements(buttons).some(({ props }) => props.label === "Decline")).toBe(true);
+  });
+
+  it("an open keyboard closes when a call's screen comes", () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
+    const under = (overlay: boolean) => {
+      const calls = { subscribe: () => () => undefined, snapshot: () => ({ overlay }) };
+      dismiss.mockClear();
+      mountShimmed(Underneath, { calls: calls as never, children: "app" }).render();
+      return dismiss.mock.calls.length;
+    };
+    expect([under(false), under(true)]).toEqual([0, 1]);
   });
 });
 

@@ -82,8 +82,6 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         name={peerHandle}
         outbox={outbox}
         blockFailureSeen={alwaysSeen}
-        // A friend's call screen does not scroll as a whole, so the panel does: the keyboard hides none of it.
-        scrolls={model.time === undefined}
         place={callPlace(model.gen)}
       />
     ) : null;

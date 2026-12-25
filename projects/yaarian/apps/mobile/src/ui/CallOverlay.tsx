@@ -23,44 +23,29 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
       ))}
     </Row>
   );
-  // A practice call's screen scrolls, and its button stays in sight at the largest type (T-041 S7 P11).
-  if (model.time !== undefined) {
-    return (
-      // The button lies at the lower edge: clear of the system's bar there (F-T-041-2592).
-      <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={styles.overlay}>
-        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-          <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
-            <Text accessibilityRole="header" style={styles.title}>
-              {model.title}
-            </Text>
-            <Text accessibilityLiveRegion="polite" style={styles.status}>
-              {model.status}
-            </Text>
-            <Notice text={model.time} live />
-            <Notice text={model.note} />
-            {safety}
-            {notices}
-          </ScrollView>
-          {actions}
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    );
-  }
+  // One layout for every call: everything above the buttons scrolls, so that they stay in sight at the largest type
+  // (T-041 S7 P11) and above the keyboard, and the report form has the room that is left (F-T-053-45).
   return (
-    // The keyboard takes room from the screen; `safety` brings its own scrolling (T-053 S9).
-    <KeyboardAvoidingView behavior="padding" accessibilityViewIsModal style={styles.overlay}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {model.title}
-      </Text>
-      {/* Android reads a change of the text out by this; on iOS `CallLayer` announces it (`useSpoken`). */}
-      <Text accessibilityLiveRegion="polite" style={styles.status}>
-        {model.status}
-      </Text>
-      <Notice text={model.note} />
-      {actions}
-      {safety}
-      {notices}
-    </KeyboardAvoidingView>
+    // The buttons lie at the lower edge: clear of the system's bar there (F-T-041-2592). The room around the screen is
+    // on this view, because the one that makes way for the keyboard sets its own lower padding (F-T-053-42).
+    <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
+          <Text accessibilityRole="header" style={styles.title}>
+            {model.title}
+          </Text>
+          {/* Android reads a change of the text out by this; on iOS `CallLayer` announces it (`useSpoken`). */}
+          <Text accessibilityLiveRegion="polite" style={styles.status}>
+            {model.status}
+          </Text>
+          {model.time === undefined ? null : <Notice text={model.time} live />}
+          <Notice text={model.note} />
+          {safety}
+          {notices}
+        </ScrollView>
+        {actions}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

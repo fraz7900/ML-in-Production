@@ -5,7 +5,7 @@
  */
 import type { AccountId, CallId, MessageId } from "@yaarian/shared";
 import * as React from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
@@ -398,12 +398,14 @@ describe("541 a block on a call", () => {
     expect(held(t.outbox)).toEqual([[SAM, "Sam", ["report"]]]);
   });
 
-  test("the box is drawn inside the call's screen, after its buttons, and alone when there is no call", () => {
+  // Since T-053 S9c the buttons stand below the part that scrolls, and the box is the last thing in that part.
+  test("the box is drawn inside the call's screen, last in the part that scrolls, and alone when there is no call", () => {
     const t = call();
     expect(t.render().props.notices).toBe("the box");
-    const tree = CallOverlay({ model: t.render().props.model as never, onAction: () => undefined, safety: "safety", notices: "the box" }) as React.ReactElement<{ children: unknown[] }>;
-    const children = tree.props.children;
-    expect(children.indexOf("the box")).toBeGreaterThan(children.findIndex((child) => React.isValidElement(child) && child.type === Row));
+    const tree = CallOverlay({ model: t.render().props.model as never, onAction: () => undefined, safety: "safety", notices: "the box" });
+    const [scroll, after] = find(tree, (element) => element.type === KeyboardAvoidingView)[0]!.props.children as React.ReactElement<{ children: unknown[] }>[];
+    const children = scroll!.props.children;
+    expect([scroll!.type, after!.type]).toEqual([ScrollView, Row]); // the box pushes no button of the call away
     expect(children.indexOf("the box")).toBeGreaterThan(children.indexOf("safety")); // it pushes "Send report" nowhere
     t.runtime.controller.hangUp(t.runtime.controller.snapshot().gen, t.runtime.controller.snapshot().callId);
     t.dismiss();
