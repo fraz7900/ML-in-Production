@@ -276,17 +276,19 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   });
 
   // F-T-052-65: five promises.
-  it("ends a ring that ran out during the wait as expired", async () => {
-    const of = await busy();
-    await suite.pool.query("UPDATE calls SET ring_expires_at = clock_timestamp() + interval '1 second' WHERE id = $1", [of.call]);
-    const release = await holdCall(of.call);
-    const closing = closed(of.id, waiting);
+  // A practice call, whose planned end passes during the wait. (A ring is checked against the clock a second time.)
+  it("judges a call by the time after its row is held: its planned end ran out, so this is no hang-up", async () => {
+    const { callId, caller } = await people.practiceCall().then((made) => ({ callId: made.id, caller: made.caller }));
+    await suite.pool.query("UPDATE calls SET planned_end_at = clock_timestamp() + interval '1 second' WHERE id = $1", [callId]);
+    const release = await holdCall(callId);
+    const closing = closed(caller.accountId, waiting);
     await vi.waitFor(async () => expect((await suite.pool.query(
-      "SELECT 1 FROM calls WHERE id = $1 AND ring_expires_at < clock_timestamp()", [of.call])).rowCount).toBe(1),
+      "SELECT 1 FROM calls WHERE id = $1 AND planned_end_at < clock_timestamp()", [callId])).rowCount).toBe(1),
     { timeout: 3_000 });
     await release();
     await closing;
-    expect((await states(of)).call).toBe("expired");
+    expect((await suite.pool.query("SELECT state, end_kind FROM calls WHERE id = $1", [callId])).rows[0])
+      .toEqual({ state: "ended", end_kind: "time_up" });
   });
 
   it("ends no request or call when no row matches", async () => {
