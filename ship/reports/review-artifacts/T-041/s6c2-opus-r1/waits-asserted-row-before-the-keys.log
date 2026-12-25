@@ -1,0 +1,117 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 5 failed) 31269ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a block by the asker, both ways round 511ms
+     × a yes beside a block by the person asked, both ways round 526ms
+     × a yes beside a closing of the asker, both ways round 631ms
+     × a yes beside a closing of the person asked, both ways round 682ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 1597ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 25 passed (30)
+   Start at  18:53:23
+   Duration  32.34s (tests 97%, transform 2%, import 1%)
+
+APPLIED waits-asserted-row-before-the-keys talk/accept-beside.test.ts
+APPLIED waits-asserted-row-before-the-keys talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'advisory' ], …(1) }
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "replies": [
+      204,
+      "409 conflict",
+    ],
+    "waits": [
+-     "advisory",
++     "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:208:18
+    206|     expect([await callsOf(ab), await live(a!)]).toEqual([["ended"], 0]…
+    207|     const last = await behind(by(c!, d!), yes(d!, cd), "slow_write");
+    208|     expect(last.replies).toEqual([204, "409 conflict"]);
+       |                  ^
+    209|     expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdraw…
+    210|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+AssertionError: expected { waits: [ 'transactionid' ], …(1) } to deeply equal { waits: [ 'advisory' ], …(1) }
+
+- Expected
++ Received
+
+@@ -2,8 +2,8 @@
+    "replies": [
+      201,
+      "409 conflict",
+    ],
+    "waits": [
+-     "advisory",
++     "transactionid",
+    ],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:221:20
+    219|       expect([await callsOf(ab), await live(a!), await live(b!)]).toEq…
+    220|       const last = await behind(await closing(gone(c!, d!), "slow_writ…
+    221|       expect(last.replies).toEqual([201, "409 conflict"]);
+       |                    ^
+    222|       expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdr…
+    223|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+AssertionError: expected [ '500 internal' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "500 internal",
++ ]
+
+ ❯ src/talk/accept-beside.test.ts:362:71
+    360|       ];
+    361|       const done = await Promise.all(jobs.map((job) => job()));
+    362|       expect(done.filter((reply) => String(reply).startsWith("500"))).…
+       |                                                                       ^
+    363|       expect(done[0]).toBe(by === "block" ? 204 : 201);
+    364|       const gone = by === "block" ? [b!.accountId] : [b!.accountId, c!…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/talk/accept-beside.test.ts:52:23
+     50|     await s.finish();
+     51|     vi.restoreAllMocks();
+     52|     expect(deadlocks).toBe(0);
+       |                       ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

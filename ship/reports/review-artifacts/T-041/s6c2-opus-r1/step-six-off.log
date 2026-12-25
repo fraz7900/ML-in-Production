@@ -1,0 +1,470 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 13 failed) 49674ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × makes no call when practice calls are off while the insert waited (practice_off) 536ms
+     × makes no call when B is barred while the insert waited (practice_off) 489ms
+     × makes no call when B has no confirmed email while the insert waited (email_not_confirmed) 403ms
+     × makes no call when A is barred while the insert waited (not_available) 227ms
+     × makes no call when A is suspended while the insert waited (not_available) 362ms
+     × makes no call when A has no confirmed email while the insert waited (not_available) 403ms
+     × makes no call when A is not declared adult while the insert waited (not_available) 401ms
+     × makes no call when B is not declared adult while the insert waited (not_available) 805ms
+     × makes no call when B blocked A while the insert waited (not_available) 792ms
+     × makes no call when A has no sign-in while the insert waited (not_available) 412ms
+     × makes no call when A dropped the language while the insert waited (not_available) 394ms
+     × makes no call when B dropped the language while the insert waited (not_available) 591ms
+     × makes no call when B signed out while the insert waited (unauthorized) 899ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  13 failed | 83 passed (96)
+   Start at  18:49:35
+   Duration  50.54s (tests 99%, transform 1%, import 1%)
+
+APPLIED step-six-off calls/practice-start.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when practice calls are off while the insert waited (practice_off)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'practice_off' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "practice_off",
++     "acceptedByThisSession": true,
++     "callee": "acct_s5h7Cr1oQ22CP5gR_kokJmSP",
++     "caller": "acct_1NB1zJZ-nvvPwHVxvbmrvPDR",
++     "createdAt": "2026-12-24T23:50:02.384Z",
++     "endsAt": "2026-12-25T00:20:02.384Z",
++     "id": "call_uQvRYlUQRkl4yq5P_J_nUs0_",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_DJFqZ-j56bWUEtKYSUN7Feg3",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B is barred while the insert waited (practice_off)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'practice_off' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "practice_off",
++     "acceptedByThisSession": true,
++     "callee": "acct_jUm8pDXmEn8DVKWjAjgoAuUg",
++     "caller": "acct_gjUKRx38l1NITqJHnh0bGw7K",
++     "createdAt": "2026-12-24T23:50:02.888Z",
++     "endsAt": "2026-12-25T00:20:02.888Z",
++     "id": "call_RtU2kLXetbRjDqWXQ9hpmtIq",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_Wg1bIDHE08wgxe85Qj-EmfLb",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B has no confirmed email while the insert waited (email_not_confirmed)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "email_not_confirmed",
++     "acceptedByThisSession": true,
++     "callee": "acct_0VN0Hl9SsXP4kZl6LlOrgJ0m",
++     "caller": "acct_0BUMF7frDTRDpfBDM61nsqdq",
++     "createdAt": "2026-12-24T23:50:03.417Z",
++     "endsAt": "2026-12-25T00:20:03.417Z",
++     "id": "call_te2v4iQKa0KZBft6fh1DUIjt",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_lg6nAo9hfkgPf0R6lRysSgnr",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is barred while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_UjPSwsXKjyVCko5kUYtcwoco",
++     "caller": "acct_T_MWT_4kvQ8P1bQIEv2Mo6st",
++     "createdAt": "2026-12-24T23:50:03.641Z",
++     "endsAt": "2026-12-25T00:20:03.641Z",
++     "id": "call_Z0_bueSsbdfHPt9TLXfrQe80",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_qh9hXE8tTAkJPxF9x5ED6j4O",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is suspended while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_NIE1-Mrb0QmWGDZWy95l7RSs",
++     "caller": "acct_3xbzRotii02yJ8cnHrEvK7Kq",
++     "createdAt": "2026-12-24T23:50:03.896Z",
++     "endsAt": "2026-12-25T00:20:03.896Z",
++     "id": "call_SXC5uYZV7A_gjQ4Wt83SxtV7",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_1WH49aABJV9Z8ZwkYC8FuFQg",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no confirmed email while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_i2RmCuvEOkM8zZjaMvFKB3fX",
++     "caller": "acct_YTlrtB_vbD-y7AB-Ke3nJLZA",
++     "createdAt": "2026-12-24T23:50:04.309Z",
++     "endsAt": "2026-12-25T00:20:04.309Z",
++     "id": "call_FKTWqWNQNRkFb277PWkKxRv9",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_-xlWLzGEB5ioSOfpOmTWpENs",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is not declared adult while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_jnzGMn1wsQ0FyAx7om4EmBQX",
++     "caller": "acct_geStjkxGzivzMWEy2W7kc4F8",
++     "createdAt": "2026-12-24T23:50:04.702Z",
++     "endsAt": "2026-12-25T00:20:04.702Z",
++     "id": "call_TW3flFYv3WXuwlf5tSoetrDu",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_vOvQ_vNkSdTmqg-wm0i7-DeX",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B is not declared adult while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_I6XD2sLxgNg27ryUZ8Pn6GnM",
++     "caller": "acct_3jnGmEH0w-Bs9GR7aLt04Zm8",
++     "createdAt": "2026-12-24T23:50:05.297Z",
++     "endsAt": "2026-12-25T00:20:05.297Z",
++     "id": "call_4qJ_rZkhMegPWj_5YFPaedgE",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_QjKEwz93DQ9OpPZBEPgeHDZG",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B blocked A while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_CT3_kiy2U00GiyyGaiP7fVUF",
++     "caller": "acct_0BJF4oGcDFO5PT6cYgyIZYVI",
++     "createdAt": "2026-12-24T23:50:06.187Z",
++     "endsAt": "2026-12-25T00:20:06.187Z",
++     "id": "call_uoeA3TXrNs-CB_fAfrW3Wu0w",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_i9Gf3sF5tTS39Dbr2wHNHbpP",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no sign-in while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_QLo6nlWV2B3kdtZSKAt224R8",
++     "caller": "acct_MAwMOKuQTjj7xbDKmQWGIpjA",
++     "createdAt": "2026-12-24T23:50:06.806Z",
++     "endsAt": "2026-12-25T00:20:06.806Z",
++     "id": "call_ltMHkT5itVMhfbSiz9S-ddDW",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_LyCmdOxmsG52tnJJNtOkKWmC",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A dropped the language while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_fn66ajqq-D7UB5V5DZIvTyn4",
++     "caller": "acct_74gRAPJW3IcGd9kFp3y1RCvY",
++     "createdAt": "2026-12-24T23:50:07.183Z",
++     "endsAt": "2026-12-25T00:20:07.183Z",
++     "id": "call_q2Fc-HcL41xEPtEKyxvkpWHS",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_QRVWAyFS5vVFPIg9AkfPmEHZ",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B dropped the language while the insert waited (not_available)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 409, { error: 'not_available' } ]
+
+- Expected
++ Received
+
+  [
+-   409,
++   200,
+    {
+-     "error": "not_available",
++     "acceptedByThisSession": true,
++     "callee": "acct_jZAEPl3m43P5_rvV4MpgmuKN",
++     "caller": "acct_GJPWSsU37kt1IY8Cu5ebYmuH",
++     "createdAt": "2026-12-24T23:50:07.593Z",
++     "endsAt": "2026-12-25T00:20:07.593Z",
++     "id": "call_zNUvW5bl05BZpkNkt8X8rxmn",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_Ne9QF6wGJaq5qmXSrbqWwY6H",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B signed out while the insert waited (unauthorized)
+AssertionError: expected [ 200, { …(10) } ] to deeply equal [ 401, { error: 'unauthorized' } ]
+
+- Expected
++ Received
+
+  [
+-   401,
++   200,
+    {
+-     "error": "unauthorized",
++     "acceptedByThisSession": true,
++     "callee": "acct_yd6r6v2ovjahc9PkvaIQdA2k",
++     "caller": "acct_kh3P86Z-WmUxuVg3dij_DHFl",
++     "createdAt": "2026-12-24T23:50:08.584Z",
++     "endsAt": "2026-12-25T00:20:08.584Z",
++     "id": "call_Wnqt3ScYCe2UQB4TuoU4S4W9",
++     "kind": "practice",
++     "language": "en",
++     "requestId": "treq_tF70_ICsd-X8gE6nULUWQO6i",
++     "state": "accepted",
+    },
+  ]
+
+ ❯ src/talk/accept.test.ts:346:48
+    344|       await end("ROLLBACK");
+    345|       const reply = await saying.promise;
+    346|       expect([reply.statusCode, reply.json()]).toEqual([word === "unau…
+       |                                                ^
+    347|       expect([await statusOf(id), await calls(id), events]).toEqual(["…
+    348|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+

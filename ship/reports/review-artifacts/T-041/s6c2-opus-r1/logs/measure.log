@@ -1,0 +1,241 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED measure-orders talk/accept-beside.test.ts
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available) 154ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A got into a call while the yes waited (409 not_available) 80ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B got into a call while the yes waited (409 conflict) 79ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available) 67ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized) 96ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available) 72ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off) 67ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off) 62ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200) 112ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 94
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 39
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 56
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 210ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 39
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended
+MEASURE 59 s request parked after 42
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 162ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended
+MEASURE behind a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 40
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 57
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 1137ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 54
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 57
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 184ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 53
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 57
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 187ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 53
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 57
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 201ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 53
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 199ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left
+MEASURE three closings 58
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left 203ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends 278ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds
+MEASURE behind a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds 74
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds 145ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 73
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 35
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 284ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 71
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 36
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 245ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 74
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 38
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 333ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 110
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round
+MEASURE behind a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 37
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 273ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > refuses a yes while a friend's ring replaces the person's older call 240ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other
+MEASURE behind a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other 95
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other 177ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other
+MEASURE behind a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other 72
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other 169ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other
+MEASURE behind a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other 73
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other 123ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > counts a deadlock made on purpose 1019ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,"409 not_available",200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,"409 not_available",200,201,201,"409 conflict",null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+MEASURE round closing [201,200,"409 conflict",201,201,200,null]
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 1831ms
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict",200,201,201,"409 conflict",null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,200,"409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,200,"409 conflict","409 conflict",201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+stdout | src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+MEASURE round block [204,"409 conflict","409 conflict",201,201,200,null]
+
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 1147ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  18:43:02
+   Duration  10.98s (tests 95%, transform 3%, import 2%)
+

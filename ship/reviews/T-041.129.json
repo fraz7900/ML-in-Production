@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "3f63486f88f2dd0eae76f20b328f4cd5e2711c65",
+  "base": "01622cff1bae94044ae230685323a10dbdea5443",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "4e0e4a98-864c-4093-a9b9-246fab4b0779"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts"
+  ],
+  "written_at": "2026-12-25T00:12:01.749289+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6c1c, 01622cff..3f63486f, run at the head 10470d80: no BLOCKER, no MAJOR, 3 new MINOR findings (F-T-041-2176 to 2178). The limit of the first yes works at the pair key, at the request row and at the INSERT: 503 after 3.0 s, nothing stored, and the app's repeat gets 200. A block and one closing, or three closings, behind it are stored. The exception is a COMMIT that takes longer than what is left plus 0.5 s: 503 for a yes that PostgreSQL stores afterwards; the repeat gives the same call and tells both. 2087, 2088 and 2074 are right, alone and beside each other. Of the old points 2061, 2071 to 2075 and 2086 to 2089 are fixed; 2044 is fixed for the first yes only and stays documented for every other holder. Faults: 4 of my own for this slice, 3 noticed (the fourth is 2178); all 10 of the author's red here too; 5 of the earlier reviewer's repeated, 3 red and 2 green, which the author explains rightly (see 2073). Tests: talk/** and the lock scans, 23 files, 729 passed, 62 lock sites, 0 violations; typecheck clean. Not run: the full suite, test:e2e, scripts/check.sh, lint, a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-2176",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 21,
+        "title": "The comment and the README say that a yes past its limit stores nothing; in the COMMIT it can be stored",
+        "evidence": "[missing context] With a COMMIT that takes 8 s the yes answered 503 after about 3.5 s, and PostgreSQL then finished the COMMIT: request `accepted`, one call. No `accepted` event is sent and the other requests of the two wait for the timer's sweep. The next yes gives 200 with the same call and `call.accepted` goes to both, so nothing is lost if the app asks again after a 503. The comment on the create says it rightly (talk/routes.ts:71, 'unless it ran out in the COMMIT'); accept.ts:21 and README line 110 ('stores nothing') do not. Rare: it needs a COMMIT longer than the time left plus 0.5 s.",
+        "test": "data/t041-s6c2-opus-r1/limit.probe.test.ts. Add the create's half sentence in both places. The app must treat a 503 to a yes as `ask again`, never as `not accepted`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2177",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 86,
+        "title": "A repeated yes has no limit: at a held call row it takes 12 s and holds up a block as long",
+        "evidence": "[missing context] Only the first yes got the 3 s. With the call row held, the repeat answered 500 after 12.0 s; a block of the pair behind it waited 12.0 s and was then stored (204). The behaviour is that of S6c1b; new is the README sentence 'a yes gives up after 3 s', which reads as if it were true of every yes. It needs a holder of the call row that hangs; I found no ordinary one.",
+        "test": "data/t041-s6c2-opus-r1/limit.probe.test.ts. Give `repeatWithinKeys` the same limit as third argument of `change` (line 86), or write 'a first yes' in the README.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2178",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 412,
+        "title": "A limit of 4.5 s instead of 3 s leaves the tests green",
+        "evidence": "[ordinary mistake] The test measures from before the yes to after the block or closing and allows 6 s. With ACCEPT_BUDGET_MS = 4_500 all 66 tests of the file pass; with 10 s two are red, with 0.5 s four. Beyond 5 s a closing behind the yes is lost, so the space up to there matters.",
+        "test": "data/t041-s6c2-opus-r1/faults.mjs (limit-of-four-and-a-half-seconds). Measure the yes alone and expect less than 4 s, or export the constant and assert it, as replace.test.ts:330 does.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2044",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 59,
+        "title": "A block behind a request row that stays locked answers 500 after 12 s and is not stored",
+        "evidence": "[missing context] Fixed for the holder this slice is about: behind a first yes the block is stored after 3 s at most. Behind any other transaction that hangs it is as before, and the README says so (line 110). The PR text lists 2044 with 2071 without this difference. No more work asked for here.",
+        "test": "data/t041-s6c2-opus-r1/limit.probe.test.ts; accept.test.ts 'gives a yes up after its limit, and a block ...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2061",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 110,
+        "title": "The new README sentence cuts the one after it off from its reason, and names only the request row",
+        "evidence": "[ordinary mistake] The sentence stands behind 'does not say that the room is gone' now and names the pair key and the yes.",
+        "test": "Read only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2071",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 84,
+        "title": "A yes has no time limit: while it waits it holds up a block and closings for up to 12 s",
+        "evidence": "[missing context] 503 after 3034 ms at the pair key, 3009 ms at the row, 3059 ms for a key of 2 s and then the INSERT. Three closings behind such a yes, each asked once, all stored (201) after 2836 to 3019 ms. What is left: 2176, 2177.",
+        "test": "data/t041-s6c2-opus-r1/limit.probe.test.ts; the author's faults yes-without-its-limit and limit-of-ten-seconds, both red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2072",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 308,
+        "title": "Step 6 is tested for three facts only; the restriction that the design's test 10b names is missing",
+        "evidence": "[ordinary mistake] Every fact has a case. With step 6 off for the second read, 13 tests are red; step6-own-bar is red here too. The other step6 faults I know from the author's log only.",
+        "test": "data/t041-s6c2-opus-r1/step-six-off.log, step6-own-bar.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2073",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 285,
+        "title": "Six more things of the first yes can break without a red test",
+        "evidence": "[ordinary mistake] Red here: told before the COMMIT (accepted, expired), the limit to one person, the pair key exclusive. Two faults stay green, and the PR text gives the right reasons: expired-before-its-start changes nothing, since a run-out request cannot end before its start (the author's log says `red 0` for it, a run without a failed test; here it is green), and busy-not-logged is one log word in a branch that needs a call which ends between two statements.",
+        "test": "data/t041-s6c2-opus-r1/ (told-before-commit, expired-told-before-commit, person-limit-forgotten, pair-key-exclusive, busy-not-logged, expired-before-its-start).log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2074",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 43,
+        "title": "A run-out request that the contract refuses makes the yes answer 500, as `not now` and cancel do",
+        "evidence": "[ordinary mistake] The end is stored and all three answer `conflict`. Beside 2087 (run out, refused and signed out during the wait): 401 and still `pending`, the sweep ends it; that is the order of the design's step 3.",
+        "test": "data/t041-s6c2-opus-r1/orders.probe.test.ts; the author's two faults for it, both red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2075",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 102,
+        "title": "The new setting PRACTICE_CALL_MINUTES is in no document",
+        "evidence": "[ordinary mistake] The README has a line for each of the five practice settings.",
+        "test": "Read only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2086",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 379,
+        "title": "A double tap gets 503 while the first yes makes the room, so this test fails now and then on right code",
+        "evidence": "[missing context] The order is forced now: the room waits until the second yes has its 503, and a further yes gets the same call. Green in every run of this review on right code.",
+        "test": "The author's fault waiting-yes-is-a-conflict, red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2087",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 59,
+        "title": "A repeated yes whose sign-in ended while it waited still gets the call",
+        "evidence": "[missing context] 401, and the call stays as it was. My fault that reads the sign-in before the wait is red as well, so the test holds the place and not only the read.",
+        "test": "data/t041-s6c2-opus-r1/faults.mjs (sign-in-read-before-the-wait); orders.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2088",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.ts",
+        "line": 91,
+        "title": "If the room step throws, the other requests of the two are not swept",
+        "evidence": "[ordinary mistake] The sweep runs in a finally and cannot replace the error, since it catches its own. Beside 2074 (one of the two's other requests is one the contract refuses): 500 for the room, both other requests `withdrawn_call`, one `talk_event_failed`, the next yes 200.",
+        "test": "data/t041-s6c2-opus-r1/orders.probe.test.ts; the author's fault no-sweep-when-the-room-throws, red",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2089",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 143,
+        "title": "Five faults in the repeat leave the tests green",
+        "evidence": "[ordinary mistake] Each has a test now. cleanup-pending-ignored is red here too; the other four I know from the author's log, one red test each with a fitting name.",
+        "test": "data/t041-s6c2-opus-r1/cleanup-pending-ignored.log; ship/reports/review-artifacts/T-041/s6c2-author/reviewer.txt",
+        "decision": null
+      }
+    ]
+  }
+}

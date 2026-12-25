@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 1 failed) 20131ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a create of the asker waits for the run-out row that a late yes holds 235ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  18:52:17
+   Duration  21.14s (tests 96%, transform 3%, import 1%)
+
+APPLIED create-skips-held-rows talk/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds
+Error: second finished before it waited: "503 internal"
+ ❯ src/talk/accept-beside.test.ts:117:30
+    115|     const handle = s.start(async () => await request(as));
+    116|     await s.until(`${name} waits`, async () => {
+    117|       if (handle.done) throw new Error(`${name} finished before it wai…
+       |                              ^
+    118|       return (await waitingFor(as)).length > 0;
+    119|     }, 10_000);
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:11
+ ❯ park src/talk/accept-beside.test.ts:116:5
+ ❯ behind src/talk/accept-beside.test.ts:129:17
+ ❯ src/talk/accept-beside.test.ts:276:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

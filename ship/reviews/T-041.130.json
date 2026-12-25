@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "10470d80fe279e41b0adc27968b3416129131d10",
+  "base": "3f63486f88f2dd0eae76f20b328f4cd5e2711c65",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "4e0e4a98-864c-4093-a9b9-246fab4b0779"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts"
+  ],
+  "written_at": "2026-12-25T00:12:01.821019+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S6c2, 3f63486f..10470d80, tests only: no BLOCKER, no MAJOR, 5 MINOR findings (F-T-041-2188 to 2192). The forced orders happen: the other act really waits for a lock, and where the kind of lock is asserted it is the one the design names. No order showed a hole, neither in this file nor in my 8 probes (creates of either person before a late yes, creates while the yes is being stored, the closed person's own yes). All 10 of my faults in the server are noticed: 9 turn this file red, in tests whose names fit, one of the 9 only through the random mixed rounds (2189); the tenth, step 6 left out, turns accept.test.ts red and not this file, as the text says. Measured under other people's load: a forced order needs 35 to 110 ms of the yes's 3 s. The likeliest causes of a red run on right code are 2188, 2190 and 2192. Tests: the two files, 96 passed; talk/** and the lock scans, 729 passed, 62 lock sites, 0 violations; typecheck clean. Not run: the full suite (the author's run at this head: 2479 passed), test:e2e, scripts/check.sh, a slow machine, the author's own faults for this slice.",
+    "findings": [
+      {
+        "id": "F-T-041-2188",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 217,
+        "title": "Three closing tests fail on right code when another suite holds the key of all closings for about 3 s",
+        "evidence": "[missing context] They park the yes, whose 3 s then run, and only then start the closing, which first needs the key (0, 0) of the whole database. `park` rightly does not count that wait and goes on waiting, but the yes gives up meanwhile. With the key held elsewhere for 3.3 s both cases of 'a yes beside a closing' are red ('second finished before it waited: 201'); 'three closings' (line 225) has the same order, by reading. accept.test.ts holds that key for about 3 s itself, in 'gives a yes up after its limit, and a closing ...', and vitest runs files side by side; the other holders I read (auth/replace.test.ts) keep it for about 1 s at most. That test also asks its closing once, without againOn503 (accept.test.ts:408), so it answers 503 if the key is held elsewhere for 5 s. F-T-041-1422 was the same kind of red run. It needs an unlucky overlap, so it is rare.",
+        "test": "data/t041-s6c2-opus-r1/faults.mjs (closing-key-held-elsewhere). Smallest remedy: run a half with a closing again when the yes answers 503, as againOn503 does for the closing; or let the test files with real closings take a lock of their own in turn.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2189",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 208,
+        "title": "Behind a block or a closing the tests do not say what the yes waits for, so a wrong lock order is found by chance only",
+        "evidence": "[ordinary mistake] The second halves compare `last.replies` and drop `last.waits`. With the request row locked before the account and pair keys (against design section 9, step 1) every forced order stays green and so does the lock scan; only the 20 random rounds with a block found it, as a deadlock with a 500. They did so in both runs, but the text itself says that they are random. The ring tests (lines 294, 297) drop `waits` too, so the text's 'seen in pg_locks' is stronger than what they assert.",
+        "test": "data/t041-s6c2-opus-r1/faults.mjs: waits-asserted (green on right code), waits-asserted-row-before-the-keys (all four forced cases red). Compare the whole `last` with waits: [\"advisory\"] in lines 208 and 221.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2190",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 182,
+        "title": "The tightest window is 1 s, not the 3 s that the text names",
+        "evidence": "[missing context] The request is stored 59 s old, and the yes has to read its time within the last second. It was parked after 42 ms here with a load of about 6 on 16 cores. A stall of a second makes the yes answer `conflict`, and the test is red. The text's limits name only the 3 s; the two late-yes tests in accept.test.ts have 1.5 s, which the S6c1c text does name.",
+        "test": "data/t041-s6c2-opus-r1/logs/measure.log. 58 seconds gives twice the room and still ends inside the yes's 3 s.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2191",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 273,
+        "title": "The create first and the late yes behind it is not forced",
+        "evidence": "[ordinary mistake] Design section 9 lets a create and a yes meet on one row, the asker's run-out request. The test forces the yes first only. The other way round, for a create of the asker and for one of the person asked: the yes waits (`transactionid`), the create gives 201, the yes 409 `conflict`, the request is `expired`, no call. So the code is right and only the test is missing.",
+        "test": "data/t041-s6c2-opus-r1/orders.probe.test.ts has both cases and can be taken over",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2192",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept.test.ts",
+        "line": 41,
+        "title": "The set-up of accept.test.ts has 30 s, and all suites build their schema one after another",
+        "evidence": "[missing context] migrate() takes one lock for the whole database, so every file's set-up waits for those before it. The author saw this file pass its 30 s a few times while other suites ran, with every test skipped. By reading this explains it; I did not reproduce it. The new file has 60 s. routes, end and block-closing in talk/ have 30 s as well.",
+        "test": "Read only. 60 s in these files as in accept-beside.test.ts:40.",
+        "decision": null
+      }
+    ]
+  }
+}

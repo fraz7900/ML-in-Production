@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 2 failed) 33342ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a closing of the asker, both ways round 3469ms
+     × a yes beside a closing of the person asked, both ways round 3607ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  18:53:56
+   Duration  34.44s (tests 97%, transform 2%, import 1%)
+
+APPLIED closing-key-held-elsewhere talk/accept-beside.test.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+Error: second finished before it waited: 201
+ ❯ src/talk/accept-beside.test.ts:117:30
+    115|     const handle = s.start(async () => await request(as));
+    116|     await s.until(`${name} waits`, async () => {
+    117|       if (handle.done) throw new Error(`${name} finished before it wai…
+       |                              ^
+    118|       return (await waitingFor(as)).length > 0;
+    119|     }, 10_000);
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:11
+ ❯ park src/talk/accept-beside.test.ts:116:5
+ ❯ behind src/talk/accept-beside.test.ts:129:17
+ ❯ src/talk/accept-beside.test.ts:221:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

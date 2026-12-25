@@ -1,0 +1,105 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes exactly one call of the two, with one time, and tells both 307ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available) 305ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A got into a call while the yes waited (409 not_available) 135ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B got into a call while the yes waited (409 conflict) 213ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 while the room is not ready, and the same session's next yes gets the call 314ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available) 159ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > repeats a yes while somebody holds the row of the request 193ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized) 133ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat from another session 263ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available) 257ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the call has ended 238ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off) 209ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off) 147ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after practice calls were switched off 280ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200) 281ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the asker was barred 281ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the asker was suspended 297ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 676ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers the yes although the sweep of the two fails, and logs its word 500ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 812ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > judges the time after it has the row 1153ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 1270ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 408ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 396ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes the call of a yes that was in time, although it commits later: nobody reads `closed` before 1600ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 367ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 379ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left 452ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends 421ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > keeps the time of its first read when the insert waited past the end 1658ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds 383ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 404 to all but the person asked, and conflict after another end 297ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when practice calls are off with practice_off, leaves the request open, and the asker reads nothing 413ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B is barred with practice_off, leaves the request open, and the asker reads nothing 208ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B has no confirmed email with email_not_confirmed, leaves the request open, and the asker reads nothing 179ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B is in a call with conflict, leaves the request open, and the asker reads nothing 197ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 1102ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is barred with not_available, leaves the request open, and the asker reads nothing 320ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is suspended with not_available, leaves the request open, and the asker reads nothing 275ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A has no confirmed email with not_available, leaves the request open, and the asker reads nothing 194ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is not declared adult with not_available, leaves the request open, and the asker reads nothing 132ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 897ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B is not declared adult with not_available, leaves the request open, and the asker reads nothing 281ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B blocked A with not_available, leaves the request open, and the asker reads nothing 310ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A has no sign-in with not_available, leaves the request open, and the asker reads nothing 194ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A dropped the language with not_available, leaves the request open, and the asker reads nothing 201ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 1001ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when B dropped the language with not_available, leaves the request open, and the asker reads nothing 301ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses when A is in a call with not_available, leaves the request open, and the asker reads nothing 305ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > accepts from somebody without a sign-in who is a friend 302ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 1101ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores `expired` after its time, whatever else is true, and tells both once 378ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes a yes when the asker has made as many as allowed requests 398ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes a yes when the asker has made one more than allowed requests 228ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes a yes when the asker has made one more to this person than allowed requests 298ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > refuses a yes while a friend's ring replaces the person's older call 1300ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when B got into another call first 470ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves everything when A got into another call first 328ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other 629ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when practice calls are off while the insert waited (practice_off) 297ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other 479ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B is barred while the insert waited (practice_off) 302ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B has no confirmed email while the insert waited (email_not_confirmed) 278ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other 495ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is barred while the insert waited (not_available) 300ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is suspended while the insert waited (not_available) 148ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no confirmed email while the insert waited (not_available) 189ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A is not declared adult while the insert waited (not_available) 285ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B is not declared adult while the insert waited (not_available) 197ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > counts a deadlock made on purpose 1022ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B blocked A while the insert waited (not_available) 287ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A has no sign-in while the insert waited (not_available) 523ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when A dropped the language while the insert waited (not_available) 473ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B dropped the language while the insert waited (not_available) 508ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > makes no call when B signed out while the insert waited (unauthorized) 411ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > waits for a block's pair key before the row, and sees a cancel made meanwhile 297ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 404 when the request is deleted between the plain read and the row lock 202ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 to a second yes while the first makes the room, and then the same call 803ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > gives a yes up after its limit, and a block that stood behind it is stored 3375ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > gives a yes up after its limit, and a closing that stood behind it is stored 3412ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 10788ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores nothing for a yes that was given up, and takes it when the app asks again 3605ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes its pair key shared: a yes does not wait for another who holds it so 805ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > closes a request no earlier than it was made 592ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > tells nobody when a yes is not committed 486ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > tells nobody when a yes to a request that ran out is not committed 506ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on accept 504ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on cancel 406ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on decline 316ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 6710ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > logs why it refused a yes and a repeat 703ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > refuses a repeat after the call's time is up, and stores the call as ended 396ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 503 when a repeat ends an over-time call whose room may still come 485ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > leaves a later request of the two alone on a repeat 397ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > answers 401 to a repeat whose sign-in ended while it waited 305ms
+ ✓ src/talk/accept.test.ts > saying yes to a practice request (requires compose) > ends the other requests of the two when making the room throws 386ms
+
+ Test Files  2 passed (2)
+      Tests  96 passed (96)
+   Start at  18:39:33
+   Duration  39.05s (tests 98%, import 1%)
+

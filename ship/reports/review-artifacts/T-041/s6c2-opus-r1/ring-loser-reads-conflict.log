@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 2 failed) 25880ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a friend's ring in which the asker is rung, both ways round 598ms
+     × a yes beside a friend's ring in which the asked is rung, both ways round 1023ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  18:51:01
+   Duration  26.83s (tests 97%, transform 2%, import 1%)
+
+APPLIED ring-loser-reads-conflict calls/routes.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round
+AssertionError: expected [ 200, '409 conflict' ] to deeply equal [ 200, '409 receiving_off' ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   "409 receiving_off",
++   "409 conflict",
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:294:27
+    292|     const first = await behind(yes(x!.b, x!.id), x!.ring);
+    293|     // The friend who loses reads what a person who does not receive r…
+    294|     expect(first.replies).toEqual([200, does === "rings" ? "409 confli…
+       |                           ^
+    295|     expect(await live(x!.one)).toBe(1);
+    296|     const last = await behind(y!.ring, yes(y!.b, y!.id));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 1 failed) 28137ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × keeps three closings behind a yes in line: each is stored, and no call is left 5331ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  18:50:32
+   Duration  28.95s (tests 97%, transform 2%, import 1%)
+
+APPLIED closing-does-not-queue auth/replace.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left
+Error: timed out after 5000 ms waiting for three queues
+{"app":"t029_setup_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_one_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(777, hashtext(current_schema())"}
+{"app":"t029_setup_suite_8dhzykzaxgtcotdxiqvmrkjc","state":"active","wait":"LWLock","blockers":"{}","query":"COMMIT"}
+{"app":"t029_slow_yes_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_two_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_three_suite_nx030nzdfgqauzcbez4eqz8117","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_8dhzykzaxgtcotdxiqvmrkjc","state":"active","wait":"IO","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_8dhzykzaxgtcotdxiqvmrkjc","state":"active","wait":"LWLock","blockers":"{}","query":"COMMIT"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ atTheirKey src/talk/accept-beside.test.ts:236:7
+ ❯ src/talk/accept-beside.test.ts:239:65
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

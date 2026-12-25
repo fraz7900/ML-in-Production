@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > before the INSERT, at the pair key
+LIMIT pair key {"first":{"statusCode":503,"ms":3034},"left":{"status":"pending","calls":[]},"again":200}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > before the INSERT, at the pair key 3431ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > before the INSERT, at the row
+LIMIT row {"first":{"statusCode":503,"ms":3009},"left":{"status":"pending","calls":[]},"again":200}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > before the INSERT, at the row 3315ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the key first and then at the INSERT: one limit for both
+LIMIT key then insert {"first":{"statusCode":503,"ms":3059},"left":{"status":"pending","calls":[]}}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the key first and then at the INSERT: one limit for both 3158ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server gives up
+LIMIT commit given up {"first":{"statusCode":503,"ms":3519},"left":{"status":"pending","calls":[]}}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server gives up 8218ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":8,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":412,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":817,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":1224,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":1710,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":2114,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":2526,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":2938,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":3422,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":3826,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit running {"at":4229,"rows":[{"state":"active","wait_event":"PgSleep","query":"COMMIT"}]}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit stored {"errors":["57014 ~ canceling statement due to statement timeout ~  ~ ","57014 ~ canceling statement due to statement timeout ~  ~ while locking tuple (0,3) in relation \"talk_requests\"","57014 ~ canceling statement due to statement timeout ~  ~ while checking exclusion constraint on tuple (0,7) in relation \"calls\""],"first":{"statusCode":503,"ms":3508},"atOnce":{"status":"pending","calls":[]},"later":{"status":"accepted","calls":["accepted"]},"events":[],"theirs":"pending"}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up
+LIMIT commit stored, repeat {"again":200,"sameCall":true,"events":["call.accepted","call.accepted"],"theirs":"pending","asker":"accepted","askerHasCall":true}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > at the COMMIT, which the server finishes after the client has given up 8647ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > a repeated yes at a held call row, with a block and a closing behind it
+LIMIT repeat {"repeat":{"statusCode":500,"ms":12018},"block":{"statusCode":204,"ms":12010},"blockStored":1}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > a repeated yes at a held call row, with a block and a closing behind it 12174ms
+stdout | ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > block and three closings behind a yes that never gets through
+LIMIT three closings {"saying":{"statusCode":503,"ms":3009},"closings":[{"statusCode":201,"ms":3019},{"statusCode":201,"ms":2836},{"statusCode":201,"ms":2848}],"left":{"status":"withdrawn_closed","calls":[]}}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/limit.probe.test.ts > the limit of the yes > block and three closings behind a yes that never gets through 3128ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:41:38
+   Duration  46.79s (tests 98%, transform 2%, import 1%)
+

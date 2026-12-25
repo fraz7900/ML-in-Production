@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 4 failed) 35189ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × judges the time after it has the row 1054ms
+     × stores `expired` after its time, whatever else is true, and tells both once 291ms
+     × tells nobody when a yes to a request that ran out is not committed 119ms
+     × stores the end of a run-out row that the contract refuses, on accept 104ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 62 passed (66)
+   Start at  18:44:49
+   Duration  36.28s (tests 97%, transform 2%, import 1%)
+
+APPLIED expired-end-rolled-back talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > judges the time after it has the row
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/accept.test.ts:218:32
+    216|     await holder.release();
+    217|     expect((await saying.promise).json()).toEqual({ error: "conflict" …
+    218|     expect(await statusOf(id)).toBe("expired");
+       |                                ^
+    219|   });
+    220|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores `expired` after its time, whatever else is true, and tells both once
+AssertionError: expected [ 'pending', [] ] to deeply equal [ 'expired', [] ]
+
+- Expected
++ Received
+
+  [
+-   "expired",
++   "pending",
+    [],
+  ]
+
+ ❯ src/talk/accept.test.ts:307:51
+    305|       expect([reply.statusCode, reply.json()]).toEqual([409, { error: …
+    306|     }
+    307|     expect([await statusOf(id), await calls(id)]).toEqual(["expired", …
+       |                                                   ^
+    308|     await expect.poll(() => events.map((event) => event.to).sort()).to…
+    309|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > tells nobody when a yes to a request that ran out is not committed
+AssertionError: expected 409 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 409
+
+ ❯ src/talk/accept.test.ts:453:48
+    451|           FOR EACH ROW EXECUTE FUNCTION test_no_commit()`);
+    452|       try {
+    453|         expect((await yes(b!, id)).statusCode).toBe(500);
+       |                                                ^
+    454|         await s.until("the reply is logged", async () => lines.length …
+    455|         expect([await statusOf(id), await calls(id), events]).toEqual(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > stores the end of a run-out row that the contract refuses, on accept
+AssertionError: expected 'pending' to be 'expired' // Object.is equality
+
+Expected: "expired"
+Received: "pending"
+
+ ❯ src/talk/accept.test.ts:468:32
+    466|     const reply = await s.send(s.role("act"), "POST", `/v1/talk-reques…
+    467|     expect([reply.statusCode, reply.json()]).toEqual([409, { error: "c…
+    468|     expect(await statusOf(id)).toBe("expired");
+       |                                ^
+    469|     await expect.poll(() => lines).toContain('{"error":"talk_event_fai…
+    470|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

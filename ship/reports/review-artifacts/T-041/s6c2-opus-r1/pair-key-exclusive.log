@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept.test.ts (66 tests | 1 failed) 32970ms
+   ❯ saying yes to a practice request (requires compose) (66)
+     × takes its pair key shared: a yes does not wait for another who holds it so 3113ms
+
+[T-029 S0 scan] 62 lock sites, 0 S0 violations (enforced)
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 510 passed (511)
+   Start at  19:05:55
+   Duration  160.69s (tests 99%)
+
+APPLIED pair-key-exclusive talk/accept.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept.test.ts > saying yes to a practice request (requires compose) > takes its pair key shared: a yes does not wait for another who holds it so
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/talk/accept.test.ts:432:44
+    430|     await s.hold(s.role("holder"), [[`SELECT pg_advisory_xact_lock_sha…
+    431|       FROM accounts WHERE id = ANY($1)`, [[a!.accountId, b!.accountId]…
+    432|     expect((await yes(b!, id)).statusCode).toBe(200);
+       |                                            ^
+    433|   });
+    434|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

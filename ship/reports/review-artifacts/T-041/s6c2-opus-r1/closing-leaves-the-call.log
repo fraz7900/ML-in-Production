@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/talk/accept-beside.test.ts (30 tests | 4 failed) 20012ms
+   ❯ a yes beside everything else (requires compose) (30)
+     × a yes beside a closing of the asker, both ways round 216ms
+     × a yes beside a closing of the person asked, both ways round 199ms
+     × keeps three closings behind a yes in line: each is stored, and no call is left 322ms
+     × leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 530ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 26 passed (30)
+   Start at  18:49:13
+   Duration  21.10s (tests 95%, transform 3%, import 2%)
+
+APPLIED closing-leaves-the-call auth/replace.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+AssertionError: expected [ [ 'accepted' ], 1, 1 ] to deeply equal [ [ 'ended' ], +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "ended",
++     "accepted",
+    ],
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:219:67
+    217|       const first = await behind(yes(b!, ab), await closing(gone(a!, b…
+    218|       expect(first).toEqual({ waits: ["advisory"], replies: [200, 201]…
+    219|       expect([await callsOf(ab), await live(a!), await live(b!)]).toEq…
+       |                                                                   ^
+    220|       const last = await behind(await closing(gone(c!, d!), "slow_writ…
+    221|       expect(last.replies).toEqual([201, "409 conflict"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left
+AssertionError: expected [ 'accepted' ] to deeply equal [ 'ended' ]
+
+- Expected
++ Received
+
+  [
+-   "ended",
++   "accepted",
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:243:31
+    241|     expect(await answered(saying.promise)).toBe(200);
+    242|     expect(await Promise.all(queued.map((one) => answered(one.promise)…
+    243|     expect(await callsOf(id)).toEqual(["ended"]);
+       |                               ^
+    244|   });
+    245|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/talk/accept-beside.test.ts:366:85
+    364|       const gone = by === "block" ? [b!.accountId] : [b!.accountId, c!…
+    365|       expect((await run(`SELECT 1 FROM calls WHERE state = 'accepted' …
+    366|         AND (caller = ANY($2) OR callee = ANY($2))`, a!.accountId, gon…
+       |                                                                                     ^
+    367|       expect((await run(`SELECT 1 FROM talk_requests r WHERE r.id = AN…
+    368|         EXISTS (SELECT 1 FROM calls c WHERE c.talk_request_id = r.id)`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

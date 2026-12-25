@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a late yes behind a create of the asker that ends the same run-out request
+ORDER late yes behind the asker's create {"waits":["transactionid"],"create":"201","yes":"409 conflict","status":"expired","calls":[]}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a late yes behind a create of the asker that ends the same run-out request 142ms
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a late yes behind the asked person's own create to the asker
+ORDER late yes behind B's create to A {"waits":["transactionid"],"create":"201","yes":"409 conflict","status":"expired"}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a late yes behind the asked person's own create to the asker 62ms
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the asked person's create to the asker behind a yes
+ORDER creates while a yes is being stored {"crossed":"409 conflict","asker":"409 conflict","yes":"200","after":"409 conflict"}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a run-out request that the contract refuses, said yes to by somebody who signed out while waiting
+ORDER 2074 with 2087 {"yes":"401 unauthorized","status":"pending"}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a repeat after a sign-out whose call is over time leaves the call to the loop
+ORDER 2087 {"yes":"401 unauthorized","calls":["accepted"]}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the asked person's create to the asker behind a yes 82ms
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a run-out request that the contract refuses, said yes to by somebody who signed out while waiting 32ms
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > a repeat after a sign-out whose call is over time leaves the call to the loop 55ms
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the room throws while another open request of the two is one that the contract refuses
+ORDER 2088 with 2074 {"yes":"500 internal","odd":"withdrawn_call","plain":"withdrawn_call","again":"200","logged":1,"roomThrows":true}
+
+stdout | ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the closed person's own yes: behind the closing, and a moment later
+ORDER own yes behind the own closing {"waits":["advisory"],"closing":"201","yes":"409 conflict","later":"401 unauthorized"}
+
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the room throws while another open request of the two is one that the contract refuses 193ms
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > the closed person's own yes: behind the closing, and a moment later 87ms
+ ✓ ../../../../data/t041-s6c2-opus-r1/orders.probe.test.ts > orders beside a yes > no deadlock was seen 0ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:42:42
+   Duration  2.18s (tests 76%, transform 14%, import 10%)
+
