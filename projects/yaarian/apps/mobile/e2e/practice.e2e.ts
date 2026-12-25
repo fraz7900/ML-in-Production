@@ -1,29 +1,42 @@
 /**
- * T-041 S7 P12: two app runtimes against a real backend. Each is what one signed-in phone holds: the session's client,
- * event socket, call controller and practice object. Only the media port is a stand-in, and no screen is drawn.
- * Started by scripts/e2e-practice-app.ts, which makes the accounts and switches practice calls on in its own database.
+ * T-041 S7 P12: two app runtimes against a real backend. Each is what one signed-in phone holds, put together by the app's
+ * own `ScopeOwner`, `callRuntimeFor` and `practiceRuntimeFor`. Started by scripts/e2e-practice-app.ts, which makes the
+ * accounts and switches practice calls on in its own database.
+ *
+ * NOT THE APP'S OWN HERE, and why:
+ * - The media port (`createLiveKitMedia`) and the native side under it: no phone, no WebRTC in Node.
+ * - The event socket's wiring is written again from `SignedInApp.tsx`: it is an effect of a screen, which plain Node cannot
+ *   draw. So are not run: the screens, the reload of friends, and the return to the front (`AppState`).
  */
 import type { AccountId } from "@yaarian/shared";
-import Redis from "ioredis";
 
 import { ApiClient } from "../src/api/client";
 import { PATHS } from "../src/api/endpoints";
-import { createCallApi, createPracticeCallApi } from "../src/calls/callApi";
-import { CallController } from "../src/calls/CallController";
-import type { CallRuntime } from "../src/calls/callRuntime";
+import type { CallController } from "../src/calls/CallController";
+import { callRuntimeFor } from "../src/calls/callScope";
 import { refreshOnSocketStatus } from "../src/calls/refreshTriggers";
-import { EventBus } from "../src/events/bus";
 import { connectEvents, type SocketFactory } from "../src/events/eventSocket";
 import { eventsUrl } from "../src/events/serverEvents";
 import type { PracticeSession } from "../src/practice/meeting";
 import { createPracticeApi } from "../src/practice/practiceApi";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
-import { defaultSchedule } from "../src/sync/resource";
-import { SessionScope } from "../src/sync/sessionScope";
+import type { StoredSession } from "../src/session/sessionStore";
+import { ScopeOwner, type SessionScope } from "../src/sync/sessionScope";
 import { waitModel } from "../src/viewmodel/practiceWait";
-import { CONNECTED_STATE, FakeHandle } from "../test-support/callFakes";
 
 jest.mock("../src/calls/rollout", () => ({ ...jest.requireActual("../src/calls/rollout"), PRACTICE_SCREENS_ENABLED: true }));
+/** By account: the calls whose room the stand-in "joined", each with a token the server gave for it. */
+const mockJoined: Record<string, string[]> = {};
+jest.mock("../src/calls/liveKitMedia", () => ({
+  createLiveKitMedia: ({ sessionId }: { sessionId: string }) => ({
+    join: async ({ callId, token }: { callId: string; token: () => Promise<unknown> }) => {
+      await token();
+      mockJoined[sessionId]!.push(callId);
+      const { CONNECTED_STATE, FakeHandle } = jest.requireActual("../test-support/callFakes");
+      return new FakeHandle(CONNECTED_STATE);
+    },
+  }),
+}));
 
 interface Account {
   accountId: AccountId;
@@ -32,18 +45,17 @@ interface Account {
 }
 const run = JSON.parse(process.env.YAARIAN_APP_E2E ?? "null") as {
   baseUrl: string;
-  redisPrefix: string;
+  /** POST here: the run's own limit counters are cleared. */
+  limitsUrl: string;
   requestTtlSeconds: number;
   accounts: [Account, Account, Account, Account];
 };
 const [ALICE, BOB, CAROL, DAVE] = run.accounts;
-const redis = new Redis("redis://127.0.0.1:6379", { lazyConnect: true });
 let apps: App[] = [];
 
 /** The server's limits are per account and minute, and this run does many minutes' worth: only its own counters go. */
 async function clearLimits(): Promise<void> {
-  const keys = await redis.keys(`${run.redisPrefix}:limit:*`);
-  if (keys.length > 0) await redis.del(...keys);
+  expect((await fetch(run.limitsUrl, { method: "POST" })).status).toBe(204);
 }
 
 async function until(what: string, holds: () => boolean, withinMs = 10_000): Promise<void> {
@@ -58,6 +70,8 @@ interface App {
   me: Account;
   client: ApiClient;
   scope: SessionScope;
+  /** The person signs out: the app's own drain. */
+  signOut(): Promise<void>;
   calls: CallController;
   practice: PracticeSession;
   /** The calls whose room the stand-in "joined", each with a token the server gave for it. */
@@ -68,30 +82,19 @@ interface App {
   close(): void;
 }
 
-/** One signed-in app start. */
+/** One signed-in app start, in the order of `SignedInApp`: the calls first, then practice. */
 async function start(me: Account): Promise<App> {
-  const client = new ApiClient({ baseUrl: run.baseUrl, getToken: () => me.token });
-  const bus = new EventBus();
-  const scope = new SessionScope({ api: client, bus });
+  const rootApi = new ApiClient({ baseUrl: run.baseUrl, getToken: () => null });
+  const session = { sessionToken: me.token, accountId: me.accountId } as StoredSession;
+  const owner = new ScopeOwner(rootApi, () => { throw new Error(`${me.handle}: the server refused the session`); });
+  owner.opened(session);
+  const scope = owner.current()!;
+  const { api: client, bus } = scope;
   const joined: string[] = [];
-  const calls = new CallController({
-    api: createCallApi(client, { environment: "test" }),
-    practiceApi: createPracticeCallApi(client),
-    selfId: me.accountId,
-    now: Date.now,
-    setTimer: defaultSchedule,
-    media: {
-      join: async ({ callId, token }) => {
-        await token();
-        joined.push(callId);
-        return new FakeHandle(CONNECTED_STATE);
-      },
-    },
-    acceptEnabled: true,
-    blockPeer: (accountId) => client.block({ accountId }),
-  });
-  bus.subscribe((event) => calls.handleEvent(event)); // the calls hear every event first, as in the app
-  const runtime = { controller: calls, requestMicrophone: async () => "granted" as const } as unknown as CallRuntime;
+  mockJoined[me.accountId] = joined;
+  const native = { capture: { requestPermission: async () => "granted" as const } } as never;
+  const runtime = callRuntimeFor(scope, { selfId: me.accountId, environment: "test", native })!;
+  const calls = runtime.controller;
   const practice = practiceRuntimeFor(scope, { selfId: me.accountId, calls: runtime });
   if (practice === null) throw new Error("practice calls are not switched on in this run's app");
 
@@ -120,6 +123,7 @@ async function start(me: Account): Promise<App> {
   });
   const app: App = {
     me, client, scope, calls, practice, joined,
+    signOut: () => owner.ending(session, "signOut"),
     cut: () => {
       lost = true;
       socket?.close();
@@ -129,8 +133,7 @@ async function start(me: Account): Promise<App> {
     },
     close: () => {
       disconnect();
-      scope.close();
-      calls.destroy();
+      scope.close(); // closes the call runtime with it
     },
   };
   apps = [...apps, app];
@@ -182,16 +185,10 @@ async function endText(from: App, to: Account): Promise<string> {
   return text;
 }
 
-beforeAll(async () => {
-  await redis.connect();
-});
 beforeEach(clearLimits);
 afterEach(() => {
   for (const app of apps) app.close();
   apps = [];
-});
-afterAll(async () => {
-  await redis.quit();
 });
 
 test("ask, yes, both join, hang up", async () => {
@@ -216,10 +213,13 @@ test("'not now', no answer and 'requests off' end in what the asker may know", a
   const [c, d] = [await start(CAROL), await start(DAVE)];
   await d.practice.own.setRequests(false);
   expect([d.practice.own.requestsOn(), d.practice.own.get()]).toEqual([false, "ready"]); // open to me, and closed to others
+  const since = Date.now();
   ask(c, DAVE);
   const held = await endText(c, DAVE);
   expect(card(d)).toBeNull();
-  expect(held).toBe(unanswered);
+  // Not earlier than a request lives: an early end would tell the asker that it was not simply left unanswered.
+  expect(Date.now() - since).toBeGreaterThanOrEqual(run.requestTtlSeconds * 1000);
+  expect([notNow, held]).toEqual([unanswered, unanswered]);
   console.log(`"not now": ${notNow}\nno answer: ${unanswered}\nheld: ${held}`);
 
   await d.practice.own.setRequests(true);
@@ -306,7 +306,7 @@ test("sign-out while waiting takes the request with it", async () => {
   const [a, b] = [await start(ALICE), await start(BOB)];
   ask(a, BOB);
   const requestId = await cardOf(b);
-  await a.scope.drain();
+  await a.signOut();
   await until("the card is gone", () => card(b) === null);
   expect((await createPracticeApi(a.client).one(requestId)).status).toBe("cancelled");
 });

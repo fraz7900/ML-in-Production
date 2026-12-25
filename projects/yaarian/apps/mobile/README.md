@@ -12,8 +12,8 @@ One signed-in session has one practice object (`src/practice/practiceScope.ts`),
 - The server's events are hints. Both sides read the state again when the socket opens and on the foreground.
 - `ui/PracticeLayer.tsx` draws the card and the full screens; its words are in `viewmodel/practiceTexts.ts`.
 
-`e2e/practice.e2e.ts` runs two such sessions against a real backend (media and screens left out). It is part of
-`npm run test:e2e` and needs the local stack.
+`e2e/practice.e2e.ts` runs two such sessions against a real backend, without media and screens; its head names what it
+does not run of the app. It is part of `npm run test:e2e` and needs the local stack.
 
 ## Before the switch goes on
 
