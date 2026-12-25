@@ -13,11 +13,12 @@ import { HttpError, parse } from "../http.js";
 import type { Services } from "../services.js";
 import { endTalkRequestsBetween } from "../talk/end.js";
 
-export async function preserveReport(pool: Pool, id: string): Promise<boolean> {
-  const result = await pool.query(`
-    UPDATE reports SET preserved = true, preserved_at = COALESCE(preserved_at, statement_timestamp()),
-      retain_until = GREATEST(retain_until, COALESCE(preserved_at, statement_timestamp()) + interval '8760 hours')
-    WHERE id = $1
+// The one function that keeps a report. False: there is none, or it was kept already (a second keeping changes nothing).
+export async function preserveReport(db: Db, id: string): Promise<boolean> {
+  const result = await db.query(`
+    UPDATE reports SET preserved = true, preserved_at = statement_timestamp(),
+      retain_until = GREATEST(retain_until, statement_timestamp() + interval '8760 hours')
+    WHERE id = $1 AND NOT preserved
   `, [id]);
   return result.rowCount === 1;
 }

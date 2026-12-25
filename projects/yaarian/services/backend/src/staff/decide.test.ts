@@ -1,0 +1,238 @@
+// T-053 K2: staff decisions against a running server, taken by "another process": their own pool and delivery.
+import { randomUUID } from "node:crypto";
+
+import { newOpaqueId } from "@yaarian/shared";
+import type { Pool } from "pg";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { buildApp, createAppPool } from "../app.js";
+import { Delivery } from "../delivery.js";
+import { RateLimiter } from "../limits.js";
+import { againOn503, callPeople, type Person } from "../test-call-ends.js";
+import { isolatedDatabase, skipDbTests } from "../test-db.js";
+import { idleMedia } from "../pair-lock-harness.js";
+import { bareText } from "../test-talk-bare.js";
+import { ban, lift, preserve, suspend, type DecisionServices } from "./decide.js";
+
+describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60_000 }, () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  let people: ReturnType<typeof callPeople>;
+  let outside: Pool;
+  let services: DecisionServices;
+  const sql = async (text: string, args: unknown[] = []) => (await suite.pool.query(text, args)).rows;
+  const RULES = { reason: "rules", until: "until_lifted" } as const;
+
+  beforeAll(async () => {
+    vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+    suite = await isolatedDatabase();
+    await sql("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
+    app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
+      maintenance: true, log: () => undefined });
+    await app.ready();
+    people = callPeople(app, suite.pool);
+    outside = createAppPool(suite.config.DATABASE_URL, 2);
+    services = { pool: outside, delivery: new Delivery(undefined) };
+  }, 60_000);
+  afterAll(async () => {
+    await app?.close();
+    await outside?.end();
+    await suite?.close();
+    vi.restoreAllMocks();
+  }, 20_000);
+
+  async function two(): Promise<[Person, Person]> {
+    const made: [Person, Person] = [await people.person(), await people.person()];
+    await sql("UPDATE accounts SET profile_set = true, languages = '{en}', email_confirmed_at = now() WHERE id = ANY($1)",
+      [made.map((one) => one.accountId)]);
+    return made;
+  }
+  const askPractice = (from: Person, to: Person) => people.send("POST", "/v1/talk-requests", from,
+    { kind: "practice", language: "en", promptId: "practice_short", to: to.accountId, idempotencyKey: randomUUID() });
+  const askBoth = async (from: Person, to: Person) => {
+    await people.askFriend(from, to);
+    expect((await askPractice(from, to)).statusCode).toBeLessThan(300);
+  };
+  const stored = async (id: string) => (await sql("SELECT status, status_reason, suspended_until FROM accounts WHERE id = $1", [id]))[0];
+  const requests = async (id: string) => [
+    (await sql("SELECT status FROM friend_requests WHERE sender = $1 OR recipient = $1", [id])).map((row) => row.status),
+    (await sql("SELECT status FROM talk_requests WHERE requester = $1 OR recipient = $1", [id])).map((row) => row.status)];
+  const lines = async (id: string) => (await sql("SELECT action FROM staff_log WHERE account_id = $1 ORDER BY n", [id]))
+    .map((row) => row.action as string);
+
+  // What `viewer` reads and is answered, without what differs from one pair to the next.
+  async function seen(viewer: Person, gone: Person) {
+    const replies = [await people.send("GET", "/v1/friend-requests", viewer), await people.send("GET", "/v1/talk-requests", viewer),
+      await askPractice(viewer, gone),
+      await people.send("POST", "/v1/friend-requests", viewer, { to: gone.accountId, introPromptId: "new_here" })];
+    return replies.map((reply) => [reply.statusCode, bareText(reply.body.replace(/freq_[\w-]+/g, "freq"))]);
+  }
+
+  it.each(["the viewer asked", "the viewer was asked"])("looks to the other person as a block does: %s", async (direction) => {
+    const [[blockedView, blocker], [suspendedView, gone]] = [await two(), await two()];
+    for (const [viewer, other] of [[blockedView, blocker], [suspendedView, gone]] as const) {
+      await (direction === "the viewer asked" ? askBoth(viewer, other) : askBoth(other, viewer));
+    }
+    expect((await people.block(blocker, blockedView)).statusCode).toBe(204);
+    expect(await suspend(services, "s1", gone.accountId, RULES)).toEqual({ answer: "done" });
+    expect(await seen(suspendedView, gone)).toEqual(await seen(blockedView, blocker));
+  });
+
+  // The known limit until K2b, which turns exactly this test round: rows end at once, and no event is sent.
+  it("ends the requests from another process without telling anybody yet", async () => {
+    const [gone, other] = await two();
+    await askBoth(gone, other);
+    const events = vi.spyOn(Delivery.prototype, "event");
+    events.mockClear();
+    await ban(services, "s1", gone.accountId, { reason: "spam" });
+    expect(await requests(gone.accountId)).toEqual([["cancelled"], ["withdrawn_staff"]]);
+    // Only ends: the server's own events for the two new requests may still arrive.
+    expect(events.mock.calls.filter(([to, body]) => to.includes(other.accountId) && "request" in body
+      && body.request.status !== "pending")).toEqual([]);
+    events.mockRestore();
+  });
+
+  it("stores status, end, reason and line together, keeps the sign-in, and brings nothing back", async () => {
+    const [gone, other] = await two();
+    await askBoth(other, gone);
+    const until = new Date("2030-01-01T00:00:00Z");
+    expect(await suspend(services, "s1", gone.accountId, { reason: "spam", until })).toEqual({ answer: "done" });
+    expect(await stored(gone.accountId)).toEqual({ status: "suspended", status_reason: "spam", suspended_until: until });
+    expect(await suspend(services, "s2", gone.accountId, RULES)).toEqual({ answer: "done" });
+    expect(await stored(gone.accountId)).toEqual({ status: "suspended", status_reason: "rules", suspended_until: null });
+    expect((await people.send("GET", "/v1/account/status", gone)).json()).toMatchObject({ status: "suspended" });
+    expect(await ban(services, "s1", gone.accountId, { reason: "harassment" })).toEqual({ answer: "done" });
+    expect(await stored(gone.accountId)).toEqual({ status: "banned", status_reason: "harassment", suspended_until: null });
+    expect([await ban(services, "s1", gone.accountId, { reason: "spam" }), await suspend(services, "s1", gone.accountId, RULES)])
+      .toEqual([{ answer: "already" }, { answer: "banned" }]);
+    expect(await lift(services, "s1", gone.accountId)).toEqual({ answer: "done" });
+    expect(await lift(services, "s1", gone.accountId)).toEqual({ answer: "already" });
+    expect(await stored(gone.accountId)).toEqual({ status: "active", status_reason: null, suspended_until: null });
+    expect(await requests(gone.accountId)).toEqual([["declined"], ["withdrawn_staff"]]);
+    expect(await lines(gone.accountId)).toEqual(["suspend", "suspend", "ban", "lift"]);
+  });
+
+  it("refuses what it cannot do, stores nothing, and lets no database error out", async () => {
+    const [gone] = await two();
+    for (const until of [new Date(Date.now() - 1_000), new Date("2019-01-01Z"), new Date("+010000-01-01T00:00:00Z"), new Date("x")]) {
+      expect(await suspend(services, "s1", gone.accountId, { reason: "rules", until })).toEqual({ answer: "bad_end" });
+    }
+    expect(await ban(services, "s1", newOpaqueId("acct"), { reason: "rules" })).toEqual({ answer: "not_found" });
+    await expect(ban(services, "SECRET", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    expect(await stored(gone.accountId)).toMatchObject({ status: "active" });
+    expect(await lines(gone.accountId)).toEqual([]);
+  });
+
+  it("answers busy within its budget while the account is held, with nothing stored", async () => {
+    const [gone, other] = await two();
+    await askBoth(gone, other);
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT pg_advisory_xact_lock_shared(0, lock_seq) FROM accounts WHERE id = $1", [gone.accountId]);
+      const began = Date.now();
+      expect(await ban(services, "s1", gone.accountId, { reason: "rules" })).toEqual({ answer: "busy" });
+      expect(Date.now() - began).toBeLessThan(3_500);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect([await stored(gone.accountId), await requests(gone.accountId), await lines(gone.accountId)])
+      .toMatchObject([{ status: "active" }, [["pending"], ["pending"]], []]);
+  });
+
+  // Both wait for the account's key, the first one first: PostgreSQL then grants it in that order.
+  async function inOrder<A, B>(id: string, first: () => PromiseLike<A>, second: () => PromiseLike<B>): Promise<[A, B]> {
+    const holder = await suite.pool.connect();
+    const waiting = async () => (await sql(`SELECT count(*)::int AS n FROM pg_locks l JOIN accounts a ON a.lock_seq = l.objid::int
+      WHERE a.id = $1 AND l.locktype = 'advisory' AND l.classid = 0 AND NOT l.granted`, [id]))[0].n;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [id]);
+      const one = Promise.resolve(first());
+      await expect.poll(waiting, { interval: 10 }).toBe(1);
+      const other = Promise.resolve(second());
+      await expect.poll(waiting, { interval: 10 }).toBe(2);
+      await holder.query("ROLLBACK");
+      return await Promise.all([one, other]);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+  }
+
+  it.each(["decision first", "other first"])("leaves nothing open beside a request, a ring or a block: %s", async (order) => {
+    const [gone, other] = await two();
+    const [caller, callee] = await two();
+    const friendshipId = await people.enabled(caller, callee);
+    const race = async <T>(id: string, rival: () => PromiseLike<T>): Promise<T> => {
+      const decide = () => suspend(services, "s1", id, RULES);
+      if (order === "decision first") return (await inOrder(id, decide, rival))[1];
+      return (await inOrder(id, rival, decide))[0];
+    };
+    await race(gone.accountId, () => people.send("POST", "/v1/friend-requests", other,
+      { to: gone.accountId, introPromptId: "new_here" }));
+    const [, asker] = await two();
+    const [asked] = await two();
+    await race(asked.accountId, () => askPractice(asker, asked));
+    await race(callee.accountId, () => people.send("POST", "/v1/calls", caller, { friendshipId }));
+    const [blocked, blocker] = await two();
+    await race(blocked.accountId, () => people.block(blocker, blocked));
+    for (const { accountId } of [gone, asked, callee, blocked]) {
+      expect((await stored(accountId)).status).toBe("suspended");
+      expect((await requests(accountId)).flat()).not.toContain("pending");
+    }
+    await expect.poll(async () => (await sql("SELECT 1 FROM calls WHERE callee = $1 AND state IN ('ringing','accepted')",
+      [callee.accountId])).length, { timeout: 10_000 }).toBe(0);
+  });
+
+  it("lets one of two bans win", async () => {
+    const [gone] = await two();
+    const again = () => ban(services, "s1", gone.accountId, { reason: "rules" });
+    expect(await inOrder(gone.accountId, again, again)).toEqual([{ answer: "done" }, { answer: "already" }]);
+    expect(await lines(gone.accountId)).toEqual(["ban"]);
+  });
+
+  it("meets the living account of the line, also when the phone registers again at the same moment", async () => {
+    // Decision first: the phone's registration is refused. Unused accounts, so a registration is one request.
+    const stays = await people.person();
+    const later = await people.closing(stays);
+    const [, refused] = await inOrder(stays.accountId, () => suspend(services, "s1", stays.accountId, RULES), () => againOn503(later));
+    expect(refused.statusCode).toBe(403);
+    const gone = await people.person();
+    const register = await people.closing(gone);
+    const [made, decision] = await inOrder(gone.accountId, () => againOn503(register),
+      () => suspend(services, "s1", gone.accountId, RULES));
+    expect(made.statusCode).toBe(201);
+    const successor = made.json<{ accountId: string }>().accountId;
+    expect(decision).toEqual({ answer: "done", successor });
+    expect([(await stored(gone.accountId)).status, (await stored(successor)).status]).toEqual(["closed", "suspended"]);
+    expect([await lines(gone.accountId), await lines(successor)]).toEqual([[], ["suspend"]]);
+    await sql(`UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL, suspended_until = NULL,
+      status_reason = NULL WHERE id = $1`, [successor]);
+    expect(await lift(services, "s1", gone.accountId)).toEqual({ answer: "no_living_account" });
+  });
+
+  it("has the running server close the socket and end the call, within seconds", async () => {
+    const { callee: gone, id } = await people.friendCall("accepted");
+    let closed = 0;
+    const socket = await app.injectWS("/v1/events", { headers: { "sec-websocket-protocol": `yaarian.v1, ${gone.sessionToken}` } });
+    socket.on("close", (code: number) => { closed = code; });
+    expect(await suspend(services, "s1", gone.accountId, RULES)).toEqual({ answer: "done" });
+    await expect.poll(() => closed, { timeout: 5_000 }).toBe(1008);
+    await expect.poll(async () => (await sql("SELECT state FROM calls WHERE id = $1", [id]))[0].state, { timeout: 10_000 })
+      .toBe("ended");
+  });
+
+  it("keeps a report once, with its line", async () => {
+    const [by, about] = await two();
+    const id = newOpaqueId("rpt");
+    await sql(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
+      VALUES ($1, $2, $3, 'profile', 'other', now(), now() + interval '30 days')`, [id, by.accountId, about.accountId]);
+    expect([await preserve(services, "s1", id), await preserve(services, "s1", id), await preserve(services, "s1", newOpaqueId("rpt"))])
+      .toEqual([{ answer: "done" }, { answer: "already" }, { answer: "not_found" }]);
+    expect((await sql("SELECT preserved, retain_until >= preserved_at + interval '8760 hours' AS long FROM reports WHERE id = $1",
+      [id]))[0]).toEqual({ preserved: true, long: true });
+    expect(await sql("SELECT action FROM staff_log WHERE report_id = $1", [id])).toEqual([{ action: "preserve" }]);
+  });
+});

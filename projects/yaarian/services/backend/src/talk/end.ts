@@ -60,12 +60,16 @@ export async function endTalkRequest(db: PoolClient, deliver: Deliver, { deliver
 
 // A block and a closing end every open request they meet. They wait for a row that another writes, and take theirs in id
 // order, as the create does, so that no two of them can each hold a row that the other wants.
-const endOpen = (where: string, status: "withdrawn_block" | "withdrawn_closed") => `WITH open AS (
+type EndOfAll = "withdrawn_closed" | "withdrawn_staff";
+const endOpen = (where: string, status: "withdrawn_block" | EndOfAll) => `WITH open AS (
     SELECT id FROM talk_requests WHERE status = 'pending' AND (${where}) ORDER BY id FOR UPDATE)
   UPDATE talk_requests r SET status = CASE WHEN r.expires_at <= clock_timestamp() THEN 'expired' ELSE '${status}' END,
     closed_at = GREATEST(clock_timestamp(), r.created_at) FROM open WHERE r.id = open.id RETURNING r.*`;
 const BETWEEN_SQL = endOpen("(requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1)", "withdrawn_block");
-const OF_SQL = endOpen("requester = $1 OR recipient = $1", "withdrawn_closed");
+const OF_SQL: Record<EndOfAll, string> = {
+  withdrawn_closed: endOpen("requester = $1 OR recipient = $1", "withdrawn_closed"),
+  withdrawn_staff: endOpen("requester = $1 OR recipient = $1", "withdrawn_staff"),
+};
 
 // A row that the contract refuses costs its own event only: every end is stored, and a block, a closing, the sweep, the
 // yes or an action goes on (F-T-041-2027, 2041, 2074).
@@ -82,9 +86,10 @@ export async function endTalkRequestsBetween(db: PoolClient, deliver: Deliver, d
   for (const row of (await db.query<TalkRow>(BETWEEN_SQL, [a, b])).rows) tellEnd(deliver, delivery, row);
 }
 
-/** For a closing, which holds the account key exclusive. The closed account is told nothing. */
-export async function endTalkRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string) {
-  for (const row of (await db.query<TalkRow>(OF_SQL, [id])).rows) tellEnd(deliver, delivery, row, id);
+/** For a closing or a bar by staff, under the account key exclusive. The account itself is told nothing. */
+export async function endTalkRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string,
+  status: EndOfAll = "withdrawn_closed") {
+  for (const row of (await db.query<TalkRow>(OF_SQL[status], [id])).rows) tellEnd(deliver, delivery, row, id);
 }
 
 // One statement that waits for nobody: a locked row comes again a second later. A request whose time is over is `expired`.

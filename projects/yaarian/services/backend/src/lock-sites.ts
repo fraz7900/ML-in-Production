@@ -655,6 +655,15 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("T-051 the code's row is taken before the account's insert", registration, registration.name));
     }
   }
+  // T-053 K2: a staff decision takes the account key through lockAccountForStatus, and no other key, lock helper or row lock.
+  const decisions = sources.get("staff/decide.ts");
+  if (decisions !== undefined) {
+    const code = stripComments(decisions);
+    if (/\bpg_(?:try_)?advisory|\block(?!AccountForStatus\b|Living\b)[A-Z]\w*\s*\(/.test(code)
+      || sqlStatements(code).some(({ text, start, end }) => /^LOCK\b/i.test(text) || rowLocks(text, start, end).length > 0)) {
+      out.push({ rule: "T-053 staff/decide.ts takes a lock besides the account key", file: "staff/decide.ts", line: 0, text: "staff/decide.ts" });
+    }
+  }
   // T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing else: it runs the statements of
   // STAFF_STORE_SQL and its savepoint, and calls no other lock helper and not preserveReport.
   for (const [file, source] of sources) {

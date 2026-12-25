@@ -1,0 +1,145 @@
+// T-053 K2: what staff decide, each as one transaction of its own with its log line. To a friend, to somebody with an open
+// request and to the person in a call it looks like a block (D-491). Nothing here touches sign-ins or calls: the app keeps its
+// key, and the running server closes the sockets (migration 005) and ends the call (calls/must-end.ts) by what is stored.
+// Known limit until K2b: a request event is sent by the process that decides, so from another process (the command) the
+// request rows end with no event.
+import type { AccountStatusReason } from "@yaarian/shared";
+import type { PoolClient } from "pg";
+
+import { dbNow, lockAccountForStatus, one, type AccountKey } from "../db.js";
+import { change, type Deliver } from "../delivery.js";
+import { endRequestsOf } from "../friends.js";
+import { HttpError } from "../http.js";
+import { preserveReport } from "../safety/routes.js";
+import type { Services } from "../services.js";
+import { endTalkRequestsOf } from "../talk/end.js";
+import { StaffStoreError, writeStaffLog } from "./store.js";
+
+// A decision waits this long for a lock at most, all waits together.
+export const DECISION_BUDGET_MS = 2_000;
+// How often the account may be replaced under a decision before it gives up.
+const MAX_MOVES = 3;
+
+export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "busy";
+// `successor`: the account meant was closed meanwhile, and the decision concerns the living one of its line.
+export interface Decision { answer: DecisionAnswer; successor?: string }
+export type DecisionServices = Pick<Services, "pool" | "delivery">;
+
+// Only an answer is returned or a fixed error thrown (F-T-053-210). "busy" only while nothing can have been committed.
+async function decide(services: DecisionServices, work: (db: PoolClient, deliver: Deliver) => Promise<Decision>):
+  Promise<Decision> {
+  let worked = false;
+  try {
+    return await change(services.pool, async (db, deliver) => {
+      const decision = await work(db, deliver);
+      worked = true;
+      return decision;
+    }, DECISION_BUDGET_MS);
+  } catch (error) {
+    if (!worked && error instanceof HttpError && error.status === 503) return { answer: "busy" };
+    throw new StaffStoreError();
+  }
+}
+
+interface Living { key: AccountKey; status: "active" | "suspended" | "banned"; successor?: string }
+
+// The living account of the line, under its key, so that a replacement is before or after the decision. A successor is
+// newer, so its key comes later in the lock order.
+async function lockLiving(db: PoolClient, accountId: string): Promise<Living | DecisionAnswer> {
+  let id = accountId;
+  for (let moves = 0; moves <= MAX_MOVES; moves++) {
+    const key = await lockAccountForStatus(db, id);
+    if (!key) return "not_found";
+    const row = (await one<{ status: Living["status"] | "closed"; line_id: string }>(db,
+      "SELECT status, line_id FROM accounts WHERE id = $1", [id]))!;
+    if (row.status !== "closed") return { key, status: row.status, ...(id !== accountId && { successor: id }) };
+    const next = await one<{ id: string }>(db, "SELECT id FROM accounts WHERE line_id = $1 AND status <> 'closed'",
+      [row.line_id]);
+    if (!next) return "no_living_account";
+    id = next.id;
+  }
+  return "busy";
+}
+
+interface Change {
+  accountId: string;
+  // The refusal for the status found, if any.
+  refuses: (status: Living["status"], db: PoolClient) => DecisionAnswer | undefined | Promise<DecisionAnswer | undefined>;
+  write: (db: PoolClient, deliver: Deliver, key: AccountKey) => Promise<void>;
+}
+
+const onAccount = (services: DecisionServices, { accountId, refuses, write }: Change) =>
+  decide(services, async (db, deliver) => {
+    const found = await lockLiving(db, accountId);
+    if (typeof found === "string") return { answer: found };
+    const refusal = await refuses(found.status, db);
+    if (!refusal) await write(db, deliver, found.key);
+    return { answer: refusal ?? "done", ...(found.successor !== undefined && { successor: found.successor }) };
+  });
+
+// The status with its end and reason, and then, for a bar, every open request of the person, both ways.
+async function setStatus(db: PoolClient, key: AccountKey, status: Living["status"], reason: AccountStatusReason | null,
+  until: Date | null): Promise<void> {
+  await db.query("UPDATE accounts SET status = $2, status_reason = $3, suspended_until = $4 WHERE id = $1",
+    [key.accountId, status, reason, until]);
+}
+
+async function endRequests(services: DecisionServices, db: PoolClient, deliver: Deliver, id: string): Promise<void> {
+  await endRequestsOf(db, deliver, services.delivery, id);
+  await endTalkRequestsOf(db, deliver, services.delivery, id, "withdrawn_staff");
+}
+
+// The ends that migration 035 takes. NaN, a time that is over and both infinities are refused.
+const END_LIMIT_MS = Date.UTC(10_000, 0, 1);
+
+export function suspend(services: DecisionServices, staff: string, accountId: string,
+  { reason, until }: { reason: AccountStatusReason; until: Date | "until_lifted" }): Promise<Decision> {
+  const end = until === "until_lifted" ? null : until;
+  // NaN fails this comparison too.
+  if (end && !(end.getTime() < END_LIMIT_MS)) return Promise.resolve({ answer: "bad_end" });
+  return onAccount(services, {
+    accountId,
+    // Over is judged by the database's clock, which also judges the suspension later.
+    refuses: async (status, db) => status === "banned" ? "banned" : end && end <= await dbNow(db) ? "bad_end" : undefined,
+    write: async (db, deliver, key) => {
+      await setStatus(db, key, "suspended", reason, end);
+      await endRequests(services, db, deliver, key.accountId);
+      await writeStaffLog(db, { staff, action: "suspend", accountId: key.accountId, reason, ...(end && { suspendedUntil: end }) });
+    },
+  });
+}
+
+export function ban(services: DecisionServices, staff: string, accountId: string,
+  { reason }: { reason: AccountStatusReason }): Promise<Decision> {
+  return onAccount(services, {
+    accountId,
+    refuses: (status) => status === "banned" ? "already" : undefined,
+    write: async (db, deliver, key) => {
+      await setStatus(db, key, "banned", reason, null);
+      await endRequests(services, db, deliver, key.accountId);
+      await writeStaffLog(db, { staff, action: "ban", accountId: key.accountId, reason });
+    },
+  });
+}
+
+// Nothing that ended comes back.
+export function lift(services: DecisionServices, staff: string, accountId: string): Promise<Decision> {
+  return onAccount(services, {
+    accountId,
+    refuses: (status) => status === "active" ? "already" : undefined,
+    write: async (db, _deliver, key) => {
+      await setStatus(db, key, "active", null, null);
+      await writeStaffLog(db, { staff, action: "lift", accountId: key.accountId });
+    },
+  });
+}
+
+export function preserve(services: DecisionServices, staff: string, reportId: string): Promise<Decision> {
+  return decide(services, async (db) => {
+    if (!await preserveReport(db, reportId)) {
+      return { answer: await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]) ? "already" : "not_found" };
+    }
+    await writeStaffLog(db, { staff, action: "preserve", reportId });
+    return { answer: "done" };
+  });
+}
