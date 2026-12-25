@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
+import { lockPairKeys } from "../db.js";
 import { Delivery } from "../delivery.js";
 import { RateLimiter } from "../limits.js";
 import { idleMedia } from "../pair-lock-harness.js";
@@ -184,6 +185,27 @@ describe.skipIf(skipDbTests)("nobody else can tell (requires compose)", { timeou
     expect(await sql("SELECT DISTINCT status FROM friend_requests WHERE recipient = $1", [gone.accountId]))
       .toEqual([{ status: "declined" }]);
     await expect.poll(() => ear.heard, { timeout: 8_000 }).toEqual(["friend.request.updated"]);
+    // F-T-053-288, 289: the row that was not told is logged, under a word for friend requests.
+    expect(logs.join("")).toContain("friend_event_failed");
+    expect(logs.join("")).not.toContain("talk_event_failed");
     ear.socket.terminate();
+  });
+
+  // F-T-053-289: the pass does not even take the keys of a barred pair. With the list unfiltered it would wait for this one.
+  it("does not list the friendship of a barred person, so it takes no key for it", async () => {
+    const barred = await newFriends();
+    const control = await newFriends();
+    expect(await ban(services, "s1", barred.other.accountId, { reason: "rules" })).toEqual({ answer: "done" });
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await lockPairKeys(holder, [barred.friend.accountId, barred.other.accountId], "exclusive");
+      await dayOver(barred.id, 26);
+      await dayOver(control.id, 25);
+      await expect.poll(() => warm(control.id), { timeout: 8_000 }).toBe(true);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
   });
 });

@@ -68,7 +68,7 @@ export function requestUpdated(deliver: Deliver, delivery: Delivery, row: Reques
   try {
     request = requestView(row);
   } catch {
-    delivery.warnEventRefused();
+    delivery.warnEventRefused("friend");
     return;
   }
   deliver([request.from, request.to].filter((account) => account !== closed && sees(row, account)),

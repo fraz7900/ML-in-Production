@@ -59,6 +59,58 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
     expect((await people.send("GET", "/v1/account/status", gone)).json()).toMatchObject({ status: "banned" });
   });
 
+  // F-T-053-301 (1): nothing was written, so a lost COMMIT leaves nothing to be unsure of.
+  it("says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails", async () => {
+    const gone = await people.person();
+    expect(await ban(services, "s1", gone.accountId, { reason: "rules" })).toEqual({ answer: "done" });
+    const own = createAppPool(suite.config.DATABASE_URL, 1);
+    let lost = 0;
+    const losing = { connect: async () => {
+      const client = await own.connect();
+      const query = client.query.bind(client) as (...args: unknown[]) => Promise<unknown>;
+      Object.assign(client, { query: (...args: unknown[]) => {
+        if (args[0] !== "COMMIT") return query(...args);
+        lost++;
+        return query("ROLLBACK").then(() => { throw new Error("lost"); });
+      } });
+      return client;
+    } } as unknown as Pool;
+    try {
+      expect(await ban({ ...services, pool: losing }, "s1", gone.accountId, { reason: "rules" }))
+        .toEqual({ answer: "not_stored" });
+      expect(lost).toBe(1);
+    } finally {
+      await own.end();
+    }
+  });
+
+  // F-T-053-301 (2): an old suspension has an empty reason, which reads as `rules`.
+  it("answers already for a suspension that was stored without a reason", async () => {
+    const gone = await people.person();
+    const until = new Date("2030-01-01T00:00:00Z");
+    await sql("UPDATE accounts SET status = 'suspended', suspended_until = $2, status_reason = NULL WHERE id = $1",
+      [gone.accountId, until]);
+    expect(await suspend(services, "s1", gone.accountId, { reason: "rules", until })).toEqual({ answer: "already" });
+  });
+
+  // F-T-053-301 (3): a command keeps a connection idle while it waits for its user. When that one breaks, only a listener
+  // on the pool keeps the process alive.
+  it("lives through the loss of an idle connection", async () => {
+    const own = createAppPool(suite.config.DATABASE_URL, 1);
+    const lost: unknown[] = [];
+    const note = (error: unknown) => { lost.push(error); };
+    process.on("uncaughtException", note);
+    try {
+      const pid = (await own.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      await sql("SELECT pg_terminate_backend($1)", [pid]);
+      await expect.poll(() => own.totalCount).toBe(0);
+      expect(lost).toEqual([]);
+    } finally {
+      process.off("uncaughtException", note);
+      await own.end();
+    }
+  });
+
   it("says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed", async () => {
     const gone = await people.person();
     await sql(`CREATE FUNCTION k2d_slow() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(5); RETURN NULL; END $$`);

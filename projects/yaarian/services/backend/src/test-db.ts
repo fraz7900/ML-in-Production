@@ -14,6 +14,10 @@ export function testDatabaseName(env: NodeJS.ProcessEnv = process.env): string {
   const name = env.YAARIAN_TEST_DATABASE ?? "yaarian_t009_test";
   // At most 63 characters: PostgreSQL cuts a longer name, and two runs would then meet.
   if (!/^yaarian_[a-z0-9_]{1,55}$/.test(name)) throw new Error("YAARIAN_TEST_DATABASE must be yaarian_ and a to z, 0 to 9 or _");
+  // It ends in _test or names a slice (k3, k2c, t009), and is never a deployment's (F-T-053-316).
+  if (!(name.endsWith("_test") || /_[a-z]\d+[a-z]?(_|$)/.test(name)) || /prod|staging/.test(name)) {
+    throw new Error("YAARIAN_TEST_DATABASE must end in _test or name a slice, and say neither prod nor staging");
+  }
   return name;
 }
 

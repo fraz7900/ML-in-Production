@@ -39,6 +39,23 @@ describe("the listener for what a decision ended", () => {
     expect([asked.length, dropped.mock.calls.length]).toEqual([4, 1]);
   });
 
+  // F-T-053-289: a call must not end before the event of the request that was said ahead of the decision.
+  it("acts on a decision only after what was said ahead of it is told", async () => {
+    const { pool } = poolThatFails(0);
+    let open!: () => void;
+    const gate = new Promise<void>((resolve) => { open = resolve; });
+    const slow = { connect: async () => { await gate; return pool.connect(); } } as unknown as Pool;
+    const decided = vi.fn();
+    const heard = endedListener(slow, new Delivery(undefined), decided);
+    void heard("friend:freq_one");
+    const after = heard("decided");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(decided).not.toHaveBeenCalled();
+    open();
+    await after;
+    expect(decided).toHaveBeenCalledTimes(1);
+  });
+
   it("says nothing of a read that a later try got", async () => {
     const { pool, asked } = poolThatFails(2);
     const dropped = vi.fn();

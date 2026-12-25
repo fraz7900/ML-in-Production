@@ -248,7 +248,7 @@ export function buildApp(options: Options = {}) {
   app.decorate("notice", notice);
   const services: Services = {
     pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped,
-      () => logging.warnNotice("talk_event_failed")),
+      (of) => logging.warnNotice(`${of}_event_failed`)),
     rate: new RateLimiter(redis, options.redisPrefix),
     notice,
     media: options.media ?? liveKitMedia(config),

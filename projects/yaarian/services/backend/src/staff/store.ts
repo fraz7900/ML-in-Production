@@ -13,7 +13,7 @@ export const REPORT_OUTCOMES = ["no_breach", "cannot_tell", "breach_no_action", 
   "passed_on"] as const;
 // As migration 037 has it.
 const NOTE_MAX = 500;
-export type StaffAction =(typeof STAFF_ACTIONS)[number];
+export type StaffAction = (typeof STAFF_ACTIONS)[number];
 export type ReportOutcome = (typeof REPORT_OUTCOMES)[number];
 
 // What a line is about: a report or an account, never both (D-498), and no free text. The database checks the same.

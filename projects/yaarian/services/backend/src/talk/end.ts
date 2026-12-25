@@ -77,7 +77,7 @@ export function tellEnd(deliver: Deliver, delivery: Delivery, row: TalkRow, clos
   try {
     talkUpdated(deliver, delivery, row, closed);
   } catch {
-    delivery.warnEventRefused();
+    delivery.warnEventRefused("talk");
   }
 }
 
