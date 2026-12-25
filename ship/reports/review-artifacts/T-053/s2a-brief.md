@@ -4,7 +4,7 @@ The server now answers 403 `suspended` instead of 401 to a suspended or banned p
 
 **Read:** `packages/shared/src/account-status.ts` (its comments are the rules); `pr-t053-s1a-body.md`, `pr-t053-s1b-body.md`; F-T-053-79 in `data/reviews/t053-s1a-opus-r1.json`; `data/reviews/t053-s9d-opus-r2.json` with `s9d-opus-r2/`; the app: `api/client*`, `api/errors.ts`, `session/`, `SignedInApp.tsx`, the calls' runtime, `practice/`, the event socket, `docs/client-sync.md`; T-048's texts for a refused registration.
 
-**Branch:** new `agent/T-053-s2a-suspended-screen`; **first commit:** the ordinary merge of `e68091c5` (S9d, the app) and `1f5cc9e9` (server and contract: S1a, S1b, S0). `npm run build:shared`.
+**Branch:** new `agent/T-053-s2a-suspended-screen`; **first commit:** the ordinary merge of `e68091c5` (S9d, the app) and `4ff6e61c` (server and contract: S1a, S1b, S0, S1c). `npm run build:shared`.
 
 1. **Second commit, the open points of S9d:** 106 (the half second starts only when the button under the finger changes, never again for the same button), 107, 108, 109 (the probe first that catches a lost report behind a false thanks).
 2. **One place in the client** recognises our 403 `suspended` before any other reading, for every method, also those with an error list of their own (consent confirmation, sign-out); a 403 of a stranger (a proxy's page) is not it. The key is never erased by it.
