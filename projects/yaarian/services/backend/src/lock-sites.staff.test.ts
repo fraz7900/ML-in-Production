@@ -27,6 +27,7 @@ describe("T-053: the staff store's locks", () => {
     'await db.query("SELECT 1 FROM reports WHERE id = $1 FOR UPDATE", [1]);',
     'await db.query("SELECT 1 FROM reports r JOIN accounts a ON a.id = r.target FOR SHARE OF r");',
     'await db.query("LOCK TABLE reports");',
+    'await db.query("LOCK TABLE calls, reports");',
   ])("refuses a report lock elsewhere: %s", (body) => {
     expect(staffRules("safety/routes.ts", inFunction(body))).not.toEqual([]);
   });
@@ -36,6 +37,11 @@ describe("T-053: the staff store's locks", () => {
     'await db.query("UPDATE accounts SET status = status");',
     'await db.query("SELECT pg_advisory_xact_lock($1)", [1]);',
     'await lockPairKeys(db, ["a"], "shared");',
+    // F-T-053-214.
+    'await db.query("TRUNCATE reports CASCADE");',
+    'await db.query("ALTER TABLE staff_log DISABLE TRIGGER ALL");',
+    'await db.query("UPDATE reports SET preserved = false");',
+    'await preserveReport(db, "x");',
   ])("refuses another lock in the store: %s", (body) => {
     expect(staffRules("staff/store.ts", inFunction(body))).not.toEqual([]);
   });

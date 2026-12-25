@@ -1,4 +1,6 @@
 // T-053 K1: results of reports and the staff log, against the database.
+import { inspect } from "node:util";
+
 import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -20,7 +22,7 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
   const sql = async (text: string, args: unknown[] = []) => (await db.pool.query(text, args)).rows;
   // Stored with the columns an older server knows, and no other.
   async function report(retainDays = 30): Promise<string> {
-    const id = `rpt_${++made}`;
+    const id = `rpt_${String(++made).padStart(24, "0")}`;
     await sql(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
       VALUES ($1, 'acct_a', 'acct_b', 'profile', 'other', now(), now() + make_interval(days => $2))`, [id, retainDays]);
     return id;
@@ -117,15 +119,21 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
       .rejects.toMatchObject({ constraint: "reports_result_check" });
   });
 
-  const ACCOUNT = { accountId: "acct_b" };
-  const REPORT = { reportId: "rpt_b" };
+  const ACCOUNT = { accountId: `acct_${"b".repeat(24)}` };
+  const REPORT = { reportId: `rpt_${"b".repeat(24)}` };
+  const BOTH = { ...ACCOUNT, ...REPORT };
   const entry = (action: string, more: object = {}) => writeStaffLog(db.pool, { staff: "s1", action, ...more } as StaffLogEntry);
+  // Past the store, so that the database's own answer is seen.
+  const insert = (action: string, more: Record<string, unknown>) => sql(`INSERT INTO staff_log
+    (staff, action, account_id, report_id, reason, suspended_until) VALUES ($1,$2,$3,$4,$5,$6)`,
+  [more.staff ?? "s1", action, more.accountId, more.reportId, more.reason, more.suspendedUntil]);
 
   it("takes the ids that belong to each action", async () => {
     const count = async () => (await sql("SELECT count(*)::int AS n FROM staff_log WHERE at > now() - interval '1 minute'"))[0].n;
     const before = await count();
-    for (const action of ["suspend", "ban", "lift", "close_account"]) await entry(action, { ...ACCOUNT, reason: "spam" });
-    await entry("suspend", { ...ACCOUNT, ...REPORT, suspendedUntil: new Date("2027-01-01T00:00:00Z") });
+    for (const action of ["suspend", "ban"]) await entry(action, { ...ACCOUNT, reason: "spam" });
+    for (const action of ["lift", "close_account"]) await entry(action, ACCOUNT);
+    await entry("suspend", { ...ACCOUNT, suspendedUntil: new Date("2027-01-01T00:00:00Z") });
     for (const action of ["open_report", "close_report", "reopen_report", "preserve"]) await entry(action, REPORT);
     for (const more of [{}, ACCOUNT, REPORT]) await entry("refused", more);
     await entry("list");
@@ -140,8 +148,64 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     ["preserve", { reportId: "free text" }], ["ban", { ...ACCOUNT, reason: "rude" }],
     ["ban", { ...ACCOUNT, suspendedUntil: new Date("2027-01-01T00:00:00Z") }],
     ["suspend", { ...ACCOUNT, suspendedUntil: new Date("1999-01-01T00:00:00Z") }],
+    // F-T-053-206: an account and a report on one line would say for good who was reported (D-498).
+    ["suspend", BOTH], ["ban", BOTH], ["lift", BOTH], ["close_account", BOTH],
+    // F-T-053-211 and 213.
+    ["ban", { accountId: "acct_15551234567" }], ["refused", { reportId: "rpt_Sam_Smith_lives_at_Elm_Street_5" }],
+    ["ban", { accountId: `acct_${"b".repeat(25)}` }], ["open_report", { ...REPORT, reason: "spam" }],
+    ["lift", { ...ACCOUNT, reason: "spam" }], ["list", { reason: "spam" }], ["list", { staff: "s1000" }],
+    ["suspend", { ...ACCOUNT, suspendedUntil: new Date("+010000-01-01T00:00:00Z") }],
   ])("refuses a line %s with %o", async (action, more) => {
-    await expect(entry(action, more)).rejects.toMatchObject({ code: "23514" });
+    await expect(insert(action, more as Record<string, unknown>)).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("numbers and times every line itself (F-T-053-207)", async () => {
+    const forced = `INSERT INTO staff_log (n, at, staff, action) OVERRIDING SYSTEM VALUE VALUES (-5, '2020-02-02Z', 's1', 'list')
+      RETURNING n > 0 AS numbered, at > now() - interval '1 minute' AS timed, at`;
+    const [first, second] = await run(async (c) => {
+      await c.query("SET LOCAL session_replication_role = replica");
+      return [(await c.query(forced)).rows[0], (await c.query("SELECT pg_sleep(0.01)"), await c.query(forced)).rows[0]];
+    });
+    expect([first, second]).toMatchObject([{ numbered: true, timed: true }, { numbered: true, timed: true }]);
+    expect(second.at).not.toEqual(first.at);
+  });
+
+  it("closes a report also when the clock stands before its opening (F-T-053-209)", async () => {
+    const id = await report();
+    await sql("UPDATE reports SET opened_at = clock_timestamp() + interval '1 minute' WHERE id = $1", [id]);
+    expect(await close(id)).toBe("closed");
+    expect((await row(id)).closed_at).toEqual((await row(id)).opened_at);
+  });
+
+  it("never lets out the text of a database error (F-T-053-210)", async () => {
+    const id = await report();
+    await sql("UPDATE reports SET text = 'SECRET words' WHERE id = $1", [id]);
+    await open(id);
+    for (const attempt of [() => close(id, "s1", "SECRET".repeat(100)), () => close(id, "SECRET"),
+      () => run((c) => closeReport(c, "s1", id, "SECRET" as "no_breach")),
+      () => run((c) => writeStaffLog(c, { staff: "s1", action: "preserve", reportId: "rpt_SECRET" }))]) {
+      const seen = inspect(await attempt().catch((error: unknown) => error), { showHidden: true, depth: 9 });
+      expect(seen).toContain("staff_store_failed");
+      expect(seen).not.toMatch(/SECRET|rpt_|acct_|Failing row/);
+    }
+  });
+
+  it("works only inside the caller's transaction (F-T-053-212)", async () => {
+    const [fresh, opened, closed] = [await report(), await report(), await report()];
+    await open(opened);
+    await open(closed);
+    await close(closed);
+    const before = [await row(fresh), await row(opened), await row(closed), await sql("SELECT count(*) FROM staff_log")];
+    const client = await db.pool.connect();
+    try {
+      for (const attempt of [() => openReport(client, "s1", fresh), () => closeReport(client, "s1", opened, "no_breach"),
+        () => reopenReport(client, "s1", closed), () => writeStaffLog(client, { staff: "s1", action: "list" })]) {
+        await expect(attempt()).rejects.toThrow("staff_store_needs_transaction");
+      }
+    } finally {
+      client.release();
+    }
+    expect([await row(fresh), await row(opened), await row(closed), await sql("SELECT count(*) FROM staff_log")]).toEqual(before);
   });
 
   it("has no column for free text", async () => {
