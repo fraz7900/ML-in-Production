@@ -6,7 +6,7 @@ import type { HTTPMethods } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
-import { isTooOld } from "./client-version.js";
+import { isTooOld, OPEN_TO_OLD_APPS } from "./client-version.js";
 import { readConfig } from "./config.js";
 import { RateLimiter } from "./limits.js";
 import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
@@ -105,6 +105,8 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
     for (const route of routes) if (!word(await ask(api, route))) open.push(route);
     expect(open.sort()).toEqual([...HEALTH, ...OPEN].sort());
     expect(routes.size).toBeGreaterThan(35);
+    // An entry that no route answers to.
+    expect([...OPEN_TO_OLD_APPS].filter((entry) => !routes.has(entry))).toEqual([]);
   });
 
   it("refuses a route that nobody has thought about, of any version, and leaves an unknown path as it was", async () => {
