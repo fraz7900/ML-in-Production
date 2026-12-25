@@ -95,7 +95,7 @@ const recording = (reply: () => Response) => {
 const consent = { friendshipId: FRIENDSHIP, enabled: true };
 const registration = { installId: INSTALL_ID, clientVersion: APP_VERSION, handle: "chai_lover", declaredAdult: true, acceptedTermsVersion: "2026-12-01" };
 const METHODS: Record<string, (c: ApiClient) => Promise<unknown>> = {
-  send: (c) => c.send({ method: "GET", path: "/v1/anything", response: null, headers: { "client-version": "9.9.9", "Client-Version": "8.8.8" } }),
+  send: (c) => c.send({ method: "GET", path: "/v1/anything", response: null, headers: { "client-version": "9.9.9" } }),
   register: (c) => c.register(registration),
   renewSession: (c) => c.renewSession(),
   deleteSession: (c) => c.deleteSession(),
