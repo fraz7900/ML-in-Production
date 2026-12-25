@@ -1,9 +1,12 @@
 import type { ApiErrorCode } from "../api/errors";
 import { WARMUP_LOCKED_TEXT } from "./consent";
+import {
+  DAY_LIMIT_TEXT, EMAIL_NOT_CONFIRMED_TEXT, GENERIC_TEXT, NOT_AVAILABLE_TEXT, PERSON_LIMIT_TEXT, PRACTICE_OFF_TEXT,
+  RATE_LIMITED_TEXT,
+} from "./practiceTexts";
 
 export const CALLS_UNAVAILABLE_TEXT = "This friend isn't taking calls right now";
 const CANNOT_CALL_TEXT = "This call can't be made right now";
-const GENERIC_TEXT = "Something went wrong. Please try again.";
 
 /**
  * Friendly text for an API error code. Reasons that would reveal the friend's private toggle, their
@@ -31,17 +34,17 @@ export function errorText(code: ApiErrorCode): string {
       return "Please sign in again";
     // Practice calls (T-041 S7). No name here: the texts that name a person are with the practice screens.
     case "not_available":
-      return "A practice call isn't possible right now.";
+      return NOT_AVAILABLE_TEXT;
     case "email_not_confirmed":
-      return "Confirm your email to ask for practice calls and to be asked.";
+      return EMAIL_NOT_CONFIRMED_TEXT;
     case "practice_off":
-      return "Practice calls are not available to you right now.";
+      return PRACTICE_OFF_TEXT;
     case "day_limit":
-      return "You have asked often in the last 24 hours. Please try again later.";
+      return DAY_LIMIT_TEXT;
     case "person_limit":
-      return "You have already asked this person in the last 24 hours. Please try again later.";
+      return PERSON_LIMIT_TEXT;
     case "rate_limited":
-      return "Too many tries. Please wait a moment.";
+      return RATE_LIMITED_TEXT;
     case "network":
       return "Can't reach Yaarian. Check your connection.";
     case "bad_request":
