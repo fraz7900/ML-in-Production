@@ -37,9 +37,12 @@ try {
   try {
     // With an image tag as argument the same run goes against that image; `--rm` removes the container it started.
     const image = process.argv[2];
+    const container = `${process.env.YAARIAN_CONTAINER_PREFIX ?? "yaarian"}-${database}`;
+    // The image runs as it is meant to be operated: nothing to write, no capability, no new privilege, 512 MB.
     const [command, args] = image === undefined
       ? [process.execPath, [fileURLToPath(new URL("../services/backend/dist/index.js", import.meta.url))]]
-      : ["docker", ["run", "--rm", "--name", database, "--network", "host", "--read-only",
+      : ["docker", ["run", "--rm", "--pull", "never", "--name", container, "--network", "host", "--read-only",
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--memory", "512m", "--memory-swap", "512m",
         ...Object.keys(settings).flatMap((key) => ["--env", key]), image]];
     const server = spawn(command, args, {
       env: image === undefined ? settings : { ...process.env, ...settings }, stdio: ["ignore", "ignore", "inherit"],
@@ -51,7 +54,7 @@ try {
     await runThenStop(async () => {
       process.env.YAARIAN_E2E_BASE_URL = `http://127.0.0.1:${settings.PORT}`;
       await import("./e2e-consent-call.js");
-    }, () => stopServer(server, exited, image === undefined ? undefined : database));
+    }, () => stopServer(server, exited, image === undefined ? undefined : container));
     console.log("PASS the built server closed on SIGTERM");
   } finally {
     // Only the database this run created, by its full name. A failure here must not replace the first error.

@@ -17,10 +17,13 @@ COPY packages/shared/ packages/shared/
 COPY services/backend/ services/backend/
 RUN npm run build -w @yaarian/backend
 
-# Runtime packages only; nothing that was only needed to install them stays.
+# Runtime packages only; nothing that was only needed to install them stays. `--omit=dev` alone leaves dev tools of the
+# backend behind (typescript among them), so the script removes what no runtime dependency reaches.
 FROM manifests AS runtime-packages
+COPY scripts/prune-runtime.mjs /tmp/
 RUN npm ci --omit=dev --ignore-scripts --workspace @yaarian/shared --workspace @yaarian/backend \
-  && rm -r apps package-lock.json .npmrc
+  && rm -r apps package-lock.json .npmrc \
+  && node /tmp/prune-runtime.mjs /app
 
 FROM ${NODE_IMAGE}
 ENV NODE_ENV=production

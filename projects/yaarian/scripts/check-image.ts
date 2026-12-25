@@ -10,7 +10,7 @@ export function inspect(paths: readonly string[]) {
   const theirs = (path: string) => /\/node_modules\/(?!@yaarian\/)/.test(path);
   const refused = paths.filter((path) =>
     /\/(\.env[^/]*|[^/]*\.(env|pem|npmrc)|\.git)(\/|$)/.test(path)
-    || /\/node_modules\/((tsx|typescript|vitest|esbuild|@esbuild)(\/|$)|\.bin\/tsx$)/.test(path)
+    || /\/node_modules\/((tsx|typescript|vitest|vite|esbuild|@esbuild|postcss|lightningcss[^/]*|terser)(\/|$)|\.bin\/tsx$)/.test(path)
     || (!theirs(path) && (testFile.test(path) || testHelper.test(path))));
   return { refused, theirTestFiles: paths.filter((path) => theirs(path) && testFile.test(path)) };
 }
@@ -20,6 +20,8 @@ for (const bad of [
   "/app/.env", "/app/services/backend/.env.local", "/app/.env-production", "/app/production.env", "/app/server.pem",
   "/app/.npmrc", "/app/.git/config", "/app/node_modules/tsx/dist/cli.mjs", "/app/node_modules/.bin/tsx",
   "/app/node_modules/typescript/package.json", "/app/node_modules/vitest/package.json",
+  "/app/node_modules/vite/package.json", "/app/node_modules/postcss/package.json",
+  "/app/node_modules/lightningcss-linux-x64-gnu/package.json", "/app/node_modules/terser/package.json",
   "/app/node_modules/x/node_modules/esbuild/package.json", "/app/node_modules/@esbuild/linux-x64/bin/esbuild",
   "/app/services/backend/dist/app.test.js", "/app/services/backend/dist/app.spec.js",
   "/app/services/backend/dist/__tests__/app.js", "/app/services/backend/dist/tests/app.js",
@@ -37,8 +39,10 @@ console.log("PASS the content rules refuse each deliberate fault");
 const image = process.argv[2];
 if (image !== undefined) {
   const docker = (...args: string[]) => execFileSync("docker", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  // One short-lived container without network, only to list the files.
-  const paths = docker("run", "--rm", "--network", "none", "--read-only", "--entrypoint", "find", image, "/app")
+  // One short-lived container without network, only to list the files. `--pull never`: a wrong tag downloads nothing.
+  const name = `${process.env.YAARIAN_CONTAINER_PREFIX ?? "yaarian"}-files-${process.pid}`;
+  const paths = docker("run", "--rm", "--pull", "never", "--name", name, "--network", "none", "--read-only",
+    "--entrypoint", "find", image, "/app")
     .split("\n").filter(Boolean);
   for (const path of paths.filter((path) => !path.startsWith("/app/node_modules/"))) console.log(path);
   console.log("packages:", paths.filter((path) => /^\/app\/node_modules\/(@[^/]+\/)?[^/@.][^/]*$/.test(path))
