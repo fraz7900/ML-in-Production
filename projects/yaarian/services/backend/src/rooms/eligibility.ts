@@ -100,6 +100,7 @@ export async function roomDecision(db: PoolClient, services: Services, stage: Ro
   if (call.kind === "practice") return practiceDecision(db, stage, call, context);
   // The contract refuses "open" and every unknown kind before it looks at any fact.
   if (call.kind !== "friend") return callEligibility({ kind: (call as { kind: string }).kind, stage, facts: null });
+  if (!services.config.FRIEND_CALLS_ENABLED) return { eligible: false, reason: "kind_disabled" };
   if (!friendship) return { eligible: false, reason: "not_friends" };
   const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
   return callEligibility({ kind: call.kind, stage, facts: {

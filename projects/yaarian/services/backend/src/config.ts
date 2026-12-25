@@ -88,6 +88,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     TALK_REQUEST_RETENTION_HOURS: integer(24, 48).default(24),
     // Whether a new phone needs an invitation code (T-051 H10). Staging and production must say it (see below).
     INVITATION_REQUIRED: z.enum(["true", "false"]).optional(),
+    // Whether friends can call (T-051 J2a). Off: no new call, no accept, no room, no token, and the loop ends what still
+    // runs. Staging and production must say it (see below).
+    FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
     // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
     MIN_CLIENT_VERSION: ClientVersion.optional(),
     PORT: integer(0, 65535).default(3000),
@@ -124,7 +127,11 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
 
   // Unsaid, the gate is shut outside development and test, and the executable refuses to start (index.ts).
   const said = values.INVITATION_REQUIRED;
+  // Unsaid, friends can call in development and test only.
+  const calls = values.FRIEND_CALLS_ENABLED;
   return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+    FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
+    friendCallsSettingMissing: calls === undefined && !allowLocalDev,
     invitationSettingMissing: said === undefined && !allowLocalDev, DEPLOY_ENV, allowLocalDev, warmup: {
     minMessagesEach: values.WARMUP_MIN_MESSAGES_EACH,
     minAgeHours: values.WARMUP_MIN_AGE_HOURS,

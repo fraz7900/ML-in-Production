@@ -68,7 +68,7 @@ describe("a pass of the must-end loop on a heard decision", () => {
   function loop() {
     const lists: (() => void)[] = [];
     const pool = { query: () => new Promise((resolve) => { lists.push(() => resolve({ rows: [] })); }) };
-    return { lists, loop: startMustEnd({ pool } as unknown as Services, () => undefined) };
+    return { lists, loop: startMustEnd({ pool, config: { FRIEND_CALLS_ENABLED: true } } as unknown as Services, () => undefined) };
   }
   const settled = () => new Promise((resolve) => setImmediate(resolve));
 

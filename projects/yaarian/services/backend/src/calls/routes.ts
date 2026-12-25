@@ -178,6 +178,8 @@ function expired(services: Services, deliver: Deliver, row: FriendCallRow): void
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
   // Never to a closed account: its phone has the new account by then (T-041 S5c3). Asked when the push goes out, so a
   // closing after the expiry counts too.
+  // With friend calls off nothing is pushed, also for a ring from before the switch.
+  if (!services.config.FRIEND_CALLS_ENABLED) return;
   deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id },
     async () => (await pool.query("SELECT 1 FROM accounts WHERE id = $1 AND status <> 'closed'", [account])).rowCount === 1));
 }
@@ -296,6 +298,8 @@ export async function prepareRoom(services: Services, id: string): Promise<CallR
     const { call, now } = await lockCall(db, id);
     const fresh = await expireCall(db, services, deliver, call, now);
     if (fresh.state !== "accepted" || fresh.room_ready_at) return { call: fresh };
+    // No room for a friend call while they are off: the loop ends it (calls/must-end.ts).
+    if (fresh.kind === "friend" && !services.config.FRIEND_CALLS_ENABLED) return { call: fresh };
     const pending = await pendingProvisioning(db, id);
     if (pending) {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
@@ -500,6 +504,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const me = session.accountId;
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
+    // Switched off: before anything about the pair is read, so every id gets the same answer in the same time.
+    if (!config.FRIEND_CALLS_ENABLED) throw new HttpError(409, "conflict");
     // Plain-read refusal (F-T-029-1781), then the media RPC, both before any lock (H-110). A caller refused for its own or the pair's
     // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
     // call is still the probed one, in the same state and room generation.
@@ -597,6 +603,10 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (call.kind !== "friend" && action !== "end") throw new HttpError(409, "conflict");
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
+      }
+      // Also a repeated accept, which would go on to make the room. Not `conflict`, as in acceptRefusal.
+      if (action === "accept" && call.kind === "friend" && !config.FRIEND_CALLS_ENABLED) {
+        throw new HttpError(409, "not_accepted", true, "kind_disabled");
       }
       if (action === "end" && fresh.state === "ended") {
         return { ...fresh, cleanupPending: Boolean(await pendingProvisioning(db, id)) };

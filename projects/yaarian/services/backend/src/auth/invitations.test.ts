@@ -29,6 +29,7 @@ const deployed = (DEPLOY_ENV: string) => ({
   DEPLOY_ENV, DATABASE_URL: "postgresql://127.0.0.1:1/example", REDIS_URL: "redis://127.0.0.1:1", CONSENT_ERA: "1",
   LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: "x".repeat(32), DISCOVERY_CURSOR_SECRET: "x".repeat(32), // pragma: allowlist secret
   LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
+  FRIEND_CALLS_ENABLED: "false",
 });
 
 describe("T-051 H10: the invitation setting", () => {

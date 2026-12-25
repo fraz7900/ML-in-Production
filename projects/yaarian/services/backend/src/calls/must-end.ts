@@ -15,7 +15,8 @@ const LOCK_NOT_AVAILABLE = "55P03";
 // concerned, the caller if both fit, and null for a switch. A closing ends its account's call itself (T-041 S5c3), so
 // `closed` is seen here for a call whose row it could not take, because another writer held it. An open or unknown kind has
 // no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
-// $1: the list goes on after this id. $2: this one call, or null.
+// Each switch ends its own kind only: practice has a row in the database, friend calls a setting of the server.
+// $1: the list goes on after this id. $2: this one call, or null. $3: whether friend calls are on.
 // The live calls are read first, from their own index, so that the ended ones cost nothing (F-T-041-1221).
 const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM calls
     WHERE state IN ('ringing','accepted') AND id > $1 AND ($2::text IS NULL OR id = $2))
@@ -29,6 +30,7 @@ const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM c
         AND kind = c.kind AND (restricted_until IS NULL OR restricted_until > clock_timestamp())
       UNION ALL SELECT 4, 'staff', NULL WHERE c.kind = 'practice'
         AND NOT EXISTS (SELECT 1 FROM call_kind_switches WHERE kind = c.kind AND enabled)
+      UNION ALL SELECT 4, 'staff', NULL WHERE c.kind = 'friend' AND NOT $3::boolean
     ) x ORDER BY x.rank, x.who = c.caller DESC LIMIT 1) f
   ORDER BY c.id LIMIT ${BATCH}`;
 
@@ -41,7 +43,7 @@ const endOne = (services: Services, id: string): Promise<void> => change(service
   await db.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
   const locked = await lockCall(db, id, undefined, true);
   if (!locked) return;
-  const { rows } = await db.query<MustEnd>(MUST_END, ["", id]);
+  const { rows } = await db.query<MustEnd>(MUST_END, ["", id, services.config.FRIEND_CALLS_ENABLED]);
   const found = rows[0];
   if (!found) return;
   // `later`: no wait for LiveKit; the clean-up closes the room.
@@ -57,7 +59,7 @@ export function mustEndPasses(services: Services, stop: AbortSignal): () => Prom
     let listed = BATCH;
     let failure: unknown;
     while (listed === BATCH && !stop.aborted) {
-      const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null]);
+      const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null, services.config.FRIEND_CALLS_ENABLED]);
       listed = rows.length;
       for (const { id } of rows) {
         if (stop.aborted) break;
