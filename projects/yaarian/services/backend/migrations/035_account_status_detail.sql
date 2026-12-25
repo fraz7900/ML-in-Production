@@ -6,4 +6,6 @@ ALTER TABLE accounts ADD COLUMN status_reason text;
 ALTER TABLE accounts ADD CONSTRAINT accounts_status_detail_check CHECK (
   (status_reason IS NULL OR status_reason IN ('rules', 'review', 'harassment', 'spam', 'adults_only'))
   AND (status IN ('suspended', 'banned') OR (suspended_until IS NULL AND status_reason IS NULL))
-  AND (suspended_until IS NULL OR (status = 'suspended' AND isfinite(suspended_until)))) NOT VALID;
+  -- An end that the contract can say (F-T-053-121): from 2020 to the year 9999 in UTC, which leaves out both infinities.
+  AND (suspended_until IS NULL OR (status = 'suspended'
+    AND suspended_until >= '2020-01-01T00:00:00Z' AND suspended_until < '10000-01-01T00:00:00Z'))) NOT VALID;

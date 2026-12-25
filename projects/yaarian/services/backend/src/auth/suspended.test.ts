@@ -21,14 +21,16 @@ import * as sessionLookup from "./session-lookup.js";
 const SOURCES = fileURLToPath(new URL("..", import.meta.url));
 // The room service's webhook listener has its own 401 for a bad signature. No account signs in there.
 const NOT_AN_ACCOUNT = "rooms/webhook.ts";
-// Any line of code that holds the number, however it is spelled (a constant, `reply.code(401)`, a table). Not one: the
-// check of the second look itself.
-const CAN_ANSWER_401 = (line: string) => /\b401\b/.test(line.replace(/^\s*(\*|\/\*).*|\/\/.*/, "")) && !line.includes("status !== 401");
+// Any line of code that holds the number or a name with UNAUTHORIZED in capitals, comments left out. What the scan cannot
+// find: a name that holds neither, and a second use of a constant (only the line with its number is a place).
+const THE_SECOND_LOOK = 'if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined) return error;';
+const CAN_ANSWER_401 = (line: string, file: string) => /\b401\b|UNAUTHORIZED/.test(line.replace(/^\s*(\*|\/\*).*|(^|\s)\/\/.*/, ""))
+  && !(file === "auth/barred.ts" && line.trim() === THE_SECOND_LOOK);
 const sites = new Map<string, string>(); // "file#n" -> "file:line"
 for (const entry of readdirSync(SOURCES, { recursive: true, encoding: "utf8" })) {
   const file = relative(SOURCES, join(SOURCES, entry));
   if (!file.endsWith(".ts") || file.endsWith(".test.ts") || file === NOT_AN_ACCOUNT) continue;
-  readFileSync(join(SOURCES, file), "utf8").split("\n").flatMap((line, at) => CAN_ANSWER_401(line) ? [at + 1] : [])
+  readFileSync(join(SOURCES, file), "utf8").split("\n").flatMap((line, at) => CAN_ANSWER_401(line, file) ? [at + 1] : [])
     .forEach((line, n) => sites.set(`${file}#${n + 1}`, `${file}:${line}`));
 }
 
@@ -89,6 +91,11 @@ const CASES: Case[] = [
 // (only a closing reaches its place: account-status.test.ts) have their own tests.
 const ELSEWHERE = ["auth/account-status.ts#1", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
   "delivery.ts#1", "delivery.ts#2", "delivery.ts#3"];
+
+it.each([
+  'reply.header("link", "https://example.org").code(401);', "if (error.status !== 401) return reply.code(401).send(body);",
+  'throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized");', 'return send("//x", 401); // why',
+])("finds the 401 in %s", (line) => { expect(CAN_ANSWER_401(line, "friends.ts")).toBe(true); });
 
 it("has a case for every place that can answer 401", () => {
   expect([...CASES.map(({ site }) => site), ...ELSEWHERE].sort()).toEqual([...sites.keys()].sort());
@@ -171,6 +178,8 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
     const [third, fourth] = await s.users(2);
     const second = await s.callEnabled(third!, fourth!);
     const ringing = Call.parse((await send(third!, { method: "POST", url: "/v1/calls", body: { friendshipId: second } })).json()).id;
+    // A ring lasts 2 s in tests: this one rings however long the cases take.
+    await run("UPDATE calls SET ring_expires_at = now() + interval '1 day' WHERE id = $1", ringing);
     await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
     // A pair in no call with an open practice request, to answer it; and another whose request has had its yes.
     async function askedPair() {

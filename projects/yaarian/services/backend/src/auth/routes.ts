@@ -65,7 +65,7 @@ export function registerAuth(app: FastifyInstance, services: Services): void {
 
   app.post("/v1/session/renew", async (request, reply) => {
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
-    // Renewal and sign-out are all that a suspended person may do: neither may cost them the sign-in (T-053).
+    // Open to a suspended person, as sign-out and the own status are: none of them may cost them the sign-in (T-053).
     const session = await requestSession(pool, request, { whileSuspended: true });
     await rate.check("sessionRenew", session.accountId);
     const updated = await transact(pool, async (db) => {

@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import type { HTTPMethods } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { remainingMs } from "./deadline.js";
 import { PairLockScenario, type Role, type User } from "../pair-lock-harness.js";
 import { RateLimiter } from "../limits.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -69,6 +70,25 @@ describe.skipIf(skipDbTests)("T-053 every route and a barred person (requires co
     }
     expect(open.sort()).toEqual(OPEN_TO_THE_BARRED);
     expect(signedIn.length).toBeGreaterThan(30);
+  });
+
+  it("gives the second look one second and no more (F-T-053-125)", async () => {
+    const [me] = await s.users(1);
+    const lookups = await import("./session-lookup.js");
+    const lookup = lookups.lookupSession;
+    const times: number[] = [];
+    vi.spyOn(lookups, "lookupSession").mockImplementation(async (...args) => {
+      if (args[2]) times.push(remainingMs(args[2]));
+      const found = await lookup(...args);
+      await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [me!.accountId]);
+      return found;
+    });
+    expect((await s.send(api, "GET", "/v1/me/profile", me!)).statusCode).toBe(403);
+    // The sign-in of this route has no deadline; the second look does.
+    expect(times).toHaveLength(1);
+    expect(times[0]).toBeGreaterThan(900);
+    expect(times[0]).toBeLessThanOrEqual(1_000);
+    vi.restoreAllMocks();
   });
 
   it("gives a v3 route the word too, though its time is spent when the second look comes", async () => {

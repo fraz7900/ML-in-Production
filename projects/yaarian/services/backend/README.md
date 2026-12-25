@@ -281,9 +281,19 @@ Eras are never reused: reusing one makes writes from that era valid again. A res
 
 The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew`, `DELETE /v1/session` and `GET /v1/account/status`, which says until when and why. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). That second look has a second of its own, so a v3 answer may come that much after its held time. The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
 
-Two columns of `accounts` hold the detail (migration 035): `suspended_until` (empty: until somebody lifts it) and `status_reason`, one of five broad words (empty reads as `rules`). Only a suspended or banned account may have them, so lifting by hand must clear both. A time in `suspended_until` ends nothing by itself: the server loop that does so comes with T-053 S3, and until then nobody ends a suspension at its time. Rollback: an older server ignores both columns.
+Two columns of `accounts` hold the detail (migration 035): `suspended_until` (empty: until somebody lifts it) and `status_reason`, one of five broad words (empty reads as `rules`). Only a suspended or banned account may have them, and only a suspension has an end, from 2020 to the year 9999: a ban clears the end in the same statement, and lifting or closing clears both. A time in `suspended_until` ends nothing by itself: the server loop that does so comes with T-053 S3, and until then nobody ends a suspension at its time. Rollback: an older server ignores both columns.
 
-**No suspension or ban by SQL** until T-053 S1 to S3 and the app half are on `main` (D-491). And going back to a server older than this rule while somebody is suspended costs that person the account.
+**No suspension or ban by SQL** until T-053 S1 to S3 and the app half are on `main` (D-491). From then on, by hand:
+
+```sql
+-- Suspend for seven days.
+UPDATE accounts SET status = 'suspended', suspended_until = now() + interval '7 days', status_reason = 'rules' WHERE id = 'acct_…';
+-- Make it a ban: a ban has no end.
+UPDATE accounts SET status = 'banned', suspended_until = NULL WHERE id = 'acct_…';
+-- Lift.
+UPDATE accounts SET status = 'active', suspended_until = NULL, status_reason = NULL WHERE id = 'acct_…';
+```
+ And going back to a server older than this rule while somebody is suspended costs that person the account.
 
 ## Safety and privacy
 

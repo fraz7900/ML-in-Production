@@ -1,4 +1,6 @@
 // T-053 S1b: a suspended or banned person can read until when and why, in broad words. Nothing here suspends anybody.
+import { readFileSync } from "node:fs";
+
 import { AccountStatusView } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -72,11 +74,35 @@ describe.skipIf(skipDbTests)("T-053 S1b the status of one's own account (require
     vi.restoreAllMocks();
   });
 
+  it.each(["2020-01-01T00:00:00.000Z", "9999-12-31T23:59:59.999Z"])("can say the end %s, the edge of what is stored", async (end) => {
+    const who = await person();
+    await set(who, "suspended", end);
+    expect((await read(who)).got).toEqual([200, { status: "suspended", until: end, reason: "rules" }]);
+  });
+
+  it("suspends, bans and lifts with the statements of the README (F-T-053-122)", async () => {
+    const who = await person();
+    const section = readFileSync(new URL("../../README.md", import.meta.url), "utf8")
+      .split("## 401 and 403: a suspended person keeps the sign-in")[1]!.split("\n## ")[0]!;
+    const statements = [...section.matchAll(/```sql\n([\s\S]*?)```/g)].flatMap((found) => found[1]!.split(";"))
+      .map((text) => text.replace(/--.*$/gm, "").trim().replace("acct_…", who.accountId)).filter(Boolean);
+    const seen = [];
+    for (const statement of statements) {
+      expect((await suite.pool.query(statement)).rowCount).toBe(1);
+      seen.push((await read(who)).got[1].status);
+    }
+    expect(seen).toEqual(["suspended", "banned", "active"]);
+  });
+
   it("keeps in the database only what fits the status", async () => {
     const who = await person();
     for (const [status, until, reason] of [
       ["active", null, "rules"], ["active", UNTIL, null], ["banned", UNTIL, null], ["suspended", null, "reported"],
       ["suspended", "infinity", null],
+      // Ends that the contract cannot say (F-T-053-121).
+      ["suspended", "-infinity", null], ["suspended", "2019-12-31T23:59:59.999Z", null],
+      ["suspended", "9999-12-31T23:59:59-05:00", null], ["suspended", "12026-01-01T00:00:00Z", null],
+      ["suspended", "0044-03-15 00:00:00 BC", null],
     ] as const) {
       await expect(set(who, status, until, reason), `${status} ${until} ${reason}`).rejects.toMatchObject({ code: "23514" });
     }
