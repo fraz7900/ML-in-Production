@@ -159,7 +159,7 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
       await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, message]);
     }
     // A true message said again, after the others, tells the same once more: by then the others have been read.
-    const [done] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [gone.accountId]);
+    const [done] = await sql("SELECT id FROM friend_requests WHERE sender = $1 OR recipient = $1", [gone.accountId]);
     await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, `friend:${done.id}`]);
     // Every event counts here, also one of a request that is still open.
     await expect.poll(() => events.mock.calls.map(([to, body]) => `${body.type} ${to.join()}`)).toEqual([once[0]]);

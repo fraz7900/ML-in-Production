@@ -80,18 +80,11 @@ describe.skipIf(skipDbTests)("T-053 S1b the status of one's own account (require
     expect((await read(who)).got).toEqual([200, { status: "suspended", until: end, reason: "rules" }]);
   });
 
-  it("suspends, bans and lifts with the statements of the README (F-T-053-122)", async () => {
-    const who = await person();
+  it("gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241)", () => {
     const section = readFileSync(new URL("../../README.md", import.meta.url), "utf8")
       .split("## 401 and 403: a suspended person keeps the sign-in")[1]!.split("\n## ")[0]!;
-    const statements = [...section.matchAll(/```sql\n([\s\S]*?)```/g)].flatMap((found) => found[1]!.split(";"))
-      .map((text) => text.replace(/--.*$/gm, "").trim().replace("acct_…", who.accountId)).filter(Boolean);
-    const seen = [];
-    for (const statement of statements) {
-      expect((await suite.pool.query(statement)).rowCount).toBe(1);
-      seen.push((await read(who)).got[1].status);
-    }
-    expect(seen).toEqual(["suspended", "banned", "active"]);
+    expect(section).not.toMatch(/UPDATE accounts/i);
+    expect(section).toContain("cannot yet be done");
   });
 
   it("keeps in the database only what fits the status", async () => {

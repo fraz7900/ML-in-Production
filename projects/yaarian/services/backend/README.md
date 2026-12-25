@@ -65,7 +65,7 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
 
-The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. A used code is deleted in the transaction of its registration, so nothing in the database leads from a code to an account; a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
+The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. A used code is deleted in the transaction of its registration, so no row the database shows leads from a code to an account (the deleted row stays in its files until PostgreSQL cleans them up); a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
 
 A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
 
@@ -291,19 +291,9 @@ The app erases its key on our 401, so 401 `unauthorized` means only that the sig
 
 Two columns of `accounts` hold the detail (migration 035): `suspended_until` (empty: until somebody lifts it) and `status_reason`, one of five broad words (empty reads as `rules`). Only a suspended or banned account may have them, and only a suspension has an end, from 2020 to the year 9999: a ban clears the end in the same statement, and lifting or closing clears both. A time in `suspended_until` ends nothing by itself: the server loop that does so comes with T-053 S3, and until then nobody ends a suspension at its time. Rollback: an older server ignores both columns.
 
-**No suspension or ban by SQL** until T-053 S1 to S3 and the app half are on `main` (D-491). From then on, by hand:
+**No suspension, ban or lift by plain SQL** (D-494): it leaves open requests behind that tell the other person something, and writes no line in the log. It is to be done by the staff command only, and **that command does not exist yet, so suspending, banning and lifting cannot yet be done.** Going back to a server older than this rule while somebody is suspended costs that person the account.
 
-```sql
--- Suspend for seven days.
-UPDATE accounts SET status = 'suspended', suspended_until = now() + interval '7 days', status_reason = 'rules' WHERE id = 'acct_…';
--- Make it a ban: a ban has no end.
-UPDATE accounts SET status = 'banned', suspended_until = NULL WHERE id = 'acct_…';
--- Lift.
-UPDATE accounts SET status = 'active', suspended_until = NULL, status_reason = NULL WHERE id = 'acct_…';
-```
- And going back to a server older than this rule while somebody is suspended costs that person the account.
-
-The requests that a suspension or ban ends are told to the others by the running server, which hears their ids from the database. If it is away, or that connection breaks at that moment, the events are lost, as every event may be (events are hints, and apps load anew when they connect); nothing is stored for them.
+The requests that a suspension or ban ends are told to the others by the running server, which hears their ids from the database. If it is away, or that connection breaks at that moment, the events are lost, as every event may be (events are hints, and apps load anew when they connect); nothing is stored for them. A server that has had no socket connection since it started does not listen yet; its calls then end at the ordinary 3-second pass.
 
 ## Safety and privacy
 

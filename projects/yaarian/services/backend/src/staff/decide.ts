@@ -2,7 +2,7 @@
 // request and to the person in a call it looks like a block (D-491). Nothing here touches sign-ins or calls: the app keeps its
 // key, and the running server closes the sockets (migration 005) and ends the call (calls/must-end.ts) by what is stored.
 // The events for the ended requests are sent by the running server (staff/tell.ts).
-import type { AccountStatusReason } from "@yaarian/shared";
+import { AccountId, ReportId, type AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { dbNow, lockAccountForStatus, one, type AccountKey } from "../db.js";
@@ -12,7 +12,7 @@ import { HttpError } from "../http.js";
 import { preserveReport } from "../safety/routes.js";
 import type { Services } from "../services.js";
 import { endTalkRequestsOf } from "../talk/end.js";
-import { StaffStoreError, writeStaffLog } from "./store.js";
+import { writeStaffLog } from "./store.js";
 import { sayEnded } from "./tell.js";
 
 // A decision waits this long for a lock at most, all waits together.
@@ -20,24 +20,26 @@ export const DECISION_BUDGET_MS = 2_000;
 // How often the account may be replaced under a decision before it gives up.
 const MAX_MOVES = 3;
 
-export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "busy";
+// `not_stored`: surely nothing happened. `unsure`: the COMMIT was sent or due and no answer says what became of it.
+export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "busy"
+  | "not_stored" | "unsure";
 // `successor`: the account meant was closed meanwhile, and the decision concerns the living one of its line.
 export interface Decision { answer: DecisionAnswer; successor?: string }
 export type DecisionServices = Pick<Services, "pool" | "delivery">;
 
-// Only an answer is returned or a fixed error thrown (F-T-053-210). "busy" only while nothing can have been committed.
+// Only an answer is returned, never a database error (F-T-053-210). Only work that wrote something can end `unsure`.
 async function decide(services: DecisionServices, work: (db: PoolClient, deliver: Deliver) => Promise<Decision>):
   Promise<Decision> {
-  let worked = false;
+  let wrote = false;
   try {
     return await change(services.pool, async (db, deliver) => {
       const decision = await work(db, deliver);
-      worked = true;
+      wrote = decision.answer === "done";
       return decision;
     }, DECISION_BUDGET_MS);
   } catch (error) {
-    if (!worked && error instanceof HttpError && error.status === 503) return { answer: "busy" };
-    throw new StaffStoreError();
+    if (wrote) return { answer: "unsure" };
+    return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_stored" };
   }
 }
 
@@ -47,6 +49,7 @@ interface Living { key: AccountKey; status: "active" | "suspended" | "banned"; s
 // newer, so its key comes later in the lock order.
 async function lockLiving(db: PoolClient, accountId: string): Promise<Living | DecisionAnswer> {
   let id = accountId;
+  if (!AccountId.safeParse(id).success) return "not_found";
   for (let moves = 0; moves <= MAX_MOVES; moves++) {
     const key = await lockAccountForStatus(db, id);
     if (!key) return "not_found";
@@ -64,7 +67,8 @@ async function lockLiving(db: PoolClient, accountId: string): Promise<Living | D
 interface Change {
   accountId: string;
   // The refusal for the status found, if any.
-  refuses: (status: Living["status"], db: PoolClient) => DecisionAnswer | undefined | Promise<DecisionAnswer | undefined>;
+  refuses: (status: Living["status"], db: PoolClient, id: string) =>
+    DecisionAnswer | undefined | Promise<DecisionAnswer | undefined>;
   write: (db: PoolClient, key: AccountKey) => Promise<void>;
 }
 
@@ -72,7 +76,7 @@ const onAccount = (services: DecisionServices, { accountId, refuses, write }: Ch
   decide(services, async (db) => {
     const found = await lockLiving(db, accountId);
     if (typeof found === "string") return { answer: found };
-    const refusal = await refuses(found.status, db);
+    const refusal = await refuses(found.status, db, found.key.accountId);
     if (!refusal) await write(db, found.key);
     return { answer: refusal ?? "done", ...(found.successor !== undefined && { successor: found.successor }) };
   });
@@ -105,7 +109,14 @@ export function suspend(services: DecisionServices, staff: string, accountId: st
   return onAccount(services, {
     accountId,
     // Over is judged by the database's clock, which also judges the suspension later.
-    refuses: async (status, db) => status === "banned" ? "banned" : end && end <= await dbNow(db) ? "bad_end" : undefined,
+    refuses: async (status, db, id) => {
+      if (status === "banned") return "banned";
+      if (end && end <= await dbNow(db)) return "bad_end";
+      // The same suspension again changes nothing, so it writes no line. An empty stored reason reads as `rules`.
+      const same = status === "suspended" && await one(db, `SELECT 1 FROM accounts WHERE id = $1
+        AND COALESCE(status_reason, 'rules') = $2 AND suspended_until IS NOT DISTINCT FROM $3`, [id, reason, end]);
+      return same ? "already" : undefined;
+    },
     write: async (db, key) => {
       await setStatus(db, key, "suspended", reason, end);
       await endRequests(services, db, key.accountId);
@@ -141,6 +152,7 @@ export function lift(services: DecisionServices, staff: string, accountId: strin
 
 export function preserve(services: DecisionServices, staff: string, reportId: string): Promise<Decision> {
   return decide(services, async (db) => {
+    if (!ReportId.safeParse(reportId).success) return { answer: "not_found" };
     if (!await preserveReport(db, reportId)) {
       return { answer: await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]) ? "already" : "not_found" };
     }

@@ -75,7 +75,7 @@ const ROW_TOUCH =
   /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|LOCK TABLE|MERGE INTO|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
 // T-053 K1: a string that reads as a statement, and all the statements staff/store.ts may run (F-T-053-214).
 const SQL_STATEMENT = /^(?:SELECT|INSERT|UPDATE|DELETE|MERGE|TRUNCATE|ALTER|DROP|CREATE|LOCK|WITH|COPY|SET|DO|CALL|GRANT|REVOKE)\b/i;
-const STAFF_STORE_SQL = /^(?:SELECT [^()]* FROM reports WHERE id = \$1 FOR NO KEY UPDATE|UPDATE reports SET (?:(?!\bSELECT\b).)* WHERE id = \$1|INSERT INTO staff_log \([\w, ]+\) VALUES \([$\d, ]+\))$/i;
+const STAFF_STORE_SQL = /^(?:SELECT [^()]* FROM reports WHERE id = \$1 FOR NO KEY UPDATE|UPDATE reports SET (?:(?!\b(?:SELECT|FROM)\b).)* WHERE id = \$1|INSERT INTO staff_log \([\w, ]+\) VALUES \([$\d, ]+\))$/i;
 // LOCK with `reports` anywhere in its list of tables.
 const LOCKS_REPORTS = /\bLOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?(?:[\w.]+\s*\*?\s*,\s*(?:ONLY\s+)?)*(?:\w+\.)?reports\b/i;
 // F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
@@ -673,8 +673,11 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       || rowLocks(text, start, end).some((lock) => lock.tables.includes("reports")));
     if (file !== "staff/store.ts") {
       if (onReports) out.push({ rule: "T-053 a report's row locked outside staff/store.ts", file, line: 0, text: file });
-    } else if (statements.some(({ text }) => SQL_STATEMENT.test(text) && !STAFF_STORE_SQL.test(text))
-      || /\bpreserveReport\b|\block(?!Report\b)[A-Z]\w*\s*\(/.test(code)) {
+    } else if (statements.some(({ text }) => {
+      // Without its SQL comments, or a comment in front hides what a statement is (F-T-053-226).
+      const sql = stripSqlComments(text).trim();
+      return SQL_STATEMENT.test(sql) && !STAFF_STORE_SQL.test(sql);
+    }) || /\bpg_(?:try_)?advisory|\bpreserveReport\b|\block(?!Report\b)[A-Z]\w*\s*\(/.test(code)) {
       out.push({ rule: "T-053 staff/store.ts takes something besides a report's row and its log line", file, line: 0, text: file });
     }
   }

@@ -12,7 +12,7 @@ import { buildApp, createAppPool } from "../app.js";
 import { Delivery } from "../delivery.js";
 import { RateLimiter } from "../limits.js";
 import { idleMedia } from "../pair-lock-harness.js";
-import { againOn503, callPeople, type Person } from "../test-call-ends.js";
+import { callPeople } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { ban, lift, preserve, suspend, type DecisionServices } from "./decide.js";
 
@@ -71,8 +71,10 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
       await sql("DROP TRIGGER k2d_slow ON staff_log");
       await sql("DROP FUNCTION k2d_slow");
     }
-    expect(await ban(services, "SECRET", gone.accountId, { reason: "rules" })).toEqual({ answer: "not_stored" });
-    expect(await status(gone.accountId)).toBe("active");
+    // Another person: the first ban may be stored all the same, which is why the word is `unsure`.
+    const other = await people.person();
+    expect(await ban(services, "SECRET", other.accountId, { reason: "rules" })).toEqual({ answer: "not_stored" });
+    expect(await status(other.accountId)).toBe("active");
   });
 
   it("answers busy while the log is held, and not_found for what cannot be an id", async () => {
@@ -104,11 +106,38 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
     }
   });
 
-  it("follows three replacements in a row", async () => {
-    const first = await people.person();
-    let last: Person = first;
-    for (let n = 0; n < 3; n++) last = (await againOn503(await people.closing(last))).json<Person>();
-    expect(await suspend(services, "s1", first.accountId, RULES)).toEqual({ answer: "done", successor: last.accountId });
+  // Each successor's key is held before its replacement is committed, so the decision waits and is overtaken again.
+  it("moves along the line three times while the account is replaced under it", async () => {
+    const first = (await people.person()).accountId;
+    const holder = await suite.pool.connect();
+    const key = (how: string, id: string) => holder.query(`SELECT ${how}(0, lock_seq) FROM accounts WHERE id = $1`, [id]);
+    const waits = async (id: string) => (await sql(`SELECT 1 FROM pg_locks l JOIN accounts a ON a.lock_seq = l.objid::int
+      WHERE a.id = $1 AND l.locktype = 'advisory' AND l.classid = 0 AND NOT l.granted`, [id])).length;
+    try {
+      await key("pg_advisory_lock", first);
+      const decided = suspend(services, "s1", first, RULES);
+      let last = first;
+      for (let n = 0; n < 3; n++) {
+        await expect.poll(() => waits(last), { interval: 5 }).toBe(1);
+        const next = newOpaqueId("acct");
+        await holder.query("BEGIN");
+        await holder.query(`UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(),
+          line_id = COALESCE(line_id, gen_random_uuid()), install_hash = NULL, install_id = NULL WHERE id = $1`, [last]);
+        const { rows } = await holder.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult, line_id)
+          SELECT $1, $2, terms_version, true, line_id FROM accounts WHERE id = $3 RETURNING lock_seq`, [next, `moved_${n}_${last.slice(-6)}`, last]);
+        await holder.query("SELECT pg_advisory_lock(0, $1)", [rows[0].lock_seq]);
+        await holder.query("COMMIT");
+        await key("pg_advisory_unlock", last);
+        last = next;
+      }
+      await expect.poll(() => waits(last), { interval: 5 }).toBe(1);
+      await key("pg_advisory_unlock", last);
+      expect(await decided).toEqual({ answer: "done", successor: last });
+    } finally {
+      await holder.query("ROLLBACK");
+      await holder.query("SELECT pg_advisory_unlock_all()");
+      holder.release();
+    }
   });
 
   // The command's connection goes through a proxy that breaks it at the COMMIT, before or after PostgreSQL has it.

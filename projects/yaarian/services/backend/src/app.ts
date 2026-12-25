@@ -79,7 +79,7 @@ function safeStatusCode(error: unknown): number {
 }
 
 export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
-  return new Pool({
+  const pool = new Pool({
     connectionString,
     max,
     application_name: applicationName,
@@ -93,6 +93,11 @@ export function createAppPool(connectionString: string, max?: number, applicatio
     // because it prices the sign-in condition far too high. pg takes a URL's own `options` instead of this one.
     options: "-c jit=off",
   });
+  // A connection that breaks emits on the client, or on the pool when idle, and without a listener the process ends with a
+  // raw error, a command's too (F-T-053-256). The query that was running still fails. buildApp adds the logging.
+  pool.on("connect", (client) => client.on("error", () => undefined));
+  pool.on("error", () => undefined);
+  return pool;
 }
 
 function createAppPools(config: Config): AppPools {

@@ -5,12 +5,15 @@ import type { AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { one } from "../db.js";
+import { HttpError } from "../http.js";
 
 export const STAFF_ACTIONS = ["list", "open_report", "close_report", "reopen_report", "preserve", "suspend", "ban", "lift",
   "close_account", "invite", "refused"] as const;
 export const REPORT_OUTCOMES = ["no_breach", "cannot_tell", "breach_no_action", "breach_action", "false_report",
   "passed_on"] as const;
-export type StaffAction = (typeof STAFF_ACTIONS)[number];
+// As migration 037 has it.
+const NOTE_MAX = 500;
+export type StaffAction =(typeof STAFF_ACTIONS)[number];
 export type ReportOutcome = (typeof REPORT_OUTCOMES)[number];
 
 // What a line is about: a report or an account, never both (D-498), and no free text. The database checks the same.
@@ -37,7 +40,9 @@ export class StaffStoreError extends Error {
 }
 
 // The savepoint is the first statement: PostgreSQL refuses it outside a transaction (25P01), so nothing has happened yet. After
-// a failure the caller's transaction stays aborted, and nothing of this function can be committed.
+// a failure in the database the transaction stays aborted. A failure on the driver's side does not abort it, and nothing here
+// goes back to the savepoint: callers use a transaction helper (transact, change), which never commits after a throw.
+// A budget's 503 is passed on, as it holds nothing of a row and tells a held log from a failure (F-T-053-240).
 async function inCaller<T>(db: PoolClient, work: () => Promise<T>): Promise<T> {
   try {
     await db.query("SAVEPOINT staff_store");
@@ -45,6 +50,7 @@ async function inCaller<T>(db: PoolClient, work: () => Promise<T>): Promise<T> {
     await db.query("RELEASE SAVEPOINT staff_store");
     return result;
   } catch (error) {
+    if (error instanceof HttpError) throw error;
     const outside = (error as { code?: unknown }).code === "25P01";
     throw new StaffStoreError(outside ? "staff_store_needs_transaction" : "staff_store_failed");
   }
@@ -77,7 +83,11 @@ export function openReport(db: PoolClient, staff: string, id: string): Promise<"
 }
 
 export function closeReport(db: PoolClient, staff: string, id: string, outcome: ReportOutcome, note?: string):
-  Promise<"closed" | "not_found" | "already_closed" | "not_opened"> {
+  Promise<"closed" | "not_found" | "already_closed" | "not_opened" | "bad_outcome" | "bad_note"> {
+  // What the database would refuse with the one fixed word has a word of its own, before it is asked (F-T-053-228).
+  if (!REPORT_OUTCOMES.includes(outcome)) return Promise.resolve("bad_outcome");
+  // Counted in characters, as the database counts.
+  if (note !== undefined && (note === "" || [...note].length > NOTE_MAX)) return Promise.resolve("bad_note");
   return inCaller(db, async () => {
     const report = await lockReport(db, id);
     if (!report) return "not_found";
