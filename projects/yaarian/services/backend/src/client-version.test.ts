@@ -25,7 +25,8 @@ vi.mock("fastify", async (original) => {
 });
 
 const LOWEST = "2.10.3";
-const HEALTH = ["GET /health", "GET /healthz"];
+// What the machine asks, outside every version.
+const HEALTH = ["GET /health", "GET /healthz", "GET /readyz"];
 // Written out a second time on purpose: a change of the list in the code has to be made here too.
 const OPEN = [
   "DELETE /v1/session",
