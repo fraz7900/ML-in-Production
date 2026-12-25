@@ -245,7 +245,7 @@ describe("an open chat", () => {
 });
 
 describe("the other screens with another person on them", () => {
-  it("Requests: a request that is not there any more goes, also one that an event brought", async () => {
+  it("Requests: a request that was held and is not there any more goes", async () => {
     const a = await app();
     a.good(REQUESTS, { items: [makeRequest()] });
     await a.press("Requests");
