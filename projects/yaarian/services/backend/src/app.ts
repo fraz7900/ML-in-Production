@@ -78,6 +78,9 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
+// Longer than a sign-in of the events socket may take.
+export const UPGRADE_LIMIT_MS = 10_000;
+
 export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
   return new Pool({
     connectionString,
