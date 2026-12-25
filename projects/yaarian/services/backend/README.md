@@ -279,7 +279,7 @@ Eras are never reused: reusing one makes writes from that era valid again. A res
 
 ## 401 and 403: a suspended person keeps the sign-in
 
-The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew` and `DELETE /v1/session`. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
+The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew` and `DELETE /v1/session`. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). That second look has a second of its own, so a v3 answer may come that much after its held time. The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
 
 **No suspension or ban by SQL** until T-053 S1 to S3 and the app half are on `main` (D-491). And going back to a server older than this rule while somebody is suspended costs that person the account.
 

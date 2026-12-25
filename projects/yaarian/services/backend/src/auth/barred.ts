@@ -4,10 +4,14 @@ import type { FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
 import { HttpError } from "../http.js";
-import { requestDeadline } from "./deadline.js";
+import { deadlineAfter } from "./deadline.js";
 import { lookupSession, type Session } from "./session-lookup.js";
 
 export const isBarred = ({ status }: Session) => status === "suspended" || status === "banned";
+
+// The second look has a time of its own: a v3 reply is held until its budget is spent, and another may have waited its
+// out. It runs on 401 only, which concerns nobody but the person who asks.
+const SECOND_LOOK_MS = 1_000;
 
 // Only a request that passed the sign-in is here: nobody learns a status by guessing keys.
 const signedIn = new WeakMap<FastifyRequest, string>();
@@ -26,7 +30,7 @@ export async function secondLook(pool: Pool, request: FastifyRequest, error: unk
   const tokenHash = signedIn.get(request);
   if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined) return error;
   try {
-    const session = await lookupSession(pool, tokenHash, requestDeadline(request));
+    const session = await lookupSession(pool, tokenHash, deadlineAfter(SECOND_LOOK_MS));
     if (!session || session.status === "closed") return error;
     return isBarred(session) ? new HttpError(403, "suspended") : new HttpError(503, "internal");
   } catch {

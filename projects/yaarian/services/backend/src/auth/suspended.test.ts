@@ -21,12 +21,14 @@ import * as sessionLookup from "./session-lookup.js";
 const SOURCES = fileURLToPath(new URL("..", import.meta.url));
 // The room service's webhook listener has its own 401 for a bad signature. No account signs in there.
 const NOT_AN_ACCOUNT = "rooms/webhook.ts";
-const CAN_ANSWER_401 = /HttpError\(401|\? 401 :|unauthorized: 401/;
+// Any line of code that holds the number, however it is spelled (a constant, `reply.code(401)`, a table). Not one: the
+// check of the second look itself.
+const CAN_ANSWER_401 = (line: string) => /\b401\b/.test(line.replace(/^\s*(\*|\/\*).*|\/\/.*/, "")) && !line.includes("status !== 401");
 const sites = new Map<string, string>(); // "file#n" -> "file:line"
 for (const entry of readdirSync(SOURCES, { recursive: true, encoding: "utf8" })) {
   const file = relative(SOURCES, join(SOURCES, entry));
   if (!file.endsWith(".ts") || file.endsWith(".test.ts") || file === NOT_AN_ACCOUNT) continue;
-  readFileSync(join(SOURCES, file), "utf8").split("\n").flatMap((line, at) => CAN_ANSWER_401.test(line) ? [at + 1] : [])
+  readFileSync(join(SOURCES, file), "utf8").split("\n").flatMap((line, at) => CAN_ANSWER_401(line) ? [at + 1] : [])
     .forEach((line, n) => sites.set(`${file}#${n + 1}`, `${file}:${line}`));
 }
 
@@ -270,11 +272,10 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
     }
     // One look each: the sign-in itself.
     expect(lookups).toHaveBeenCalledTimes(2);
-    // Only the two HTTP ways into the sign-in set the mark, and only renewal and sign-out let a barred person in.
+    // Only the two HTTP ways into the sign-in set the mark. Which routes let a barred person in: barred-routes.test.ts.
     const uses = (pattern: RegExp) => ["auth/routes.ts", "calls/accept-session.ts", "delivery.ts", "app.ts"]
       .map((file) => readFileSync(join(SOURCES, file), "utf8").match(pattern)?.length ?? 0);
     expect(uses(/markSignedIn\(/g)).toEqual([1, 1, 0, 0]);
-    expect(uses(/whileSuspended: true/g)).toEqual([2, 0, 0, 0]);
   });
 
   it("refuses a new socket with 403 and closes an open one, without ending the sign-in", async () => {
