@@ -55,9 +55,13 @@ export interface SignedInAppProps {
   onOnline?: () => void;
   /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
   onOffline?: () => void;
+  /** Called once when the event socket has failed to connect three times in a row (D-351). */
+  onRefused?: () => void;
   /** A question that lies over the whole app, which stays running under it (T-048). */
   cover?: ReactNode;
 }
+
+const REFUSALS_BEFORE_ASKING = 3;
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
   return (
@@ -70,7 +74,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, cover = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -96,6 +100,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   onOnlineRef.current = onOnline;
   const onOfflineRef = useRef(onOffline);
   onOfflineRef.current = onOffline;
+  const onRefusedRef = useRef(onRefused);
+  onRefusedRef.current = onRefused;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
@@ -131,6 +137,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   useEffect(
     () => {
       let open = false; // so that the failed reconnects after a closing ask nothing more
+      let refusals = 0; // failed connections since the last one that opened
       return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
@@ -143,7 +150,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.();
           if (status === "open") {
+            refusals = 0;
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }

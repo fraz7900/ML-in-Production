@@ -106,6 +106,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onSignOut={() => leaving.ask({ kind: "signOut", token: sessionToken })}
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
+      onRefused={() => auth.renewNow(sessionToken)}
       cover={
         question === null ? null : (
           <SignOutQuestion calls={calls()} onStay={leaving.close} onSignOut={leaving.confirm(question, () => void auth.signOut())} />

@@ -391,6 +391,56 @@ describe("what lies under the question", () => {
   });
 });
 
+describe("D-351: an event connection that fails three times asks for one renewal", () => {
+  const mounted = () => {
+    const onRefused = jest.fn();
+    const api = { forSession: () => api } as never;
+    mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onRefused }).render();
+    const run = (...statuses: string[]) => statuses.forEach((status) => socket.onStatus(status));
+    const fail = (times: number) => Array.from({ length: times }, () => run("connecting", "closed"));
+    return { onRefused, run, fail };
+  };
+
+  it("after the third, not before, and not on every further one", () => {
+    const t = mounted();
+    t.fail(2);
+    expect(t.onRefused).not.toHaveBeenCalled();
+    t.fail(1);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+    t.fail(5);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts anew after a connection, and the end of a connection is no failure", () => {
+    const t = mounted();
+    t.fail(2);
+    t.run("connecting", "open", "closed");
+    t.fail(2);
+    expect(t.onRefused).not.toHaveBeenCalled();
+    t.fail(1);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it("renews also within the hour, and our 401 ends the sign-in", async () => {
+    const t = await phone();
+    expect(t.count(RENEW)).toBe(1); // the start's
+    t.show().props.onRefused!();
+    await flush();
+    expect(t.count(RENEW)).toBe(2);
+    t.server.revoked = true;
+    t.show().props.onRefused!();
+    await flush();
+    expect([t.auth.getView().state.kind, t.auth.getView().error, t.storage.data.has(KEY)]).toEqual(["signedOut", words.SESSION_ENDED_TEXT, false]);
+  });
+
+  it("an earlier account's socket asks nothing", async () => {
+    const t = await phone();
+    t.auth.renewNow("s".repeat(43));
+    await flush();
+    expect(t.count(RENEW)).toBe(1);
+  });
+});
+
 describe("a sign-in lasts a year", () => {
   it.each([
     [364 * DAY, 0],

@@ -318,6 +318,16 @@ export class AuthController {
     if (this.token() === token) void this.maybeRenew(true);
   }
 
+  /**
+   * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
+   * on the server (D-351). Asks our server now, also within the hour of the last success.
+   */
+  renewNow(token: string): void {
+    if (this.token() !== token) return;
+    this.lastRenewAttempt = null;
+    void this.maybeRenew(true);
+  }
+
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
     const remaining = Date.parse(expiresAt) - nowMs;
     return !(remaining >= RENEW_BELOW_MS && remaining <= RENEW_ABOVE_MS);
