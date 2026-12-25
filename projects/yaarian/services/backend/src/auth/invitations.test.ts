@@ -15,7 +15,7 @@ import { s0Violations } from "../lock-sites.js";
 import { PairLockScenario, type Role } from "../pair-lock-harness.js";
 import type { Services } from "../services.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { createInvitation } from "./invitations.js";
+import { claimInvitation, createInvitation } from "./invitations.js";
 import { registrar } from "./replace.js";
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -63,6 +63,12 @@ describe("T-051 H10: the invitation setting", () => {
     expect(rules({ "auth/routes.ts": "export function f(db) { claimInvitation(db, 1); }" })).toHaveLength(1);
     expect(rules({ "auth/replace.ts": "async function attempt(db) { await insertAccount(db); await claimInvitation(db); }" }))
       .toHaveLength(1);
+    // F-T-051-83: however the statement names the table. An import of the file is no statement.
+    for (const sql of ["UPDATE public.invitations SET expires_at = now()", "SELECT 1 FROM accounts, invitations FOR UPDATE",
+      "LOCK invitations", "TRUNCATE invitations", "SELECT 1 FROM ONLY /* a */ Invitations"]) {
+      expect(rules({ "auth/other.ts": `export function f(db) { db.query("${sql}"); }` }), sql).toHaveLength(1);
+    }
+    expect(rules({ "auth/other.ts": 'import { createInvitation } from "./invitations.js";' })).toEqual([]);
   });
 });
 
@@ -101,8 +107,9 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     invitation === undefined ? {} : { [INVITATION_HEADER]: invitation };
   const register = (installId: string, invitation?: string, name = handle(), target = app) => target.inject({
     method: "POST", url: "/v1/accounts", headers: headers(invitation), payload: body(installId, name) });
-  const used = async (invitation: string) => (await db.pool.query<{ used_at: Date | null }>(
-    "SELECT used_at FROM invitations WHERE code_hash = $1", [sha256(invitation)])).rows[0]!.used_at !== null;
+  // A used code is gone (F-T-051-82): nothing of it is left that could lead to an account.
+  const used = async (invitation: string) =>
+    (await db.pool.query("SELECT 1 FROM invitations WHERE code_hash = $1", [sha256(invitation)])).rowCount === 0;
   const statuses = async (installId: string) => (await db.pool.query<{ status: string }>(`SELECT status FROM accounts
     WHERE line_id = (SELECT line_id FROM accounts WHERE install_hash = $1) OR install_hash = $1 ORDER BY status`,
   [sha256(installId)])).rows.map((row) => row.status);
@@ -123,8 +130,8 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     expect(new Set(made.join("")).size).toBe(32);
     const { rows } = await db.pool.query(`SELECT *, extract(epoch FROM expires_at - created_at)::int AS seconds
       FROM invitations WHERE code_hash = $1`, [sha256(made[0]!)]);
-    expect(rows).toMatchObject([{ seconds: HOUR, used_at: null }]);
-    expect(Object.keys(rows[0]).sort()).toEqual(["code_hash", "created_at", "expires_at", "seconds", "used_at"]);
+    expect(rows).toMatchObject([{ seconds: HOUR }]);
+    expect(Object.keys(rows[0]).sort()).toEqual(["code_hash", "created_at", "expires_at", "seconds"]);
     expect(JSON.stringify(rows)).not.toContain(made[0]);
     for (const time of [0, -1, Number.NaN, Infinity]) await expect(createInvitation(db.pool, time)).rejects.toThrow();
     await expect(db.pool.query("INSERT INTO invitations (code_hash, expires_at) VALUES ($1, now())", [UNKNOWN]))
@@ -149,7 +156,7 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
       [sha256(expired)]);
     await db.pool.query("UPDATE invitations SET expires_at = now() WHERE code_hash = $1", [sha256(withdrawn)]);
     const bad = [undefined, "", "x", good.slice(1), `${good}0`, good.match(/.{4}/g)!.join("-"), `${good}, ${good}`,
-      UNKNOWN, spent, expired, withdrawn];
+      UNKNOWN, spent, expired, withdrawn, "A".repeat(41), "A".repeat(15_000)]; // F-T-051-84: any length
     for (const invitation of bad) {
       await forgetLimits();
       const response = await register(randomUUID(), invitation, taken);
@@ -194,6 +201,43 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     for (const status of ["suspended", "banned"]) {
       await db.pool.query("UPDATE accounts SET status = $2 WHERE install_hash = $1", [sha256(phone), status]);
       expect(reply(await register(phone))).toEqual([403, JSON.stringify({ error: "suspended" })]);
+    }
+  });
+
+  // F-T-051-84: not looked at either, so a good code's row held by another does not make the answer wait.
+  it.each(["suspended", "banned"])("answers a %s phone without looking at its good code", (status) => scenario(async (s) => {
+    const phone = randomUUID();
+    expect((await register(phone, await code())).statusCode).toBe(201);
+    await db.pool.query("UPDATE accounts SET status = $2 WHERE install_hash = $1", [sha256(phone), status]);
+    const invitation = await code();
+    await s.hold(s.role("holder"), [[HOLD_CODE, [sha256(invitation)]]]);
+    expect(reply(await register(phone, invitation))).toEqual([403, JSON.stringify({ error: "suspended" })]);
+    expect(await used(invitation)).toBe(false);
+  }));
+
+  // F-T-051-81: the one ahead rolls back, so PostgreSQL does not judge the statement's WHERE again after the wait.
+  it("refuses a code that runs out while its row is waited for", () => scenario(async (s) => {
+    const invitation = await createInvitation(db.pool, 2);
+    const [holder, waiting] = [s.role("holder"), s.role("waiting")];
+    const held = await s.hold(holder, [[HOLD_CODE, [sha256(invitation)]]]);
+    const request = await s.park(waiting, send(s, waiting, randomUUID(), invitation), holder);
+    await s.until("the code's end", async () => (await db.pool.query(
+      "SELECT 1 FROM invitations WHERE code_hash = $1 AND expires_at < clock_timestamp()", [sha256(invitation)])).rowCount === 1);
+    await held.release();
+    expect(reply(await request.promise)).toEqual(refusal);
+    expect(await used(invitation)).toBe(false);
+  }));
+
+  it("judges a code's time at the claim, not at the start of the transaction (F-T-051-84)", async () => {
+    const invitation = await createInvitation(db.pool, 0.3);
+    const client = await db.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_sleep(0.5)");
+      expect(await claimInvitation(client, invitation)).toBe(false);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
     }
   });
 
