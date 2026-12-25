@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "b4df189fcf7bbe5fd2e296b49caf31b3686bc271",
+  "base": "ec8b5a58155bd1dfa13600564427def4099789c7",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ceeca08-3f93-40d1-9f0d-176a3a084ae1"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts"
+  ],
+  "written_at": "2026-12-25T14:18:57.460932+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H11b (ec8b5a58..b4df189f, with the plain merge of 67f35029), round 2, delta review. All old points are fixed: 41, 42, 43, 51, 52, 53, 54, and 61 as seen from the app. No BLOCKER, no MAJOR, 5 new MINOR (101 to 105). Tried in the real AppRoot with React's own renderer against a small copy of the server's rules. Loading again when the notice goes: every refused load once, the catalog twice (the notice's question and its load), then nothing in five more returns; 20 changes of the server's mind give no storm, also when it takes back the question only; screens that were left ask nothing; after a sign-out and a new registration nothing goes out with the old key; other failures are not asked again. Only what loads by itself is loaded again: a search and a save are by tap, as the builder says. iOS says the notice once at a start and once per return, also when the profile loads beneath. Android: every error of the registration comes into the one live line that was there, and under the cover only the cover's own line is in reach. With the practice screens switched on in the test, a report that is answered under the cover is not said there. A typed code is never lost and never sent unreadable; the form never sticks. The changed test for the empty field asserts the new rule in h11bPoints (53); nothing is lost. Own faults, each with its own cache folder and each proven loaded: 21 for this slice, 16 noticed; of the 5 others four are 105 and one (the store of a left screen not disposed) had no effect in my probes. Of the 11 faults that 42 and 54 name, 10 are noticed now; the eleventh (u_askedOnly) changes nothing, because both values come from the same question. Both slices together: 101 test files of the touched code and its neighbours pass (1635 tests), access.test.ts passes, typecheck and lint clean. The contract that came with the merge was read, not reviewed. Not verified: no phone, emulator or real screen reader; no full app run, no test:e2e, no scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-051-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/hooks/useLoader.ts",
+        "line": 32,
+        "title": "When the server no longer refuses, the screens still say 'Please update Yaarian.'",
+        "evidence": "[ordinary mistake] What was refused as too old is loaded once more when the notice goes, and nothing else; the waiting screen opens and an open list comes.",
+        "test": "data/t051-h11b-opus-r2/update.probe.test.ts, app2.probe.test.ts ('loading again when the notice goes')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/h11bPoints.test.ts",
+        "line": 399,
+        "title": "Nine of 31 faults are not noticed; nothing holds what Android says",
+        "evidence": "[ordinary mistake] The eight faults to be held were put in again: seven are noticed. The eighth (u_askedOnly) is still green and needs no test: `asked` and `answering` read the same value, and both are listened to, which the new test holds.",
+        "test": "data/t051-h11b-opus-r2/named.js (o42_*), faults2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeLayer.tsx",
+        "line": 90,
+        "title": "The report and block panel of a practice card does not know that the notice covers it",
+        "evidence": "[ordinary mistake] With the practice screens switched on in the test: a report sent from the panel and answered under the cover is not said there; after 'Not now' the panel is there as before.",
+        "test": "data/t051-h11b-opus-r2/practice2.probe.test.ts (second and third test)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-51",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 140,
+        "title": "On Android the two errors of the code are not said",
+        "evidence": "[ordinary mistake] The error line is live and there from the start, so every error of the registration comes into it; also after the question. Not heard on a device.",
+        "test": "data/t051-h11b-opus-r2/invite.probe.test.ts, register2.probe.test.ts ('Android: each error comes into the one line that was there')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 46,
+        "title": "'This code doesn't work' is said about a code that was not tried",
+        "evidence": "[ordinary mistake] The words go with the first change of the field and do not come back. Other errors still come back, see F-T-051-102.",
+        "test": "data/t051-h11b-opus-r2/invite.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-53",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 67,
+        "title": "Once a code was asked for, a person without one cannot try again until the app is started anew",
+        "evidence": "[missing context] An empty field goes out without a code, and the registration goes through when the server no longer asks for one. While it still asks, see F-T-051-101.",
+        "test": "data/t051-h11b-opus-r2/invite.probe.test.ts, register2.probe.test.ts ('an empty field')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-54",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/h11bPoints.test.ts",
+        "line": 189,
+        "title": "Three of 16 faults are not noticed, one of them puts the code into the app's state",
+        "evidence": "[ordinary mistake] All three named faults were put in again and each is noticed.",
+        "test": "data/t051-h11b-opus-r2/named.js (o54_*), faults2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-61",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 51,
+        "title": "A too-old app that is started again cannot do what the contract says it must still be able to do",
+        "evidence": "[missing context] Seen from the app only, against a copy of the server's rule with the reads that the contract now names: started anew while too old, the app gets past the waiting screen after 'Not now', and report, block and decline go through. The server and the contract have a review of their own.",
+        "test": "data/t051-h11b-opus-r2/update.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 478,
+        "title": "With an empty code field 'Continue' seems to do nothing",
+        "evidence": "[missing context] Once a code was asked for, 'Continue' with an empty field sends the registration without a code, the server asks for one again, and nothing on the screen changes and nothing is said, on iOS or Android. The same after a refused code that was deleted. Before this pass the person read that it doesn't look like a code. The person is not stuck: a code can be typed and goes. Follows the brief, which names no words for it. Fix: when the field was shown and went empty, a sentence such as 'Enter your invitation code.' in the error line.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts (both PROBEs under 'an empty field')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 47,
+        "title": "An old error comes back, and iOS says it again, when the person types on after an unreadable code",
+        "evidence": "[ordinary mistake] The handle was taken, the person changes it, 'Continue' says that the code is unreadable; with the next letter in the code field 'That handle is taken.' is shown and said again, about a handle that is no longer there. Only 'This code doesn't work' is tied to what was sent. Fix: tie every answer to what went out, or let the unreadable code take the old error away.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts ('PROBE iOS: an old error about the handle')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 49,
+        "title": "Too old at the registration: 'Please update Yaarian.' is said twice",
+        "evidence": "[ordinary mistake] Now that every error is said, iOS says the notice's title and text and then the error 'Please update Yaarian.' On Android both stand in live lines. Fix: no error line while the notice for a too-old app is shown.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts ('PROBE iOS: too old at the registration')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-104",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 140,
+        "title": "Android: the reason after our 401 comes together with its live line and may not be said",
+        "evidence": "[missing context] When the server ends the sign-in, the registration screen is drawn with the reason already in its line. A live region speaks when its words change, so TalkBack may stay silent; to be heard on a phone. iOS says it once, which is new and better. The builder's sentence that errors on this screen are read out on Android too does not cover this one. Fix: fill the line one drawing later, as the questions and the cover do.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts ('PROBE android: signed out by the server')",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/h11bPoints.test.ts",
+        "line": 324,
+        "title": "Four faults that no test sees",
+        "evidence": "[ordinary mistake] (1) h_keepsListening and (2) h_goneNotRemoved: screens that were left, and those of an earlier account, load again when the notice goes. (3) h_toldWhenLifted: 'Not now' loads everything that was refused once more. (4) h_emptyIsRefused: 'This code doesn't work' about an empty field. The code is right in all four; my probes see each. Fix: count the loads after a screen was left and after 'Not now', and send the empty field through the AuthController.",
+        "test": "data/t051-h11b-opus-r2/faults.js, faults1.log, faults3.log",
+        "decision": null
+      }
+    ]
+  }
+}

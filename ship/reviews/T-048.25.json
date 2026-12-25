@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ec8b5a58155bd1dfa13600564427def4099789c7",
+  "base": "ac9dcc2f2961f692c9de6b38fd3d600a892573e0",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ceeca08-3f93-40d1-9f0d-176a3a084ae1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T14:18:57.339995+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5c (ac9dcc2f..ec8b5a58), round 2, delta review, read and run at b4df189f. All ten old points are fixed: 371, 372, 373, 374, 381, 382, 396, 397, 398, 399. No BLOCKER, no MAJOR, 2 new MINOR (411, 412). Tried in the real AppRoot with React's own renderer. Registration: 60 random rounds against a model of the server (688 requests, 88 yes, 176 questions): never stuck, every Close-Account had a yes, and that yes sent exactly the registration that was asked about; 'Go back', the back button and a late 'Close it' send no yes; the locked form opens again after offline, 429, 500 and a taken handle; a second registration after a sign-out has nothing of the first. Back button: one listener while a question or the cover is up, none after; it does 'Stay signed in', 'Go back', 'Try again' or 'Not now'; on friends, search, requests, settings, a chat, the registration and the suspended screen it is as it was; with a call on top it is not ours, and with a practice panel under the cover the first back is 'Not now' and the next closes the panel. Under a question the failed block's box and, with the practice screens switched on in the test, the card are out of reach for iOS, Android and the finger, and come back. Changed tests: 381 now asserts the new rule in the place of the old one, and a call that ends still closes nothing (the new 382 case); nothing is lost. Own faults, each with its own cache folder and each proven loaded: 31 for this slice, 29 noticed; of the 2 others one is 412, and one (no question when there is no call controller) had no effect in my probes. The 7 faults that 374, 382 and 398 name are all noticed now. Both slices together: 101 test files of the touched code and its neighbours pass (1635 tests), typecheck and lint clean. Remark, no finding: after a yes whose reply was lost or refused, a changed handle goes out with the same yes and without a new question, as S5b's review accepted. Not verified: no phone, emulator or real screen reader; no full app run, no test:e2e, no scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-048-371",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 124,
+        "title": "The box of a failed block stays in a screen reader's reach under the question",
+        "evidence": "[missing context] The box and the practice layer are hidden from iOS and Android and take no tap under the question and under the 'please update' cover, in the app, on the waiting screen, on the setup and in a chat; all as before afterwards.",
+        "test": "data/t051-h11b-opus-r2/app2.probe.test.ts ('what is in reach'), practice2.probe.test.ts (first test), question.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-372",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 196,
+        "title": "The question is built anew when the profile finishes loading, and its text is said twice",
+        "evidence": "[ordinary mistake] One key in every branch. With React's own renderer the native view stays the same one when the profile arrives beneath, and iOS says the question and the notice once.",
+        "test": "data/t051-h11b-opus-r2/question.probe.test.ts, update.probe.test.ts, app2.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-373",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useBackButton.ts",
+        "line": 11,
+        "title": "Android's back button is not answered by the question",
+        "evidence": "[missing context] Back does what the first button does on all three questions and on the cover. At most one listener, none left behind, the newest handler answers; the other screens are as they were.",
+        "test": "data/t051-h11b-opus-r2/app2.probe.test.ts ('the back button, screen by screen'), practice2.probe.test.ts (second test)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-374",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/s5cPoints.test.ts",
+        "line": 206,
+        "title": "Three faults in the question that no test sees",
+        "evidence": "[ordinary mistake] All three named faults were put in again and each is noticed.",
+        "test": "data/t051-h11b-opus-r2/named.js (o374_*), faults2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 123,
+        "title": "A call that came in just before the question opens is covered by it",
+        "evidence": "[missing context] The call is read at the tap and once more when the question comes up; a ringing call is no longer covered. The check goes too far on two screens, see F-T-048-411.",
+        "test": "data/t051-h11b-opus-r2/question.probe.test.ts ('a tap on the sign-out button that ends after a call has come')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-382",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/signOutQuestion.test.ts",
+        "line": 196,
+        "title": "Two faults in listening to calls that no test sees",
+        "evidence": "[ordinary mistake] Both named faults were put in again and each is noticed by the new case.",
+        "test": "data/t051-h11b-opus-r2/named.js (o382_*), faults2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-396",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 78,
+        "title": "After the yes the form as it stands now goes out, not the registration that was asked about",
+        "evidence": "[ordinary mistake] The question keeps the form and the code that went out, and the yes sends exactly these. The handle, both switches and the code are locked while a request is out and open again after every answer.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts ('the locked form', 'random ways')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-397",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 73,
+        "title": "`Close it` still counts when `Go back` was tapped just before it",
+        "evidence": "[missing context] The first of the two taps counts, also when the first is the back button; two taps on 'Close it' send one request.",
+        "test": "data/t051-h11b-opus-r2/register2.probe.test.ts ('back, then the button of the same drawing', '`Close it`, then back in the same moment')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-398",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/existingAccount.test.ts",
+        "line": 58,
+        "title": "No test holds that only our own 409 `conflict` leads to the question",
+        "evidence": "[ordinary mistake] Both named faults were put in again and each is noticed by one of the two new rows.",
+        "test": "data/t051-h11b-opus-r2/named.js (o398_*), faults2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-399",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 448,
+        "title": "Two doc comments stand one after the other before `register`",
+        "evidence": "[ordinary mistake] One comment now, with the rule of 481 in it. By reading.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-048-411",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 125,
+        "title": "On the waiting screen and the profile's setup 'Sign out on this phone' does nothing after a call that was given up",
+        "evidence": "[missing context] These two screens draw no call. The new check asks whether the call controller has an overlay, not whether a call's screen is drawn. A ring that the caller gives up ends as 'cancelled' and keeps its overlay until its screen is closed, and here nobody can close it: three taps on the button changed and said nothing. It ends when the profile has loaded, or when the app is started anew. With the old lines put back the question opens. Not reachable today: starting calls and the practice screens are switched off, so nobody can be rung; MINOR for that reason. To be settled before calls are switched on. Fix: ask whether a call's screen is really drawn (for instance let SignedInApp decide), or draw the call on these two screens too.",
+        "test": "data/t051-h11b-opus-r2/app2.probe.test.ts ('PROBE on the waiting screen', 'PROBE on the setup screen'); base behaviour: fault s_noCallCheckAtAll in faults.js, faults3.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-412",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/s5cPoints.test.ts",
+        "line": 123,
+        "title": "No test holds that the failed block's box is out of reach under the 'please update' cover",
+        "evidence": "[ordinary mistake] s_noticesOnlyUnderQuestion (the box is told of the questions only, not of the cover) leaves the builder's tests green; my probes see it. The code is right today. Fix: the same check once more with the notice shown.",
+        "test": "data/t051-h11b-opus-r2/faults.js (s_noticesOnlyUnderQuestion), faults1.log, faults3.log",
+        "decision": null
+      }
+    ]
+  }
+}
