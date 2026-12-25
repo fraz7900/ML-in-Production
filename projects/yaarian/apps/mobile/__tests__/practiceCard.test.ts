@@ -213,6 +213,8 @@ describe("nothing moves the answers under a finger", () => {
     t.show({ ...CARD, more: 1 });
     expect(t.texts().slice(2)).toEqual([...order, "1 more request"]);
     expect(scroll()).toHaveLength(before);
+    // F-T-041-2491: a line that wrapped with very large type would move the answers again.
+    expect(t.tree().find(({ props }) => props.children === "1 more request")!.props.numberOfLines).toBe(1);
   });
 
   it.each([

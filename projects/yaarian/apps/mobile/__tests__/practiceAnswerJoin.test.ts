@@ -367,7 +367,8 @@ describe("sign-out", () => {
     return t;
   }
 
-  it.each([["younger", 0, 1], ["older", 30_000, 0]])(
+  // F-T-041-2491: the 30 s count from the yes. At 28 s more the last End is younger than that, the call is not.
+  it.each([["younger", 0, 1], ["older", 30_000, 0], ["older by its yes only", 28_000, 0]])(
     "F-T-041-2461: an End given up, %s than the server's 30 s, goes out at sign-out that often", async (_, wait, more) => {
       const t = await givenUp();
       await elapse(t.clock, wait);
@@ -378,6 +379,21 @@ describe("sign-out", () => {
       await settle();
       expect(t.of("end")).toHaveLength(3 + more);
     });
+
+  it("F-T-041-2491: an End on its way at sign-out, failing when the call is past 30 s, is not sent again", async () => {
+    const t = world();
+    await t.tapped();
+    t.runtime.cancel();
+    await t.answer("accept", MINE);
+    await elapse(t.clock, 28_000); // two Ends ran into their limit; the third is out
+    void t.runtime.finish();
+    await settle();
+    const sent = t.of("end").length;
+    await elapse(t.clock, 3_000);
+    t.of("end").at(-1)!.answer.reject(new ApiError("network", 0));
+    await settle();
+    expect([sent, t.of("end").length]).toEqual([3, 3]);
+  });
 
   it("F-T-041-2462: an End that the server refused is not sent again at sign-out", async () => {
     const t = world();
