@@ -1,0 +1,14 @@
+# For every Astra review of this queue
+
+You are the second reviewer. Every slice has passed a fresh Opus review already, most of them two rounds with many planted faults. Do not repeat that. Look for what it missed: a wrong assumption that all of them share, a case between two slices, a promise in a contract or a brief that nobody tested, something that only shows under real conditions.
+
+**Read first** (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only): `docs/review-protocol.md` (severity: a BLOCKER or MAJOR needs a broken rule or promise AND a saved reproduction), `PROJECT.md` ("yaarian"), `docs/threat-model.md`; the decisions named in your brief in `ship/decisions.md`; the Opus result files named there under `data/reviews/`, so that you know what was found and fixed.
+
+**Where to try things:** your folder is in my message. Try behaviour at the joined version `f6128ce2` (`git switch --detach f6128ce2`, then `npm run build:shared` in `projects/yaarian`): it holds all slices with their later repairs. Read each slice by its own diff. A fault in a slice that a later commit up to `f6128ce2` has repaired is `fixed`, with the commit. One result file and one verdict for EACH slice, at its own head.
+Server tests in a database of your own (name in the brief, `YAARIAN_TEST_DATABASE=...`), which you drop by its full name at the end. At most 3 workers for the server, 4 for the app; one test run at a time; other agents run tests too, so a red run with time-outs is repeated alone and written down.
+
+**Result files** in the form of `data/reviews/t053-k2c-opus-r1.json`: summary; findings with id, severity, class, status (`open`, `fixed`, `deferred`, `regressed`), file, line, title, evidence, test, `decision` null. Only ids of the file's own task. Write each file as soon as its slice is done.
+
+**Commands:** short plain ones, one step each; no heredoc, no backtick, no `xargs`, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, tools only from `node_modules/.bin`, never `npx`; every probe with a time limit. Files of your own only with your edit tool, only in your scratch `data/<name>/` at the ROOT of your folder, without links, tool output inside it; leave it until I write that my copy is made. If the command guard (dcg) blocks something: stop that step, report code and command, do not reach the same thing in another way; nobody uses `dcg allow-once`. No tracked file is changed; no fetch, install, container, push or pull request; no prompt for more rights. Never touch the folders `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public: no personal or device details in result files.
+
+Do not stop for a read-back: start. Finish with a verdict for each slice, new findings in one line each, your answers to the questions of the brief, what you did not verify.

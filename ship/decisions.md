@@ -6459,3 +6459,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - The joined version (T-051 J1, J1b, `f6128ce2`) passed its Opus review without a serious finding. The reviewer showed that friend calls are off only because no screen leads there: a changed app could still start one. What is off must be off at the server, so `FRIEND_CALLS_ENABLED` comes before the first outside test; it must be said in staging and production.
 - Known and older, for the time when calls are switched on: twelve people who end calls while LiveKit is silent hold all database connections for about 4 seconds (T-041).
+
+## D-517 (2026-12-25, 17:55 EST): orchestrator: the second reviewer starts
+
+- The seat codex-work is back today with an empty week. The Astra reviews begin in the order of `ship/reports/review-artifacts/astra-queue-2026-12-26.md`: first A1 (who comes in, closing an account) and A6 (the app: suspended, signing out, one phone). They try things at the joined version `f6128ce2` and give one verdict for each slice at its own head.
+- No paid extra usage; stop at 85 % of the week.
