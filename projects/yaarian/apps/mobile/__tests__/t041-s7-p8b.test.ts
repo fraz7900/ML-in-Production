@@ -26,6 +26,8 @@ jest.mock("react", () =>
 );
 jest.mock("expo-crypto", () => ({ randomUUID: () => "11111111-1111-4111-8111-111111111111" }));
 jest.mock("expo-secure-store", () => ({}));
+// Capture is switched off, so the real question answers "denied" and nothing would be sent.
+jest.mock("../src/practice/microphone", () => ({ createMicrophone: () => () => Promise.resolve(true) }));
 jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: "SafeAreaView" }));
 jest.mock("../src/events/eventSocket", () => ({ connectEvents: () => () => undefined }));
 jest.mock("../src/hooks/useLoader", () => ({

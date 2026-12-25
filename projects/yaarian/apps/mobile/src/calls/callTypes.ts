@@ -36,6 +36,8 @@ export interface PracticeFacts {
   createdAt: string;
   endsAt: string;
   peerName: string | null;
+  /** Absent until something is to be said of the call's time: two minutes before its end, or ended by it. */
+  time?: "twoMinutesLeft" | "timeOver";
 }
 
 /** What React sees: display-safe, no media handles and no credentials. */

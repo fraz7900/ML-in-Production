@@ -15,6 +15,8 @@ const never = () => noop;
 export interface UnderneathProps {
   calls: Pick<CallController, "snapshot" | "subscribe"> | null;
   practice?: PracticeSession | null;
+  /** The card's report and block panel is open: a full screen like a practice one. */
+  panel?: boolean;
   children: ReactNode;
 }
 
@@ -22,14 +24,14 @@ export interface UnderneathProps {
  * What a call's screen or a practice screen can lie over. While one does, the screen reader hears and finds nothing here
  * (F-T-033-721). Under a practice screen it is not drawn either, but stays mounted, and an open keyboard closes.
  */
-export function Underneath({ calls, practice = null, children }: UnderneathProps) {
-  const covered = () => (calls !== null && overlayShown(calls.snapshot())) || practiceFull(practice);
+export function Underneath({ calls, practice = null, panel = false, children }: UnderneathProps) {
+  const covered = () => (calls !== null && overlayShown(calls.snapshot())) || panel || practiceFull(practice);
   const subscribe = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
   const under = useSyncExternalStore(subscribe, covered);
   const full = () => practiceFull(practice);
   const asked = useSyncExternalStore(practice?.subscribe ?? never, full);
   const answering = useSyncExternalStore(practice?.answer.subscribe ?? never, full);
-  const gone = asked || answering;
+  const gone = panel || asked || answering;
   useEffect(() => {
     if (gone) Keyboard.dismiss();
   }, [gone]);

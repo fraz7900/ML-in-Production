@@ -83,7 +83,8 @@ export function refusalText(refusal: NonNullable<AskState["refusal"]>, name: str
 // The person who is asked.
 export const cardTitle = (name: string): string => `${name} asks for a practice call`;
 export const cardSpoken = (name: string): string => `${cardTitle(name)}.`;
-export const YES_BUTTON = "Yes, start the call";
+// MICROPHONE_TEXT (above) is said on the card too, when a yes finds the microphone refused.
+export const YES_BUTTON ="Yes, start the call";
 export const NOT_NOW_BUTTON = "Not now";
 export const REPORT_OR_BLOCK = "Report or block";
 export const moreText = (more: number): string => `${more} more ${more === 1 ? "request" : "requests"}`;

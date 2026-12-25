@@ -6,7 +6,7 @@ import { notify } from "../events/notify";
 import { CallReads } from "./callReads";
 import type { CallApi, CallView, PracticeCallApi, PracticeCallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, matchesPracticeIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
-import type { CallPhase, CallRole, CallSnapshot, EndedReason, MediaJoin, MediaPort } from "./callTypes";
+import type { CallPhase, CallRole, CallSnapshot, EndedReason, MediaJoin, MediaPort, PracticeFacts } from "./callTypes";
 import { isConnected } from "./connectedPredicate";
 import { createTokenProvider, JoinFailure } from "./tokenProvider";
 
@@ -21,6 +21,14 @@ export const PEER_ABSENT_END_MS = 20_000;
  * (D-302). Check it against the joins measured in the phone test (T-039) before practice calls are switched on.
  */
 export const PRACTICE_JOIN_LIMIT_MS = 20_000;
+/** When "About two minutes left." is due before the end of a practice call. */
+export const TWO_MINUTES_MS = 120_000;
+/**
+ * A practice call's time is "nearly used up" from this long before its end. The app first sees a call after its start:
+ * both have to join within 30 s of the yes (D-302), so it counts up to about half a minute short, and the end takes a
+ * moment to arrive. Twice that.
+ */
+export const NEARLY_OVER_MS = 60_000;
 /** How long a join that was taken back waits for the answer to its End. */
 export const TAKE_BACK_WAIT_MS = 10_000;
 
@@ -60,8 +68,21 @@ export interface PracticeJoin {
   onOver: (silent: boolean) => void;
 }
 
-/** A practice slot's facts, and the one word of its join: whichever of the two comes first. */
-function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin) {
+/**
+ * A practice slot's facts, the one word of its join (whichever of the two comes first) and the time of its call. The
+ * time is counted from when this app first saw the call, never against the server's clock: a late join counts too long.
+ */
+function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin, now: () => number, setTimer: Schedule, changed: () => void) {
+  const lengthMs = Date.parse(call.endsAt) - Date.parse(call.createdAt);
+  const seenAtMs = now();
+  let time: PracticeFacts["time"];
+  const stopWarning =
+    lengthMs > TWO_MINUTES_MS
+      ? setTimer(() => {
+          time = "twoMinutesLeft";
+          changed();
+        }, lengthMs - TWO_MINUTES_MS)
+      : noop;
   let told: "connected" | "over" | null = null;
   const once = (word: "connected" | "over", say: () => void): void => {
     if (told !== null) return;
@@ -69,7 +90,14 @@ function practiceSlot({ call, peerName, onConnected, onOver }: PracticeJoin) {
     say();
   };
   return {
-    facts: { createdAt: call.createdAt, endsAt: call.endsAt, peerName },
+    get facts(): PracticeFacts {
+      return { createdAt: call.createdAt, endsAt: call.endsAt, peerName, ...(time === undefined ? {} : { time }) };
+    },
+    /** The call is over: its time was used up only if the server ended it with nearly all of it gone. */
+    ended: (reason: EndedReason): void => {
+      stopWarning();
+      if (reason === "ended" && now() - seenAtMs >= lengthMs - NEARLY_OVER_MS) time = "timeOver";
+    },
     wasConnected: (): boolean => told === "connected",
     connected: () => once("connected", onConnected),
     over: (silent: boolean) => once("over", () => onOver(silent)),
@@ -244,7 +272,7 @@ export class CallController {
     const role: CallRole = request.requester === selfId ? "caller" : "callee";
     const peerId = role === "caller" ? request.recipient : request.requester;
     const deadlineMs = this.deps.now() + PRACTICE_JOIN_LIMIT_MS;
-    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs, ringEndMs: null, practice: practiceSlot(join) });
+    const base = this.newSlot({ ...identity, phase: "joining", role, peerId, deadlineMs, ringEndMs: null, practice: practiceSlot(join, this.deps.now, this.deps.setTimer, () => this.emit()) });
     const joining = this.move({}, base);
     if (joining !== null) this.connect(joining);
     return true;
@@ -640,6 +668,7 @@ export class CallController {
     this.gen += 1;
     this.slot = drop ? null : { ...slot, phase: "ended", endedReason: reason, media: null, reads: null, early: null, cancelTimer: noop, epoch: this.gen };
     slot.cancelTimer();
+    slot.practice?.ended(reason);
     this.detachMedia();
     this.detachMedia = noop;
     this.cancelPeerTimer();

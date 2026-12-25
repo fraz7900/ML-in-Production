@@ -1,4 +1,6 @@
 // T-041 S7 P4c: the factory. The real scope, API builders, joiner, runtime and call controller; a stand-in server and room.
+import { AppState } from "react-native";
+
 import { PATHS } from "../src/api/endpoints";
 import { ApiError } from "../src/api/errors";
 import { createPracticeCallApi, type CallApi } from "../src/calls/callApi";
@@ -56,11 +58,12 @@ function world() {
     selfId: ME, now: clock.now, setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => Promise.resolve(),
   });
   bus.subscribe((event) => controller.handleEvent(event));
-  const calls = { controller } as CallRuntime;
+  const requestMicrophone = jest.fn(() => Promise.resolve<"granted" | "denied">("granted"));
+  const calls = { controller, requestMicrophone } as unknown as CallRuntime;
   const make = () => practiceRuntimeFor(scope, { selfId: ME, calls, now: clock.now, setTimer: clock.setTimer });
   const ends = () => sent.filter((line) => line === `POST /v1/calls/${CALL}/actions`);
   const made = () => sent.filter((line) => line === `POST ${PATHS.talkRequests}`);
-  return { clock, bus, media, sent, posts, send, scope, controller, calls, make, ends, made };
+  return { clock, bus, media, sent, posts, send, scope, controller, calls, make, ends, made, requestMicrophone };
 }
 
 async function accepted(t: ReturnType<typeof world>) {
@@ -155,5 +158,28 @@ describe("F-T-041-2372: the two wires of End are real", () => {
     await accepted(t);
     await elapse(t.clock, 8_000);
     expect(t.ends()).toHaveLength(1);
+  });
+});
+
+describe("the microphone of a session (T-041 S7 P10a)", () => {
+  it("is the calls' question, the same for both sides", async () => {
+    const t = world();
+    const session = t.make()!;
+    await expect(session.microphone()).resolves.toBe(true);
+    await expect(session.answer.microphone()).resolves.toBe(true);
+    t.requestMicrophone.mockResolvedValueOnce("denied");
+    await expect(session.microphone()).resolves.toBe(false);
+    expect(t.requestMicrophone).toHaveBeenCalledTimes(3);
+  });
+
+  it("is not asked while the app is in the background", async () => {
+    const t = world();
+    // The test setup of React Native has a function there; the app reads a word.
+    const phone = AppState as unknown as { currentState: unknown };
+    const before = phone.currentState;
+    phone.currentState = "background";
+    await expect(t.make()!.microphone()).resolves.toBe(false);
+    expect(t.requestMicrophone).not.toHaveBeenCalled();
+    phone.currentState = before;
   });
 });

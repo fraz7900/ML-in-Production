@@ -1,5 +1,6 @@
 // T-041 S7 P8: asking from a profile, and my own state.
 import * as React from "react";
+import { AccessibilityInfo } from "react-native";
 
 import { CallController } from "../src/calls/CallController";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
@@ -40,15 +41,17 @@ function elements(node: unknown): Element[] {
 const strings = (tree: unknown): string[] =>
   elements(tree).flatMap(({ props }) => (typeof props.children === "string" ? [props.children] : []));
 
-function doorOf(state: OwnStateWord | null) {
+const allowed = (): Promise<boolean> => Promise.resolve(true);
+
+function doorOf(state: OwnStateWord | null, microphone = allowed) {
   const ask = jest.fn(() => true);
-  const door: PracticeDoor = { ask, own: { get: () => state, subscribe: () => () => undefined } };
+  const door: PracticeDoor = { ask, microphone, own: { get: () => state, subscribe: () => () => undefined } };
   return { door, ask };
 }
 
-function part(state: OwnStateWord | null, profile = PROFILE, own: typeof OWN | null = OWN, beforeAsk?: () => Promise<boolean>) {
-  const { door, ask } = doorOf(state);
-  const mount = mountShimmed(PracticePart, { door, profile: profile as never, own: own as never, ...(beforeAsk === undefined ? {} : { beforeAsk }) });
+function part(state: OwnStateWord | null, profile = PROFILE, own: typeof OWN | null = OWN, microphone = allowed) {
+  const { door, ask } = doorOf(state, microphone);
+  const mount = mountShimmed(PracticePart, { door, profile: profile as never, own: own as never });
   const tree = () => elements(mount.render());
   const pressable = (role: string, label: string) =>
     tree().find(({ props }) => props.accessibilityRole === role && elements(props.children)[0]?.props.children === label);
@@ -82,7 +85,7 @@ describe("when the part is there", () => {
 
   it("is brought by the state when it becomes known", () => {
     let state: OwnStateWord | null = null;
-    const door: PracticeDoor = { ask: jest.fn(), own: { get: () => state, subscribe: () => () => undefined } };
+    const door: PracticeDoor = { ask: jest.fn(), microphone: allowed, own: { get: () => state, subscribe: () => () => undefined } };
     const mount = mountShimmed(PracticePart, { door, profile: PROFILE as never, own: OWN as never });
     expect(mount.render()).toBeNull();
     state = "ready";
@@ -125,26 +128,35 @@ describe("choosing and asking", () => {
   it("asks the phone's question first: nothing goes out without a yes, or after the profile was left", async () => {
     const choice = { to: FRIEND, name: "sana", language: "ur", promptId: "practice_short" } as never;
     const ask = jest.fn(() => true);
-    await expect(createAsking({ ask }, () => Promise.resolve(false)).tap(choice)).resolves.toBe(false);
-    await expect(createAsking({ ask }, () => Promise.reject(new Error("x"))).tap(choice)).resolves.toBe(false);
+    await expect(createAsking({ ask, microphone: () => Promise.resolve(false) }).tap(choice)).resolves.toBe("denied");
+    await expect(createAsking({ ask, microphone: () => Promise.reject(new Error("x")) }).tap(choice)).resolves.toBe("denied");
     let allow: (yes: boolean) => void = () => undefined;
-    const asking = createAsking({ ask }, () => new Promise<boolean>((done) => (allow = done)));
+    const asking = createAsking({ ask, microphone: () => new Promise<boolean>((done) => (allow = done)) });
     const leave = asking.start();
     const first = asking.tap(choice);
-    await expect(asking.tap(choice)).resolves.toBe(false);
+    await expect(asking.tap(choice)).resolves.toBe("nothing");
     leave();
     allow(true);
-    await expect(first).resolves.toBe(false);
+    await expect(first).resolves.toBe("nothing");
     expect(ask).not.toHaveBeenCalled();
   });
 
-  it("keeps the choice when nothing was taken", async () => {
-    const t = part("ready", PROFILE, OWN, () => Promise.resolve(false));
+  it("without the microphone sends nothing, keeps the choices and says why, until an ask goes out", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    let may = false;
+    const t = part("ready", PROFILE, OWN, () => Promise.resolve(may));
     t.choose("Urdu");
     t.choose("Do you have a few minutes to practise Urdu?");
+    expect(t.texts()).not.toContain(texts.MICROPHONE_TEXT);
     t.press("button", texts.ASK_BUTTON);
     await settle();
-    expect(t.checked()).toHaveLength(2);
+    expect([t.ask.mock.calls.length, t.checked().length, announce.mock.calls]).toEqual([0, 2, [[texts.MICROPHONE_TEXT]]]);
+    expect(t.texts()).toContain(texts.MICROPHONE_TEXT);
+    may = true;
+    t.press("button", texts.ASK_BUTTON);
+    await settle();
+    expect([t.ask.mock.calls.length, t.texts().includes(texts.MICROPHONE_TEXT), announce.mock.calls.length]).toEqual([1, false, 1]);
+    announce.mockRestore();
   });
 
   it("is read out as choices with their state, everything at least 48 high", () => {

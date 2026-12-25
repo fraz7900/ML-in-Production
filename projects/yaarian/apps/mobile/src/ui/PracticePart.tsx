@@ -1,12 +1,12 @@
 /** "Practice call" on a profile, and the line about my own state (T-041 S7 P8). */
 import type { ProfileCard } from "@yaarian/shared";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
-  askPart, createAsking, microphoneFirst, NOTHING_PICKED, ownStateText, sharedLanguages, type PracticeDoor,
+  askPart, createAsking, NOTHING_PICKED, ownStateText, sharedLanguages, type PracticeDoor,
 } from "../viewmodel/practiceAsk";
-import { ASK_BUTTON, PART_HINT, PART_TITLE } from "../viewmodel/practiceTexts";
+import { ASK_BUTTON, MICROPHONE_TEXT, PART_HINT, PART_TITLE } from "../viewmodel/practiceTexts";
 
 const nothing = (): (() => void) => () => undefined;
 const unknown = (): null => null;
@@ -33,14 +33,14 @@ export interface PracticePartProps {
   /** The open profile: the request goes to this person, with this name. */
   profile: Pick<ProfileCard, "accountId" | "handle" | "languages">;
   own: Pick<ProfileCard, "languages"> | null;
-  beforeAsk?: () => Promise<boolean>;
 }
 
 /** Give it the profile's account as key: a choice never goes over to another person. */
-export function PracticePart({ door, profile, own, beforeAsk = microphoneFirst }: PracticePartProps) {
+export function PracticePart({ door, profile, own }: PracticePartProps) {
   const state = useOwnState(door.own);
   const [picked, setPicked] = useState(NOTHING_PICKED);
-  const [asking] = useState(() => createAsking(door, beforeAsk));
+  const [denied, setDenied] = useState(false);
+  const [asking] = useState(() => createAsking(door));
   useEffect(() => asking.start(), [asking]);
   const part = askPart(state, sharedLanguages(own, profile), picked);
 
@@ -48,8 +48,12 @@ export function PracticePart({ door, profile, own, beforeAsk = microphoneFirst }
   const chosen = part.kind === "ask" ? part.chosen : null;
   const ask = async () => {
     if (chosen === null) return;
-    // Back on this profile after an ending, nothing is chosen for the person.
-    if (await asking.tap({ to: profile.accountId, name: profile.handle, ...chosen })) setPicked(NOTHING_PICKED);
+    const tapped = await asking.tap({ to: profile.accountId, name: profile.handle, ...chosen });
+    if (tapped === "nothing") return;
+    // Refused, the choices stay. Sent: back on this profile after an ending, nothing is chosen for the person.
+    setDenied(tapped === "denied");
+    if (tapped === "denied") AccessibilityInfo.announceForAccessibility(MICROPHONE_TEXT);
+    else setPicked(NOTHING_PICKED);
   };
   return (
     <View style={styles.part}>
@@ -80,6 +84,7 @@ export function PracticePart({ door, profile, own, beforeAsk = microphoneFirst }
           >
             <Text style={styles.askText}>{ASK_BUTTON}</Text>
           </Pressable>
+          {denied ? <Text>{MICROPHONE_TEXT}</Text> : null}
         </>
       )}
     </View>

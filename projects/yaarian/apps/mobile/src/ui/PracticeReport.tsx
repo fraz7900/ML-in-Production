@@ -1,0 +1,69 @@
+/**
+ * "Report or block" of a request's card (T-041 S7 P10b): the profile's panel, on the whole screen in the card's place,
+ * so that no answer can be tapped and no other card comes while it is open. It stays when the request ends.
+ */
+import type { AccountId } from "@yaarian/shared";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import type { ApiClient } from "../api/client";
+import { CLOSE, SOMEONE } from "../viewmodel/practiceTexts";
+import type { BlockPeer, SafetyOutbox } from "../viewmodel/safetyOutbox";
+import { Button } from "./kit";
+import { SafetyPanel } from "./ReportPanel";
+import { CoveredContext } from "./Underneath";
+
+/** Whom the panel is about, kept from the tap: the request may be gone before the panel is. */
+export interface Reported {
+  requestId: string;
+  accountId: AccountId;
+  name: string | null;
+}
+
+export interface PracticeReporting {
+  api: ApiClient;
+  outbox: SafetyOutbox;
+  blockPeer: BlockPeer;
+  open: Reported | null;
+  set: (next: Reported | null) => void;
+}
+
+export interface PracticeReportProps {
+  reporting: PracticeReporting;
+  reported: Reported;
+  /** Whether a call's screen lies over the panel, asked at the moment something would be said aloud. */
+  covered: () => boolean;
+}
+
+export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, reported: { accountId, name }, covered }: PracticeReportProps) {
+  const close = () => set(null);
+  return (
+    <CoveredContext.Provider value={covered}>
+      <SafeAreaView style={styles.all}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <Text accessibilityRole="header" style={styles.title}>
+            {name ?? SOMEONE}
+          </Text>
+          <SafetyPanel
+            api={api}
+            target={{ accountId, context: "profile" }}
+            blockPeer={blockPeer}
+            name={name}
+            outbox={outbox}
+            onBlocked={close}
+          />
+        </ScrollView>
+        <View style={styles.buttons}>
+          <Button label={CLOSE} kind="secondary" onPress={close} />
+        </View>
+      </SafeAreaView>
+    </CoveredContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  all: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#fff" },
+  body: { padding: 16, gap: 12 },
+  title: { fontSize: 18, fontWeight: "700" },
+  buttons: { paddingHorizontal: 16, paddingBottom: 12 },
+});
