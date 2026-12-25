@@ -22,15 +22,16 @@ import {
   ChatMessage,
   ProfileCard,
   CallConsentState,
+  type AccountStatusView,
   type ConsentReceipt,
   type DiscoveryQueryInput,
   type FriendshipId,
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, ErrorBody, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
-import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
 export interface ApiClientOptions {
@@ -45,6 +46,11 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
   /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
   onForeignUnauthorized?: (rejectedToken: string) => void;
+  /**
+   * Called when our server answers 403 `suspended`: the sign-in holds and its account is suspended or banned (T-053).
+   * As above, with the token of that request and before the caller hears anything.
+   */
+  onSuspended?: (token: string) => void;
 }
 
 type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
@@ -76,7 +82,10 @@ export interface RequestSpec<T> {
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
-/** How long a 401 may keep its request open while the body is read. */
+const HTTP_FORBIDDEN = 403;
+/** Exactly our own word; a proxy's 403 is something else. */
+const isSuspended = (body: unknown): boolean => ErrorBody.safeParse(body).data?.error === "suspended";
+/** How long a 401 or a 403 may keep its request open while the body is read. */
 const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
 /** How long a block or a report is waited for; then it fails as if the connection were lost (F-T-033-623). */
 export const SAFETY_ANSWER_LIMIT_MS = 30_000;
@@ -219,6 +228,13 @@ export class ApiClient {
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
       return await rejectedRequest(response, token, this.options);
     }
+    // One place for every method, before any reading of its own (statuses, narrower error lists). Read once.
+    const forbidden = response.status === HTTP_FORBIDDEN && spec.authenticated !== false && token !== null;
+    const refusal = forbidden ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : undefined;
+    if (forbidden && isSuspended(refusal)) {
+      this.options.onSuspended?.(token);
+      throw new ApiError("suspended", HTTP_FORBIDDEN);
+    }
     if (spec.statusOnly === true) {
       if (response.status === NO_CONTENT) return undefined as T;
       throw new ApiError("invalid_response", response.status);
@@ -226,7 +242,11 @@ export class ApiClient {
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
       // A 401 to a request nobody is signed in for gets the same limit, and fails like a lost connection (F-T-033-562).
-      const body = response.status === HTTP_UNAUTHORIZED ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : await readJson(response);
+      const body = forbidden
+        ? refusal
+        : response.status === HTTP_UNAUTHORIZED
+          ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS)
+          : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
       const code = errorCodeFromBody(body, spec.errorBody);
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
@@ -276,6 +296,15 @@ export class ApiClient {
       path: PATHS.session,
       response: null,
       statusOnly: true,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  async getAccountStatus(signal?: AbortSignal): Promise<AccountStatusView> {
+    return await this.request({
+      method: "GET",
+      path: PATHS.accountStatus,
+      response: AccountStatusReply,
       ...(signal === undefined ? {} : { signal }),
     });
   }

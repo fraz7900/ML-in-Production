@@ -1,4 +1,4 @@
-import type { RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
+import type { AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
@@ -20,8 +20,19 @@ export type AuthState =
 /** Whether the signed-in session is on this phone's disk: `none` when signed out, `saved` for a restored session. */
 export type SaveStatus = "none" | "pending" | "saved" | "failed";
 
+export type BarredStatus = Exclude<AccountStatusView, { status: "active" }>;
+
+/** The signed-in account is suspended or banned (T-053): the app shows that and nothing else. */
+export interface Barred {
+  /** What the server last said; null while it has said nothing yet. */
+  status: BarredStatus | null;
+  /** The last question got no answer. */
+  unanswered: boolean;
+}
+
 export interface AuthView {
   state: AuthState;
+  barred: Barred | null;
   busy: boolean;
   /** An error for the registration screen. */
   error: string | null;
@@ -37,12 +48,15 @@ export interface SessionHooks {
   opened(session: StoredSession): void;
   /** `rejected` must close the scope synchronously inside the call; `signOut` drains it. */
   ending(session: StoredSession, reason: "signOut" | "rejected"): Promise<void>;
+  /** A suspension begins (`on`: close what runs, synchronously) or is over. */
+  suspend?(on: boolean): void;
 }
 
 /** Server-side session calls pinned to the given token. */
 export interface SessionApi {
   renewSession(token: string, signal?: AbortSignal): Promise<RenewSessionResponse>;
   deleteSession(token: string, signal: AbortSignal): Promise<void>;
+  accountStatus?(token: string, signal: AbortSignal): Promise<AccountStatusView>;
 }
 
 export interface AuthControllerOptions {
@@ -121,7 +135,9 @@ type Listener = () => void;
  * secure store does, so the user is never trapped on a session that no longer works.
  */
 export class AuthController {
-  private view: AuthView = { state: { kind: "loading" }, busy: false, error: null, notice: null, saveStatus: "none" };
+  private view: AuthView = { state: { kind: "loading" }, barred: null, busy: false, error: null, notice: null, saveStatus: "none" };
+  /** Only the answer to the latest question about the account counts. */
+  private asked = 0;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -197,7 +213,7 @@ export class AuthController {
   private async performLoad(run: Promise<void>): Promise<void> {
     const epoch = (this.sessionEpoch += 1);
     try {
-      this.update({ state: { kind: "loading" } });
+      this.update({ state: { kind: "loading" }, barred: null });
     } catch (error) {
       // A throwing subscriber fails this load only: the next one reads again (F-T-033-304), and the screen offers
       // "Try again" instead of a spinner without end (F-T-033-365).
@@ -245,7 +261,52 @@ export class AuthController {
    */
   onForeground(): void {
     if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
+    if (this.view.barred !== null) void this.checkAccount();
     void this.maybeRenew(false);
+  }
+
+  /**
+   * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
+   * closed before this returns, and the server is asked for more.
+   */
+  suspended(token: string): void {
+    if (this.token() !== token || this.view.barred !== null) return;
+    this.bar(null);
+    void this.checkAccount();
+  }
+
+  /**
+   * Asks the server how the account stands: after its 403, on "Check again", at a return to the app, after a renewal, and
+   * once when an open event socket closes. Only the server's word bars or opens, never the phone's clock. No answer, or a
+   * server without this route, changes nothing about that.
+   */
+  async checkAccount(): Promise<void> {
+    const token = this.token();
+    const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
+    if (token === null || read === undefined) return;
+    const asked = (this.asked += 1);
+    let answer: AccountStatusView | typeof TIMEOUT;
+    try {
+      answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
+    } catch (failure) {
+      if (isServerUnauthorized(failure)) return this.sessionRejected(token);
+      answer = TIMEOUT; // no answer, whatever the reason
+    }
+    if (asked !== this.asked || this.token() !== token) return;
+    const { barred } = this.view;
+    if (answer === TIMEOUT) {
+      if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
+    } else if (answer.status !== "active") {
+      this.bar(answer);
+    } else if (barred !== null) {
+      this.hooks.suspend?.(false);
+      this.update({ barred: null });
+    }
+  }
+
+  private bar(status: BarredStatus | null): void {
+    if (this.view.barred === null) this.hooks.suspend?.(true);
+    this.update({ barred: { status, unanswered: false } });
   }
 
   /**
@@ -328,6 +389,7 @@ export class AuthController {
       }
       const { expiresAt } = result;
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
+      if (this.view.barred !== null) void this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)
@@ -425,7 +487,7 @@ export class AuthController {
 
   /** `draining`: the session whose scope drains now (null: none, or already drained). Not ordered against the erase. */
   private async eraseStoredSession(draining: StoredSession | null): Promise<void> {
-    this.update({ state: { kind: "signingOut", failed: false }, error: null, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signingOut", failed: false }, barred: null, error: null, notice: null, saveStatus: "none" });
     const serverSignOut = draining === null ? Promise.resolve(false) : this.drainAndDeleteOnServer(draining);
     const [erased, unconfirmed] = await Promise.allSettled([this.track(this.store.clear(this.ending)), serverSignOut]);
     if (draining !== null && unconfirmed.status === "fulfilled" && unconfirmed.value) {
@@ -480,7 +542,7 @@ export class AuthController {
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
-    this.update({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none" });
     try {
       await this.track(this.store.clear(ending));
     } catch {

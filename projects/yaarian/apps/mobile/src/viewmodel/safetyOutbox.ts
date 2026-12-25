@@ -352,6 +352,12 @@ export class SafetyOutbox implements ScopeOwned {
     this.publish(people.filter((person) => person.requests.length > 0));
   }
 
+  /** A suspension takes every screen away: what one was saying, an ended call's too, waits in the box. */
+  hold(): void {
+    this.stopWatchingCall();
+    this.toBox(() => true);
+  }
+
   finish(): Promise<void> {
     this.close();
     return Promise.resolve();

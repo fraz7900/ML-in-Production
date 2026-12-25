@@ -38,15 +38,18 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     onUnauthorized: rejected,
     // Any other 401 signs nobody out: our server is asked itself, through the renewal.
     onForeignUnauthorized: (token) => controller?.checkSignIn(token),
+    // Our server's 403 `suspended` keeps the key: the app closes what runs and says it (T-053).
+    onSuspended: (token) => controller?.suspended(token),
     ...(fetchImpl === undefined ? {} : { fetchImpl }),
   });
   // The session scope lives here, next to the controller, not in a screen (client-sync.md section 1).
   const scopes = new ScopeOwner(api, rejected);
-  // The controller reads the answers to its own two calls itself.
+  // The controller reads the answers to its own calls itself.
   const ownCalls = { onUnauthorized: () => undefined, onForeignUnauthorized: () => undefined };
   const sessionApi: SessionApi = {
     renewSession: (token, signal) => api.forSession(token, ownCalls).renewSession(signal),
     deleteSession: (token, signal) => api.forSession(token, ownCalls).deleteSession(signal),
+    accountStatus: (token, signal) => api.forSession(token, ownCalls).getAccountStatus(signal),
   };
   const auth = new AuthController(store, (request) => api.register(request), undefined, scopes, { api: sessionApi });
   controller = auth;

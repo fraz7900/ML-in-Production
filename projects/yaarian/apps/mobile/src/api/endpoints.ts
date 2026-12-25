@@ -1,4 +1,6 @@
 import {
+  AccountStatusReason,
+  AccountStatusView,
   CallConsentState,
   CallSettings,
   ChatMessage,
@@ -17,6 +19,7 @@ import { z } from "zod";
  */
 export const PATHS = {
   accounts: "/v1/accounts",
+  accountStatus: "/v1/account/status",
   session: "/v1/session",
   sessionRenew: "/v1/session/renew",
   discovery: "/v1/discovery",
@@ -57,5 +60,19 @@ export type MessageList = z.infer<typeof MessageList>;
 
 /** `GET /v1/talk-requests`: the open requests the viewer may see, and an accepted one whose call still runs. */
 export const TalkRequestList = z.strictObject({ items: z.array(TalkRequest).max(MAX_LIST_ITEMS) });
+
+const [activeAccount, suspendedAccount, bannedAccount] = AccountStatusView.options;
+/**
+ * A reason word added later reads as `rules`, so that the answer stays readable (`account-status.ts`). Only a word: what
+ * is no string is still refused, as everywhere.
+ */
+const laterReason = z.string().transform((word) => AccountStatusReason.catch("rules").parse(word));
+
+/** `GET /v1/account/status`, the one reply a suspended or banned person still gets (T-053). */
+export const AccountStatusReply: z.ZodType<AccountStatusView> = z.discriminatedUnion("status", [
+  activeAccount,
+  suspendedAccount.extend({ reason: laterReason }),
+  bannedAccount.extend({ reason: laterReason }),
+]);
 
 export { CallConsentState, CallSettings };

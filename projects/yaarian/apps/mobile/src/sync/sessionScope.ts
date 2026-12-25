@@ -17,6 +17,8 @@ export const SIGN_OUT_DRAIN_MS = 5_000;
 export interface ScopeOwned {
   finish(): Promise<void>;
   close(): void;
+  /** Only what outlives a suspension has it (T-053): called as the rest is closed. */
+  hold?(): void;
 }
 
 export interface ScopeContext {
@@ -38,6 +40,7 @@ export class SessionScope {
   readonly bus: EventBus;
   private phase: ScopeState = "open";
   private count = 1;
+  private suspended = false;
   private readonly objects = new Map<string, ScopeOwned>();
   private draining: Promise<void> | null = null;
   private readonly schedule: Schedule;
@@ -69,9 +72,27 @@ export class SessionScope {
     if (this.phase !== "open") return null;
     const existing = this.objects.get(key);
     if (existing !== undefined) return existing as T;
+    if (this.suspended) return null;
     const created = create({ api: this.api, bus: this.bus });
     this.objects.set(key, created);
     return created;
+  }
+
+  /**
+   * A suspension (T-053): everything that runs is closed now, but what holds, and nothing new is made. When it is over
+   * the next use makes new objects.
+   */
+  suspend(on: boolean): void {
+    if (this.phase !== "open") return;
+    this.suspended = on;
+    if (!on) return;
+    this.count += 1;
+    for (const item of this.objects.values()) item.hold?.(); // first: it lets go of what is closed next
+    for (const [key, item] of [...this.objects]) {
+      if (item.hold !== undefined) continue;
+      this.objects.delete(key);
+      item.close();
+    }
   }
 
   /** Sign-out: each owned object finishes its queue, bounded by SIGN_OUT_DRAIN_MS; then the scope closes. */
@@ -155,6 +176,10 @@ export class ScopeOwner implements SessionHooks {
       },
     });
     this.scope = opened;
+  }
+
+  suspend(on: boolean): void {
+    this.scope?.suspend(on);
   }
 
   /** A rejection closes the scope synchronously (no drain: the token is dead); a sign-out drains it. */

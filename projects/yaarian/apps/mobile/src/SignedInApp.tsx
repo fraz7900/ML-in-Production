@@ -53,6 +53,8 @@ export interface SignedInAppProps {
   environment?: AppEnvironment | null;
   /** Called each time the event socket opens: the moment the phone is really online. */
   onOnline?: () => void;
+  /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
+  onOffline?: () => void;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -66,7 +68,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -90,6 +92,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   useEffect(() => (practice === null ? undefined : watchForeground(AppState, () => practice.foreground())), [practice]);
   const onOnlineRef = useRef(onOnline);
   onOnlineRef.current = onOnline;
+  const onOfflineRef = useRef(onOffline);
+  onOfflineRef.current = onOffline;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
@@ -123,8 +127,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} />;
 
   useEffect(
-    () =>
-      connectEvents({
+    () => {
+      let open = false; // so that the failed reconnects after a closing ask nothing more
+      return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
         onEvent: (event) => {
@@ -140,8 +145,11 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
+          if (status === "closed" && open) onOfflineRef.current?.();
+          open = status === "open";
         },
-      }),
+      });
+    },
     [bus, session.sessionToken, wsOrigin, reloadFriends],
   );
 

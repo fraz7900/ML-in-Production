@@ -19,6 +19,9 @@ export interface AppRootProps {
   environment?: AppEnvironment | null;
 }
 
+/** T-053 S2a2 puts the whole screen here. */
+export const SUSPENDED_TEXT = "Your account is suspended.";
+
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   // The sign-in belongs to the running app, not to this screen (D-342): appearing shows it, and going away takes only
@@ -65,6 +68,14 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   if (state.kind === "signedOut") {
     return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
   }
+  // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
+  if (view.barred !== null) {
+    return (
+      <Screen title="Yaarian">
+        <Notice text={SUSPENDED_TEXT} />
+      </Screen>
+    );
+  }
   const scope = scopes.current();
   return (
     <SignedInApp
@@ -75,6 +86,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
       onSignOut={() => void auth.signOut()}
       onOnline={() => auth.onForeground()}
+      onOffline={() => void auth.checkAccount()}
       environment={environment}
       {...(scope === null ? {} : { scope })}
     />
