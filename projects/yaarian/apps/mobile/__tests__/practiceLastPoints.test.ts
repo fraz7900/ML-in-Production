@@ -28,13 +28,23 @@ const A = req({ requester: FRIEND, recipient: ME });
 const IDLE: AnswerSnapshot = { card: null, name: null, more: 0, inCall: false, answering: null, connecting: false, text: null };
 const CARD: AnswerSnapshot = { ...IDLE, card: A, name: "chai_lover" };
 
-interface Element { type: unknown; props: Record<string, any> }
+interface Props {
+  children?: unknown;
+  text?: string | null;
+  value?: boolean;
+  accessibilityRole?: string;
+  onPress: () => void;
+  onValueChange: (on: boolean) => void;
+  onLayout: (event: { nativeEvent: { layout: { y?: number; height: number } } }) => void;
+  ref: { current: unknown };
+}
+interface Element { type: unknown; props: Props }
 
 function elements(node: unknown): Element[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!React.isValidElement(node)) return [];
   const { type } = node;
-  const props = node.props as Record<string, any>;
+  const props = node.props as Props;
   if (typeof type === "function" && type.name === "CardButton") return elements((type as (p: unknown) => unknown)(props));
   return [{ type, props }, ...elements(props.children)];
 }
@@ -232,17 +242,17 @@ describe("F-T-041-2657 and 2658: the switch after a failure", () => {
 
 describe("F-T-041-2659: my own state is read again", () => {
   it("when Settings is opened", () => {
-    const own = { get: () => null, requestsOn: () => null, saving: () => false, setRequests: jest.fn(), subscribe: () => () => undefined, read: jest.fn() };
+    const own = { get: () => null, requestsOn: () => null, saving: () => false, setRequests: jest.fn(), subscribe: () => () => undefined, refresh: jest.fn() };
     mountShimmed(SettingsHome, { onSignOut: jest.fn(), practiceOwn: own }).render();
-    expect(own.read).toHaveBeenCalledTimes(1);
+    expect(own.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("one read at a time, and one more after it if it was asked for meanwhile", async () => {
     const answers: ((reply: OwnReply) => void)[] = [];
     const own = createOwnState(() => new Promise((done) => answers.push(done)), jest.fn());
     own.read();
-    own.read();
-    own.read();
+    own.refresh();
+    own.refresh();
     expect(answers).toHaveLength(1);
     answers[0]!(on);
     await settle();

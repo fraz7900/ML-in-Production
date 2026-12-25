@@ -110,7 +110,20 @@ describe("a tap", () => {
     expect([t.view(), t.notice(), t.reads.length]).toEqual([[false, false], null, 1]);
   });
 
-  it.each([new ApiError("rate_limited", 429), new ApiError("internal", 500)])(
+  it("after a 5xx the state is read first; not saved, it goes back and says so (F-T-041-2657)", async () => {
+    const t = world();
+    await t.read("ready", true);
+    await t.flip(false);
+    const failure = new ApiError("internal", 500);
+    t.saves[0]!.reject(failure);
+    await settle();
+    expect([t.reads.length, t.view()]).toEqual([2, [false, true]]);
+    t.reads[1]!.resolve(on);
+    await settle();
+    expect([t.view(), t.notice()]).toEqual([[true, false], messageFor(failure)]);
+  });
+
+  it.each([new ApiError("rate_limited", 429)])(
     "a failure (%s) puts it back and says so; the next tap takes the text away", async (failure) => {
       const t = world();
       await t.read("ready", true);
