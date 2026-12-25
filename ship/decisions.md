@@ -6268,3 +6268,9 @@ six are the recommended options"). The operator's message, quoted:
 - Done at once: pull request #208 for group P1 (`8f278eb6`, both joining reviews PASS at exactly this head; code and text looked through for keys and personal details). P2 follows when P1 is on main.
 - The old single pull requests (#197, #200, #201, #203 to #206) are NOT run again: their content comes with the groups (D-421).
 - From now on every commit, ledger entry, pull request text and check log can be read by everybody: no personal details, account names, device or network details in new ones.
+
+## D-484 (2026-12-24, late evening EST): orchestrator: group P1 is on main, group P2 is open as #209
+
+- #208 (P1, head `8f278eb6`) was merged by the standing merge service (reported by the operator, confirmed on GitHub: `3ec193a5`). The tree of main is exactly that of `8f278eb6`.
+- P2 was reviewed at `5406ee07` (joining: Opus and Astra PASS). Its new head `acbbdab6` is a merge commit of `5406ee07` and main with the tree of `5406ee07`; checked: no line differs. Nobody has reviewed `acbbdab6` as a head of its own, and no review record is made for it: the PASS records stay at `5406ee07`.
+- So the merge service, which asks for records at the exact head, will not take #209 by itself. The user decides: merge it by hand on the ground of the equal content, or wait for two short looks at the new head (Opus at any time, Astra from Dec 26).

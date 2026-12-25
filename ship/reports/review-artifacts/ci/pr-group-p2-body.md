@@ -4,7 +4,7 @@ Nothing you can start yet: calls and practice calls are still switched off, so t
 
 When friend calls are switched on, a block during a call will end it so that the other person sees an ordinary hang-up, cancel or decline. A suspension, a ban or a restriction will end a live call within a few seconds as a rule (longer while another request or a repair holds the call), in the same way. A refused room token or "Accept" will no longer say whether a block or something else was the reason. The call screen keeps the friend's name when the friendship ends during the call.
 
-This group is stacked on the first group and goes in after it.
+This group goes in after the first group (#208), which is on `main` now. Its head `acbbdab6` is the reviewed head `5406ee07` with `main` merged in: `main` is exactly the first group, so not one line of the content differs from `5406ee07`.
 
 ## Slices
 
