@@ -95,9 +95,9 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const frames: { at: number; frame: string }[] = [];
     const socket = await app.injectWS("/v1/events", { headers: { "sec-websocket-protocol": `yaarian.v1, ${viewer.sessionToken}` } });
     socket.on("message", (data: Buffer) => {
-      const { eventId: _, ...body } = JSON.parse(data.toString()) as { eventId: string; request?: { status: string } };
+      const body = JSON.parse(data.toString()) as { eventId: string; request?: { status: string } };
       if (body.request?.status === "pending") return;
-      frames.push({ at: Date.now(), frame: JSON.stringify(body).replaceAll(viewer.accountId, "VIEWER")
+      frames.push({ at: Date.now(), frame: JSON.stringify({ ...body, eventId: undefined }).replaceAll(viewer.accountId, "VIEWER")
         .replaceAll(other.accountId, "OTHER").replace(/(freq|treq)_[\w-]+/g, "$1")
         .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time") });
     });
@@ -143,8 +143,9 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const { socket } = await listen(other, gone); // the server listens from the first socket on
     const events = vi.spyOn(Delivery.prototype, "event");
     events.mockClear();
+    // In the order sent: friend first, as after a block.
     const ends = () => events.mock.calls.flatMap(([to, body]) => "request" in body && body.request.status !== "pending"
-      ? [`${body.type} ${to.join()}`] : []).sort();
+      ? [`${body.type} ${to.join()}`] : []);
     const once = [`friend.request.updated ${other.accountId}`, `talk.request.updated ${other.accountId}`];
     const inside = { pool: suite.pool, delivery: new Delivery(undefined) };
     // Its line fails after the ends were said: all of it is rolled back, and nothing is said.
@@ -152,13 +153,16 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     await ban(inside, "s1", gone.accountId, { reason: "rules" });
     await expect.poll(ends).toEqual(once);
     const [open] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [still.accountId]);
-    for (const message of [`friend:${open.id}`, "friend:freq_nobody", "talk:treq_nobody", "friend:", "account:x", "{}"]) {
+    const [openTalk] = await sql("SELECT id FROM talk_requests WHERE requester = $1", [still.accountId]);
+    events.mockClear();
+    for (const message of [`friend:${open.id}`, `talk:${openTalk.id}`, "friend:freq_nobody", "friend:", "account:x", "{}"]) {
       await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, message]);
     }
     // A true message said again, after the others, tells the same once more: by then the others have been read.
     const [done] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [gone.accountId]);
     await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, `friend:${done.id}`]);
-    await expect.poll(ends).toEqual([once[0], ...once]);
+    // Every event counts here, also one of a request that is still open.
+    await expect.poll(() => events.mock.calls.map(([to, body]) => `${body.type} ${to.join()}`)).toEqual([once[0]]);
     expect(await requests(still.accountId)).toEqual([["pending"], ["pending"]]);
     events.mockRestore();
     socket.terminate();
@@ -168,7 +172,9 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const ids = Array.from({ length: 250 }, () => newOpaqueId("freq"));
     const [hearer, sayer] = [await suite.pool.connect(), await suite.pool.connect()];
     const heard: string[] = [];
-    hearer.on("notification", (notice) => heard.push(notice.payload!));
+    // Notifications are per database, which the test files share: only this test's own ids count.
+    hearer.on("notification", (notice) => { if (notice.payload!.includes(ids[0]!) || notice.payload!.includes(ids[100]!)
+      || notice.payload!.includes(ids[200]!)) heard.push(notice.payload!); });
     try {
       await hearer.query(`LISTEN ${ENDED_CHANNEL}`);
       for (const end of ["ROLLBACK", "COMMIT"]) {
