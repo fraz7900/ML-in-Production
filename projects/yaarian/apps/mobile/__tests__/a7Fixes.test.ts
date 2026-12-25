@@ -180,9 +180,11 @@ it("239: a catalog that a new screen reads counts as the answer, unless a refusa
     follows: notice,
     update: "lifted",
   });
-  app.render();
+  const root = app.render() as Element;
   await flush();
   expect(notice.getState()).toBe("none");
+  // The screens within follow it too (238): the shim runs no child, so the app's own root is asked.
+  expect((root.type as (props: object) => Element)(root.props).props["value"]).toBe(notice);
 });
 
 it("256: what was refused is read again only when its own notice goes", async () => {
