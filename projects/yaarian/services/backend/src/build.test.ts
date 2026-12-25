@@ -1,8 +1,8 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import { createServer } from "node:net";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -42,13 +42,25 @@ async function healthy(base: string, child: ChildProcess): Promise<boolean> {
   return false;
 }
 
+// A process space of its own, where the server is process 1 as in a container. Some machines do not allow it unprivileged.
+const OWN_SPACE = ["--user", "--map-root-user", "--pid", "--fork", "--kill-child"];
+function ownSpaceAllowed(): boolean {
+  try {
+    execFileSync("unshare", [...OWN_SPACE, "true"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 describe.skipIf(skipDbTests)("the built server", () => {
   const admin = new Client({ connectionString: databaseUrl("postgres"), connectionTimeoutMillis: 2500 });
   let empty = "";
   let child: ChildProcess | undefined;
 
   beforeAll(async () => {
-    await rm(join(backend, "dist"), { recursive: true, force: true });
+    await mkdir(join(backend, "dist"), { recursive: true });
+    await writeFile(join(backend, "dist/left-over.js"), "// of an earlier build\n");
     execFileSync("npm", ["run", "build:server"], { cwd: backend, stdio: "pipe" });
     empty = await mkdtemp(join(tmpdir(), "yaarian-built-"));
     await admin.connect();
@@ -69,6 +81,7 @@ describe.skipIf(skipDbTests)("the built server", () => {
   it("holds no test, test helper or seed file", async () => {
     const files = await readdir(join(backend, "dist"), { recursive: true });
     expect(files).toContain("index.js");
+    expect(files).not.toContain("left-over.js");
     expect(files.filter((file) => /\.test\.|(^|\/)test-|harness|fixtures|lock-sites|seed|\.ts$/.test(file))).toEqual([]);
   });
 
@@ -87,8 +100,44 @@ describe.skipIf(skipDbTests)("the built server", () => {
     await client.end();
     expect(rows.map((row) => row.filename)).toEqual((await readdir(join(backend, "migrations"))).sort());
 
+    // A look first, so that its database connection is open when the server is told to stop.
+    expect((await fetch(`http://127.0.0.1:${port}/readyz`)).status).toBe(200);
     const exit = once(child, "exit", { signal: AbortSignal.timeout(8_000) });
     child.kill("SIGTERM");
     expect(await exit).toEqual([0, null]);
   }, 30_000);
+
+  // The start is held by a "database" that accepts the connection and says nothing.
+  async function stopWhileStarting(asProcess1: boolean): Promise<void> {
+    const sockets: Socket[] = [];
+    const mute = createServer((socket) => { sockets.push(socket.on("error", () => undefined)); }).listen(0, "127.0.0.1");
+    await once(mute, "listening");
+    const url = new URL(databaseUrl(database));
+    const address = mute.address();
+    url.port = String(typeof address === "object" && address ? address.port : 0);
+    const held = once(mute, "connection", { signal: AbortSignal.timeout(8_000) });
+    const server = [join(backend, "dist/index.js")];
+    const [command, args] = asProcess1 ? ["unshare", [...OWN_SPACE, process.execPath, ...server]] : [process.execPath, server];
+    child = spawn(command, args, {
+      cwd: empty, stdio: "ignore",
+      env: { DEPLOY_ENV: "test", DATABASE_URL: url.href, REDIS_URL: readConfig().REDIS_URL, PORT: String(await freePort()) },
+    });
+    const exit = once(child, "exit", { signal: AbortSignal.timeout(8_000) });
+    try {
+      await held;
+      const pid = asProcess1
+        ? Number((await readFile(`/proc/${child.pid}/task/${child.pid}/children`, "utf8")).trim()) : child.pid!;
+      const told = performance.now();
+      process.kill(pid, "SIGTERM");
+      expect(await exit).toEqual([0, null]);
+      expect(performance.now() - told).toBeLessThan(1_500);
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      mute.close();
+    }
+  }
+
+  it("ends soon on SIGTERM while it starts", () => stopWhileStarting(false), 30_000);
+
+  it.skipIf(!ownSpaceAllowed())("ends soon on SIGTERM while it starts, also as process 1", () => stopWhileStarting(true), 30_000);
 });

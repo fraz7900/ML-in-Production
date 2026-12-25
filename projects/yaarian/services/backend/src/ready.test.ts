@@ -79,6 +79,8 @@ async function stallable(target: string, defaultPort: number) {
     url: url.href,
     connections: () => connections,
     stall(on: boolean) { silent = on; for (const socket of sockets) { if (on) socket.pause(); else socket.resume(); } },
+    // The connections open now are lost for good: what they send goes nowhere. New ones work.
+    swallow() { for (const socket of sockets) { socket.unpipe(); socket.resume(); } },
     close: () => { server.close(); for (const socket of sockets) socket.destroy(); },
   };
 }
@@ -104,6 +106,35 @@ describe.skipIf(skipDbTests)("GET /readyz", () => {
       await app.close();
     }
   });
+
+  it("says not ready on a database that only reads", async () => {
+    const url = new URL(db.config.DATABASE_URL);
+    url.searchParams.set("options", `${url.searchParams.get("options") ?? ""} -c default_transaction_read_only=on`);
+    const app = buildApp({ config: { ...db.config, DATABASE_URL: url.href }, pool: db.pool, redisPrefix: db.redisPrefix,
+      maintenance: true });
+    try {
+      await app.ready();
+      expect(await answer(app)).toEqual([503, { error: "not_ready" }]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("answers 200 again after its open database connection was lost for good", async () => {
+    const proxy = await stallable(db.config.DATABASE_URL, 5432);
+    const app = buildApp({ config: { ...db.config, DATABASE_URL: proxy.url }, pool: db.pool, redisPrefix: db.redisPrefix,
+      maintenance: true });
+    try {
+      await app.ready();
+      expect(await answer(app)).toEqual([200, { ok: true }]);
+      proxy.swallow();
+      expect(await answer(app)).toEqual([503, { error: "not_ready" }]);
+      expect(await answer(app)).toEqual([200, { ok: true }]);
+    } finally {
+      proxy.close();
+      await app.close();
+    }
+  }, 20_000);
 
   it.each(["postgres", "redis"] as const)("follows %s when it stalls and comes back", async (name) => {
     const proxy = name === "postgres" ? await stallable(db.config.DATABASE_URL, 5432)

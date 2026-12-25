@@ -17,6 +17,12 @@ function runtimeFailed(): never {
 process.on("uncaughtException", runtimeFailed);
 process.on("unhandledRejection", runtimeFailed);
 
+// A stop during the start ends the process at once, as the signal itself would. Without a handler Linux ignores the
+// signal for process 1, so a container would wait until it is killed. Each migration is one transaction.
+const endStart = () => process.exit(0);
+process.on("SIGINT", endStart);
+process.on("SIGTERM", endStart);
+
 // The consent era barrier (consent/era.ts) and the invitation setting fail startup with one of these fixed codes; the README
 // names them.
 const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required"];
@@ -48,6 +54,8 @@ try {
     process.off("SIGTERM", shutdown);
     void app.close().catch(runtimeFailed);
   };
+  process.off("SIGINT", endStart);
+  process.off("SIGTERM", endStart);
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 } catch (error) {

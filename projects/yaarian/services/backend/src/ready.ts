@@ -16,6 +16,12 @@ export function createReadyPool(connectionString: string): Pool {
   return pool;
 }
 
+// One question. A database that refuses writes, as a standby does, cannot serve and does not count.
+export async function writable(pool: Pool): Promise<void> {
+  const { rows } = await pool.query<{ transaction_read_only: string }>("SHOW transaction_read_only");
+  if (rows[0]?.transaction_read_only !== "off") throw new Error("read_only");
+}
+
 interface Checks {
   migrated(): boolean;
   postgres(): Promise<unknown>;
