@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from "react";
+
+import type { CallController } from "../calls/CallController";
+import type { AuthView } from "../session/authController";
+import { Button, Notice, Screen } from "../ui/kit";
+import { useBackButton } from "../ui/useBackButton";
+import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
+import { useSpoken } from "../ui/useSpoken";
+import { overlayShown } from "../viewmodel/callUi";
+import { DELETE_FOR_GOOD, DELETE_SENTENCES, DELETE_TITLE, DELETE_UNKNOWN_TEXT, DELETING_TEXT, KEEP_ACCOUNT } from "../viewmodel/deletionTexts";
+
+export interface DeleteScreenProps {
+  /** The session's calls; null where there are none. */
+  calls: Pick<CallController, "snapshot" | "subscribe"> | null;
+  deletion: AuthView["deletion"];
+  onKeep: () => void;
+  onDelete: () => void;
+  /** A call's screen comes up, or is up already, before the request is out: it is seen and wins. */
+  onCall?: () => void;
+  now?: () => number;
+}
+
+/** "Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
+export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, now = Date.now }: DeleteScreenProps) {
+  const came = useRef(now());
+  // Android reads words that come into a live line that was there before (F-T-053-151), so they come after the screen.
+  const [shown, setShown] = useState(false);
+  useEffect(() => setShown(true), []);
+  const sending = deletion === "sending";
+  const status = sending ? DELETING_TEXT : deletion === "unknown" ? DELETE_UNKNOWN_TEXT : null;
+  const latest = useRef({ sending, onKeep, onCall });
+  latest.current = { sending, onKeep, onCall };
+  useSpoken(DELETE_SENTENCES.join("\n"));
+  useSpoken(status);
+  useBackButton(() => {
+    if (!latest.current.sending) latest.current.onKeep();
+  });
+  useEffect(() => {
+    if (calls === null) return undefined;
+    const wins = () => {
+      if (!latest.current.sending) latest.current.onCall();
+    };
+    let up = overlayShown(calls.snapshot());
+    if (up) wins();
+    return calls.subscribe(() => {
+      const next = overlayShown(calls.snapshot());
+      if (next && !up) wins();
+      up = next;
+    });
+  }, [calls]);
+  // No second tap of a double tap deletes; a clock that was set back leaves nothing dead.
+  const remove = () => {
+    const at = now();
+    if (at - came.current >= CALL_TAP_GUARD_MS || at < came.current) onDelete();
+  };
+
+  return (
+    <Screen title={DELETE_TITLE}>
+      {DELETE_SENTENCES.map((sentence) => (
+        <Notice key={sentence} text={shown ? sentence : null} live />
+      ))}
+      <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
+      <Button label={KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
+      <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} disabled={sending} busy={sending} />
+    </Screen>
+  );
+}
