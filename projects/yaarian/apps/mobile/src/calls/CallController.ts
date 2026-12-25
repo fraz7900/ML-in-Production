@@ -2,6 +2,7 @@ import type { Call } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import type { BusEvent } from "../events/bus";
+import { notify } from "../events/notify";
 import { CallReads } from "./callReads";
 import type { CallApi, CallView, PracticeCallApi, PracticeCallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, matchesPracticeIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
@@ -319,7 +320,7 @@ export class CallController {
   async blockPeer(peerId: string): Promise<"ok" | "failed"> {
     let tell: (outcome: BlockOutcome) => void = noop;
     const outcome = new Promise<BlockOutcome>((resolve) => (tell = resolve));
-    for (const listener of this.blockListeners) listener(peerId, outcome);
+    notify(this.blockListeners, (listener) => listener(peerId, outcome));
     const slot = isLive(this.slot) && this.slot.peerId === peerId ? this.slot : null;
     if (slot !== null) this.retire("blocked");
     const request = this.send(() => this.deps.blockPeer(peerId));
@@ -778,6 +779,6 @@ export class CallController {
 
   private emit(): void {
     const snapshot = this.snapshot();
-    for (const listener of this.listeners) listener(snapshot);
+    notify(this.listeners, (listener) => listener(snapshot));
   }
 }

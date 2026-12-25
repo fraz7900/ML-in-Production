@@ -150,7 +150,12 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     if (closed) return Promise.resolve();
     const sent = joiner.stop(callId) ?? limited((signal) => calls.end(callId, signal));
     ending.add(sent);
-    void sent.then(() => ending.delete(sent), () => ending.delete(sent));
+    void sent.then(() => ending.delete(sent), (error: unknown) => {
+      ending.delete(sent);
+      // Without an answer the call may still be open: sign-out sends it once more (2394).
+      const { kind } = practiceFailure(error);
+      if (kind === "no_answer" || kind === "server") owed.add(callId);
+    });
     return sent;
   }
 
@@ -265,7 +270,9 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
       shown.publish(view(ANSWER_IDLE(deps.selfId), names));
       const late = [...accepting.values()].map(({ reply }) => reply.then(({ call, acceptedByThisSession }) =>
         (acceptedByThisSession === true && call.state === "accepted" ? end(call.id) : undefined)));
-      return Promise.allSettled([...[...owed].map(end), ...ending, ...late]).then(() => undefined);
+      return Promise.allSettled([...[...owed].map(end), ...ending, ...late])
+        .then(() => Promise.allSettled([...owed].map(end)))
+        .then(() => undefined);
     },
     close: () => {
       if (closed) return;

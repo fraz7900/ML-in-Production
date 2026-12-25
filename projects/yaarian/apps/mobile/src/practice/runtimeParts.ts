@@ -5,6 +5,7 @@
  */
 import { ApiError } from "../api/errors";
 import type { CallSnapshot } from "../calls/callTypes";
+import { notify } from "../events/notify";
 import { overlayShown } from "../viewmodel/callUi";
 import type { CallSlotState } from "./askMachine";
 
@@ -90,7 +91,7 @@ export function createShown<T extends object>(first: T) {
     publish(next: T): void {
       if (JSON.stringify(next) === JSON.stringify(shown)) return;
       shown = next;
-      for (const listener of listeners) listener(shown);
+      notify(listeners, (listener) => listener(shown));
     },
     subscribe(listener: (snapshot: T) => void): () => void {
       listeners = [...listeners, listener];

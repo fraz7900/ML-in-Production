@@ -34,7 +34,11 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
     const asking = asker.snapshot().phase === "joining" && !answer.snapshot().connecting;
     answer.callSlot(forAnswer === "free" && asking ? "talking" : forAnswer);
   };
-  answer.subscribe(tellAsker);
+  // When my yes ends, both are told: my own accepted request may be waiting, and then the phone stays busy (2415).
+  answer.subscribe(() => {
+    tellAsker();
+    tellAnswer();
+  });
   asker.subscribe(tellAnswer);
 
   const { yes, notNow, cancel, dismiss, snapshot, subscribe } = answer;

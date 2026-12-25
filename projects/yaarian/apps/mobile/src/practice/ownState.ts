@@ -21,8 +21,9 @@ export interface OwnState {
 export function createOwnState(ownState: () => Promise<OwnStateWord>): OwnState {
   let state: OwnStateWord | null = null;
   let listeners: readonly ((state: OwnStateWord | null) => void)[] = [];
-  /** Only the latest read counts. */
+  /** The newest good answer counts: an older one is dropped, and a failed newer read takes nothing away. */
   let asked = 0;
+  let heard = 0;
   let closed = false;
 
   const set = (next: OwnStateWord | null): void => {
@@ -34,7 +35,11 @@ export function createOwnState(ownState: () => Promise<OwnStateWord>): OwnState 
     if (closed) return;
     const mine = ++asked;
     void ownState().then(
-      (next) => (mine === asked && !closed ? set(next) : undefined),
+      (next) => {
+        if (mine < heard || closed) return;
+        heard = mine;
+        set(next);
+      },
       () => undefined,
     );
   };
