@@ -51,7 +51,7 @@ const clean = (line: string): string =>
   line.replace(SHOWN, numbered).replaceAll("\t", " ").replace(CONTROL, "").replace(PILE, capPile);
 
 // VS16 turns a narrow sign into a wide emoji, so it brings the second column.
-const columnsOf = (sign: string): number => {
+export const columnsOf =(sign: string): number => {
   if (sign === "\ufe0f") return 1;
   if (NO_COLUMN.test(sign)) return 0;
   return TWO_COLUMNS.test(sign) ? 2 : 1;

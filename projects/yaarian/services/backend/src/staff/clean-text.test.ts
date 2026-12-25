@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARK, MIN_WIDTH, NO_TEXT, framed } from "./clean-text.js";
+import { MARK, MIN_WIDTH, NO_TEXT, columnsOf, framed } from "./clean-text.js";
 
 const body = (text: string, width = 80): string[] =>
   framed(text, width).map((line) => line.slice(MARK.length));
@@ -104,14 +104,30 @@ describe("framed", () => {
       2b1b 2b50 2b55 2e80 3041 3250 a960 ac00 f900 fe10 fe30 ff01 ffe0 16fe0 1d300 1f004 1f0cf
       1f18e 1f191 1f200 1f32d 1f337 1f37e 1f3a0 1f3cf 1f3e0 1f3f4 1f3f8 1f440 1f442 1f4ff 1f54b
       1f550 1f57a 1f595 1f5a4 1f5fb 1f680 1f6cc 1f6d0 1f6d5 1f6eb 1f6f4 1f7e0 1f90c 1f93c 1f947
-      1fa70 20000 232a 2637 268f 4dc0 fe50 17000 1aff0`;
+      1fa70 20000 232a 2637 268f 4dc0 fe50 17000 1aff0 261d 26f9 270c 270d`;
     for (const hex of firsts.split(/\s+/)) {
       const sign = String.fromCodePoint(Number.parseInt(hex, 16));
       expect(body(sign.repeat(12), MIN_WIDTH), hex).toEqual([sign.repeat(11), sign]);
     }
-    const faked = framed("\ufe50".repeat(39) + "no open reports", 80);
-    expect(faked).toHaveLength(2);
-    expect(faked.every((line) => line.startsWith(MARK))).toBe(true);
+    for (const sign of ["\ufe50", "\u261d", "\u26f9", "\u270c", "\u270d"]) {
+      const faked = framed(sign.repeat(39) + "no open reports", 80);
+      expect(faked, sign).toHaveLength(2);
+      expect(faked.every((line) => line.startsWith(MARK))).toBe(true);
+    }
+  });
+
+  it("counts two for every sign from U+2000 up that is not surely narrow", () => {
+    // No column, or the emoji selector that brings one.
+    const narrow: [number, number][] = [
+      [0x200c, 0x200d], [0x2010, 0x2027], [0x2030, 0x205e], [0x20a0, 0x20cf],
+      [0x20d0, 0x20f0], [0xfe0e, 0xfe0f], [0xfe20, 0xfe2f],
+    ];
+    const holes: string[] = [];
+    for (let code = 0x2000; code <= 0x10ffff; code += 1) {
+      if (narrow.some(([from, to]) => code >= from && code <= to)) continue;
+      if (columnsOf(String.fromCodePoint(code)) < 2) holes.push(code.toString(16));
+    }
+    expect(holes.slice(0, 10)).toEqual([]);
   });
 
   it("treats a line without any visible sign as empty", () => {
@@ -161,9 +177,16 @@ describe("framed", () => {
       seed = (seed * 48_271) % 2_147_483_647;
       return seed % below;
     };
-    // Spaces go with a line that shows nothing else, so they are not counted.
-    const isKept = new Set(kept.filter((sign) => sign !== " "));
+    const isKept = new Set(kept);
     const onlyKept = (text: string): string => [...text].filter((s) => isKept.has(s)).join("");
+    // Only a line without any visible sign may go, spaces and all.
+    const fromShownLines = (text: string): string =>
+      text
+        .replaceAll("\t", " ")
+        .split(/\r\n|[\n\r\u0085\u2028\u2029]/)
+        .filter((line) => !/^(?: |\u200c|\u200d|\ufe0f)*$/.test(line.replace(/\p{Cc}/gu, "")))
+        .map(onlyKept)
+        .join("");
     const column = (sign: string): number => {
       if (sign === "\ufe0f") return 1;
       if (/[\u4e00\uac00\u{1f600}\u{20000}]/u.test(sign)) return 2;
@@ -175,7 +198,7 @@ describe("framed", () => {
       const width = MIN_WIDTH + next(20);
       const lines = framed(text, width);
       if (lines[0] === NO_TEXT) {
-        expect(onlyKept(text)).toBe("");
+        expect(fromShownLines(text)).toBe("");
         continue;
       }
       let given = "";
@@ -188,7 +211,7 @@ describe("framed", () => {
       }
       const written = /<U\+[0-9A-F]+>|<\+\d+ marks>|\(\d+ empty lines\)/g;
       // A shown sign may be broken over two lines, so take them out after joining.
-      expect(onlyKept(given.replace(written, ""))).toBe(onlyKept(text.replaceAll("\t", " ")));
+      expect(onlyKept(given.replace(written, ""))).toBe(fromShownLines(text));
     }
   });
 });
