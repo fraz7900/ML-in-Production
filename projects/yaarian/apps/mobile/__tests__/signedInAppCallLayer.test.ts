@@ -248,3 +248,13 @@ describe("SignedInApp onEvent reloads neither friends nor profile on call end (F
     expect(t.friendsLoader.reload.mock.calls.length).toBe(before + 2);
   });
 });
+
+describe("SignedInApp draws the call before the profile is there (F-T-048-411)", () => {
+  test.each(["internal", "not_found"])("a given-up ring is shown and can be closed, profile: %s", (errorCode) => {
+    const t = mountApp([sam]);
+    Object.assign(mockLoaders.items[2]!, { data: null, errorCode });
+    t.event(ring());
+    t.event(callEvent("call.cancelled"));
+    expect(t.title()).toBe("sam");
+  });
+});

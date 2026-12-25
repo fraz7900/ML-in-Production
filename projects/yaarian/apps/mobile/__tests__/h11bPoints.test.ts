@@ -21,7 +21,10 @@ import { PracticeReport } from "../src/ui/PracticeReport";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { HANDLE_TAKEN_TEXT } from "../src/viewmodel/accountTexts";
-import { CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../src/viewmodel/invitationTexts";
+import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../src/viewmodel/invitationTexts";
+import { useLoader } from "../src/hooks/useLoader";
+import { onNoticeGone, UpdateNotice } from "../src/session/updateNotice";
+import { CallLayer } from "../src/ui/CallLayer";
 import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../src/viewmodel/updateTexts";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeRequest } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
@@ -437,5 +440,99 @@ describe("42: what the notice's tests did not hold", () => {
     mountShimmed(() => useFullScreenUp(calls as never, practice as never), {}).render();
     mockSubscribers.forEach((subscribe) => subscribe(() => undefined));
     expect(heard).toEqual({ calls: 1, asker: 1, answer: 1 });
+  });
+});
+
+describe("S2b: the open points of the last review", () => {
+  it("101: an empty field, asked again, says so", async () => {
+    const storage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+    const fetchImpl = (async () => jsonResponse({ error: "invitation_required" }, 403)) as unknown as typeof fetch;
+    const { auth } = appOwnerFor(new SessionStore(storage, () => INSTALL_ID), { origins: ORIGINS, fetchImpl });
+    auth.load().catch(() => undefined);
+    await flush();
+    const submit = () => auth.register({ handle: "chai_lover", declaredAdult: true, acceptedTerms: true });
+    await submit();
+    expect([auth.getView().invited, auth.getView().error]).toEqual([true, null]); // the first time the field appears
+    await submit();
+    expect(auth.getView().error).toBe(CODE_MISSING_TEXT);
+  });
+
+  it("101: those words go when the field is typed in", async () => {
+    const t = registration();
+    t.fill();
+    await t.proceed();
+    t.box.error = CODE_MISSING_TEXT;
+    expect(t.errorLine().text).toBe(CODE_MISSING_TEXT);
+    t.type("7");
+    expect(t.errorLine().text).toBeNull();
+  });
+
+  it("102: an old error does not come back while typing after an unreadable code", async () => {
+    const t = registration();
+    t.fill();
+    t.box.error = HANDLE_TAKEN_TEXT;
+    t.type("7K3M");
+    await t.proceed();
+    expect(t.errorLine().text).toBe(CODE_UNREADABLE_TEXT);
+    t.type("7K3M-Q");
+    expect(t.errorLine().text).toBeNull();
+    t.type(CODE);
+    await t.proceed();
+    expect(t.errorLine().text).toBe(HANDLE_TAKEN_TEXT); // the new request's own answer
+  });
+
+  it("103: 'Please update' is said once, other errors still show", () => {
+    const t = registration({ tooOld: true, error: UPDATE_LINE });
+    t.errorLine();
+    expect(t.errorLine().text).toBeNull();
+    expect(t.spoken()).not.toContain(UPDATE_LINE);
+    t.box.error = HANDLE_TAKEN_TEXT;
+    expect(t.errorLine().text).toBe(HANDLE_TAKEN_TEXT);
+  });
+
+  it("104: a reason that is there at the start comes into a live line that was there", () => {
+    const t = registration({ error: HANDLE_TAKEN_TEXT });
+    expect(t.errorLine()).toMatchObject({ live: true, text: null });
+    expect(t.errorLine()).toMatchObject({ live: true, text: HANDLE_TAKEN_TEXT });
+  });
+
+  /** The app's notice, from refused to gone. */
+  async function noticeGoes() {
+    const notice = new UpdateNotice(async () => undefined);
+    notice.refused();
+    notice.front();
+    await flush();
+  }
+
+  it("105: a screen that was left loads nothing when the notice goes", async () => {
+    const load = jest.fn(async () => Promise.reject(new ApiError("client_too_old", 403)));
+    const screen = mountShimmed(() => useLoader(load), {});
+    screen.render();
+    await flush();
+    screen.unmount();
+    await noticeGoes();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("105: a listener that stopped is not told, and 'Not now' tells nobody", async () => {
+    const [stays, left] = [jest.fn(), jest.fn()];
+    const stop = onNoticeGone(stays);
+    onNoticeGone(left)();
+    const notice = new UpdateNotice(async () => undefined);
+    notice.refused();
+    notice.notNow();
+    expect(stays).not.toHaveBeenCalled();
+    await noticeGoes();
+    expect([stays.mock.calls.length, left.mock.calls.length]).toEqual([1, 0]);
+    stop();
+  });
+
+  it("412: the box of a failed block is out of reach under the 'please update' cover", async () => {
+    const running = await phone({ old: true });
+    // The box goes to the call layer, which draws it where the call's screen leaves room.
+    const covered = async () => (of(await running.tree(), CallLayer)[0]!.props.notices as React.ReactElement<Props>).props.covered;
+    expect(await covered()).toBe(true);
+    of(await running.tree(), UpdateCover)[0]!.props.onNotNow!();
+    expect(await covered()).toBe(false);
   });
 });
