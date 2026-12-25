@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "987ee4a79cd639bcf13c705784e47ce4adf5a7f1",
+  "base": "fa3b50b80dce98d15165a8c04d7cf475cd958852",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "13f1efcf-7357-47e3-a63e-c00e5fd53331"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:55:44.489914+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K1 (fa3b50b8..987ee4a7), full review, round 1. No BLOCKER, 1 MAJOR (206: a suspend, ban, lift or close line may name the account and the report together, so the log goes on saying who was reported or who reported; D-498), 9 MINOR (207 to 215). No ordinary UPDATE, DELETE, TRUNCATE, MERGE or ON CONFLICT gets past the triggers. Retention, the races and the migration hold. Checks: 30 files, 555 of 556 passed; the one time-out (consent-ordering-migration, with another suite running) passed alone in 8 s. The report tests of backend.test.ts, typecheck of the server and lint pass. 21 faults of my own, each shown to have loaded: 10 noticed, 11 not (213). Not verified: no full server run; nothing tried with a database role that does not own the tables.",
+    "findings": [
+      {
+        "id": "F-T-053-206",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 32,
+        "title": "A line about an account may also name the report, so the log keeps for good who was reported",
+        "evidence": "[ordinary mistake] For suspend, ban, lift and close_account the check asks only for account_id IS NOT NULL; report_id is free beside it. writeStaffLog takes both, and store.test.ts:128 expects it to work. After openReport, closeReport, a suspend line with both ids and the retention job, the report is gone and the log still holds suspend, acct_b, rpt_x. With a false report and a ban of its sender it says in the same way who reported. This is what D-498 and the comment of the migration rule out. Repair: AND report_id IS NULL in that branch, no way to hand over both in StaffLogEntry, and the line of the test turned into a refusal. With that condition the reproduction is green and only that test line turns red.",
+        "test": "data/t053-k1-opus-r1/F-T-053-206.test.ts (run with repro.config.mts; FIXED=1 adds the condition)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-207",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 22,
+        "title": "The time and the number of a line can be given by whoever writes it",
+        "evidence": "[ordinary mistake] INSERT with at = 2020-02-02 or 'infinity' is stored: the clock of the database is only a default. OVERRIDING SYSTEM VALUE stores n = -5. A number taken in advance makes the next real line fail (23505 staff_log_pkey), and with it that decision. The store itself never does this; it takes SQL by hand. A row trigger before INSERT that sets at := clock_timestamp() and takes n from the sequence, also ENABLE ALWAYS, closes both.",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'a false number or time'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-208",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 39,
+        "title": "The stated limit does not say that the server itself owns the log",
+        "evidence": "[missing context] 'Whoever owns the database can take these triggers away' is true but reads as somebody else. The server applies the migrations with the same DATABASE_URL as its pools, so its ordinary connection is the owner. From it I disabled the trigger and deleted, replaced the trigger function and deleted, rewrote a column with ALTER TYPE USING, added a rule that swallows new lines, and added lines through a child table (INHERITS) that can be removed again. Each took DDL. Say so in the text; a separate role without ownership is a step before staff use it. Also worth a sentence: a gap in n is normal, because a rolled back line uses its number up, so a gap proves no removal.",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'changes of a line'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-209",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 49,
+        "title": "A report cannot be closed while the clock stands before its opening",
+        "evidence": "[ordinary mistake] opened_at and closed_at are two readings of clock_timestamp(). If the clock of the database is set back in between, closeReport fails with 23514 reports_result_check instead of one of its four answers, until the clock has caught up. closed_at = GREATEST(clock_timestamp(), opened_at) avoids it.",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'a decision and its line' (opened_at set 2 s ahead)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-210",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 43,
+        "title": "A close that the database refuses carries the whole report in its error",
+        "evidence": "[missing context] A note of 501 characters or an empty one, a wrong outcome or a wrong staff name gives a 23514 whose detail is the failing row: both accounts, the text of the reporter, the copied message and the note. The same row can go to the log of PostgreSQL, which the README already calls sensitive. The staff command that comes next would show it if it prints the error. Check staff, outcome and note in closeReport before the UPDATE, or say in the file that this error is never printed.",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'a decision and its line' (close staff, outcome, long, empty)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-211",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/037_report_results.sql",
+        "line": 26,
+        "title": "The id columns take up to 64 free characters, and a reason may stand on any action",
+        "evidence": "[ordinary mistake] 'acct_15551234567' and 'rpt_Sam_Smith_lives_at_Elm_Street_5_and_is_a_creep' are stored for good. newOpaqueId always makes 24 characters, so {24} would leave far less room (the short ids of the tests would have to follow). A reason such as harassment is also taken on open_report, close_report, list, invite and the rest, where it would keep what a deleted report was about.",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'free text in the ids'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-212",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 1,
+        "title": "With a client that has no open transaction, a decision can stay without its line",
+        "evidence": "[missing context] The functions take any PoolClient. With one straight from pool.connect() each statement stands alone: the line was refused, closeReport threw, and the report was closed all the same. The row lock is gone after its statement too. The comment says 'in the caller's transaction', but nothing holds the caller to it. Changing the report and writing the line in one statement (WITH ... UPDATE ... INSERT), or taking the pool and calling transact inside, removes the case. Inside transact, with a rollback or a savepoint, both go together (tried).",
+        "test": "data/t053-k1-opus-r1/log.probe.test.ts, 'no transaction, line refused'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-213",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/store.test.ts",
+        "line": 136,
+        "title": "Eleven faults that the new tests do not notice",
+        "evidence": "[ordinary mistake] All 41 tests in src/staff stay green when: (1) cannot_tell and breach_no_action are missing from the outcomes of the database; (2) passed_on is missing; (3) rules, review and harassment are missing from the reasons; (4) a report id is only '^rpt_'; (5) an account id is only '^acct_'; (6) a staff name of any length passes; (7) the end of a suspension has no upper bound; (8) n is GENERATED BY DEFAULT; (9) the time is now() and not clock_timestamp(); (10) NOT VALID is missing (the text says so); (11) the retention job also asks for closed preserved reports that are due (the older trigger would then stop the whole job). The first three matter most: a word that staff choose would be refused in use. One loop over all outcomes and one over AccountStatusReason.options hold them. So the text's 'one per promise' is not complete.",
+        "test": "data/t053-k1-opus-r1/faults.json, run-faults.mjs, faults.out.json, loaded.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-214",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 633,
+        "title": "The new scan rule misses a few plain spellings",
+        "evidence": "[ordinary mistake] Not seen elsewhere: LOCK TABLE calls, reports (reports not first). Not seen in staff/store.ts: TRUNCATE reports CASCADE, ALTER TABLE staff_log DISABLE TRIGGER ALL, an UPDATE reports without WHERE, a call of preserveReport. Seen: FOR clauses in lower case, quoted, with a schema, in a join and in a subquery; a second statement after a semicolon; account locks inside a subquery (by the older rules).",
+        "test": "data/t053-k1-opus-r1/scan.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-215",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 302,
+        "title": "The README does not mention the result, the note or the log",
+        "evidence": "[ordinary mistake] 'Safety and privacy' describes what is kept of a report and how long. Since 037 there is also a free note of up to 500 characters that goes with the report, and a log with account and report ids that is never deleted. Neither is described, nor what an older server does with them.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
