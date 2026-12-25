@@ -1,0 +1,26 @@
+# T-053 K2c and K2d: nobody else can tell, and what the staff command needs
+
+K2 and K2b passed (`data/reviews/t053-k2-opus-r1.json`, `t053-k2b-opus-r1.json` in the main checkout `/home/fraz79/projects/paseo-trial-repo`: each finding has its proposed repair; probes in `ship/reports/review-artifacts/T-053/k2-opus-r1/`). What they do: staff suspend, ban or lift an account (`staff/decide.ts`), the open requests end, and the running server hears of it through the database (`staff/tell.ts`, `auth/revocations.ts`) and sends the events of a block. The promise: **nobody else can tell a suspension from a block, neither by what they see nor by when** (D-491, D-503, D-504 in `ship/decisions.md`).
+
+**Two slices, two branches, one after the other.** `npm run build:shared` first. In each: the reproductions first, as red tests.
+
+## K2c: `agent/T-053-k2c-nobody-can-tell` from `7c7fb6df`
+1. **236 (MAJOR, D-504):** the pass that warms a friendship when its first day ends (`consent/routes.ts`, about line 72) leaves out a pair unless both accounts are active: in the query and again under the keys. No event, no write. After a lift the next pass does it. Look for every other loop, job or push of the server that sends or writes something about a pair by the clock (retention, sweeps, practice, calls, v3 consent) and ask the same question; list them in your report with the answer.
+2. **237:** as soon as the server hears of a decision it runs one pass of the must-end loop, so a ring or call ends in about the time it does after a block, and a ring in its last half second ends the same way. The ordinary interval stays; no second loop, no pass on top of a running one.
+3. **257:** a read that fails because the pool is busy is tried again a few times with short pauses before `delivery_dropped`; the later messages do not wait for ever behind it, and sign-outs on the same connection not at all.
+4. **239:** ending the rows does not depend on an event that nobody is sent: a stored request that the contract does not know still ends.
+CRITICAL (`consent/**`, `auth/**`). About 200 lines; past 300 stop with the cut.
+
+## K2d: `agent/T-053-k2d-for-the-command` from the head of K2c
+1. **238:** the same suspension again (status, reason and end equal): `already`, nothing stored, no line.
+2. **240:** two different words: `not_stored` (surely nothing happened) and `unsure` (the answer to the COMMIT was lost). A held `staff_log` is `busy`; an id that cannot be one is `not_found`. For the store of K1 (228): a note that is too long, or a word that is not on the list, has its own word before the database is asked.
+3. **256:** a connection that breaks in the process of a command never ends in a raw error: the guard belongs where the pool is made, and a test breaks the connection before and after the COMMIT, in a real second process.
+4. **258:** `test-decide-command.ts`.
+5. **241:** the README names no plain UPDATE any more (D-494): what is not possible yet is said to be not possible yet. And from F-T-051-112: a deleted invitation code leaves its row in the database's files until PostgreSQL cleans it up; the sentence "nothing leads from a code to an account" says so.
+6. **242, 259, 229:** the missing tests, each red with the reviewer's fault. **226:** the scan of the store refuses again what round 1's refused. **227:** the comment says what is true.
+About 250 lines; past 350 stop with the cut.
+
+No migration, no change in `packages/shared`. Checks for each: its tests, `staff/**`, `auth/**`, `consent/**`, delivery, friends, talk, calls, the lock scans, typecheck, lint, `check.sh`; the full backend suite once at the end of EACH when no other full suite runs (`pgrep -af "maxWorkers=3"`): `npm test -w @yaarian/backend -- --maxWorkers=3 --testTimeout=15000 --hookTimeout=15000`. Red with time-outs: write down `uptime`, repeat once. Deliberate faults with `--fsModuleCache=false`, one for each promise, with proof that each has loaded.
+Commands: files with your write or edit tool only; no heredoc, no `node -e` or `python3 -c` for edits, no `sed`, no `awk`, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, tools only from `node_modules/.bin`, never `npx`; short single steps; a new log gets a new fixed name. If dcg blocks a command: stop that step, report code and command, do not reach the same thing in another way; nobody uses `dcg allow-once`. Scratch only in `data/<name>` at the root of your folder, cleaned at the end with `agent-scratch-clean` (dry run first); files of others in `data/` stay. No fetch, no install, no container, no pull request. Commit and push every step (ordinary push; commits end with `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`). Nobody pushes to `main`, force-pushes or deletes a branch. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public: no personal details.
+Texts `data/pr-t053-k2c-body.md` and `data/pr-t053-k2d-body.md` (what it brings; each finding with its test and fault; results; limits; last line `🤖 Generated with [Claude Code](https://claude.com/claude-code)`). Open cases: collect while reading, then stop once with options and your recommendation.
+Finish each slice with: head, lines, each point with its test, results, what you are not sure of. After K2c go on with K2d without waiting for me.

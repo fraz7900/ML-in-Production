@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "8452e3f5b05bf58a9cb15c50d56f281294db75e2",
+  "base": "4f9a1b987c2b8e574c21a592bfd6be0c84ad0dc6",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "810d7b79-4689-4edf-a8ea-9a4a222120a6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-25T19:08:04.334179+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS by the computed gate, with one condition. T-053 K2 at 8452e3f5 (read and run at 7c7fb6df). The decision itself holds: decision, line and ended requests were always all or none in 13 connection faults, no false `done` and no false `busy`; the living account is found through several replacements; about 800 decisions beside about 6000 requests gave no deadlock. For a friend, for somebody with an open request (both kinds, both directions) and for a stranger all events, pushes and 13 reads and acts equal those after a block. CONDITION: F-T-053-236 is a MAJOR in code this slice does not touch, so it does not gate, but until it is repaired a friend CAN tell a suspension from a block and K2's sixth criterion is not met. Repair it before K3 or the first suspension. [Ledger copy: the decision D-504 was added to F-T-053-236 by the orchestrator; nothing else differs from the reviewer's file.]",
+    "findings": [
+      {
+        "id": "F-T-053-236",
+        "severity": "MAJOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 72,
+        "title": "A friend still gets `consent.updated` about a suspended or banned person when the friendship's first day is over; after a block nothing comes",
+        "evidence": "[missing context] `warmEligibleFriendships` picks every friendship with `removed_at IS NULL` and does not ask whether both accounts are active. A block removes the friendship, a suspension and a ban keep it. For protocol v1 the default authorize of `queueConsent` (line 33) skips the friendship check. Reproduced: two friends, not yet warm, both have written; one is suspended or banned; when the friendship is 24 hours old the other's v1 socket receives `consent.updated` with warmedUp true for that friendship. After a block: nothing. So the event says that the vanished person did not block. The present app takes the event as a hint to read again and the consent toggle is not mounted, so it is on the wire and hardly on a screen. v2 sockets get nothing; v3 is off in the test configuration and was not tried. Class: the faulty lines are outside the diff, so by the protocol's text it goes to the backlog and does not gate; the orchestrator may read it as new, because K2 is what makes suspensions ordinary and its criterion 6 asks for the same events for a friend. Repair: the pass (query and re-read under the keys) skips a pair unless both accounts are active; after a lift the next pass warms it.",
+        "test": "data/t053-k2-opus-r1/warm.probe.test.ts",
+        "decision": "D-504"
+      },
+      {
+        "id": "F-T-053-237",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 91,
+        "title": "The person in a call can tell by the time: the call ends up to about 3 s after a decision, at once after a block",
+        "evidence": "[missing context] Events are the same in kind, order and number, but come 18 to 78 ms after a block and 0.75 to 2.3 s after a decision (the must-end loop runs every 3 s). In between `GET call` still says ringing or accepted, and accepting answers `not_accepted` or 200 where a block gives `conflict`. Somebody with both an open friend request and a practice call sees the request end after 31 to 48 ms and the call only after about 3 s; after a block both end within about 60 ms. A ring in its last half second ends as `call.expired` with a missed-call push instead of `call.cancelled` (3 of 3). MINOR because the K2 brief and D-503 accept an end `within its known seconds`; that does contradict `nor by when`. Proposal: one must-end pass as soon as the server hears of a decision.",
+        "test": "data/t053-k2-opus-r1/calls.probe.test.ts",
+        "decision": "D-503"
+      },
+      {
+        "id": "F-T-053-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 108,
+        "title": "The same suspension given twice answers `done` twice and writes two lines, although it changes nothing the second time",
+        "evidence": "[ordinary mistake] `suspend` refuses only `banned` and a bad end. The same reason and the same end again store the same values and write a second line in a log that cannot be corrected. Decided was: what changes nothing stores nothing and writes no line. `ban`, `lift` and `preserve` answer `already`. After a `staff_store_failed` staff will naturally repeat the command. Repair: answer `already` when status, reason and end are equal.",
+        "test": "data/t053-k2-opus-r1/living.probe.test.ts",
+        "decision": "D-503"
+      },
+      {
+        "id": "F-T-053-239",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 92,
+        "title": "One stored friend request that the contract refuses makes the person impossible to suspend or ban",
+        "evidence": "[missing context] `endRequestsOf` builds the event for each ended row, also with the SILENT deliver, and `requestUpdated` parses it. With a stored prompt id that the contract does not know, the ban throws `staff_store_failed` every time and the status stays active. The row was planted by SQL; no route stores one today, but removing a prompt from the contract later would. A safety decision should not depend on an event that is not sent. Repair: end the rows without building events when nothing is delivered.",
+        "test": "data/t053-k2-opus-r1/channel.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-240",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 40,
+        "title": "`staff_store_failed` means both `surely not stored` and `perhaps stored`, so the command of K3 cannot tell staff which",
+        "evidence": "[missing context] A COMMIT whose answer is lost and a statement that failed before it give the same error, although `worked` knows the difference. A held `staff_log` also gives the error, not `busy`, although surely nothing was stored; an id with a NUL character does the same instead of `not_found`. Nothing false is said, so this is a hint for K3: tell the two apart, or let the command read the status and the last line again before it answers.",
+        "test": "data/t053-k2-opus-r1/commit.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 294,
+        "title": "The README still tells staff to suspend by hand with a plain SQL UPDATE",
+        "evidence": "[missing context] Lines 294 to 303 describe the UPDATE on `accounts` as the way. Done so, no open request ends, nobody is told and no line is written, so the others can tell and the log is not complete. Repair: say that it is only for an emergency until K3 and what it leaves undone, or remove it with K3.",
+        "test": null,
+        "decision": "D-494"
+      },
+      {
+        "id": "F-T-053-242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.test.ts",
+        "line": 194,
+        "title": "Six planted faults of K2 leave the builder's tests green, among them a doubtful end reported as `busy`",
+        "evidence": "[ordinary mistake] Each fault was proved loaded. Not noticed: (1) `busy` also after the work was done, when the COMMIT may have been stored (`!worked` removed), the most important one; (2) a ban that deletes the person's sign-ins, where the test asks the status route only after a suspension; (3) a suspension's line without its end; (4) a ban's line with a wrong reason, because the tests read only the action of a line; (5) the end judged by the process's clock instead of the database's; (6) one move only instead of three along the line. The code is right in all six. `commit.probe.test.ts` and `living.probe.test.ts` hold (1) and (6) and can be taken over.",
+        "test": "data/t053-k2-opus-r1/faults.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

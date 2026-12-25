@@ -6386,3 +6386,9 @@ six are the recommended options"). The operator's message, quoted:
 - Found by the builder of K2: a decision made by a command, outside the running server, ends the open requests in the database, but the events to the other people are lost, so they would see it later than after a block and could tell the two apart. The sockets and calls of the suspended person end as they should.
 - So a small slice K2b (the server hears of it through the database and sends the usual events) comes before the command itself (K3). D-491 stays: nobody is suspended before.
 - A ban is softened only by a lift. A decision that changes nothing stores nothing and writes no line.
+
+## D-504 (2026-12-25, 14:08 EST): orchestrator (owner of T-053): F-T-053-236 is repaired before a staff command exists
+
+- The review of K2 (PASS by the computed gate) found a MAJOR in older code that K2 does not touch: when the first 24 hours of a friendship end, a friend still gets `consent.updated` about a suspended or banned person; after a block nothing comes. The reviewer classed it out-of-diff and left the reading to the orchestrator.
+- It is not left in the backlog: K2's promise is that nobody else can tell. Slice K2c repairs it, together with the time at which a call ends (237), a request that cannot be ended (239) and events that are lost while the server is busy (257). K2d follows with what the command needs (238, 240 to 242, 256, 258, 259, and 226 to 229 of K1). Only then K3, the command. D-491 stays in force until then.
+- Seats: new work of this line runs on claude2 (16 % of its week), because claude4 is near its weekly stop.

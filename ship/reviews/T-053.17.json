@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "7c7fb6df4a4b54d3bc5dd03b2a5cbe85fe5b627a",
+  "base": "8452e3f5b05bf58a9cb15c50d56f281294db75e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "810d7b79-4689-4edf-a8ea-9a4a222120a6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-25T19:07:37.577199+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K2b at 7c7fb6df. The others hear of a decision as of a block: the same events in the same order, 11 to 51 ms after a decision and 11 to 67 ms after a block (20 each), once, to the other side only, never before the commit and never after a rollback. 16 false messages sent nothing and changed nothing. After the LISTEN connection was killed the sockets closed after 6 ms with 1008, and after reconnecting decisions and revocations were heard again. Sign-outs stay as quick as before, also behind 3000 messages. Every finding is MINOR; F-T-053-256 must be repaired before or with K3. F-T-053-236 (in the K2 file) is a further event by which a friend can tell; it does not belong to this diff.",
+    "findings": [
+      {
+        "id": "F-T-053-256",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide-command.ts",
+        "line": 8,
+        "title": "A command built this way dies with a raw error when its connection breaks at the COMMIT, also when the decision is stored",
+        "evidence": "[missing context] The pool of `createAppPool` has no error listener on a client that is in use; only `buildApp` adds one (`guardClient`). In a process of its own a broken connection therefore ends in an unhandled `Error: Connection terminated unexpectedly`, exit 1 and a stack, instead of the fixed `staff_store_failed`. Reproduced with the break before and after the COMMIT was stored; in the second case the person IS suspended while staff see a crash. MINOR because this file is a test helper and no command exists yet; K3 will be built in the same way, and there it would be more. Repair: put the guard into `createAppPool`, or let the command add it, with a test that breaks the connection.",
+        "test": "data/t053-k2-opus-r1/crash.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-257",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/tell.ts",
+        "line": 47,
+        "title": "While the maintenance pool is busy the events of a decision are lost for good; those of a block are not",
+        "evidence": "[missing context] The listener reads on the maintenance pool (3 connections, 2.5 s to get one). With all three held, a block's events arrive and a decision's do not; only `delivery_dropped` is logged and nothing tries again. The other person then sees the end only at the next read, which is the difference that D-503 wants gone. MINOR because events are hints by the README, the stored state is right, and the pool must be held for more than 2.5 s. Repair: try again a few times before the warning.",
+        "test": "data/t053-k2-opus-r1/channel.probe.test.ts",
+        "decision": "D-503"
+      },
+      {
+        "id": "F-T-053-258",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide-command.ts",
+        "line": 1,
+        "title": "The test helper that suspends an account has a product file's name, so the checks of the build and the image would not refuse it",
+        "evidence": "[missing context] Harmless today: the build holds only what `src/index.ts` reaches, and the image has no `tsx`. But the checks on `agent/T-051-h1c-points` refuse helpers by name (`test-*`, harness, fixtures, lock-sites, seed) and this one fits none. Run by mistake against a real database it suspends whoever is named, as staff member `s1`, in a log that cannot be corrected. Repair: rename it to `test-decide-command.ts`; K3 replaces it.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-259",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.test.ts",
+        "line": 138,
+        "title": "Three planted faults of K2b leave the builder's tests green: the asked side is not left out, and a failed read is not warned of or stops all later messages",
+        "evidence": "[ordinary mistake] Each fault was proved loaded. Not noticed: (1) without the `WHEN b.status <> 'active'` branch the suspended person is told too when they were the one asked, because the test of `to the other only` has the barred person as the asker; (2) without the `catch` one failed read ends the chain, so no later decision is told until the server starts again; (3) the `catch` without its warning. The code is right in all three. A test with a barred recipient, and one in which a read fails and the next message is still told, would hold them.",
+        "test": "data/t053-k2-opus-r1/faults.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
