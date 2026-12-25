@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "7e1bdb9753a09b22e462b9eb234cabb48e592e6c",
+  "base": "67f350293f597ef7172be279a0cf4587c8fcc221",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6f987601-157f-4c46-a75b-c3cf84ba6ea9"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T20:05:56.636989+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E0a (67f35029..7e1bdb97), round 1. No BLOCKER, no MAJOR, 3 new MINOR, all about sentences. The contract's tests and those of its two neighbours pass (17), typecheck and lint clean. The shape is right: one time in UTC, strict, no id, no name. Suspended and too-old apps are named in the two other files. For an app that is already out: `eraseBy` must stay in the answer for good, because an app that misses it can only say that nobody knows; a field that is added later (for a taking-back) should do no harm, because the app ignores unknown fields in replies (D-260; read in the client, not tried for this answer). Marks of the phone (E5) need nothing here: they belong to the registration. Not verified: the server's half, which is not there yet.",
+    "findings": [
+      {
+        "id": "F-T-052-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 10,
+        "title": "'A lost answer costs nothing' is not true together with account-status.ts",
+        "evidence": "[missing context] After the deletion only this one route still knows the sign-in; every other request with it gets 401, and account-status.ts says that the app forgets its key then. So the app loses the key before the second try as soon as anything else asks (the closing socket is enough), and at the renewal of every new start. F-T-052-111 is what follows from it in the app. Fix: say that a 401 to another request while a deletion has no answer is not the end, and that the app first asks the deletion once more with the same key; and say plainly that an app that was closed meanwhile only learns that its sign-in is over.",
+        "test": "data/t052-e9-opus-r1/lost.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 9,
+        "title": "'503: nothing was changed' can be wrong after a lost answer, and 429 is not named",
+        "evidence": "[ordinary mistake] A 503 to the second try says nothing about the first, which may have deleted the account. A client that believes the sentence would tell the person that the account is still there; the app does not, it says that nobody knows. The limit of ten tries an hour (E4, point 7) answers 429, which is not in the list. Fix: '503 and 429: this request changed nothing; an earlier one may have', and everything else counts as no answer.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-052-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 20,
+        "title": "The list of what stays is not whole",
+        "evidence": "[missing context] Not said: a report flagged `preserved` is kept at least 365 days and never deleted by itself (PROJECT.md), so 'the time of reports' is not one time; the handle stays taken for now (E4, point 5); the phone's fingerprint stays after a suspension or ban. 'From the running system' leaves backups out, but the app's sentence 'What was in it is erased by <date>' has no such limit. Fix: one line each here; whether the person must read about backups is a question for the privacy text.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

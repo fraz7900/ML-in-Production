@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "2e6856b911940a0382677a2c94bb5b2241fb8b49",
+  "base": "bf04e75889cb326fef42d805b3a31483542f0a4a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6f987601-157f-4c46-a75b-c3cf84ba6ea9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T20:05:56.918588+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9b2 (bf04e758..2e6856b9), round 1, tried at head 7b1f33c0. No BLOCKER, no MAJOR, 5 new MINOR. In the real app root: no entrance deletes by a double tap; a button of a screen that is gone does nothing (after 'Keep', after the back button, after a call came); a call that rings before the tap is seen and wins, one that rings after it is on top at once after a failure; the way is also open from the waiting screen, from the profile's setup and in an app that is too old ('Sign out', 'Delete it instead'); a suspension that comes or is lifted while the request is out leaves the screen, and a second try from there ends well. 9 faults of my own, each loaded, all noticed. Tests, typecheck and lint as in the result of E9a. Not verified: a phone, a real rotation; that Android can take the app's screen down while the process lives is taken from D-342.",
+    "findings": [
+      {
+        "id": "F-T-052-131",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 126,
+        "title": "'Delete for good' and 'Keep my account' (or back) in one moment: the screen closes as if kept, and the account is deleted",
+        "evidence": "[ordinary mistake] Until React has drawn once more, `Keep` and the back button still count: the request is out, the question closes, the app is shown without a word, then 'Your account is deleted'. It needs two touches within one drawing, for instance two fingers, so it is rare, but it is the one way in which the app shows the opposite of what happens. Fix: `onKeep` asks `auth.getView().deletion` at the tap and does nothing while it is `sending`, as `callUp` is asked.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('in one moment, before React has drawn', both)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-132",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/useLeaveQuestion.ts",
+        "line": 24,
+        "title": "The app's screen is built anew while the request is out: nothing says that it runs, and a suspended person never reads that nobody knows",
+        "evidence": "[missing context] The question lives in the screen, the deletion in the app's owner. Built anew, the app looks as always; 'Sign out for good' closes its question and does nothing. After a failure the signed-in app has its line, the suspended screen has none. Fix: show the delete screen whenever `deletion` is not null, whatever the question says.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('built anew' and 'the same for a suspended person')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-133",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 145,
+        "title": "After a call the line 'We don't know if your account was deleted' stays, and takes the place of the storage notice",
+        "evidence": "[missing context] When a call took the screen, the line stays in the app until the person opens the delete screen again and taps 'Keep', also after a renewal has shown that the account is alive. As long as it stands, 'this phone couldn't save your account' is not shown (read in App.tsx). After the call it is not said again, and it is no live line. Fix: an answer 'active' or a renewal that succeeds after the failure ends `unknown`; or open the delete screen again after the call.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('a call that rings while the request is out, answer 503', its NOTE line)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-134",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 137,
+        "title": "A suspension that comes or goes while the request is out: iOS reads the four sentences a second time",
+        "evidence": "[ordinary mistake] The delete screen moves from over the app to in its place, so React builds it anew: all is said again, and the half second counts anew. Nothing is lost, and no second request goes out. Fix: draw it at one place for both cases, or accept it.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('a suspension ... while the request is out', both)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-135",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 294,
+        "title": "While the request is out a ringing call lies unseen under the delete screen, but a screen reader reaches its buttons",
+        "evidence": "[missing context] That the deletion goes first after the tap was decided. But for up to 10 seconds 'Report', 'Block' and 'Decline' of the hidden call are in reach together with the delete screen's two dead buttons; the call layer is the one part beneath that is not taken out of reach. No other question can lie over a call. Fix: take the call layer out of reach while the deletion is `sending`.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('a call that rings while the request is out', its NOTE lines)",
+        "decision": null
+      }
+    ]
+  }
+}

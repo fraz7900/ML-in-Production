@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "7b1f33c0013b45f50fe33a9637190d9557b1c31e",
+  "base": "2e6856b911940a0382677a2c94bb5b2241fb8b49",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6f987601-157f-4c46-a75b-c3cf84ba6ea9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T20:05:57.029781+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S2b (2e6856b9..7b1f33c0), round 1. No BLOCKER, no MAJOR, 1 new MINOR (271). Status of the open points: F-T-051-101 fixed, 102 fixed, 103 fixed, 104 fixed (the reason after our 401 comes into a live line that was there empty; iOS says it once): the earlier reproductions in register2.probe.test.ts are all green. F-T-048-411 fixed: on the waiting screen and in the profile's setup the call is drawn, with the friend's handle once the friends are loaded and 'Your friend' until then, and with 'Report', 'Block' and 'Decline'; what lies beneath is out of reach on both systems; after a ring that was given up 'Close' closes it, the same buttons are back, 'Sign out' asks, and what was typed in the setup is still there, also after the delete screen. The two old reproductions of 411 in app2.probe.test.ts are red only because they expect that no call is drawn. F-T-051-105 fixed and F-T-048-412 fixed: the five faults that no test saw in the last review were put in again, each loaded, and h11bPoints.test.ts now notices every one. The registration's errors: only what is there at the first drawing comes one drawing later; a later error comes at once, stands once, is said once each time also with the same words, and the line is empty only while a new request is out. The address, tried with an invented one in the real app root: on the suspended screen, below the delete screen and at a refused registration; selectable, no press handler, no link; nowhere else. 2 faults of my own, both noticed. 59 test files with 1138 tests pass; typecheck and lint clean. Not verified: a phone, a real screen reader, selecting and copying by hand, a full app run.",
+    "findings": [
+      {
+        "id": "F-T-053-271",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/contact.ts",
+        "line": 4,
+        "title": "The address is followed by a full stop, which is easily copied with it",
+        "evidence": "[ordinary mistake] 'Questions? Write to help@example.test.' and the sentence of the refused registration both end right after the address, and the line exists to be copied. How each system selects it was not tried on a phone. Fix: no full stop after the address, or the address as a text of its own. Beside it, style only: a blank is missing in `(live ?{` in ui/kit.tsx line 62.",
+        "test": "data/t052-e9-opus-r1/points.probe.test.ts ('the address', its NOTE line)",
+        "decision": null
+      }
+    ]
+  }
+}

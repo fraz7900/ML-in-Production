@@ -6421,3 +6421,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Staff can never bring a deleted account back: if the person deleted it while suspended, a lift closes it for good and frees the phone (found by the builder of E4).
 - `INVITATION_REQUIRED` must stay on until the marks of T-052 E5 exist. Until then a person who deleted the account would start anew without the blocks that others had placed; only the invitation code stands in between, and codes are given by somebody who knows the person.
+
+## D-510 (2026-12-25, 15:06 EST): orchestrator (owner of T-052): a lost answer to a deletion
+
+- The fresh review failed E9a (F-T-052-111, MAJOR): when the account was deleted and only the answer was lost, the app threw its key away, so the second try that the contract promises could not be made, and the person never learned that it had worked. The cause was the orchestrator's answer to a question of the builder.
+- Repair: the app asks once more with the same key before it forgets it; the contract says so now (`6bf614ae`, `agent/T-052-e0a2-contract`). Nothing about a deletion is remembered on the phone (F-T-052-112): an app that was closed before it had the answer learns only that its sign-in is over.

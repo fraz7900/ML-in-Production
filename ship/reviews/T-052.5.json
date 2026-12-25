@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "4f15c73c1c67b2c952b5120ed21291836d0641ff",
+  "base": "b4df189fcf7bbe5fd2e296b49caf31b3686bc271",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6f987601-157f-4c46-a75b-c3cf84ba6ea9"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T20:05:56.726501+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-052 E9a (b4df189f..4f15c73c), round 1, read and tried at head 7b1f33c0. No BLOCKER, 1 MAJOR (111), 4 MINOR. What holds, in the real app root with React's own effects and a small model of the server: one request without a body, also for two taps in one moment; no sign-out and no second deletion beside it; 'deleted' only after our own 200. The held 401 was tried with 200, 401, 503 and no answer: it is always released and never touches the next account. After the 200: only the install id is left on the phone; nothing is sent afterwards, also after a return to the app and 2.5 seconds; no new socket; the box of failed blocks is gone; a slow save of the key does not bring it back; a new registration and its sign-out say nothing of the old deletion. One question about the account's status can go out between the request and its 200, when the server closes the socket; harmless. 17 faults of my own, each loaded: 14 noticed by the builder's tests (two of them, a1 and a17, by a test that hangs), 3 not (a13 is 114; a14 and a15 change nothing that a person or the server could notice). 59 test files with 1138 tests of the slices and their neighbours pass; typecheck and lint clean. Not verified: the real server, a phone, Hermes' own date formatting, a full app run, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-052-111",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 559,
+        "title": "The account was deleted and only the answer is lost: the app throws the key away, and the second try that the contract promises cannot be made",
+        "evidence": "[missing context] Broken: deletion.ts lines 9 and 10 (no answer: the app 'keeps its sign-in, and may ask again', a lost answer 'costs nothing') and point 5 of the brief ('the sign-in stays', 'a second try may get the same 200'). Reproduced in the real app root: the server deletes, ends every sign-in and closes the open socket; the app asks for the account's status and gets our 401; it is held; the deletion's 200 is lost; the held 401 then ends the sign-in and erases the key. The person reads 'This phone can no longer open your account, and there is no way back into it yet', not that nobody knows, and never learns that the account is deleted or until when it is erased. With an open socket this is the ordinary course of every lost answer, not a rare one. Without a socket the sentence comes, but the next request of any kind takes the screen with 'Please try again' away in the same way. Safe for privacy: the account is deleted. The builder's tests hold this behaviour on purpose ('counts after a 503', 'counts after no answer'), so they change with it. Fix, tried in memory (fix1 in faults.js), both probes turn green: when a 401 was held, or comes while nobody knows, ask the deletion once more with the same key; 200 is the good news, 401 the end of the sign-in, anything else 'We don't know'. A key that got a 401 can delete nothing, so asking again is safe.",
+        "test": "data/t052-e9-opus-r1/lost.probe.test.ts ('socket open' and 'before the second try'); the repair: probes.config.js, project fix1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 252,
+        "title": "Closed while the request is out and started again: the app says only that the phone can no longer open the account",
+        "evidence": "[missing context] The renewal at the start gets our 401. The repair of 111 does not reach this case, and nothing about a deletion may be stored on the phone (point 7 of the brief), so it is a question for the orchestrator, not a slip. Options: (a) accept it and say so in the contract (106); (b) one mark 'a deletion was asked' beside the key, erased with it, so that the start asks the deletion first. I recommend (a) for the outside test.",
+        "test": "data/t052-e9-opus-r1/lost.probe.test.ts ('started again')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-113",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 547,
+        "title": "If the date cannot be written, the app says 'Deleting your account...' for good and nothing is erased",
+        "evidence": "[ordinary mistake] `deletedText` runs after the 200 and before anything is cleared, outside the `try`. When it throws, the state stays `sending`: both buttons are dead, sign-out does nothing, the key stays until the app is started anew. Shown with a formatter that throws. Whether the engine of an iPhone or an old Android phone ever does so for `dateStyle` I could not find in the installed sources; the suspended screen uses the same option. Fix: clear first and make the sentence when it is shown, or fall back to the plain date.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('the date cannot be written')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-114",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/deleteAccount.test.ts",
+        "line": 120,
+        "title": "No test holds that the erase after the 200 names the account",
+        "evidence": "[ordinary mistake] Tests only; the code is right. Without `this.ending = session` (fault a13) everything stays green. The store then erases what it finds saved, so for an account whose key could not be saved its quiet-hours entry would stay on the phone; read in the store, not run. Fix: one case with a failed save and a quiet-hours entry.",
+        "test": "data/t052-e9-opus-r1/faults.js (a13) with faults.config.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-115",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 596,
+        "title": "'Your account is deleted, but this phone couldn't forget it' is not said aloud",
+        "evidence": "[missing context] The last thing a screen reader says on iOS is 'Deleting your account...'; on Android the sentence stands in no live line. The screen for a failed erase (App.tsx line 95) is older and has never said its text, but now it carries the only news that the account is deleted. Fix: a live line that is filled after the first drawing, and `useSpoken`, as on the other screens.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('the phone cannot erase', its NOTE line)",
+        "decision": null
+      }
+    ]
+  }
+}

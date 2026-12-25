@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "bf04e75889cb326fef42d805b3a31483542f0a4a",
+  "base": "4f15c73c1c67b2c952b5120ed21291836d0641ff",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6f987601-157f-4c46-a75b-c3cf84ba6ea9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T20:05:56.826483+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9b1 (4f15c73c..bf04e758), round 1, tried at head 7b1f33c0. No BLOCKER, no MAJOR, 1 new MINOR (words). With React's own effects: the title, each sentence an element of its own, what keeps the account first; the second tap of a double tap deletes nothing from any of the entrances, and two taps in one moment send one request; while it waits both buttons are off and the back button does nothing; a clock set back leaves nothing dead. iOS says the sentences once at each coming and 'Deleting...' and 'We don't know...' once for each try, also the second time; on Android all words come into live lines that were there empty; nothing beneath is in reach on either system. 12 faults of my own, each loaded, all noticed. Tests, typecheck and lint as in the result of E9a. Not verified: a real screen reader, large type on a phone.",
+    "findings": [
+      {
+        "id": "F-T-052-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/deletionTexts.ts",
+        "line": 12,
+        "title": "Two sentences promise a little too much to some people",
+        "evidence": "[missing context] The words are the brief's, so this is for the orchestrator. (1) To a banned or suspended person 'To come back later you may need a new invitation code' suggests that a code is enough; the phone stays refused, which only 'A suspension or ban stays' hints at. (2) After 'We don't know if your account was deleted' the button still says 'Keep my account', although it may be gone; tapping it also takes the sentence away. Fix: leave the last sentence out on the suspended screen, or add 'on this phone' to the ban's sentence; after a failure a neutral label such as 'Not now'.",
+        "test": "data/t052-e9-opus-r1/acts.probe.test.ts ('each sentence once and by itself')",
+        "decision": null
+      }
+    ]
+  }
+}
