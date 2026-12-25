@@ -1,7 +1,8 @@
 /**
  * What a suspended or banned person may learn about their own account (T-053).
  *
- * A signed-in request answered 401 `unauthorized` means that this sign-in is over: the app forgets its key. 403
+ * A signed-in request answered 401 `unauthorized` means that this sign-in is over: the app forgets its key (while a deletion
+ * has no answer it asks once more first: `deletion.ts`). 403
  * `suspended` means that the sign-in is valid and the account suspended or banned: the app keeps its key, closes everything
  * that runs, and asks here for more. The 403 carries nothing but the word. While suspended or banned a person may read this
  * status, renew the sign-in and end it, and delete the account (`deletion.ts`); every other request gets the 403.
