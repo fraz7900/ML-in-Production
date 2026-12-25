@@ -6304,3 +6304,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - The design of T-051 is read and accepted as the ground (kept locally; the choice of the place is the user's and still open). Two slices do not depend on that choice and begin now, from main: H1, a real build and an image of the backend; H2, `/readyz`, which says yes only when the database and Redis answer.
 - Nothing is deployed, published or bought. Taken up for later slices: an invitation gate for registration (critical, contract by the orchestrator), an answer "too old" for old apps, a server switch for friend calls, a list of deletions outside the database (T-052).
+
+## D-490 (PENDING, 2026-12-24, late evening EST): question 19 to the user: may agents download one official base image for the server?
+
+- For T-051 H1 the backend becomes a container image. Building it needs the official Node image from Docker Hub (exact version, pinned by its digest, at least 14 days old, about 80 MB) on the user's computer. The rules for packages (D of 2026-12-17) do not name container images, so the orchestrator does not decide it.
+- a (recommended): yes, for this one official image, pinned by digest; a newer version is a new pull request. b: no; the image is built only on GitHub.
+- Until the answer the Docker files are written but nothing is pulled, built or started. The work on the build and on `/readyz` goes on.
