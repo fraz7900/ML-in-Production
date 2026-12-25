@@ -1,5 +1,5 @@
 import { readInvitationCode } from "@yaarian/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
@@ -29,6 +29,13 @@ export interface RegisterScreenProps {
   onSubmit: (form: RegisterForm, closeAccount?: string, invitation?: string) => Promise<string | null>;
 }
 
+/** The registration as it went out, and the account that the server named for it. */
+interface Asked {
+  account: string;
+  form: RegisterForm;
+  invitation: string | undefined;
+}
+
 export function RegisterScreen({ busy, error, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
   useSpoken(tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
   // The code lives here and nowhere else: it is gone with the screen.
@@ -38,16 +45,32 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
   useSpoken(invited ? INVITATION_TEXT : null);
   useSpoken(shownError === CODE_UNREADABLE_TEXT || shownError === CODE_REFUSED_TEXT ? shownError : null);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
-  // In memory only, and gone with the screen: the account the server named, and the one the person said yes to.
-  const [asked, setAsked] = useState<string | null>(null);
+  // In memory only, and gone with the screen: the account the server named, with the registration that was asked about,
+  // and the account that the person said yes to.
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [confirmed, setConfirmed] = useState<string | undefined>(undefined);
+  // The question that is open now: the first of its two buttons that is tapped counts (F-T-048-397).
+  const open = useRef<Asked | null>(null);
   const blocked = registerBlockers(form).length > 0;
 
-  const send = async (closeAccount: string | undefined) => {
+  const send = async (sent: Omit<Asked, "account">, closeAccount: string | undefined) => {
+    const account = await onSubmit(sent.form, closeAccount, sent.invitation);
+    if (account === null) return;
+    open.current = { ...sent, account };
+    setAsked(open.current);
+  };
+  const submit = () => {
     const invitation = invited ? readInvitationCode(code) : undefined;
     if (invitation === null) return setUnreadable(true); // not a code: it is not sent
-    const existing = await onSubmit(form, closeAccount, invitation);
-    if (existing !== null) setAsked(existing);
+    void send({ form, invitation }, confirmed);
+  };
+  const answer = (question: Asked, yes: boolean) => () => {
+    if (open.current !== question) return;
+    open.current = null;
+    setAsked(null);
+    if (!yes) return;
+    setConfirmed(question.account);
+    void send(question, question.account); // exactly what was asked about (F-T-048-396)
   };
 
   if (asked !== null) {
@@ -56,13 +79,9 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
         title={EXISTING_ACCOUNT_TITLE}
         text={EXISTING_ACCOUNT_TEXT}
         keepLabel={GO_BACK}
-        onKeep={() => setAsked(null)}
+        onKeep={answer(asked, false)}
         goLabel={CLOSE_AND_MAKE}
-        onGo={() => {
-          setAsked(null);
-          setConfirmed(asked);
-          void send(asked);
-        }}
+        onGo={answer(asked, true)}
       />
     );
   }
@@ -73,13 +92,15 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
       <Notice text={tooOld ? UPDATE_TITLE : null} tone="error" live />
       <Notice text={tooOld ? UPDATE_TEXT : null} live />
       <Text>Make friends first. Voice calls only unlock between friends who both want them.</Text>
-      <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} />
+      {/* While a request is out, nothing of it can be changed (F-T-048-396). */}
+      <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} editable={!busy} />
       <Notice text={HANDLE_ADVICE} />
       <Notice text={REGISTER_ADVICE} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Switch
           accessibilityLabel={ADULT_DECLARATION}
           value={form.declaredAdult}
+          disabled={busy}
           onValueChange={(value) => setForm(toggleAdult(form, value))}
         />
         <Text style={{ flex: 1 }}>{ADULT_DECLARATION}</Text>
@@ -88,6 +109,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
         <Switch
           accessibilityLabel={TERMS_ACCEPTANCE}
           value={form.acceptedTerms}
+          disabled={busy}
           onValueChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })}
         />
         <Text style={{ flex: 1 }}>{TERMS_ACCEPTANCE}</Text>
@@ -102,6 +124,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
             setUnreadable(false);
           }}
           capitals
+          editable={!busy}
           spellCheck={false}
           autoComplete="off"
           textContentType="none"
@@ -109,7 +132,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
         />
       ) : null}
       <Notice text={shownError} tone="error" />
-      <Button label="Continue" disabled={blocked || busy} onPress={() => void send(confirmed)} />
+      <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );
 }

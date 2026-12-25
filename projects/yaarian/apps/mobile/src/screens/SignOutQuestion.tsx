@@ -13,13 +13,17 @@ export interface SignOutQuestionProps {
   now?: () => number;
 }
 
-/** "Sign out for good?" over the signed-in app. A call that comes in closes it, so that it is seen and can be taken. */
+/**
+ * "Sign out for good?" over the signed-in app. A call that comes in closes it, so that it is seen and can be taken; so
+ * does one that rang between the tap and this screen (F-T-048-381).
+ */
 export function SignOutQuestion({ calls, onStay, onSignOut, now }: SignOutQuestionProps) {
   const stay = useRef(onStay);
   stay.current = onStay;
   useEffect(() => {
     if (calls === null) return undefined;
     let up = overlayShown(calls.snapshot());
+    if (up) stay.current();
     return calls.subscribe(() => {
       const next = overlayShown(calls.snapshot());
       if (next && !up) stay.current();

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CallController } from "../calls/CallController";
 import type { PracticeSession } from "../practice/meeting";
 import { Button, Notice, Screen } from "../ui/kit";
+import { useBackButton } from "../ui/useBackButton";
 import { useSpoken } from "../ui/useSpoken";
 import { overlayShown } from "../viewmodel/callUi";
 import { practiceFull } from "../viewmodel/practiceWait";
@@ -26,6 +27,7 @@ export function UpdateCover({ onNotNow }: { onNotNow: () => void }) {
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
   useSpoken(`${UPDATE_TITLE}. ${UPDATE_TEXT}`);
+  useBackButton(onNotNow);
   return (
     <Screen title={UPDATE_TITLE}>
       <Notice text={shown ? UPDATE_TEXT : null} live />

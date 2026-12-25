@@ -445,8 +445,8 @@ export class AuthController {
     }
   }
 
-  /** One registration at a time, and only when signed out: never over a session, a read or an erase (481). */
   /**
+   * One registration at a time, and only when signed out: never over a session, a read or an erase (481).
    * Resolves to the value of `Existing-Account` when the server asks about the phone's account, else null. The
    * value is the caller's to keep, and `closeAccount` sends it back after the person's yes.
    */

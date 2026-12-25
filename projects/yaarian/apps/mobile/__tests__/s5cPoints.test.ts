@@ -101,7 +101,7 @@ async function phone() {
   };
   const scope = owner.scopes.current()!;
   const calls = callRuntimeFor(scope, { selfId: sessionOf("A").accountId, environment: "test" })!;
-  const ringing = () => jest.spyOn(calls.controller, "snapshot").mockReturnValue({ ...calls.controller.snapshot(), phase: "ringing", overlay: true });
+  const ringing = () => jest.spyOn(calls.controller, "snapshot").mockReturnValue({ ...calls.controller.snapshot(), phase: "ringing", overlay: true } as never);
   const signOut = () => (app().props.onSignOut as () => void)();
   const cover = () => app().props.cover as React.ReactElement<{ onSignOut: () => void; onStay: () => void }> | null;
   return { ...owner, storage, sent, app, screen, scope, calls, ringing, signOut, cover };

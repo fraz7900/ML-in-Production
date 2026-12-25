@@ -15,6 +15,7 @@ import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
+import { overlayShown } from "./src/viewmodel/callUi";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };
@@ -119,7 +120,11 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       wsOrigin={origins.ws}
       notice={view.notice}
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
-      onSignOut={() => leaving.ask({ kind: "signOut", token: sessionToken })}
+      // Not over a call's screen (F-T-048-381): the call is read at the tap, so one that rings in that moment wins.
+      onSignOut={() => {
+        const shown = calls()?.snapshot();
+        if (shown === undefined || !overlayShown(shown)) leaving.ask({ kind: "signOut", token: sessionToken });
+      }}
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
       onRefused={() => auth.renewNow(sessionToken)}

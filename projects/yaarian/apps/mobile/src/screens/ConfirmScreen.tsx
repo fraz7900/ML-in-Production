@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button, Notice, Screen } from "../ui/kit";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
+import { useBackButton } from "../ui/useBackButton";
 import { useSpoken } from "../ui/useSpoken";
 
 export interface ConfirmScreenProps {
@@ -23,6 +24,7 @@ export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, n
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
   useSpoken(text);
+  useBackButton(onKeep);
   // No second tap of a double tap goes on; a clock that was set back leaves nothing dead.
   const go = () => {
     const at = now();

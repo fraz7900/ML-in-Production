@@ -112,9 +112,16 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const onRefusedRef = useRef(onRefused);
   onRefusedRef.current = onRefused;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  const calls = runtime?.controller ?? null;
+  // "Please update": after a question of the person's own, and only when no call or practice screen is up.
+  const due = update === "shown" && cover === null;
+  const busy = useFullScreenUp(due ? calls : null, due ? practice : null); // nothing is watched without a notice to show
+  const updating = due && !busy;
+  const over = updating ? <UpdateCover onNotNow={onUpdateNotNow} /> : cover;
+  const covered = over !== null; // what lies beneath is out of reach (F-T-048-371)
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
-  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   useEffect(
     () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
     [outbox, reloadFriends],
@@ -123,7 +130,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const callLayer =
     scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
 
-  const calls = runtime?.controller ?? null;
   // The card's "Report or block". `of`: a panel never outlives the session it was opened in.
   const [panelFor, setPanelFor] = useState<(Reported & { of: unknown }) | null>(null);
   const reported = panelFor !== null && panelFor.of === practice ? panelFor : null;
@@ -140,13 +146,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             practice?.answer.covered(next !== null); // first told: after Close the card is read before it is drawn
           },
         };
-  // "Please update": after a question of the person's own, and only when no call or practice screen is up.
-  const due = update === "shown" && cover === null;
-  const busy = useFullScreenUp(due ? calls : null, due ? practice : null); // nothing is watched without a notice to show
-  const updating = due && !busy;
-  const over = updating ? <UpdateCover onNotNow={onUpdateNotNow} /> : cover;
   // Under the call's screen, which is drawn after it. Nothing while switched off.
-  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} silenced={updating} />;
+  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} silenced={covered} />;
 
   useEffect(
     () => {
@@ -191,8 +192,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const banner = <Notice text={notice} tone={noticeTone} />;
 
   // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
-  const covered = over !== null;
-  const question = covered ? <View style={StyleSheet.absoluteFill}>{over}</View> : null;
+  // One key in every branch: the question is not built anew when the screen beneath changes (F-T-048-372).
+  const question = covered ? (
+    <View key="question" style={StyleSheet.absoluteFill}>
+      {over}
+    </View>
+  ) : null;
   // While the person has lifted the notice: in the room above each screen's title.
   const updateLine =
     update === "lifted" ? (

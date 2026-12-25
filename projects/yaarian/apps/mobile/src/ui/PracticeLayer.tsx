@@ -22,7 +22,7 @@ export interface PracticeLayerProps {
   calls: Pick<CallController, "snapshot" | "subscribe"> | null;
   /** Report and block from the card; without it the card's link does nothing. */
   reporting?: PracticeReporting | null;
-  /** A notice of the whole app lies over this layer: it is treated as under a call's screen. */
+  /** A question or a notice of the whole app lies over this layer: it is treated as under a call's screen, and takes no tap. */
   silenced?: boolean;
 }
 
@@ -61,7 +61,7 @@ export function PracticeLayer({ practice, calls, reporting = null, silenced = fa
   if (practice === null) return null;
   return (
     <View
-      pointerEvents="box-none"
+      pointerEvents={silenced ? "none" : "box-none"}
       style={model !== null || connecting || panel ? styles.full : styles.over}
       accessibilityElementsHidden={underCall}
       importantForAccessibility={underCall ? "no-hide-descendants" : "auto"}
