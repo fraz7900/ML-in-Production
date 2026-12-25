@@ -13,9 +13,9 @@ const MAX_EMPTY_LINES = 2;
 const WINDOW = 64;
 
 const LINE_BREAK = /\r\n|[\n\r\u0085\u2028\u2029]/u;
-// Direction and invisible signs, tag characters, and halves of surrogate pairs.
-const SHOWN =
-  /[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u{e0000}-\u{e007f}\p{Cs}]/gu;
+// Every sign that is invisible by default (direction marks and tags among them) and halves of
+// surrogate pairs. Joiners and the two emoji variation selectors stay: real text needs them.
+const SHOWN = /(?![\u200c\u200d\ufe0e\ufe0f])[\p{Default_Ignorable_Code_Point}\p{Cs}]/gu;
 const CONTROL = /\p{Cc}/gu;
 // Joiners do not end a pile of combining signs.
 const PILE = /[\p{M}\u200c\u200d]+/gu;

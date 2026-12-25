@@ -36,7 +36,7 @@ describe("framed", () => {
     const codes = [
       0x61c, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068,
       0x2069, 0x200b, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0xfeff, 0xad, 0xe0000, 0xe0041,
-      0xe007f,
+      0xe007f, 0x180e, 0x3164, 0x34f,
     ];
     for (const code of codes) {
       const hex = code.toString(16).toUpperCase().padStart(4, "0");
@@ -56,6 +56,12 @@ describe("framed", () => {
       "\u06c1\u0648\u06ba\u06d4 \u0646\u06cc\u200c\u062f\u0644 \u0644\u200d";
     const family = "\u{1f468}\u200d\u{1f469}\u200d\u{1f467}\u200d\u{1f466}";
     for (const text of [urdu, family, "e\u0301 \u00e9 \ufb01"]) {
+      expect(body(text)).toEqual([text]);
+    }
+  });
+
+  it("keeps visible Urdu format signs and the emoji variation selectors", () => {
+    for (const text of ["\u0600\u06f1", "\u06dd\u06f1", "\u2764\ufe0f", "\u2764\ufe0e"]) {
       expect(body(text)).toEqual([text]);
     }
   });
