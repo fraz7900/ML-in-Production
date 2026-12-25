@@ -69,19 +69,25 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
   return true;
 }
 
+// A suspension and a ban keep the friendship, a block removes it: this pass leaves such a pair alone until a lift, or its
+// event would tell the two apart (F-T-053-236).
+const BOTH_ACTIVE = `EXISTS (SELECT 1 FROM accounts a JOIN accounts b ON b.id = f.account_b
+  WHERE a.id = f.account_a AND a.status = 'active' AND b.status = 'active')`;
+
 export async function warmEligibleFriendships(services: Services): Promise<void> {
   const { pool, config } = services;
   const { rows } = await pool.query<FriendRow>(`
     SELECT f.* FROM friendships f
-    WHERE removed_at IS NULL AND warmed_up_at IS NULL AND ${warmedSql("f.id", 1)}
+    WHERE removed_at IS NULL AND warmed_up_at IS NULL AND ${BOTH_ACTIVE} AND ${warmedSql("f.id", 1)}
     ORDER BY since, id
   `, warmupArgs(config.warmup));
   for (const row of rows) {
     await change(pool, async (db, deliver) => {
       // The pair keys only (design section 3, pair request): the edge UPDATE below is its own write, and the re-read decides it.
       await lockPairKeys(db, [row.account_a, row.account_b], "shared");
-      const fresh = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [row.id]))!;
-      await warmUp(db, fresh, await dbNow(db), deliver, services);
+      // A decision holds the account key exclusive, so the statuses read here stay until the commit.
+      const fresh = await one<FriendRow>(db, `SELECT f.* FROM friendships f WHERE id = $1 AND ${BOTH_ACTIVE}`, [row.id]);
+      if (fresh) await warmUp(db, fresh, await dbNow(db), deliver, services);
     });
   }
 }

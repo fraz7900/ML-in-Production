@@ -61,8 +61,16 @@ export function requestView(row: RequestRow): FriendRequest {
 
 // Who is told of a change: those of the two who see it. `closed` is an account that has just been closed: it has no
 // sign-in left, and its half would only take places of the delivery queue from those who wait (F-T-048-164).
+// A row that the contract refuses costs its own event only, as for a talk request: its end is stored all the same, so a
+// bar by staff does not depend on an event that nobody is sent (F-T-053-239).
 export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow, closed?: string): void {
-  const request = requestView(row);
+  let request: ReturnType<typeof requestView>;
+  try {
+    request = requestView(row);
+  } catch {
+    delivery.warnEventRefused();
+    return;
+  }
   deliver([request.from, request.to].filter((account) => account !== closed && sees(row, account)),
     (account) => delivery.event([account], { type: "friend.request.updated", request }));
 }

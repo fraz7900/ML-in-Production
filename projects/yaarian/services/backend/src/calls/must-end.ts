@@ -73,17 +73,32 @@ export function mustEndPasses(services: Services, stop: AbortSignal): () => Prom
   };
 }
 
-// Its own timer, never two passes at once, and no pass at startup. A database that stops answering in the middle of a
+// Its own timer, never two passes at once, and no pass at startup. `now` is for a staff decision the server has just heard
+// of (F-T-053-237): a pass at once, or one more after the running one, whose list may be past the decision's call. A database that stops answering in the middle of a
 // page keeps the pass going for the rest of it: each call left waits 2.5 s for a connection (POOL_CHECKOUT_TIMEOUT_MS),
 // and onFailure hears of it only when the pass ends (F-T-041-1382).
-export function startMustEnd(services: Services, onFailure: () => void): { close(): Promise<void> } {
+export function startMustEnd(services: Services, onFailure: () => void): { now(): void; close(): Promise<void> } {
   const closing = new AbortController();
   const pass = mustEndPasses(services, closing.signal);
   let running: Promise<void> | undefined;
-  const timer = setInterval(() => {
-    running ??= pass().catch(onFailure).finally(() => { running = undefined; });
-  }, MUST_END_INTERVAL_MS);
+  let again = false;
+  const run = (): void => {
+    if (closing.signal.aborted) return;
+    running ??= pass().catch(onFailure).finally(() => {
+      running = undefined;
+      if (!again) return;
+      again = false;
+      run();
+    });
+  };
+  const timer = setInterval(run, MUST_END_INTERVAL_MS);
   timer.unref();
-  // No new call is begun; only what is on its way is awaited.
-  return { async close() { closing.abort(); clearInterval(timer); await running; } };
+  return {
+    now() {
+      if (running) again = true;
+      else run();
+    },
+    // No new call is begun; only what is on its way is awaited.
+    async close() { closing.abort(); clearInterval(timer); await running; },
+  };
 }

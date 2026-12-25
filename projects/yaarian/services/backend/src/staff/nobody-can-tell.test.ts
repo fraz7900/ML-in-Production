@@ -142,7 +142,7 @@ describe.skipIf(skipDbTests)("nobody else can tell (requires compose)", { timeou
       ear.heard.length = 0;
       await sql("UPDATE calls SET ring_expires_at = clock_timestamp() + interval '500 milliseconds' WHERE id = $1", [id]);
       await suspend(services, "s1", callee.accountId, RULES);
-      await expect.poll(() => ear.heard.filter((type) => type.startsWith("call.")), { timeout: 8_000 }).toEqual(["call.cancelled"]);
+      await expect.poll(() => ear.heard.filter((type) => type.startsWith("call.")), { timeout: 8_000 }).toEqual(["call.declined"]); // as after a block by the person asked
       ear.socket.terminate();
     }
   });

@@ -224,7 +224,7 @@ export function buildApp(options: Options = {}) {
   });
   // What a staff command ended is read and told on the maintenance pool: it costs no request.
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
-    { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery) });
+    { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
   registerAuth(app, services);
   registerAccountStatus(app, services);
   registerProfiles(app, services);
