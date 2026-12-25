@@ -4,6 +4,7 @@ import {
   DAY_LIMIT_TEXT, EMAIL_NOT_CONFIRMED_TEXT, GENERIC_TEXT, NOT_AVAILABLE_TEXT, PERSON_LIMIT_TEXT, PRACTICE_OFF_TEXT,
   RATE_LIMITED_TEXT,
 } from "./practiceTexts";
+import { UPDATE_LINE } from "./updateTexts";
 
 export const CALLS_UNAVAILABLE_TEXT = "This friend isn't taking calls right now";
 const CANNOT_CALL_TEXT = "This call can't be made right now";
@@ -47,6 +48,8 @@ export function errorText(code: ApiErrorCode): string {
       return RATE_LIMITED_TEXT;
     case "network":
       return "Can't reach Yaarian. Check your connection.";
+    case "client_too_old":
+      return UPDATE_LINE;
     case "bad_request":
     case "invalid_request":
     case "invalid_response":
@@ -54,6 +57,7 @@ export function errorText(code: ApiErrorCode): string {
     case "not_found":
     case "conflict":
     case "internal":
+    case "invitation_required":
       return GENERIC_TEXT;
   }
 }

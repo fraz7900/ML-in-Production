@@ -2,6 +2,7 @@ import { ApiClient } from "../api/client";
 import { ScopeOwner } from "../sync/sessionScope";
 import { AuthController, type SessionApi } from "./authController";
 import { SessionStore } from "./sessionStore";
+import { UpdateNotice } from "./updateNotice";
 
 /** The store of the running app: one for the whole process, so there is one owner. */
 export const deviceSessionStore = new SessionStore();
@@ -19,6 +20,8 @@ export interface AppOwner {
   auth: AuthController;
   api: ApiClient;
   scopes: ScopeOwner;
+  /** "Please update Yaarian" (T-051 H12b). */
+  update: UpdateNotice;
   /** "Try again": reads the saved sign-in where that failed. A rejected read has already put up the error screen. */
   retryLoad: () => void;
   /**
@@ -31,8 +34,11 @@ export interface AppOwner {
 function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection): AppOwner {
   let controller: AuthController | null = null;
   const rejected = (rejectedToken: string) => void controller?.sessionRejected(rejectedToken);
-  const api = new ApiClient({
+  // The catalog needs no sign-in, so the one question works for everybody.
+  const update = new UpdateNotice(() => api.getCatalog());
+  const api: ApiClient = new ApiClient({
     baseUrl: origins.http,
+    onTooOld: () => update.refused(),
     getToken: () => controller?.token() ?? null,
     // Our server's 401 to any signed-in call ends the session at once and returns to registration.
     onUnauthorized: rejected,
@@ -64,7 +70,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     }
     auth.onForeground(); // reads again or renews, whichever the present state calls for
   };
-  return { auth, api, scopes, retryLoad, screenShown };
+  return { auth, api, scopes, update, retryLoad, screenShown };
 }
 
 const owners = new WeakMap<SessionStore, { connection: AppConnection; owner: AppOwner }>();

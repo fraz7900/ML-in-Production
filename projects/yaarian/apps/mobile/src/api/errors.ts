@@ -1,4 +1,4 @@
-import { CallIneligibleReason, TalkRefusalCode, type ExistingAccountValue } from "@yaarian/shared";
+import { AccessRefusal, CallIneligibleReason, TalkRefusalCode, type ExistingAccountValue } from "@yaarian/shared";
 import { z } from "zod";
 
 /** Fixed error codes the backend may return in `{ "error": <code> }` (T-009), plus two client-side ones. */
@@ -14,9 +14,10 @@ const SERVER_ERROR_CODES = z.enum([
 ]);
 
 /** Strict: `{ error: <fixed code> }` and nothing else; any other body is treated as malformed. */
-export const ErrorBody = z.strictObject({ error: z.union([CallIneligibleReason, TalkRefusalCode, SERVER_ERROR_CODES]) });
+export const ErrorBody = z.strictObject({ error: z.union([CallIneligibleReason, TalkRefusalCode, AccessRefusal, SERVER_ERROR_CODES]) });
 
 export type ApiErrorCode =
+  | AccessRefusal
   | CallIneligibleReason
   | TalkRefusalCode
   | z.infer<typeof SERVER_ERROR_CODES>

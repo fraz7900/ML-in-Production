@@ -19,7 +19,9 @@ import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsHome } from "./screens/NotYet";
+import { UpdateCover, useFullScreenUp } from "./screens/UpdateCover";
 import type { StoredSession } from "./session/sessionStore";
+import type { UpdateState } from "./session/updateNotice";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
@@ -28,6 +30,7 @@ import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
+import { UPDATE_LINE } from "./viewmodel/updateTexts";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -62,6 +65,9 @@ export interface SignedInAppProps {
   onRefused?: () => Promise<boolean> | void;
   /** A question that lies over the whole app, which stays running under it (T-048). */
   cover?: ReactNode;
+  /** Whether our server has said that this app is too old (T-051 H12b). */
+  update?: UpdateState;
+  onUpdateNotNow?: () => void;
 }
 
 const REFUSALS_BEFORE_ASKING = 3;
@@ -77,7 +83,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -134,8 +140,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             practice?.answer.covered(next !== null); // first told: after Close the card is read before it is drawn
           },
         };
+  // "Please update": after a question of the person's own, and only when no call or practice screen is up.
+  const due = update === "shown" && cover === null;
+  const busy = useFullScreenUp(due ? calls : null, due ? practice : null); // nothing is watched without a notice to show
+  const updating = due && !busy;
+  const over = updating ? <UpdateCover onNotNow={onUpdateNotNow} /> : cover;
   // Under the call's screen, which is drawn after it. Nothing while switched off.
-  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} />;
+  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} silenced={updating} />;
 
   useEffect(
     () => {
@@ -180,8 +191,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const banner = <Notice text={notice} tone={noticeTone} />;
 
   // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
-  const covered = cover !== null;
-  const question = covered ? <View style={StyleSheet.absoluteFill}>{cover}</View> : null;
+  const covered = over !== null;
+  const question = covered ? <View style={StyleSheet.absoluteFill}>{over}</View> : null;
+  // While the person has lifted the notice: in the room above each screen's title.
+  const updateLine =
+    update === "lifted" ? (
+      <View style={styles.updateLine} pointerEvents="none">
+        <Notice text={UPDATE_LINE} tone="error" />
+      </View>
+    ) : null;
 
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
@@ -195,6 +213,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           )}
           {banner}
           {notices}
+          {updateLine}
         </Underneath>
         {question}
       </View>
@@ -207,6 +226,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
           {banner}
           {notices}
+          {updateLine}
         </Underneath>
         {question}
       </View>
@@ -231,6 +251,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             {...(onCall === undefined ? {} : { onCall })}
           />
           {banner}
+          {updateLine}
         </Underneath>
         {practiceLayer}
         {callLayer}
@@ -260,6 +281,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
           ))}
         </Row>
+        {updateLine}
       </Underneath>
       {practiceLayer}
       {callLayer}
@@ -270,4 +292,5 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
+  updateLine: { position: "absolute", top: 36, left: 16, right: 16, alignItems: "center" },
 });

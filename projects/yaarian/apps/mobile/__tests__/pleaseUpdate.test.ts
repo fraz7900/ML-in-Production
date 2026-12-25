@@ -37,7 +37,7 @@ jest.mock("../src/calls/rollout", () => ({ ...(jest.requireActual("../src/calls/
 jest.mock("../src/events/eventSocket", () => ({ connectEvents: () => () => undefined }));
 jest.mock("../src/hooks/useLoader", () => ({
   useLoader: () => ({ data: null, loading: true, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
-  messageFor: () => "failed",
+  messageFor: (jest.requireActual("../src/hooks/loaderStore") as typeof import("../src/hooks/loaderStore")).messageFor,
 }));
 
 const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
@@ -223,7 +223,7 @@ async function phone(signedIn = true) {
   };
   const refused = async () => {
     server.old = true;
-    const failure = await owner.api.listFriends().catch((error: unknown) => error);
+    const failure = await (signedIn ? owner.api.listFriends() : owner.api.getCatalog()).catch((error: unknown) => error);
     await flush();
     return failure;
   };
@@ -248,7 +248,7 @@ describe("the running app", () => {
     const running = await phone();
     const saved = running.storage.data.get(KEY);
     const renewals = running.count("POST /v1/session/renew");
-    const outbox = safetyOutboxFor(running.scopes.current()!);
+    const outbox = safetyOutboxFor(running.scopes.current()!)!;
     running.server.old = true;
     const request = { kind: "report", report: { targetAccountId: FRIEND, context: "profile", category: "spam_or_scam" } } as const;
     outbox.failed(request as never, await running.refused());
@@ -378,7 +378,7 @@ describe("the running app", () => {
     (running.app().props.onSignOut as () => void)();
     await running.comeBack();
     const tree = screen();
-    expect(elements(tree).some(({ type }) => type === SignOutQuestion)).toBe(false);
+    expect(elements(tree).some(({ type }) => type === SignOutQuestion)).toBe(true);
     expect((running.app().props.cover as React.ReactElement).type).toBe(SignOutQuestion);
     expect(coverOf(tree)).toBeUndefined();
   });

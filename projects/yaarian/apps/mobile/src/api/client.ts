@@ -9,6 +9,7 @@ import {
   CallSettingsState,
   CallSettingsUpdate,
   CallConsentUpdate,
+  CLIENT_VERSION_HEADER,
   CLOSE_ACCOUNT_HEADER,
   EXISTING_ACCOUNT_HEADER,
   ExistingAccountValue,
@@ -35,6 +36,7 @@ import { z } from "zod";
 import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
 export interface ApiClientOptions {
@@ -54,6 +56,8 @@ export interface ApiClientOptions {
    * As above, with the token of that request and before the caller hears anything.
    */
   onSuspended?: (token: string) => void;
+  /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
+  onTooOld?: () => void;
 }
 
 type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
@@ -90,7 +94,7 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_CONFLICT = 409;
 /** Exactly our own word; a proxy's 403 is something else. */
-const isSuspended = (body: unknown): boolean => ErrorBody.safeParse(body).data?.error === "suspended";
+const isOurWord = (body: unknown, word: "suspended" | "client_too_old"): boolean => ErrorBody.safeParse(body).data?.error === word;
 /** How long a 401 or a 403 may keep its request open while the body is read. */
 const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
 /** How long a block or a report is waited for; then it fails as if the connection were lost (F-T-033-623). */
@@ -122,7 +126,7 @@ function answeredInTime(sending: Promise<void>, onLate: () => void): Promise<voi
 }
 
 /** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
-const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
+const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization", CLIENT_VERSION_HEADER.toLowerCase()]);
 
 /** The caller's extra headers without pinned names, one value per case-insensitive name (the last wins). */
 function extraHeaders(headers: Readonly<Record<string, string>> | undefined): Record<string, string> {
@@ -213,7 +217,7 @@ export class ApiClient {
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
-    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json" };
+    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
     if (spec.authenticated !== false) {
@@ -235,11 +239,15 @@ export class ApiClient {
       return await rejectedRequest(response, token, this.options);
     }
     // One place for every method, before any reading of its own (statuses, narrower error lists). Read once.
-    const forbidden = response.status === HTTP_FORBIDDEN && spec.authenticated !== false && token !== null;
+    const forbidden = response.status === HTTP_FORBIDDEN;
     const refusal = forbidden ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : undefined;
-    if (forbidden && isSuspended(refusal)) {
+    if (forbidden && spec.authenticated !== false && token !== null && isOurWord(refusal, "suspended")) {
       this.options.onSuspended?.(token);
       throw new ApiError("suspended", HTTP_FORBIDDEN);
+    }
+    if (forbidden && isOurWord(refusal, "client_too_old")) {
+      this.options.onTooOld?.();
+      throw new ApiError("client_too_old", HTTP_FORBIDDEN);
     }
     if (spec.statusOnly === true) {
       if (response.status === NO_CONTENT) return undefined as T;

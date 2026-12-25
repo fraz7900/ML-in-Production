@@ -22,16 +22,19 @@ export interface PracticeLayerProps {
   calls: Pick<CallController, "snapshot" | "subscribe"> | null;
   /** Report and block from the card; without it the card's link does nothing. */
   reporting?: PracticeReporting | null;
+  /** A notice of the whole app lies over this layer: it is treated as under a call's screen. */
+  silenced?: boolean;
 }
 
 const noop = (): void => undefined;
 const never = () => noop;
 
-export function PracticeLayer({ practice, calls, reporting = null }: PracticeLayerProps) {
+export function PracticeLayer({ practice, calls, reporting = null, silenced = false }: PracticeLayerProps) {
   const ask = useSyncExternalStore(practice?.subscribe ?? never, () => practice?.snapshot() ?? null);
   const connecting = useSyncExternalStore(practice?.answer.subscribe ?? never, () => practice?.answer.snapshot().connecting ?? false);
   const subscribeCalls = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
-  const underCall = useSyncExternalStore(subscribeCalls, () => calls !== null && overlayShown(calls.snapshot()));
+  const called = useSyncExternalStore(subscribeCalls, () => calls !== null && overlayShown(calls.snapshot()));
+  const underCall = silenced || called;
   const model = ask === null ? null : waitModel(ask);
 
   // Android's back button is "Cancel" or "Close" of the screen on top, never a silent way out. Under a call: not ours.

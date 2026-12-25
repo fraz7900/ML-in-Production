@@ -28,12 +28,20 @@ export interface AppRootProps {
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   // The sign-in belongs to the running app, not to this screen (D-342): appearing shows it, and going away takes only
   // this screen's own listeners with it.
-  const { auth, api, scopes, retryLoad, screenShown } = appOwnerFor(store, { origins, fetchImpl });
+  const { auth, api, scopes, update, retryLoad, screenShown } = appOwnerFor(store, { origins, fetchImpl });
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
+  const updateState = useSyncExternalStore(update.subscribe, update.getState);
 
   useEffect(() => screenShown(), [screenShown]);
 
-  useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
+  useEffect(
+    () =>
+      watchForeground(AppState, () => {
+        auth.onForeground();
+        update.front();
+      }),
+    [auth, update],
+  );
 
   const leaving = useLeaveQuestion(view, auth.getView);
   const { question } = leaving;
@@ -87,7 +95,14 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   }
   if (state.kind === "signedOut") {
-    return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form, closeAccount) => auth.register(form, closeAccount)} />;
+    return (
+      <RegisterScreen
+        busy={view.busy}
+        error={view.error}
+        tooOld={updateState !== "none"}
+        onSubmit={(form, closeAccount) => auth.register(form, closeAccount)}
+      />
+    );
   }
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
@@ -113,6 +128,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
         )
       }
       environment={environment}
+      update={updateState}
+      onUpdateNotNow={() => update.notNow()}
       {...(scope === null ? {} : { scope })}
     />
   );
