@@ -6380,3 +6380,9 @@ six are the recommended options"). The operator's message, quoted:
 - The review of H10 (PASS) showed that the exact time of use leads from a code to its account (F-T-051-82). Whoever gives out the codes knows the person, so the database would name them. A used code is therefore deleted in the registration's own transaction. A failed registration gives it back.
 - H12a failed on one point (F-T-051-71, MAJOR): with the setting on, a refused WebSocket request keeps its connection for good. The setting is on nowhere. The contract's repair `67f35029` passed.
 - Known and older (F-T-051-85): strangers can use up the shared 120 registrations a minute. For the front door's settings: a limit for each address, before the server (T-051 H7, firewall).
+
+## D-503 (2026-12-25, 13:05 EST): orchestrator (owner of T-053): no staff command before others see a suspension at the same moment as a block
+
+- Found by the builder of K2: a decision made by a command, outside the running server, ends the open requests in the database, but the events to the other people are lost, so they would see it later than after a block and could tell the two apart. The sockets and calls of the suspended person end as they should.
+- So a small slice K2b (the server hears of it through the database and sends the usual events) comes before the command itself (K3). D-491 stays: nobody is suspended before.
+- A ban is softened only by a lift. A decision that changes nothing stores nothing and writes no line.
