@@ -11,6 +11,7 @@ import type { PracticeSession } from "../practice/meeting";
 import { overlayShown } from "../viewmodel/callUi";
 import { runWaitAction, waitModel } from "../viewmodel/practiceWait";
 import { PracticeCard } from "./PracticeCard";
+import { PracticeReport, type PracticeReporting } from "./PracticeReport";
 import { PracticeWait } from "./PracticeWait";
 import { useSpoken } from "./useSpoken";
 
@@ -18,12 +19,14 @@ export interface PracticeLayerProps {
   /** Null while practice calls are switched off: then nothing is drawn. */
   practice: PracticeSession | null;
   calls: Pick<CallController, "snapshot" | "subscribe"> | null;
+  /** Report and block from the card; without it the card's link does nothing. */
+  reporting?: PracticeReporting | null;
 }
 
 const noop = (): void => undefined;
 const never = () => noop;
 
-export function PracticeLayer({ practice, calls }: PracticeLayerProps) {
+export function PracticeLayer({ practice, calls, reporting = null }: PracticeLayerProps) {
   const ask = useSyncExternalStore(practice?.subscribe ?? never, () => practice?.snapshot() ?? null);
   const connecting = useSyncExternalStore(practice?.answer.subscribe ?? never, () => practice?.answer.snapshot().connecting ?? false);
   const subscribeCalls = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
@@ -31,11 +34,15 @@ export function PracticeLayer({ practice, calls }: PracticeLayerProps) {
   const model = ask === null ? null : waitModel(ask);
 
   // Android's back button is "Cancel" or "Close" of the screen on top, never a silent way out. Under a call: not ours.
-  const top = underCall || practice === null ? "none" : connecting ? "connecting" : model !== null ? "wait" : "none";
+  const reported = reporting?.open ?? null;
+  const panel = reported !== null;
+  const top =
+    underCall || practice === null ? "none" : connecting ? "connecting" : panel ? "report" : model !== null ? "wait" : "none";
   useEffect(() => {
     if (practice === null || top === "none") return undefined;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (top === "connecting") practice.answer.cancel();
+      if (top === "report") reporting!.set(null);
+      else if (top === "connecting") practice.answer.cancel();
       else practice.cancel(); // also "Close": at an ending it sends nothing, and never "Cancel it"
       return true;
     });
@@ -46,15 +53,31 @@ export function PracticeLayer({ practice, calls }: PracticeLayerProps) {
   return (
     <View
       pointerEvents="box-none"
-      style={model !== null || connecting ? styles.full : styles.over}
+      style={model !== null || connecting || panel ? styles.full : styles.over}
       accessibilityElementsHidden={underCall}
       importantForAccessibility={underCall ? "no-hide-descendants" : "auto"}
     >
       {model === null ? null : (
-        <PracticeWait key="wait" model={model} covered={underCall || connecting} onAction={(key) => runWaitAction(practice, key)} />
+        <PracticeWait key="wait" model={model} covered={underCall || connecting || panel} onAction={(key) => runWaitAction(practice, key)} />
       )}
-      {/* The card and "Connecting". "Report or block" gets its panel with P10. */}
-      <PracticeCard key="card" door={practice.answer} onReport={noop} useSpoken={useSpoken} />
+      {/* The card and "Connecting", or the card's report and block panel in their place. */}
+      {reported === null ? (
+        <PracticeCard
+          key="card"
+          door={practice.answer}
+          onReport={(request) =>
+            reporting?.set({ requestId: request.id, accountId: request.requester, name: practice.answer.snapshot().name })
+          }
+          useSpoken={useSpoken}
+        />
+      ) : (
+        <PracticeReport
+          key={`report:${reported.requestId}`}
+          reporting={reporting!}
+          reported={reported}
+          covered={() => calls !== null && overlayShown(calls.snapshot())}
+        />
+      )}
     </View>
   );
 }
