@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "e99b82680532b79c3d2310cf3ba905b8e1ecd225",
+  "base": "537d7f9ed69b135d1bb5c26b4299c035236a3534",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "cfb0ca44-6d04-4a82-915d-cdd05356b16d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:24:55.169171+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6b3b (the tests of the table 'Meeting' and the wiring, the name read moved to the arrival of the request), 537d7f9e..e99b8268, read and run at e99b8268. No BLOCKER, no MAJOR, 1 MINOR (F-T-041-2421, new). The source change is right: the name is read when the request comes, and no end of a request, yes or call reads a profile. Every rule of the slot in meeting.ts has a test that turns red without it. Of 47 faults of my own over the three slices the tests notice 32; of the 15 others 6 change nothing or almost nothing that can be seen, 1 is F-T-041-2409 and 8 are F-T-041-2421. Checks at e99b8268: 144 suites that depend on practice/** or calls/** pass (2396 passed, 10 todo), typecheck and lint clean. Not verified: the full app run, a real server, a phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceMeeting.test.ts",
+        "line": 1,
+        "title": "Eight faults in the wiring leave the tests green, among them a Block that does not reach the cards",
+        "evidence": "[ordinary mistake] The code is right in all eight. Most important: (1) the factory does not pass on `subscribeBlocks`, so a Block tapped on this phone leaves the card up; (2) to (4) `close` (a 401) forgets the asked side, the asker's side or the own state; (5) `finish` leaves the own state until the end of sign-out. Also: (6) `online` reaches only the asked side; (7) the asker's list is dated at its reply and not at its start, so an old list removes a request that came after it was asked for; (8) the accept's signal is not passed on by the factory, so the 10 s limit would not break off the request.",
+        "test": "data/t041-s7-p6-2-opus-r1/faults.mjs: `b3a-blocks-unheard`, `b3a-close-forgets-answer`, `b3a-close-forgets-asker`, `b3a-close-keeps-own`, `b3a-finish-keeps-own`, `b3a-online-answer-only`, `b3a-list-dated-at-reply`, `b3a-accept-without-signal`. Cases that turn red with the first seven are in probes.test.ts, last describe, and can be taken over. For the eighth I have none.",
+        "decision": null
+      }
+    ]
+  }
+}

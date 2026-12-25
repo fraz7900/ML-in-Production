@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8a84d012aade6cd758b75affe288645f68e3fef6",
+  "base": "24e25e02ee0ac95e0ca2d2c0cc1f2772ee1e2d75",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "cfb0ca44-6d04-4a82-915d-cdd05356b16d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:24:54.997199+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6b2 (own state, the asker's name), 24e25e02..8a84d012, read there and run at e99b8268. No BLOCKER, no MAJOR, 2 MINOR (F-T-041-2408, 2409, both new). Right: the own state is read at the start, at each socket open and after the two refusal words; it is null from the start of sign-out, and a late reply is dropped. One profile read for each request, 1.5 s at most, then 'Someone'; none at any end; no name shown after sign-out. At 8a84d012 alone the name was read when the card was drawn, so also at the end of a call; e99b8268 corrects that, so this slice should not ship without P6b3b. Nothing in src/practice logs. Checks at e99b8268: 144 suites that depend on practice/** or calls/** pass (2396 passed, 10 todo), typecheck and lint clean. Not verified: the full app run, a real server, a phone.",
+    "findings": [
+      {
+        "id": "F-T-041-2408",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/ownState.ts",
+        "line": 37,
+        "title": "A newer read that fails throws away the good answer of the older one",
+        "evidence": "[ordinary mistake] Only the read asked for last may set the state. The start reads, and the socket opens a moment later and reads again. If the first read answers 'ready' while the second is out, the answer is dropped; if the second then fails, the state stays null until the next socket open or a refusal with one of the two words. With an unknown state the plan draws no part 'Practice call', so it is missing although the server has said 'ready'. The interface says 'Null until one read has answered'. MINOR: it needs one failed read at the start and nothing wrong is shown.",
+        "test": "data/t041-s7-p6-2-opus-r1/probes.test.ts, 'OPEN: the start's read answers, the socket's read fails: the state is known'. Fix tried (faults.mjs, `fix-own-newest-answer`): take every answer that is newer than the last one heard. The probe turns green and the slices' own 636 tests stay green.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2409",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceOwnAndName.test.ts",
+        "line": 1,
+        "title": "No test notices a second profile read for one request while the first is still out",
+        "evidence": "[ordinary mistake] The text promises one read for each request. With `if (names.get(id) !== undefined) return;` in askerNames.ts:31, each further word about the request (event, list) reads the profile again until the first read has answered, and all 636 tests stay green. The code is right today.",
+        "test": "data/t041-s7-p6-2-opus-r1/faults.mjs, `b2-name-read-again`; probes.test.ts, 'two words about one request while its name is being read: one profile read' is red with it and can be taken over.",
+        "decision": null
+      }
+    ]
+  }
+}

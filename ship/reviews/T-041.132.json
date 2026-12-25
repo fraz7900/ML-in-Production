@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "537d7f9ed69b135d1bb5c26b4299c035236a3534",
+  "base": "8a84d012aade6cd758b75affe288645f68e3fef6",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "cfb0ca44-6d04-4a82-915d-cdd05356b16d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T00:24:55.088030+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P6b3a (first half of the wiring: meeting.ts, practiceScope.ts), 8a84d012..537d7f9e, read there and run at e99b8268. No BLOCKER, no MAJOR, 3 MINOR (F-T-041-2415 to 2417, all new). The two sides cannot hold the one call slot against each other: in 12,000 random runs of both runtimes with the real factory, scope and call controller against a stand-in server, both wanted the phone 777 times and it was always resolved. No join without a yes, no two Ends at once, no End of a connected call, no card over a call or ring, nobody stuck. With the switch off nothing is created. With it on, friends' rings, accepts and ends behave as before, and the practice side declines no ring. Checks at e99b8268: 144 suites that depend on practice/** or calls/** pass (2396 passed, 10 todo), typecheck and lint clean. Not verified: the full app run, a real server, a phone; blocks are not in the random runs.",
+    "findings": [
+      {
+        "id": "F-T-041-2415",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/meeting.ts",
+        "line": 37,
+        "title": "When my yes fails or is cancelled while my own accepted request waits, the asked side is not told that the phone is busy",
+        "evidence": "[ordinary mistake] `tellAnswer` depends on the asker's phase and on `answer.connecting`, but it runs only when the asker's side changes. My yes is out, my own request is accepted (phase `joining`), then the yes ends: the phase stays `joining`, so nobody calls `tellAnswer`. The next card is drawn, and a yes on it sends an accept, while my own call is being read (up to 8 s). The head of the file and the PR text say that the asked side hears `talking` then. MINOR although a sentence of the text is broken: it takes four things together (two cards, my own request accepted, a yes that fails), 'Connecting' lies above the card by the plan's order, and no call was lost in 12,000 runs, because the server answers such a yes with a 409. If you read 'documented behaviour' to the letter, this is the one to raise.",
+        "test": "data/t041-s7-p6-2-opus-r1/probes.test.ts, the first three cases marked OPEN; random.test.ts with STRICT=1, seeds 1561 and 1863. Fix tried (faults.mjs, `fix-slot-both-ways`): in `answer.subscribe` call `tellAsker` and then `tellAnswer`. The three probes, the slices' own 636 tests and 6,000 strict random runs are green with it.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2416",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 270,
+        "title": "My own ask, still being sent when I say yes to a card, ends with a wrong refusal that stands there after the call",
+        "evidence": "[missing context] I tap Ask and the POST is slow or its reply is lost. A card comes, I say yes, and the call connects. The server then refuses my create with 409 `conflict`, because I am in a call. `conflicted` does not look at the slot and goes to `refused` / `conflict`, so after the call the asker's screen says that I may be in a call on another device, which is wrong. The same happens when I take a friend's call. The table 'Meeting' wants no ending text for the waiting request in both cases; it does not name a request that is still being sent. MINOR for that reason, and because the POST must stay unanswered until I have tapped Yes. Seen 694 times in 12,000 runs that were built to bring it about.",
+        "test": "data/t041-s7-p6-2-opus-r1/probes.test.ts, 'OPEN: I ask, the POST is slow, I say yes to a card: ...'. Fix, not tried: with the slot `talking` a `conflict` leads to `idle`, as line 196 does for `noCall`.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2417",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 268,
+        "title": "Crossing with a request I said 'Not now' to: the tap on Ask gets no answer at all",
+        "evidence": "[missing context] I said 'Not now' to C's request and the decline has not reached the server. I then ask C: 409, the list shows C's request as pending, and the asker's side closes because 'the card for it is the other machine's'. The asked side has put that request away and draws no card. So the screen closes with no card and no text. Rare: the decline must be lost or slow.",
+        "test": "data/t041-s7-p6-2-opus-r1/probes.test.ts, 'OPEN: crossing with a request I said Not now to: the tap on Ask gets an answer'. Not tried: show the card again, since I have just asked for this person, or give the ordinary refusal text.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+GREEN none | Tests:       636 passed, 636 total
+red   b2-any-read-counts | Tests:       1 failed, 635 passed, 636 total | my own practice state › keeps the latest read's answer, also when an earlier one comes later; a failed read changes nothing
+red   b2-failed-read-forgets | Tests:       1 failed, 635 passed, 636 total | my own practice state › keeps the latest read's answer, also when an earlier one comes later; a failed read changes nothing
+red   b2-late-read-after-close | Tests:       1 failed, 635 passed, 636 total | my own practice state › forgets and reads nothing once closed
+red   b2-reads-after-close | Tests:       1 failed, 635 passed, 636 total | my own practice state › forgets and reads nothing once closed
+red   b2-close-keeps-state | Tests:       1 failed, 635 passed, 636 total | my own practice state › forgets and reads nothing once closed
+red   b2-any-refusal-reads | Tests:       2 failed, 634 passed, 636 total | my own practice state › a create or an accept refused with day_limit reads it 0 times, and the refusal passes on ; my own practice state › a create or an accept refused with not_available reads it 0 times, and the refusal passes on
+red   b2-email-word-unheard | Tests:       2 failed, 634 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it ; my own practice state › a create or an accept refused with email_not_confirmed reads it 1 times, and the refusal passes on
+GREEN b2-same-state-told-again | Tests:       636 passed, 636 total
+red   b2-name-3s | Tests:       1 failed, 635 passed, 636 total | the name on a card › after 1.5 s says Someone and keeps to it
+red   b2-name-late-counts | Tests:       1 failed, 635 passed, 636 total | the name on a card › keeps no name that comes after the session's names are forgotten
+GREEN b2-name-read-again | Tests:       636 passed, 636 total
+red   b2-name-failure-not-told | Tests:       623 passed, 623 total | Test suite failed to run
+red   b2-card-without-name | Tests:       2 failed, 634 passed, 636 total | the name on a card › draws the card with the name, read once ; the name on a card › after 1.5 s says Someone and keeps to it
+red   b2-name-at-the-card | Tests:       1 failed, 635 passed, 636 total | the name on a card › reads the name of a request that comes during a call at once, and nothing when the call ends
+GREEN b2-name-kept-after-close | Tests:       636 passed, 636 total
+GREEN b2-someone-as-name-of-call | Tests:       636 passed, 636 total
+GREEN b2-name-of-another-request | Tests:       636 passed, 636 total
+red   b2-snapshot-after-finish | Tests:       1 failed, 635 passed, 636 total | the name on a card › shows nothing when the name comes after finish
+red   b3a-accept-not-watched | Tests:       1 failed, 635 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it
+red   b3a-create-not-watched | Tests:       1 failed, 635 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it
+GREEN b3a-accept-without-signal | Tests:       636 passed, 636 total
+red   b3a-name-not-passed | Tests:       1 failed, 635 passed, 636 total | put together › joins with the name read for the card
+red   b3a-lists-not-shared | Tests:       1 failed, 635 passed, 636 total | Meeting › two requests crossing: the 409 leads to the card
+GREEN b3a-list-dated-at-reply | Tests:       636 passed, 636 total
+GREEN b3a-blocks-unheard | Tests:       636 passed, 636 total
+red   b3a-not-observed | Tests:       4 failed, 632 passed, 636 total | Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it ; Meeting › my request accepted while a friend rings is not joined under the ring ; Meeting › a request during a call makes no card, not at the ended screen either; it comes after Close
+red   b3a-first-state-unread | Tests:       1 failed, 635 passed, 636 total | put together › hears a friend's ring that came before it was made, and reads no call under it
+red   b3a-reports-crossed | Tests:       2 failed, 634 passed, 636 total | Meeting › a friend rings while a card is up: the ring covers it, and a request the server ended is gone after it ; Meeting › a request during a call makes no card, not at the ended screen either; it comes after Close
+red   b3a-switch-ignored | Tests:       2 failed, 634 passed, 636 total | the switch › off: nothing is created, asked, timed or listened to ; with the switch off makes no practice runtime and watches nothing for it
+red   b3a-online-asker-only | Tests:       1 failed, 635 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it
+GREEN b3a-online-answer-only | Tests:       636 passed, 636 total
+red   b3a-online-no-own | Tests:       1 failed, 635 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it
+red   b3a-foreground-asker-only | Tests:       1 failed, 635 passed, 636 total | put together › reads both sides again at the foreground
+red   b3a-no-first-own-read | Tests:       1 failed, 635 passed, 636 total | put together › reads my own state at the start, at a socket open and after a refusal about it
+red   b3a-finish-forgets-answer | Tests:       1 failed, 635 passed, 636 total | put together › sign-out cancels my request, declines no card and shows nothing
+red   b3a-finish-forgets-asker | Tests:       1 failed, 635 passed, 636 total | put together › sign-out cancels my request, declines no card and shows nothing
+GREEN b3a-finish-keeps-own | Tests:       636 passed, 636 total
+GREEN b3a-close-forgets-answer | Tests:       636 passed, 636 total
+GREEN b3a-close-forgets-asker | Tests:       636 passed, 636 total
+GREEN b3a-close-keeps-own | Tests:       636 passed, 636 total
+red   b3b-asker-not-told-of-yes | Tests:       2 failed, 634 passed, 636 total | Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text ; Meeting › and if that yes fails, my accepted request is joined
+GREEN b3b-ring-hidden-by-yes | Tests:       636 passed, 636 total
+red   b3b-yes-does-not-keep-slot | Tests:       1 failed, 635 passed, 636 total | Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text
+red   b3b-answer-not-told | Tests:       1 failed, 635 passed, 636 total | Meeting › tells the asked side that the phone is busy while my own call connects
+GREEN b3b-ring-as-talking | Tests:       636 passed, 636 total
+red   b3b-asker-told-once | Tests:       2 failed, 634 passed, 636 total | Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text ; Meeting › and if that yes fails, my accepted request is joined
+red   b3b-answer-told-once | Tests:       1 failed, 635 passed, 636 total | Meeting › tells the asked side that the phone is busy while my own call connects
