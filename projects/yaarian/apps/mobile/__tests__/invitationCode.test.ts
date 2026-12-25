@@ -5,6 +5,7 @@ import { Switch } from "react-native";
 import { AppRoot } from "../App";
 import { ApiClient } from "../src/api/client";
 import { RegisterScreen, type RegisterScreenProps } from "../src/screens/RegisterScreen";
+import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { Button, Field, Notice } from "../src/ui/kit";
 import { HANDLE_TAKEN_TEXT } from "../src/viewmodel/accountTexts";
@@ -62,9 +63,10 @@ async function app(...replies: (() => Response | Promise<Response>)[]) {
     return (replies.shift() ?? invitationRequired)();
   }) as unknown as typeof fetch;
   const origins = { http: "https://api.example.test", ws: "wss://api.example.test" };
+  const store = new SessionStore(storage, () => INSTALL_ID);
   const root = mountShimmed(AppRoot as unknown as (p: object) => React.ReactElement<RegisterScreenProps>, {
     origins,
-    store: new SessionStore(storage, () => INSTALL_ID),
+    store,
     fetchImpl,
   });
   root.render();
@@ -87,7 +89,8 @@ async function app(...replies: (() => Response | Promise<Response>)[]) {
   };
   field("Choose a handle")!.onChangeText!("chai_lover");
   for (const index of [0, 1]) tree().filter(({ type: kind }) => kind === Switch)[index]!.props.onValueChange!(true);
-  return { storage, sent, root, shown, tree, field, codeField, texts, type, button, proceed };
+  const { auth } = appOwnerFor(store, { origins, fetchImpl });
+  return { auth, storage, sent, root, shown, tree, field, codeField, texts, type, button, proceed };
 }
 
 describe("the first try", () => {
@@ -140,6 +143,7 @@ describe("the field", () => {
     t.type(typed);
     await t.proceed();
     expect(t.sent).toHaveLength(1);
+    expect(t.auth.getView().error).toBeNull(); // the registration was not even tried
     expect(t.texts()).toContain(words.CODE_UNREADABLE_TEXT);
     expect(mockSaid).toContain(words.CODE_UNREADABLE_TEXT);
     expect(t.codeField()!.value).toBe(typed);
@@ -209,6 +213,7 @@ describe("the code goes with every further try", () => {
     expect(JSON.stringify(logged.map((spy) => spy.mock.calls))).not.toContain(CODE);
     // Signed in: the screen is gone, and nothing of the invitation is left.
     expect(t.root.render().props).not.toHaveProperty("invited");
+    expect(t.auth.getView().invited).toBe(false);
   });
 
   it("a second tap sends nothing twice", async () => {
