@@ -64,7 +64,7 @@ describe.skipIf(skipDbTests)("the built server", () => {
     await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
     await admin.end();
     if (empty) await rm(empty, { recursive: true });
-  });
+  }, 60_000); // dropping a database can take long while other suites load the server
 
   it("holds no test, test helper or seed file", async () => {
     const files = await readdir(join(backend, "dist"), { recursive: true });
