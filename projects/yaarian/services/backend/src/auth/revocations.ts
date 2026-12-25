@@ -7,7 +7,8 @@ export class Revocations {
   private client: PoolClient | undefined;
   private connecting: Promise<void> | undefined;
 
-  constructor(private readonly pool: Pool) {}
+  // `also`: a second channel heard on the same connection, for as long as sockets have made it listen (T-053 K2b).
+  constructor(private readonly pool: Pool, private readonly also?: { channel: string; heard: (payload: string) => void }) {}
 
   async listen(): Promise<void> {
     if (this.client) return;
@@ -25,8 +26,10 @@ export class Revocations {
     };
     try {
       await client.query("LISTEN yaarian_session_revocation");
+      if (this.also) await client.query(`LISTEN ${this.also.channel}`);
       client.on("error", failed);
       client.on("notification", (notice: Notification) => {
+        if (notice.channel === this.also?.channel && notice.payload) this.also.heard(notice.payload);
         if (notice.channel !== "yaarian_session_revocation" || !notice.payload) return;
         for (const close of this.subscriptions.get(notice.payload) ?? []) close();
       });

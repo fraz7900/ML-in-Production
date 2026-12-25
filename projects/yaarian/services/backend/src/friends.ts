@@ -33,7 +33,7 @@ export interface FriendRow extends ConsentColumns {
   removed_at: Date | null;
 }
 
-interface RequestRow {
+export interface RequestRow {
   id: string;
   sender: string;
   recipient: string;
@@ -137,6 +137,7 @@ export async function endRequestsOf(db: PoolClient, deliver: Deliver, delivery: 
     FROM open WHERE r.id = open.id RETURNING r.*
   `, [id]);
   for (const row of rows) requestUpdated(deliver, delivery, row, id);
+  return rows.map((row) => row.id);
 }
 
 // Every refusal of request create that does not need the pair key. Run on the pool as the plain-read precheck, then

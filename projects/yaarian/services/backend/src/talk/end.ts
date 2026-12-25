@@ -89,7 +89,9 @@ export async function endTalkRequestsBetween(db: PoolClient, deliver: Deliver, d
 /** For a closing or a bar by staff, under the account key exclusive. The account itself is told nothing. */
 export async function endTalkRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string,
   status: EndOfAll = "withdrawn_closed") {
-  for (const row of (await db.query<TalkRow>(OF_SQL[status], [id])).rows) tellEnd(deliver, delivery, row, id);
+  const { rows } = await db.query<TalkRow>(OF_SQL[status], [id]);
+  for (const row of rows) tellEnd(deliver, delivery, row, id);
+  return rows.map((row) => row.id);
 }
 
 // One statement that waits for nobody: a locked row comes again a second later. A request whose time is over is `expired`.

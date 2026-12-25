@@ -1,8 +1,7 @@
 // T-053 K2: what staff decide, each as one transaction of its own with its log line. To a friend, to somebody with an open
 // request and to the person in a call it looks like a block (D-491). Nothing here touches sign-ins or calls: the app keeps its
 // key, and the running server closes the sockets (migration 005) and ends the call (calls/must-end.ts) by what is stored.
-// Known limit until K2b: a request event is sent by the process that decides, so from another process (the command) the
-// request rows end with no event.
+// The events for the ended requests are sent by the running server (staff/tell.ts).
 import type { AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
@@ -14,6 +13,7 @@ import { preserveReport } from "../safety/routes.js";
 import type { Services } from "../services.js";
 import { endTalkRequestsOf } from "../talk/end.js";
 import { StaffStoreError, writeStaffLog } from "./store.js";
+import { sayEnded } from "./tell.js";
 
 // A decision waits this long for a lock at most, all waits together.
 export const DECISION_BUDGET_MS = 2_000;
@@ -65,15 +65,15 @@ interface Change {
   accountId: string;
   // The refusal for the status found, if any.
   refuses: (status: Living["status"], db: PoolClient) => DecisionAnswer | undefined | Promise<DecisionAnswer | undefined>;
-  write: (db: PoolClient, deliver: Deliver, key: AccountKey) => Promise<void>;
+  write: (db: PoolClient, key: AccountKey) => Promise<void>;
 }
 
 const onAccount = (services: DecisionServices, { accountId, refuses, write }: Change) =>
-  decide(services, async (db, deliver) => {
+  decide(services, async (db) => {
     const found = await lockLiving(db, accountId);
     if (typeof found === "string") return { answer: found };
     const refusal = await refuses(found.status, db);
-    if (!refusal) await write(db, deliver, found.key);
+    if (!refusal) await write(db, found.key);
     return { answer: refusal ?? "done", ...(found.successor !== undefined && { successor: found.successor }) };
   });
 
@@ -84,9 +84,14 @@ async function setStatus(db: PoolClient, key: AccountKey, status: Living["status
     [key.accountId, status, reason, until]);
 }
 
-async function endRequests(services: DecisionServices, db: PoolClient, deliver: Deliver, id: string): Promise<void> {
-  await endRequestsOf(db, deliver, services.delivery, id);
-  await endTalkRequestsOf(db, deliver, services.delivery, id, "withdrawn_staff");
+// No event is sent from here, also not inside the server: the server hears what is said below and sends it (staff/tell.ts),
+// so that a command and the server's own process take one way and nothing is sent twice.
+const SILENT: Deliver = Object.assign(() => undefined, { required: () => undefined });
+
+async function endRequests(services: DecisionServices, db: PoolClient, id: string): Promise<void> {
+  const friend = await endRequestsOf(db, SILENT, services.delivery, id);
+  const talk = await endTalkRequestsOf(db, SILENT, services.delivery, id, "withdrawn_staff");
+  await sayEnded(db, { friend, talk });
 }
 
 // The ends that migration 035 takes. NaN, a time that is over and both infinities are refused.
@@ -101,9 +106,9 @@ export function suspend(services: DecisionServices, staff: string, accountId: st
     accountId,
     // Over is judged by the database's clock, which also judges the suspension later.
     refuses: async (status, db) => status === "banned" ? "banned" : end && end <= await dbNow(db) ? "bad_end" : undefined,
-    write: async (db, deliver, key) => {
+    write: async (db, key) => {
       await setStatus(db, key, "suspended", reason, end);
-      await endRequests(services, db, deliver, key.accountId);
+      await endRequests(services, db, key.accountId);
       await writeStaffLog(db, { staff, action: "suspend", accountId: key.accountId, reason, ...(end && { suspendedUntil: end }) });
     },
   });
@@ -114,9 +119,9 @@ export function ban(services: DecisionServices, staff: string, accountId: string
   return onAccount(services, {
     accountId,
     refuses: (status) => status === "banned" ? "already" : undefined,
-    write: async (db, deliver, key) => {
+    write: async (db, key) => {
       await setStatus(db, key, "banned", reason, null);
-      await endRequests(services, db, deliver, key.accountId);
+      await endRequests(services, db, key.accountId);
       await writeStaffLog(db, { staff, action: "ban", accountId: key.accountId, reason });
     },
   });
@@ -127,7 +132,7 @@ export function lift(services: DecisionServices, staff: string, accountId: strin
   return onAccount(services, {
     accountId,
     refuses: (status) => status === "active" ? "already" : undefined,
-    write: async (db, _deliver, key) => {
+    write: async (db, key) => {
       await setStatus(db, key, "active", null, null);
       await writeStaffLog(db, { staff, action: "lift", accountId: key.accountId });
     },

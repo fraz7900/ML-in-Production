@@ -303,6 +303,8 @@ UPDATE accounts SET status = 'active', suspended_until = NULL, status_reason = N
 ```
  And going back to a server older than this rule while somebody is suspended costs that person the account.
 
+The requests that a suspension or ban ends are told to the others by the running server, which hears their ids from the database. If it is away, or that connection breaks at that moment, the events are lost, as every event may be (events are hints, and apps load anew when they connect); nothing is stored for them.
+
 ## Safety and privacy
 
 Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.

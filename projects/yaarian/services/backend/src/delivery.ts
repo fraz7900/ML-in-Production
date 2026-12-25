@@ -343,14 +343,14 @@ export async function changeWithin<T>(pool: Pool, budget: { ms: number; caps: Bu
 }
 
 export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter,
-  admit: AdmissionScope, v3?: V3Delivery): void {
+  admit: AdmissionScope, v3?: V3Delivery, also?: ConstructorParameters<typeof Revocations>[1]): void {
   const eventProtocol = eventProtocolFor(v3 !== undefined);
   const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
   for (const writer of [pools.foreground, pools.maintenance]) {
     deliveryQueues.set(writer, queue);
     pushPools.set(writer, pools.delivery);
   }
-  const revocations = new Revocations(pools.preAuth);
+  const revocations = new Revocations(pools.preAuth, also);
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Admission(WORKERS);
   const recipientAuthorizations = new Admission(SOCKET_AUTHORIZATION_SLOTS);

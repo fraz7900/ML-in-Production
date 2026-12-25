@@ -1,5 +1,8 @@
 // T-053 K2: staff decisions against a running server, taken by "another process": their own pool and delivery.
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { Pool } from "pg";
@@ -13,6 +16,7 @@ import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { idleMedia } from "../pair-lock-harness.js";
 import { bareText } from "../test-talk-bare.js";
 import { ban, lift, preserve, suspend, type DecisionServices } from "./decide.js";
+import { ENDED_CHANNEL, sayEnded } from "./tell.js";
 
 describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -86,18 +90,99 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     expect(await seen(suspendedView, gone)).toEqual(await seen(blockedView, blocker));
   });
 
-  // The known limit until K2b, which turns exactly this test round: rows end at once, and no event is sent.
-  it("ends the requests from another process without telling anybody yet", async () => {
+  // The frames of `viewer`'s socket that tell of an end, without what differs from one pair to the next.
+  async function listen(viewer: Person, other: Person) {
+    const frames: { at: number; frame: string }[] = [];
+    const socket = await app.injectWS("/v1/events", { headers: { "sec-websocket-protocol": `yaarian.v1, ${viewer.sessionToken}` } });
+    socket.on("message", (data: Buffer) => {
+      const { eventId: _, ...body } = JSON.parse(data.toString()) as { eventId: string; request?: { status: string } };
+      if (body.request?.status === "pending") return;
+      frames.push({ at: Date.now(), frame: JSON.stringify(body).replaceAll(viewer.accountId, "VIEWER")
+        .replaceAll(other.accountId, "OTHER").replace(/(freq|treq)_[\w-]+/g, "$1")
+        .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time") });
+    });
+    return { frames, socket };
+  }
+
+  // As the command will: a process of its own, with nothing shared but the database. `at` is when it had committed.
+  async function byCommand(accountId: string) {
+    const { stdout } = await promisify(execFile)(process.execPath,
+      ["--import", "tsx", "src/staff/decide-command.ts", accountId],
+      { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: { ...process.env, DECIDE_DATABASE_URL: suite.config.DATABASE_URL } });
+    return JSON.parse(stdout) as { answer: string; at: number };
+  }
+
+  it.each(["the viewer asked", "the viewer was asked"])("tells the other from another process as a block does: %s", async (direction) => {
+    const [[blockedView, blocker], [suspendedView, gone]] = [await two(), await two()];
+    for (const [viewer, other] of [[blockedView, blocker], [suspendedView, gone]] as const) {
+      await (direction === "the viewer asked" ? askBoth(viewer, other) : askBoth(other, viewer));
+    }
+    const [blocked, suspended] = [await listen(blockedView, blocker), await listen(suspendedView, gone)];
+    const began = Date.now();
+    expect((await people.block(blocker, blockedView)).statusCode).toBe(204);
+    await expect.poll(() => blocked.frames.length, { timeout: 5_000 }).toBe(2);
+    const { answer, at } = await byCommand(gone.accountId);
+    expect(answer).toBe("done");
+    await expect.poll(() => suspended.frames.length, { timeout: 5_000 }).toBe(2);
+    await new Promise((resolve) => setTimeout(resolve, 300)); // nothing more comes
+    expect(suspended.frames.map((one) => one.frame)).toEqual(blocked.frames.map((one) => one.frame));
+    expect(suspended.frames.map((one) => JSON.parse(one.frame).type)).toEqual(["friend.request.updated", "talk.request.updated"]);
+    const took = [blocked.frames[1]!.at - began, suspended.frames[1]!.at - at];
+    console.info("milliseconds after a block, after a decision", took);
+    expect(took[1]).toBeLessThan(2_000);
+    blocked.socket.terminate();
+    suspended.socket.terminate();
+  });
+
+  // The server's own pool: a decision inside its process takes the same way, so each event goes out once.
+  it("tells each end once, to the other only, and only what is stored", async () => {
     const [gone, other] = await two();
     await askBoth(gone, other);
+    const [still, asked] = await two();
+    await askBoth(still, asked);
+    const { socket } = await listen(other, gone); // the server listens from the first socket on
     const events = vi.spyOn(Delivery.prototype, "event");
     events.mockClear();
-    await ban(services, "s1", gone.accountId, { reason: "spam" });
-    expect(await requests(gone.accountId)).toEqual([["cancelled"], ["withdrawn_staff"]]);
-    // Only ends: the server's own events for the two new requests may still arrive.
-    expect(events.mock.calls.filter(([to, body]) => to.includes(other.accountId) && "request" in body
-      && body.request.status !== "pending")).toEqual([]);
+    const ends = () => events.mock.calls.flatMap(([to, body]) => "request" in body && body.request.status !== "pending"
+      ? [`${body.type} ${to.join()}`] : []).sort();
+    const once = [`friend.request.updated ${other.accountId}`, `talk.request.updated ${other.accountId}`];
+    const inside = { pool: suite.pool, delivery: new Delivery(undefined) };
+    // Its line fails after the ends were said: all of it is rolled back, and nothing is said.
+    await expect(ban(inside, "SECRET", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    await ban(inside, "s1", gone.accountId, { reason: "rules" });
+    await expect.poll(ends).toEqual(once);
+    const [open] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [still.accountId]);
+    for (const message of [`friend:${open.id}`, "friend:freq_nobody", "talk:treq_nobody", "friend:", "account:x", "{}"]) {
+      await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, message]);
+    }
+    // A true message said again, after the others, tells the same once more: by then the others have been read.
+    const [done] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [gone.accountId]);
+    await sql("SELECT pg_notify($1, $2)", [ENDED_CHANNEL, `friend:${done.id}`]);
+    await expect.poll(ends).toEqual([once[0], ...once]);
+    expect(await requests(still.accountId)).toEqual([["pending"], ["pending"]]);
     events.mockRestore();
+    socket.terminate();
+  });
+
+  it("says more ids than one message takes in several, and nothing when rolled back", async () => {
+    const ids = Array.from({ length: 250 }, () => newOpaqueId("freq"));
+    const [hearer, sayer] = [await suite.pool.connect(), await suite.pool.connect()];
+    const heard: string[] = [];
+    hearer.on("notification", (notice) => heard.push(notice.payload!));
+    try {
+      await hearer.query(`LISTEN ${ENDED_CHANNEL}`);
+      for (const end of ["ROLLBACK", "COMMIT"]) {
+        await sayer.query("BEGIN");
+        await sayEnded(sayer, { friend: ids, talk: [] });
+        await sayer.query(end);
+      }
+      await expect.poll(() => heard.length).toBe(3);
+      expect(heard.flatMap((message) => message.slice("friend:".length).split(","))).toEqual(ids);
+    } finally {
+      await hearer.query("UNLISTEN *");
+      hearer.release();
+      sayer.release();
+    }
   });
 
   it("stores status, end, reason and line together, keeps the sign-in, and brings nothing back", async () => {

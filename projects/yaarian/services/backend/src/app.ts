@@ -19,6 +19,7 @@ import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } 
 import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
+import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
@@ -221,7 +222,9 @@ export function buildApp(options: Options = {}) {
     closeRequested = true;
     mustEndClosed = mustEnd?.close();
   });
-  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
+  // What a staff command ended is read and told on the maintenance pool: it costs no request.
+  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
+    { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery) });
   registerAuth(app, services);
   registerAccountStatus(app, services);
   registerProfiles(app, services);
