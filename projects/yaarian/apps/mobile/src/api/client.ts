@@ -61,6 +61,10 @@ export interface ApiClientOptions {
   onSuspended?: (token: string) => void;
   /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
   onTooOld?: () => void;
+  /** Asked before every request: once it says no, nothing is sent and the request fails as unreachable (F-T-053-351). */
+  live?: () => boolean;
+  /** Shared by the clients of one session, so that a listener hears a late success whichever of them sent. */
+  lateSuccess?: Set<LateListener>;
 }
 
 type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
@@ -203,10 +207,11 @@ async function rejectedRequest(response: Response, token: string, handlers: Unau
 export class ApiClient {
   private readonly options: ApiClientOptions;
   /** Told when a block or a report that was given up on has been accepted after all. */
-  readonly lateSuccess = new Set<LateListener>();
+  readonly lateSuccess: Set<LateListener>;
 
   constructor(options: ApiClientOptions) {
     this.options = options;
+    this.lateSuccess = options.lateSuccess ?? new Set();
   }
 
   /**
@@ -214,11 +219,12 @@ export class ApiClient {
    * if the app signs in as someone else before it finishes, so it can never read or write the new account.
    * A handler given here replaces the root client's: the session scope hears our 401 before the reply reaches its resources.
    */
-  forSession(token: string, handlers: UnauthorizedHandlers = {}): ApiClient {
-    return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
+  forSession(token: string, handlers: UnauthorizedHandlers = {}, bounds: Pick<ApiClientOptions, "live" | "lateSuccess"> = {}): ApiClient {
+    return new ApiClient({ ...this.options, getToken: () => token, ...handlers, ...bounds });
   }
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
+    if (this.options.live?.() === false) throw new ApiError("network", 0);
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";

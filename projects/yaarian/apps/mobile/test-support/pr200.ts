@@ -71,6 +71,7 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
     api,
     schedule: clock.schedule,
     monotonicNow: () => clock.monotonicMs,
+    chance: () => 0, // the waits are exact here; their spread has its own tests (F-T-048-442)
   });
   controller = auth;
   return { clock, storage, store, sent, client, owner, auth, registrations: () => registrations, renewals: () => sent.filter((r) => r.url.endsWith("/v1/session/renew")).length, deletes: () => sent.filter((r) => r.method === "DELETE").length };

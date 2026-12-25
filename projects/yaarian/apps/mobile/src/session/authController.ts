@@ -1,6 +1,7 @@
 import type { AccountDeleted, AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
 import { ApiError, ExistingAccountError } from "../api/errors";
+import { chance } from "../chance";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
 import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
@@ -74,6 +75,8 @@ export interface AuthControllerOptions {
   schedule?: (run: () => void, delayMs: number) => () => void;
   /** Elapsed time clock (ms) for the hourly renewal limit; defaults to `performance.now()`. */
   monotonicNow?: () => number;
+  /** Source of chance in [0, 1) for the waiting times. */
+  chance?: () => number;
 }
 
 const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.resolve() };
@@ -88,6 +91,8 @@ const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
 const RENEW_RETRY_MS = 15 * 1000;
 /** When the app checks again by itself: a second after the retry wait, so a timer that fires early is not held back. */
 const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
+/** Up to this much is added by chance, so that phones that lost the server together do not ask together (F-T-048-442). */
+const RENEW_SPREAD_MS = 14_000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
@@ -172,6 +177,11 @@ export class AuthController {
   private returnedDuringAttempt = false;
   /** Whether the latest renewal gets an answer from our server: a new expiry or our 401. */
   private renewalAnswered: Promise<boolean> = Promise.resolve(true);
+  /** How many renewals have been sent; tells whether one went out after a given moment (F-T-048-441). */
+  private renewalsSent = 0;
+  /** A success of this renewal, or of a later one, also asks how the account stands (F-T-053-352). Null: of none. */
+  private statusAfter: number | null = null;
+  private readonly chance: () => number;
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
@@ -194,6 +204,7 @@ export class AuthController {
     this.sessionApi = options.api;
     this.schedule = options.schedule ?? defaultSchedule;
     this.monotonicNow = options.monotonicNow ?? (() => performance.now());
+    this.chance = options.chance ?? chance;
   }
 
   getView = (): AuthView => this.view;
@@ -346,13 +357,19 @@ export class AuthController {
 
   /**
    * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
-   * on the server (D-351). Asks our server now, also within the hour of the last success; a renewal that is out
-   * already is the question. False: our server gave no answer, so it is worth asking again.
+   * on the server (D-351). Asks our server now, also within the hour of the last success. A renewal that is out already
+   * was sent before these failures and does not count: one more follows it, never two at once (F-T-048-441). False: our
+   * server gave no answer, so it is worth asking again.
    */
   renewNow(token: string): Promise<boolean> {
     if (this.token() !== token) return Promise.resolve(true);
-    // Not while one is out: its success must still find its own attempt to hold for the hour.
-    if (this.renewAttempt === null) this.lastRenewAttempt = null;
+    if (this.renewAttempt !== null) {
+      const sent = this.renewalsSent;
+      // Not while one is out: its success must still find its own attempt to hold for the hour.
+      return this.renewalAnswered.then(() => (this.renewalsSent === sent ? this.renewNow(token) : this.renewalAnswered));
+    }
+    this.lastRenewAttempt = null;
+    this.statusAfter = this.renewalsSent + 1;
     void this.maybeRenew(true);
     return this.renewalAnswered;
   }
@@ -381,6 +398,7 @@ export class AuthController {
   private resetRenewal(): void {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
+    this.statusAfter = null;
   }
 
   /**
@@ -391,7 +409,7 @@ export class AuthController {
   private checkAgainLater(): void {
     if (this.lastRenewAttempt?.waitMs !== RENEW_RETRY_MS || this.view.state.kind !== "signedIn") return;
     if (!this.needsRenewal(this.view.state.session.expiresAt, this.now().getTime())) return;
-    this.cancelCheck = this.schedule(() => void this.maybeRenew(false), RENEW_CHECK_MS);
+    this.cancelCheck = this.schedule(() => void this.maybeRenew(false), RENEW_CHECK_MS + Math.floor(this.chance() * RENEW_SPREAD_MS));
   }
 
   /** This attempt succeeded: it blocks for the hour, unless a newer session has replaced it. */
@@ -420,6 +438,7 @@ export class AuthController {
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     const era = this.eraOfLife();
+    const number = (this.renewalsSent += 1);
     let answered = false;
     let tell!: (value: boolean) => void;
     this.renewalAnswered = new Promise((resolve) => (tell = resolve));
@@ -434,7 +453,9 @@ export class AuthController {
       const { expiresAt } = result;
       this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
-      if (this.view.barred !== null) void this.checkAccount();
+      const wanted = this.statusAfter !== null && number >= this.statusAfter;
+      if (wanted) this.statusAfter = null;
+      if (wanted || this.view.barred !== null) void this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)

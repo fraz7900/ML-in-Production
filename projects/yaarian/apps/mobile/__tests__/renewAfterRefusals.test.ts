@@ -16,7 +16,7 @@ jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: j
 const KEY = "yaarian.session";
 const FRESH = () => ({ expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() });
 
-async function signedIn(random?: () => number, endsInMs?: number) {
+async function signedIn(chance?: () => number, endsInMs?: number) {
   const expiry = endsInMs === undefined ? FRESH() : { expiresAt: new Date(Date.now() + endsInMs).toISOString() };
   const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), ...expiry }) });
   const replies: ReturnType<typeof deferred<{ expiresAt: string }>>[] = [];
@@ -37,7 +37,7 @@ async function signedIn(random?: () => number, endsInMs?: number) {
       timers.push({ delayMs, run });
       return () => undefined;
     },
-    ...(random === undefined ? {} : { random }),
+    ...(chance === undefined ? {} : { chance }),
   });
   await auth.load();
   await flush();
@@ -96,7 +96,7 @@ describe("352: a renewal that the refused connections asked for also asks how th
 });
 
 describe("442: phones that lost the server together do not ask again together", () => {
-  const socketDelays = (random: () => number) => {
+  const socketDelays = (chance: () => number) => {
     jest.useFakeTimers();
     const sockets: { onclose: (() => void) | null }[] = [];
     const createSocket = (() => {
@@ -104,7 +104,7 @@ describe("442: phones that lost the server together do not ask again together", 
       sockets.push(made);
       return made;
     }) as unknown as SocketFactory;
-    const stop = connectEvents({ url: "wss://x.test/v1/events", token: TOKEN, onEvent: jest.fn(), onStatus: jest.fn(), createSocket, random });
+    const stop = connectEvents({ url: "wss://x.test/v1/events", token: TOKEN, onEvent: jest.fn(), onStatus: jest.fn(), createSocket, chance });
     const delays = [0, 1, 2, 3, 4, 5, 6].map(() => {
       const before = sockets.length;
       sockets.at(-1)!.onclose!();
