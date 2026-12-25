@@ -36,8 +36,9 @@ describe("discovery surface", () => {
 
   it("keeps those words out of every product source file", () => {
     const forbidden = /random|roulette|shuffle|next ?person|talk now/i;
-    // Allowed: the entropy helper that mints the install id (a UUID, not a product surface).
-    const allowlist = ["installId.ts"];
+    // Allowed: the entropy helper that mints the install id (a UUID, not a product surface), and the chance that
+    // spreads waiting times between phones (F-T-048-442; nothing a person sees or chooses depends on it).
+    const allowlist = ["installId.ts", "src/chance.ts"];
     const files = sourceFiles(join(__dirname, "../src")).concat(join(__dirname, "../App.tsx"));
     const offenders = files.filter(
       (file) => !allowlist.some((name) => file.endsWith(name)) && forbidden.test(readFileSync(file, "utf8")),

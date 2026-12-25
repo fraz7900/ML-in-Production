@@ -1,5 +1,6 @@
 import { SessionToken } from "@yaarian/shared";
 
+import { chance } from "../chance";
 import { parseServerFrame, parseServerFrameV2, type ParsedFrame } from "./serverEvents";
 import type { ServerEvent, ServerEventV2 } from "@yaarian/shared";
 
@@ -22,6 +23,8 @@ export interface EventSocketOptions<E = ServerEvent> {
   onEvent: (event: E) => void;
   onStatus: (status: SocketStatus) => void;
   createSocket?: SocketFactory;
+  /** Source of chance in [0, 1) for the waits between connections. */
+  chance?: () => number;
 }
 
 /** T-009 API alignment: the client offers `[subprotocol, sessionToken]` and the server selects the first. */
@@ -31,6 +34,8 @@ export const EVENTS_SUBPROTOCOL_V2 = "yaarian.v2";
 
 const INITIAL_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 30_000;
+/** Up to this share of a wait is taken off by chance, so that phones do not all reconnect at once (F-T-048-442). */
+const BACKOFF_SPREAD_SHARE = 0.5;
 
 /**
  * Authenticated event stream (`GET /v1/events`). The session token travels in the
@@ -81,7 +86,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
     current.onclose = () => {
       if (stopped) return;
       options.onStatus("closed");
-      timer = setTimeout(open, backoff);
+      timer = setTimeout(open, backoff - Math.floor((options.chance ?? chance)() * backoff * BACKOFF_SPREAD_SHARE));
       backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
     };
     current.onerror = () => current.close();

@@ -472,30 +472,31 @@ describe("D-351: an event connection that fails three times asks for one renewal
     await expect(t.show().props.onRefused!()).resolves.toBe(answered);
   });
 
-  it("while a renewal is out it starts no second one, tells that one's end, and keeps the hour after its success", async () => {
+  it("while a renewal is out one more follows it, never two at once, and a success keeps the hour", async () => {
     const t = await phone();
     const reply = deferred<Response>();
     t.server.renewal = () => reply.promise;
     const first = t.show().props.onRefused!();
     const second = t.show().props.onRefused!();
+    expect(t.count(RENEW)).toBe(2);
     reply.resolve(new Response(null, { status: 503 }));
     await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
-    expect(t.count(RENEW)).toBe(2);
+    expect(t.count(RENEW)).toBe(3); // the second call's own, sent after the first had ended (F-T-048-441)
 
     const late = deferred<Response>();
     t.server.renewal = () => late.promise;
     const third = t.show().props.onRefused!();
-    void t.show().props.onRefused!();
     late.resolve(jsonResponse({ expiresAt: new Date(Date.now() + 5 * DAY).toISOString() }));
     await expect(third).resolves.toBe(true);
     await flush();
     t.auth.onForeground(); // due, but the hour applies after a success
     await flush();
-    expect(t.count(RENEW)).toBe(3);
+    expect(t.count(RENEW)).toBe(4);
   });
 
   it("renews also within the hour, and our 401 ends the sign-in", async () => {
     const t = await phone();
+    t.server.lifted = true; // an account in good standing: the check also asks for the status (F-T-053-352)
     expect(t.count(RENEW)).toBe(1); // the start's
     t.show().props.onRefused!();
     await flush();
