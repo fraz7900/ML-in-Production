@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "cf308ab58385f0bf4cd8980aefffdcba3496bdd3",
+  "base": "afc2f27956675ccf0d5427eab6647bd3beb87dd9",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6cc0cd70-ad5d-4255-b005-f915816d9621"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:09:37.732023+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P10a (the microphone is asked for first), round 1, afc2f279..cf308ab5, read and run at 1cb09e69. 0 BLOCKER, 0 MAJOR, 3 MINOR (F-T-041-2561, 2562, 2563), rated as if the switches were on. Run at 1cb09e69: tests of practice/**, callRuntime, the card, the profile, surface, callUi and liveKitMedia (35 suites, 596 tests, pass); typecheck and lint of apps/mobile clean. Own probes: mic.test.ts, 7 cases, 5 green and 2 red (both 2561). Own faults: microphone 11 (1 missed), card 15 (3 missed), ask 11 (1 missed). Random orders of both sides, the call controller, rings, sleep, lost replies and the phone's question: 9700 (3 x 1500, 700, 3 x 1500); in none did an ask or a yes go out without permission, over 60 s after the tap, for another or a changed card, under a call, after the profile was left or after sign-out began. No switch is changed, liveKitMedia.ts is untouched, the new sentence names nobody. Size: 428 changed lines (370+/58-), over the 400 of PROJECT.md; the slice's text says so. Not verified: no phone and no real permission dialog (the order on Android was read in the React Native source, no path for iOS was looked for), no real layout at large type (2562 is worked out by hand), no screen reader, no real server, no full app run, scripts/check.sh not run. The card is not mounted in the app at this head.",
+    "findings": [
+      {
+        "id": "F-T-041-2561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/microphone.ts",
+        "line": 19,
+        "title": "If the phone never answers one microphone question, every later Ask and Yes of the session waits 60 s in silence and sends nothing",
+        "evidence": "[missing context] The shared question stays the one that is out after the 60 s limit has passed. If its answer never comes, every later tap joins the same dead question, waits 60 s and is refused, even after the person has allowed the microphone in the settings. Measured: three taps, 180 s, nothing sent; the Yes on the next card does nothing either. A way to it was read in the React Native source for Android: if the activity is recreated under the dialog, the new one has no listener and the promise never settles. That is rare, and a restart of the app clears it, so MINOR. Nothing wrong is ever sent. Repair tried in a copy: forget the outstanding question when the limit passes, and let its `finally` clear only its own. Both red cases turn green; one branch test breaks, the one in practiceMicrophone.test.ts that writes the present behaviour down. Best done before the switch is turned on.",
+        "test": "data/t041-s7-p10a-opus-r1/mic.test.ts, the two OPEN cases; faults.mjs, group repair, f-forget-after-limit",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx",
+        "line": 91,
+        "title": "The new microphone sentence lies outside the scrolling part of the card",
+        "evidence": "[ordinary mistake] The plan (section 4) lets the text of the card scroll, with the card at most 60 % of the screen. The new sentence stands in the fixed part under the answers, so at large type it takes the room of the person's name and the request, and cannot itself be scrolled. Worked out by hand, not measured on a phone: at Android's largest type (2x) about 12 to 45 px remain for who asks; at the largest type of iOS (3.1x) the fixed part needs about 550 px of 400 and the sentence runs out of the card. Repair: put it in the scrolling part. To be looked at on a phone with the other large-type checks.",
+        "test": "none; read in the code and worked out by hand",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceMicrophone.test.ts",
+        "line": 1,
+        "title": "Five promises of the slice are held by no test",
+        "evidence": "[ordinary mistake] Tests only; the code is right in all five. These faults leave the tests of the branch green: (a) s-two-questions: the asking side and the asked side each have their own question instead of sharing one; (b) c-listeners-not-told: a repeated refusal does not tell the listeners, so the sentence is not said again (the test draws by hand); (c) c-said-once: the sentence is not said again when an earlier refused card comes back; (d) c-text-above-answers: the place of the sentence below the answers; (e) p-no-key-is-sent: an ask that the session does not take no longer keeps the choices.",
+        "test": "data/t041-s7-p10a-opus-r1/faults.mjs, groups mic, card and ask",
+        "decision": null
+      }
+    ]
+  }
+}

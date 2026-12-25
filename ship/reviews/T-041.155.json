@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "1cb09e69cf089a89dacd18b59c5151b7c6cad735",
+  "base": "cf308ab58385f0bf4cd8980aefffdcba3496bdd3",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6cc0cd70-ad5d-4255-b005-f915816d9621"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:09:37.910673+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P5a3 (no dead card), round 2, delta review of cf308ab5..1cb09e69. 0 BLOCKER, 0 MAJOR, 2 MINOR (F-T-041-2575 pre-existing, 2576 tests only). Old points 2491, 2501, 2502 and 2503: fixed. Run at 1cb09e69: tests of practice/**, callRuntime, the card, the profile, surface, callUi and liveKitMedia (35 suites, 596 tests, pass); typecheck and lint of apps/mobile clean; round 1's probes all green. Own probes: uncover.test.ts, 12 ways in which a card is uncovered plus 3 more cases, green, and one red (2575). Own faults: machine 12 (2 missed, see 2576), the seven old ones all noticed. Random orders with fresh seeds, texts that stay open long and sleep: 9700, of which 5200 (seeds from 300001, 500001, 600001, 700001) with the check for a card past its length drawn on an old word: 0 such cards, and no living request hidden over 13 s on a good network. Four orders drew a card that the server had closed over 12 s before: seed 200119 was traced and is 2575; seeds 500214, 601231 and 700658 were NOT traced, because dcg blocked the replay (core.filesystem:redirect-truncate-dynamic-path, code 541161, a variable in my redirect) and that step was stopped as briefed. For those three only this is known: the check for an old word did not fire, so the card was at most 61 s after it was first heard of, or the word was at most 1 s old. That excludes 2501, and fits 2575 or a last word that was lost, but is an inference. Test-first order kept (e0668074), no test weakened. Size: 294 changed lines (286+/8-), over the brief's 220; the slice's text says so. Not verified: no phone, no real sleep of a phone, no real server, no full app run, scripts/check.sh not run. The card is not mounted in the app at this head.",
+    "findings": [
+      {
+        "id": "F-T-041-2501",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 218,
+        "title": "A card whose time ran out behind a text or behind \"Connecting\" is shown dead, without a read",
+        "evidence": "[ordinary mistake] Fixed for every way of uncovering that was tried: cancel and block while sending or joining, connected, a join that fails in silence or with a text that is then closed, not found and Close, the front changed under the text, the app back in front under the text, a ring under the text, and Close under a ring. Each reads before it draws; a living request is then drawn, a closed one is gone, and after a failed read a 10 s timer and any later list bring it back. 5200 random orders with 0 cards past their length drawn on an old word; with the old rule put back the same check fires.",
+        "test": "data/t041-s7-p10a-opus-r1/uncover.test.ts; random2.test.ts; faults.mjs, group driver",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceAnswerReads.test.ts",
+        "line": 87,
+        "title": "Four promises are not held by a test",
+        "evidence": "[ordinary mistake] The four old faults were built again from the text of the finding and put into the code; the tests of the branch now notice all four.",
+        "test": "data/t041-s7-p10a-opus-r1/faults.mjs, group old",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2503",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 268,
+        "title": "After the phone was asleep, an old card stands there until the list has answered",
+        "evidence": "[missing context] On return to the front a shown card whose length is over is hidden at once and read. An older read that is still out leads to one more read, never to two at once; repeated returns without a network leave at most one read out, and a list brings a living card back. In the random orders with sleep no old card stood on return; with the old code the check fires.",
+        "test": "data/t041-s7-p10a-opus-r1/uncover.test.ts; random2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceCard.test.ts",
+        "line": 151,
+        "title": "Three faults in the new code stay green (P9c)",
+        "evidence": "[ordinary mistake] The three old faults (the line for more requests may wrap; the 30 s of an End counted from the last End; the second round at sign-out without the age of the call) were built again from the text of the finding; the tests of the branch now notice all three.",
+        "test": "data/t041-s7-p10a-opus-r1/faults.mjs, group old",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2575",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 218,
+        "title": "After a yes that the server took but that led to no call, another request that it closed can be drawn with both answers until its length is over",
+        "evidence": "[missing context] When the server takes my yes to A it closes all my other requests. If the event about B is lost and the call with A does not come about, B is drawn on its last word, because its length is not over and the new rule looks only at the length. Measured: 50 s until the first read. A yes to it gives \"This request is no longer open.\", so nothing wrong starts. It was so before this slice, and the slice's text names the limit (a card that the app counts as still alive is drawn on the last word). A possible repair: once the yes was accepted, mark all other requests to be read first, as is done after a call. Random seed 200119 is this case. Seeds 500214, 601231 and 700658 also drew a closed card and may be the same family; they were not traced.",
+        "test": "data/t041-s7-p10a-opus-r1/uncover.test.ts, the OPEN case; random2.test.ts, seed 200119",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2576",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/answerMachine.ts",
+        "line": 272,
+        "title": "No test notices when the return to the front no longer reads the list while the shown card is past its length",
+        "evidence": "[ordinary mistake] Tests only; the code is right. The fault m-front-no-list (read only the card and not the list in that case) leaves the tests of the branch green; other requests that came during sleep would then not be found. The fault m-409-exception-stays is not noticed either, but probably changes nothing: a yes clears `inCall` and a ring makes every card stale.",
+        "test": "data/t041-s7-p10a-opus-r1/faults.mjs, group machine",
+        "decision": null
+      }
+    ]
+  }
+}
