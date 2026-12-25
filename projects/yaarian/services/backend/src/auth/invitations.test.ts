@@ -371,10 +371,11 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
   it("answers 503 when the pool has no connection to give", async () => {
     const full = new pg.Pool({ connectionString: db.config.DATABASE_URL, max: 1, connectionTimeoutMillis: 100 });
     const busy = buildApp({ config: db.config, pool: full, redisPrefix: db.redisPrefix, log: () => undefined });
+    const signedIn = (await register(randomUUID(), await code())).json<{ sessionToken: string }>().sessionToken;
     const held = await full.connect();
     try {
       for (const reply of [await register(randomUUID(), undefined, handle(), busy),
-        await busy.inject({ method: "GET", url: "/v1/me/profile", headers: { authorization: `Bearer ${"a".repeat(43)}` } })]) {
+        await busy.inject({ method: "GET", url: "/v1/me/profile", headers: { authorization: `Bearer ${signedIn}` } })]) {
         expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
       }
     } finally {

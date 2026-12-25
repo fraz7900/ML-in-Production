@@ -16,8 +16,10 @@ const hashOf = (code: string) => createHash("sha256").update(code).digest("hex")
 export async function createInvitation(db: Db, validForSeconds: number): Promise<InvitationCode> {
   if (!Number.isFinite(validForSeconds) || validForSeconds <= 0) throw new Error("invalid invitation lifetime");
   const code = [...randomBytes(LENGTH)].map((byte) => ALPHABET[byte % ALPHABET.length]).join("");
-  await db.query("INSERT INTO invitations (code_hash, expires_at) VALUES ($1, now() + make_interval(secs => $2))",
-    [hashOf(code), validForSeconds]);
+  // One reading of the clock, at this statement: now() would be the start of a transaction that may be long (F-T-051-228).
+  await db.query(`INSERT INTO invitations (code_hash, created_at, expires_at)
+    SELECT $1, made, made + make_interval(secs => $2) FROM (SELECT clock_timestamp() AS made) AS clock`,
+  [hashOf(code), validForSeconds]);
   return InvitationCode.parse(code);
 }
 

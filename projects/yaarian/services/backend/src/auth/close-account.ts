@@ -40,7 +40,7 @@ export interface Closing {
   // Which row is closed. The first: only an active one whose profile_set is still what the caller judged; a value that
   // is missing matches none. "suspension-over": only one still suspended whose end has passed, by the database's clock.
   onlyIf: { activeWithProfileSet: boolean } | "not-closed" | "suspension-over";
-  // Runs after the row is closed, with its line, and before anything is ended. What it throws goes up unchanged.
+  // Runs after the row is closed, with its line, and before anything is ended. What it throws goes up and never commits.
   between: ((lineId: string) => Promise<void>) | "nothing";
   // A live call whose row another holds: left to the must-end loop and the ring sweep, or waited for. "wait" gives 503
   // after CALL_WAIT_MS. Under a lock budget it is refused on entry: budget.ts sets its own limits before every statement.
@@ -63,7 +63,7 @@ export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
   const { accountId } = await signOut(tx.db, key, heldCall);
   const closed = await closeRow(tx.db, key, onlyIf);
   if (!closed) return undefined;
-  if (between !== "nothing") await between(closed.lineId);
+  if (between !== "nothing") await uncommitted(between(closed.lineId));
   await endOpen(tx, accountId, heldCall);
   return closed;
 }
@@ -72,8 +72,18 @@ export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
 export async function endForBarred(tx: ClosingTransaction, key: AccountKey,
   { between, heldCall }: { between: () => Promise<void>; heldCall: Closing["heldCall"] }): Promise<void> {
   const { accountId } = await signOut(tx.db, key, heldCall);
-  await between();
+  await uncommitted(between());
   await endOpen(tx, accountId, heldCall);
+}
+
+// An error marked to commit would store a closing that has done only half: it goes up unmarked (F-T-052-211).
+async function uncommitted(between: Promise<void>): Promise<void> {
+  try {
+    await between;
+  } catch (error) {
+    if (error instanceof HttpError && error.commit) throw new HttpError(error.status, error.code, false, error.logCode);
+    throw error;
+  }
 }
 
 // What the compiler cannot say: a real key, this transaction's, and the transaction not yet ended.

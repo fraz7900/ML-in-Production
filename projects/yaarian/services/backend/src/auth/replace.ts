@@ -90,8 +90,9 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
     claimed = await claimInvitation(db, input.invitation);
     if (!claimed) {
       // The same registration, sent twice at once: the other one has used the code, and the phone has its account now.
-      found = await findByPhone(db, input.installHash);
-      if (!found) throw new HttpError(403, "invitation_required");
+      // Begin again then: the refused claim may have deleted an expired code, which must never commit (F-T-051-226).
+      if (!(await findByPhone(db, input.installHash))) throw new HttpError(403, "invitation_required");
+      throw new Restart();
     }
   }
   if (!found) {

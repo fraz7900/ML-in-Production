@@ -647,11 +647,20 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     }
   }
   out.push(...keyCastViolations(sources));
+  // F-T-052-226: who says that a transaction is running decides what an account key proves.
+  for (const [file, source] of sources) {
+    if (file !== "db.ts" && file !== "budget.ts" && !file.endsWith(".test.ts") && /\bwhileRunning\b/.test(stripComments(source))) {
+      out.push({ rule: "T-052 the mark of a running transaction outside db.ts and budget.ts", file, line: 0, text: file });
+    }
+  }
   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
   for (const [file, source] of sources) {
     const code = stripComments(source);
     // Any text that names the table counts, however a statement writes it (F-T-051-83); the path of an import does not.
-    const touched = sqlStatements(code).some(({ text }) => /\binvitations\b/i.test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
+    // An escaped line break or tab would join the word before it to the name (F-T-051-227).
+    const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
+    const touched = sqlStatements(code, unescaped)
+      .some(({ text }) => /\binvitations\b/i.test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
     if (file !== "auth/invitations.ts" && (touched || (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)))) {
       out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
     }

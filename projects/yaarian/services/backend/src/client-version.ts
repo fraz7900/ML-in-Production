@@ -1,7 +1,7 @@
 // T-051 H12a: an app that is too old (`access.ts`, second half). The answer is given before the sign-in, the database and
 // the rate limits, and the version is compared and then forgotten.
 import { CLIENT_VERSION_HEADER, ClientVersion } from "@yaarian/shared";
-import type { FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { HttpError } from "./http.js";
 
@@ -61,12 +61,28 @@ export function isTooOld(said: string | string[] | undefined, lowest: ClientVers
   return first !== -1 && parts[first]! < least[first]!;
 }
 
+function refusable(request: FastifyRequest): boolean {
+  const route = request.routeOptions.url;
+  if (request.is404 || route === undefined || !VERSIONED.test(route)) return false;
+  return !OPEN_TO_OLD_APPS.has(`${request.method} ${route}`);
+}
+
+/**
+ * The `onSend` hook. The answer of such a route depends on the version that was said, so no cache on the way keeps it,
+ * with a minimum set or not: an answer kept from before would outlive a new one (F-T-051-237).
+ */
+export async function markVersionDependent(request: FastifyRequest, reply: FastifyReply, payload: unknown): Promise<unknown> {
+  if (!refusable(request)) return payload;
+  const vary = reply.getHeader("vary");
+  reply.header("vary", vary ? `${String(vary)}, ${CLIENT_VERSION_HEADER}` : CLIENT_VERSION_HEADER);
+  if (!reply.getHeader("cache-control")) reply.header("cache-control", "no-store");
+  return payload;
+}
+
 /** The `onRequest` hook. A path that the server does not have stays 404. */
 export function refuseOldApps(lowest: ClientVersion) {
   return async (request: FastifyRequest): Promise<void> => {
-    const route = request.routeOptions.url;
-    if (request.is404 || route === undefined || !VERSIONED.test(route)) return;
-    if (OPEN_TO_OLD_APPS.has(`${request.method} ${route}`)) return;
+    if (!refusable(request)) return;
     if (isTooOld(request.headers[CLIENT_VERSION_HEADER.toLowerCase()], lowest)) throw new HttpError(403, "client_too_old");
   };
 }

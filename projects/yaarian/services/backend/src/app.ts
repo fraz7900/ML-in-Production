@@ -14,7 +14,7 @@ import { registerAuth } from "./auth/routes.js";
 import { startMustEnd } from "./calls/must-end.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
-import { refuseOldApps } from "./client-version.js";
+import { markVersionDependent, refuseOldApps } from "./client-version.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
@@ -72,9 +72,13 @@ const WEBHOOK_HOST = "127.0.0.1";
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
 
+// What pg and pg-pool say when no connection was to be had in time. Nothing has begun then: too busy, not a fault.
+const NO_CONNECTION = new Set(["timeout exceeded when trying to connect", "Connection terminated due to connection timeout"]);
+
 function safeStatusCode(error: unknown): number {
   try {
     if (typeof error !== "object" || error === null) return 500;
+    if (error instanceof Error && NO_CONNECTION.has(error.message)) return 503;
     const value: unknown = (error as { statusCode?: unknown }).statusCode;
     return typeof value === "number" && Number.isInteger(value) && value >= 400 && value < 500 ? value : 500;
   } catch {
@@ -218,6 +222,7 @@ export function buildApp(options: Options = {}) {
   app.addHook("onRequest", async (request) => { markIngress(request); });
   // Before every route's own work, so that a refused app reads nothing and uses no limit (T-051 H12a).
   if (config.MIN_CLIENT_VERSION !== undefined) app.addHook("onRequest", refuseOldApps(config.MIN_CLIENT_VERSION));
+  app.addHook("onSend", markVersionDependent);
   app.addHook("onResponse", async (request, reply) => {
     const route = request.is404 ? "unknown" : request.routeOptions.url ?? "unknown";
     if (route === "/health" || route === "/healthz" || route === "/readyz") return;
