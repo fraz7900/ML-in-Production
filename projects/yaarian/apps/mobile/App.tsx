@@ -100,7 +100,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
         busy={view.busy}
         error={view.error}
         tooOld={updateState !== "none"}
-        onSubmit={(form, closeAccount) => auth.register(form, closeAccount)}
+        invited={view.invited}
+        onSubmit={(form, closeAccount, invitation) => auth.register(form, closeAccount, invitation)}
       />
     );
   }

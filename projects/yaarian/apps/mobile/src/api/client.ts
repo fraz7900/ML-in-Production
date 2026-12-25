@@ -18,6 +18,8 @@ import {
   FriendRequest,
   FriendRequestAction,
   FriendRequestCreate,
+  INVITATION_HEADER,
+  InvitationCode,
   RegisterRequest,
   RegisterResponse,
   RenewSessionResponse,
@@ -287,8 +289,15 @@ export class ApiClient {
     return await this.request(spec);
   }
 
-  /** `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it. */
-  async register(input: unknown, closeAccount?: ExistingAccountValue): Promise<RegisterResponse> {
+  /**
+   * `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it.
+   * `invitation`: the code of an invitation, in its one form (T-051 H11).
+   */
+  async register(input: unknown, closeAccount?: ExistingAccountValue, invitation?: InvitationCode): Promise<RegisterResponse> {
+    const headers = {
+      ...(closeAccount === undefined ? {} : { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) }),
+      ...(invitation === undefined ? {} : { [INVITATION_HEADER]: InvitationCode.parse(invitation) }),
+    };
     return await this.request({
       method: "POST",
       path: PATHS.accounts,
@@ -296,7 +305,7 @@ export class ApiClient {
       response: RegisterResponse,
       authenticated: false,
       exposeExistingAccount: true,
-      ...(closeAccount === undefined ? {} : { headers: { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) } }),
+      headers,
     });
   }
 

@@ -1,6 +1,6 @@
 /** T-051 H11: where the server asks for an invitation code, the app asks the person for it. */
 import * as React from "react";
-import { AccessibilityInfo, Platform, Switch } from "react-native";
+import { Switch } from "react-native";
 
 import { AppRoot } from "../App";
 import { ApiClient } from "../src/api/client";
@@ -46,12 +46,10 @@ function elements(node: unknown): { type: unknown; props: Props }[] {
   return [{ type: node.type, props }, ...elements(props.children)];
 }
 
-let said: jest.SpyInstance;
-beforeEach(() => {
-  jest.replaceProperty(Platform, "OS", "ios");
-  said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
-  said.mockClear();
-});
+/** What the screen hands to `useSpoken` at each drawing; the hook itself is tested with the screens that use it. */
+const mockSaid: (string | null)[] = [];
+jest.mock("../src/ui/useSpoken", () => ({ useSpoken: (text: string | null) => void mockSaid.push(text) }));
+beforeEach(() => mockSaid.splice(0));
 afterEach(() => jest.restoreAllMocks());
 
 /** The signed-out app with its registration screen, filled in. `replies` answer the registrations in turn. */
@@ -107,7 +105,7 @@ describe("the first try", () => {
     expect(t.codeField()).toMatchObject({ value: "" });
     expect(t.texts()).toContain(words.INVITATION_TEXT);
     expect(t.texts()).not.toContain(words.CODE_REFUSED_TEXT);
-    expect(said.mock.calls.map(([text]) => text)).toContain(words.INVITATION_TEXT);
+    expect(mockSaid).toContain(words.INVITATION_TEXT);
     expect(t.field("Choose a handle")!.value).toBe("chai_lover");
     expect(t.button().disabled).toBe(false);
   });
@@ -143,7 +141,7 @@ describe("the field", () => {
     await t.proceed();
     expect(t.sent).toHaveLength(1);
     expect(t.texts()).toContain(words.CODE_UNREADABLE_TEXT);
-    expect(said.mock.calls.map(([text]) => text)).toContain(words.CODE_UNREADABLE_TEXT);
+    expect(mockSaid).toContain(words.CODE_UNREADABLE_TEXT);
     expect(t.codeField()!.value).toBe(typed);
     t.type(`${typed}1`);
     expect(t.texts()).not.toContain(words.CODE_UNREADABLE_TEXT);
@@ -163,7 +161,7 @@ describe("the field", () => {
     t.type(TYPED);
     await t.proceed();
     expect(t.texts()).toContain(words.CODE_REFUSED_TEXT);
-    expect(said.mock.calls.map(([text]) => text)).toContain(words.CODE_REFUSED_TEXT);
+    expect(mockSaid).toContain(words.CODE_REFUSED_TEXT);
     expect(t.codeField()!.value).toBe(TYPED);
   });
 

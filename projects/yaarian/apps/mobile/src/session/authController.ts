@@ -4,6 +4,7 @@ import { ApiError, ExistingAccountError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
 import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
+import { CODE_REFUSED_TEXT } from "../viewmodel/invitationTexts";
 import type { RegisterForm } from "../viewmodel/register";
 import { buildRegisterRequest, registerErrorText } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
@@ -34,6 +35,8 @@ export interface Barred {
 export interface AuthView {
   state: AuthState;
   barred: Barred | null;
+  /** The registration was refused for want of an invitation code, so the screen asks for one (T-051 H11). */
+  invited: boolean;
   busy: boolean;
   /** An error for the registration screen. */
   error: string | null;
@@ -130,7 +133,7 @@ type Listener = () => void;
  * secure store does, so the user is never trapped on a session that no longer works.
  */
 export class AuthController {
-  private view: AuthView = { state: { kind: "loading" }, barred: null, busy: false, error: null, notice: null, saveStatus: "none" };
+  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none" };
   /** The questions about the account, numbered as asked. */
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
@@ -164,7 +167,7 @@ export class AuthController {
 
   constructor(
     private readonly store: SessionStore,
-    private readonly registerApi: (request: RegisterRequest, closeAccount?: string) => Promise<RegisterResponse>,
+    private readonly registerApi: (request: RegisterRequest, closeAccount?: string, invitation?: string) => Promise<RegisterResponse>,
     private readonly now: () => Date = () => new Date(),
     private readonly hooks: SessionHooks = NO_HOOKS,
     options: AuthControllerOptions = {},
@@ -447,13 +450,13 @@ export class AuthController {
    * Resolves to the value of `Existing-Account` when the server asks about the phone's account, else null. The
    * value is the caller's to keep, and `closeAccount` sends it back after the person's yes.
    */
-  async register(form: RegisterForm, closeAccount?: string): Promise<string | null> {
+  async register(form: RegisterForm, closeAccount?: string, invitation?: string): Promise<string | null> {
     if (this.view.state.kind !== "signedOut" || this.view.busy) return null;
     try {
       this.update({ busy: true, error: null });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
       if (request === null) return null;
-      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount);
+      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount, invitation);
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -468,9 +471,13 @@ export class AuthController {
           () => this.saveSettled(generation, sessionToken, "failed"),
         ),
       );
-      this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
+      this.update({ state: { kind: "signedIn", session }, invited: false, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
     } catch (failure) {
       if (failure instanceof ExistingAccountError) return failure.existingAccount;
+      if (failure instanceof ApiError && failure.code === "invitation_required") {
+        this.update({ invited: true, error: invitation === undefined ? null : CODE_REFUSED_TEXT });
+        return null;
+      }
       const refused = failure instanceof ApiError ? registerErrorText(failure.code) : null;
       this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : (refused ?? messageFor(failure)) });
     } finally {

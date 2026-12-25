@@ -43,12 +43,13 @@ export function Button({ label, onPress, disabled = false, busy = false, kind = 
   );
 }
 
-export function Field(props: TextInputProps & { label: string }) {
-  const { label, ...input } = props;
+/** `capitals`: every letter comes as a capital; without it, nothing is capitalised. */
+export function Field(props: TextInputProps & { label: string; capitals?: boolean }) {
+  const { label, capitals = false, ...input } = props;
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput {...input} accessibilityLabel={label} style={styles.input} autoCapitalize="none" autoCorrect={false} />
+      <TextInput {...input} accessibilityLabel={label} style={styles.input} autoCapitalize={capitals ? "characters" : "none"} autoCorrect={false} />
     </View>
   );
 }
