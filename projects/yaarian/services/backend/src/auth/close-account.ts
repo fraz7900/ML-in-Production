@@ -6,7 +6,7 @@
 //   Recovery, for the account on this phone (later)     yes                 "skip"
 //   Deletion by the person (later)                      no                  "wait"
 //   Staff command (later)                               no                  "wait"
-//   End of a suspension of a deleted person (later)     no                  "skip"
+//   End of a suspension of a deleted person (later)     no                  "skip", onlyIf "suspension-over"
 //
 // Lock order: (0, 0) if at all, account keys ascending by lock_seq, sign-ins, account rows, friend requests, talk
 // requests, call. lock-sites.ts refuses (0, 0) in this file.
@@ -14,6 +14,7 @@ import type { PoolClient } from "pg";
 
 import { endLiveCall } from "../calls/end.js";
 import type { CallRow } from "../calls/routes.js";
+import { hasLockBudget } from "../budget.js";
 import { dbNow, one } from "../db.js";
 import type { Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
@@ -29,13 +30,13 @@ const WAIT_OVER = new Set(["55P03", "57014"]);
 export interface ClosingTransaction { db: PoolClient; deliver: Deliver; services: Services }
 
 export interface Closing {
-  // Which row is closed. The first: only an active one whose profile_set is still what the caller judged.
-  onlyIf: { activeWithProfileSet: boolean } | "not-closed";
+  // Which row is closed. The first: only an active one whose profile_set is still what the caller judged; a value that
+  // is missing matches none. "suspension-over": only one still suspended whose end has passed, by the database's clock.
+  onlyIf: { activeWithProfileSet: boolean } | "not-closed" | "suspension-over";
   // Runs after the row is closed, with its line, and before anything is ended. What it throws goes up unchanged.
   between: ((lineId: string) => Promise<void>) | "nothing";
   // A live call whose row another holds: left to the must-end loop and the ring sweep, or waited for. "wait" gives 503
-  // after CALL_WAIT_MS and is for a transaction without a lock budget (budget.ts sets its own limits before every
-  // statement).
+  // after CALL_WAIT_MS. Under a lock budget it is refused on entry: budget.ts sets its own limits before every statement.
   heldCall: "skip" | "wait";
   // There is no table for marks and nothing erases contents yet: the slices that add them widen these two types.
   mark: "none";
@@ -52,14 +53,16 @@ export interface Closing {
 export async function closeAccount(tx: ClosingTransaction, accountId: string,
   { onlyIf, between, heldCall }: Closing): Promise<{ lineId: string } | undefined> {
   const { db, deliver, services: { delivery } } = tx;
+  if (heldCall === "wait" && hasLockBudget(db)) throw new Error("a closing that waits for a call runs without a lock budget");
   await db.query("DELETE FROM sessions WHERE account_id = $1", [accountId]);
   // A closed account has a line and no detail of a suspension (029, 035). A first account has no line yet.
   const closed = await one<{ line_id: string }>(db, `
     UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), install_hash = NULL,
       line_id = COALESCE(line_id, gen_random_uuid()), suspended_until = NULL, status_reason = NULL
-    WHERE id = $1 AND CASE WHEN $2::boolean IS NULL THEN status <> 'closed'
-      ELSE status = 'active' AND profile_set = $2 END RETURNING line_id
-  `, [accountId, onlyIf === "not-closed" ? null : onlyIf.activeWithProfileSet]);
+    WHERE id = $1 AND CASE $2::text WHEN 'not-closed' THEN status <> 'closed'
+      WHEN 'suspension-over' THEN status = 'suspended' AND suspended_until <= clock_timestamp()
+      ELSE status = 'active' AND profile_set::text = $2 END RETURNING line_id
+  `, [accountId, typeof onlyIf === "string" ? onlyIf : String(onlyIf.activeWithProfileSet)]);
   if (!closed) return undefined;
   if (between !== "nothing") await between(closed.line_id);
   await endRequestsOf(db, deliver, delivery, accountId);
@@ -90,9 +93,6 @@ async function withinCallWait<T>(db: PoolClient, statement: () => Promise<T>): P
   const before = (await one<{ lock: string; statement: string }>(db,
     "SELECT current_setting('lock_timeout') AS lock, current_setting('statement_timeout') AS statement"))!;
   await db.query(`SELECT ${limit("lock_timeout")}, ${limit("statement_timeout")}`, [CALL_WAIT_MS]);
-  // A transaction with a lock budget has put its own limits back by now: refuse, rather than wait longer unseen.
-  const set = await one<{ ms: number }>(db, "SELECT setting::int AS ms FROM pg_settings WHERE name = 'statement_timeout'");
-  if (set!.ms > CALL_WAIT_MS) throw new Error("a closing that waits for a call runs without a lock budget");
   let result: T;
   try {
     result = await statement();

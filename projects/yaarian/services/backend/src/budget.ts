@@ -48,6 +48,10 @@ function isTimeout(error: unknown): boolean {
   return code === SQLSTATE_LOCK_NOT_AVAILABLE || code === SQLSTATE_QUERY_CANCELED;
 }
 
+// The clients made below: whoever must not run under a lock budget asks, instead of comparing times (F-T-052-64).
+const budgeted = new WeakSet<PoolClient>();
+export const hasLockBudget = (client: PoolClient): boolean => budgeted.has(client);
+
 // `client` with a query() that spends the budget. Everything else (release, escapeIdentifier, ...) is the client's own.
 function budgetedClient(client: PoolClient, deadline: number, destroy: (error?: unknown) => void, caps: BudgetCaps): PoolClient {
   const query = async <R extends QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>> => {
@@ -67,7 +71,9 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: (error?: 
       throw isTimeout(error) ? budgetExpired() : error;
     }
   };
-  return Object.create(client, { query: { value: query } }) as PoolClient;
+  const bounded = Object.create(client, { query: { value: query } }) as PoolClient;
+  budgeted.add(bounded);
+  return bounded;
 }
 
 export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>,
