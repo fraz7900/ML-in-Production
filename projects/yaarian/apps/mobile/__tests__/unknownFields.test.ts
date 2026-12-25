@@ -127,6 +127,7 @@ const REPLIES: Record<string, ReplyCase> = {
     run: (c) => c.renewSession(),
     reply: { expiresAt: "2099-02-01T00:00:00.000Z" },
   },
+  getAccountStatus: { run: (c) => c.getAccountStatus(), reply: { status: "suspended", until: "2026-12-30T10:00:00.000Z", reason: "spam" } },
   discover: { run: (c) => c.discover({ languages: ["ur"] }), reply: { items: [profile, { ...profile, accountId: ME }], nextCursor: null } },
   getCatalog: { run: (c) => c.getCatalog(), reply: { interests: ["cricket"], languages: ["ur"] } },
   getMyProfile: { run: (c) => c.getMyProfile(), reply: profile },
