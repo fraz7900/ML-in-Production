@@ -435,5 +435,5 @@ export class SafetyOutbox implements ScopeOwned {
 
 /** The session's one box; null once the scope drains or is closed. */
 export function safetyOutboxFor(scope: SessionScope): SafetyOutbox | null {
-  return scope.owned("safety", ({ api, bus }) => new SafetyOutbox(api, bus));
+  return scope.owned("safety", ({ lasting, bus }) => new SafetyOutbox(lasting, bus));
 }
