@@ -20,7 +20,7 @@ import {
 } from "../src/ui/ReportWords";
 import { errorText } from "../src/viewmodel/errorText";
 import { CLOSE } from "../src/viewmodel/practiceTexts";
-import { SafetyOutbox, safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
+import { cardPlace, SafetyOutbox, safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { FakeClock, incoming, ringing, settle } from "../test-support/callFakes";
 import { FRIEND, ME, TOKEN } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
@@ -41,6 +41,7 @@ interface Props {
   label?: string;
   behavior?: string;
   scrolls?: boolean;
+  place?: string;
   value?: string;
   maxLength?: number;
   multiline?: boolean;
@@ -225,7 +226,9 @@ describe("when the words are gone", () => {
     const t = world();
     const set = jest.fn();
     const reporting = { api: t.api as never, outbox: t.outbox, blockPeer: jest.fn(), set, open: { requestId: "r", accountId: FRIEND, name: "sam" } };
+    // Typed in this panel: only then is its "Close" about them (F-T-053-41).
     t.outbox.setDraft(FRIEND, WORDS);
+    t.outbox.draftShownAt(FRIEND, cardPlace("r"));
     return { ...t, set, reporting };
   };
 
@@ -272,8 +275,9 @@ describe("on a call's screen", () => {
 
   it("the words are gone at Close, and the panel scrolls a friend's call", () => {
     const t = ended();
-    t.outbox.setDraft(t.peer, WORDS);
     const shown = t.render();
+    t.outbox.setDraft(t.peer, WORDS);
+    t.outbox.draftShownAt(t.peer, shown.safety.props.place!);
     expect(shown.safety.props.scrolls).toBe(true);
     shown.onAction("dismiss");
     expect(t.outbox.draft(t.peer)).toBe("");

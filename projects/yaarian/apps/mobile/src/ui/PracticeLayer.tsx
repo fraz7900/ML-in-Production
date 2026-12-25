@@ -10,6 +10,7 @@ import type { CallController } from "../calls/CallController";
 import type { PracticeSession } from "../practice/meeting";
 import { overlayShown } from "../viewmodel/callUi";
 import { runWaitAction, waitModel } from "../viewmodel/practiceWait";
+import { cardPlace } from "../viewmodel/safetyOutbox";
 import { PracticeCard } from "./PracticeCard";
 import { PracticeReport, type PracticeReporting } from "./PracticeReport";
 import { PracticeWait } from "./PracticeWait";
@@ -43,7 +44,7 @@ export function PracticeLayer({ practice, calls, reporting = null }: PracticeLay
     if (practice === null || top === "none") return undefined;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (top === "report") {
-        reporting!.outbox?.setDraft(reporting!.open!.accountId, ""); // "Close": what was typed is given up
+        reporting!.outbox?.giveUpDraft(reporting!.open!.accountId, cardPlace(reporting!.open!.requestId)); // as "Close"
         reporting!.set(null);
       }
       else if (top === "connecting") practice.answer.cancel();

@@ -10,7 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { ApiClient } from "../api/client";
 import { CARD_GUARD_MS } from "../viewmodel/practiceCard";
 import { CLOSE, SOMEONE } from "../viewmodel/practiceTexts";
-import type { BlockPeer, SafetyOutbox } from "../viewmodel/safetyOutbox";
+import { cardPlace, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { Button } from "./kit";
 import { SafetyPanel } from "./ReportPanel";
 import { CoveredContext } from "./Underneath";
@@ -37,11 +37,11 @@ export interface PracticeReportProps {
   covered: () => boolean;
 }
 
-export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, reported: { accountId, name }, covered }: PracticeReportProps) {
+export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, reported: { requestId, accountId, name }, covered }: PracticeReportProps) {
   const close = () => set(null);
-  /** "Close" gives up what was typed; a panel that goes by itself does not. */
+  /** "Close" gives up what was typed or shown here; a panel that goes by itself does not. */
   const giveUp = () => {
-    outbox.setDraft(accountId, "");
+    outbox.giveUpDraft(accountId, cardPlace(requestId));
     close();
   };
   // The panel comes where "Report or block" was: the second tap of a double tap blocks nobody (F-T-041-2599).
@@ -65,6 +65,7 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
               blockPeer={blockPeer}
               name={name}
               outbox={outbox}
+              place={cardPlace(requestId)}
               onBlocked={close}
               blockReady={() => blockReady.current}
             />

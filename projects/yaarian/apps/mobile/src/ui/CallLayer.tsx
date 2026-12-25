@@ -10,7 +10,7 @@ import type { SessionScope } from "../sync/sessionScope";
 import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
 import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
 import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
-import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
+import { callPlace, safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
 import { useSpoken } from "./useSpoken";
@@ -84,12 +84,13 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         blockFailureSeen={alwaysSeen}
         // A friend's call screen does not scroll as a whole, so the panel does: the keyboard hides none of it.
         scrolls={model.time === undefined}
+        place={callPlace(model.gen)}
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
     if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) {
       outbox?.read("call"); // the person closes it
-      if (snapshot.peerId !== null) outbox?.setDraft(snapshot.peerId as AccountId, "");
+      if (snapshot.peerId !== null) outbox?.giveUpDraft(snapshot.peerId as AccountId, callPlace(snapshot.gen));
     }
     runCallAction(runtime.controller, snapshot, key);
   };

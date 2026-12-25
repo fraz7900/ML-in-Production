@@ -126,10 +126,12 @@ test("821, 841 sending another report does not make a failed one vanish: the box
   expect(chat.lines()).toEqual([null, THANKS]);
   chat.leave();
   expect(w.held()).toHaveLength(2);
-  expect([w.boxText(), w.more()]).toEqual([UNSENT, "and 1 more"]);
+  // A newer report from the same chat has been sent since: the older ones are said to be earlier versions (F-T-053-43).
+  const earlier = "Your report about Sam was sent. An earlier version may not have been sent. Try again.";
+  expect([w.boxText(), w.more()]).toEqual([earlier, "and 1 more"]);
   press(w.box(), "Close");
   expect(w.held()).toEqual([{ kind: "report", report: w.sent[0]!.input }]);
-  expect([w.boxText(), w.more()]).toEqual([UNSENT, undefined]);
+  expect([w.boxText(), w.more()]).toEqual([earlier, undefined]);
 });
 
 test("Try again beside an open form: one report at a time both ways, and a Block in the box is not held up", async () => {

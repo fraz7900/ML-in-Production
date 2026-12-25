@@ -6,7 +6,9 @@ import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, BLOCKED_TEXT, blockFailureText, runBlock } from "../viewmodel/block";
-import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
+import {
+  keyOf, personOf, refusedAsItIs, wordsTooLong, type BlockPeer, type SafetyOutbox, type SafetyRequest,
+} from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
 import { ReportWords } from "./ReportWords";
 import { CoveredContext } from "./Underneath";
@@ -44,11 +46,14 @@ const noneOnWay = () => false;
 export const REPORT_WORDS_REFUSED_TEXT =
   "Your report was not accepted. Please shorten or change your words and send it again.";
 
+export const REPORT_WORDS_LONG_TEXT = "Your report was not sent: your words are too long. Please shorten them.";
+export const REPORT_THANKS_TEXT = "Thanks, we received your report.";
+
 /** A request that is refused as it is, with words in it, is taken to be about the words: nothing else in it is typed. */
 function reportFailureText(request: SafetyRequest, error: unknown): string {
-  if (!(error instanceof ApiError)) return errorText("internal");
-  const refused = error.code === "invalid_request" || error.code === "bad_request";
-  return refused && request.kind === "report" && request.report.text !== undefined ? REPORT_WORDS_REFUSED_TEXT : errorText(error.code);
+  if (!(error instanceof ApiError)) return wordsTooLong(request) ? REPORT_WORDS_LONG_TEXT : errorText("internal");
+  const aboutWords = refusedAsItIs(request, error) && request.kind === "report" && request.report.text !== undefined;
+  return aboutWords ? REPORT_WORDS_REFUSED_TEXT : errorText(error.code);
 }
 
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
@@ -78,6 +83,7 @@ export function SafetyPanel({
   blockFailureSeen,
   blockReady,
   scrolls = false,
+  place,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -98,6 +104,8 @@ export function SafetyPanel({
   blockReady?: () => boolean;
   /** Where the screen around it does not scroll (a friend's call). */
   scrolls?: boolean;
+  /** Given where a "Close" around the panel gives words up: only those typed or shown here (F-T-053-41). */
+  place?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -130,7 +138,11 @@ export function SafetyPanel({
         if (latest.current[request.kind].failed === keyOf(request)) {
           // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
           if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
-          else put(request.kind, NO_LINE);
+          else if (request.kind === "block") put(request.kind, NO_LINE);
+          else lateThanks(request);
+        } else if (unseen && request.kind === "report" && openNow.current && shownFor(personOf(request))) {
+          // The form shows the words that have just arrived, though it never saw them fail: they do not go without a word.
+          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text) lateThanks(request);
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -173,6 +185,7 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
+        outbox?.failed(request, error);
         say(request, request.kind === "block" ? blockFailureText(error) : reportFailureText(request, error), true);
         unread(request, since);
         return;
@@ -198,16 +211,34 @@ export function SafetyPanel({
   const kept = useSyncExternalStore(outbox?.subscribe ?? neverChanges, () => outbox?.draft(target.accountId) ?? "");
   const [own, setOwn] = useState("");
   const words = outbox === null ? own : kept;
-  const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
+  const mark = () => {
+    if (place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  };
+  const setWords = (next: string) => {
+    if (outbox === null) return setOwn(next);
+    outbox.setDraft(target.accountId, next);
+    mark();
+  };
+  if (open) mark();
   const latestWords = useRef(words);
   latestWords.current = words;
+  const openNow = useRef(open);
+  openNow.current = open;
 
   /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
   const chosen = useRef("");
   chosen.current = `${category} ${target.messageId}`;
+  const lastSent = useRef("");
+
+  /** An answer that comes after the failure was said: thanks, and the form goes if nothing was changed since. */
+  const lateThanks = (request: SafetyRequest) => {
+    say(request, REPORT_THANKS_TEXT);
+    if (chosen.current === lastSent.current && outbox?.draft(personOf(request)) === "") setOpen(false);
+  };
 
   const submitReport = () => {
     const tapped = chosen.current;
+    lastSent.current = tapped;
     const text = words.trim();
     const close = () => {
       // Words typed since the tap stay, and the form with them.
@@ -225,7 +256,7 @@ export function SafetyPanel({
       ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
-    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", close).finally(() => outbox?.reportUnderWay(false));
+    return run({ kind: "report", report }, () => api.report(report), REPORT_THANKS_TEXT, close).finally(() => outbox?.reportUnderWay(false));
   };
 
   const body = (
