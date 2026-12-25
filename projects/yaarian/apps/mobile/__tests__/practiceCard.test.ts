@@ -380,6 +380,48 @@ describe("the microphone before the yes (T-041 S7 P10a)", () => {
     expect(u.texts()).not.toContain(NO_MICROPHONE);
   });
 
+  it("F-T-041-2562: the sentence is in the part that scrolls, not with the answers", async () => {
+    const t = asked();
+    t.tap(YES);
+    await t.answer(false);
+    const scroll = t.tree().find(({ props }) => "contentContainerStyle" in props)!;
+    expect(elements(scroll.props.children).map(({ props }) => props.children)).toContain(NO_MICROPHONE);
+    expect(t.texts().filter((text) => text === NO_MICROPHONE)).toHaveLength(1);
+  });
+
+  it("F-T-041-2563: a repeated refusal tells the listeners, so that it is said again", async () => {
+    const answers: ((allowed: boolean) => void)[] = [];
+    const clock = new FakeClock();
+    const door = {
+      snapshot: () => CARD, subscribe: () => () => undefined, yes: jest.fn(),
+      microphone: () => new Promise<boolean>((done) => answers.push(done)),
+    } as unknown as AnswerDoor;
+    const model = createPracticeCard(door, clock.setTimer);
+    model.start();
+    const heard = jest.fn();
+    model.subscribe(heard);
+    for (const times of [1, 2]) {
+      clock.advance(1_000);
+      model.yes(A.id);
+      answers.at(-1)!(false);
+      await settle();
+      expect(heard).toHaveBeenCalledTimes(times);
+    }
+  });
+
+  it("F-T-041-2563: the sentence is said again when an earlier refused card comes back", async () => {
+    const t = asked();
+    const refuseOn = async (of: typeof A) => {
+      t.show({ ...CARD, card: of });
+      t.clock.advance(1_000);
+      t.tap(YES);
+      await t.answer(false);
+      t.mount.render();
+    };
+    for (const of of [A, B, A]) await refuseOn(of);
+    expect(t.spoken.filter((text) => text.includes(NO_MICROPHONE))).toHaveLength(3);
+  });
+
   it("a question that fails is a no", async () => {
     const t = world(CARD, () => Promise.reject(new Error("x")));
     t.clock.advance(1_000);

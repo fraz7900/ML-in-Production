@@ -5,6 +5,8 @@
 
 /** As long as a request lives: a yes that waits longer for the phone's question has nothing left to answer. */
 export const MICROPHONE_WAIT_MS = 60_000;
+/** Back at the front, the phone's question is gone; its answer comes right after, or never (F-T-041-2561). */
+export const MICROPHONE_BACK_MS = 2_000;
 
 export interface MicrophoneDeps {
   /** The phone's question; it answers at once when the answer is already known. */
@@ -14,27 +16,55 @@ export interface MicrophoneDeps {
   setTimer: (run: () => void, delayMs: number) => () => void;
 }
 
-export function createMicrophone({ request, inBackground, setTimer }: MicrophoneDeps): () => Promise<boolean> {
-  /** The question that is out: it stays one, also after a caller has stopped waiting for it. */
+export interface AskMicrophone {
+  (): Promise<boolean>;
+  /** The app has come to the front: the next tap asks anew, and who waits gets a no if nothing follows. */
+  front(): void;
+}
+
+export function createMicrophone({ request, inBackground, setTimer }: MicrophoneDeps): AskMicrophone {
+  /** The question that is out. It is forgotten after its limit and at the front, so a lost one holds up nothing. */
   let asking: Promise<boolean> | null = null;
+  /** One for each caller that waits: the app is back. */
+  let waiting: readonly (() => void)[] = [];
   const ask = (): Promise<boolean> => {
     if (asking === null) {
-      asking = request()
+      const question: Promise<boolean> = request()
         .then((answer) => answer === "granted", () => false)
         .finally(() => {
-          asking = null;
+          if (asking === question) asking = null;
         });
+      asking = question;
     }
     return asking;
   };
-  return () => {
+  const may = (): Promise<boolean> => {
     if (inBackground()) return Promise.resolve(false);
+    const question = ask();
     return new Promise<boolean>((done) => {
-      const stop = setTimer(() => done(false), MICROPHONE_WAIT_MS);
-      void ask().then((allowed) => {
-        stop();
+      let stopBack: () => void = () => undefined;
+      const answer = (allowed: boolean): void => {
+        stopLimit();
+        stopBack();
+        waiting = waiting.filter((other) => other !== cameBack);
         done(allowed);
-      });
+      };
+      const cameBack = (): void => {
+        stopBack();
+        stopBack = setTimer(() => answer(false), MICROPHONE_BACK_MS);
+      };
+      const stopLimit = setTimer(() => {
+        if (asking === question) asking = null;
+        answer(false);
+      }, MICROPHONE_WAIT_MS);
+      waiting = [...waiting, cameBack];
+      void question.then(answer);
     });
   };
+  return Object.assign(may, {
+    front: (): void => {
+      asking = null;
+      for (const cameBack of waiting) cameBack();
+    },
+  });
 }

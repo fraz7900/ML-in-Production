@@ -280,8 +280,25 @@ function settle(step: Step): Step {
   return to(told, ...effects.filter((effect) => effect.type !== "readOne"));
 }
 
+/**
+ * A request to me that was accepted has closed my other ones (the server's rule), and their events may be lost. So when
+ * such a yes brings no call here, each of them is read before it is drawn (F-T-041-2575). After a call they are anyway.
+ */
+function swept(before: AnswerState, step: Step, input: AnswerInput): Step {
+  const { state } = step;
+  const yes = state.yes.answering;
+  const had = before.yes.answering;
+  const lost = had?.step === "joining" && input.type !== "joined" && yes?.step !== "joining" ? had.requestId : null;
+  const told = "request" in input && input.request.status === "accepted" && input.request.recipient === state.me;
+  const word: string | null = input.type === "accepted" ? input.requestId : told ? input.request.id : null;
+  const id = lost ?? (word !== null && !(yes?.requestId === word && yes.step === "joining") ? word : null);
+  if (id === null) return step;
+  const others = Object.keys(state.known).filter((other) => other !== id);
+  return { ...step, state: others.reduce((all, other) => outdate(all, other, input.now), state) };
+}
+
 export function next(state: AnswerState, input: AnswerInput): Step {
-  return tend(state, settle(apply(state, input)), input.now);
+  return tend(state, swept(state, settle(apply(state, input)), input), input.now);
 }
 
 function apply(state: AnswerState, input: AnswerInput): Step {

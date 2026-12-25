@@ -182,6 +182,25 @@ describe("the microphone of a session (T-041 S7 P10a)", () => {
     expect(t.requestMicrophone).toHaveBeenCalledTimes(3);
   });
 
+  it("F-T-041-2563: is one question for both sides while it is up", async () => {
+    const t = world();
+    const session = t.make()!;
+    await Promise.all([session.microphone(), session.answer.microphone()]);
+    expect(t.requestMicrophone).toHaveBeenCalledTimes(1);
+  });
+
+  it("F-T-041-2561: the session at the front again lets a lost question go", async () => {
+    const t = world();
+    t.requestMicrophone.mockReturnValueOnce(new Promise(() => undefined));
+    const session = t.make()!;
+    const first = session.microphone();
+    session.foreground();
+    await expect(session.microphone()).resolves.toBe(true);
+    await elapse(t.clock, 2_000);
+    await expect(first).resolves.toBe(false);
+    expect(t.requestMicrophone).toHaveBeenCalledTimes(2);
+  });
+
   it("is not asked while the app is in the background", async () => {
     const t = world();
     // The test setup of React Native has a function there; the app reads a word.

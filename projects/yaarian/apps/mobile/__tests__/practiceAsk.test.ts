@@ -159,6 +159,18 @@ describe("choosing and asking", () => {
     announce.mockRestore();
   });
 
+  it("F-T-041-2563: an ask that is not taken keeps the choices and says so", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const t = part("ready");
+    t.ask.mockReturnValueOnce(false);
+    t.choose("Urdu");
+    t.choose("Do you have a few minutes to practise Urdu?");
+    t.press("button", texts.ASK_BUTTON);
+    await settle();
+    expect([t.ask.mock.calls.length, t.checked().length, announce.mock.calls]).toEqual([1, 2, [[texts.GENERIC_TEXT]]]);
+    announce.mockRestore();
+  });
+
   it("is read out as choices with their state, everything at least 48 high", () => {
     const t = part("ready", { ...PROFILE, languages: ["ur"] });
     const pressables = t.tree().filter(({ props }) => typeof props.onPress === "function");

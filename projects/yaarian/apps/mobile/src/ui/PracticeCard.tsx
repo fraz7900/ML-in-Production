@@ -68,6 +68,8 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
             </Text>
             <Text>{view.sentence}</Text>
             {view.inCall === null ? null : <Text>{view.inCall}</Text>}
+            {/* In the part that scrolls: at the largest type the title stays (F-T-041-2562). */}
+            {view.noMicrophone === null ? null : <Text>{view.noMicrophone}</Text>}
             <CardButton
               label={REPORT_OR_BLOCK}
               quiet
@@ -88,7 +90,6 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
         <View style={styles.buttons}>
           <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} />
           <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet />
-          {view.kind !== "card" || view.noMicrophone === null ? null : <Text>{view.noMicrophone}</Text>}
           {/* Below the answers, and its line is kept also when empty: nothing moves them (F-T-041-2479). */}
           <Text numberOfLines={1} accessible={view.more !== null}>
             {view.more ?? " "}
