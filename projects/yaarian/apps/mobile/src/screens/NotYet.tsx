@@ -10,7 +10,7 @@ export const CALL_SETTINGS_NOT_YET_TEXT = "Call settings and quiet hours aren't 
 /** The Settings tab for now: nothing to change, but signing out stays reachable. */
 export function SettingsHome({ onSignOut, practiceOwn = null }: { onSignOut: () => void; practiceOwn?: PracticeSession["own"] | null }) {
   // Opened: what another device changed is seen (F-T-041-2659).
-  useEffect(() => practiceOwn?.refresh(),[practiceOwn]);
+  useEffect(() => practiceOwn?.refresh(), [practiceOwn]);
   return (
     <Screen title="Settings">
       <Notice text={CALL_SETTINGS_NOT_YET_TEXT} />
