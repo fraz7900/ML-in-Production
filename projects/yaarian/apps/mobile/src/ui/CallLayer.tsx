@@ -28,10 +28,12 @@ export interface CallLayerProps extends CallScopeOptions {
   appState?: AppStateLike;
   /** The box for failed blocks and reports: shown on the call's screen while there is one, else by itself. */
   notices?: ReactNode;
+  /** The call's screen is out of a screen reader's reach. */
+  unreachable?: boolean;
 }
 
 /** Sits above every screen: shows the call overlay for the session's one call runtime, or nothing. */
-export function CallLayer({ scope, api, friends, appState = AppState, notices = null, ...options }: CallLayerProps) {
+export function CallLayer({ scope, api, friends, appState = AppState, notices = null, unreachable = false, ...options }: CallLayerProps) {
   const runtime = callRuntimeFor(scope, options);
   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
   useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
@@ -94,5 +96,5 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
     }
     runCallAction(runtime.controller, snapshot, key);
   };
-  return <CallOverlay model={model} onAction={onAction} ready={ready} safety={safety} notices={notices} />;
+  return <CallOverlay model={model} onAction={onAction} ready={ready} safety={safety} notices={notices} unreachable={unreachable} />;
 }

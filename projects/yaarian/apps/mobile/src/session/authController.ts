@@ -143,8 +143,10 @@ export class AuthController {
   private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none", deletion: null, goodNews: false };
   /** While a deletion is out: our server has said meanwhile, to another request, that the sign-in is over. */
   private rejectionHeld = false;
-  /** What the first screen says once an account that the server deleted is off this phone, or could not be erased. */
-  private farewell: { done: string; failed: string } | null = null;
+  /** Grows with each deletion request and each end without an answer: an older good answer ends no newer doubt. */
+  private deletionEra = 0;
+  /** `eraseBy` of an account that the server deleted: the first screen says it once the phone is clear of it. */
+  private farewell: string | null = null;
   /** The questions about the account, numbered as asked. */
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
@@ -299,6 +301,7 @@ export class AuthController {
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
     if (token === null || read === undefined) return;
     const asked = (this.asked += 1);
+    const era = this.deletionEra;
     let answer: AccountStatusView | typeof TIMEOUT;
     try {
       answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
@@ -309,6 +312,7 @@ export class AuthController {
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
     if (answer !== TIMEOUT) this.countsFrom = asked;
+    if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
@@ -409,6 +413,7 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
+    const era = this.deletionEra;
     let answered = false;
     let tell!: (value: boolean) => void;
     this.renewalAnswered = new Promise((resolve) => (tell = resolve));
@@ -421,6 +426,7 @@ export class AuthController {
         return;
       }
       const { expiresAt } = result;
+      this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
       if (this.view.barred !== null) void this.checkAccount();
       this.track(
@@ -526,40 +532,51 @@ export class AuthController {
    * anything else the sign-in stays and the person is told that nobody knows. Asks also for a suspended account.
    */
   async deleteAccount(): Promise<void> {
-    const remove = this.sessionApi?.deleteAccount?.bind(this.sessionApi);
     const session = this.currentSession();
-    if (session === null || remove === undefined || this.view.deletion === "sending") return;
+    if (session === null || this.view.deletion === "sending") return;
+    await this.askDeletion(session);
+    // A 401 that came meanwhile may be the request's own effect: one more question, with the same key (F-T-052-111).
+    if (this.rejectionHeld && this.view.deletion === "unknown" && this.token() === session.sessionToken) await this.askDeletion(session);
+  }
+
+  /** One request. Without an answer that says anything the sign-in stays, and nobody knows. */
+  private async askDeletion(session: StoredSession): Promise<void> {
+    const remove = this.sessionApi?.deleteAccount?.bind(this.sessionApi);
+    if (remove === undefined) return;
     const { sessionToken } = session;
     this.rejectionHeld = false;
+    this.deletionEra += 1;
     this.update({ deletion: "sending" });
-    let answer: AccountDeleted;
+    let answer: AccountDeleted | typeof TIMEOUT;
     try {
-      const reply = await withDeadline(this.schedule, DELETE_ACCOUNT_TIMEOUT_MS, (signal) => remove(sessionToken, signal));
-      if (reply === TIMEOUT) return await this.deletionUnanswered(sessionToken);
-      answer = reply;
+      answer = await withDeadline(this.schedule, DELETE_ACCOUNT_TIMEOUT_MS, (signal) => remove(sessionToken, signal));
     } catch (failure) {
-      if (!isServerUnauthorized(failure)) return await this.deletionUnanswered(sessionToken);
-      this.update({ deletion: null });
-      return await this.sessionRejected(sessionToken);
+      if (isServerUnauthorized(failure)) {
+        this.update({ deletion: null });
+        return await this.sessionRejected(sessionToken);
+      }
+      answer = TIMEOUT; // no answer, whatever the reason
+    }
+    if (answer === TIMEOUT) {
+      this.deletionEra += 1;
+      return this.update({ deletion: "unknown" });
     }
     this.cancelCheck();
     this.sessionEpoch += 1;
-    this.farewell = { done: deletedText(answer.eraseBy), failed: DELETED_UNERASED_TEXT };
+    this.farewell = answer.eraseBy;
     this.ending = session;
     void this.hooks.ending(session, "rejected").catch(() => undefined); // closes the scope at once: nothing is sent
     await this.eraseStoredSession(null);
   }
 
+  /** The server has spoken of a living account since the deletion went unanswered (F-T-052-133). */
+  private accountAlive(era: number): void {
+    if (era === this.deletionEra && this.view.deletion === "unknown") this.update({ deletion: null });
+  }
+
   /** "Keep my account" after no answer: the sentence that nobody knows is done with. */
   forgetDeletion(): void {
     if (this.view.deletion === "unknown") this.update({ deletion: null });
-  }
-
-  /** No answer that says anything. A 401 that was held meanwhile is our server's word, and counts now. */
-  private async deletionUnanswered(sessionToken: string): Promise<void> {
-    const held = this.rejectionHeld;
-    this.update({ deletion: held ? null : "unknown" });
-    if (held) await this.sessionRejected(sessionToken);
   }
 
   /**
@@ -589,11 +606,12 @@ export class AuthController {
       const showUnconfirmed = this.signOutUnconfirmed;
       this.signOutUnconfirmed = false;
       const goodNews = this.farewell !== null;
-      const said = this.farewell?.done ?? (showUnconfirmed ? SIGN_OUT_UNCONFIRMED_TEXT : null);
+      // The sentence is made only now, with the phone clear (F-T-052-113).
+      const said = this.farewell === null ? (showUnconfirmed ? SIGN_OUT_UNCONFIRMED_TEXT : null) : deletedText(this.farewell);
       this.farewell = null;
       this.update({ state: { kind: "signedOut" }, goodNews, ...(said === null ? {} : { error: said }) });
     } else {
-      this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell?.failed ?? STORAGE_CLEAR_TEXT });
+      this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell === null ? STORAGE_CLEAR_TEXT : DELETED_UNERASED_TEXT });
     }
   }
 
@@ -637,6 +655,8 @@ export class AuthController {
       this.rejectionHeld = true;
       return;
     }
+    // Only while the person has a wish to delete that had no answer: the deletion is asked before the key is given up.
+    if (this.view.deletion === "unknown") return this.deleteAccount();
     this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;

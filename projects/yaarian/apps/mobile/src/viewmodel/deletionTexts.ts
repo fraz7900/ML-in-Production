@@ -18,6 +18,17 @@ export const DELETING_TEXT = "Deleting your account…";
 export const DELETE_UNKNOWN_TEXT = "We don't know if your account was deleted. Please try again.";
 export const DELETED_UNERASED_TEXT = "Your account is deleted, but this phone couldn't forget it. It can no longer be opened.";
 
-/** The date is the server's, in the phone's own language. */
-export const deletedText = (eraseBy: string): string =>
-  `Your account is deleted. What was in it is erased by ${new Date(eraseBy).toLocaleDateString(undefined, { dateStyle: "long" })}.`;
+/** The first button once a request had no answer: the account may be gone, so nothing is said to be kept. */
+export const NOT_NOW_INSTEAD = "Not now";
+
+/** In the phone's own language; where that cannot be written, the plain date (F-T-052-113). */
+function dateOf(eraseBy: string): string {
+  try {
+    return new Date(eraseBy).toLocaleDateString(undefined, { dateStyle: "long" });
+  } catch {
+    return eraseBy.slice(0, 10);
+  }
+}
+
+/** The date is the server's. */
+export const deletedText = (eraseBy: string): string => `Your account is deleted. What was in it is erased by ${dateOf(eraseBy)}.`;

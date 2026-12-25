@@ -27,9 +27,17 @@ export function useLeaveQuestion(view: AuthView, latestView: () => AuthView) {
     open.current = question;
     setAsked(question);
   };
-  const question = asked !== null && stillAsked(asked, view) ? asked : null;
+  // A call that came took the screen's place after a failure; a new request brings the screen back.
+  const [aside, setAside] = useState(false);
+  if (aside && view.deletion !== "unknown") setAside(false);
+  let question = asked !== null && stillAsked(asked, view) ? asked : null;
   // Closed by itself, and for good: it does not come back when a suspension is lifted.
   if (asked !== null && question === null) show(null);
+  // A deletion that is out, or whose end is unknown, is shown also by a screen built anew (F-T-052-132).
+  if (view.deletion && !aside && question?.kind !== "delete" && view.state.kind === "signedIn") {
+    question = { kind: "delete", token: view.state.session.sessionToken, barred: view.barred !== null };
+    show(question);
+  }
 
   /** Runs `run` for the question that is open now: a tap on one that is gone does nothing. */
   const act = (expected: LeaveQuestion, run: () => void) => () => {
@@ -40,6 +48,10 @@ export function useLeaveQuestion(view: AuthView, latestView: () => AuthView) {
     question,
     ask: show,
     close: () => show(null),
+    putAside: () => {
+      setAside(true);
+      show(null);
+    },
     act,
     /** The same, once: the question closes first. */
     confirm: (expected: LeaveQuestion, leave: () => void) =>

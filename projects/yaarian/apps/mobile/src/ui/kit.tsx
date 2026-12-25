@@ -59,7 +59,7 @@ export function Notice({ text, tone = "info", live = false, selectable = false }
   if (text === null && !live) return null;
   return (
     // Empty, it is no stop for a screen reader.
-    <Text selectable={selectable} {...(live ?{ accessibilityLiveRegion: "polite" as const } : {})} {...(text === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
+    <Text selectable={selectable} {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} {...(text === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
       {text ?? ""}
     </Text>
   );

@@ -8,7 +8,7 @@ import { useBackButton } from "../ui/useBackButton";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
 import { overlayShown } from "../viewmodel/callUi";
-import { DELETE_FOR_GOOD, DELETE_SENTENCES, DELETE_TITLE, DELETE_UNKNOWN_TEXT, DELETING_TEXT, KEEP_ACCOUNT } from "../viewmodel/deletionTexts";
+import { DELETE_FOR_GOOD, DELETE_SENTENCES, DELETE_TITLE, DELETE_UNKNOWN_TEXT, DELETING_TEXT, KEEP_ACCOUNT, NOT_NOW_INSTEAD } from "../viewmodel/deletionTexts";
 
 export interface DeleteScreenProps {
   /** The session's calls; null where there are none. */
@@ -18,12 +18,15 @@ export interface DeleteScreenProps {
   onDelete: () => void;
   /** A call's screen comes up, or is up already, before the request is out: it is seen and wins. */
   onCall?: () => void;
+  /** Suspended or banned: a new code would not let this phone back in, so none is mentioned (F-T-052-121). */
+  barred?: boolean;
   now?: () => number;
 }
 
-/** "Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
-export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, now = Date.now }: DeleteScreenProps) {
+/**"Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
+export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, barred = false, now = Date.now }: DeleteScreenProps) {
   const came = useRef(now());
+  const sentences = barred ? DELETE_SENTENCES.slice(0, -1) : DELETE_SENTENCES; // the last one is about the code
   // Android reads words that come into a live line that was there before (F-T-053-151), so they come after the screen.
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
@@ -31,7 +34,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
   const status = sending ? DELETING_TEXT : deletion === "unknown" ? DELETE_UNKNOWN_TEXT : null;
   const latest = useRef({ sending, onKeep, onCall });
   latest.current = { sending, onKeep, onCall };
-  useSpoken(DELETE_SENTENCES.join("\n"));
+  useSpoken(sentences.join("\n"));
   useSpoken(status);
   useBackButton(() => {
     if (!latest.current.sending) latest.current.onKeep();
@@ -57,11 +60,11 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
 
   return (
     <Screen title={DELETE_TITLE}>
-      {DELETE_SENTENCES.map((sentence) => (
+      {sentences.map((sentence) => (
         <Notice key={sentence} text={shown ? sentence : null} live />
       ))}
       <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
-      <Button label={KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
+      <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT}onPress={onKeep} disabled={sending} />
       <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} disabled={sending} busy={sending} />
       <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
     </Screen>

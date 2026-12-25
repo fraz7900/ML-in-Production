@@ -14,10 +14,12 @@ export interface CallOverlayProps {
   notices?: ReactNode;
   /** While this says no, the call's buttons take no tap: a screen that has just come under a finger. */
   ready?: () => boolean;
+  /** Something that goes first lies over it: a screen reader finds nothing of it (F-T-052-135). */
+  unreachable?: boolean;
 }
 
 /** The full-screen call surface. Display only: every press is an intent the controller checks against the shown gen. */
-export function CallOverlay({ model, onAction, safety, notices = null, ready = () => true }: CallOverlayProps) {
+export function CallOverlay({ model, onAction, safety, notices = null, ready = () => true, unreachable = false }: CallOverlayProps) {
   const press = (key: CallActionKey) => {
     if (ready()) onAction(key);
   };
@@ -33,7 +35,13 @@ export function CallOverlay({ model, onAction, safety, notices = null, ready = (
   return (
     // The buttons lie at the lower edge: clear of the system's bar there (F-T-041-2592). The room around the screen is
     // on this view, because the one that makes way for the keyboard sets its own lower padding (F-T-053-42).
-    <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={styles.overlay}>
+    <SafeAreaView
+      edges={["bottom"]}
+      accessibilityViewIsModal={!unreachable}
+      accessibilityElementsHidden={unreachable}
+      importantForAccessibility={unreachable ? "no-hide-descendants" : "auto"}
+      style={styles.overlay}
+    >
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={styles.title}>

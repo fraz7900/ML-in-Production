@@ -5,14 +5,13 @@ import { AccessibilityInfo, AppState, BackHandler, Platform } from "react-native
 import { AppRoot } from "../App";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { DeleteScreen, type DeleteScreenProps } from "../src/screens/DeleteScreen";
-import { EraseFailedScreen } from "../src/screens/EraseFailedScreen";
 import { CallOverlay } from "../src/ui/CallOverlay";
+import { SaidError } from "../src/ui/SaidError";
 import { SettingsHome } from "../src/screens/NotYet";
 import { SignOutQuestion } from "../src/screens/SignOutQuestion";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
-import { SignedInApp } from "../src/SignedInApp";
 import { Button, Notice, Screen } from "../src/ui/kit";
 import { CALL_TAP_GUARD_MS } from "../src/ui/useCallArrival";
 import * as words from "../src/viewmodel/deletionTexts";
@@ -189,6 +188,7 @@ interface Root {
     onKeep?: () => void;
     onCall?: () => void;
     deletion?: unknown;
+    callsOut?: boolean;
     notice?: string | null;
     noticeTone?: string;
   };
@@ -308,14 +308,22 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
   });
 
   it("115: the sentence about a phone that could not forget comes into a live line and is said, on iOS", () => {
-    const onRetry = jest.fn();
-    const mount = mountShimmed(EraseFailedScreen, { text: words.DELETED_UNERASED_TEXT, onRetry });
-    const line = () => elements(mount.render()).find(({ type }) => type === Notice)!.props;
+    const mount = mountShimmed(SaidError, { text: words.DELETED_UNERASED_TEXT });
+    const line = () => mount.render().props as Props;
     expect(line()).toMatchObject({ live: true, text: null });
     expect(line().text).toBe(words.DELETED_UNERASED_TEXT);
     expect(said.mock.calls.map(([text]) => text)).toEqual([words.DELETED_UNERASED_TEXT]);
-    buttons(mount.render())[0]!.onPress!();
-    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("115: the screen of a phone that could not forget uses that line", async () => {
+    const t = await phone();
+    t.storage.deleteItem = async () => {
+      throw new Error("locked");
+    };
+    (t.parts()[0]!.props.onDelete as () => void)();
+    t.question()!.props.onDelete();
+    await t.settle();
+    expect(elements(t.show()).find(({ type }) => type === SaidError)!.props).toEqual({ text: words.DELETED_UNERASED_TEXT });
   });
 });
 

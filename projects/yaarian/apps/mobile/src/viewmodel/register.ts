@@ -17,7 +17,7 @@ export function registerErrorText(code: ApiErrorCode, contact: string | null = C
   if (code === "conflict") return HANDLE_TAKEN_TEXT;
   if (code === "rate_limited") return TOO_MANY_TEXT;
   if (code !== "suspended") return null;
-  return contact === null ? BARRED_PHONE_TEXT : `${BARRED_PHONE_TEXT} If you think this is a mistake, write to ${contact}.`;
+  return contact === null ? BARRED_PHONE_TEXT : `${BARRED_PHONE_TEXT} If you think this is a mistake, write to ${contact}`;
 }
 
 export interface RegisterForm {

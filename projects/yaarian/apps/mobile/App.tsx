@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { ActivityIndicator, AppState, View } from "react-native";
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { callRuntimeFor } from "./src/calls/callScope";
@@ -14,6 +14,7 @@ import type { SessionStore } from "./src/session/sessionStore";
 import { SuspendedScreen } from "./src/screens/SuspendedScreen";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
+import { SaidError } from "./src/ui/SaidError";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 import { overlayShown } from "./src/viewmodel/callUi";
@@ -92,7 +93,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     }
     return (
       <Screen title="Yaarian">
-        <Notice text={view.error ?? STORAGE_CLEAR_TEXT} tone="error" />
+        <SaidError text={view.error ?? STORAGE_CLEAR_TEXT} />
         <Button label="Try again" onPress={() => void auth.retrySignOut()} />
       </Screen>
     );
@@ -118,32 +119,57 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return shown !== undefined && overlayShown(shown);
   };
   const askDelete = () => leaving.ask({ kind: "delete", token: sessionToken, barred: view.barred !== null });
+  // Once the request is out nothing but its answer closes the screen, judged now and not by what is drawn (F-T-052-131).
+  const unlessSending = (run: () => void) => () => {
+    if (auth.getView().deletion !== "sending") run();
+  };
+  // One place for the screen, over whatever is beneath, so that it is never built anew (F-T-052-134).
   const deleteScreen =
     question?.kind !== "delete" ? null : (
-      <DeleteScreen
-        calls={view.barred === null ? calls() : null}
-        deletion={view.deletion}
-        onKeep={leaving.act(question, () => {
-          auth.forgetDeletion();
-          leaving.close();
-        })}
-        onCall={leaving.act(question, leaving.close)}
-        // After a failure the call that came meanwhile is on top at once; the app's own line says what is known.
-        onDelete={leaving.act(question, () => void auth.deleteAccount().then(() => callUp() && leaving.act(question, leaving.close)()))}
-      />
+      <View key="delete" style={StyleSheet.absoluteFill}>
+        <DeleteScreen
+          calls={view.barred === null ? calls() : null}
+          deletion={view.deletion}
+          barred={view.barred !== null}
+          onKeep={leaving.act(
+            question,
+            unlessSending(() => {
+              auth.forgetDeletion();
+              leaving.close();
+            }),
+          )}
+          onCall={leaving.act(question, unlessSending(leaving.putAside))}
+          // After a failure the call that came meanwhile is on top at once; the app's own line says what is known.
+          onDelete={leaving.act(question, () => void auth.deleteAccount().then(() => callUp() && leaving.act(question, leaving.putAside)()))}
+        />
+      </View>
+    );
+  const over = (beneath: ReactNode) =>
+    deleteScreen === null ? (
+      beneath
+    ) : (
+      <>
+        {beneath}
+        {deleteScreen}
+      </>
     );
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
-    return deleteScreen ?? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} onDelete={askDelete} />;
+    return over(
+      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} onDelete={askDelete} /> : null,
+    );
   }
   const unknown = view.deletion === "unknown";
-  return (
+  // Both lines: what is not known about the deletion does not hide what the phone could not do (F-T-052-133).
+  const notice = [unknown ? DELETE_UNKNOWN_TEXT : null, view.notice].filter((line) => line !== null).join("\n");
+  return over(
     <SignedInApp
       api={api}
       session={state.session}
       wsOrigin={origins.ws}
-      notice={unknown ? DELETE_UNKNOWN_TEXT : view.notice}
+      notice={notice === "" ? null : notice}
       noticeTone={!unknown && view.saveStatus === "pending" ? "info" : "error"}
+      callsOut={view.deletion === "sending"}
       // Not over a call's screen.
       onSignOut={() => {
         if (!callUp()) leaving.ask({ kind: "signOut", token: sessionToken });
@@ -154,23 +180,24 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
       onRefused={() => auth.renewNow(sessionToken)}
+      // Under the delete screen an empty cover keeps the app out of reach.
       cover={
-        question === null ? null : (
-          deleteScreen ?? (
-            <SignOutQuestion
-              calls={calls()}
-              onStay={leaving.close}
-              onSignOut={leaving.confirm(question, () => void auth.signOut())}
-              onDelete={leaving.confirm(question, askDelete)}
-            />
-          )
+        question === null ? null : question.kind === "delete" ? (
+          <></>
+        ) : (
+          <SignOutQuestion
+            calls={calls()}
+            onStay={leaving.close}
+            onSignOut={leaving.confirm(question, () => void auth.signOut())}
+            onDelete={leaving.confirm(question, askDelete)}
+          />
         )
       }
       environment={environment}
       update={updateState}
       onUpdateNotNow={() => update.notNow()}
       {...(scope === null ? {} : { scope })}
-    />
+    />,
   );
 }
 

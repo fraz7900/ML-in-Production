@@ -50,7 +50,7 @@ async function phone() {
     if (path === "/v1/account") return server.remove();
     if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
     if (path === "/v1/account/status" && server.status !== null) return server.status();
-    if (path === "/v1/account/status") returnjsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
+    if (path === "/v1/account/status") return jsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
     return server.other === null ? jsonResponse({ items: [] }) : server.other();
   }) as unknown as typeof fetch;
   const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
@@ -274,8 +274,7 @@ describe("our 401 to another request while the deletion is out", () => {
     ["200: the good news", deleted, words.deletedText(ERASE_BY)],
     ["our 401: the sign-in is over", ours401, SESSION_ENDED_TEXT],
   ])("the second question may answer %s", async (_name, second, said) => {
-    let first = true;
-    const t = await held(() => new Response(null, { status: 503 }), () => (first ? ((first = false), new Response(null, { status: 503 })) : second()));
+    const t = await held(() => new Response(null, { status: 503 }), second);
     expect([t.state(), t.auth.getView().error, t.count(DELETE), t.storage.data.has(KEY)]).toEqual(["signedOut", said, 2, false]);
   });
 
