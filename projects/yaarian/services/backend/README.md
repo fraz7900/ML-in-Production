@@ -65,7 +65,7 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
 
-The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made, until when it is good and when it was used, and nothing about who got it. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
+The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. A used code is deleted in the transaction of its registration, so nothing in the database leads from a code to an account; a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
 
 A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
 

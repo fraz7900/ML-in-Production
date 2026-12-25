@@ -22,14 +22,15 @@ export async function createInvitation(db: Db, validForSeconds: number): Promise
 }
 
 /**
- * Uses the code up, in the caller's transaction: a rollback frees it again. One statement, so of two that come at once the
- * second waits for the first, and then finds it used. False for anything that is not an unused code in its time.
+ * Uses the code up by deleting it, so that nothing leads from a code to an account. It runs in the caller's transaction:
+ * a rollback gives the code back. One statement, so of two that come at once the second waits for the first, and then finds
+ * no code. False for anything that is not a code still good. The time is judged in RETURNING, which is worked out after a
+ * wait: a WHERE is not judged again when the one ahead rolled back (F-T-051-81). A caller that gets false rolls back.
  */
 export async function claimInvitation(db: Db, header: unknown): Promise<boolean> {
   const code = InvitationCode.safeParse(header);
   if (!code.success) return false;
-  return Boolean(await one(db, `
-    UPDATE invitations SET used_at = clock_timestamp()
-    WHERE code_hash = $1 AND used_at IS NULL AND expires_at > clock_timestamp() RETURNING 1
-  `, [hashOf(code.data)]));
+  const claimed = await one<{ good: boolean }>(db,
+    "DELETE FROM invitations WHERE code_hash = $1 RETURNING expires_at > clock_timestamp() AS good", [hashOf(code.data)]);
+  return claimed?.good === true;
 }

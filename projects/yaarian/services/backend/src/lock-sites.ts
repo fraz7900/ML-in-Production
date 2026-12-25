@@ -626,7 +626,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
   for (const [file, source] of sources) {
     const code = stripComments(source);
-    const touched = sqlStatements(code).some(({ text }) => /\b(?:FROM|INTO|UPDATE|JOIN|TABLE)\s+(?:ONLY\s+)?invitations\b/i.test(text));
+    // Any text that names the table counts, however a statement writes it (F-T-051-83); the path of an import does not.
+    const touched = sqlStatements(code).some(({ text }) => /\binvitations\b/i.test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
     if (file !== "auth/invitations.ts" && (touched || (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)))) {
       out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
     }
