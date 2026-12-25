@@ -1,5 +1,5 @@
 import type { CallId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
 import type { CallRuntime } from "../calls/callRuntime";
@@ -9,10 +9,10 @@ import { createSnapshotStore } from "../calls/snapshotStore";
 import type { ApiClient } from "../api/client";
 import type { SessionScope } from "../sync/sessionScope";
 import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
+import { nextPeerLabel, UNKNOWN_FRIEND, type PeerLabel } from "../viewmodel/peerLabel";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
 
-const UNKNOWN_FRIEND = "Your friend";
 const noop = (): void => undefined;
 
 export interface CallLayerProps extends CallScopeOptions {
@@ -31,9 +31,14 @@ export function CallLayer({ scope, api, friends, appState = AppState, ...options
   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
   /** F-T-015-710: a failed Block ends the call locally and unmounts the panel, so its notice lives here, fenced to that ended slot. */
   const [blockFailure, setBlockFailure] = useState<{ runtime: CallRuntime; gen: number } | null>(null);
-  if (runtime === null || snapshot === null) return null;
+  /** F-T-041-822: keep the shown peer handle until the call screen closes so a block removal never falls back. */
+  const keptPeer = useRef<PeerLabel | null>(null);
+  const shown = runtime !== null && snapshot !== null && snapshot.phase !== "idle" && snapshot.overlay;
+  const found = shown ? friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle : undefined;
+  keptPeer.current = nextPeerLabel(keptPeer.current, shown ? snapshot.peerId : null, found, shown);
+  if (!shown) return null;
 
-  const peerLabel = friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle ?? UNKNOWN_FRIEND;
+  const peerLabel = keptPeer.current?.name ?? UNKNOWN_FRIEND;
   const blockFailed = blockFailure !== null && blockFailure.runtime === runtime && blockFailure.gen === snapshot.gen && snapshot.phase === "ended";
   const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
   if (model === null) return null;

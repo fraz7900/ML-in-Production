@@ -102,7 +102,7 @@ describe.skipIf(skipDbTests)("T-029 S0a pair-lock tests (requires compose; YAARI
       const id = await s.callEnabled(f!, v!);
       const response = await ordering("calls", (viewer) => s.send(viewer, "POST", "/v1/calls", v, { friendshipId: id }), f!, v!);
       expect(response.statusCode).toBe(201);
-      expect(await rows("SELECT state AS v FROM calls WHERE caller = $1[2] AND callee = $1[1]", f!.accountId, v!.accountId)).toEqual(["ended"]);
+      expect(await rows("SELECT state AS v FROM calls WHERE caller = $1[2] AND callee = $1[1]", f!.accountId, v!.accountId)).toEqual(["declined"]);
     });
   });
 

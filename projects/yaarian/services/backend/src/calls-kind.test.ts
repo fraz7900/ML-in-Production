@@ -277,7 +277,7 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     expect((await act(a, seeded.callId, "end")).statusCode).toBe(200);
   });
 
-  it("ends practice calls by planned end (time_up) and by block (lost), freeing both people", async () => {
+  it("ends practice calls by planned end (time_up) and by block (blocked), freeing both people", async () => {
     const [a, b, c, d] = await s.users(4) as [User, User, User, User];
     const [ab, bc, ad] = [await s.callEnabled(a, b), await s.callEnabled(b, c), await s.callEnabled(a, d)];
     const setup = s.role("setup");
@@ -298,12 +298,12 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     expect(overRow.end_kind).toBe("time_up");
     expect((overRow.ended_at as Date).getTime()).toBeGreaterThanOrEqual((overRow.accepted_at as Date).getTime());
 
-    // Block ends a live practice call with default cause 'lost' and frees both people.
+    // Block ends a live practice call with cause 'blocked' and frees both people.
     const blockedCall = await seedPracticeCall(suite.pool, a.accountId, b.accountId);
     expect((await s.send(setup, "POST", "/v1/blocks", a, { accountId: b.accountId })).statusCode).toBe(204);
     const blkRow = await dbRow(blockedCall.callId);
     expect(blkRow.state).toBe("ended");
-    expect(blkRow.end_kind).toBe("lost");
+    expect(blkRow.end_kind).toBe("blocked");
     expect(blkRow.ended_at).toBeInstanceOf(Date);
     expect((await s.send(setup, "POST", "/v1/calls", b, { friendshipId: bc })).statusCode).toBe(201);
     expect((await s.send(setup, "POST", "/v1/calls", a, { friendshipId: ad })).statusCode).toBe(201);

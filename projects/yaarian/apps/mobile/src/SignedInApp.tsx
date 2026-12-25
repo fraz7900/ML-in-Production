@@ -76,8 +76,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const runtimeRef = useRef(runtime);
   runtimeRef.current = runtime;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
   const callLayer =
-    scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
+    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
 
   useEffect(
     () =>
