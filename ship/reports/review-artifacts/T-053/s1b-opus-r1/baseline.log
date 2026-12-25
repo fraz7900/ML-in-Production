@@ -1,0 +1,109 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+
+[T-029 S0 scan] 64 lock sites, 0 S0 violations (enforced)
+
+ ❯ src/auth/account-lines.test.ts (11 tests | 1 failed) 29428ms
+   ❯ T-048 S1+S2: one year, and the install id only as a hash (11)
+     × never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 6861ms
+ ❯ src/consent-ordering-migration.test.ts (1 test | 1 failed) 15007ms
+   ❯ consent ordering migration (1)
+     × backfills one owner row per friendship and account from the legacy columns, with no writers or ops 15005ms
+ ❯ src/auth/suspended.test.ts (118 tests | 2 failed) 19092ms
+   ❯ T-053 S1a a suspended person keeps the sign-in (requires compose) (117)
+     ❯ calls/routes.ts#3 (5)
+       × answers for an account that is closed at the second look 108ms
+       × answers for an account that is signed out at the second look 93ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-ordering-migration.test.ts > consent ordering migration > backfills one owner row per friendship and account from the legacy columns, with no writers or ops
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/consent-ordering-migration.test.ts:15:3
+     13|
+     14| describe.skipIf(skipDbTests)("consent ordering migration", () => {
+     15|   it("backfills one owner row per friendship and account from the lega…
+       |   ^
+     16|     const db = await isolatedDatabase();
+     17|     const url = new URL(db.config.DATABASE_URL);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/auth/account-lines.test.ts:277:34
+    275|         const waiting = await before.pool.query("SELECT 1 FROM pg_lock…
+    276|           [`${before.schema}.${table}`]);
+    277|         expect(waiting.rowCount).toBe(1);
+       |                                  ^
+    278|       }, { timeout: 5_000, interval: 10 });
+    279|       await waitingFor("sessions");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look
+AssertionError: expected 'Error: unauthorized\n    at terminalA…' to contain 'calls/routes.ts:594'
+
+- Expected
++ Received
+
+- calls/routes.ts:594
++ Error: unauthorized
++     at terminalAction (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend/src/calls/terminal.ts:30:72)
++     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
++     at async transact (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend/src/db.ts:114:16)
++     at async change (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend/src/delivery.ts:324:9)
++     at async Object.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend/src/calls/routes.ts:586:9)
++     at async around (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend/src/admission.ts:88:14)
+
+ ❯ src/auth/suspended.test.ts:222:35
+    220|         expect(hooks.happened()).toBe(true);
+    221|         // The reply came from this place: its line is in the stack of…
+    222|         expect(stacks.join("\n")).toContain(thrownBy ?? sites.get(site…
+       |                                   ^
+    223|       } finally {
+    224|         vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: Cannot use a pool after calling end on the pool
+ ❯ BoundPool.connect ../../node_modules/pg-pool/index.js:192:19
+ ❯ transact src/db.ts:71:29
+     69| export async function transact<T>(pool: Pool, operation: (client: Pool…
+     70|   hooks?: CommitHooks<T>): Promise<T> {
+     71|   const client = await pool.connect();
+       |                             ^
+     72|   const isPgClient: boolean = client instanceof Client;
+     73|   let expiry: Error | undefined;
+ ❯ migrate src/db.ts:148:11
+ ❯ process.processTicksAndRejections ../../../../node:internal/process/task_queues:104:5
+
+This error originated in "src/auth/account-lines.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed | 35 passed (38)
+      Tests  4 failed | 720 passed (724)
+     Errors  1 error
+   Start at  00:12:08
+   Duration  95.41s (tests 99%, import 1%)
+

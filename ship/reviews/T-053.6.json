@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "b30d7248678ec5618efc033a14adf2852ac57b58",
+  "base": "67d8a90f8b74c7c0cce37becde79554a74d4e2b6",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "67a587fd-1fbe-4d7b-98c9-7853c040c93f"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/account-status.test.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T05:17:24.734287+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S0, the contract, 67d8a90f..b30d7248: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-053-116 to 118), all about sentences in the comments. It only adds: a new schema and one more word in an error list; nothing that is already sent becomes required, so D-480 does not apply and it may land alone (after S1a, whose 403 it describes). Measured at 30dc09c6: the three shapes are what the server sends; the confirmation routes v2 and v3 answer a barred person 403 with a body that the new error list accepts and the old one did not. By reading only: the app, old and new.",
+    "findings": [
+      {
+        "id": "F-T-053-116",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/account-status.ts",
+        "line": 18,
+        "title": "\"A word added later never breaks an older app\" is a promise that the schema itself does not keep",
+        "evidence": "[missing context] `AccountStatusReason` is a closed list, and AccountStatusView refuses a whole answer with an unknown word (measured: safeParse false). The app's own reader (apps/mobile/src/serverData.ts) drops unknown keys, not unknown values. So an app that simply uses this schema, as it does for every other route, gets `invalid_response` and shows neither the time nor a reason. The sentence is a duty of the app's half, but it reads like a property of the contract. The design (t053-reports-design.md, 239) says the opposite: an old app cannot learn a new word.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q9 (probe-results.txt). Recommendation: before the first app with this screen is built, either a reader's schema beside the strict one (unknown reason becomes `rules`), or the sentence as an order to the app, with a test in the app's half that sends an unknown word.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-117",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/account-status.ts",
+        "line": 9,
+        "title": "\"To other people the person looks as after a block, a closing or a sign-out\": an open friend request gives a suspension away",
+        "evidence": "[missing context] Measured what others get. Friends: list, messages and call as after a block (gone, 404, 404). But an open friend request stays `pending` for both sides, while the profile, accepting and even cancelling it answer 404. After a block it is `declined` or `cancelled`; after a sign-out everything still works. No other event leaves this pair of answers, so it can be told apart, though the word itself never reaches anybody else. The design names a further trace (somebody vanishes and comes back). The code is older than this slice; only the sentence is new. S3 is to end the open requests.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q5. Recommendation: the sentence says what holds (nobody else gets the word, the time or the reason), and the trace goes into the brief of S3 with Q5 as its test.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-118",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/account-status.ts",
+        "line": 16,
+        "title": "What `adults_only`, `harassment` and `spam` mean, and when not to use them, is not said; `until` is described with a loop that does not exist yet",
+        "evidence": "[missing context] The comment explains `rules` and `review` only. `adults_only` can be read as \"we think you are under 18\" (the design's meaning, without blame, not offered until the legal work allows it) or as \"something about a minor\", which would be the warning in a grave case that the comment forbids. `review` too tells somebody that a case is open. The design's rule, that a possible child, threats and self-harm get no other word than `rules`, is not in the contract. And \"the server ends a suspension some seconds after its time\" is true only from S3 on; today nobody ends it (the backend README says so).",
+        "test": "By reading: account-status.ts:16-28, t053-reports-design.md 83, 88, 239. Recommendation: one line for each word, the rule for grave cases, and \"from S3 on\".",
+        "decision": null
+      }
+    ]
+  }
+}

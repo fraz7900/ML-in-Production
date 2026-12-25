@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "30dc09c65054a08d48a6d90577220dd6df156e9c",
+  "base": "b30d7248678ec5618efc033a14adf2852ac57b58",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "67a587fd-1fbe-4d7b-98c9-7853c040c93f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/account-status.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/barred.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-25T05:17:24.791978+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S1b, b30d7248..30dc09c6: no BLOCKER, no MAJOR, 6 MINOR findings (F-T-053-121 to 126). F-T-053-76, 77 and 78 are fixed. Run at the head: the shared package (381 tests), auth/**, the migration, schema and lock scan tests (38 files, 724 tests, green with four workers), typecheck clean. A first run of the same 38 files with a worker for nearly every core had 4 failed tests in 3 files; those files passed alone and in the run with four workers (126). Nine probes on the unchanged code: only the person reads the own status; wrong, run-out and ended keys and a closed account get 401; no parameter gives another person's status. Forty requests that all needed the second look while `sessions` was locked: 40 times 503, the slowest after 1.2 s, the pool whole again afterwards. Migration 035 on 60,000 rows: no rewrite, 8 ms after its lock was free, no old row in the way of the check. Fifteen planted faults: 14 red, 1 noticed by no test that was run (125). By reading only: an older server beside the new schema, the app. Not run: the full backend suite, check.sh, test:e2e, lint, a phone.",
+    "findings": [
+      {
+        "id": "F-T-053-76",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/barred.ts",
+        "line": 33,
+        "title": "On the v3 consent routes the second look never had time",
+        "evidence": "Measured on GET v2 and v3, changed right after the sign-in: suspended and banned 403, closed and signed out 401, on v3 after 2.0 s. A friend's suspension gives 404 without a second look, so the added time depends on the asking person's own sign-in only.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q7; planted fault look-on-the-requests-own-time is red in auth/barred-routes.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-77",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+        "line": 51,
+        "title": "No test noticed when another route lets a suspended person in",
+        "evidence": "The new test takes the routes from the server. An old route that lets a barred person in and a new route without a sign-in were both planted: red, for suspended and for banned.",
+        "test": "Planted faults route-friends-lets-barred-in and route-new-without-sign-in (faults.log).",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-78",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 26,
+        "title": "The scan for places that answer 401 knew three spellings only",
+        "evidence": "All five spellings that it missed in S1a are found now. `reply.code(401)` and a constant were added to what the scan reads: red. What is left is 124.",
+        "test": "Planted faults scan-reply-code and scan-constant (faults2.log); probe Q9.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/035_account_status_detail.sql",
+        "line": 9,
+        "title": "The database takes an end that the contract cannot carry: the status then answers 500",
+        "evidence": "[ordinary mistake] The check refuses `infinity`, but not a year past 9999 or before Christ. JavaScript writes such a time with a sign or six digits, UtcTimestamp refuses it, and GET /v1/account/status answers 500 `internal` each time. Measured with 9999-12-31T23:59:59-05:00 (already the year 10000 in UTC), 12026-01-01 (one digit too many) and 0044 BC. The person stays suspended and keeps the key, but never learns until when or why. 9999-12-31 is a usual way to write \"for ever\". MINOR: only staff write the column, and nobody may yet.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q2 (probe-results.txt). Recommendation: a bound in the check, for example from 2026-01-01 to before 9999-12-31 in UTC, or in S5, where staff set the time; the check is the cheaper place while 035 is not on main.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 284,
+        "title": "Turning a suspension with an end into a ban is refused too, and the README names only the lifting",
+        "evidence": "[missing context] `UPDATE accounts SET status = 'banned'` on an account with `suspended_until` fails with 23514: a ban may have no end. The same holds for closing any account that has a time or a reason. The rule is right; the text says only that lifting must clear both, and the PR text names a time without a status change and a lift. The step from a suspension to a ban is the urgent one (the design's own example: ban if it was not the first time), and there the statement fails. All other changes work: from active and from a row without details to every status; today's replacement of an account closes active ones only and works.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q3 and Q4. Recommendation: one more clause in the README (a ban clears the end, a closing clears both), and the same for the briefs of S3, S5 and T-052.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 68,
+        "title": "The comment at the renewal still says that renewal and sign-out are all that a suspended person may do",
+        "evidence": "[ordinary mistake] Untrue since this slice: GET /v1/account/status is the third. The README and the new file say it right.",
+        "test": "By reading. Recommendation: name the three, or point at auth/barred-routes.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 26,
+        "title": "Four ways of writing a 401 still pass by the scan",
+        "evidence": "[ordinary mistake] (1) a 401 behind `//` in the same line, also when that belongs to an address in a string; (2) a line that also holds `status !== 401`, because the whole line is left out; (3) a name without the number, such as Node's HTTP_STATUS_UNAUTHORIZED; (4) a second use of a constant: only the line with its number counts, so one case covers all uses. None of them is in the sources today.",
+        "test": "data/t053-s1b-opus-r1/status.probe.test.ts Q9. Recommendation: leave out the one line in barred.ts by file and full text, not by a part of it; the rest may stay as it is.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/barred.ts",
+        "line": 14,
+        "title": "No test holds the one second of the second look",
+        "evidence": "[ordinary mistake] Planted: 30 s instead of 1 s. barred-routes.test.ts and suspended.test.ts stayed green. The README promises a second, and this limit is what keeps the looks from piling up when the database is in trouble (measured at the head: 40 at once, all answered after 1.2 s).",
+        "test": "Planted fault look-has-thirty-seconds (faults.log); probe Q6 can be taken over. The caps for a statement and a lock (1.5 s and 1 s) would still hold with a longer limit; the wait for a connection would then end only at the pool's own 2.5 s.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-126",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+        "line": 73,
+        "title": "The cases of a ringing call depend on the speed of the run",
+        "evidence": "[ordinary mistake] In my run with a worker for nearly every core, two of the five cases of calls/routes.ts#3 were red: the 401 came from calls/terminal.ts instead. A ring lasts 2 s in tests (test-db.ts:104) and is made before all cases; my reading is that it had run out when the last of them came. Green alone and with four workers. Two older tests failed in the same run and passed later: consent-ordering-migration.test.ts (its 15 s were over) and account-lines.test.ts (F-T-048-31, a wait of 5 s). The case comes from S1a.",
+        "test": "data/t053-s1b-opus-r1/baseline.log (red), rerun.log and baseline-4-workers.log (green). Recommendation: a longer ring in this file.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+APPLIED check-is-validated db.ts
+ ❯ |check-is-validated| src/auth/account-status.test.ts (9 tests | 1 failed | 8 skipped) 907ms
+   ❯ T-053 S1b the status of one's own account (requires compose) (9)
+     × keeps in the database only what fits the status 98ms
+APPLIED scan-constant auth/suspended.test.ts
+ ❯ |scan-constant| src/auth/suspended.test.ts (118 tests | 1 failed | 117 skipped) 7ms
+   × has a case for every place that can answer 401 6ms
+APPLIED scan-reply-code auth/suspended.test.ts
+ ❯ |scan-reply-code| src/auth/suspended.test.ts (118 tests | 1 failed | 117 skipped) 6ms
+   × has a case for every place that can answer 401 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |check-is-validated| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status
+AssertionError: expected [ { convalidated: true } ] to deeply equal [ { convalidated: false } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "convalidated": false,
++     "convalidated": true,
+    },
+  ]
+
+ ❯ src/auth/account-status.test.ts:87:18
+     85|     // Not validated: adding it read no row, so the table was never he…
+     86|     const { rows } = await suite.pool.query("SELECT convalidated FROM …
+     87|     expect(rows).toEqual([{ convalidated: false }]);
+       |                  ^
+     88|   });
+     89| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |scan-reply-code| src/auth/suspended.test.ts > has a case for every place that can answer 401
+AssertionError: expected [ 'auth/account-status.ts#1', …(29) ] to deeply equal [ 'auth/account-status.ts#1', …(30) ]
+
+- Expected
++ Received
+
+@@ -18,11 +18,10 @@
+    "friends.ts#2",
+    "friends.ts#3",
+    "friends.ts#4",
+    "profiles.ts#1",
+    "profiles.ts#2",
+-   "profiles.ts#3",
+    "rooms/routes.ts#1",
+    "safety/routes.ts#1",
+    "safety/routes.ts#2",
+    "talk/accept.ts#1",
+    "talk/accept.ts#2",
+
+ ❯ src/auth/suspended.test.ts:94:67
+     92|
+     93| it("has a case for every place that can answer 401", () => {
+     94|   expect([...CASES.map(({ site }) => site), ...ELSEWHERE].sort()).toEq…
+       |                                                                   ^
+     95| });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |scan-constant| src/auth/suspended.test.ts > has a case for every place that can answer 401
+AssertionError: expected [ 'auth/account-status.ts#1', …(29) ] to deeply equal [ 'auth/account-status.ts#1', …(30) ]
+
+- Expected
++ Received
+
+@@ -18,11 +18,10 @@
+    "friends.ts#2",
+    "friends.ts#3",
+    "friends.ts#4",
+    "profiles.ts#1",
+    "profiles.ts#2",
+-   "profiles.ts#3",
+    "rooms/routes.ts#1",
+    "safety/routes.ts#1",
+    "safety/routes.ts#2",
+    "talk/accept.ts#1",
+    "talk/accept.ts#2",
+
+ ❯ src/auth/suspended.test.ts:94:67
+     92|
+     93| it("has a case for every place that can answer 401", () => {
+     94|   expect([...CASES.map(({ site }) => site), ...ELSEWHERE].sort()).toEq…
+       |                                                                   ^
+     95| });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 242 skipped (245)
+   Start at  00:12:04
+   Duration  2.68s (tests 37%, transform 37%, import 25%)
+

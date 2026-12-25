@@ -1,0 +1,54 @@
+Q1 wrong key [401,{"error":"unauthorized"}]
+Q1 asking for another [200,{"status":"active"}]
+Q1 suspended, key run out [401,{"error":"unauthorized"}]
+Q2 2027-01-01T00:00:00.123456Z stored ok answer [200,{"status":"suspended","until":"2027-01-01T00:00:00.123Z","reason":"rules"}]
+Q2 2020-01-01T00:00:00Z stored ok answer [200,{"status":"suspended","until":"2020-01-01T00:00:00.000Z","reason":"rules"}]
+Q2 9999-12-31T23:59:59Z stored ok answer [200,{"status":"suspended","until":"9999-12-31T23:59:59.000Z","reason":"rules"}]
+Q2 9999-12-31T23:59:59-05:00 stored ok answer [500,{"error":"internal"}]
+Q2 12026-01-01T00:00:00Z stored ok answer [500,{"error":"internal"}]
+Q2 0044-03-15 00:00:00 BC stored ok answer [500,{"error":"internal"}]
+Q3 from active -> active: ok, suspended: ok, banned: ok, closed: ok
+Q3 from suspended bare -> active: ok, suspended: ok, banned: ok, closed: ok
+Q3 from suspended with a reason -> active: 23514, suspended: ok, banned: ok, closed: 23514
+Q3 from suspended with a time -> active: 23514, suspended: ok, banned: 23514, closed: 23514
+Q3 from banned with a reason -> active: 23514, suspended: ok, banned: ok, closed: 23514
+Q4 replaced {"status":"closed","suspended_until":null,"status_reason":null}
+Q4 over a suspended one [403,{"error":"suspended"}]
+Q5 nothing {"friendships":1,"messages":"200","call":"201","senderSees":"pending","profileForSender":"200","receiverSees":"pending","profileForReceiver":"200","receiverAccepts":"200","senderCancels":"200"}
+Q5 suspended {"friendships":0,"messages":"404 not_found","call":"404 not_found","senderSees":"pending","profileForSender":"404 not_found","receiverSees":"pending","profileForReceiver":"404 not_found","receiverAccepts":"404 not_found","senderCancels":"404 not_found"}
+Q5 banned {"friendships":0,"messages":"404 not_found","call":"404 not_found","senderSees":"pending","profileForSender":"404 not_found","receiverSees":"pending","profileForReceiver":"404 not_found","receiverAccepts":"404 not_found","senderCancels":"404 not_found"}
+Q5 signed out {"friendships":1,"messages":"200","call":"201","senderSees":"pending","profileForSender":"200","receiverSees":"pending","profileForReceiver":"200","receiverAccepts":"200","senderCancels":"200"}
+Q5 blocks both {"friendships":0,"messages":"404 not_found","call":"404 not_found","senderSees":"declined","profileForSender":"404 not_found","receiverSees":"cancelled","profileForReceiver":"404 not_found","receiverAccepts":"409 conflict","senderCancels":"409 conflict"}
+Q6 40 at once, locked 503: 40 slowest 1201 ms; pool total 10 idle 1 waiting 0
+Q6 1.5 s after the lock: pool total 10 idle 10 waiting 0
+Q7 v2 suspended [403,{"error":"suspended"}] looks 2 9 ms
+Q7 v2 banned [403,{"error":"suspended"}] looks 2 7 ms
+Q7 v2 closed [401,{"error":"unauthorized"}] looks 2 7 ms
+Q7 v2 signed out [401,{"error":"unauthorized"}] looks 2 6 ms
+Q7 v2 friend suspended [404,{"error":"not_found"}] looks 1 5 ms
+Q7 v3 suspended [403,{"error":"suspended"}] looks 2 2002 ms
+Q7 v3 banned [403,{"error":"suspended"}] looks 2 2006 ms
+Q7 v3 closed [401,{"error":"unauthorized"}] looks 2 2002 ms
+Q7 v3 signed out [401,{"error":"unauthorized"}] looks 2 2002 ms
+Q7 v3 friend suspended [404,{"error":"not_found"}] looks 1 2001 ms
+Q7 confirm v2 403 {"error":"suspended"}
+Q7 confirm v3 403 {"error":"suspended"}
+Q8 after the open reader ended the migration took 8 ms; a read that came behind it waited 1013 ms (reader held 1000)
+Q8 an older snapshot still reads 60000 accounts; table rewritten: false
+Q8 row from before acct_4 -> active ok
+Q8 row from before acct_5 -> active ok
+Q8 row from before acct_4 -> banned ok
+Q8 row from before acct_8 -> banned ok
+Q8 validating the check afterwards: ok
+Q9 unknown reason parses: false
+Q9 found  "throw new HttpError(401, \"unauthorized\");"
+Q9 found  "throw new HttpError(\n  401, \"unauthorized\");"
+Q9 found  "return reply.code(401).send({ error: \"unauthorized\" });"
+Q9 found  "const SIGNED_OUT = 401;"
+Q9 found  "throw new HttpError(gone ? 401 : 409, code);"
+Q9 found  "const STATUS = { signed_out: 401 };"
+Q9 found  "reply.raw.statusCode = 401;"
+Q9 MISSED "reply.header(\"link\", \"https://example.org\").code(401);"
+Q9 MISSED "if (error.status !== 401) return reply.code(401).send(body);"
+Q9 MISSED "throw new HttpError(HTTP_STATUS_UNAUTHORIZED, \"unauthorized\");"
+Q9 MISSED "throw new HttpError(SIGNED_OUT, \"unauthorized\"); // constant of another file"
