@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "70485735aa854f3b854a9036d3dfa5f611d2c737",
+  "base": "b319dcf27d668a57b01032e43c87e7324e78a363",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a99c826d-e55b-431e-b7be-1cafc16fb5bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:37:39.820779+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5a4 (b319dcf2..70485735), full review, tried at d913d17f with the real event socket and a clock, every connection failing at once, for a sign-in with a fresh year. Three hours without any answer: 364 connections, 121 renewals, so one for every three connections, about every 90 seconds. Only the socket refused and the renewal answered, for an hour: 124 connections, 1 renewal. A sign-in ended on the server: found at the third failure, SESSION_ENDED_TEXT, no socket tried after it. The renewal goes out within the hour of the last success, and its own success holds for the hour again. Beside this rule, a sign-in that is itself due is asked about every 16 seconds during an outage; that is the older D-339 and unchanged here (720 renewals in the same three hours in a first run, whose sign-in counted as due). Own faults: 15 of 15 noticed. No finding. Not verified: a real network, many phones at once on a real server.",
+    "findings": []
+  }
+}

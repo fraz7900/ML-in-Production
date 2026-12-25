@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "b319dcf27d668a57b01032e43c87e7324e78a363",
+  "base": "fd9d62b3f45eee32027719378cebcd9c7b2be90f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a99c826d-e55b-431e-b7be-1cafc16fb5bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:37:39.756461+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5a3 (fd9d62b3..b319dcf2), full review, tried at d913d17f in the real AppRoot. A call that comes in while the question is open closes it, and \"Accept\" and \"Decline\" are in reach. Our 401 closes it and says why, without a DELETE. A suspension closes it for good. One gap in a narrow moment (F-T-048-381). Own faults: 7; 5 noticed, 2 not (F-T-048-382). Not verified: a phone; how a finger that is down while a call screen appears ends on iOS and Android.",
+    "findings": [
+      {
+        "id": "F-T-048-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/SignOutQuestion.tsx",
+        "line": 22,
+        "title": "A call that came in just before the question opens is covered by it",
+        "evidence": "[missing context] `up` starts with what is on the screen, and only a change to shown closes the question. If the finger is on \"Sign out on this phone\" when a call rings and lifts after it, the question opens over the ringing call and stays, for as long as it rings, until \"Stay signed in\". The builder's test 'a call that was on the screen already closes nothing' keeps this on purpose. MINOR: the brief's sentence is about a call that comes in under an open question, and that works; the moment is the length of one tap; one tap uncovers the call; and accepting calls is switched off today. Settle it before calls are switched on. Fix: do not open the question while the call's screen is shown.",
+        "test": "data/t048-s5-opus-r1/question.probe.test.ts, 'PROBE a tap on the sign-out button that ends after a call has come: is the call covered?' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-382",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/signOutQuestion.test.ts",
+        "line": 1,
+        "title": "Two faults in listening to calls that no test sees",
+        "evidence": "[ordinary mistake] (1) a3_upForgotten: without `up = next`, a call that was there at the start, ends, and is followed by a new one no longer closes the question. (2) a3_callEndsIt: the question also closes when a call ends. The code is right in both. Fix: one case, call there, call gone (question stays), new call (question closes).",
+        "test": "data/t048-s5-opus-r1/faults.js, those two names (rest.log: put in, all tests green)",
+        "decision": null
+      }
+    ]
+  }
+}

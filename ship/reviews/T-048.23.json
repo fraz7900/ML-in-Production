@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "d913d17fd2319ae882a1d5814961dff6212918a2",
+  "base": "70485735aa854f3b854a9036d3dfa5f611d2c737",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a99c826d-e55b-431e-b7be-1cafc16fb5bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:37:39.886617+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5b (70485735..d913d17f), full review, tried in the real AppRoot. Nothing is closed without a tap on \"Close it and make a new one\"; two taps send one request. A lost reply after the yes is said, and \"Continue\" sends the same yes. A handle taken after the yes gives the words and no second question; another account is asked about, and \"Go back\" there leaves its value unsent. A new screen knows no value. The value was in no request body, no storage, no shown text and no log line. 400, 403, 429, 503, a proxy's 409, a 403 with a value and a doubled value ask nothing, and the person can go on. Own faults: 18; 14 noticed, 4 not: two are F-T-048-398, one changes nothing (only a registration can throw that error), one is the older rule 481 (no registration over a sign-in), whose guard this slice does not change and which the tests I ran for it do not hold. test:e2e: the npm command stopped at its type check because of the untracked file scripts/zz-debug.test.ts, which belongs to others; with that one file left out the type check is clean, and the four scripts started one by one all ended with 0, the app part 8 of 8 with the new case. Not verified: a phone, a screen reader, the 30-day limit and the 403 against the real server through the app.",
+    "findings": [
+      {
+        "id": "F-T-048-396",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 32,
+        "title": "After the yes the form as it stands now goes out, not the registration that was asked about",
+        "evidence": "[ordinary mistake] The brief says \"Then the same registration goes out once more with the value\". The fields stay open while the first request is out, and `send` reads the form of the latest drawing. Sent with `chai_lover`, changed to `chai_l` while waiting, then the question, then the yes: the old account is closed and the new one is called `chai_l`; the question does not show the handle, and a handle cannot be changed later. If the form is not complete at that moment, the yes sends nothing and says nothing; the person is back at the form. This misses the letter of the brief. MINOR all the same, and the orchestrator may see it otherwise: it needs typing after \"Continue\" within one request, the person did decide to close the account, and a new account that nobody has seen is replaced without a question, so the name can still be put right. Fix: keep the form that was sent together with the value and send that one, or close the fields while busy.",
+        "test": "data/t048-s5-opus-r1/phone.probe.test.ts, 'PROBE the form is changed while the first registration is out ...' and 'PROBE the form is not complete any more when the question comes ...' (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-397",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 44,
+        "title": "`Close it` still counts when `Go back` was tapped just before it",
+        "evidence": "[missing context] The sign-out question checks at the tap that it is still open (`useLeaveQuestion.confirm`); this one does not. \"Go back\" and then the button of the same drawing: the registration goes out with the value and the account is closed. It takes two taps on two buttons before the screen is drawn again, half a second or more after it came; the probe calls the old button's handler, and whether a phone ever delivers such a tap was not tried. Fix: a ref for the value that is asked about, cleared by either button, as in `useLeaveQuestion`.",
+        "test": "data/t048-s5-opus-r1/phone.probe.test.ts, 'PROBE `Close it` tapped in the same moment as `Go back` ...' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-398",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/existingAccount.test.ts",
+        "line": 50,
+        "title": "No test holds that only our own 409 `conflict` leads to the question",
+        "evidence": "[ordinary mistake] b_anyStatus (any refusal with the header asks) and b_anyCode (any 409 with the header asks, also a proxy's page) leave the tests I ran green. The code is right: at this head a 403 with a value and a foreign 409 with a value ask nothing. Fix: two more lines in the table of answers.",
+        "test": "data/t048-s5-opus-r1/faults.js, those two names (rest.log: green); phone.probe.test.ts, 'the answer ...' is green at the head and red with each of the two",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-399",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 445,
+        "title": "Two doc comments stand one after the other before `register`",
+        "evidence": "[ordinary mistake] Editors show only the second, so the rule of 481 (one registration at a time, only when signed out) is no longer seen at the method. Fix: one comment.",
+        "test": "none: by reading",
+        "decision": null
+      }
+    ]
+  }
+}

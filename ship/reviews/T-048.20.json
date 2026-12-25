@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "fd9d62b3f45eee32027719378cebcd9c7b2be90f",
+  "base": "c78c47bc2e8e028eb872ec4a17426e51a07d2bd8",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a99c826d-e55b-431e-b7be-1cafc16fb5bd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T13:37:39.688737+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 S5a2 (c78c47bc..fd9d62b3), full review, tried at d913d17f in the real AppRoot with React's own effects. Every sign-out button only asks; the suspended screen keeps its own two steps; giving up an unreadable account takes two steps. A double tap keeps the account, two taps on the second button send one DELETE, the half second counts anew each time the question opens, and a clock set back leaves nothing dead. No way found to lose an account without the yes. Own faults: 22; 16 noticed, 6 not. Of those 6, three change nothing a person can reach today (two for a chat, which has no sign-out button, and the second run of a sign-out that guards itself); the other three are F-T-048-374. Not verified: a phone, TalkBack or VoiceOver, the Android back button on a device.",
+    "findings": [
+      {
+        "id": "F-T-048-371",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 264,
+        "title": "The box of a failed block stays in a screen reader's reach under the question",
+        "evidence": "[missing context] Only `Underneath` is told that it is covered. `practiceLayer` and `callLayer` are its siblings, and without a call `callLayer` draws the safety notices. With a failed block kept, the reachable buttons under \"Sign out for good?\" are \"Try again\" and \"Close\" of that box, before \"Stay signed in\" and \"Sign out for good\". They act on something the person cannot see. By reading only: the card of a practice request is in the same position once practice screens are switched on (off today). No account is lost by it, and no written criterion names it. Fix: hide the two layers too while `covered`, without unmounting them.",
+        "test": "data/t048-s5-opus-r1/question.probe.test.ts, 'PROBE a failed block's box under the question: out of reach?' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-372",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 184,
+        "title": "The question is built anew when the profile finishes loading, and its text is said twice",
+        "evidence": "[ordinary mistake] The question can be opened from the waiting screen. When the profile arrives, `question` takes another place among its parent's children and has no key, so React builds it again: the long text is announced a second time on iOS, and the half second starts anew. Nothing is lost. Fix: a fixed key on the question's View, as `callLayer` has one, in every branch.",
+        "test": "data/t048-s5-opus-r1/question.probe.test.ts, 'PROBE the question is said once, also when the app beneath finishes loading' (red: said twice)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-373",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ConfirmScreen.tsx",
+        "line": 20,
+        "title": "Android's back button is not answered by the question",
+        "evidence": "[missing context] Named by the builder as a limit; the same screen serves S5b. Nothing in the app listens to the button, so by reading it leaves the app instead of the question. No account is closed or signed out by it; on the registration a typed form can be lost if the system ends the screen. Fix: while the question is there, back does what the first button does.",
+        "test": "none: by reading, not tried on a device",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-374",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/signOutQuestion.test.ts",
+        "line": 1,
+        "title": "Three faults in the question that no test sees",
+        "evidence": "[ordinary mistake] (1) a2_onlyOpenCheck: `confirm` no longer asks `stillAsked(latestView())`, so a tap between a suspension or a 401 and the next drawing would count. (2) a2_otherAccount: the question no longer compares the sign-in's token. (3) a2_reachableUnderSetup: under the question asked from the profile setup, the setup screen stays in reach. The code is right in all three. Fix: one case each.",
+        "test": "data/t048-s5-opus-r1/faults.js, those three names (rest.log: put in, all tests green)",
+        "decision": null
+      }
+    ]
+  }
+}
