@@ -29,8 +29,10 @@ const socket: { onStatus: (status: string) => void } = { onStatus: () => undefin
 jest.mock("../src/events/eventSocket", () => ({
   connectEvents: (options: { onStatus: (status: string) => void }) => ((socket.onStatus = options.onStatus), () => undefined),
 }));
+/** What every load of the app has given; null while it is still loading. */
+const mockLoaded: { data: unknown } = { data: null };
 jest.mock("../src/hooks/useLoader", () => ({
-  useLoader: () => ({ data: null, loading: true, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
+  useLoader: () => ({ data: mockLoaded.data, loading: mockLoaded.data === null, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
   messageFor: () => "failed",
 }));
 
@@ -216,7 +218,7 @@ async function phone(options: { broken?: boolean } = {}) {
     return read(key);
   };
   const store = new SessionStore(storage, () => INSTALL_ID);
-  const server = { revoked: false, barred: false };
+  const server = { revoked: false, barred: false, lifted: false };
   const sent: string[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const path = url.slice(ORIGINS.http.length);
@@ -224,7 +226,7 @@ async function phone(options: { broken?: boolean } = {}) {
     if (server.revoked) return jsonResponse({ error: "unauthorized" }, 401);
     if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
     if (path === "/v1/session") return new Response(null, { status: 204 });
-    if (path === "/v1/account/status") return jsonResponse({ status: "suspended", until: null, reason: "spam" });
+    if (path === "/v1/account/status") return jsonResponse(server.lifted ? { status: "active" } : { status: "suspended", until: null, reason: "spam" });
     return server.barred ? jsonResponse({ error: "suspended" }, 403) : jsonResponse({ items: [] });
   }) as unknown as typeof fetch;
   const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
@@ -302,6 +304,9 @@ describe("signing out in the app", () => {
     late();
     await flush();
     expect([t.count(DELETE), t.storage.data.has(KEY)]).toEqual([0, true]);
+    t.server.lifted = true;
+    await t.auth.checkAccount();
+    expect(t.show()).toMatchObject({ type: SignedInApp, props: { cover: null } });
   });
 
   it("the suspended screen signs out after its own two steps, without this question", async () => {
@@ -371,6 +376,18 @@ describe("what lies under the question", () => {
     const open = drawn(cover);
     expect(open.under!.props).toMatchObject({ panel: true });
     expect(open.tree.filter(({ props }) => props.text === "the question")).toHaveLength(1);
+  });
+
+  it("also on the tabs, once the app has loaded", () => {
+    mockLoaded.data = { items: [] };
+    try {
+      const open = drawn(React.createElement(Notice, { text: "the question" }));
+      expect(open.tree.filter(({ props }) => props.label === "Requests")).toHaveLength(1);
+      expect(open.under!.props).toMatchObject({ panel: true });
+      expect(open.tree.filter(({ props }) => props.text === "the question")).toHaveLength(1);
+    } finally {
+      mockLoaded.data = null;
+    }
   });
 });
 
