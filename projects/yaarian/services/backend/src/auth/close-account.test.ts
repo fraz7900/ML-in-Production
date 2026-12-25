@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "v
 
 import { buildApp } from "../app.js";
 import { transactWithin } from "../budget.js";
-import { lockAccountForStatus, type AccountKey } from "../db.js";
+import { keyHolds, lockAccountForStatus, type AccountKey } from "../db.js";
 import { change, Delivery, type Deliver } from "../delivery.js";
 import { keyCastViolations, s0Violations } from "../lock-sites.js";
 import { idleMedia, tableLock, type ParkTable } from "../pair-lock-harness.js";
@@ -365,18 +365,36 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   });
 
   // F-T-052-81: the client object lives on after its transaction, and the account key does not.
-  it.each([
+  const transactions = [
     ["transact", (run: (db: PoolClient) => Promise<void>) => change(suite.pool, run)],
     ["transactWithin", (run: (db: PoolClient) => Promise<void>) => transactWithin(suite.pool, 5_000, run)],
-  ])("refuses a key and client kept past the end of %s, also in a new transaction", async (_, under) => {
+  ] as const;
+  // F-T-052-96: an end by an error ends it just as much.
+  it.each(transactions.flatMap(([name, under]) => [[name, "commit", under], [name, "error", under]] as const))(
+    "refuses a key and client kept past the end of %s by %s, also in a new transaction", async (_, end, under) => {
     const { accountId } = await people.person();
     let kept!: { db: PoolClient; key: AccountKey };
-    await under(async (db) => { kept = { db, key: await keyOf(db, accountId) }; });
+    const ran = under(async (db) => {
+      kept = { db, key: await keyOf(db, accountId) };
+      if (end === "error") throw new Error("ends it");
+    });
+    if (end === "error") await expect(ran).rejects.toThrow("ends it"); else await ran;
     for (const begin of ["SELECT 1", "BEGIN"]) {
       await kept.db.query(begin);
       await expect(close(kept.db, unsent, kept.key, today)).rejects.toThrow("the transaction that took it");
       await kept.db.query("ROLLBACK");
     }
+  });
+
+  // F-T-052-99: a copy of a client's properties must not keep "a transaction runs" for ever.
+  it("does not hold a key on a copy of the client's properties", async () => {
+    const { accountId } = await people.person();
+    let kept!: { copy: PoolClient; key: AccountKey };
+    await change(suite.pool, async (db) => {
+      const copy = Object.assign(Object.create(Object.getPrototypeOf(db) as object), db) as PoolClient;
+      kept = { copy, key: await keyOf(copy, accountId) };
+    });
+    expect(keyHolds(kept.key, kept.copy)).toBe(false);
   });
 
   it("refuses a key of a client that no transaction of the server runs on", async () => {
