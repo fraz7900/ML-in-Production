@@ -177,6 +177,15 @@ it("the box that outlives a suspension sends again when it is over, and not whil
   expect(t.sent.slice(at)).toEqual(["POST /v1/reports"]);
 });
 
+it("the box hears a late success of what a screen sent, also after a suspension", async () => {
+  const t = await phone();
+  safetyOutboxFor(t.scope);
+  expect(t.scope.api.lateSuccess.size).toBe(1);
+  await t.suspend();
+  await t.lift();
+  expect(t.scope.api.lateSuccess.size).toBe(1);
+});
+
 it("the question how the account stands, the renewal, the deletion and the sign-out still go out while suspended", async () => {
   const t = await phone();
   await t.suspend();
