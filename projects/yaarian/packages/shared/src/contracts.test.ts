@@ -693,7 +693,7 @@ describe("v2 consent offer and confirmation", () => {
   it("accepts exactly the confirmation error codes", () => {
     const codes = [
       "bad_request", "invalid_request", "unauthorized", "not_found", "conflict",
-      "receipt_expired", "rate_limited", "internal",
+      "receipt_expired", "rate_limited", "internal", "suspended",
     ];
     expect([...shared.CallConsentConfirmErrorCode.options].sort()).toEqual(codes.sort());
     for (const error of codes) {

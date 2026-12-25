@@ -2,6 +2,7 @@
  * @yaarian/shared: the interface lock for Yaarian (friends-first, consent-gated voice calls).
  * Changing anything exported here needs the orchestrator and a review (see PROJECT.md "## yaarian").
  */
+export * from "./account-status.js";
 export * from "./auth.js";
 export * from "./calls.js";
 export * from "./chat.js";

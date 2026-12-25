@@ -113,6 +113,8 @@ export const CallConsentConfirmErrorCode = z.enum([
   "bad_request",
   "invalid_request",
   "unauthorized",
+  /** The sign-in is valid, the account suspended or banned: see `account-status.ts`. */
+  "suspended",
   "not_found",
   "conflict",
   "receipt_expired",
