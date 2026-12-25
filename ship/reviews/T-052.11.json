@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "0351ca8bd043b01a3b79aef9ba7f393886dd781d",
+  "base": "104babeaaf2cbc5bee9925749413e368d1ae32b4",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "758b181c-54f1-4a16-8a1a-ac1a8107b290"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T20:49:18.943452+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E0a-4 (104babea..0351ca8b), one sentence of the contract, read against the app at 1c13d761. F-T-052-156 is fixed: the sentence says what ends the doubt and that an early sign of life does not, and the app does exactly that (asked, at least 30 seconds, after the LAST request was given up, `active` or a renewal). No BLOCKER, no MAJOR, 1 MINOR (201, wording). Only a comment changed. The shared tests of deletion, account status and access pass (21); typecheck and lint clean. Not verified: the server's half.",
+    "findings": [
+      {
+        "id": "F-T-052-156",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 16,
+        "title": "Not said: what ends the doubt, and that an early `active` or a renewal does not",
+        "evidence": "Said in lines 16 to 18, with the reason, and kept by the app in 3000 random orders.",
+        "test": "data/t052-e9d-opus-r3/orders.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 16,
+        "title": "'The doubt ends with an answer of this route' is too wide, and `Not now` is not named",
+        "evidence": "[ordinary mistake] Wording only. 503 and 429 are answers of this route too, and lines 11 to 13 say that after them nobody knows, or that an earlier request may have deleted the account. The app does it right: only 200 and 401 end the doubt. Also missing: the person can put the question aside (`Not now`); after that the app asks this route no more when a 401 comes, which lines 14 and 15 alone would not let one expect. Fix, for example: 'The doubt ends with a 200 or 401 of this route, when the person puts it aside, or when the account shows ...'.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

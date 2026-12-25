@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "1c13d761d0922691f0938a4959ef2a658674651a",
+  "base": "da8182d67973d83dccf8ae2cfe062ff2797b0746",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "758b181c-54f1-4a16-8a1a-ac1a8107b290"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T20:49:18.869107+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9d (da8182d6..1c13d761), last look, delta only. No BLOCKER, no MAJOR, 1 MINOR (191, a missing test, pre-existing). F-T-052-134 and 141 to 146 are fixed. A deletion that nobody wants: none found. 3000 random orders of 70 steps with two clocks that go their own way (sleep, date set forward and back) sent 20423 deletion requests, every one after a tap for that sign-in that was not taken back; the round-2 orders sent 18741 more, none bad. The same run shows: a good answer ended the doubt 127 times, never when asked less than 30 seconds after the request was given up; `Not now` after our own 401 ended the sign-in 306 times of 306, and never one that nobody refused. The run turns red with five faults of my own. The 30 seconds are measured on the elapsed clock: a set date changes nothing, sleep can only make the doubt last longer. In the background nothing asks; the next socket that closes, a renewal, or `Not now` ends it, and for a suspended person a status `active` does, `suspended` does not (as decided). Calls: 30 cases with React's own effects (call before, during and after the first and the second request; 503, 429, 200, 401; screen built anew; call gone meanwhile): at 503 and 429 a call that is up is on top, otherwise the delete screen. The builder's doubt: when the 401 comes by a request of the session's scope, the scope closes and the call ends by design, so the delete screen is right; when it comes by the status question or the renewal the call lives and is on top again. The round-2 probes: 54 pass, 8 fail; each of the 8 expects older behaviour or looks for something that is no longer there, none shows a fault. The added draw in the third older test is right: React draws again by itself when state is set while drawing, the stand-in does not; with a real React the screen comes back without help. 13 faults of my own, each loaded, own cache folder: 12 noticed by the app's tests, 1 not (191). 93 test files with 1499 tests of the slice and its neighbours pass; typecheck and lint clean. Not verified: the real server, a phone, a real screen reader, a full app run, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-052-134",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 37,
+        "title": "A suspension that comes or goes while the request is out: iOS reads the sentences a second time",
+        "evidence": "Eight cases (iOS and Android, comes and goes, sending and unknown): iOS says nothing again, Android gets one new line, the sentence about the code, when a suspension goes. On iOS that one sentence is not announced, but it stands on the screen. Opened again after `Keep my account`, all of it is said once more, as it should be.",
+        "test": "data/t052-e9d-opus-r3/said.probe.test.ts; more.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-141",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 54,
+        "title": "A call that is up when a request ends stays hidden under the delete screen, unless this very screen's tap sent the request",
+        "evidence": "On top at once at every end that leaves the sign-in, also after the second request and on a screen built anew.",
+        "test": "data/t052-e9d-opus-r3/calls.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-142",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 567,
+        "title": "Between the first and the second request 'We don't know if your account was deleted. Please try again.' is drawn and said",
+        "evidence": "In the real app root only 'Deleting your account...' is published and said until the second request ends. The check for the same sign-in that fell away is not needed: while a request is out no sign-out, 401, registration or new read can change the sign-in.",
+        "test": "data/t052-e9d-opus-r3/again.probe.test.ts ('what is said in between')",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 581,
+        "title": "An `active` that is asked too early takes 'We don't know' away, and the next 401 ends the sign-in without asking again",
+        "evidence": "Judged at the asking, on the elapsed clock, from the moment the last request was given up. No wrong end and no doubt without an end in the random orders.",
+        "test": "data/t052-e9d-opus-r3/orders.ts; said.probe.test.ts ('who ends the doubt later'); faults.js (a2, a3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 597,
+        "title": "After our own 401 was heard, 'Not now' shows the app as if the person were still signed in",
+        "evidence": "`Not now` ends the sign-in with the usual words. After a call that lay on top has ended, the app stands there with the line 'We don't know' and the refused key; the next request brings the delete screen back, and `Not now` there ends the sign-in. That is in order: the person is told that nobody knows.",
+        "test": "data/t052-e9d-opus-r3/orders.ts; calls.probe.test.ts ('a dead key, the call on top ends'); faults.js (a1, a4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-145",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/deleteAccount.test.ts",
+        "line": 388,
+        "title": "Four faults that no test notices, one of them through a kept test that lost its bite",
+        "evidence": "The same four faults, put into the code as it is now, are each noticed by the test that was written for it.",
+        "test": "data/t052-e9d-opus-r3/faults.js (c1 to c4), faults-c.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-146",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 67,
+        "title": "Style: two blanks are missing",
+        "evidence": "Both are there.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-052-191",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/deleteScreen.test.ts",
+        "line": 151,
+        "title": "No test notices when iOS no longer says 'Deleting your account...' and 'We don't know' on a screen that is already open",
+        "evidence": "[ordinary mistake] Test only; the code is right. With `useSpoken(status, 0)` in DeleteScreen.tsx line 38 (one line below the same change for the sentences, so easily made) a person with a screen reader hears nothing of the running request or of its failure, and the app's tests stay green: the older test draws the screen with `unknown` from the start. My probe with a real React turns red. Fix: in the new test for 134, or beside it, draw with `followDeps` from null to `sending` to `unknown` and expect both texts once.",
+        "test": "data/t052-e9d-opus-r3/faults.js (b3), faults.log, b3-probe.log",
+        "decision": null
+      }
+    ]
+  }
+}
