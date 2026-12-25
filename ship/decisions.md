@@ -6357,3 +6357,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Lines for opening, closing, reopening and preserving a report carry the report's id only, not the account. Reports are deleted after 30 days; a log that nobody can change must not go on saying that a person was reported. Lines for acts on an account (suspend, ban, lift, close) carry the account's id. The database checks both.
 - This narrows section 5 of the T-053 design ("account id, report id"). How long the log itself stays is still a question for the legal work.
+
+## D-499 (PENDING, 2026-12-25, 03:40 EST): question 29 to the user: more room for the local test database
+
+- Three server test runs since midnight were red with time-outs and green when repeated. Measured now, read only: the local test database (`yaarian-postgres-1`) may use 1 processor core and 512 MB. Its core was held back in 93,301 of 368,897 periods (25 %) since it was started; it reached its memory limit again and again without being stopped (263,009 times, 0 kills). That is a likely cause, not a proven one.
+- Question 29. May I give the local test database 2 cores and 1 GB instead of 1 core and 512 MB? (a) (recommended) yes: the limits of the running container are changed with one command, without a restart and without touching its data, and the compose file follows in a pull request. (b) No.
+- Until the answer: at most two agents run server tests side by side, and a full suite runs alone as far as possible. A run that is red with time-outs is repeated and written down, never taken as green.
