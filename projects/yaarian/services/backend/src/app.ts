@@ -1,4 +1,5 @@
-import type { AddressInfo } from "node:net";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { AddressInfo, Socket } from "node:net";
 
 import Fastify, { LogController, type FastifyInstance, type RawServerDefault, type FastifyReply, type FastifyRequest } from "fastify";
 import { Redis } from "ioredis";
@@ -81,6 +82,22 @@ function safeStatusCode(error: unknown): number {
 // Longer than a sign-in of the events socket may take.
 export const UPGRADE_LIMIT_MS = 10_000;
 
+// Node takes an upgraded connection out of its own time limits, and @fastify/websocket closes it only if its hook has run, so
+// every upgrade that gets an HTTP answer, or none, is closed here (F-T-051-71, 111). A real WebSocket never ends the response,
+// and `ws` takes the time limit off.
+function endRefusedUpgrades(app: FastifyInstance): void {
+  const routing = app.routing;
+  app.routing = function (this: FastifyInstance, request: IncomingMessage, response: ServerResponse) {
+    // `injectWS` has no connection.
+    const socket = request.socket as Socket | undefined;
+    if (request.headers.upgrade !== undefined && socket !== undefined) {
+      response.once("finish", () => socket.destroy());
+      socket.setTimeout(UPGRADE_LIMIT_MS, () => socket.destroy());
+    }
+    return routing.call(this, request, response);
+  } as typeof app.routing;
+}
+
 export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
   return new Pool({
     connectionString,
@@ -156,6 +173,7 @@ export function buildApp(options: Options = {}) {
   }
   redis.on("error", () => logging.logger.error("cache"));
 
+  endRefusedUpgrades(app);
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
   app.addHook("onRequest", async (request) => { markIngress(request); });
   // Before every route's own work, so that a refused app reads nothing and uses no limit (T-051 H12a).
