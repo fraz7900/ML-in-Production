@@ -81,19 +81,44 @@ function safeStatusCode(error: unknown): number {
 
 // Longer than a sign-in of the events socket may take.
 export const UPGRADE_LIMIT_MS = 10_000;
+// For a request to arrive whole, headers and body. Fastify sets none, so a stranger could hold a connection for good. Our
+// bodies are a few kB; the 1 MiB that is accepted at most needs 35 kB/s within this time.
+export const REQUEST_TIMEOUT_MS = 30_000;
+// How often Node looks for a request over its time; its own 30 s would double the limit.
+const TIMEOUT_CHECK_MS = 1_000;
 
 // Node takes an upgraded connection out of its own time limits, and @fastify/websocket closes it only if its hook has run.
-// Three jobs (F-T-051-71, 111, 121): (1) an upgrade that gets an HTTP answer is closed once the answer is out; (2) one that
-// gets none, or whose answer stops moving, is closed after UPGRADE_LIMIT_MS (`ws` takes that limit off a real WebSocket);
-// (3) one sent while an earlier answer is still owed is closed at once, for the plugin then fails before `app.routing`.
-function endRefusedUpgrades(app: FastifyInstance): void {
+// Jobs (F-T-051-71, 111, 121, 131 to 135): (1) an upgrade that gets an HTTP answer is closed once the answer is out; (2) one
+// that gets none, or whose answer stops moving, is closed after UPGRADE_LIMIT_MS (`ws` takes that limit off a real
+// WebSocket); (3) one sent while an earlier answer is still owed, a 417 too, is closed at once; (4) when the server closes,
+// later upgrades are ordinary requests, an idle connection goes about a second after its last answer, and what is still
+// open after the request limit is cut, because Node stops checking that limit at a close.
+function limitConnections(app: FastifyInstance): void {
+  // The newest answer of each connection, while it is not out.
   const latest = new WeakMap<Socket, ServerResponse>();
-  app.server.on("request", (request: IncomingMessage, response: ServerResponse) => { latest.set(request.socket, response); });
-  // Registered before the plugin's own `upgrade` listener, and kept during the close.
+  const owe = (request: IncomingMessage, response: ServerResponse) => {
+    const { socket } = request;
+    latest.set(socket, response);
+    response.once("close", () => { if (latest.get(socket) === response) latest.delete(socket); });
+  };
+  app.server.on("request", owe);
+  // Node answers an unknown `Expect` by itself and tells no `request` listener.
+  app.server.on("checkExpectation", (request: IncomingMessage, response: ServerResponse) => {
+    owe(request, response);
+    response.writeHead(417, { "content-length": 0 }).end();
+  });
+  // Registered before the plugin's own `upgrade` listener.
   app.server.on("upgrade", (_request: IncomingMessage, socket: Socket) => {
     // `injectWS` has no real connection.
     socket.setTimeout?.(UPGRADE_LIMIT_MS, () => socket.destroy());
     if (latest.get(socket)?.writableFinished === false) socket.destroy();
+  });
+  // The first `preClose` hook, ahead of the plugin's, which would leave ours as the only `upgrade` listener.
+  app.addHook("preClose", async () => {
+    app.server.removeAllListeners("upgrade");
+    app.server.keepAliveTimeout = 1;
+    const cut = setTimeout(() => app.server.closeAllConnections(), app.server.requestTimeout);
+    app.server.once("close", () => clearTimeout(cut));
   });
   const routing = app.routing;
   app.routing = function (this: FastifyInstance, request: IncomingMessage, response: ServerResponse) {
@@ -147,6 +172,9 @@ export function buildApp(options: Options = {}) {
     loggerInstance: logging.logger,
     logController: new LogController({ disableRequestLogging: true }),
     exposeHeadRoutes: false,
+    requestTimeout: REQUEST_TIMEOUT_MS,
+    // Node swaps the two limits if the one for headers (60 s by itself) is the longer, so it is set to the same.
+    http: { headersTimeout: REQUEST_TIMEOUT_MS, connectionsCheckingInterval: TIMEOUT_CHECK_MS },
     frameworkErrors: (_error, req, response) => {
       const reply = response as FastifyReply;
       logging.request({ method: req.method, route: "unknown", status: 400, error: "bad_request" });
@@ -177,7 +205,7 @@ export function buildApp(options: Options = {}) {
   }
   redis.on("error", () => logging.logger.error("cache"));
 
-  endRefusedUpgrades(app);
+  limitConnections(app);
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
   app.addHook("onRequest", async (request) => { markIngress(request); });
   // Before every route's own work, so that a refused app reads nothing and uses no limit (T-051 H12a).

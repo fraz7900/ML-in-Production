@@ -226,8 +226,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
 
   it("gives a whole request a limit, and says so to the client (F-T-051-135)", async () => {
     const app = build();
-    expect(app.server.requestTimeout).toBe(REQUEST_TIMEOUT_MS);
-    app.server.requestTimeout = 1_000;
+    expect([app.server.requestTimeout, app.server.headersTimeout]).toEqual([REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS]);
+    app.server.requestTimeout = app.server.headersTimeout = 1_000;
     const one = client(await startServer(app, 0), partial);
     await pause(300);
     expect(await letGo(app, 4_000)).not.toBeNull();
@@ -236,7 +236,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
 
   it("does not let that limit touch an answer under way", async () => {
     const app = build();
-    app.server.requestTimeout = 1_000;
+    app.server.requestTimeout = app.server.headersTimeout = 1_000;
     app.get("/v1/test-slow", async () => { await pause(3_000); return "done"; });
     const one = client(await startServer(app, 0), "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n");
     await pause(3_500);
@@ -316,7 +316,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     } as typeof app.routing;
     client(await startServer(app, 0), upgradeRequest("/v1/discovery"));
     await pause(300);
-    expect(seen, "@fastify/websocket no longer sends upgrade requests through app.routing: look at endRefusedUpgrades in "
+    expect(seen, "@fastify/websocket no longer sends upgrade requests through app.routing: look at limitConnections in "
       + "app.ts, and at how the plugin's onUpgrade dispatches (F-T-051-71, 111)").toEqual(["/v1/discovery"]);
   });
 });
