@@ -140,6 +140,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
 
 export type Config = ReturnType<typeof readConfig>;
 
+// The image sets YAARIAN_COMMIT at its build. Nothing but a full commit id is ever printed.
+export const commitOf = (value: string | undefined): string => /^[0-9a-f]{40}$/.test(value ?? "") ? value! : "unknown";
+
 // Settings the server starts with but that are probably a mistake; the start logs one fixed word for each (index.ts).
 export function startWarnings(config: Config): string[] {
   const warnings: string[] = [];

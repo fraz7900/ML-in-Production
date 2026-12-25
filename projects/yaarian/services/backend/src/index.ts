@@ -35,7 +35,7 @@ function startupCode(error: unknown): string {
 let configMissing = false;
 try {
   const { buildApp, startServer } = await import("./app.js");
-  const { DeployEnvRequired, readConfig, startWarnings } = await import("./config.js");
+  const { commitOf, DeployEnvRequired, readConfig, startWarnings } = await import("./config.js");
   let config;
   try {
     // The executable never infers a deployment: NODE_ENV=test must not select the test configuration.
@@ -48,12 +48,12 @@ try {
     configMissing = error instanceof DeployEnvRequired;
     throw error;
   }
-  // The log begins with the commit the image was built from (F-T-051-182), then the doubtful settings.
-  const commit = /^[0-9a-f]{40}$/.test(process.env.YAARIAN_COMMIT ?? "") ? process.env.YAARIAN_COMMIT! : "unknown";
-  stdout(`{"commit":"${commit}"}\n`);
-  for (const code of startWarnings(config)) stdout(`{"error":"${code}"}\n`);
   const app = buildApp({ config, log: stdout, maintenance: true });
   await startServer(app, config.PORT);
+  // Once it listens the log begins with the commit the image was built from (F-T-051-182), then the doubtful settings.
+  // A start that fails prints its one word and nothing else.
+  stdout(`{"commit":"${commitOf(process.env.YAARIAN_COMMIT)}"}\n`);
+  for (const code of startWarnings(config)) stdout(`{"error":"${code}"}\n`);
 
   const shutdown = () => {
     process.off("SIGINT", shutdown);

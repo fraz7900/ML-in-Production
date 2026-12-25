@@ -203,7 +203,8 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
     `;
     const child = spawn(process.execPath, ["--import", "tsx", "--input-type=module", "-e", harness], {
       cwd: backendDir,
-      env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(port) },
+      env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(port),
+        YAARIAN_COMMIT: "0123456789".repeat(4) },
     });
     let stdout = "";
     let stderr = "";
@@ -230,6 +231,9 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
     }
     expect(stderr).toBe("");
     const lines = stdout.trim().split("\n").map((line) => JSON.parse(line));
-    expect(lines).toEqual([{ method: "GET", route: "unknown", status: 404, duration: expect.any(Number), error: "not_found" }]);
+    expect(lines).toEqual([
+      // What the start says of itself (T-051 J2b): the commit, and here calls on without the webhook.
+      { commit: "0123456789".repeat(4) }, { error: "friend_calls_without_webhook" },
+      { method: "GET", route: "unknown", status: 404, duration: expect.any(Number), error: "not_found" }]);
   });
 });

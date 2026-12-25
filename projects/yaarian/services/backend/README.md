@@ -152,7 +152,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `TALK_REQUEST_RETENTION_HOURS` | optional | `24` | 24 to 48 | `startup_failed` |
 | `PRACTICE_CALL_MINUTES` | optional | `30` | 1 to 60 | `startup_failed` |
 
-The log's first line is `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image). A doubtful setting then adds one line each, `min_client_version_unset` or `friend_calls_without_webhook`.
+Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails prints its one word and nothing else.
 
 ### For the first outside test
 

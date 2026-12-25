@@ -1,11 +1,9 @@
 // T-051 J2b (F-T-051-183): the README's one list of settings, held to config.ts, index.ts and the fixed words.
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { readConfig, startWarnings } from "./config.js";
+import { commitOf, readConfig, startWarnings } from "./config.js";
 
 const root = new URL("..", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), "utf8");
@@ -69,17 +67,9 @@ describe("the README's list of settings", () => {
     expect(startWarnings(readConfig({ DEPLOY_ENV: "development", FRIEND_CALLS_ENABLED: "false" }))).toEqual([]);
   });
 
-  it("begins the log with the commit and the warnings", () => {
-    const start = (commit: string | undefined) => spawnSync(process.execPath, ["--import", "tsx", "src/index.ts"], {
-      cwd: fileURLToPath(root), encoding: "utf8", timeout: 20_000,
-      // A database that is not there: the start gets as far as its first lines and no further.
-      env: { PATH: process.env.PATH, DEPLOY_ENV: "development", DATABASE_URL: "postgresql://127.0.0.1:1/example",
-        REDIS_URL: "redis://127.0.0.1:1", PORT: "0", ...(commit === undefined ? {} : { YAARIAN_COMMIT: commit }) } }).stdout;
+  it("prints a full commit id and nothing else that is in the variable", () => {
     const hash = "0123456789".repeat(4);
-    expect(start(hash).split("\n").slice(0, 2)).toEqual([`{"commit":"${hash}"}`, '{"error":"friend_calls_without_webhook"}']);
-    // Whatever else is in the variable is not printed.
-    for (const other of [undefined, "a secret", `${hash}\nmore`]) {
-      expect(start(other).split("\n")[0]).toBe('{"commit":"unknown"}');
-    }
-  }, 60_000);
+    expect(commitOf(hash)).toBe(hash);
+    for (const other of [undefined, "", "a secret", "abc1234", `${hash}\nmore`]) expect(commitOf(other)).toBe("unknown");
+  });
 });
