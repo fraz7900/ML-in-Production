@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "ff24893343415885bff50d5169f787eb96c1b8d2",
+  "base": "e79eaed1879249bad57ab44093d3c08b31ad12b3",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "bbc8295c-ba8a-4a64-8b3e-e58d5db8e267"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-25T20:54:59.614893+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS by the computed gate. T-052 E4, e79eaed1..ff248933: no BLOCKER, no open MAJOR of class new or regression; 1 MAJOR out of the diff (F-T-052-161, already known as F-T-053-236 and repaired by e4cf6298, which is not in this branch: it must be on main before the route is used), 6 MINOR (F-T-052-162 to 167). Own probes on a database of my own, with the server's real loops: nobody but the account's own living sign-in deletes; a connection killed before each of 15 statements (10 for a suspended person) leaves nothing done, a lost COMMIT answer leaves everything done, and asking again gives the 200 each time; 40 rounds of two phones, a repeat and two renewals gave one act each and 401 for the other phone. Others hear and read the same after a block, a deletion, a suspension with a deletion, and a lift after it, in 7 relations; a ringing or running call, 6 cases, gives the same events and reads with one exception (F-T-052-162). Two storms of 20 s with 20 workers: 0 deadlocks, no 500, nothing left open at anybody who had gone. Migration 038 took 20 to 30 ms on 200,000 accounts beside three writers. 18 faults of my own, all loaded, beside a green control: 15 red (12 in the slice's tests, 3 only in those of the shared closing); 1 changes nothing that can be reached; 1 is F-T-052-167; 1 only wrote to the console, which no test reads, and says nothing. Tests: 1263 of 1263 in 51 files and 243 of 243 in 23 files, 2 of 2 of the contract; typecheck and lint of the changed files clean. No full run.",
+    "findings": [
+      {
+        "id": "F-T-052-161",
+        "severity": "MAJOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 72,
+        "title": "A friend still gets consent.updated after the person has deleted the account; after a block nothing comes",
+        "evidence": "[missing context] The same defect as F-T-053-236, now for a deletion: warmEligibleFriendships asks for no account status. If the friendship's first 24 hours end after the deletion, a friend on yaarian.v1 gets `consent.updated` with warmedUp true for a friendship that is no longer in their list; after a block nothing comes. On yaarian.v2 neither sends anything. This breaks `To everybody else it looks as after a block`. The code is not touched by this diff and a closed account of a replacement has the same, so it does not gate E4. It is repaired by e4cf6298 (T-053 K2c), which is not an ancestor of ff248933. Condition: K2c is on main before or together with E4.",
+        "test": "data/t052-e4-opus-r1/others.probe.test.ts (a friendship that was not warm yet), others.log lines WARM",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 128,
+        "title": "For up to a second after a deletion the other person's `end` of the running call answers 503; after a block it answers 200",
+        "evidence": "[missing context] A block closes the call's room at once and its answer waits for that. A deletion only records the room (closeRoom `later`), and until the clean-up loop has closed it, `POST /v1/calls/:id/actions` with `end` answers 503 `internal`. Measured 8 of 8 against 0 of 8 after a block, for 56 to 862 ms; the same for friend and practice calls and for both sides. Events, their times (15 to 37 ms) and all reads are equal. By the letter this touches point 4 of the build brief (`by what and by when`). MINOR because no person sees it: the app sends that request and drops its error (CallController.ts:764), and it does not say `deleted`: by the code a replacement and a staff decision give the same, and so does a block while LiveKit does not answer. Proposal: start one clean-up of that call right after the commit without waiting for it, and add `end` to the comparison in staff/decide.test.ts.",
+        "test": "data/t052-e4-opus-r1/endcall.probe.test.ts, endcall.log; others.probe.test.ts (in a call), others.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-163",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/delete-account.ts",
+        "line": 71,
+        "title": "A wrong key on this route takes a connection of the foreground pool, past the pool that exists for unknown callers",
+        "evidence": "[missing context] Everywhere else a wrong key is looked up on the small pre-auth pool only (T-030, F-T-030-921). `again()` then asks account_erasures on the foreground pool, with no slot and no limit. With 20 callers sending wrong keys, all 10 foreground connections were in use with 2 requests waiting in one run (3 in the other), against 1 for the same flood on GET /v1/me/profile. While the foreground pool is held, a wrong key here waits 2.5 s and gets 500 instead of 401 in 1 ms. A signed-in person's requests were not measurably slower, because the pre-auth pool lets only a few through at a time. Proposal: ask on the pre-auth pool.",
+        "test": "data/t052-e4-opus-r1/load.probe.test.ts, load.log lines FLOOD and HELD",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-164",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 74,
+        "title": "Going back to an older server after a deletion is not described, and its lift brings a deleted account back",
+        "evidence": "[missing context] README line 74 forbids a lift by SQL, but says nothing about a rollback past migration 038, as it does for 030 and 032. An older server's `lift` knows no account_erasures and makes the suspended, deleted account active. Tried with that statement: the friend has the friendship again, reads the profile and can write (201). The row of account_erasures stays, so the later erasing job would meet a living account, and a second deletion of it answers 500 (its row exists already). That contradicts `A deletion cannot be taken back`. Needs an operator to roll back and then lift. Proposal: a rollback sentence (no lift while account_erasures has a row), the same condition inside the SQL lift at line 310, and an UPDATE instead of a 500 for an existing row.",
+        "test": "data/t052-e4-opus-r1/migrate.probe.test.ts (an older server's lift), migrate.log lines OLDER and SECOND",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 298,
+        "title": "The list of routes open to a suspended person does not name DELETE /v1/account",
+        "evidence": "[ordinary mistake] The sentence says that a suspended or banned account gets 403 on every route but renew, sign-out and the own status. Since this slice the deletion is open too, as the contract promises and the tests show. Proposal: add it to the list.",
+        "test": "Read against src/auth/delete-account.ts:81 and own.probe.test.ts (suspended), own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-166",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/038_account_erasures.sql",
+        "line": 3,
+        "title": "Two things the erasing job must know are not written down where its builder will look",
+        "evidence": "[missing context] (1) After 24 hours the hash of the sign-in is no longer read, but it stays stored until E6 runs; the README says `for 24 hours, kept as its hash`. (2) Only the deleted account gets a row. Accounts that the same phone had before and replaced (same line_id, closed) have none, so a job that follows this table leaves their profile and chats for good, while the person believes that everything is gone. Proposal: both sentences in the README beside `Nothing is erased yet`, and in the brief of E6.",
+        "test": "Read: delete-account.ts:31-35, replace.ts:129-134, close-account.ts; no reproduction, because no job exists yet",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-167",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+        "line": 141,
+        "title": "No test holds what happens when the limit cannot be asked",
+        "evidence": "[ordinary mistake] If Redis is away the limit check fails with 503, and the code refuses the deletion, which is the safe way. A planted change that lets a 503 of the limit pass as `not limited` leaves delete-account.test.ts and decide.test.ts green. Proposal: one line in this test with a 503 in place of the 429.",
+        "test": "data/t052-e4-opus-r1/faults.mjs (redis-down-deletes), faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

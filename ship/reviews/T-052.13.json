@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "104babeaaf2cbc5bee9925749413e368d1ae32b4",
+  "base": "6bf614ae2729e1e36c6d0884c1535e7285ee570a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "bbc8295c-ba8a-4a64-8b3e-e58d5db8e267"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T20:54:59.681216+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E0a-3, 6bf614ae..104babea, a comment only: no BLOCKER, no MAJOR, 1 MINOR (F-T-052-186). The three changed statements hold against the server at ff248933. 503: a COMMIT that runs out of time is answered 503 although it may be stored (read in budget.ts); a connection lost at COMMIT was tried and gave 500 with everything stored, which is `anything else`; asking again gave the 200 both for an active and for a suspended person. 429: thrown before anything is written; the account stayed active, and after a deletion the same sign-in gets the 200 and never the 429. The staff log keeps the account's id, the act and the reason, no name of the person. ff248933 still carries the old sentence (`503 or 429: THIS request changed nothing`), so 104babea has to be joined before E4 lands.",
+    "findings": [
+      {
+        "id": "F-T-052-186",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 26,
+        "title": "The list of what stays longer does not name the record of the deletion itself",
+        "evidence": "[missing context] The list now names the staff log, but not that the server keeps that this account was deleted: its opaque id with the time asked and the time due (migration 038), with no end written anywhere. Closed accounts also keep their own row, of which the list names only the handle. No name or phone is in it. Proposal: add `that the account was deleted and when, under its id`, or let E6 delete the row at the end and say so there.",
+        "test": "Read: migrations/038_account_erasures.sql, src/auth/delete-account.ts:31-35",
+        "decision": null
+      }
+    ]
+  }
+}

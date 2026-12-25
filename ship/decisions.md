@@ -6443,3 +6443,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - The full run of K2c, K2d and K2e in a clean database is green (2,864 passed, 686 s; the red runs in the shared one took 763 and 852 s). But the five files that had failed take the same time alone in both databases (157 s and 152 s). So the leftovers of D-511 are a possible part of the cause, not a proven one; the load of several runs at once is another.
 - From now on every builder and reviewer whose branch has `e0d998a5` uses its own database (`YAARIAN_TEST_DATABASE`) and drops it by its full name. Question 34 stays as it is, without haste.
+
+## D-514 (2026-12-25, 15:55 EST): orchestrator: one joined version for the first outside test
+
+- The server's deletion (T-052 E4) passed; with it every piece of friends and chat for the first test has its Opus review, except the staff command (K3) and the last checks of K2c to K2e. They are joined now into `agent/T-051-first-test-trunk` and tried as a whole, with a real deletion from end to end.
+- F-T-052-161 is the finding of D-504 seen from the deletion; its repair (K2c) is in the joined version. F-T-052-162 stays MINOR and is repaired in the join.
+- Nothing goes to `main` by this: every slice still needs its Astra review, and the user merges.
