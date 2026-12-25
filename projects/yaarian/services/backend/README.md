@@ -107,7 +107,7 @@ Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` on
 
 Run it with `--network host --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --stop-timeout 60` (`stop_grace_period: 60s` in Compose). The server writes no file and holds about 94 MB at rest.
 
-Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kills (exit 137) is too short. With the limits of T-051 H15b a clean stop may take 30 s, and a little more with database work behind it (measured by its reviewer). Measured on the image without H15b: a database that hangs holds the close for about 16 s, a kept-alive connection that gets its answer during the close for 72 s, and a request body that never ends for good, so without H15b the last two end in a kill even after 60 s.
+Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kills (exit 137) is too short. Measured on the image (T-051 J1), every case ending with exit 0: idle 0.2 s; a request under way 1.6 s, and 2.6 s over a kept-alive connection; a database that hangs 18 s; a request body that never ends 30 s. The review of the limits (H15b) measured 30 s for a clean stop with silent connections open, and a little more with database work behind it.
 
 ## HTTP and signaling
 
