@@ -38,7 +38,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
         PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_end BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_end()");
-  }, 30_000);
+  }, 60_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   let scenarios = 0;
   beforeEach(() => {

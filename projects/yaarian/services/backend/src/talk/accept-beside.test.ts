@@ -126,10 +126,22 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
   async function behind(first: Act, second: Act, name = "slow_first") {
     const key = await holdKey();
     const one = await park(name, first);
-    const two = await park("second", second);
-    const waits = await waitingFor(two.as);
+    const two = await park("second", second).catch(async (error: unknown) => {
+      // A closing may wait for its key past the yes's 3 s: the yes has then given up, and nothing waited behind it.
+      if (one.done() && String(await answered(one.promise)).startsWith("503")) return undefined;
+      throw error;
+    });
+    const waits = two ? await waitingFor(two.as) : [];
     await key.release();
-    return { waits, replies: [await answered(one.promise), await answered(two.promise)] };
+    return { waits, replies: [await answered(one.promise), two ? await answered(two.promise) : "not run"] };
+  }
+  // Another suite may hold the key of all closings, (0, 0), which is the whole database's, for longer than a waiting yes
+  // lasts. A half whose yes answered 503 for that is run again with new people (F-T-041-2188).
+  async function unlessGivenUp<T extends { replies: unknown[] }>(half: () => Promise<T>): Promise<T> {
+    for (let tries = 1; ; tries++) {
+      const got = await half();
+      if (tries === 3 || !got.replies.some((reply) => String(reply).startsWith("503"))) return got;
+    }
   }
 
   // Test 7: a fact that changes while the yes waits for its row counts as it is after the wait.
@@ -179,7 +191,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
 
   it("a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended", async () => {
     const [a, b, c, d] = await people(4);
-    const [ab, cd] = [await stored(a!, b!, "59 seconds"), await stored(c!, d!, "2 minutes")];
+    const [ab, cd] = [await stored(a!, b!, "58 seconds"), await stored(c!, d!, "2 minutes")];
     const key = await holdKey();
     const saying = await park("slow_yes", yes(b!, ab));
     await s.until("its time is over", async () =>
@@ -205,42 +217,52 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     expect(first).toEqual({ waits: ["advisory"], replies: [200, 204] });
     expect([await callsOf(ab), await live(a!)]).toEqual([["ended"], 0]);
     const last = await behind(by(c!, d!), yes(d!, cd), "slow_write");
-    expect(last.replies).toEqual([204, "409 conflict"]);
+    expect(last).toEqual({ waits: ["advisory"], replies: [204, "409 conflict"] });
     expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdrawn_block", []]);
   });
 
   // Behind a closing the request has ended, which the yes sees before it reads a sign-in (design section 9, step 2).
   it.each(["the asker", "the person asked"])("a yes beside a closing of %s, both ways round", async (who) => {
-      const [a, b, c, d] = await people(4);
-      const [ab, cd] = [await stored(a!, b!), await stored(c!, d!)];
       const gone = (x: User, y: User) => who === "the asker" ? x : y;
-      const first = await behind(yes(b!, ab), await closing(gone(a!, b!), "second"));
-      expect(first).toEqual({ waits: ["advisory"], replies: [200, 201] });
-      expect([await callsOf(ab), await live(a!), await live(b!)]).toEqual([["ended"], 0, 0]);
+      const first = await unlessGivenUp(async () => {
+        const [a, b] = await people(2);
+        const ab = await stored(a!, b!);
+        return { ...await behind(yes(b!, ab), await closing(gone(a!, b!), "second")), a: a!, b: b!, ab };
+      });
+      expect([first.waits, first.replies]).toEqual([["advisory"], [200, 201]]);
+      expect([await callsOf(first.ab), await live(first.a), await live(first.b)]).toEqual([["ended"], 0, 0]);
+      const [c, d] = await people(2);
+      const cd = await stored(c!, d!);
       const last = await behind(await closing(gone(c!, d!), "slow_write"), yes(d!, cd), "slow_write");
-      expect(last.replies).toEqual([201, "409 conflict"]);
+      expect(last).toEqual({ waits: ["advisory"], replies: [201, "409 conflict"] });
       expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdrawn_closed", []]);
     });
 
   it("keeps three closings behind a yes in line: each is stored, and no call is left", async () => {
-    const [a, b, c] = await people(3);
-    const id = await stored(a!, b!);
-    const closes = [await closing(a!, "one"), await closing(b!, "two"), await closing(c!, "three")];
-    const key = await holdKey();
-    const saying = await park("slow_yes", yes(b!, id));
-    const first = await park("one", closes[0]!);
-    // The two behind the first one wait at the key of all closings, (0, 0).
-    const atTheirKey = async (name: string, request: Act) => {
-      const as = role(name);
-      const handle = s.start(async () => await request(as));
-      await s.until(`${name} queues`, async () => !handle.done && (await s.blockedBackends(as)).length > 0);
-      return { promise: handle.promise };
-    };
-    const queued = [first, await atTheirKey("two", closes[1]!), await atTheirKey("three", closes[2]!)];
-    await key.release();
-    expect(await answered(saying.promise)).toBe(200);
-    expect(await Promise.all(queued.map((one) => answered(one.promise)))).toEqual([201, 201, 201]);
-    expect(await callsOf(id)).toEqual(["ended"]);
+    const got = await unlessGivenUp(async () => {
+      const [a, b, c] = await people(3);
+      const id = await stored(a!, b!);
+      const closes = [await closing(a!, "one"), await closing(b!, "two"), await closing(c!, "three")];
+      const key = await holdKey();
+      const saying = await park("slow_yes", yes(b!, id));
+      const first = await park("one", closes[0]!).catch(async (error: unknown) => {
+        if (saying.done() && String(await answered(saying.promise)).startsWith("503")) return undefined;
+        throw error;
+      });
+      // The two behind the first one wait at the key of all closings, (0, 0).
+      const atTheirKey = async (name: string, request: Act) => {
+        const as = role(name);
+        const handle = s.start(async () => await request(as));
+        await s.until(`${name} queues`, async () => !handle.done && (await s.blockedBackends(as)).length > 0);
+        return { promise: handle.promise };
+      };
+      const queued = first ? [first, await atTheirKey("two", closes[1]!), await atTheirKey("three", closes[2]!)] : [];
+      await key.release();
+      const replies = [await answered(saying.promise), ...await Promise.all(queued.map((one) => answered(one.promise)))];
+      return { replies, id };
+    });
+    expect(got.replies).toEqual([200, 201, 201, 201]);
+    expect(await callsOf(got.id)).toEqual(["ended"]);
   });
 
   // Creates of either person beside the yes. They take no row of the yes but the asker's run-out ones.
@@ -278,6 +300,16 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     expect(await statusOf(id)).toBe("expired");
   });
 
+  // The other way round (F-T-041-2191): the create ends the run-out request and is not committed, and the yes waits.
+  it.each(["the asker", "the person asked"])("a late yes waits behind a create of %s that ends the run-out row", async (who) => {
+    const [a, b, c] = await people(3);
+    const id = await stored(a!, b!, "2 minutes");
+    const create = who === "the asker" ? ask(a!, c!) : ask(b!, a!);
+    const got = await behind(create, yes(b!, id), "slow_write");
+    expect(got).toEqual({ waits: ["transactionid"], replies: [201, "409 conflict"] });
+    expect([await statusOf(id), await callsOf(id)]).toEqual(["expired", []]);
+  });
+
   // A friend's ring for a shared person, in every role: the database keeps one live call for each.
   const ROLES = (["asker", "asked"] as const).flatMap((shared) =>
     (["rings", "is rung"] as const).map((does) => [shared, does] as const));
@@ -291,10 +323,10 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [x, y] = rounds;
     const first = await behind(yes(x!.b, x!.id), x!.ring);
     // The friend who loses reads what a person who does not receive reads; whoever is busy themselves reads `conflict`.
-    expect(first.replies).toEqual([200, does === "rings" ? "409 conflict" : "409 receiving_off"]);
+    expect(first).toEqual({ waits: ["transactionid"], replies: [200, does === "rings" ? "409 conflict" : "409 receiving_off"] });
     expect(await live(x!.one)).toBe(1);
     const last = await behind(y!.ring, yes(y!.b, y!.id));
-    expect(last.replies).toEqual([201, shared === "asked" ? "409 conflict" : "409 not_available"]);
+    expect(last).toEqual({ waits: ["transactionid"], replies: [201, shared === "asked" ? "409 conflict" : "409 not_available"] });
     expect([await statusOf(y!.id), await callsOf(y!.id), await live(y!.one)]).toEqual(["pending", [], 1]);
   });
 

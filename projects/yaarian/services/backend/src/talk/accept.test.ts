@@ -9,7 +9,7 @@ import { isAcceptingSession } from "../calls/accept-session.js";
 import { Delivery } from "../delivery.js";
 import { idleMedia, PairLockScenario, type Role, type User } from "../pair-lock-harness.js";
 import { RoomCreateNotSent } from "../rooms/media.js";
-import { callPeople } from "../test-call-ends.js";
+import { againOn503, callPeople } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { seedPracticeCall } from "../test-practice-call.js";
 import { bareReply } from "../test-talk-bare.js";
@@ -38,7 +38,8 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
         PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_call BEFORE INSERT ON calls FOR EACH ROW EXECUTE FUNCTION test_park_call()");
-  }, 30_000);
+    // The schemas of all suites are built one after another, so a set-up may wait for many (F-T-041-2192).
+  }, 60_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   let scenarios = 0;
   const scenario = (limits: object = {}) =>
@@ -405,13 +406,36 @@ describe.skipIf(skipDbTests)("saying yes to a practice request (requires compose
     const close = by === "closing" ? await callPeople(other.app, suite.pool).closing(a!) : undefined;
     const from = Date.now();
     const saying = await s.park(role, () => yes(b!, id, role));
-    const behind = await s.park(other, () => close?.() ?? s.send(other, "POST", "/v1/blocks", a!, { accountId: b!.accountId }));
+    // The yes alone, from both sides: a longer limit loses a closing behind it, a shorter one gives up too early (2178).
+    const gaveUp = saying.promise.then(() => Date.now() - from);
+    const behind = await s.park(other, () => close ? againOn503(close)
+      : s.send(other, "POST", "/v1/blocks", a!, { accountId: b!.accountId }));
     const reply = await saying.promise;
     expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
+    expect(await gaveUp).toBeGreaterThan(2_500);
+    expect(await gaveUp).toBeLessThan(4_000);
     expect((await behind.promise).statusCode).toBe(by === "block" ? 204 : 201);
-    expect(Date.now() - from).toBeLessThan(6_000);
     expect([await statusOf(id), await calls(id)]).toEqual([by === "block" ? "withdrawn_block" : "withdrawn_closed", []]);
     await end("ROLLBACK");
+  });
+
+  // F-T-041-2177: a repeat holds the pair key too, while it waits for the row of the call.
+  it("gives a repeated yes up after the same limit, and a block that stood behind it is stored", async () => {
+    const [a, b] = await people(2);
+    const id = await stored(a!, b!);
+    expect((await yes(b!, id)).statusCode).toBe(200);
+    const holder = await s.hold(s.role("holder"), [["SELECT 1 FROM calls WHERE talk_request_id = $1 FOR UPDATE", [id]]]);
+    const [role, other] = [s.role("yes"), s.role("other")];
+    const from = Date.now();
+    const saying = await s.park(role, () => yes(b!, id, role));
+    const gaveUp = saying.promise.then(() => Date.now() - from);
+    const behind = await s.park(other, () => s.send(other, "POST", "/v1/blocks", a!, { accountId: b!.accountId }));
+    const reply = await saying.promise;
+    expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
+    expect(await gaveUp).toBeGreaterThan(2_500);
+    expect(await gaveUp).toBeLessThan(4_000);
+    expect((await behind.promise).statusCode).toBe(204);
+    await holder.release();
   });
 
   it("stores nothing for a yes that was given up, and takes it when the app asks again", async () => {

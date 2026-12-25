@@ -34,7 +34,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
       RETURN NULL; END $$`);
     await run(`CREATE CONSTRAINT TRIGGER test_fail_commit AFTER INSERT ON talk_requests DEFERRABLE INITIALLY DEFERRED
       FOR EACH ROW EXECUTE FUNCTION test_fail_commit()`);
-  }, 30_000);
+  }, 60_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   // A prefix for each test, so that the limit of registrations for each minute counts one test only.
   let scenarios = 0;

@@ -34,7 +34,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
         PERFORM pg_advisory_xact_lock(777, hashtext(current_schema())); END IF;
       RETURN NEW; END $$`);
     await run("CREATE TRIGGER test_park_end BEFORE UPDATE ON talk_requests FOR EACH ROW EXECUTE FUNCTION test_park_end()");
-  }, 30_000);
+  }, 60_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
   // A prefix for each test, so that the limit of registrations for each minute counts one test only.
   let scenarios = 0;

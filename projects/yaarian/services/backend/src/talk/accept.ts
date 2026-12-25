@@ -18,8 +18,9 @@ import { talkUpdated, type TalkRow } from "./view.js";
 
 const notPending = () => new HttpError(409, "conflict");
 
-// The longest the first yes may take, all its waits together. Past it: 503, nothing is stored, and the app may ask again.
-// A block or a closing that stands behind a waiting yes is then stored in time (F-T-041-2071, 2044).
+// The longest a yes may take, the first one and a repeat, all its waits together. Past it: 503, and the app may ask
+// again. Nothing is stored then, unless the time ran out in the COMMIT: rarely a 503 hides a stored yes, and the repeat
+// gives the same call. A block or a closing that stands behind a waiting yes is stored in time (F-T-041-2071, 2044).
 const ACCEPT_BUDGET_MS = 3_000;
 
 // Steps 1 to 3, then 4 to 6 in calls/practice-start.ts. Undefined: the request is accepted already, so this is a repeat.
@@ -83,7 +84,8 @@ export async function acceptRequest(services: Services, id: string, session: Ses
     ? await change(pool, (db, deliver) => acceptWithinKeys(db, deliver, services, id, plain.requester, session),
       ACCEPT_BUDGET_MS)
     : undefined;
-  let call = started ?? await change(pool, (db, deliver) => repeatWithinKeys(db, deliver, services, id, session));
+  let call = started ?? await change(pool, (db, deliver) => repeatWithinKeys(db, deliver, services, id, session),
+    ACCEPT_BUDGET_MS);
   try {
     if (call.state === "accepted" && !call.room_ready_at) call = await prepareRoom(services, call.id);
   } finally {
