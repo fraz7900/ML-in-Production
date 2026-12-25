@@ -101,7 +101,7 @@ The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or no
 
 `npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
 
-The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile -t yaarian-backend:t051-h1 .`. `npm run check:image -- <tag>` fails if it holds a `.env`, `.git`, `tsx`, or a test file or helper of our own. `npm run test:built -- <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
+The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile -t yaarian-backend:t051-h1 .`. `npm run check:image -- <tag>` fails if it holds a `.env`, `.git`, `apps/`, `node_modules/.bin`, a test file or helper of our own, a package too many or one missing against `package-lock.json`, or a package in another version than the lockfile's. `npm run test:built -- <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
 
 Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` only, and there is no `HOST` setting. The container therefore works only with `--network host`; published ports (`-p`) reach nothing.
 

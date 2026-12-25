@@ -6,8 +6,17 @@ import { readFileSync } from "node:fs";
 type Entry = {
   link?: boolean; resolved?: string; dependencies?: object; optionalDependencies?: object;
   peerDependencies?: object; peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+  version?: string; optional?: boolean; os?: string[]; cpu?: string[]; libc?: string[];
 };
 const workspaces = ["services/backend", "packages/shared"];
+
+// What the image runs on. npm leaves out an optional package that is made for something else (F-T-051-171).
+const platform = { os: "linux", cpu: "x64", libc: "glibc" } as const;
+// npm's rule: a list of what fits, or of what does not ("!x").
+const fits = (list: readonly string[] | undefined, value: string): boolean =>
+  !list || (!list.includes(`!${value}`) && (list.every((entry) => entry.startsWith("!")) || list.includes(value)));
+const elsewhere = ({ optional, os, cpu, libc }: Entry): boolean =>
+  optional === true && !(fits(os, platform.os) && fits(cpu, platform.cpu) && fits(libc, platform.libc));
 
 // The package folders that package-lock.json says the server and shared need at run time (F-T-051-154).
 export function runtimePackages(lock: Readonly<Record<string, Entry>>): string[] {
@@ -20,7 +29,7 @@ export function runtimePackages(lock: Readonly<Record<string, Entry>>): string[]
     }
   };
   const keep = (path: string): void => {
-    if (kept.has(path)) return;
+    if (kept.has(path) || elsewhere(lock[path]!)) return;
     kept.add(path);
     const { dependencies, optionalDependencies, peerDependencies, peerDependenciesMeta } = lock[path]!;
     const peers = Object.keys(peerDependencies ?? {}).filter((name) => !peerDependenciesMeta?.[name]?.optional);
@@ -45,6 +54,17 @@ export function compare(expected: readonly string[], paths: readonly string[]) {
   };
 }
 
+// The names of folders say nothing about what is in them (F-T-051-172). `found` holds the version that each folder's
+// package.json says. Our own two have none in the lockfile.
+export function wrongVersions(lock: Readonly<Record<string, Entry>>, expected: readonly string[],
+  found: Readonly<Record<string, string | undefined>>): string[] {
+  return expected.flatMap((path) => {
+    const version = lock[path]?.version;
+    return version === undefined || found[path] === version ? []
+      : [`${path}: ${found[path] ?? "none"} in the image, ${version} in the lockfile`];
+  });
+}
+
 const testFile = /(\.(test|spec)\.[cm]?[jt]sx?$)|\/(__tests__|tests?)(\/|$)/;
 const testHelper = /\/(test-[^/]*|[^/]*(harness|fixtures)[^/]*|lock-sites[^/]*|seed\.js)$|(?<!\.d)\.ts$/; // the built type declarations (.d.ts) are not source
 
@@ -53,6 +73,8 @@ export function inspect(paths: readonly string[]) {
   const theirs = (path: string) => /\/node_modules\/(?!@yaarian\/)/.test(path);
   const refused = paths.filter((path) =>
     /\/(\.env[^/]*|[^/]*\.(env|pem|npmrc)|\.git)(\/|$)/.test(path)
+    // The app's workspace, and the shortcuts to tools: the build removes both.
+    || /^\/app\/apps(\/|$)|\/node_modules\/\.bin(\/|$)/.test(path)
     ||(!theirs(path) && (testFile.test(path) || testHelper.test(path))));
   return { refused, theirTestFiles: paths.filter((path) => theirs(path) && testFile.test(path)) };
 }
@@ -66,6 +88,7 @@ for (const bad of [
   "/app/services/backend/dist/test-db.js", "/app/services/backend/dist/pair-lock-harness.js",
   "/app/services/backend/dist/join-fixtures.js", "/app/services/backend/dist/lock-sites.js",
   "/app/services/backend/dist/seed.js", "/app/packages/shared/src/index.ts",
+  "/app/apps", "/app/apps/mobile/node_modules/x", "/app/node_modules/.bin", "/app/node_modules/x/node_modules/.bin/tsx",
 ]) assert.deepEqual(inspect([bad]).refused, [bad], `not refused: ${bad}`);
 assert.deepEqual(inspect([
   "/app/services/backend/dist/index.js", "/app/services/backend/migrations/001_init.sql",
@@ -74,18 +97,35 @@ assert.deepEqual(inspect([
 assert.deepEqual(inspect(["/app/node_modules/x/test/a.js"]), { refused: [], theirTestFiles: ["/app/node_modules/x/test/a.js"] });
 console.log("PASS the content rules refuse each deliberate fault");
 
-// A made-up lockfile: a dev tool and an optional peer are not needed, a nested version is.
-const expected = runtimePackages({
-  "services/backend": { dependencies: { a: "1", "@yaarian/shared": "*" } }, "packages/shared": {},
+// A made-up lockfile: a dev tool, an optional peer and another platform's package are not needed; a nested version, a
+// needed peer, an optional dependency and what shared alone needs are.
+const made = {
+  "services/backend": { dependencies: { a: "1", "@yaarian/shared": "*" } }, "packages/shared": { dependencies: { s: "1" } },
   "node_modules/@yaarian/shared": { link: true, resolved: "packages/shared" },
-  "node_modules/a": { dependencies: { b: "2" }, peerDependencies: { c: "1" }, peerDependenciesMeta: { c: { optional: true } } },
-  "node_modules/a/node_modules/b": {}, "node_modules/b": {}, "node_modules/c": {},
-});
-const right = ["a", "a/node_modules/b", "@yaarian/backend", "@yaarian/shared"].map((name) => `/app/node_modules/${name}`);
+  "node_modules/a": { version: "1.0.0", dependencies: { b: "2" }, optionalDependencies: { o: "1", mac: "1", arm: "1", musl: "1" },
+    peerDependencies: { c: "1", p: "1" }, peerDependenciesMeta: { c: { optional: true } } },
+  "node_modules/a/node_modules/b": { version: "2.0.0" }, "node_modules/b": {}, "node_modules/c": {},
+  "node_modules/o": { optional: true, os: ["!win32"] }, "node_modules/p": {}, "node_modules/s": {},
+  "node_modules/mac": { optional: true, os: ["darwin"] }, "node_modules/arm": { optional: true, cpu: ["arm64"] },
+  "node_modules/musl": { optional: true, libc: ["musl"] },
+};
+const expected = runtimePackages(made);
+const right = ["a", "a/node_modules/b", "o", "p", "s", "@yaarian/backend", "@yaarian/shared"]
+  .map((name) => `/app/node_modules/${name}`);
 assert.deepEqual(compare(expected, right), { extra: [], missing: [] });
 assert.deepEqual(compare(expected, [...right, "/app/node_modules/c"]), { extra: ["node_modules/c"], missing: [] });
+assert.deepEqual(compare(expected, [...right, "/app/services/backend/node_modules/c"]),
+  { extra: ["services/backend/node_modules/c"], missing: [] });
 assert.deepEqual(compare(expected, right.slice(1)), { extra: [], missing: ["node_modules/a"] });
 console.log("PASS the package comparison names one too many and one missing");
+
+const versions = { "node_modules/a": "1.0.0", "node_modules/a/node_modules/b": "2.0.0" };
+assert.deepEqual(wrongVersions(made, expected, versions), []);
+assert.deepEqual(wrongVersions(made, expected, { ...versions, "node_modules/a": "0.9.0" }),
+  ["node_modules/a: 0.9.0 in the image, 1.0.0 in the lockfile"]);
+assert.deepEqual(wrongVersions(made, expected, { "node_modules/a": "1.0.0" }),
+  ["node_modules/a/node_modules/b: none in the image, 2.0.0 in the lockfile"]);
+console.log("PASS the version comparison names another version and an empty folder");
 
 const image = process.argv[2];
 if (image !== undefined) {
@@ -103,8 +143,15 @@ if (image !== undefined) {
   console.log(`image size in bytes: ${docker("image", "inspect", "--format", "{{.Size}}", image).trim()}`);
   assert.deepEqual(refused, [], "files that may not be in the image");
   assert(paths.includes("/app/services/backend/dist/index.js"), "the server is not in the image");
-  const lockfile = readFileSync(new URL("../package-lock.json", import.meta.url), "utf8");
-  assert.deepEqual(compare(runtimePackages(JSON.parse(lockfile).packages), paths), { extra: [], missing: [] },
+  const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages;
+  const needed = runtimePackages(lock);
+  assert.deepEqual(compare(needed, paths), { extra: [], missing: [] },
     "the packages in the image are not the runtime packages of the lockfile");
-  console.log("PASS the image holds the runtime packages, and no .env, .git, or test file or helper of our own");
+  // A second container of the same kind, to read the versions.
+  const read = `const found = {}; for (const path of process.argv.slice(1)) {
+    try { found[path] = require("/app/" + path + "/package.json").version; } catch {} } console.log(JSON.stringify(found));`;
+  const found = JSON.parse(docker("run", "--rm", "--pull", "never", "--name", `${name}-versions`, "--network", "none",
+    "--read-only", "--entrypoint", "node", image, "-e", read, ...needed));
+  assert.deepEqual(wrongVersions(lock, needed, found), [], "the image holds another version than the lockfile");
+  console.log("PASS the image holds the runtime packages in the lockfile's versions, and nothing that may not be in it");
 }
