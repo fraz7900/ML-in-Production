@@ -97,6 +97,39 @@ describe("framed", () => {
     expect(lines.join("")).toBe(long);
   });
 
+  it("counts two columns for the first sign of every range that Unicode calls wide", () => {
+    // unicodedata.east_asian_width W or F (Unicode 16), ranges joined over unassigned gaps.
+    const firsts = `1100 231a 2329 23e9 23f0 23f3 25fd 2614 2630 2648 267f 268a 2693 26a1 26aa 26bd
+      26c4 26ce 26d4 26ea 26f2 26f5 26fa 26fd 2705 270a 2728 274c 274e 2753 2757 2795 27b0 27bf
+      2b1b 2b50 2b55 2e80 3041 3250 a960 ac00 f900 fe10 fe30 ff01 ffe0 16fe0 1d300 1f004 1f0cf
+      1f18e 1f191 1f200 1f32d 1f337 1f37e 1f3a0 1f3cf 1f3e0 1f3f4 1f3f8 1f440 1f442 1f4ff 1f54b
+      1f550 1f57a 1f595 1f5a4 1f5fb 1f680 1f6cc 1f6d0 1f6d5 1f6eb 1f6f4 1f7e0 1f90c 1f93c 1f947
+      1fa70 20000 232a 2637 268f 4dc0 fe50 17000 1aff0`;
+    for (const hex of firsts.split(/\s+/)) {
+      const sign = String.fromCodePoint(Number.parseInt(hex, 16));
+      expect(body(sign.repeat(12), MIN_WIDTH), hex).toEqual([sign.repeat(11), sign]);
+    }
+    const faked = framed("\ufe50".repeat(39) + "no open reports", 80);
+    expect(faked).toHaveLength(2);
+    expect(faked.every((line) => line.startsWith(MARK))).toBe(true);
+  });
+
+  it("treats a line without any visible sign as empty", () => {
+    const unseen = [" ", "\t", "\u00a0", "\u3000", "\u2800", "\u200c", "\u200d", "\ufe0e", "\ufe0f"];
+    expect(body(["a", ...unseen, "b"].join("\n"))).toEqual(["a", "(9 empty lines)", "b"]);
+    expect(framed(unseen.join(""), 40)).toEqual([NO_TEXT]);
+  });
+
+  it("piles joined Hangul vowels and finals, and counts all that is left out", () => {
+    for (const jamo of ["\u1161", "\u11ff", "\ud7b0", "\ud7fb"]) {
+      const eight = "a" + jamo.repeat(8);
+      expect(body(eight + jamo + "\u200d\u200d" + jamo)).toEqual([`${eight}<+4 marks>`]);
+    }
+    const room = MIN_WIDTH - MARK.length;
+    const lines = body("\u1161".repeat(8) + "x".repeat(room), MIN_WIDTH);
+    expect(lines.map((line) => [...line].length)).toEqual([room, 8]);
+  });
+
   it("refuses a width that its own lines would not fit", () => {
     for (const width of [MIN_WIDTH - 1, 40.5, Number.NaN, Infinity]) {
       expect(() => framed("a", width)).toThrow(RangeError);
@@ -128,7 +161,8 @@ describe("framed", () => {
       seed = (seed * 48_271) % 2_147_483_647;
       return seed % below;
     };
-    const isKept = new Set(kept);
+    // Spaces go with a line that shows nothing else, so they are not counted.
+    const isKept = new Set(kept.filter((sign) => sign !== " "));
     const onlyKept = (text: string): string => [...text].filter((s) => isKept.has(s)).join("");
     const column = (sign: string): number => {
       if (sign === "\ufe0f") return 1;
