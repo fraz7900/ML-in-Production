@@ -59,8 +59,8 @@ const columns = (text: string): number =>
 function firstGrapheme(line: string, from: number): string {
   const window = line.slice(from, from + WINDOW);
   const first = graphemes.segment(window).containing(0)!.segment;
-  // The end of the window may fall inside a surrogate pair.
-  return /[\ud800-\udbff]$/.test(first) ? first.slice(0, -1) : first;
+  // The end of the window may fall inside a surrogate pair. Never give nothing back.
+  return first.length > 1 && /[\ud800-\udbff]$/.test(first) ? first.slice(0, -1) : first;
 }
 
 function wrap(line: string, room: number): string[] {
