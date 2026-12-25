@@ -26,7 +26,7 @@ function world(keys: (string | null)[] = [INSTALL_ID, KEY2]) {
   const START = clock.now();
   const api: PracticeApi = {
     create: (input) => later("create", input), one: (id) => later("one", id), list: () => later("list"),
-    act: (id, action) => later("act", [id, action]), ownState: () => Promise.reject(new Error("not asked")),
+    act: (id, action) => later("act", [id, action]), ownState: () => Promise.reject(new Error("not asked")), setRequests: () => Promise.reject(new Error("not asked")),
   };
   const bus = new EventBus();
   const joins: { callId: string; port: JoinPort; at: number }[] = [];

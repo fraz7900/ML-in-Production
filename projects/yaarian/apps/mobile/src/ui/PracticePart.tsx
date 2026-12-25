@@ -1,15 +1,21 @@
 /** "Practice call" on a profile, and the line about my own state (T-041 S7 P8). */
 import type { ProfileCard } from "@yaarian/shared";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
+import type { PracticeSession } from "../practice/meeting";
+import { messageFor } from "../hooks/loaderStore";
 import {
   askPart, createAsking, NOTHING_PICKED, ownStateText, sharedLanguages, type PracticeDoor,
 } from "../viewmodel/practiceAsk";
-import { ASK_BUTTON, MICROPHONE_TEXT, PART_HINT, PART_TITLE } from "../viewmodel/practiceTexts";
+import {
+  ASK_BUTTON, MICROPHONE_TEXT, PART_HINT, PART_TITLE, PRACTICE_REQUESTS_LABEL, PRACTICE_REQUESTS_TEXT,
+} from "../viewmodel/practiceTexts";
+import { Notice } from "./kit";
 
 const nothing = (): (() => void) => () => undefined;
 const unknown = (): null => null;
+const still = (): boolean => false;
 
 function useOwnState(own: PracticeDoor["own"] | null) {
   return useSyncExternalStore(own?.subscribe ?? nothing, own?.get ?? unknown);
@@ -91,7 +97,39 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
   );
 }
 
-/** One line in Settings, for someone who only wants to be asked and never opens a profile. No switch. */
+/** My switch "practice requests", there once the server has told its position and practice calls are not off for me. */
+export function PracticeRequestsSwitch({ own }: { own: PracticeSession["own"] | null }) {
+  const state = useOwnState(own);
+  const subscribe = own?.subscribe ?? nothing;
+  const on = useSyncExternalStore(subscribe, own?.requestsOn ?? unknown);
+  const saving = useSyncExternalStore(subscribe, own?.saving ?? still);
+  const [notice, setNotice] = useState<string | null>(null);
+  if (own === null || on === null || (state !== "ready" && state !== "email_not_confirmed")) return null;
+
+  const change = async (value: boolean): Promise<void> => {
+    setNotice(null);
+    const failure = await own.setRequests(value);
+    if (failure !== null) setNotice(messageFor(failure));
+  };
+  return (
+    <View style={styles.part}>
+      <View style={styles.setting}>
+        <Switch
+          accessibilityLabel={PRACTICE_REQUESTS_LABEL}
+          accessibilityHint={PRACTICE_REQUESTS_TEXT}
+          disabled={saving}
+          value={on}
+          onValueChange={(value) => void change(value)}
+        />
+        <Text style={styles.title}>{PRACTICE_REQUESTS_LABEL}</Text>
+      </View>
+      <Text>{PRACTICE_REQUESTS_TEXT}</Text>
+      <Notice text={notice} tone="error" />
+    </View>
+  );
+}
+
+/** One line in Settings, for someone who only wants to be asked and never opens a profile. */
 export function PracticeStateLine({ own }: { own: PracticeDoor["own"] | null }) {
   const text = ownStateText(useOwnState(own));
   return text === null ? null : <Text>{text}</Text>;
@@ -99,6 +137,7 @@ export function PracticeStateLine({ own }: { own: PracticeDoor["own"] | null }) 
 
 const styles = StyleSheet.create({
   part: { gap: 8 },
+  setting: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
   title: { fontWeight: "600" },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   column: { gap: 8 },

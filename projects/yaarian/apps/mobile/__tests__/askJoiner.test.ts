@@ -39,7 +39,7 @@ function world(silent?: Partial<Calls>) {
   bus.subscribe((event) => controller.handleEvent(event));
   const api: PracticeApi = {
     create: () => Promise.resolve(req()), one: () => never(), list: () => never(),
-    act: (id, action) => (acts.push(`${action} ${id}`), never()), ownState: () => never(),
+    act: (id, action) => (acts.push(`${action} ${id}`), never()), ownState: () => never(), setRequests: () => never(),
   };
   const slots: string[] = [];
   const joiner: Joiner = createAskJoiner({

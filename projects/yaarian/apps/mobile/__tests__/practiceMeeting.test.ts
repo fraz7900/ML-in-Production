@@ -242,7 +242,7 @@ describe("Meeting", () => {
 describe("put together", () => {
   it("reads my own state at the start, at a socket open and after a refusal about it", async () => {
     const t = world();
-    await t.answer(t.own, { state: "ready" });
+    await t.answer(t.own, { state: "ready", requestsOn: true });
     const lists = t.of(t.lists).length;
     t.practice.online();
     expect([t.of(t.own).length, t.of(t.lists).length - lists]).toEqual([2, 1]);
@@ -250,7 +250,7 @@ describe("put together", () => {
     await settle();
     await t.refuse(t.creates, new ApiError("practice_off", 409));
     expect(t.of(t.own)).toHaveLength(3);
-    await t.answer(t.own, { state: "practice_off" });
+    await t.answer(t.own, { state: "practice_off", requestsOn: true });
     expect(t.practice.own.get()).toBe("practice_off");
     await t.carded();
     t.practice.answer.yes(CARD.id);
@@ -268,7 +268,7 @@ describe("put together", () => {
 
   it("closed without a sign-out (401): both sides and the own state are empty, and nothing more is sent", async () => {
     const t = world();
-    await t.answer(t.own, { state: "ready" });
+    await t.answer(t.own, { state: "ready", requestsOn: true });
     await t.waiting();
     await t.carded();
     t.scope.close();
@@ -283,7 +283,7 @@ describe("put together", () => {
 
   it("forgets my own state when sign-out begins", async () => {
     const t = world();
-    await t.answer(t.own, { state: "ready" });
+    await t.answer(t.own, { state: "ready", requestsOn: true });
     void t.practice.finish();
     expect(t.practice.own.get()).toBeNull();
   });

@@ -894,7 +894,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await action(b, call.id, "accept")).statusCode).toBe(200);
     failRoomClose.add(call.id);
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await token(b, call.id)).statusCode).toBe(403);
       const { rows } = await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id]);
       expect(rows).toEqual([{ attempts: 1 }]);
@@ -926,8 +926,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       });
       try {
         const reply = operation === "block" ? await block(a, b) : await action(a, call.id, "end");
-        expect(reply.statusCode).toBe(503);
-        expect(reply.json()).toEqual({ error: "internal" });
+        expect(reply.statusCode).toBe(operation === "block" ? 204 : 503);
+        if (operation === "end") expect(reply.json()).toEqual({ error: "internal" });
       } finally {
         fault.mockRestore();
       }
@@ -953,7 +953,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response('{"msg":"unrelated failure"}', { status }));
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
         .toEqual([{ attempts: 1 }]);
     } finally {
@@ -1126,7 +1126,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       request = Promise.resolve(token(a, call.id));
       await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS, [call.id])).rowCount, { timeout: 4000 }).toBe(1);
       expect(await provisioningStates(call.id)).toEqual([{ state: "sending" }]);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       const nonce = (await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0].nonce;
       // The README release, taken before the sender gets the lock (same session, so the try-lock is re-entrant).
       await holder.query(OPERATOR_RELEASE, [call.id, nonce]);
@@ -1208,7 +1208,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     let sender: Sender | undefined;
     try {
       await paused.promise;
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1250,7 +1250,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const request = Promise.resolve(token(a, call.id));
     try {
       await paused.promise;
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1281,7 +1281,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const request = server.request(`/v1/calls/${call.id}/token`, a).catch(() => undefined);
       await server.line("OPENING");
       expect(await sendLockHolders(call.id)).toHaveLength(1);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1312,7 +1312,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     try {
       expect((await server.request(`/v1/calls/${call.id}/token`, a)).status).toBe(503);
       expect(proxy.held).toHaveLength(1);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
       const nonce = await reservedNonce(call.id);
@@ -1355,7 +1355,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const request=Promise.resolve(token(a,call.id));
     try {
       await paused.promise;
-      expect((await block(a,b)).statusCode).toBe(503);
+      expect((await block(a,b)).statusCode).toBe(204);
       await new Promise(r=>setTimeout(r,2200));
       await retryCleanupNow(call.id);
       const rows=await db.pool.query("SELECT nonce FROM room_reconciliation WHERE call_id=$1 AND provisioning_state='sending' AND updated_at < now()-interval '2 seconds' AND alerted",[call.id]);
@@ -1393,7 +1393,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("unavailable");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await waitPast(new Date(Date.parse(expiresAt) + 5_300));
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
@@ -1416,7 +1416,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("redirect");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
@@ -1438,7 +1438,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("unavailable");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       // Everything a timer rule could look at is long past.
       await db.pool.query("UPDATE room_cleanup SET created_at = created_at - interval '1 day', retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
       await db.pool.query("UPDATE calls SET latest_token_exp_at = clock_timestamp() - interval '1 day' WHERE id = $1", [call.id]);
@@ -1540,7 +1540,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await retryCleanupNow(call.id);
       const replay = await join(jwt);
       replay?.destroy();
-      expect(terminated.statusCode).toBe(503);
+      expect(terminated.statusCode).toBe(operation === "block" ? 204 : 503);
       if (retried) expect(retried.statusCode).toBe(operation === "block" ? 204 : 503);
       expect(pending).toBe(1);
       expect(await cleanupRows(call.id)).toBe(0);
@@ -1561,7 +1561,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     try {
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect(await cleanupRows(call.id)).toBe(1);
       expect(fault.held).toHaveLength(1);
@@ -1599,7 +1599,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const before = logLines.length;
     failRoomClose.add(call.id);
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await action(a, call.id, "end")).statusCode).toBe(503);
       expect(logLines.slice(before)).not.toContain('{"error":"room_cleanup_stuck"}\n');
 

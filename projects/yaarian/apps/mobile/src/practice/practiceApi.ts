@@ -1,5 +1,6 @@
 import {
   PracticeOwnState,
+  PracticeSettings,
   TalkRefusalCode,
   TalkRequest,
   TalkRequestAction,
@@ -40,6 +41,16 @@ export function practiceFailure(error: unknown): PracticeFailure {
   return { kind: status === 409 ? "conflict" : "rate_limited" };
 }
 
+/** My own state. `requestsOn` null: an older server said nothing about my switch, so it is unknown. */
+export interface OwnReply {
+  state: PracticeOwnState["state"];
+  requestsOn: boolean | null;
+}
+
+const OwnReplyBody = PracticeOwnState.partial({ requestsOn: true });
+const ownReply = ({ state, requestsOn }: { state: OwnReply["state"]; requestsOn?: boolean | undefined }): OwnReply =>
+  ({ state, requestsOn: requestsOn ?? null });
+
 /** The accept is not here: its reply is a call, which is read with the calls (T-041 S7 P2a). */
 export interface PracticeApi {
   /** `input` is checked against the contract before anything is sent. */
@@ -47,7 +58,9 @@ export interface PracticeApi {
   list(): Promise<TalkRequest[]>;
   one(requestId: string): Promise<TalkRequest>;
   act(requestId: string, action: "decline" | "cancel"): Promise<TalkRequest>;
-  ownState(): Promise<PracticeOwnState["state"]>;
+  ownState(): Promise<OwnReply>;
+  /** Whether others may ask me (S6e1). */
+  setRequests(requestsOn: boolean): Promise<OwnReply>;
 }
 
 /** Runs one request and gives up on it after the limit, also when the transport ignores the abort. */
@@ -92,6 +105,11 @@ export function createPracticeApi(client: ApiClient): PracticeApi {
       return await inTime((signal) => client.send({ method: "POST", path, body, response: requestWithId(body.requestId), signal }));
     },
     ownState: async () =>
-      (await inTime((signal) => client.send({ method: "GET", path: PATHS.myPractice, response: PracticeOwnState, signal }))).state,
+      ownReply(await inTime((signal) => client.send({ method: "GET", path: PATHS.myPractice, response: OwnReplyBody, signal }))),
+    setRequests: async (requestsOn) => {
+      const body = PracticeSettings.parse({ requestsOn });
+      const path = PATHS.myPractice;
+      return ownReply(await inTime((signal) => client.send({ method: "PUT", path, body, response: OwnReplyBody, signal })));
+    },
   };
 }

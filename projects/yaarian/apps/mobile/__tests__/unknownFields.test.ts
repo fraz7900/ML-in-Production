@@ -185,7 +185,9 @@ const PRACTICE_REPLIES: Record<keyof PracticeApi, ReplyCase> = {
   list: { run: (c) => practiceApi(c).list(), reply: { items: [talkRequest] } },
   one: { run: (c) => practiceApi(c).one(talkRequest.id), reply: talkRequest },
   act: { run: (c) => practiceApi(c).act(talkRequest.id, "cancel"), reply: talkRequest },
-  ownState: { run: (c) => practiceApi(c).ownState(), reply: { state: "ready" } },
+  // `requestsOn` may be missing: a server from before the switch (S6e1).
+  ownState: { run: (c) => practiceApi(c).ownState(), reply: { state: "ready", requestsOn: true }, optional: ["requestsOn"] },
+  setRequests: { run: (c) => practiceApi(c).setRequests(true), reply: { state: "ready", requestsOn: true }, optional: ["requestsOn"] },
 };
 
 const practiceCall = {

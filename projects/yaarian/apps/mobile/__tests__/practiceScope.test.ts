@@ -9,6 +9,7 @@ import type { CallRuntime } from "../src/calls/callRuntime";
 import { EventBus } from "../src/events/bus";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
 import { SessionScope } from "../src/sync/sessionScope";
+import { createPracticeCard } from "../src/viewmodel/practiceCard";
 import { CALL, req, yes } from "../test-support/askHarness";
 import { CONNECTED_STATE, elapse, FakeApi, FakeClock, FakeMedia, incoming, ringing, settle } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
@@ -42,13 +43,22 @@ function world() {
   const media = new FakeMedia([]);
   const sent: string[] = [];
   const posts = { conflict: false, hangRead: false };
-  const send = jest.fn((request: { method: string; path: string }): Promise<unknown> => {
+  /** What a read of the list brings; without it the read hangs like the rest. */
+  const lists: { open: unknown[] | null } = { open: null };
+  /** My switch at the server; null: the own state hangs like the rest. */
+  const mine: { requestsOn: boolean | null } = { requestsOn: null };
+  const send = jest.fn((request: { method: string; path: string; body?: unknown }): Promise<unknown> => {
     const line = `${request.method} ${request.path}`;
     sent.push(line);
+    if (request.path === PATHS.myPractice && mine.requestsOn !== null) {
+      if (request.method === "PUT") mine.requestsOn = (request.body as { requestsOn: boolean }).requestsOn;
+      return Promise.resolve({ state: "ready", requestsOn: mine.requestsOn });
+    }
     if (line === `POST ${PATHS.talkRequests}`) {
       return posts.conflict ? Promise.reject(new ApiError("conflict", 409)) : Promise.resolve(req());
     }
     if (line === `GET /v1/calls/${CALL}` && !posts.hangRead) return Promise.resolve(VIEW);
+    if (line === `GET ${PATHS.talkRequests}` && lists.open !== null) return Promise.resolve({ items: lists.open });
     // "End" and every read of a request hang, until the test is over.
     return new Promise((_, reject) => hanging.push(() => reject(new ApiError("network", 0))));
   });
@@ -63,7 +73,7 @@ function world() {
   const make = () => practiceRuntimeFor(scope, { selfId: ME, calls, now: clock.now, setTimer: clock.setTimer });
   const ends = () => sent.filter((line) => line === `POST /v1/calls/${CALL}/actions`);
   const made = () => sent.filter((line) => line === `POST ${PATHS.talkRequests}`);
-  return { clock, bus, media, sent, posts, send, scope, controller, calls, make, ends, made, requestMicrophone };
+  return { clock, bus, media, sent, posts, lists, mine, send, scope, controller, calls, make, ends, made, requestMicrophone };
 }
 
 async function accepted(t: ReturnType<typeof world>) {
@@ -181,5 +191,60 @@ describe("the microphone of a session (T-041 S7 P10a)", () => {
     await expect(t.make()!.microphone()).resolves.toBe(false);
     expect(t.requestMicrophone).not.toHaveBeenCalled();
     phone.currentState = before;
+  });
+});
+
+describe("asking a person whose request I put away (F-T-041-2417)", () => {
+  const theirs = req({ id: `treq_${"U".repeat(22)}`, requester: FRIEND, recipient: ME });
+
+  /** Their card was up, I said "Not now", and the server does not answer the decline. */
+  async function putAway() {
+    const t = world();
+    const runtime = t.make()!;
+    const model = createPracticeCard(runtime.answer, t.clock.setTimer);
+    model.start();
+    t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.received", request: theirs } as never);
+    await elapse(t.clock, 10_000); // the name is given up, the card comes and its first second passes
+    model.notNow(theirs.id);
+    await settle();
+    expect(runtime.answer.snapshot().card).toBeNull();
+    t.lists.open = [theirs];
+    return { ...t, runtime, model };
+  }
+
+  it("draws their card again from the list of my 409, and its first second counts anew", async () => {
+    const t = await putAway();
+    t.posts.conflict = true;
+    t.runtime.ask(CHOICE);
+    await elapse(t.clock, 10);
+    expect([t.runtime.answer.snapshot().card?.id, t.runtime.snapshot().phase]).toEqual([theirs.id, "none"]);
+    t.model.yes(theirs.id);
+    await settle();
+    expect(t.runtime.answer.snapshot().connecting).toBe(false);
+  });
+
+  it("no other list draws it", async () => {
+    const t = await putAway();
+    t.runtime.online();
+    t.runtime.foreground();
+    await elapse(t.clock, 100);
+    expect(t.runtime.answer.snapshot().card).toBeNull();
+  });
+});
+
+describe("my switch off and a card that is up (T-041 S7 P8c)", () => {
+  it("changes nothing about the card", async () => {
+    const t = world();
+    t.mine.requestsOn = true;
+    const runtime = t.make()!;
+    const theirs = req({ id: `treq_${"U".repeat(22)}`, requester: FRIEND, recipient: ME });
+    t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.received", request: theirs } as never);
+    await elapse(t.clock, 10_000);
+    const before = runtime.answer.snapshot();
+    expect(before.card?.id).toBe(theirs.id);
+    await expect(runtime.own.setRequests(false)).resolves.toBeNull();
+    await settle();
+    expect([t.mine.requestsOn, runtime.own.requestsOn()]).toEqual([false, false]);
+    expect(runtime.answer.snapshot()).toBe(before);
   });
 });

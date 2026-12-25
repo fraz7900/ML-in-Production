@@ -20,7 +20,7 @@ function world() {
   const profiles: ReturnType<typeof deferred<{ handle: string }>>[] = [];
   const hang = (): Promise<never> => new Promise(() => undefined);
   const runtime = createAnswerRuntime({
-    api: { create: hang, one: () => Promise.resolve(CARD), list: hang, act: hang, ownState: hang } as PracticeApi,
+    api: { create: hang, one: () => Promise.resolve(CARD), list: hang, act: hang, ownState: hang, setRequests: hang } as PracticeApi,
     calls: { accept: hang, get: hang, end: hang } as PracticeCallApi,
     bus, selfId: ME, now: clock.now, setTimer: clock.setTimer,
     joiner: { join: () => undefined, busy: () => undefined, stop: () => null, close: () => undefined },
@@ -108,10 +108,13 @@ describe("the name on a card", () => {
 describe("my own practice state", () => {
   function own() {
     const reads: ReturnType<typeof deferred<OwnStateWord>>[] = [];
-    const state = createOwnState(() => {
-      reads.push(deferred<OwnStateWord>());
-      return reads.at(-1)!.promise;
-    });
+    const state = createOwnState(
+      () => {
+        reads.push(deferred<OwnStateWord>());
+        return reads.at(-1)!.promise.then((word) => ({ state: word, requestsOn: null }));
+      },
+      () => Promise.reject(new Error("not saved")),
+    );
     const told: unknown[] = [];
     state.subscribe((word) => told.push(word));
     return { reads, state, told };

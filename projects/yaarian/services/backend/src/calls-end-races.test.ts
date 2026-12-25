@@ -130,14 +130,14 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
     expect(deadlocks).toBe(0);
   }
 
-  // 503 (also for a hang-up): the act is stored and another request or pass is still closing the room.
+  // A hang-up may answer 503: it is stored and another request or pass is still closing the room. A block answers 204 (D-472).
   // In every second round the other writer gets a few milliseconds' start. A row it holds is skipped (S5c2), and the loop
   // then ends that call: one pass of it after each round.
   const pass = () => mustEndPasses(services, new AbortController().signal)();
   it.each(writers)("a block beside $name: one end, one event for each person, no deadlock", async (writer) => {
     await rounds(writer, async (call, round) => {
       if (round % 2) await new Promise((resolve) => setTimeout(resolve, round));
-      expect([204, 503]).toContain(await status(people.block(call.caller, call.callee)));
+      expect(await status(people.block(call.caller, call.callee))).toBe(204);
     }, pass);
   });
 
@@ -147,7 +147,7 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
   let occupancy = createOccupancy();
   const look = (seconds: number) => occupancy.pass({ ...services, media: emptyRooms, occupancy }, () => seconds * 1000);
   const besideLoop: Writer[] = [...writers,
-    { name: "a block", setup: () => people.practiceCall(), replies: [204, 503],
+    { name: "a block", setup: () => people.practiceCall(), replies: [204],
       other: (call) => status(people.block(call.callee, call.caller)) },
     { name: "the 30-second loop", replies: [0],
       setup: async () => {

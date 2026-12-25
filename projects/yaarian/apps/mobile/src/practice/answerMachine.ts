@@ -91,6 +91,8 @@ export type AnswerInput = YesFollowUp | ({ now: number } & (
   | { type: "blocked"; accountId: AccountId }
   /** The server refused that block: it is forgotten. */
   | { type: "blockFailed"; accountId: AccountId }
+  /** I asked this person and their open request came back in the list of my 409: nothing else brings a card back. */
+  | { type: "askedAgain"; request: TalkRequest }
   | { type: "cardRead"; request: TalkRequest }
   | { type: "cardFailed"; requestId: string; failure: PracticeFailure }
   | { type: "timer"; timer: "card"; requestId: string }
@@ -138,6 +140,23 @@ function front(step: Step): Step {
 function dismiss(state: AnswerState, id: string): AnswerState {
   const known = without(state.known, id);
   return { ...state, known, dismissed: state.dismissed.includes(id) ? state.dismissed : [...state.dismissed, id] };
+}
+
+/**
+ * A card I had put away comes back, and a "Not now" that was not told yet is not tried again. One that a call of mine may
+ * be in (the yes walked away from) stays away until that is cleaned up.
+ */
+function askedAgain(state: AnswerState, request: TalkRequest, now: number): Step {
+  const { id, requester } = request;
+  const leaving = state.yes.leaving[id];
+  if (!state.dismissed.includes(id) || state.blocked.includes(requester)) return to(state);
+  if (leaving !== undefined && leaving.step !== "decline") return to(state);
+  const back: AnswerState = {
+    ...state,
+    dismissed: state.dismissed.filter((other) => other !== id),
+    yes: { ...state.yes, leaving: without(state.yes.leaving, id) },
+  };
+  return front(to(admit(back, request, now, now)));
 }
 
 /** A word of the server about one request, true at `heardAt` and taken in at `now`. A final word stays. */
@@ -282,6 +301,8 @@ function apply(state: AnswerState, input: AnswerInput): Step {
     case "cardRead":
     case "cardFailed":
       return cardAnswered(state, input);
+    case "askedAgain":
+      return askedAgain(state, input.request, now);
     case "notNow": {
       const { requestId } = input;
       // Each tap names the card it was drawn for.
@@ -306,6 +327,12 @@ function apply(state: AnswerState, input: AnswerInput): Step {
       const { requestId: id } = input;
       return inSight(state) === id && state.asking[id] === undefined ? readCard(to(state), id, now) : to(state);
     }
+    case "declined": {
+      // A "Not now" that was already on its way when the card came back got through: the card goes.
+      const id = input.requestId;
+      const late = state.known[id] !== undefined && state.yes.leaving[id] === undefined;
+      return late ? front(to(dismiss(state, id))) : answer(state, input);
+    }
     case "accepted":
     case "failed":
     case "read":
@@ -315,7 +342,6 @@ function apply(state: AnswerState, input: AnswerInput): Step {
     case "joinRefused":
     case "close":
     case "cancel":
-    case "declined":
     case "callRead":
     case "ended":
       return answer(state, input);

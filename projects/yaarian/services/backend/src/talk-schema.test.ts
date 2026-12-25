@@ -217,7 +217,8 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     const guard = "talk_requests_guard";
     const req = await add("talk_requests", request(...await pair()));
     const changes: Row = { id: id("treq"), kind: "open", requester: await account(pool), recipient: await account(pool),
-      language: "fr", prompt_id: "practice_beginner", idempotency_key: randomUUID(), created_at: at(0.1), expires_at: at(2) };
+      language: "fr", prompt_id: "practice_beginner", idempotency_key: randomUUID(), created_at: at(0.1), expires_at: at(2),
+      held: true };
     const columns = await pool.query<{ name: string }>(`SELECT column_name AS name FROM information_schema.columns
       WHERE table_schema = current_schema() AND table_name = 'talk_requests' AND column_name NOT IN ('status','closed_at')`);
     expect(columns.rows.map((row) => row.name).sort()).toEqual(Object.keys(changes).sort());
@@ -225,7 +226,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       await refused(pool.query(`UPDATE talk_requests SET ${column} = $2 WHERE id = $1`, [req.id, value]), guard);
     }
     for (const status of ["accepted", "cancelled", "declined", "expired", "withdrawn_call", "withdrawn_block", "withdrawn_staff",
-      "withdrawn_switch"]) {
+      "withdrawn_switch", "withdrawn_closed"]) {
       const done = await add("talk_requests", request(...await pair()));
       await close(done, status);
       await refused(close(done, status === "declined" ? "expired" : "declined"), guard);
@@ -257,7 +258,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     const first = await add("talk_requests", request(x, y));
     await refused(insert(pool, "talk_requests", request(...await pair(), { id: first.id })), "talk_requests_pkey");
     await refused(insert(pool, "talk_requests", request(id("acct"), y)), "talk_requests_requester_fkey");
-    await refused(insert(pool, "talk_requests", request(x, id("acct"))), "talk_requests_recipient_fkey");
+    await refused(insert(pool, "talk_requests", request(y, id("acct"))), "talk_requests_recipient_fkey");
   });
 
   it("stores every end cause", async () => {
@@ -366,6 +367,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "talk_requests", column_name: "closed_at", data_type: "timestamp with time zone", not_null: false },
       { table_name: "talk_requests", column_name: "created_at", data_type: "timestamp with time zone", not_null: true },
       { table_name: "talk_requests", column_name: "expires_at", data_type: "timestamp with time zone", not_null: true },
+      { table_name: "talk_requests", column_name: "held", data_type: "boolean", not_null: true },
       { table_name: "talk_requests", column_name: "id", data_type: "text", not_null: true },
       { table_name: "talk_requests", column_name: "idempotency_key", data_type: "text", not_null: true },
       { table_name: "talk_requests", column_name: "kind", data_type: "text", not_null: true },
@@ -403,7 +405,12 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, 0::bigint), hashtextextended(caller, 0::bigint), '[]'::text), int8range(hashtextextended(callee, 0::bigint), hashtextextended(callee, 0::bigint), '[]'::text)])"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_pkey", cols: ["id"], predicate: null },
       { table_name: "calls", index_name: "calls_talk_request_id_key", cols: ["talk_request_id"], predicate: null },
-      { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "ended_talk_requests", cols: ["closed_at"], predicate: "(status <> ALL (ARRAY['pending'::text, 'accepted'::text]))" },
+      { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "((status = 'pending'::text) AND (NOT held))" },
+      { table_name: "talk_requests", index_name: "pending_talk_request_recipient", cols: ["recipient"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "pending_talk_request_requester", cols: ["requester"], predicate: "(status = 'pending'::text)" },
+      { table_name: "talk_requests", index_name: "talk_requests_by_recipient", cols: ["recipient", "created_at"], predicate: null },
+      { table_name: "talk_requests", index_name: "talk_requests_by_requester", cols: ["requester", "created_at"], predicate: null },
       { table_name: "talk_requests", index_name: "talk_requests_call_binding_key", cols: ["id", "kind", "requester", "recipient", "status"], predicate: null },
       { table_name: "talk_requests", index_name: "talk_requests_expiry", cols: ["expires_at"], predicate: "(status = 'pending'::text)" },
       { table_name: "talk_requests", index_name: "talk_requests_pkey", cols: ["id"], predicate: null },

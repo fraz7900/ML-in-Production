@@ -26,7 +26,7 @@ export async function authenticate(db: Db, token: unknown, deadline?: Deadline):
   });
 }
 
-function requestSession(pool: Pool, request: FastifyRequest): Promise<Session> {
+export function requestSession(pool: Pool, request: FastifyRequest): Promise<Session> {
   const token = /^Bearer ([^ ]+)$/i.exec(request.headers.authorization ?? "")?.[1];
   return authenticate(pool, token, requestDeadline(request));
 }

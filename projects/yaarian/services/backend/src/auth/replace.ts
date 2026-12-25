@@ -16,6 +16,7 @@ import { change, type Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
+import { endTalkRequestsOf } from "../talk/end.js";
 import { deadlineAfter, remainingMs } from "./deadline.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
@@ -128,6 +129,7 @@ async function replaceAccount(tx: Attempt, input: Registration, old: Living): Pr
   if (!response) throw new HttpError(409, "conflict");
   await carryOver(db, old.id, response.accountId);
   await endRequestsOf(db, deliver, delivery, old.id);
+  await endTalkRequestsOf(db, deliver, delivery, old.id);
   await endCallOf(tx, old.id); // the last step that can wait (design of S6)
   return { kind: "created", response };
 }

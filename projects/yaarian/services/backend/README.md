@@ -53,11 +53,13 @@ The second worst mistake is a blocked person who comes back, so the new account 
 
 *Used* means a saved profile, a friend request that the account sent (always, whatever became of it), one that it received and accepted or declined (never a held one, below), or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. For the limit a closed account does not count if all it did was to decline or block: closing itself declines what it had received, and such an account reached nobody. Accounts older than migration 023 have no creation time and do not count towards the limit. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database and waits for whatever the old account is doing. At most two of one server hold a database connection at a time; the others wait without one. A registration gives up with 503 after 5 seconds, or at once when the account changes under it three times.
 
-A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. Its ringing or running call ends with the closing, as by its own cancel, decline or hang-up, told to the other person only; no missed call is pushed to the closed account. If a room repair holds the call's row just then, the loop that ends what may not go on ends it a few seconds later, and until then an accept and a token are refused; a row that the ring sweep holds is ended by the sweep itself, as expired. The closing only records the room: until the next maintenance pass has closed it, a late hang-up by the other person answers 503.
+A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. Its ringing or running call ends with the closing, as by its own cancel, decline or hang-up, told to the other person only; no missed call is pushed to the closed account. If a room repair holds the call's row just then, the loop that ends what may not go on ends it a few seconds later, and until then an accept and a token are refused; if another request for that call already waits for the row, the closing waits behind it, as a block does, and can then answer 503 with nothing changed; a row that the ring sweep holds is ended by the sweep itself, as expired. The closing only records the room: until the next maintenance pass has closed it, a late hang-up by the other person answers 503.
 
 **A block placed after closing** (T-048 S4). Somebody may still have the closed account on an open chat and block it then. The living account of that phone is then *line-blocked* towards them, unless the two are connected (friends, or a pending request that both see): it does not find them in discovery, and their profile and a new request to them are 404. They see and do everything as before. A request they send to it answers 201 and reads `pending`, but is **held** (`friend_requests.held`): its recipient never gets an event, a push or a list entry for it, and an action on its id is 404. Nobody is told why. A request that was already on its way when the block was stored arrives as an ordinary one, like one made just before a block; it can be answered with a block.
 
 **For a rollback past migration 030**, stop the newer server, then run `UPDATE friend_requests SET status = 'expired' WHERE held AND status = 'pending';`, then start the older one. The older server does not know `held` and would show those requests to the people who must not get them, who could accept them; a request that the newer server stores after the statement would be one of those. After the statement the app shows none of them, because it lists pending requests only, but the older server still returns them, as `expired`, in their recipient's list. It also has no line rule: the living account finds the person again.
+
+**For a rollback past migration 032**, follow "Before a rollback" under "Practice calls: switching them on and off" below, with all its steps. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
 
 ## Who is shown without a sign-in
 
@@ -95,11 +97,20 @@ REST uses the authorization bearer header. Send the complete shared request obje
 
 Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake selects `yaarian.v1`. The server checks the session and the event's delivery conditions in a short transaction before each shared `ServerEvent` frame. It checks deadlines after lock waits. An expiry timer and PostgreSQL revocation notifications also close idle sockets. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. M1 runs a single backend instance. WebSocket events and pushes are best-effort hints. Each channel queues up to 256 actions including active work, with four workers and FIFO dispatch per recipient. HTTP replies can complete while delivery is pending. Push eligibility for chat, mutual consent and rings is checked against current database state immediately before dispatch. The adapter receives an abort signal for the 1.5-second timeout and MUST honour it: stop work and settle promptly after the abort. Standard and VoIP calls share one budget of four outstanding provider calls, and a call keeps its slot until its promise settles, so an adapter that ignores the signal loses a slot for as long as it hangs, and four such calls make every later push a `delivery_dropped` warning. The conformance test in `src/delivery.test.ts` shows the contract: an abort-honouring adapter that times out never stops later pushes, to the same or another recipient. A standard push adapter that waits before submitting must call the supplied eligibility check at its send boundary. Socket authorization transactions run at most four at a time and one recipient's sockets are served in turn, so one locked session cannot exhaust the database pool. Once a provider accepts a notification, the backend cannot recall it. Drops and timeouts emit only the fixed code `delivery_dropped`. Pending hints can be lost on restart. Clients must resync over REST on reconnect and foreground. T-017 tracks a durable outbox with cursor replay.
 
-Postgres serializes pair state transitions and token issuance with advisory locks keyed on the two accounts (the pair keys), not with account row locks. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+Postgres serializes pair state transitions and token issuance with advisory locks keyed on the two accounts (the pair keys), not with account row locks. The one order of locks is: account keys, pair key, talk keys (`lockTalkKeys`: one exclusive key for each of two people, ascending; only a request to talk takes them, from `talk/`), `friend_requests`, `talk_requests`, the call row, `room_cleanup`. The call key stands where the talk keys stand, and no path takes both. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+
+Settings for practice calls (server configuration; the defaults are hypotheses to test):
+
+- `PRACTICE_CALL_MINUTES`: how long a practice call may run (default 30, at most 60).
+- `TALK_REQUEST_TTL_SECONDS`: how long a request to talk can be answered (default 60, at most 300).
+- `TALK_REQUESTS_PER_DAY`: requests one person can make in a day (default 20).
+- `TALK_REQUESTS_PER_PERSON_PER_DAY`: of those, to the same person (default 2).
+- `TALK_OPEN_FOR_RECIPIENT`: open requests one person can be asked at once (default 5).
+- `TALK_SHOWN_PER_RECIPIENT_PER_DAY`: requests one person is shown in 24 hours, from 1 to 1000 (default 30); further ones are held.
 
 The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
 
-End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals, deletes the room, and confirms absence. An already-issued JWT may still be admitted while cleanup is unconfirmed, for example during a LiveKit control-plane outage, until a cleanup retry succeeds. Token expiry is not a guarantee (see "What token expiry does not guarantee"). The backend commits the application state, returns 503 for teardown this request queued when it remains unconfirmed, and retries with backoff. An idempotent block retry can return 204 while the earlier request's cleanup remains queued. It emits one fixed-code `room_cleanup_stuck` warning per cleanup when either `ROOM_CLEANUP_ALERT_ATTEMPTS` (default 5) or `ROOM_CLEANUP_ALERT_AGE_SECONDS` (default 60) is reached.
+End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals, deletes the room, and confirms absence. An already-issued JWT may still be admitted while cleanup is unconfirmed, for example during a LiveKit control-plane outage, until a cleanup retry succeeds. Token expiry is not a guarantee (see "What token expiry does not guarantee"). The backend commits the application state and retries with backoff. End and expiry return 503 for teardown this request queued when it remains unconfirmed. A block that is stored answers 204 whatever becomes of the room (D-472): the reply still waits for the first close attempt, and if that attempt itself fails (for example the database), the fixed code `block_room_close_failed` is logged, at most once a minute, and the recorded cleanup goes on. So a 204 for a block does not say that the room is gone. A block also ends the open requests to talk of the two, and waits for whoever is writing one of them or holds the pair key, as a yes to one of them does; a yes, also a repeated one, gives up after 3 s with a 503. It stores nothing then, unless the time ran out in the COMMIT: rarely such a 503 hides a stored yes, and the repeat gives the same call. If the wait passes the statement limit, the block answers 500, is not stored and has to be sent again. A room that LiveKit does not close gives no line of its own: `room_cleanup_stuck` tells of it. The backend emits one fixed-code `room_cleanup_stuck` warning per cleanup when either `ROOM_CLEANUP_ALERT_ATTEMPTS` (default 5) or `ROOM_CLEANUP_ALERT_AGE_SECONDS` (default 60) is reached.
 
 Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
 
@@ -142,7 +153,7 @@ All LiveKit requests for provisioning and cleanup refuse redirects. Only a faile
 | `sending` or `ambiguous` to `released` | Operator release | Operator only |
 | `released` to deleted | Next pass | Cleanup pass (terminated call) or accept/repair (accepted call, which then reserves a fresh attempt) |
 
-There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end and block answer 503 for the request that queued it, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
+There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end answers 503 for the request that queued it, a block answers 204, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
 
 ### Operator recovery
 
@@ -184,6 +195,59 @@ Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
 
+### Practice calls: switching them on and off
+
+Practice calls are off in a new database. They are switched by SQL, and only the switch changes:
+
+```sql
+UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice';   -- on
+UPDATE call_kind_switches SET enabled = false WHERE kind = 'practice';  -- off: also ends the running practice calls
+```
+
+One person is barred, and the bar is lifted again, like this. A bar ends their running practice call too. It has no end unless you add `restricted_until`, and it replaces a bar that is already stored, also one that has run out:
+
+```sql
+INSERT INTO call_kind_restrictions (account_id, kind) VALUES ('acct_…', 'practice')
+ON CONFLICT (account_id, kind) DO UPDATE SET restricted_until = EXCLUDED.restricted_until;  -- bar
+DELETE FROM call_kind_restrictions WHERE account_id = 'acct_…' AND kind = 'practice';  -- lift
+```
+
+**Before they are switched on**, all of this must hold (design t041-s6, section 11, row by row). Also measure the database connections again before a second server, or before clearly more than 50 people use it at once (D-481).
+
+1. One person can ask another, who can say yes or not now, and a yes starts the call. Two requests at the same moment never block each other for good and never pass a limit.
+2. Everybody can switch practice requests off without losing calls from friends, and gets only so many a day.
+3. Old requests are deleted, because they say who asked whom, but not before 24 hours.
+4. It is decided how long the record of who was in a call, and the calls themselves, are kept.
+5. A call ends within seconds after a block, a closed account, a suspension, a bar or the switch going off, and looks like an ordinary hang-up.
+6. A call with only one person in it ends after 30 seconds. Its own switch goes on only after a logged try with a real LiveKit and both reviews of the last repair (D-431).
+7. It is measured on real phones that 30 seconds do not end healthy calls, and the user has seen the numbers (D-302, D-305).
+8. Two real phones hear each other.
+9. Both people have confirmed an email address (D-276).
+10. The app screens: asking, waiting, the card, the call, the barred and "Confirm your email" notices, the right name. The app knows the five new words of the server.
+11. In a call the screen reader cannot reach what lies under the call screen, and says when a block failed.
+12. After a block that worked, the app no longer says "Couldn't block this person" (D-363).
+13. A phone whose clock is a few seconds wrong can still join, and the phone's log no longer names the other person's sound track.
+14. One stuck record of a call no longer holds up the others.
+15. The database connections are measured with everything running, with several people asking the same person at once.
+16. A new account on the same phone keeps blocks and bars, and signed-out people are hidden from strangers.
+17. Every change to the code of the requests gets both strict reviews.
+18. `PROJECT.md` says that the first version sends no push.
+19. Somebody reads the reports and can bar or suspend a person quickly (at least a written, tried procedure with a named person), and that person's phone does not lose its key by it.
+20. The legal and age work is done (D-276).
+21. Last of all, the user's own separate yes (D-276): the owner of the product, not a person who uses the app.
+
+**Settings** are listed under "Settings for practice calls" above, and `TALK_REQUEST_RETENTION_HOURS` under "Safety and privacy".
+
+**Log words.** `join_refused` and `attendance_unwritten`: below. `call_must_end_failed`: a pass that ends what may not go on failed; it comes again in 3 seconds. `ring_sweep_failed` and `talk_sweep_failed`: the once-a-second sweep of rings or of requests failed (requests then run out late). `talk_delete_failed`: old requests were not deleted this time. `talk_event_failed`: an event about a request could not be sent; the app reads the state again when it comes back. `talk_insert_met_row`: a request could not be stored because a row was in the way, which is a fault of the server: report it. `block_room_close_failed`: a block is stored but the first close of the room failed.
+
+**Before a rollback** to a server without these requests: switch off; wait for the configured life of a request (`TALK_REQUEST_TTL_SECONDS`, up to 300 s); check that this gives 0 (the switch ends running calls within seconds):
+
+```sql
+SELECT count(*) FROM calls WHERE kind = 'practice' AND state = 'accepted';
+```
+
+Only then stop the newer server and start the older one. A request that is still `pending` stays so until the newer server is back, which is harmless.
+
 ### Practice calls: `attendance_unwritten` and `join_refused`
 
 `attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down or refuses the row, or the join had under a second of its time left): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
@@ -218,6 +282,8 @@ Eras are never reused: reusing one makes writes from that era valid again. A res
 Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.
 
 An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
+
+A practice request that led to no call is deleted 24 hours after it ended (`TALK_REQUEST_RETENTION_HOURS`, 24 to 48), by the maintenance pass; a failure there is logged as `talk_delete_failed`. A report that somebody sends is kept as before, as described here.
 
 A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive. Statement and duration logging also print bound values, which include message text and report notes: with the PostgreSQL 16 default `log_parameter_max_length = -1`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample` and `log_transaction_sample_rate` each do so when turned on. In production set `log_parameter_max_length = 0`, so that none of them prints parameters, and keep `log_parameter_max_length_on_error` at its default `0`. These settings were checked on PostgreSQL 16.16. They do not remove the failing row from the constraint error.
 

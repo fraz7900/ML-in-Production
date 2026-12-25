@@ -141,6 +141,8 @@ export type AskEffect =
   | { type: "post"; body: TalkRequestCreate }
   | { type: "readOne"; requestId: string; asked: number }
   | { type: "readList"; asked: number }
+  /** I asked a person whose request to me is open: the other machine draws that card (rule 11). */
+  | { type: "askedTheirs"; request: TalkRequest }
   | { type: "cancelRequest"; requestId: string }
   | { type: "endCall"; callId: string }
   | { type: "join";callId: string; requestId: string; to: AccountId; name: string }
@@ -274,8 +276,9 @@ function createFailed(state: AskState, failure: PracticeFailure, now: number): S
 /** Rule 11: what stands in the way of a create that met a 409 `conflict`. Nothing found here is joined. */
 function conflicted(state: AskState, requests: readonly TalkRequest[]): Step {
   const pending = requests.filter((r) => r.status === "pending");
-  // Their request to me: the card for it is the other machine's.
-  if (pending.some((r) => r.requester === state.attempt!.to && r.recipient === state.me)) return to(idle(state));
+  // Their request to me: the card for it is the other machine's, which is told, in case I had put it away (2417).
+  const theirs = pending.find((r) => r.requester === state.attempt!.to && r.recipient === state.me);
+  if (theirs !== undefined) return to(idle(state), { type: "askedTheirs", request: theirs });
   const open = pending.find((r) => r.requester === state.me) ?? null;
   return to({ ...state, phase: "refused", refusal: open === null ? "conflict" : "open_request", request: open });
 }
