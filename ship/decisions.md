@@ -6416,3 +6416,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - `projects/yaarian/scripts/prune-runtime.mjs` was written today for the server's image (T-051 H1d, branch only, not on `main`). npm itself does the same (F-T-051-153), and the script would remove development packages if somebody started it in a checkout (F-T-051-151). The orchestrator's brief told the builder to remove it; the request was refused, because deletions are the user's to approve.
 - Question 33. May the builder remove this one file from its branch with `git rm`? It stays in the history. (a) (recommended) yes. (b) No; it stays there unused.
+
+## D-509 (2026-12-25, 14:45 EST): orchestrator (owner of T-052): two rules for a deleted account
+
+- Staff can never bring a deleted account back: if the person deleted it while suspended, a lift closes it for good and frees the phone (found by the builder of E4).
+- `INVITATION_REQUIRED` must stay on until the marks of T-052 E5 exist. Until then a person who deleted the account would start anew without the blocks that others had placed; only the invitation code stands in between, and codes are given by somebody who knows the person.
