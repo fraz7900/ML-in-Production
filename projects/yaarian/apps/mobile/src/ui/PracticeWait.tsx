@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { WaitActionKey, WaitModel } from "../viewmodel/practiceWait";
 import { Button } from "./kit";
-import { useSpoken } from "./useSpoken";
+import { usePracticeSpoken } from "./usePracticeSpoken";
 
 export interface PracticeWaitProps {
   model: WaitModel;
@@ -14,7 +14,7 @@ export interface PracticeWaitProps {
 
 /** Sending, waiting, "not sent" and the ending, on the whole screen. No countdown and no bar. */
 export function PracticeWait({ model, onAction, covered }: PracticeWaitProps) {
-  useSpoken(covered ? null : model.text);
+  usePracticeSpoken(covered ? null : model.text);
   return (
     <SafeAreaView
       style={styles.all}
@@ -22,7 +22,7 @@ export function PracticeWait({ model, onAction, covered }: PracticeWaitProps) {
       importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
     >
       <ScrollView contentContainerStyle={styles.middle}>
-        <Text accessibilityLiveRegion="polite" style={styles.text}>
+        <Text style={styles.text}>
           {model.text}
         </Text>
       </ScrollView>

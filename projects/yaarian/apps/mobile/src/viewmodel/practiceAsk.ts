@@ -61,8 +61,8 @@ export function askPart(state: OwnStateWord | null, shared: readonly string[], p
   };
 }
 
-/** What became of a tap: `denied` is the phone's word about the microphone. */
-export type Tapped = "sent" | "denied" | "nothing";
+/** What became of a tap: `denied` is the phone's word about the microphone, `failed` a request that was not taken. */
+export type Tapped = "sent" | "denied" | "failed" | "nothing";
 
 export interface Asking {
   /** Until the returned function is called, the profile is open. */
@@ -89,7 +89,7 @@ export function createAsking(door: Pick<PracticeDoor, "ask" | "microphone">): As
         const allowed = await door.microphone().catch(() => false);
         if (left) return "nothing";
         if (!allowed) return "denied";
-        return door.ask(choice) ? "sent" : "nothing";
+        return door.ask(choice) ? "sent" : "failed";
       } finally {
         busy = false;
       }

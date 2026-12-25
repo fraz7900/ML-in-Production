@@ -104,12 +104,19 @@ describe("what the screen says in each phase", () => {
     expect([practice.cancel, practice.dismiss, practice.retry, practice.cancelOpen].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1, 1]);
   });
 
-  it("draws its words as a live region and its buttons outside the scrolling part", () => {
+  it("announces its words, with no live region, and draws its buttons outside the scrolling part", () => {
+    const os = Platform.OS;
+    Platform.OS = "android";
+    const spoken = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+    spoken.mockClear();
     const model = waitModel(snap({ phase: "notSent" }))!;
     const onAction = jest.fn();
     const tree = elements(mountShimmed(PracticeWait, { model, onAction, covered: false }).render());
-    expect(tree.find((element) => element.props.accessibilityLiveRegion === "polite")!.props.children).toBe(model.text);
+    Platform.OS = os;
+    expect(spoken.mock.calls.map((said) => said[0])).toEqual([model.text]);
+    expect(tree.filter((element) => element.props.accessibilityLiveRegion !== undefined)).toEqual([]);
     const scroll = tree.find((element) => "contentContainerStyle" in element.props)!;
+    expect(elements(scroll).some((element) => element.props.children === model.text)).toBe(true);
     expect(elements(scroll).filter((element) => element.type === Button)).toHaveLength(0);
     const buttons = tree.filter((element) => element.type === Button);
     (buttons[0]!.props.onPress as () => void)();

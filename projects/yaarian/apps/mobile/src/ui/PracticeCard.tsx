@@ -18,7 +18,7 @@ export interface PracticeCardProps {
   onReport: (request: TalkRequest) => void;
   setTimer?: (run: () => void, delayMs: number) => () => void;
   /**
-   * Says a text to a screen reader without moving the focus; P9b gives P7a's `useSpoken`. It says `text` each time
+   * Says a text to a screen reader without moving the focus; the layer gives `usePracticeSpoken`. It says `text` each time
    * `number` changes and `text` is not null, also when the words are the ones of the time before.
    */
   useSpoken?: (text: string | null, number: number) => void;
