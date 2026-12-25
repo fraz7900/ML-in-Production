@@ -26,7 +26,7 @@ When you upgrade a database that is below migration 022, stop the old server bef
 
 `GET /healthz` answering 200 means that the process lives, nothing more.
 
-`GET /readyz` answering 200 means that the migrations are done and that Postgres and Redis both answered within 1 s. Otherwise it answers 503 `{"error":"not_ready"}`; it does not say which of them failed. It asks over one database connection of its own, never more than one question at a time, and an answer may be 1 s old. The log says `not_ready` when the answer turns bad and `ready_again` when it turns good, as seen by whoever asks. While migrations run at the start, the server does not listen yet, so there is no answer at all.
+`GET /readyz` answering 200 means that the migrations are done, that Postgres and Redis both answered within 1 s and that Postgres takes writes (`transaction_read_only` is off). Otherwise it answers 503 `{"error":"not_ready"}`; it does not say which of them failed. It asks over one database connection of its own, never more than one question at a time, and an answer may be 1 s old. The log says `not_ready` when the answer turns bad and `ready_again` when it turns good, as seen by whoever asks. While migrations run at the start, the server does not listen yet, so there is no answer at all.
 
 `/readyz` is for the machine itself: the front door must never pass it on.
 

@@ -22,7 +22,7 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
-import { createReadiness, createReadyPool } from "./ready.js";
+import { createReadiness, createReadyPool, writable } from "./ready.js";
 import { closeUnknownAttendance } from "./rooms/attendance.js";
 import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
@@ -165,7 +165,7 @@ export function buildApp(options: Options = {}) {
   const readyPool = createReadyPool(config.DATABASE_URL);
   const ready = createReadiness({
     migrated: () => migrated,
-    postgres: () => readyPool.query("SELECT 1"),
+    postgres: () => writable(readyPool),
     redis: () => redis.ping(),
   }, logging.warnReady);
   app.get("/readyz", async (_request, reply) =>
