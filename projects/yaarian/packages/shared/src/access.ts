@@ -6,7 +6,8 @@ import { z } from "zod";
 
 /**
  * The two refusals, each as `{ "error": <word> }` with status 403. Neither says anything about an account, and neither ends a
- * sign-in: the app keeps its key. They are not 403 `suspended`, and an app must not treat them as that.
+ * sign-in: the app keeps its key. They are not 403 `suspended`, and an app must not treat them as that. The body is exactly
+ * this, for good: a further key beside `error` would make the refusal unreadable for the apps that are out.
  */
 export const AccessRefusal = z.enum(["invitation_required", "client_too_old"]);
 export type AccessRefusal = z.infer<typeof AccessRefusal>;
@@ -19,8 +20,8 @@ export type AccessRefusal = z.infer<typeof AccessRefusal>;
  * up. So a registration whose reply was lost can simply be sent again.
  *
  * A missing, malformed, unknown, used, expired or withdrawn code gets the same 403 `invitation_required`: the answer never
- * says which. It comes before anything is said about the handle, and a registration that then fails (the handle is taken)
- * does not use the code up. Of two registrations with one code at the same time, one succeeds.
+ * says which. It comes before the server says whether the handle is taken, and a registration that then fails (the handle is
+ * taken) does not use the code up. Of two phones that register with one code at the same time, one succeeds.
  *
  * The app does not know whether a code is needed. It registers without one, and asks the person for it after this answer.
  */
@@ -35,9 +36,15 @@ export const InvitationCode = z
   .regex(/^[0-9A-HJKMNP-TV-Z]{16}$/, "must be a 16-character invitation code");
 export type InvitationCode = z.infer<typeof InvitationCode>;
 
-/** What a person typed or pasted, as a code: spaces, hyphens, small letters and look-alikes do not matter. Null: not a code. */
+// Blanks, hyphens, dashes and the minus sign; then the invisible marks that a chat may put into or around a text.
+const NOT_OF_THE_CODE = /[\s\-\u2010-\u2015\u2212\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+
+/**
+ * What a person typed or pasted, as a code: blanks, dashes, invisible marks, small letters and look-alikes do not matter.
+ * Null: not a code.
+ */
 export function readInvitationCode(typed: string): InvitationCode | null {
-  const plain = typed.replace(/[\s\-\u2010-\u2015]/g, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
+  const plain = typed.replace(NOT_OF_THE_CODE, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
   return InvitationCode.safeParse(plain).data ?? null;
 }
 
@@ -50,8 +57,14 @@ export function readInvitationCode(typed: string): InvitationCode | null {
  *
  * The server NEVER refuses in this way what protects a person, ends something, or keeps what is there: a block, a report,
  * taking back a consent, switching off calls or practice, declining, cancelling or ending a call or a request, everything
- * that a running call needs, renewing the sign-in and ending it, and reading the own account's status. An app that is too old
+ * that a running call needs, renewing the sign-in and ending it, and reading the own account's status. NOR does it refuse the
+ * reads by which a person gets there, also after a new start of the app: the own profile, call settings and practice state,
+ * the friends with their chats and consents, the requests of both kinds, and the profile of one person. An app that is too old
  * must still be able to do these, and tries them although it has had this answer.
+ *
+ * Refused is what begins something new: a registration, a change of the profile, discovery, a friend request, a message, a
+ * call, a talk request. `GET /v1/catalog` is refused too, and needs no sign-in, for good: it is how an app asks whether it is
+ * still too old.
  *
  * The version is used for this comparison only. It is not logged with an account, and says nothing about the phone.
  */
