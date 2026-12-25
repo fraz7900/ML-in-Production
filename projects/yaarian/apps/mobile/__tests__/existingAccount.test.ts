@@ -8,6 +8,7 @@ import { RegisterScreen, type RegisterScreenProps } from "../src/screens/Registe
 import { SessionStore } from "../src/session/sessionStore";
 import { Button, Field } from "../src/ui/kit";
 import * as words from "../src/viewmodel/accountTexts";
+import { GENERIC_TEXT } from "../src/viewmodel/practiceTexts";
 import { registerErrorText, type RegisterForm } from "../src/viewmodel/register";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
@@ -54,6 +55,9 @@ describe("what the app does with the server's answer", () => {
     ["a value with other signs", named(`${"v".repeat(42)}!`), null, words.HANDLE_TAKEN_TEXT],
     ["too many", refusal(429, "rate_limited"), null, words.TOO_MANY_TEXT],
     ["a refused phone", refusal(403, "suspended"), null, words.BARRED_PHONE_TEXT],
+    // F-T-048-398: only our own 409 `conflict` leads to the question.
+    ["a refused phone that names a value", refusal(403, "suspended", { "Existing-Account": VALUE }), null, words.BARRED_PHONE_TEXT],
+    ["a proxy's 409 with a value", new Response("<html/>", { status: 409, headers: { "Existing-Account": VALUE } }), null, GENERIC_TEXT],
   ])("409 and others, %s", async (_name, reply, value, error) => {
     const t = await app(() => reply);
     await expect(t.submit()).resolves.toBe(value);

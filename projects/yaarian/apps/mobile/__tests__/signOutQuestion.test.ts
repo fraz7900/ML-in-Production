@@ -184,14 +184,24 @@ describe("a call that comes in", () => {
     expect(onStay).toHaveBeenCalledTimes(1);
   });
 
-  it("a call that was on the screen already closes nothing; it is no longer listened to when the question is gone", () => {
+  it("a call that was on the screen already closes it at once (F-T-048-381); it is no longer listened to when it is gone", () => {
     const t = calls();
-    t.becomes({ phase: "active", overlay: true, gen: 1 });
+    t.becomes({ phase: "ringing", overlay: true, gen: 1 });
     const { onStay, mount } = ask(t.controller);
-    t.becomes({ phase: "active", overlay: true, gen: 1 });
-    expect(onStay).not.toHaveBeenCalled();
+    expect(onStay).toHaveBeenCalledTimes(1);
     mount.unmount();
     expect(t.listeners.size).toBe(0);
+  });
+
+  it("a call that was there, then gone, closes nothing; a new one closes (F-T-048-382)", () => {
+    const t = calls();
+    t.becomes({ phase: "active", overlay: true, gen: 1 });
+    const { onStay } = ask(t.controller);
+    onStay.mockClear();
+    t.becomes({ phase: "idle", overlay: false, gen: 1 });
+    expect(onStay).not.toHaveBeenCalled();
+    t.becomes({ phase: "ringing", overlay: true, gen: 2 });
+    expect(onStay).toHaveBeenCalledTimes(1);
   });
 
   it("asks with the sign-out's words", () => {
