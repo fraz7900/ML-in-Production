@@ -211,15 +211,9 @@ export function SafetyPanel({
   const kept = useSyncExternalStore(outbox?.subscribe ?? neverChanges, () => outbox?.draft(target.accountId) ?? "");
   const [own, setOwn] = useState("");
   const words = outbox === null ? own : kept;
-  const mark = () => {
-    if (place !== undefined) outbox?.draftShownAt(target.accountId, place);
-  };
-  const setWords = (next: string) => {
-    if (outbox === null) return setOwn(next);
-    outbox.setDraft(target.accountId, next);
-    mark();
-  };
-  if (open) mark();
+  const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
+  // The open form shows the words, and what is typed in it is drawn at once.
+  if (open && place !== undefined) outbox?.draftShownAt(target.accountId, place);
   const latestWords = useRef(words);
   latestWords.current = words;
   const openNow = useRef(open);
