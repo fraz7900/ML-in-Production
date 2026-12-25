@@ -209,6 +209,18 @@ export async function lockNoticeKey(db: PoolClient, ids: string[]): Promise<void
   await db.query("SELECT pg_advisory_xact_lock(-$1::int, $2::int)", seqs);
 }
 
+// The talk key T(x) = (lock_seq, 0) of each of two people (T-041 S6, design section 9): exclusive, in ascending order. Its
+// second int is 0, which no other key has: A(x) = (0, lock_seq) and lock_seq begins at 1, P = (lo, hi), C = (lo, -hi),
+// R = (-lo, hi). Its place in the one order: account keys, pair key, talk keys, friend_requests, talk_requests, call row,
+// room_cleanup. So take it after lockPairKeys and before any row lock or write, and never beside the call key. An id with no
+// account takes no key.
+export async function lockTalkKeys(db: PoolClient, a: string, b: string): Promise<void> {
+  const seqs = (await db.query<{ lock_seq: number }>(
+    "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[a, b]],
+  )).rows.map((row) => row.lock_seq);
+  for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock($1::int, 0)", [seq]);
+}
+
 // The account key A(x), exclusive, for a change of the account's status: every pair action of the account holds it shared,
 // so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else.
 export async function lockAccountForStatus(db: PoolClient, id: string): Promise<void> {
@@ -293,6 +305,14 @@ export const shownSql = (viewer: string, other: string) => `(EXISTS (
 export async function shown(db: Db, viewer: string, other: string): Promise<boolean> {
   return Boolean(await one(db, `SELECT 1 WHERE ${shownSql("$1", "$2")}`, [viewer, other]));
 }
+
+// Whether `viewer` sees the profile of the accounts row `them` (a table name or alias). The 404 of a profile, discovery
+// and the `not_available` of a talk request all ask this, so that they cannot drift apart (T-041 S6).
+export const visibleProfileSql = (viewer: string, them: string) => `(${them}.status = 'active' AND ${them}.declared_adult
+  AND ${them}.profile_set
+  AND NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ${viewer} AND target = ${them}.id)
+    OR (blocker = ${them}.id AND target = ${viewer}))
+  AND NOT ${lineBlockedSql(viewer, `${them}.id`)} AND ${shownSql(viewer, `${them}.id`)})`;
 
 export async function blocked(db: Db, a: string, b: string): Promise<boolean> {
   return Boolean(await one(db, `SELECT 1 FROM blocks WHERE (blocker = $1 AND target = $2)

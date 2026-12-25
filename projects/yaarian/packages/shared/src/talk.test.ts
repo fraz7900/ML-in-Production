@@ -4,7 +4,7 @@ import type { z } from "zod";
 import {
   callEligibility, CallKind, CallRefusalReason, callRingEligibility, CallStage, MAX_PRACTICE_CALL_MINUTES,
   MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, PracticeAcceptFacts, PracticeJoinFacts,
-  PracticeOwnState, PracticeRequestFacts,
+  PracticeOwnState, PracticeRequestFacts, PracticeSettings,
   PracticeTokenFacts, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS, TALK_REQUEST_TTL_SECONDS, TalkCallView,
   TalkRefusalCode, TalkRequest, TalkRequestAction, talkRequestBindsCall, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
 } from "./index.js";
@@ -85,14 +85,22 @@ describe("talk contracts", () => {
     }
   });
 
-  it("my own practice state is one of three words and nothing else", () => {
+  it("my own practice state is one of three words and my own switch, and nothing else", () => {
     for (const state of ["ready", "practice_off", "email_not_confirmed"]) {
-      expect(PracticeOwnState.parse({ state })).toEqual({ state });
-      expect(PracticeOwnState.safeParse({ state, since: at(0) }).success).toBe(false);
+      for (const requestsOn of [true, false]) expect(PracticeOwnState.parse({ state, requestsOn })).toEqual({ state, requestsOn });
+      expect(PracticeOwnState.safeParse({ state }).success).toBe(false);
+      expect(PracticeOwnState.safeParse({ state, requestsOn: true, since: at(0) }).success).toBe(false);
     }
     // A fourth word could tell a barred person more than `practice_off` does (D-407).
     expect(PracticeOwnState.shape.state.options).toEqual(["ready", "practice_off", "email_not_confirmed"]);
-    expect(PracticeOwnState.safeParse({}).success).toBe(false);
+    expect(PracticeOwnState.safeParse({ requestsOn: true }).success).toBe(false);
+  });
+
+  it("the switch for practice requests is one boolean and nothing else", () => {
+    for (const requestsOn of [true, false]) expect(PracticeSettings.parse({ requestsOn })).toEqual({ requestsOn });
+    for (const wrong of [{}, { requestsOn: null }, { requestsOn: "true" }, { requestsOn: true, state: "ready" }]) {
+      expect(PracticeSettings.safeParse(wrong).success, JSON.stringify(wrong)).toBe(false);
+    }
   });
 
   const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [

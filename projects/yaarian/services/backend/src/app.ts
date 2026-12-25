@@ -31,6 +31,10 @@ import { startSweep } from "./rooms/sweep.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
+import { sweepTalkRequests } from "./talk/end.js";
+import { deleteOldTalkRequests } from "./talk/retention.js";
+import { registerTalkReads } from "./talk/reads.js";
+import { registerTalk } from "./talk/routes.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -55,7 +59,8 @@ const WEBHOOK_HOST = "127.0.0.1";
 // on it: the pass 1, this sweep 1, the notice jobs 2, the loop that ends what may not go on 1, the loop for abandoned calls 1
 // when its switch is on, join checks, the room sweep, and the webhook's own writes, above all the leaves. So more can be
 // wanted than there are: the first five of these alone can want 6 (F-T-041-1744). Whoever gets no connection within 2.5 s
-// (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it. The ring sweep comes again a second later. The loop that ends what may not
+// (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it; a join check that gets none in JOIN_CHECK_LOCK_WAIT_MS (5 s) removes the
+// person who joined, which the measurement of D-422 should count. The ring sweep comes again a second later. The loop that ends what may not
 // go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
@@ -174,11 +179,14 @@ export function buildApp(options: Options = {}) {
   });
   app.decorate("notice", notice);
   const services: Services = {
-    pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped),
+    pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped,
+      () => logging.warnNotice("talk_event_failed")),
     rate: new RateLimiter(redis, options.redisPrefix),
     notice,
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
+    warnBlockRoomClose: () => logging.warnNotice("block_room_close_failed"),
+    warnTalkSweep: () => logging.warnNotice("talk_sweep_failed"),
     warnJoinRefused: logging.warnJoinRefused,
     warnAttendanceUnwritten: logging.warnAttendanceUnwritten,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
@@ -217,6 +225,8 @@ export function buildApp(options: Options = {}) {
   registerConsent(app, services);
   if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
   registerSafety(app, services);
+  registerTalk(app, services);
+  registerTalkReads(app, services);
 
   const maintenanceServices = { ...services, pool: maintenancePool };
   let webhook: FastifyInstance | undefined;
@@ -284,13 +294,18 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance"))
           // Last, and also after an earlier step that failed (F-T-041-905).
           .then(() => closeUnknownAttendance(maintenancePool)).catch(() => logging.logger.error("maintenance"))
+          .then(() => deleteOldTalkRequests(maintenancePool, config.TALK_REQUEST_RETENTION_HOURS))
+          .catch(() => logging.warnNotice("talk_delete_failed"))
           .finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
       ringTimer = setInterval(() => {
         if (ringSweep) return;
+        // Practice requests after the rings, also when those failed: each has its own line in the log (D-430).
         ringSweep = expireRingingCalls(maintenanceServices)
-          .catch(() => logging.logger.error("ring_sweep")).finally(() => { ringSweep = undefined; });
+          .catch(() => logging.warnNotice("ring_sweep_failed"))
+          .then(() => sweepTalkRequests(maintenanceServices))
+          .catch(() => logging.warnNotice("talk_sweep_failed")).finally(() => { ringSweep = undefined; });
       }, RING_SWEEP_INTERVAL_MS);
       ringTimer.unref();
       noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.warnNotice("notice_sweep_failed")); }, NOTICE_SWEEP_INTERVAL_MS);

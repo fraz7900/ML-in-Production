@@ -24,8 +24,9 @@ export interface SweepOptions {
   retain?: (item: FailClosedItem) => void;
 }
 
-// Rooms whose participants are listed and decided at the same time (F-T-019-2025). Each decision holds one pool
-// connection for a moment (pool of 10), so this stays well below it.
+// Rooms whose participants are listed and decided at the same time (F-T-019-2025). Each decision holds one connection of
+// the maintenance pool for a moment, which has DB_MAINTENANCE_POOL_SIZE (3 by default): so the sweep alone can want more
+// than there are, and then decisions wait for each other. Part of the measurement of D-422.
 const PARTICIPANT_CONCURRENCY = 4;
 const OBSERVE_ATTEMPTS = 2;
 const eventTime = "floor(extract(epoch FROM clock_timestamp()))";

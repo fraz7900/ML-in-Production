@@ -11,6 +11,7 @@ import { change } from "../delivery.js";
 import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
 import type { Services } from "../services.js";
+import { endTalkRequestsBetween } from "../talk/end.js";
 
 export async function preserveReport(pool: Pool, id: string): Promise<boolean> {
   const result = await pool.query(`
@@ -42,23 +43,20 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     if (me === other) throw new HttpError(400, "invalid_request");
     // Plain-read fast path: a repeated block takes no pair key and changes nothing (F-T-029-141).
     if (await snapshot(pool, (db) => checkBlock(db, me, other))) return reply.code(204).send();
-    const queued = await change(pool, async (db, deliver) => {
+    let stored = false;
+    await change(pool, async (db, deliver) => {
       await lockMembership(db, me, other);
       await checkBlock(db, me, other);
       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
-      if (!added) return [];
+      if (!added) return;
       await cancelRequests(db, deliver, delivery, me, other);
       const removed = await db.query<{ id: string }>(`
         UPDATE friendships SET removed_at = clock_timestamp()
         WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL RETURNING id
       `, orderedPair(me, other));
       await db.query("DELETE FROM consents WHERE friendship_id = ANY($1)", [removed.rows.map((row) => row.id)]);
-      // Open talk requests of the pair end before its calls; closed_at may not lie before created_at.
-      await db.query(`
-        UPDATE talk_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'withdrawn_block' END,
-          closed_at = GREATEST(clock_timestamp(), created_at)
-        WHERE status = 'pending' AND ((requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1))
-      `, [me, other]);
+      // Open talk requests of the pair end before its calls, by id (T-041 S6b2).
+      await endTalkRequestsBetween(db, deliver, delivery, me, other);
       // A held row is skipped (T-041 S5c2): its holder, a room repair for one, may keep it long. The block is stored all the
       // same, and the loop of calls/must-end.ts ends the call.
       const calls = await db.query<CallRow>(`
@@ -71,11 +69,12 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
         await endLiveCall(db, deliver, services, call, now, { cause: "blocked", by: me, closeRoom: "now" });
       }
       deliver([me], (account) => delivery.event([account], { type: "block.applied", accountId: other }));
-      return calls.rows.map((call) => call.id);
+    }, { afterCommit: () => { stored = true; } }).catch((error: unknown) => {
+      // A stored block answers 204 whatever becomes of the room (D-472). The answer still waits for the first try to
+      // close it, which starts at the COMMIT; the recorded clean-up goes on by itself.
+      if (!stored) throw error;
+      services.warnBlockRoomClose?.();
     });
-    if (queued.length && await one(pool, "SELECT 1 FROM room_cleanup WHERE call_id = ANY($1)", [queued])) {
-      throw new HttpError(503, "internal");
-    }
     return reply.code(204).send();
   });
 

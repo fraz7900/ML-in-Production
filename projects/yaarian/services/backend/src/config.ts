@@ -1,6 +1,6 @@
 import {
   CALL_RING_TIMEOUT_SECONDS, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
-  liveKitServerUrlSchema,
+  liveKitServerUrlSchema, MAX_PRACTICE_CALL_MINUTES, MAX_TALK_REQUEST_TTL_SECONDS, PRACTICE_CALL_MINUTES, TALK_REQUEST_TTL_SECONDS,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -75,6 +75,17 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
+    // Requests to talk (T-041 S6, design section 5). The numbers are assumptions. The first two count over 24 hours.
+    TALK_REQUESTS_PER_DAY: integer(1, 1_000).default(20),
+    TALK_REQUESTS_PER_PERSON_PER_DAY: integer(1, 100).default(2),
+    TALK_OPEN_FOR_RECIPIENT: integer(1, 100).default(5),
+    // Requests that one person is shown in 24 hours; beyond it they are held.
+    TALK_SHOWN_PER_RECIPIENT_PER_DAY: integer(1, 1_000).default(30),
+    TALK_REQUEST_TTL_SECONDS: integer(1, MAX_TALK_REQUEST_TTL_SECONDS).default(TALK_REQUEST_TTL_SECONDS),
+    PRACTICE_CALL_MINUTES: integer(1, MAX_PRACTICE_CALL_MINUTES).default(PRACTICE_CALL_MINUTES),
+    // Ended requests without a call are deleted after this. Never under 24: the daily limits and the repeat of a create
+    // count on that long. The user chose 24 (D-470); a ceiling above 48 would be a new decision of theirs.
+    TALK_REQUEST_RETENTION_HOURS: integer(24, 48).default(24),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
     // The listener reserves its port only when it is enabled (F-T-019-2302).

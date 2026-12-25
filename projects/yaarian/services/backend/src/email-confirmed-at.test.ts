@@ -14,10 +14,12 @@ const MIGRATION = "028_email_confirmed_at.sql";
 // Files under src/ that may name the column. Empty until the email task adds the writer.
 const MAY_NAME_IT: string[] = [];
 
-// The one read (T-041 S4b): whether both accounts of a practice call have a time. Only this exact form, only in this file.
+// The two reads: whether both accounts of a practice call have a time (T-041 S4b), and whether each of two people has one
+// when somebody asks to talk (S6a1a). Only these exact forms, only in these files.
 // A plain string replaces its first occurrence only.
 const READS: Record<string, string> = {
   "rooms/eligibility.ts": "a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed",
+  "talk/facts.ts": "email_confirmed_at IS NOT NULL AS confirmed",
 };
 
 // The bare name, in any script, SQL or JSON file under src/ but a test, however a statement is broken into lines.

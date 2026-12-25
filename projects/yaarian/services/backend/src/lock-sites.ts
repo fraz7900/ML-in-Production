@@ -57,6 +57,26 @@ const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
 const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+// The talk key T (S0-13, T-041 S6): a 0 second int, exclusive only, so it shares no key space with A, P, C or R.
+const TALK_KEY = "lockTalkKeys";
+// Any key written ($n, 0) or (lock_seq, 0), in either mode.
+const ZERO_SECOND =
+  /pg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(\s*(?:\$\d+|(?:\w+\.)?lock_seq)(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/;
+const ZERO_SECOND_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$\d+(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/g;
+// The two people, named by two different expressions, and the people of a pair-key call: `[x, y]` or a name of two.
+const PERSON = String.raw`[\w.]+(?:\[\d\])?!?`;
+const TALK_CALL_ARGS = new RegExp(String.raw`^\s*\(\s*\w+\s*,\s*(${PERSON})\s*,\s*(${PERSON})\s*,?\s*\)`);
+const PAIR_PEOPLE = new RegExp(String.raw`^\s*\(\s*\w+\s*,\s*(?:\[\s*(${PERSON})\s*,\s*(${PERSON})\s*,?\s*\]|([\w.]+))\s*,`);
+// Keys that come before the talk keys in the order (F-T-041-1881), beside the pair keys, which lockMembership and lockCall
+// reach; the call key has its own rule.
+const EARLIER_KEYS = ["lockAccountForStatus", NOTICE_KEY];
+// A statement that locks a row or a table, or writes one.
+const ROW_TOUCH =
+  /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|LOCK TABLE|MERGE INTO|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
+// F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
+const SQL_CONSTANT = /\bconst (\w+) = (["'`])((?:\\[\s\S]|(?!\2)[\s\S])*)\2/g;
+const MODULE_CONSTANT = /^(?:export )?const \w+ = (["'`])(?:\\[\s\S]|(?!\1)[\s\S])*\1;?/gm;
+const PASSED_SQL = /\b(?:query|one)\b[^();]*\(\s*(?:\w+\s*,\s*)?([A-Za-z_]\w*)\s*[,)]/g;
 // T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
 const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
 // Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
@@ -411,7 +431,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   for (const segment of all) {
     if (segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL.test(stripComments(segment.text))) continue;
     const taken = calledNames(inTransaction(segment.text))
-      .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
+      .filter((name) => name === keyFn?.name || name === CALL_KEY || name === TALK_KEY || forbidden.has(name));
     if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
   }
   // S0-8 (T-029 S2a0, D-200): row-lock modes on calls. A grant takes FOR UPDATE; the consent OFF's live-call lock takes FOR KEY SHARE
@@ -429,7 +449,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // or through any callee (S5c: the pair keys and the call row carry all exclusion). The read segments (GET call and its projection)
   // take no key, helper or row lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without
   // these functions.
-  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
+  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, TALK_KEY, "lockMembership"]);
   const direct = (segment: Segment) => calledNames(inTransaction(segment.text));
   const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
   // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
@@ -605,13 +625,78 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
-  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY];
+  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];
   const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
   for (const [file, source] of sources) {
     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
     if (twoInts(source) > inHelpers) {
       out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
     }
+  }
+  // S0-13 (T-041 S6, design section 9): the talk keys. (x, 0) only in lockTalkKeys, exclusive, in ascending lock_seq. Every
+  // function that reaches it takes them once, with no row lock or write before them, no key of another kind behind them and
+  // never beside the call key; the one that calls it is in talk/, names two different people and has taken the pair keys of
+  // the same two first. Text order, like the rest.
+  // Not seen: a loop around the call; a deliver() callback; an arrow function without brackets around its parameter; SQL that
+  // reaches query() otherwise than as a literal or as a constant of the same file. Reported although it may be right: a function that writes, or takes the talk keys, in an
+  // earlier transaction of its own; put that into the caller.
+  const talkKey = byName.get(TALK_KEY);
+  for (const [file, source] of sources) {
+    const rest = file === "db.ts" && talkKey ? source.replace(talkKey.text, "") : source;
+    if (ZERO_SECOND.test(stripComments(rest))) {
+      out.push({ rule: "S0-13 a talk key (x, 0) outside lockTalkKeys", file, line: 0, text: file });
+    }
+  }
+  const talkText = talkKey ? stripComments(talkKey.text) : "";
+  const talkCalls = (talkText.match(ADVISORY_CALL) ?? []).length;
+  if (talkKey && (talkCalls === 0 || talkCalls !== (talkText.match(ZERO_SECOND_EXCLUSIVE) ?? []).length
+    || !/ORDER BY lock_seq\b(?!\s+DESC)/i.test(talkText) || /\b(?:reverse|toReversed|sort|toSorted|slice)\s*\(/.test(talkText))) {
+    out.push(violation("S0-13 lockTalkKeys takes (lock_seq, 0) exclusive in ascending order", talkKey, talkKey.name));
+  }
+  const takesTalk = (segment: Segment) => reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(TALK_KEY));
+  const constants = new Map([...sources].map(([file, source]) =>
+    [file, new Map([...stripComments(source).matchAll(SQL_CONSTANT)].map((found) => [found[1]!, `\`${found[3]!}\``]))]));
+  // The text of a function with the constants of its file that it passes as statements. F-T-041-1923: a constant that
+  // stands behind a function is no statement of it; it counts where it is passed.
+  const statementsOf = (segment: Segment) => {
+    const code = inTransaction(segment.text).replace(MODULE_CONSTANT, "");
+    const passed = [...code.matchAll(PASSED_SQL)].map((found) => constants.get(segment.file)?.get(found[1]!) ?? "");
+    return [code, ...passed].join("\n");
+  };
+  const touchesRows = (segment: Segment) =>
+    sqlStatements(statementsOf(segment), stripSqlComments).some(({ text }) => ROW_TOUCH.test(text));
+  const earlierKeys = new Set([...(keyFn ? [keyFn.name] : []), ...EARLIER_KEYS]);
+  // Whether some pair-key call in `code` names exactly these two.
+  const pairKeysOf = (code: string, one: string, two: string) => [...code.matchAll(new RegExp(`\\b${keyFn?.name}\\b`, "g"))]
+    .some((call) => {
+      const [, x, y, both] = PAIR_PEOPLE.exec(code.slice(call.index + call[0].length)) ?? [];
+      const named = both ? [`${both}[0]`, `${both}[1]`] : [x, y];
+      return [one, two].every((person) => named.some((name) => name?.replace("!", "") === person.replace("!", "")));
+    });
+  for (const segment of all.filter((candidate) => candidate.name !== TALK_KEY && takesTalk(candidate))) {
+    const code = inTransaction(segment.text);
+    const takes = [...code.matchAll(/\b(\w+)\s*(?=\()/g)].filter((found) => found[1] !== segment.name
+      && meanings(found[1]!).some((name) => name === TALK_KEY || (byName.has(name) && takesTalk(byName.get(name)!))));
+    const first = takes[0];
+    if (!first) continue;
+    const fail = (why: string) => out.push(violation(`S0-13 ${why}`, segment, segment.name));
+    const before = { ...segment, text: code.slice(0, first.index) };
+    if (takes.length > 1) fail("the talk keys are taken twice");
+    if (reaches(before, touchesRows)) fail("the talk keys after a row lock or a write");
+    if (reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(CALL_KEY))) fail("the talk keys beside the call key");
+    const after = { ...segment, text: code.slice(first.index + first[0].length) };
+    // By the helper's name, or as SQL written out or kept in a constant of the file (F-T-041-1922, 1985).
+    if (reaches(after, (s) => calledNames(inTransaction(s.text)).some((name) => earlierKeys.has(name))
+      || (s.name !== TALK_KEY && s.name !== CALL_KEY && /pg_(?:try_)?advisory_xact_lock/.test(statementsOf(s))))) {
+      fail("another kind of key behind the talk keys");
+    }
+    if (!meanings(first[1]!).includes(TALK_KEY)) continue;
+    const people = TALK_CALL_ARGS.exec(after.text);
+    const two = people && people[1]!.replace("!", "") !== people[2]!.replace("!", "");
+    if (!segment.file.startsWith("talk/")) fail("the talk keys are taken in talk/ only");
+    if (!two) fail("the talk keys for two different people");
+    if (!keyFn || !writtenNames(before.text).includes(keyFn.name)) fail("the talk keys after the pair keys");
+    else if (two && !pairKeysOf(before.text, people[1]!, people[2]!)) fail("the talk keys for the people of the pair keys");
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
@@ -631,8 +716,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
     }
   }
-  // S0-12 (T-041 S3a/S3b, D-292): over calls/, rooms/, safety/, consent/:
-  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
+  // S0-12 (T-041 S3a/S3b, D-292, S6c1): over calls/, rooms/, safety/, consent/, talk/:
+  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS and, for an accepted request, in calls/practice-start.ts
+  // startPracticeCall; always with ON CONFLICT DO NOTHING.
   // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
   // Every such UPDATE of a statement is judged by what follows it, up to the next one or the bracket that closes the CTE around
   // it, whichever comes first.
@@ -641,7 +727,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // as another escape (`\x09`, `\u0009`), the words `UPDATE calls SET` inside an SQL value, which end the statement there, and
   // an E-string with an escaped apostrophe (`E'it\\'s)'`), whose bracket counts as SQL (F-T-041-1721).
   if (!legacyFixture) {
-    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
+    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent|talk)\//.test(segment.file));
+    const mayInsert = new Set(["calls/routes.ts POST /V1/CALLS", "calls/practice-start.ts startPracticeCall"]);
     const hasStatePredicate = (text: string) => {
       const where = text.split(/\bRETURNING\b/i)[0]!.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
       return where.length > 0 && /\bstate\b/i.test(where) && !/\bstate\s*<>\s*'ringing'\s+OR\b/i.test(where);
@@ -650,7 +737,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const segment of scope) {
       for (const { text: norm } of sqlStatements(stripComments(segment.text), stripSqlComments)) {
         if (/\bINSERT\s+INTO\s+(?:\w+\.)?calls\b/i.test(norm)) {
-          if (segment.file !== "calls/routes.ts" || segment.name !== "POST /V1/CALLS") {
+          if (!mayInsert.has(`${segment.file} ${segment.name}`)) {
             out.push(violation("S0-12a INSERT INTO calls outside POST /V1/CALLS", segment, norm.slice(0, 100)));
           } else if (!/\bON\s+CONFLICT\s+DO\s+NOTHING\b/i.test(norm)) {
             out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));
