@@ -61,6 +61,8 @@ export interface WithBackendOptions {
   warmupMinAgeHours?: string;
   callRingTimeoutSeconds?: string;
   liveKitTokenTtlSeconds?: string;
+  /** Further settings of the run's own backend, e.g. the limits of practice requests. */
+  settings?: Record<string, string>;
   onDatabasePlanned?: (database: string) => void | Promise<void>;
   onProcessStarted?: (pid: number) => void | Promise<void>;
   spawnImpl?: typeof spawn;
@@ -114,6 +116,7 @@ export async function withBackend(
       }
       const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
       const env: NodeJS.ProcessEnv = {
+        ...options.settings, // first: it can never point the run at another database
         ...storage,
         TMPDIR: process.env.TMPDIR,
         NODE_ENV: "test",
