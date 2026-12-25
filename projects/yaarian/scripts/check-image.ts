@@ -9,18 +9,23 @@ const testHelper = /\/(test-[^/]*|[^/]*(harness|fixtures)[^/]*|lock-sites[^/]*|s
 export function inspect(paths: readonly string[]) {
   const theirs = (path: string) => /\/node_modules\/(?!@yaarian\/)/.test(path);
   const refused = paths.filter((path) =>
-    /\/(\.env(\.[^/]*)?|\.git)(\/|$)/.test(path)
-    || /\/node_modules\/(tsx(\/|$)|\.bin\/tsx$)/.test(path)
+    /\/(\.env[^/]*|[^/]*\.(env|pem|npmrc)|\.git)(\/|$)/.test(path)
+    || /\/node_modules\/((tsx|typescript|vitest|esbuild|@esbuild)(\/|$)|\.bin\/tsx$)/.test(path)
     || (!theirs(path) && (testFile.test(path) || testHelper.test(path))));
   return { refused, theirTestFiles: paths.filter((path) => theirs(path) && testFile.test(path)) };
 }
 
 // One deliberate fault for each rule, and what has to pass.
 for (const bad of [
-  "/app/.env", "/app/services/backend/.env.local", "/app/.git/config", "/app/node_modules/tsx/dist/cli.mjs",
-  "/app/node_modules/.bin/tsx", "/app/services/backend/dist/app.test.js", "/app/services/backend/dist/test-db.js",
-  "/app/services/backend/dist/pair-lock-harness.js", "/app/services/backend/dist/seed.js",
-  "/app/packages/shared/src/index.ts",
+  "/app/.env", "/app/services/backend/.env.local", "/app/.env-production", "/app/production.env", "/app/server.pem",
+  "/app/.npmrc", "/app/.git/config", "/app/node_modules/tsx/dist/cli.mjs", "/app/node_modules/.bin/tsx",
+  "/app/node_modules/typescript/package.json", "/app/node_modules/vitest/package.json",
+  "/app/node_modules/x/node_modules/esbuild/package.json", "/app/node_modules/@esbuild/linux-x64/bin/esbuild",
+  "/app/services/backend/dist/app.test.js", "/app/services/backend/dist/app.spec.js",
+  "/app/services/backend/dist/__tests__/app.js", "/app/services/backend/dist/tests/app.js",
+  "/app/services/backend/dist/test-db.js", "/app/services/backend/dist/pair-lock-harness.js",
+  "/app/services/backend/dist/join-fixtures.js", "/app/services/backend/dist/lock-sites.js",
+  "/app/services/backend/dist/seed.js", "/app/packages/shared/src/index.ts",
 ]) assert.deepEqual(inspect([bad]).refused, [bad], `not refused: ${bad}`);
 assert.deepEqual(inspect([
   "/app/services/backend/dist/index.js", "/app/services/backend/migrations/001_init.sql",

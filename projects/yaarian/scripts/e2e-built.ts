@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 import { Client } from "pg";
 
+import { runThenStop, stopServer, type Exit } from "./e2e-stop.js";
+
 const database = `yaarian_built_${randomBytes(12).toString("hex")}`;
 const databaseUrl = (name: string) =>
   `postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/${name}`; // pragma: allowlist secret
@@ -42,21 +44,21 @@ try {
     const server = spawn(command, args, {
       env: image === undefined ? settings : { ...process.env, ...settings }, stdio: ["ignore", "ignore", "inherit"],
     });
-    const exited = once(server, "exit");
-    try {
+    const exited = new Promise<Exit>((resolve) => {
+      server.on("exit", (code, signal) => resolve([code, signal]));
+      server.on("error", () => resolve([null, "not_started"]));
+    });
+    await runThenStop(async () => {
       process.env.YAARIAN_E2E_BASE_URL = `http://127.0.0.1:${settings.PORT}`;
       await import("./e2e-consent-call.js");
-    } finally {
-      server.kill("SIGTERM");
-      const kill = setTimeout(() => server.kill("SIGKILL"), 8_000);
-      const exit = await exited;
-      clearTimeout(kill);
-      assert.deepEqual(exit, [0, null], "the server did not close cleanly on SIGTERM");
-      console.log("PASS the built server closed on SIGTERM");
-    }
+    }, () => stopServer(server, exited, image === undefined ? undefined : database));
+    console.log("PASS the built server closed on SIGTERM");
   } finally {
-    // Only the database this run created, by its full name.
-    await admin.query(`DROP DATABASE "${database}"`);
+    // Only the database this run created, by its full name. A failure here must not replace the first error.
+    await admin.query(`DROP DATABASE "${database}"`).catch(() => {
+      console.error(`could not drop the database of this run: ${database}`);
+      process.exitCode = 1;
+    });
   }
 } finally {
   await admin.end();
