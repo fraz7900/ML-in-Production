@@ -60,6 +60,10 @@ describe.each(Object.entries(screens))("the %s screen", (_, shown) => {
   });
 });
 
+it("a line that may be selected is selectable text on the phone", () => {
+  expect(Notice({ text: "help@example.test", selectable: true })!.props).toHaveProperty("selectable", true);
+});
+
 describe("a refused registration", () => {
   it("names the address when there is one, and ends its sentence without one", () => {
     mockContact.address = "help@example.test";
