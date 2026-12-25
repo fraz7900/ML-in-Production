@@ -84,6 +84,7 @@ export function practiceRuntimeFor(scope: SessionScope, options: PracticeScopeOp
       setTimer,
       newKey: newRequestKey,
       joiner: askJoiner,
+      askedTheirs: (request) => answer.askedAgain(request),
     });
     const microphone = createMicrophone({
       request: () => calls.requestMicrophone(),

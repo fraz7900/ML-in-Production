@@ -4,7 +4,7 @@
  * like the calls, and lives on when a screen is closed. Joining is behind `AskJoiner` (P4b). No line is logged here:
  * ids, names, keys and replies are nobody's to read.
  */
-import type { AccountId } from "@yaarian/shared";
+import type { AccountId, TalkRequest } from "@yaarian/shared";
 
 import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
@@ -43,6 +43,8 @@ export interface PracticeRuntimeDeps {
   /** `newRequestKey`: null when the source fails, and then nothing is sent. */
   newKey: () => string | null;
   joiner: AskJoiner;
+  /** The asked person's side: it draws this card again if it was put away. */
+  askedTheirs?: (request: TalkRequest) => void;
 }
 
 /** What a screen needs; the words are the screen's. */
@@ -158,6 +160,8 @@ export function createPracticeRuntime(deps: PracticeRuntimeDeps): PracticeRuntim
         );
         return;
       }
+      case "askedTheirs":
+        return deps.askedTheirs?.(effect.request);
       case "endCall":
         return awaitEnd(effect.callId);
       case "join":

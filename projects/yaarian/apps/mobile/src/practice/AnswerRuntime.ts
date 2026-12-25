@@ -89,6 +89,8 @@ export interface AnswerRuntime {
   nameOf(requestId: string): string | null;
   /** A list the asker's side is about to ask for: what it brings is given back here. */
   listStarted(): (requests: readonly TalkRequest[]) => void;
+  /** I asked this person while their request to me, maybe put away, is open. */
+  askedAgain(request: TalkRequest): void;
   /** Sign-out, bounded by the scope's 5 s: declines nothing and ends what this session accepted and never joined. */
   finish(): Promise<void>;
   close(): void;
@@ -280,6 +282,7 @@ export function createAnswerRuntime(deps: AnswerRuntimeDeps): AnswerRuntime {
     foreground: () => feed({ type: "foreground" }),
     callSlot: (slot) => feed({ type: "callSlot", slot }),
     nameOf: (requestId) => names.handle(requestId) ?? null,
+    askedAgain: (request) => feed({ type: "askedAgain", request }),
     listStarted: () => {
       const startedAt = inbox.stamp();
       return (requests) => feed({ type: "list", requests, startedAt });
