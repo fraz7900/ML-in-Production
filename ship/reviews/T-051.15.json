@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "af4b4985a78e48556fc0aaa3e5e4ec5ce7825055",
+  "base": "aecfa7a51b4b3337c728c1279c288a32eb89b831",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "9dd11291-55a1-456d-9d91-fb49bd502240"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T19:32:38.720967+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H15b at af4b4985 (diff aecfa7a5..af4b4985): no BLOCKER, no MAJOR. F-T-051-131 to 135 are fixed, each measured with the round-1 probes. Five new MINOR points: four pre-existing (outside or beside this diff), one new (a test gap). A request that never ends is let go after 31 s with 408 (before: never); the public server's close took at most 30 s in every kind tried (before: more than 90 s in six of them). No ordinary client was cut: a 12 kB body over 24 s, an answer that takes 40 s, 12 requests on one connection, a silent WebSocket and 1,760 WebSockets opened right after an answer all worked. The process as a whole has no such limit yet when the webhook listener is on (F-T-051-141).",
+    "findings": [
+      {
+        "id": "F-T-051-131",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 118,
+        "title": "An upgrade that arrives late in the server's close gets no answer and holds the close for 10 s",
+        "evidence": "[missing context] Fixed. Every fresh or half-sent late upgrade, before and behind the plugin's hook and with another request under way, gets 503, also in one packet with a plain request; the close takes 1.5 s with a pause of 1.5 s in it. An upgrade behind a slow request gets its 503 after the slow request's 200 (before: both were lost).",
+        "test": "data/t051-h15b-opus-r1/h15-raw.probe.test.ts (h15-raw-new.txt, CLOSE rows); h15b-more.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-132",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 106,
+        "title": "A request with an unknown 'Expect' header and an upgrade in one packet is still held for 73 s",
+        "evidence": "[missing context] Fixed. All three forms are let go within 0.3 s with a 417. A body behind an unknown Expect (whole, chunked, 1 MB) is read as a body and thrown away, and the next request on the connection gets its own answer; a body that never ends gets 417, then 408 after 31 s. 100-continue works as before.",
+        "test": "data/t051-h15b-opus-r1/h15-raw.probe.test.ts; h15b-holds.probe.test.ts (h15b-holds-new.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-133",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 102,
+        "title": "Every kept-alive connection now keeps its last request and response in memory",
+        "evidence": "[ordinary mistake] Fixed. 1,000 idle connections: 5.8 kB each for a short request and 4.4 kB each with 12 kB of URL and headers. Before H15 round 1 measured 5.7 and 4.4 kB, with H15 8.1 and 18.4 kB.",
+        "test": "data/t051-h15b-opus-r1/h15-cost.probe.test.ts (h15-cost-new.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-134",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 262,
+        "title": "No test holds two halves of the check: 'the latest answer' and 'finished, not only ended'",
+        "evidence": "[ordinary mistake] Fixed by reading: both rows are there with a limit of 2 s. The builder reports both round-1 faults red; I did not plant those two again. My own related faults (a 417 not counted as owed; any finished answer clears the entry) loaded and turned a test red.",
+        "test": "data/t051-h15b-opus-r1/faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-135",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 175,
+        "title": "Without any upgrade, a stranger can still hold a connection for as long as they like, and an ordinary request can hold the close for 74 s",
+        "evidence": "[missing context] Both parts are fixed as described. (1) Nothing sent, half headers, a body never finished and a body or header sent byte by byte all end after 31 s with 408. (2) A request of 3 s under way at the close: closed after 3.5 s (before: 75.5 s). What is still left of the wider subject is in F-T-051-141 and 142.",
+        "test": "data/t051-h15b-opus-r1/h15b-holds.probe.test.ts; h15b-close.probe.test.ts (new and old)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-141",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 112,
+        "title": "The webhook listener has none of the new limits, so with it switched on the whole close can still last without end",
+        "evidence": "[missing context] app.close() waits for webhook.close() in onClose. That second Fastify server has no request limit and no cut. Measured on it alone: a request answered 1 s into the close keeps the close for 74 s; a connection that never sent anything, or a body never finished, still held it after 90 s. In the whole app with LIVEKIT_WEBHOOK_ENABLED one unused connection there kept app.close() open for the 80 s measured, on the old code too. The database pools are closed only after it, so the process does not end by itself. The listener is bound to 127.0.0.1, so a stranger cannot reach it; LiveKit on the same machine can cause it by keeping its connection. Proposal: give buildWebhookApp the same requestTimeout, the two http limits and the same step at the close (one shared function), before staging, where the webhook is required.",
+        "test": "data/t051-h15b-opus-r1/h15b-close.probe.test.ts (WEBHOOK rows); h15b-more.probe.test.ts (whole app)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-142",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 175,
+        "title": "A stranger who sends whole requests and never reads the answers can still hold a connection for as long as they like",
+        "evidence": "[missing context] About 9,000 small GET /v1/catalog on one connection, sent whole and in small pieces, with nothing read: once the way back is full, no answer finishes, so the keep-alive limit never starts, and no request is half, so the request limit has nothing to end. Still held after 120 s (the end of the measurement) in five of six counts, the same on the old code. It needs no sign-in, costs the client about 350 kB, and goes when the client goes; Node stops reading, so little waits in the server's own memory (323 bytes measured), but the kernel's buffers are full. The server's close is not held by it (0.0 s). Proposal: a limit on a connection whose waiting output does not move, for example 60 s, or the same limit in the proxy in front. Fastify's connectionTimeout is close to that, but it also counts the time in which a handler works.",
+        "test": "data/t051-h15b-opus-r1/h15b-unread.probe.test.ts (h15b-unread-new.txt, h15b-unread-old.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-143",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 13,
+        "title": "Nothing tells the operator how long to wait for the server to stop, and one silent connection makes it 30 s",
+        "evidence": "[missing context] Measured with the real process and SIGTERM: nobody or an idle used connection 0.0 s, one connection that never sent anything 30.0 s, one phone that is gone with its events socket open 30.0 s (the ws package's own limit, not the cut of this slice). The README does not name a time, and scripts/phone-test-stop.ts kills after 10 s (STOP_SIGTERM_WAIT_MS), as many supervisors do. A phone that lost its network is ordinary, so this will happen at ordinary restarts. Proposal: write 'give the server 60 s to stop' in the README. If a faster stop is wanted, cut connections without a request under way at once and pass a shorter closeTimeout to the WebSocket plugin.",
+        "test": "data/t051-h15b-opus-r1/h15b-store.probe.test.ts (h15b-store-new.txt, PROCESS rows); h15b-more.probe.test.ts (h15b-more-new.txt)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-144",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 246,
+        "title": "No test notices if the timer of the cut is not taken away after the close",
+        "evidence": "[ordinary mistake] My fault 'cut-timer-never-cleared' loaded (APPLIED in faults.log) and left all 33 tests green. The effect follows from the code and was not measured: the timer keeps the process alive, so every clean stop would take 30 s instead of 0.0 s. The code itself is right (0.0 s measured with the real process). Proposal: one line that looks for a remaining timer after app.close(), or unref() on the timer as well.",
+        "test": "data/t051-h15b-opus-r1/h15b.config.mjs (fault-cut-timer-never-cleared); faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-145",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 94,
+        "title": "An answer that is complete in the server but still being sent is cut as soon as the close begins, not after 30 s",
+        "evidence": "[missing context] The pull request says that the cut 'also ends an answer that is still being sent 30 s after the close began'. Measured: a slow reader of a 32 MB answer got 6.7 MB, and the close took 0.0 s, on the old code too. Node's close ends connections without an unfinished request, and it counts an answer as done once the server has handed over its last byte. Our answers are small and normally lie in the kernel's buffer by then, so I expect no ordinary client to notice; nothing stored is touched. Proposal: correct the sentence in the pull request.",
+        "test": "data/t051-h15b-opus-r1/h15b-more.probe.test.ts (h15b-more-new.txt, h15b-more-old.txt)",
+        "decision": null
+      }
+    ]
+  }
+}
