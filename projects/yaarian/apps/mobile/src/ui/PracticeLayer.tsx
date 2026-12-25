@@ -42,7 +42,10 @@ export function PracticeLayer({ practice, calls, reporting = null }: PracticeLay
   useEffect(() => {
     if (practice === null || top === "none") return undefined;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (top === "report") reporting!.set(null);
+      if (top === "report") {
+        reporting!.outbox?.setDraft(reporting!.open!.accountId, ""); // "Close": what was typed is given up
+        reporting!.set(null);
+      }
       else if (top === "connecting") practice.answer.cancel();
       else if (top === "ending") practice.dismiss(); // "Close", never "Cancel it"
       else practice.cancel();

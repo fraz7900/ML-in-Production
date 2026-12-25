@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { CallActionKey, CallOverlayModel } from "../viewmodel/callUi";
@@ -28,24 +28,27 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
     return (
       // The button lies at the lower edge: clear of the system's bar there (F-T-041-2592).
       <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={styles.overlay}>
-        <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
-          <Text accessibilityRole="header" style={styles.title}>
-            {model.title}
-          </Text>
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
-            {model.status}
-          </Text>
-          <Notice text={model.time} live />
-          <Notice text={model.note} />
-          {safety}
-          {notices}
-        </ScrollView>
-        {actions}
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
+            <Text accessibilityRole="header" style={styles.title}>
+              {model.title}
+            </Text>
+            <Text accessibilityLiveRegion="polite" style={styles.status}>
+              {model.status}
+            </Text>
+            <Notice text={model.time} live />
+            <Notice text={model.note} />
+            {safety}
+            {notices}
+          </ScrollView>
+          {actions}
+        </KeyboardAvoidingView>
       </SafeAreaView>
     );
   }
   return (
-    <View accessibilityViewIsModal style={styles.overlay}>
+    // The keyboard takes room from the screen; `safety` brings its own scrolling (T-053 S9).
+    <KeyboardAvoidingView behavior="padding" accessibilityViewIsModal style={styles.overlay}>
       <Text accessibilityRole="header" style={styles.title}>
         {model.title}
       </Text>
@@ -57,7 +60,7 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
       {actions}
       {safety}
       {notices}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -66,4 +69,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "700" },
   status: { fontSize: 16 },
   scrolled: { gap: 16 },
+  fill: { flex: 1, gap: 16 },
 });

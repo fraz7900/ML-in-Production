@@ -82,10 +82,15 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         name={peerHandle}
         outbox={outbox}
         blockFailureSeen={alwaysSeen}
+        // A friend's call screen does not scroll as a whole, so the panel does: the keyboard hides none of it.
+        scrolls={model.time === undefined}
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
-    if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) outbox?.read("call"); // the person closes it
+    if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) {
+      outbox?.read("call"); // the person closes it
+      if (snapshot.peerId !== null) outbox?.setDraft(snapshot.peerId as AccountId, "");
+    }
     runCallAction(runtime.controller, snapshot, key);
   };
   return <CallOverlay model={model} onAction={onAction} safety={safety} notices={notices} />;

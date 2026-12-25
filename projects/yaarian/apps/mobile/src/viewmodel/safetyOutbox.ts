@@ -77,6 +77,8 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly stopLate: () => void;
   private closed = false;
   private reportOnWay = false;
+  /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
+  private readonly drafts = new Map<AccountId, string>();
 
   constructor(
     private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
@@ -107,6 +109,23 @@ export class SafetyOutbox implements ScopeOwned {
   };
 
   getReportOnWay = (): boolean => this.reportOnWay;
+
+  draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
+
+  /** Empty words are no draft: "Close" gives this. */
+  setDraft(accountId: AccountId, words: string): void {
+    if (this.closed) return;
+    if (words === "") this.drafts.delete(accountId);
+    else this.drafts.set(accountId, words);
+    this.publish(this.people);
+  }
+
+  /** The words that were sent are done with; others that were typed since stay. */
+  private forgetDraftOf(request: SafetyRequest): void {
+    if (request.kind !== "report" || request.report.text === undefined) return;
+    const person = request.report.targetAccountId;
+    if (this.draft(person).trim() === request.report.text) this.drafts.delete(person);
+  }
 
   /** Takes (true) or gives back the session's one place for a report (D-466). False: it is taken, send nothing. */
   reportUnderWay(onWay: boolean): boolean {
@@ -186,6 +205,7 @@ export class SafetyOutbox implements ScopeOwned {
     const key = keyOf(request);
     if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
     this.said = this.said.filter((item) => keyOf(item.request) !== key);
+    this.forgetDraftOf(request);
     this.publish(
       this.people
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
@@ -216,6 +236,7 @@ export class SafetyOutbox implements ScopeOwned {
     const report = shown === undefined ? undefined : reportsOf(shown).at(-1);
     // A screen that says the same report must not hand it back when it goes away (F-T-033-864).
     if (report !== undefined) this.said = this.said.filter((item) => keyOf(item.request) !== keyOf(report));
+    if (report !== undefined) this.forgetDraftOf(report);
     const people = this.people.map((person) => (person.accountId === accountId ? { ...person, requests: reportsOf(person).slice(0, -1) } : person));
     this.publish(people.filter((person) => person.requests.length > 0));
   }
@@ -231,6 +252,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
+    this.drafts.clear();
     this.delivered.clear();
     this.sentListeners.clear();
     this.publish([]);

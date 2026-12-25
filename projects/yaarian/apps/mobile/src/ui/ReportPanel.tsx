@@ -1,6 +1,6 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Platform, Text, View } from "react-native";
+import { AccessibilityInfo, Platform, ScrollView, Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
@@ -8,6 +8,7 @@ import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, BLOCKED_TEXT, blockFailureText, runBlock } from "../viewmodel/block";
 import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
+import { ReportWords } from "./ReportWords";
 import { CoveredContext } from "./Underneath";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -40,6 +41,16 @@ const NO_LINES: Lines = { block: NO_LINE, report: NO_LINE };
 const neverChanges = () => () => undefined;
 const noneOnWay = () => false;
 
+export const REPORT_WORDS_REFUSED_TEXT =
+  "Your report was not accepted. Please shorten or change your words and send it again.";
+
+/** A request that is refused as it is, with words in it, is taken to be about the words: nothing else in it is typed. */
+function reportFailureText(request: SafetyRequest, error: unknown): string {
+  if (!(error instanceof ApiError)) return errorText("internal");
+  const refused = error.code === "invalid_request" || error.code === "bad_request";
+  return refused && request.kind === "report" && request.report.text !== undefined ? REPORT_WORDS_REFUSED_TEXT : errorText(error.code);
+}
+
 /** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
 function useShownFor(accountId: AccountId): (asked: AccountId) => boolean {
   const mounted = useRef(true);
@@ -66,6 +77,7 @@ export function SafetyPanel({
   outbox = null,
   blockFailureSeen,
   blockReady,
+  scrolls = false,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -84,6 +96,8 @@ export function SafetyPanel({
   blockFailureSeen?: () => boolean;
   /** While this says no, "Block" does nothing: a panel that came under the finger. */
   blockReady?: () => boolean;
+  /** Where the screen around it does not scroll (a friend's call). */
+  scrolls?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -159,8 +173,7 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
-        const reportText = error instanceof ApiError ? errorText(error.code) : errorText("internal");
-        say(request, request.kind === "block" ? blockFailureText(error) : reportText, true);
+        say(request, request.kind === "block" ? blockFailureText(error) : reportFailureText(request, error), true);
         unread(request, since);
         return;
       }
@@ -181,26 +194,42 @@ export function SafetyPanel({
     succeeded(request, BLOCKED_TEXT, onBlocked);
   };
 
+  // The words are kept with the session, so that a ring that replaces the call's screen loses none (T-053 S9).
+  const kept = useSyncExternalStore(outbox?.subscribe ?? neverChanges, () => outbox?.draft(target.accountId) ?? "");
+  const [own, setOwn] = useState("");
+  const words = outbox === null ? own : kept;
+  const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
+  const latestWords = useRef(words);
+  latestWords.current = words;
+
   /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
   const chosen = useRef("");
   chosen.current = `${category} ${target.messageId}`;
 
   const submitReport = () => {
     const tapped = chosen.current;
-    const close = () => void (chosen.current === tapped && setOpen(false));
+    const text = words.trim();
+    const close = () => {
+      // Words typed since the tap stay, and the form with them.
+      const now = (outbox === null ? latestWords.current : outbox.draft(target.accountId)).trim();
+      if (chosen.current !== tapped || (now !== "" && now !== text)) return;
+      setOwn("");
+      setOpen(false);
+    };
     if (category === null || outbox?.reportUnderWay(true) === false) return Promise.resolve();
     const report = {
       targetAccountId: target.accountId,
       context: target.context,
       category,
+      ...(text === "" ? {} : { text }),
       ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
     return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", close).finally(() => outbox?.reportUnderWay(false));
   };
 
-  return (
-    <View style={{ gap: 8 }}>
+  const body = (
+    <>
       <Row>
         <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />
         <Button
@@ -229,11 +258,19 @@ export function SafetyPanel({
               <Chip key={item.value} label={item.label} selected={category === item.value} onPress={() => setCategory(item.value)} />
             ))}
           </Row>
+          <ReportWords value={words} onChange={setWords} />
           <Button label={reportOnWay ? "Sending…" : "Send report"} busy={reportOnWay} disabled={reportOnWay || category === null} onPress={() => void submitReport()} />
         </View>
       ) : null}
       <Notice text={lines.block.text} live />
       <Notice text={lines.report.text} live />
-    </View>
+    </>
+  );
+  return scrolls ? (
+    <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
+      {body}
+    </ScrollView>
+  ) : (
+    <View style={{ gap: 8 }}>{body}</View>
   );
 }

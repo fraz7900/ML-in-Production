@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
 export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
   return (
@@ -10,9 +10,12 @@ export function Screen({ title, children, onBack }: { title: string; children: R
           {title}
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
+      {/* The keyboard takes room from the screen instead of lying over what is below a field (T-053 S9). */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -76,6 +79,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fff" },
   header: { paddingTop: 56, paddingHorizontal: 16, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 12 },
   title: { fontSize: 22, fontWeight: "700" },
+  fill: { flex: 1 },
   body: { padding: 16, gap: 12 },
   button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: "#0b6e4f" },
