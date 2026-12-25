@@ -23,7 +23,7 @@ export interface DeleteScreenProps {
   now?: () => number;
 }
 
-/**"Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
+/** "Delete your account?" (T-052 E9): guarded like the sign-out question. Once the request is out it only waits. */
 export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKeep, barred = false, now = Date.now }: DeleteScreenProps) {
   const came = useRef(now());
   const sentences = barred ? DELETE_SENTENCES.slice(0, -1) : DELETE_SENTENCES; // the last one is about the code
@@ -34,7 +34,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
   const status = sending ? DELETING_TEXT : deletion === "unknown" ? DELETE_UNKNOWN_TEXT : null;
   const latest = useRef({ sending, onKeep, onCall });
   latest.current = { sending, onKeep, onCall };
-  useSpoken(sentences.join("\n"));
+  useSpoken(sentences.join("\n"), 0); // once for each coming of the screen, not again when a sentence goes (F-T-052-134)
   useSpoken(status);
   useBackButton(() => {
     if (!latest.current.sending) latest.current.onKeep();
@@ -51,7 +51,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
       if (next && !up) wins();
       up = next;
     });
-  }, [calls]);
+  }, [calls, sending]); // also when a request has ended: a call that is up then wins, whoever sent it (F-T-052-141)
   // No second tap of a double tap deletes; a clock that was set back leaves nothing dead.
   const remove = () => {
     const at = now();
@@ -64,7 +64,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
         <Notice key={sentence} text={shown ? sentence : null} live />
       ))}
       <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
-      <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT}onPress={onKeep} disabled={sending} />
+      <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
       <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} disabled={sending} busy={sending} />
       <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
     </Screen>

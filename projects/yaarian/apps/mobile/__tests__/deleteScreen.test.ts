@@ -312,6 +312,8 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     expect(t.question()).toBeNull(); // still unknown or settled, but never over the call
     t.server.remove = () => new Promise<Response>(() => undefined);
     void t.auth.deleteAccount();
+    // React draws again at once when a component sets its state while drawing; the stand-in needs to be asked.
+    t.show();
     expect(t.question()?.props.deletion).toBe("sending");
   });
 

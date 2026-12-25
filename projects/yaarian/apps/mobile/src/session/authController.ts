@@ -91,6 +91,8 @@ const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
+/** A sign of life asked sooner than this after a deletion was given up may have overtaken it (F-T-052-143). */
+const DELETION_DOUBT_MS = 30_000;
 
 /** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
@@ -145,6 +147,10 @@ export class AuthController {
   private rejectionHeld = false;
   /** Grows with each deletion request and each end without an answer: an older good answer ends no newer doubt. */
   private deletionEra = 0;
+  /** When the last deletion request was given up, on the elapsed clock. */
+  private givenUpAt = 0;
+  /** The sign-in that our server refused while the person wished to delete: `Not now` gives it up (F-T-052-144). */
+  private refused: string | null = null;
   /** `eraseBy` of an account that the server deleted: the first screen says it once the phone is clear of it. */
   private farewell: string | null = null;
   /** The questions about the account, numbered as asked. */
@@ -301,7 +307,7 @@ export class AuthController {
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
     if (token === null || read === undefined) return;
     const asked = (this.asked += 1);
-    const era = this.deletionEra;
+    const era = this.eraOfLife();
     let answer: AccountStatusView | typeof TIMEOUT;
     try {
       answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
@@ -413,7 +419,7 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
-    const era = this.deletionEra;
+    const era = this.eraOfLife();
     let answered = false;
     let tell!: (value: boolean) => void;
     this.renewalAnswered = new Promise((resolve) => (tell = resolve));
@@ -534,13 +540,11 @@ export class AuthController {
   async deleteAccount(): Promise<void> {
     const session = this.currentSession();
     if (session === null || this.view.deletion === "sending") return;
-    await this.askDeletion(session);
-    // A 401 that came meanwhile may be the request's own effect: one more question, with the same key (F-T-052-111).
-    if (this.rejectionHeld && this.view.deletion === "unknown" && this.token() === session.sessionToken) await this.askDeletion(session);
+    await this.askDeletion(session, true);
   }
 
   /** One request. Without an answer that says anything the sign-in stays, and nobody knows. */
-  private async askDeletion(session: StoredSession): Promise<void> {
+  private async askDeletion(session: StoredSession, mayAskAgain: boolean): Promise<void> {
     const remove = this.sessionApi?.deleteAccount?.bind(this.sessionApi);
     if (remove === undefined) return;
     const { sessionToken } = session;
@@ -558,6 +562,10 @@ export class AuthController {
       answer = TIMEOUT; // no answer, whatever the reason
     }
     if (answer === TIMEOUT) {
+      // A 401 that came meanwhile may be the request's own effect: one more question, with the same key (F-T-052-111),
+      // and nothing says in between that nobody knows (F-T-052-142).
+      if (mayAskAgain && this.rejectionHeld) return await this.askDeletion(session, false);
+      this.givenUpAt = this.monotonicNow();
       this.deletionEra += 1;
       return this.update({ deletion: "unknown" });
     }
@@ -569,14 +577,24 @@ export class AuthController {
     await this.eraseStoredSession(null);
   }
 
+  /** Read at the asking: which doubt a sign of life may end; none, this soon after a request was given up. */
+  private eraOfLife(): number | null {
+    return this.view.deletion === "unknown" && this.monotonicNow() - this.givenUpAt >= DELETION_DOUBT_MS ? this.deletionEra : null;
+  }
+
   /** The server has spoken of a living account since the deletion went unanswered (F-T-052-133). */
-  private accountAlive(era: number): void {
-    if (era === this.deletionEra && this.view.deletion === "unknown") this.update({ deletion: null });
+  private accountAlive(era: number | null): void {
+    if (era !== this.deletionEra || this.view.deletion !== "unknown") return;
+    this.refused = null;
+    this.update({ deletion: null });
   }
 
   /** "Keep my account" after no answer: the sentence that nobody knows is done with. */
   forgetDeletion(): void {
-    if (this.view.deletion === "unknown") this.update({ deletion: null });
+    if (this.view.deletion !== "unknown") return;
+    this.update({ deletion: null });
+    // Our 401 was heard: the key is dead, and no app is shown with it (F-T-052-144).
+    if (this.refused !== null) void this.sessionRejected(this.refused);
   }
 
   /**
@@ -651,6 +669,7 @@ export class AuthController {
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    if (this.view.deletion !== null) this.refused = rejectedToken;
     if (this.view.deletion === "sending") {
       this.rejectionHeld = true;
       return;
