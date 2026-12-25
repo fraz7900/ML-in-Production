@@ -1,6 +1,6 @@
 import type { AccountDeleted, AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
-import { ApiError, ExistingAccountError } from "../api/errors";
+import { ApiError, ExistingAccountError, wordOf } from "../api/errors";
 import { chance } from "../chance";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
@@ -95,6 +95,8 @@ const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_SPREAD_MS = 14_000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
+/** A registration without an answer is given up then; the server ends its own work after 5 seconds. */
+const REGISTER_TIMEOUT_MS = 10_000;
 const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
 /** A sign of life asked sooner than this after a deletion was given up may have overtaken it (F-T-052-143). */
 const DELETION_DOUBT_MS = 30_000;
@@ -500,7 +502,10 @@ export class AuthController {
       this.update({ busy: true, error: null, goodNews: false });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
       if (request === null) return null;
-      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount, invitation);
+      const answer = await withDeadline(this.schedule, REGISTER_TIMEOUT_MS, () => this.registerApi(request, closeAccount, invitation));
+      // Given up: a later 201 is not taken. The next try replaces that unused account by itself (F-T-048-448).
+      if (answer === TIMEOUT) throw new ApiError("network", 0);
+      const { accountId, handle, sessionToken, expiresAt } = answer;
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -524,8 +529,9 @@ export class AuthController {
         this.update({ invited: true, error: invitation === undefined ? without : CODE_REFUSED_TEXT });
         return null;
       }
-      const refused = failure instanceof ApiError ? registerErrorText(failure.code) : null;
-      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : (refused ?? messageFor(failure)) });
+      const word = wordOf(failure);
+      const general = failure instanceof ApiError ? new ApiError(word, failure.status) : failure;
+      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : (registerErrorText(word) ?? messageFor(general)) });
     } finally {
       this.update({ busy: false });
     }

@@ -57,7 +57,7 @@ const KeySafeId = z.string().regex(KEY_SAFE);
  * newest ended account and `earlierQuietAccountIds` the older ones whose quiet window may remain. An earlier build wrote
  * a singular `ownerToken` (null or absent: no owner), still read here.
  */
-const CleanupRecord = z.strictObject({
+const CleanupRecord = z.object({
   sessionKey: z.boolean(),
   ownerTokens: z.array(z.string()).optional(),
   ownerToken: z.string().nullable().optional(),
@@ -65,7 +65,10 @@ const CleanupRecord = z.strictObject({
   earlierQuietAccountIds: z.array(KeySafeId).optional(),
 });
 
-/** A record in working form: no owner means "whatever is stored"; a record that does not parse erases the session. */
+/**
+ * A record in working form: no owner means "whatever is stored". A record that does not parse reads like that for an
+ * ending the person asks for, and erases nothing by itself at a start (F-T-048-422).
+ */
 interface Cleanup {
   sessionKey: boolean;
   owners: readonly string[];
@@ -101,6 +104,8 @@ export const StoredSession = z.strictObject({
   expiresAt: UtcTimestamp,
 });
 export type StoredSession = z.infer<typeof StoredSession>;
+/** What is read back: a field that this build does not know is dropped, not fatal (F-T-048-421). */
+const ReadSession = z.object(StoredSession.shape);
 
 /**
  * Identity storage. EVERY operation runs through one queue, in call order, so storage work that belongs to an
@@ -173,7 +178,10 @@ export class SessionStore {
     return created;
   }
 
-  /** The saved session, or null when absent or corrupt (a bad value is discarded; stored expiry is only a hint). */
+  /**
+   * The saved session, or null when there is none (stored expiry is only a hint). A value that cannot be understood
+   * fails the load and stays: it goes only when the person gives it up (F-T-048-421).
+   */
   load(now?: Date): Promise<StoredSession | null> {
     void now;
     const epoch = this.liveEpoch;
@@ -183,12 +191,8 @@ export class SessionStore {
       const raw = await this.storage.getItem(SESSION_KEY);
       if (this.liveEpoch !== epoch) return null; // a save/clear started while this read was in flight
       if (raw === null) return null;
-      const parsed = parseJson(raw);
-      const session = StoredSession.safeParse(parsed);
-      if (!session.success) {
-        await this.deleteKeys(true, unique([accountIdOf(parsed)]));
-        return null;
-      }
+      const session = ReadSession.safeParse(parseJson(raw));
+      if (!session.success) throw new Error("the stored session cannot be understood");
       this.live = session.data;
       return session.data;
     });
@@ -256,12 +260,16 @@ export class SessionStore {
     });
   }
 
-  /** Runs inside the queue. A record that does not parse is treated as "erase the stored session". */
+  /**
+   * Runs inside the queue. A mark that cannot be read erases nothing (F-T-048-422). With a sign-in beside it the load
+   * fails, so the person decides; with none it waits until a save pins it to what is stored then.
+   */
   private async completePendingCleanup(): Promise<void> {
     this.recordMayRemain = true;
     const raw = await this.storage.getItem(CLEANUP_KEY);
     if (raw === null) this.recordMayRemain = false;
-    else await this.applyCleanup(parseCleanup(raw), false);
+    else if (CleanupRecord.safeParse(parseJson(raw)).success) await this.applyCleanup(parseCleanup(raw), false);
+    else if ((await this.storage.getItem(SESSION_KEY)) !== null) throw new Error("the cleanup mark cannot be understood");
   }
 
   /**
@@ -323,7 +331,7 @@ export class SessionStore {
   private async storedToken(): Promise<string | null | undefined> {
     try {
       const raw = await this.storage.getItem(SESSION_KEY);
-      const stored = raw === null ? null : StoredSession.safeParse(parseJson(raw));
+      const stored = raw === null ? null : ReadSession.safeParse(parseJson(raw));
       return stored?.success ? stored.data.sessionToken : null;
     } catch {
       return undefined;
@@ -345,7 +353,7 @@ export class SessionStore {
   private async sessionKeyHeldBy(owners: readonly string[]): Promise<boolean> {
     const raw = await this.storage.getItem(SESSION_KEY);
     if (raw === null) return false;
-    const stored = StoredSession.safeParse(parseJson(raw));
+    const stored = ReadSession.safeParse(parseJson(raw));
     return owners.length === 0 || !stored.success || owners.includes(stored.data.sessionToken);
   }
 

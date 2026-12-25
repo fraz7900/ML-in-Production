@@ -155,8 +155,12 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
+    // The yes counts for the account it was asked about, and only while that one is still suspended (F-T-053-361).
+    const signOutBarred = () => {
+      if (auth.token() === sessionToken && auth.getView().barred !== null) void auth.signOut();
+    };
     return over(
-      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} onDelete={askDelete} /> : null,
+      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={signOutBarred} onDelete={askDelete} /> : null,
     );
   }
   const unknown = view.deletion === "unknown";

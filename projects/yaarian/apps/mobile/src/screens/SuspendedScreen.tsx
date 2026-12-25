@@ -22,6 +22,7 @@ export interface SuspendedScreenProps {
 export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, now = Date.now }: SuspendedScreenProps) {
   const [leaving, setLeaving] = useState(false);
   const leftAt = useRef(0);
+  const open = useRef(false); // the sign-out question, until its first answer
   const asking = useRef(false);
   const [busy, setBusy] = useState(false);
   // The last tapped question that has ended: its number, and the words at the tap.
@@ -47,12 +48,20 @@ export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, now = Da
   };
   const leave = () => {
     leftAt.current = now();
+    open.current = true;
     setLeaving(true);
   };
-  // No second tap of a double tap signs out (F-T-053-152); a clock that was set back leaves nothing dead.
+  const cancel = () => {
+    open.current = false;
+    setLeaving(false);
+  };
+  // No second tap of a double tap signs out (F-T-053-152); a clock that was set back leaves nothing dead. The first
+  // answer to the question counts, whatever is still drawn (F-T-053-361).
   const signOut = () => {
     const at = now();
-    if (at - leftAt.current >= CALL_TAP_GUARD_MS || at < leftAt.current) onSignOut();
+    if (!open.current || !(at - leftAt.current >= CALL_TAP_GUARD_MS || at < leftAt.current)) return;
+    open.current = false;
+    onSignOut();
   };
 
   return (
@@ -65,7 +74,7 @@ export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, now = Da
         <>
           {/* Its own key and words: the focus does not stay on a button that signs out. */}
           <Button key="yes" label="Yes, sign out" kind="danger" onPress={signOut} />
-          <Button label="Cancel" kind="secondary" onPress={() => setLeaving(false)} />
+          <Button label="Cancel" kind="secondary" onPress={cancel} />
         </>
       ) : (
         <>

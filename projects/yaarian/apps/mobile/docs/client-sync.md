@@ -205,6 +205,12 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   save, before the new session is written; a record that cannot be read at that point fails the save (the user is told).
   A later cleanup while the stored token is still unreadable keeps such a record owner-less instead of narrowing it to
   its own ending token (F-T-023-601).
+- **What cannot be understood is never dropped by itself (F-T-048-421, 422):** a stored sign-in that does not parse, or a
+  cleanup record that does not parse while a sign-in is stored, fails the load: the person sees that the account cannot be
+  opened, and only giving it up erases it. With no sign-in stored such a record waits until a save pins it. A field this
+  build does not know is ignored in both.
+- **Known limit (F-T-048-423):** Expo's Android secure store can report a save as done although the disk refused it. The
+  app then shows no warning, and the sign-in is gone at the next start.
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.

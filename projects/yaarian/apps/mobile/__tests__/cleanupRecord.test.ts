@@ -134,8 +134,9 @@ describe("cleanup record merge (T-023 slice 2, design consult section 1)", () =>
     expect(copy.data.has(quietKey(B.accountId))).toBe(false);
   });
 
-  it("6 a record that does not parse still means erase the session", async () => {
+  it("6 a record that does not parse erases nothing by itself, and nothing is restored past it", async () => {
     const storage = seeded({ [INTENT_KEY]: "{not json" });
-    expect(await restartOver(storage)).toBeNull();
+    await expect(restartOver(storage)).rejects.toThrow(); // the person is asked (F-T-048-422)
+    expect(storage.data.has(SESSION_KEY)).toBe(true);
   });
 });

@@ -62,14 +62,14 @@ describe("session storage", () => {
     ]);
   });
 
-  it("keeps an expired session (hint only) and drops a corrupt session", async () => {
+  it("keeps an expired session (hint only) and never drops one that cannot be read", async () => {
     const storage = memoryStorage();
     const store = new SessionStore(storage, () => INSTALL_ID);
     await store.save(session);
     expect(await store.load(new Date("2027-02-01T00:00:00Z"))).toEqual(session);
     storage.data.set("yaarian.session", "not json");
-    expect(await store.load(new Date("2026-12-16T00:00:00Z"))).toBeNull();
-    expect(storage.data.has("yaarian.session")).toBe(false);
+    await expect(store.load(new Date("2026-12-16T00:00:00Z"))).rejects.toThrow(); // the person is asked (F-T-048-421)
+    expect(storage.data.get("yaarian.session")).toBe("not json");
   });
 
   it("mints the install id once and reuses it", async () => {

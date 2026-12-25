@@ -49,6 +49,19 @@ export class RetryAfterApiError extends ApiError {
   }
 }
 
+/** The status our server sends with each word that leads to a specific act or advice. */
+const STATUS_OF: Partial<Record<ApiErrorCode, number>> = { conflict: 409, suspended: 403, rate_limited: 429 };
+
+/**
+ * The word of a failure, as far as it may be acted on: one of the words above counts only with its own status
+ * (F-T-048-447). With another one it says no more than that something failed.
+ */
+export function wordOf(failure: unknown): ApiErrorCode {
+  if (!(failure instanceof ApiError)) return "internal";
+  const status = STATUS_OF[failure.code];
+  return status === undefined || status === failure.status ? failure.code : "internal";
+}
+
 /** A registration's 409 that names the phone's account. The value is never logged, stored or shown. */
 export class ExistingAccountError extends ApiError {
   readonly existingAccount: ExistingAccountValue;
