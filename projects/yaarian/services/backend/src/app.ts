@@ -5,6 +5,7 @@ import { Redis } from "ioredis";
 import { Pool, type PoolClient } from "pg";
 
 import { registerAdmission } from "./admission.js";
+import { registerAccountStatus } from "./auth/account-status.js";
 import { secondLook } from "./auth/barred.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
@@ -222,6 +223,7 @@ export function buildApp(options: Options = {}) {
   });
   registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, services);
+  registerAccountStatus(app, services);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);

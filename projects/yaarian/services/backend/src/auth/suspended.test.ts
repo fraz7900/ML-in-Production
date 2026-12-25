@@ -85,8 +85,9 @@ const CASES: Case[] = [
   { site: "talk/accept.ts#2", request: answer("accept") },
   { site: "calls/practice-start.ts#1", request: answer("accept"), before: /INSERT INTO calls/ },
 ];
-// Renewal reads only the session and is allowed while suspended; the sign-in itself and the socket have their own tests.
-const ELSEWHERE = ["auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
+// Renewal reads only the session and is allowed while suspended; the sign-in itself, the socket and the own status
+// (only a closing reaches its place: account-status.test.ts) have their own tests.
+const ELSEWHERE = ["auth/account-status.ts#1", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
   "delivery.ts#1", "delivery.ts#2", "delivery.ts#3"];
 
 it("has a case for every place that can answer 401", () => {

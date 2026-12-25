@@ -22,7 +22,7 @@ vi.mock("fastify", async (original) => {
 });
 
 const NO_SIGN_IN = ["GET /health", "GET /healthz", "GET /v1/catalog", "POST /v1/accounts"];
-const OPEN_TO_THE_BARRED = ["DELETE /v1/session", "POST /v1/session/renew"];
+const OPEN_TO_THE_BARRED = ["DELETE /v1/session", "GET /v1/account/status", "POST /v1/session/renew"];
 const IDS: Record<string, string> = { callId: "call", accountId: "acct" };
 const path = (url: string) => url.replace(/:(\w+)/g, (_, name: string) => `${IDS[name] ?? (url.includes("talk") ? "treq"
   : url.includes("friend-requests") ? "freq" : "frnd")}_${"A".repeat(22)}`);
@@ -48,7 +48,7 @@ describe.skipIf(skipDbTests)("T-053 every route and a barred person (requires co
     return [reply.statusCode, reply.body === "" ? "" : (reply.json() as { error?: string }).error];
   };
 
-  it.each(["suspended", "banned"])("lets a %s person into renewal and sign-out, and nowhere else", async (status) => {
+  it.each(["suspended", "banned"])("lets a %s person into renewal, sign-out and the own status, and nowhere else", async (status) => {
     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue(undefined);
     const [who] = await s.users(1);
     // Each app of the harness registers them again.
